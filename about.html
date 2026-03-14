@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional human music mastering and production by Maxcren Music Services. Unlimited revisions, no upfront payment.">
+  <meta name="keywords" content="music mastering, professional mastering, human mastering, audio mastering, music production, Maxcren Music Services">
+  <meta property="og:title" content="Maxcren Music Services – Professional Human Music Mastering">
+  <meta property="og:description" content="Expert human mastering with unlimited revisions. Pay only when satisfied. Elevate your tracks today.">
+  <meta property="og:image" content="https://maxcrenmusicservices.com/og-image.jpg">
+  <meta property="og:url" content="https://maxcrenmusicservices.com">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Maxcren Music Services – Professional Mastering">
+  <meta name="twitter:description" content="Human mastering by Maxcren Music Services. Unlimited revisions. Submit now.">
+  <meta name="twitter:image" content="https://maxcrenmusicservices.com/og-image.jpg">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://maxcrenmusicservices.com">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <title>Professional Music Mastering | Human Mastering by Maxcren Music Services – Maxcren Music Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
+      --accent-red: #ff2d55;
+      --accent-red-dark: #d91e48;
+      --accent-green: #00ff9d;
+      --accent-green-dark: #00cc7a;
+      --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column; }
+    main { flex:1; }
+
+    .left-tab {
+      position:fixed; left:0; top:50%; transform:translateY(-50%);
+      width:38px; height:203px; background:#161616; border-radius:0 15px 15px 0;
+      display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px;
+      z-index:9999; box-shadow:3px 0 10px rgba(0,0,0,0.3); padding:5px 0;
+    }
+    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:var(--transition); color:var(--text); text-decoration:none; }
+    .left-tab a:hover { background:rgba(255,255,255,0.05); transform:translateX(2px); }
+    .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
+    .left-tab .fa-spotify { color:#1DB954; }
+    .left-tab .fa-youtube { color:#FF0000; }
+    .left-tab .fa-amazon { color:#00AEEF; }
+    .left-tab a::after, .left-tab a:hover::after { display:none !important; width:0 !important; }
+
+    nav {
+      position:fixed; top:0; width:100%; background:rgba(15,15,15,0.92); backdrop-filter:blur(16px);
+      z-index:1000; padding:1.2rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center;
+    }
+    nav.scrolled { padding:0.9rem 5%; background:rgba(15,15,15,0.98); }
+
+    .logo { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; color:white; text-decoration:none; position:relative; }
+    .logo::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:white; transition:width 0.4s ease; }
+    .logo:hover::after { width:100%; }
+
+    .nav-links-wrapper { position:relative; flex:1; display:flex; justify-content:flex-end; }
+    .nav-links { display:flex; align-items:center; gap:1.75rem; }
+    .nav-links a { color:var(--text-soft); text-decoration:none; font-weight:500; font-size:1rem; position:relative; transition:var(--transition); }
+    .nav-links a:hover { color:white; }
+    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
+    .nav-links a:hover::after { width:100%; }
+
+    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
+    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
+    .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
+    .account-btn:hover { color:white; }
+    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
+    .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
+    .logout { color:#ff6b6b !important; }
+    .logout:hover { color:#ff8787 !important; }
+
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
+    .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
+
+    .content {
+      max-width:900px; margin:0 auto; padding:120px 5% 80px;
+    }
+    .content h1 {
+      font-size:clamp(2.5rem,5vw,4rem); font-weight:800; margin-bottom:2rem;
+      background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
+      background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+      animation:gradient-shift 6s ease-in-out infinite;
+    }
+    .content h2 {
+      font-size:1.6rem; font-weight:700; color:white; margin:2.5rem 0 1rem;
+      background:none; -webkit-background-clip:unset; background-clip:unset; -webkit-text-fill-color:unset;
+      animation:none; text-align:left;
+    }
+    .content p { color:var(--text-soft); font-size:1.05rem; line-height:1.7; margin-bottom:1.2rem; }
+    .content ul { list-style:disc; padding-left:1.5rem; margin-bottom:1.2rem; }
+    .content li { color:var(--text-soft); font-size:1.05rem; line-height:1.7; margin-bottom:0.5rem; }
+
+    .feedback-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center; }
+    .feedback-modal.active { display:flex; }
+    .feedback-modal-content { background:#151515; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); }
+    .feedback-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
+    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:12px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
+    .feedback-modal-content button { width:100%; padding:1rem; background:linear-gradient(90deg,var(--accent-red),var(--accent-green)); color:white; border:none; border-radius:12px; font-weight:600; cursor:pointer; }
+
+    .feedback-btn {
+      position:fixed; bottom:24px; right:24px; background:rgba(15,15,15,0.85); backdrop-filter:blur(12px);
+      color:white; padding:10px 18px; border-radius:999px; font-weight:600; font-size:0.85rem;
+      cursor:pointer; border:1px solid rgba(255,255,255,0.08); box-shadow:0 8px 24px rgba(0,0,0,0.5);
+      z-index:9998; transition:var(--transition); display:flex; align-items:center; gap:8px; letter-spacing:0.02em;
+    }
+    .feedback-btn::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent-green); flex-shrink:0; animation:glow-pulse 4.2s linear infinite; }
+    .feedback-btn:hover { background:rgba(25,25,25,0.95); border-color:rgba(255,255,255,0.15); transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,0.6); }
+    .feedback-btn:hover::before { animation-play-state:paused; }
+
+    .footer-column a { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s; }
+    .footer-column a:hover { color:white; text-shadow:0 0 8px rgba(255,255,255,0.6); }
+    footer a { text-decoration:none; }
+    .footer-link { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s ease; }
+    .footer-link:hover { color:white; }
+    .footer-social a::after, .footer-social a:hover::after { display:none !important; width:0 !important; }
+    .footer-social a:hover { background:rgba(255,255,255,0.05); }
+
+    @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+    @keyframes glow-pulse { 0% { box-shadow:0 0 4px rgba(0,255,157,0.1); } 50% { box-shadow:0 0 8px rgba(0,255,157,0.7),0 0 18px rgba(0,255,157,0.9),0 0 32px rgba(0,255,157,0.5); } 100% { box-shadow:0 0 4px rgba(0,255,157,0.1); } }
+    @keyframes gradient-flow { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
+
+    @media (max-width:768px) {
+      nav { padding:1rem 5%; flex-direction:column; gap:1rem; }
+      .nav-links { gap:1.5rem; }
+      .left-tab { width:48px; height:200px; gap:16px; }
+      .left-tab a { width:38px; height:38px; }
+      .left-tab i { font-size:18px; }
+      .feedback-btn { bottom:15px; right:15px; padding:10px 16px; font-size:0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+
+
+<nav id="nav" role="navigation">
+  <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
+  <div class="nav-links-wrapper">
+    <div class="nav-links" id="main-nav-links">
+      <a href="index.html" class="translate" data-key="nav_home">Home</a>
+      <a href="index.html#submit" class="translate" data-key="nav_submit">Mixing/Mastering</a>
+      <a href="about.html" class="translate" data-key="nav_why">About us</a>
+      <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright</a>
+    </div>
+    <button class="more-btn" id="more-btn" aria-label="More menu">More &#9660;</button>
+    <div class="more-dropdown" id="more-dropdown"></div>
+  </div>
+  <div class="nav-right">
+    <select id="lang-select" class="lang-select">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="it">Italiano</option>
+    </select>
+    <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
+      <i class="fa-regular fa-circle-user"></i>
+    </button>
+    <div id="account-dropdown" class="account-dropdown">
+      <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Manage Account</a>
+      <hr class="dropdown-divider">
+      <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main" class="content">
+  <h1 class="translate" data-key="learn_h1">Why Professional Mastering Matters</h1>
+
+  <p class="translate" data-key="learn_p1">In today's streaming-dominated music landscape, where millions of tracks compete for listener attention, the difference between a good recording and a truly impactful release often comes down to one critical step: professional mastering.</p>
+
+  <p class="translate" data-key="learn_p2">Many artists invest significant time and resources in writing, performing, and mixing their music—yet overlook mastering, assuming it's optional or that automated tools suffice. This is a costly mistake. Professional mastering is not a luxury; it's essential for achieving the polish, competitiveness, and emotional resonance that modern audiences expect.</p>
+
+  <h2 class="translate" data-key="learn_h2_1">What Is Mixing and Mastering—and Why the Distinction Matters</h2>
+
+  <p class="translate" data-key="learn_p3">Mixing is the creative process of blending individual tracks into a cohesive stereo composition. It involves balancing levels, panning instruments, applying EQ, compression, reverb, and effects to create depth, clarity, and excitement.</p>
+
+  <p class="translate" data-key="learn_p4">Mastering takes the finished mix and prepares it for distribution. A mastering engineer optimizes overall tonal balance, dynamics, stereo imaging, and loudness while ensuring consistency across an album or playlist. The result is a track that sounds powerful and professional on every device—from phone speakers to high-end systems.</p>
+
+  <p class="translate" data-key="learn_p5">Without mastering, mixes often sound dull, inconsistent, or overwhelmed when placed alongside commercially released music.</p>
+
+  <h2 class="translate" data-key="learn_h2_2">The Real-World Impact of Professional Mastering</h2>
+
+  <p class="translate" data-key="learn_p6">Consider these common issues in unmastered releases:</p>
+
+  <ul>
+    <li class="translate" data-key="learn_li1">Low perceived volume compared to major label tracks on Spotify or Apple Music</li>
+    <li class="translate" data-key="learn_li2">Inconsistent tonal balance (muddy lows, harsh highs, or thin mids)</li>
+    <li class="translate" data-key="learn_li3">Loss of dynamics and emotional impact due to over-compression</li>
+    <li class="translate" data-key="learn_li4">Poor translation across playback systems (great on studio monitors, weak on earbuds)</li>
+    <li class="translate" data-key="learn_li5">Reduced playlist potential—algorithms favor well-mastered tracks</li>
+  </ul>
+
+  <p class="translate" data-key="learn_p7">Professional mastering resolves these problems, giving your music the competitive edge needed to stand out and connect with listeners.</p>
+
+  <h2 class="translate" data-key="learn_h2_3">Why AI Mastering Falls Short</h2>
+
+  <p class="translate" data-key="learn_p8">Automated mastering services promise quick results at low cost, but they rely on algorithms trained on generic reference tracks. While convenient, AI cannot:</p>
+
+  <ul>
+    <li class="translate" data-key="learn_li6">Understand your artistic intent or genre nuances</li>
+    <li class="translate" data-key="learn_li7">Make contextual decisions about preserving transients or vocal intimacy</li>
+    <li class="translate" data-key="learn_li8">Provide critical listening across diverse reference systems</li>
+    <li class="translate" data-key="learn_li9">Offer revisions based on your feedback</li>
+  </ul>
+
+  <p class="translate" data-key="learn_p9">The result is often over-processed, lifeless sound that lacks the warmth and character of human mastering.</p>
+
+  <h2 class="translate" data-key="learn_h2_4">The Maxcren Music Services Difference</h2>
+
+  <p class="translate" data-key="learn_p10">At Maxcren Music Services, every track receives dedicated human attention from start to finish:</p>
+
+  <ul>
+    <li class="translate" data-key="learn_li10">Detailed critical listening by experienced engineers</li>
+    <li class="translate" data-key="learn_li11">Precise analog and digital processing tailored to your music</li>
+    <li class="translate" data-key="learn_li12">Multiple rounds of refinement and quality checks</li>
+    <li class="translate" data-key="learn_li13">Unlimited revisions until you're completely satisfied</li>
+    <li class="translate" data-key="learn_li14">Founded by Maxcren Music Services—musical understanding built in</li>
+  </ul>
+
+  <p class="translate" data-key="learn_p11">We don't just make your track louder—we make it better.</p>
+
+  <h2 class="translate" data-key="learn_h2_5">Ready to Elevate Your Music?</h2>
+
+  <p class="translate" data-key="learn_p12">Your music deserves to be heard at its absolute best. Professional mastering is the final step that transforms a great mix into a world-class release.</p>
+
+  <p class="translate" data-key="learn_p13">Submit your track today and experience the difference human expertise makes.</p>
+</main>
+
+<div class="feedback-modal" id="feedbackModal">
+  <div class="feedback-modal-content">
+    <h3 class="translate" data-key="feedback_title">Submit Feedback</h3>
+    <textarea name="feedback" class="translate" data-key="feedback_placeholder" placeholder="Share your thoughts, suggestions, or experience..." required></textarea>
+    <button type="button" class="translate" data-key="btn_send_feedback" onclick="alert('Thank you for your feedback!'); document.getElementById('feedbackModal').classList.remove('active');">Send Feedback</button>
+  </div>
+</div>
+
+<footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:0.95rem;position:relative;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
+    <div style="flex:1 1 300px;max-width:340px;">
+      <h3 class="translate" data-key="hero_h1" style="font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:1.1rem;letter-spacing:-0.3px;">Maxcren Music Services</h3>
+      <p class="translate" data-key="footer_tagline" style="line-height:1.55;max-width:310px;color:var(--text-soft);">Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.</p>
+      <div class="footer-social" style="display:flex;gap:14px;margin-top:2.5rem;">
+        <a href="https://open.spotify.com/artist/3p5dBTaFQQSRJTzCV25Hzs" target="_blank" rel="noopener noreferrer" aria-label="Spotify" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-spotify" style="font-size:24px;color:#1DB954;"></i>
+        </a>
+        <a href="https://www.youtube.com/channel/UCKgiFe-FfKpIssWD2hFUqlg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-youtube" style="font-size:24px;color:#FF0000;"></i>
+        </a>
+        <a href="https://music.amazon.com/artists/B0DJ1RBSZ5/caedmon-crosby" target="_blank" rel="noopener noreferrer" aria-label="Amazon Music" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-amazon" style="font-size:24px;color:#00AEEF;"></i>
+        </a>
+      </div>
+    </div>
+    <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+      <div>
+        <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
+        <ul style="list-style:none;padding:0;margin:0;">
+          <li><a href="mailto:support@maxcrenmusicservices.com?subject=Support%20Inquiry" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+          <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
+          <li><a href="FAQ.html" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_legal" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">LEGAL</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="privacy-policy.html" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
+          <li><a href="terms-of-service.html" class="footer-link">Terms of Service</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="about.html" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
+          <li><a href="mailto:caedcros@gmail.com" class="footer-link translate" data-key="footer_contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">SERVICES</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="mixing-mastering.html" class="footer-link translate" data-key="footer_mixing">Audio Mixing &amp; Mastering</a></li>
+          <li><a href="copyright.html" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
+    <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;position:relative;z-index:1;">
+      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      document.getElementById('feedbackModal')?.classList.remove('active');
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  document.getElementById('feedbackModal')?.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+  });
+
+  document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('feedbackModal').classList.add('active');
+  });
+
+  const accountBtn = document.getElementById('account-btn');
+  const accountDropdown = document.getElementById('account-dropdown');
+  if (accountBtn && accountDropdown) {
+    accountBtn.addEventListener('click', () => {
+      accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.account-btn') && !e.target.closest('.account-dropdown')) {
+      if (accountDropdown) accountDropdown.style.display = 'none';
+    }
+  });
+
+  const translations = {
+    en: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Home",
+      nav_submit: "Mixing/Mastering",
+      nav_why: "About us",
+      nav_copyright: "Copyright",
+      beta_text: "This site is still in its beta version and is being tested. Expect possible bugs or layout issues \u2014 please report them using the Feedback button if you notice anything.",
+      feedback_btn: "Feedback",
+      feedback_title: "Submit Feedback",
+      feedback_placeholder: "Share your thoughts, suggestions, or experience...",
+      btn_send_feedback: "Send Feedback",
+      footer_help: "Help & Support",
+      footer_legal: "Legal",
+      footer_company: "Company",
+      footer_services: "Services",
+      contact_support: "Contact Support",
+      faq_btn: "FAQ",
+      footer_privacy: "Privacy Policy",
+      footer_about: "About Maxcren",
+      footer_contact: "Contact",
+      footer_mixing: "Audio Mixing & Mastering",
+      footer_copyright_service: "Copyright Registration",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",      learn_h1: "Why Professional Mastering Matters",
+      learn_p1: "In today\u2019s streaming-dominated music landscape, where millions of tracks compete for listener attention, the difference between a good recording and a truly impactful release often comes down to one critical step: professional mastering.",
+      learn_p2: "Many artists invest significant time and resources in writing, performing, and mixing their music\u2014yet overlook mastering, assuming it\u2019s optional or that automated tools suffice. This is a costly mistake. Professional mastering is not a luxury; it\u2019s essential for achieving the polish, competitiveness, and emotional resonance that modern audiences expect.",
+      learn_h2_1: "What Is Mixing and Mastering\u2014and Why the Distinction Matters",
+      learn_p3: "Mixing is the creative process of blending individual tracks into a cohesive stereo composition. It involves balancing levels, panning instruments, applying EQ, compression, reverb, and effects to create depth, clarity, and excitement.",
+      learn_p4: "Mastering takes the finished mix and prepares it for distribution. A mastering engineer optimizes overall tonal balance, dynamics, stereo imaging, and loudness while ensuring consistency across an album or playlist. The result is a track that sounds powerful and professional on every device\u2014from phone speakers to high-end systems.",
+      learn_p5: "Without mastering, mixes often sound dull, inconsistent, or overwhelmed when placed alongside commercially released music.",
+      learn_h2_2: "The Real-World Impact of Professional Mastering",
+      learn_p6: "Consider these common issues in unmastered releases:",
+      learn_li1: "Low perceived volume compared to major label tracks on Spotify or Apple Music",
+      learn_li2: "Inconsistent tonal balance (muddy lows, harsh highs, or thin mids)",
+      learn_li3: "Loss of dynamics and emotional impact due to over-compression",
+      learn_li4: "Poor translation across playback systems (great on studio monitors, weak on earbuds)",
+      learn_li5: "Reduced playlist potential\u2014algorithms favor well-mastered tracks",
+      learn_p7: "Professional mastering resolves these problems, giving your music the competitive edge needed to stand out and connect with listeners.",
+      learn_h2_3: "Why AI Mastering Falls Short",
+      learn_p8: "Automated mastering services promise quick results at low cost, but they rely on algorithms trained on generic reference tracks. While convenient, AI cannot:",
+      learn_li6: "Understand your artistic intent or genre nuances",
+      learn_li7: "Make contextual decisions about preserving transients or vocal intimacy",
+      learn_li8: "Provide critical listening across diverse reference systems",
+      learn_li9: "Offer revisions based on your feedback",
+      learn_p9: "The result is often over-processed, lifeless sound that lacks the warmth and character of human mastering.",
+      learn_h2_4: "The Maxcren Music Services Difference",
+      learn_p10: "At Maxcren Music Services, every track receives dedicated human attention from start to finish:",
+      learn_li10: "Detailed critical listening by experienced engineers",
+      learn_li11: "Precise analog and digital processing tailored to your music",
+      learn_li12: "Multiple rounds of refinement and quality checks",
+      learn_li13: "Unlimited revisions until you\u2019re completely satisfied",
+      learn_li14: "Founded by Maxcren Music Services\u2014musical understanding built in",
+      learn_p11: "We don\u2019t just make your track louder\u2014we make it better.",
+      learn_h2_5: "Ready to Elevate Your Music?",
+      learn_p12: "Your music deserves to be heard at its absolute best. Professional mastering is the final step that transforms a great mix into a world-class release.",
+      learn_p13: "Submit your track today and experience the difference human expertise makes."
+    },
+    fr: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Accueil",
+      nav_submit: "Soumettre une piste",
+      nav_why: "\u00c0 propos de nous",
+      beta_text: "Ce site est encore en version b\u00eata et est en cours de test.",
+      feedback_btn: "Commentaires",
+      feedback_title: "Envoyer un commentaire",
+      feedback_placeholder: "Partagez vos pens\u00e9es, suggestions ou exp\u00e9rience...",
+      btn_send_feedback: "Envoyer le commentaire",
+      footer_help: "Aide & Support",
+      footer_legal: "L\u00e9gal",
+      footer_company: "Entreprise",
+      footer_services: "Services",
+      contact_support: "Contact Support",
+      faq_btn: "FAQ",
+      footer_privacy: "Politique de confidentialit\u00e9",
+      footer_about: "\u00c0 propos de Maxcren",
+      footer_contact: "Contact",
+      footer_mixing: "Mixage & Mastering Audio",
+      footer_copyright_service: "Enregistrement de droits d'auteur",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Mastering humain professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",      learn_h1: "Pourquoi le mastering professionnel est important",
+      learn_p1: "Dans le paysage musical domin\u00e9 par le streaming d'aujourd'hui, o\u00f9 des millions de pistes se disputent l'attention des auditeurs, la diff\u00e9rence entre un bon enregistrement et une sortie vraiment impactante se r\u00e9sume souvent \u00e0 une \u00e9tape critique : le mastering professionnel.",
+      learn_p2: "De nombreux artistes investissent un temps et des ressources significatifs dans l'\u00e9criture, l'interpr\u00e9tation et le mixage de leur musique, mais n\u00e9gligent le mastering, en supposant qu'il est optionnel ou que des outils automatis\u00e9s suffisent. C'est une erreur co\u00fbteuse. Le mastering professionnel n'est pas un luxe ; il est essentiel pour atteindre le poli, la comp\u00e9titivit\u00e9 et la r\u00e9sonance \u00e9motionnelle que les publics modernes attendent.",
+      learn_h2_1: "Qu'est-ce que le mixage et le mastering \u2014 et pourquoi la distinction est importante",
+      learn_p3: "Le mixage est le processus cr\u00e9atif de fusionner des pistes individuelles en une composition st\u00e9r\u00e9o coh\u00e9rente. Il implique l'\u00e9quilibrage des niveaux, le panoramique des instruments, l'application d'EQ, de compression, de r\u00e9verb\u00e9ration et d'effets pour cr\u00e9er de la profondeur, de la clart\u00e9 et de l'excitation.",
+      learn_p4: "Le mastering prend le mix fini et le pr\u00e9pare pour la distribution. Un ing\u00e9nieur de mastering optimise l'\u00e9quilibre tonal global, la dynamique, l'imagerie st\u00e9r\u00e9o et le volume tout en assurant la coh\u00e9rence \u00e0 travers un album ou une playlist. Le r\u00e9sultat est une piste qui sonne puissante et professionnelle sur chaque appareil \u2014 des haut-parleurs de t\u00e9l\u00e9phone aux syst\u00e8mes haut de gamme.",
+      learn_p5: "Sans mastering, les mixes sonnent souvent ternes, incoh\u00e9rents ou submerg\u00e9s lorsqu'ils sont plac\u00e9s \u00e0 c\u00f4t\u00e9 de musique commercialement publi\u00e9e.",
+      learn_h2_2: "L'impact r\u00e9el du mastering professionnel",
+      learn_p6: "Consid\u00e9rez ces probl\u00e8mes courants dans les sorties non masteris\u00e9es :",
+      learn_li1: "Volume per\u00e7u faible par rapport aux pistes de grands labels sur Spotify ou Apple Music",
+      learn_li2: "\u00c9quilibre tonal incoh\u00e9rent (basses boueuses, aigus durs ou mids fins)",
+      learn_li3: "Perte de dynamique et d'impact \u00e9motionnel due \u00e0 une sur-compression",
+      learn_li4: "Mauvaise traduction sur les syst\u00e8mes de lecture (super sur les moniteurs de studio, faible sur les \u00e9couteurs)",
+      learn_li5: "Potentiel de playlist r\u00e9duit \u2014 les algorithmes favorisent les pistes bien masteris\u00e9es",
+      learn_p7: "Le mastering professionnel r\u00e9sout ces probl\u00e8mes, donnant \u00e0 votre musique l'avantage comp\u00e9titif n\u00e9cessaire pour se d\u00e9marquer et se connecter avec les auditeurs.",
+      learn_h2_3: "Pourquoi le mastering IA est insuffisant",
+      learn_p8: "Les services de mastering automatis\u00e9s promettent des r\u00e9sultats rapides \u00e0 faible co\u00fbt, mais ils reposent sur des algorithmes entra\u00een\u00e9s sur des pistes de r\u00e9f\u00e9rence g\u00e9n\u00e9riques. Bien que pratiques, l'IA ne peut pas :",
+      learn_li6: "Comprendre votre intention artistique ou les nuances de genre",
+      learn_li7: "Prendre des d\u00e9cisions contextuelles sur la pr\u00e9servation des transitoires ou l'intimit\u00e9 vocale",
+      learn_li8: "Fournir une \u00e9coute critique sur divers syst\u00e8mes de r\u00e9f\u00e9rence",
+      learn_li9: "Offrir des r\u00e9visions bas\u00e9es sur vos retours",
+      learn_p9: "Le r\u00e9sultat est souvent un son sur-trait\u00e9, sans vie, qui manque de la chaleur et du caract\u00e8re du mastering humain.",
+      learn_h2_4: "La diff\u00e9rence Maxcren Music Services",
+      learn_p10: "Chez Maxcren Music Services, chaque piste re\u00e7oit une attention humaine d\u00e9di\u00e9e du d\u00e9but \u00e0 la fin :",
+      learn_li10: "\u00c9coute critique d\u00e9taill\u00e9e par des ing\u00e9nieurs exp\u00e9riment\u00e9s",
+      learn_li11: "Traitement analogique et num\u00e9rique pr\u00e9cis adapt\u00e9 \u00e0 votre musique",
+      learn_li12: "Multiples tours de raffinement et de contr\u00f4les de qualit\u00e9",
+      learn_li13: "R\u00e9visions illimit\u00e9es jusqu'\u00e0 ce que vous soyez compl\u00e8tement satisfait",
+      learn_li14: "Fond\u00e9 par le pianiste/compositeur Maxcren Music Services \u2014 compr\u00e9hension musicale int\u00e9gr\u00e9e",
+      learn_p11: "Nous ne rendons pas seulement votre piste plus forte \u2014 nous la rendons meilleure.",
+      learn_h2_5: "Pr\u00eat \u00e0 \u00e9lever votre musique ?",
+      learn_p12: "Votre musique m\u00e9rite d'\u00eatre entendue \u00e0 son meilleur absolu. Le mastering professionnel est l'\u00e9tape finale qui transforme un excellent mix en une sortie de classe mondiale.",
+      learn_p13: "Soumettez votre piste aujourd'hui et d\u00e9couvrez la diff\u00e9rence que l'expertise humaine fait."
+    },
+    es: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Inicio",
+      nav_submit: "Enviar pista",
+      nav_why: "Sobre nosotros",
+      beta_text: "Este sitio a\u00fan est\u00e1 en su versi\u00f3n beta.",
+      feedback_btn: "Comentarios",
+      feedback_title: "Enviar comentarios",
+      feedback_placeholder: "Comparte tus pensamientos, sugerencias o experiencia...",
+      btn_send_feedback: "Enviar comentarios",
+      footer_help: "Ayuda y Soporte",
+      footer_legal: "Legal",
+      footer_company: "Empresa",
+      footer_services: "Servicios",
+      contact_support: "Contacto de Soporte",
+      faq_btn: "Preguntas Frecuentes",
+      footer_privacy: "Pol\u00edtica de Privacidad",
+      footer_about: "Sobre Maxcren",
+      footer_contact: "Contacto",
+      footer_mixing: "Mezcla y Mastering de Audio",
+      footer_copyright_service: "Registro de derechos de autor",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Mastering humano profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",      learn_h1: "Por qu\u00e9 importa el mastering profesional",
+      learn_p1: "En el paisaje musical dominado por el streaming de hoy, donde millones de pistas compiten por la atenci\u00f3n de los oyentes, la diferencia entre una buena grabaci\u00f3n y un lanzamiento verdaderamente impactante a menudo se reduce a un paso cr\u00edtico: el mastering profesional.",
+      learn_p2: "Muchos artistas invierten tiempo y recursos significativos en escribir, interpretar y mezclar su m\u00fasica, pero pasan por alto el mastering, asumiendo que es opcional o que las herramientas automatizadas son suficientes. Esto es un error costoso. El mastering profesional no es un lujo; es esencial para lograr el pulido, la competitividad y la resonancia emocional que esperan las audiencias modernas.",
+      learn_h2_1: "Qu\u00e9 es la mezcla y el mastering \u2014 y por qu\u00e9 importa la distinci\u00f3n",
+      learn_p3: "La mezcla es el proceso creativo de combinar pistas individuales en una composici\u00f3n est\u00e9reo cohesiva. Implica equilibrar niveles, paneo de instrumentos, aplicar EQ, compresi\u00f3n, reverberaci\u00f3n y efectos para crear profundidad, claridad y emoci\u00f3n.",
+      learn_p4: "El mastering toma la mezcla terminada y la prepara para la distribuci\u00f3n. Un ingeniero de mastering optimiza el equilibrio tonal general, la din\u00e1mica, la imagen est\u00e9reo y el volumen mientras asegura la consistencia a trav\u00e9s de un \u00e1lbum o playlist. El resultado es una pista que suena poderosa y profesional en cada dispositivo \u2014 desde altavoces de tel\u00e9fono hasta sistemas de alta gama.",
+      learn_p5: "Sin mastering, las mezclas a menudo suenan apagadas, inconsistentes o abrumadas cuando se colocan junto a m\u00fasica lanzada comercialmente.",
+      learn_h2_2: "El impacto real del mastering profesional",
+      learn_p6: "Considere estos problemas comunes en lanzamientos no masterizados:",
+      learn_li1: "Volumen percibido bajo en comparaci\u00f3n con pistas de sellos importantes en Spotify o Apple Music",
+      learn_li2: "Equilibrio tonal inconsistente (bajos fangosos, agudos \u00e1speros o mids delgados)",
+      learn_li3: "P\u00e9rdida de din\u00e1mica e impacto emocional debido a la sobrecompresi\u00f3n",
+      learn_li4: "Mala traducci\u00f3n en sistemas de reproducci\u00f3n (genial en monitores de estudio, d\u00e9bil en auriculares)",
+      learn_li5: "Potencial de playlist reducido \u2014 los algoritmos favorecen pistas bien masterizadas",
+      learn_p7: "El mastering profesional resuelve estos problemas, dando a su m\u00fasica la ventaja competitiva necesaria para destacar y conectarse con los oyentes.",
+      learn_h2_3: "Por qu\u00e9 el mastering IA se queda corto",
+      learn_p8: "Los servicios de mastering automatizados prometen resultados r\u00e1pidos a bajo costo, pero dependen de algoritmos entrenados en pistas de referencia gen\u00e9ricas. Aunque convenientes, la IA no puede:",
+      learn_li6: "Entender su intenci\u00f3n art\u00edstica o matices de g\u00e9nero",
+      learn_li7: "Tomar decisiones contextuales sobre preservar transitorios o intimidad vocal",
+      learn_li8: "Proporcionar escucha cr\u00edtica en diversos sistemas de referencia",
+      learn_li9: "Ofrecer revisiones basadas en sus comentarios",
+      learn_p9: "El resultado es a menudo un sonido sobreprocesado, sin vida, que carece del calor y car\u00e1cter del mastering humano.",
+      learn_h2_4: "La diferencia de Maxcren Music Services",
+      learn_p10: "En Maxcren Music Services, cada pista recibe atenci\u00f3n humana dedicada de principio a fin:",
+      learn_li10: "Escucha cr\u00edtica detallada por ingenieros experimentados",
+      learn_li11: "Procesamiento anal\u00f3gico y digital preciso adaptado a su m\u00fasica",
+      learn_li12: "M\u00faltiples rondas de refinamiento y controles de calidad",
+      learn_li13: "Revisiones ilimitadas hasta que est\u00e9 completamente satisfecho",
+      learn_li14: "Fundado por el pianista/compositor Maxcren Music Services \u2014 comprensi\u00f3n musical integrada",
+      learn_p11: "No solo hacemos que su pista sea m\u00e1s fuerte \u2014 la hacemos mejor.",
+      learn_h2_5: "\u00bfListo para elevar su m\u00fasica?",
+      learn_p12: "Su m\u00fasica merece ser escuchada en su mejor absoluto. El mastering profesional es el paso final que transforma una gran mezcla en un lanzamiento de clase mundial.",
+      learn_p13: "Env\u00ede su pista hoy y experimente la diferencia que hace la experiencia humana."
+    },
+    de: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Startseite",
+      nav_submit: "Track einreichen",
+      nav_why: "\u00dcber uns",
+      beta_text: "Diese Seite ist noch in der Beta-Version und wird getestet.",
+      feedback_btn: "R\u00fcckmeldung",
+      feedback_title: "Feedback senden",
+      feedback_placeholder: "Teile deine Gedanken, Vorschl\u00e4ge oder Erfahrungen...",
+      btn_send_feedback: "Feedback senden",
+      footer_help: "Hilfe & Support",
+      footer_legal: "Rechtliches",
+      footer_company: "Unternehmen",
+      footer_services: "Dienste",
+      contact_support: "Support kontaktieren",
+      faq_btn: "FAQ",
+      footer_privacy: "Datenschutzrichtlinie",
+      footer_about: "\u00dcber Maxcren",
+      footer_contact: "Kontakt",
+      footer_mixing: "Audio Mixing & Mastering",
+      footer_copyright_service: "Copyright-Registrierung",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Professionelles humanes Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",      learn_h1: "Warum professionelles Mastering wichtig ist",
+      learn_p1: "In der heutigen Streaming-dominierten Musiklandschaft, in der Millionen von Tracks um die Aufmerksamkeit der Zuh\u00f6rer konkurrieren, macht der Unterschied zwischen einer guten Aufnahme und einer wirklich einflussreichen Ver\u00f6ffentlichung oft einen entscheidenden Schritt aus: professionelles Mastering.",
+      learn_p2: "Viele K\u00fcnstler investieren erhebliche Zeit und Ressourcen in das Schreiben, Auff\u00fchren und Mischen ihrer Musik \u2014 \u00fcbersehen jedoch das Mastering, unter der Annahme, dass es optional ist oder automatisierte Tools ausreichen. Das ist ein kostspieliger Fehler. Professionelles Mastering ist kein Luxus; es ist essenziell, um den Glanz, die Wettbewerbsf\u00e4higkeit und die emotionale Resonanz zu erreichen, die moderne Zuh\u00f6rer erwarten.",
+      learn_h2_1: "Was ist Mixing und Mastering \u2014 und warum die Unterscheidung wichtig ist",
+      learn_p3: "Mixing ist der kreative Prozess, individuelle Tracks zu einer koh\u00e4renten Stereo-Komposition zu mischen. Es umfasst das Ausbalancieren von Levels, das Panning von Instrumenten, das Anwenden von EQ, Kompression, Reverb und Effekten, um Tiefe, Klarheit und Aufregung zu erzeugen.",
+      learn_p4: "Mastering nimmt den fertigen Mix und bereitet ihn f\u00fcr die Verteilung vor. Ein Mastering-Ingenieur optimiert den gesamten tonalen Ausgleich, die Dynamik, die Stereo-Bildgebung und die Lautst\u00e4rke, w\u00e4hrend er Konsistenz \u00fcber ein Album oder eine Playlist hinweg sicherstellt. Das Ergebnis ist ein Track, der auf jedem Ger\u00e4t m\u00e4chtig und professionell klingt \u2014 von Telefonlautsprechern bis zu High-End-Systemen.",
+      learn_p5: "Ohne Mastering klingen Mixe oft stumpf, inkonsistent oder \u00fcberfordert, wenn sie neben kommerziell ver\u00f6ffentlichter Musik platziert werden.",
+      learn_h2_2: "Der reale Impact von professionellem Mastering",
+      learn_p6: "Betrachten Sie diese g\u00e4ngigen Probleme bei ungemasterten Ver\u00f6ffentlichungen:",
+      learn_li1: "Niedrige wahrgenommene Lautst\u00e4rke im Vergleich zu Major-Label-Tracks auf Spotify oder Apple Music",
+      learn_li2: "Inkonsistenter tonaler Ausgleich (matschige B\u00e4sse, harte H\u00f6hen oder d\u00fcnne Mitten)",
+      learn_li3: "Verlust von Dynamik und emotionalem Impact aufgrund von \u00dcberkompression",
+      learn_li4: "Schlechte \u00dcbersetzung \u00fcber Wiedergabesysteme (gro\u00dfartig auf Studio-Monitoren, schwach auf Earbuds)",
+      learn_li5: "Reduziertes Playlist-Potenzial \u2014 Algorithmen bevorzugen gut gemasterte Tracks",
+      learn_p7: "Professionelles Mastering l\u00f6st diese Probleme und gibt Ihrer Musik den wettbewerbsf\u00e4higen Vorteil, den sie braucht, um herauszustechen und mit Zuh\u00f6rern zu verbinden.",
+      learn_h2_3: "Warum KI-Mastering zu kurz kommt",
+      learn_p8: "Automatisierte Mastering-Dienste versprechen schnelle Ergebnisse zu niedrigen Kosten, aber sie basieren auf Algorithmen, die auf generischen Referenztracks trainiert wurden. Obwohl bequem, kann KI nicht:",
+      learn_li6: "Ihre k\u00fcnstlerische Absicht oder Genre-Nuancen verstehen",
+      learn_li7: "Kontextuelle Entscheidungen \u00fcber die Erhaltung von Transienten oder vokaler Intimit\u00e4t treffen",
+      learn_li8: "Kritische H\u00f6rung \u00fcber diverse Referenzsysteme bieten",
+      learn_li9: "Revisionen basierend auf Ihrem Feedback anbieten",
+      learn_p9: "Das Ergebnis ist oft \u00fcberverarbeiteter, lebloser Klang, der die W\u00e4rme und den Charakter des menschlichen Masterings vermisst.",
+      learn_h2_4: "Der Unterschied bei Maxcren Music Services",
+      learn_p10: "Bei Maxcren Music Services erh\u00e4lt jeder Track von Anfang bis Ende dedizierte menschliche Aufmerksamkeit:",
+      learn_li10: "Detaillierte kritische H\u00f6rung durch erfahrene Ingenieure",
+      learn_li11: "Pr\u00e4zise analoge und digitale Verarbeitung, die auf Ihre Musik zugeschnitten ist",
+      learn_li12: "Mehrere Runden der Verfeinerung und Qualit\u00e4tskontrollen",
+      learn_li13: "Unbegrenzte Revisionen, bis Sie vollst\u00e4ndig zufrieden sind",
+      learn_li14: "Gegr\u00fcndet vom Pianisten/Komponisten Maxcren Music Services \u2014 musikalische Verst\u00e4ndnis integriert",
+      learn_p11: "Wir machen Ihren Track nicht nur lauter \u2014 wir machen ihn besser.",
+      learn_h2_5: "Bereit, Ihre Musik zu heben?",
+      learn_p12: "Ihre Musik verdient es, in ihrem absoluten Besten geh\u00f6rt zu werden. Professionelles Mastering ist der finale Schritt, der einen gro\u00dfartigen Mix in eine Weltklasse-Ver\u00f6ffentlichung verwandelt.",
+      learn_p13: "Reichen Sie Ihren Track heute ein und erleben Sie den Unterschied, den menschliche Expertise macht."
+    },
+    it: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Home",
+      nav_submit: "Invia traccia",
+      nav_why: "Chi siamo",
+      beta_text: "Questo sito \u00e8 ancora in versione beta e in fase di test.",
+      feedback_btn: "Feedback",
+      feedback_title: "Invia feedback",
+      feedback_placeholder: "Condividi pensieri, suggerimenti o esperienze...",
+      btn_send_feedback: "Invia feedback",
+      footer_help: "Aiuto & Supporto",
+      footer_legal: "Legale",
+      footer_company: "Azienda",
+      footer_services: "Servizi",
+      contact_support: "Contatta il Supporto",
+      faq_btn: "FAQ",
+      footer_privacy: "Politica sulla Privacy",
+      footer_about: "Chi \u00e8 Maxcren",
+      footer_contact: "Contatto",
+      footer_mixing: "Mixaggio & Mastering Audio",
+      footer_copyright_service: "Registrazione del copyright",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Mastering umano professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",      learn_h1: "Perch\u00e9 il mastering professionale \u00e8 importante",
+      learn_p1: "Nel paesaggio musicale dominato dallo streaming di oggi, dove milioni di tracce competono per l'attenzione degli ascoltatori, la differenza tra una buona registrazione e un'uscita veramente impattante spesso si riduce a un passo critico: il mastering professionale.",
+      learn_p2: "Molti artisti investono tempo e risorse significative nello scrivere, eseguire e mixare la loro musica, ma trascurano il mastering, assumendo che sia opzionale o che gli strumenti automatizzati siano sufficienti. Questo \u00e8 un errore costoso. Il mastering professionale non \u00e8 un lusso; \u00e8 essenziale per raggiungere la lucidatura, la competitivit\u00e0 e la risonanza emotiva che il pubblico moderno si aspetta.",
+      learn_h2_1: "Cos'\u00e8 il mixing e il mastering \u2014 e perch\u00e9 la distinzione \u00e8 importante",
+      learn_p3: "Il mixing \u00e8 il processo creativo di fondere tracce individuali in una composizione stereo coesa. Coinvolge il bilanciamento dei livelli, il panning degli strumenti, l'applicazione di EQ, compressione, riverbero ed effetti per creare profondit\u00e0, chiarezza ed eccitazione.",
+      learn_p4: "Il mastering prende il mix finito e lo prepara per la distribuzione. Un ingegnere di mastering ottimizza il bilanciamento tonale complessivo, la dinamica, l'immagine stereo e il volume garantendo la coerenza attraverso un album o una playlist. Il risultato \u00e8 una traccia che suona potente e professionale su ogni dispositivo \u2014 dagli altoparlanti del telefono ai sistemi high-end.",
+      learn_p5: "Senza mastering, i mix spesso suonano opachi, inconsistenti o sopraffatti quando posizionati accanto a musica pubblicata commercialmente.",
+      learn_h2_2: "L'impatto reale del mastering professionale",
+      learn_p6: "Considera questi problemi comuni nelle uscite non masterizzate:",
+      learn_li1: "Volume percepito basso rispetto alle tracce di major label su Spotify o Apple Music",
+      learn_li2: "Bilanciamento tonale inconsistente (bassi fangosi, alti aspri o mids sottili)",
+      learn_li3: "Perdita di dinamica e impatto emotivo a causa di sovracompressione",
+      learn_li4: "Povera traduzione su sistemi di riproduzione (ottimo su monitor da studio, debole su auricolari)",
+      learn_li5: "Potenziale di playlist ridotto \u2014 gli algoritmi favoriscono tracce ben masterizzate",
+      learn_p7: "Il mastering professionale risolve questi problemi, dando alla tua musica il vantaggio competitivo necessario per distinguersi e connettersi con gli ascoltatori.",
+      learn_h2_3: "Perch\u00e9 il mastering IA \u00e8 insufficiente",
+      learn_p8: "I servizi di mastering automatizzati promettono risultati rapidi a basso costo, ma si basano su algoritmi addestrati su tracce di riferimento generiche. Sebbene convenienti, l'IA non pu\u00f2:",
+      learn_li6: "Comprendere la tua intenzione artistica o le sfumature di genere",
+      learn_li7: "Prendere decisioni contestuali sulla conservazione dei transienti o dell'intimit\u00e0 vocale",
+      learn_li8: "Fornire ascolto critico su diversi sistemi di riferimento",
+      learn_li9: "Offrire revisioni basate sul tuo feedback",
+      learn_p9: "Il risultato \u00e8 spesso un suono sovraelaborato, privo di vita, che manca del calore e del carattere del mastering umano.",
+      learn_h2_4: "La differenza Maxcren Music Services",
+      learn_p10: "A Maxcren Music Services, ogni traccia riceve attenzione umana dedicata dall'inizio alla fine:",
+      learn_li10: "Ascolto critico dettagliato da ingegneri esperti",
+      learn_li11: "Elaborazione analogica e digitale precisa adattata alla tua musica",
+      learn_li12: "Molteplici round di raffinamento e controlli di qualit\u00e0",
+      learn_li13: "Revisioni illimitate fino a quando non sei completamente soddisfatto",
+      learn_li14: "Fondato dal pianista/compositore Maxcren Music Services \u2014 comprensione musicale integrata",
+      learn_p11: "Non rendiamo solo la tua traccia pi\u00f9 forte \u2014 la rendiamo migliore.",
+      learn_h2_5: "Pronto a elevare la tua musica?",
+      learn_p12: "La tua musica merita di essere ascoltata al suo meglio assoluto. Il mastering professionale \u00e8 il passo finale che trasforma un ottimo mix in un'uscita di classe mondiale.",
+      learn_p13: "Invia la tua traccia oggi e sperimenta la differenza che fa l'expertise umana."
+    }
+  };
+
+  function setLanguage(lang) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.translate').forEach(el => {
+      const key = el.dataset.key;
+      if (translations[lang] && translations[lang][key]) {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.placeholder = translations[lang][key];
+        } else {
+          el.textContent = translations[lang][key];
+        }
+      }
+    });
+    const select = document.getElementById('lang-select');
+    if (select) select.value = lang;
+    localStorage.setItem('lang', lang);
+  }
+
+  window.onload = () => {
+    const saved = localStorage.getItem('lang') || 'en';
+    setLanguage(saved);
+  };
+
+  document.getElementById('lang-select')?.addEventListener('change', function() {
+    setLanguage(this.value);
+  });
+</script>
+<script src="js/supabase-env.js"></script>
+<script type="module" src="js/nav-auth.js"></script>
+</body>
+</html>

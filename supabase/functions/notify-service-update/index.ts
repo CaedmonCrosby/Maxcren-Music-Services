@@ -1,0 +1,108 @@
+// @ts-nocheck
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+interface NotifyPayload {
+  request_id: number;
+  status: "active" | "pending_approval" | "completed" | "cancelled";
+}
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
+
+if (!supabaseUrl || !serviceRoleKey) {
+  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
+}
+
+const admin = createClient(supabaseUrl, serviceRoleKey);
+
+Deno.serve(async (request: Request) => {
+  try {
+    if (request.method !== "POST") {
+      return new Response("Method not allowed", { status: 405 });
+    }
+
+    const payload = (await request.json()) as NotifyPayload;
+    if (!payload?.request_id || !payload?.status) {
+      return new Response(JSON.stringify({ error: "Invalid payload" }), { status: 400 });
+    }
+
+    const { data: requestRow, error: requestError } = await admin
+      .from("service_requests")
+      .select("id, user_id, title, status, notify_by_email")
+      .eq("id", payload.request_id)
+      .single();
+
+    if (requestError || !requestRow) {
+      return new Response(JSON.stringify({ error: requestError?.message || "Request not found" }), {
+        status: 404,
+      });
+    }
+
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("id, preferred_contact, notify_by_email")
+      .eq("id", requestRow.user_id)
+      .maybeSingle();
+
+    const notifyByEmail = Boolean(requestRow.notify_by_email && profile?.notify_by_email !== false);
+
+    let channel: "email" | "portal" = notifyByEmail ? "email" : "portal";
+    let deliveryStatus: "queued" | "sent" | "failed" = "queued";
+    let providerResponse: unknown = null;
+
+    if (notifyByEmail && notifyWebhookUrl) {
+      const webhookResponse = await fetch(notifyWebhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: requestRow.user_id,
+          request_id: requestRow.id,
+          title: requestRow.title,
+          status: payload.status,
+        }),
+      });
+
+      deliveryStatus = webhookResponse.ok ? "sent" : "failed";
+      providerResponse = await webhookResponse.text();
+    }
+
+    if (notifyByEmail && !notifyWebhookUrl) {
+      // No provider configured yet; keep event as queued for visibility.
+      deliveryStatus = "queued";
+    }
+
+    const { error: eventError } = await admin.from("notification_events").insert({
+      user_id: requestRow.user_id,
+      service_request_id: requestRow.id,
+      channel,
+      delivery_status: deliveryStatus,
+      payload: {
+        status: payload.status,
+        provider_response: providerResponse,
+      },
+    });
+
+    if (eventError) {
+      return new Response(JSON.stringify({ error: eventError.message }), { status: 500 });
+    }
+
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        channel,
+        delivery_status: deliveryStatus,
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        error: error instanceof Error ? error.message : "Unexpected error",
+      }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
+  }
+});

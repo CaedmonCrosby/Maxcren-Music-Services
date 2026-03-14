@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Access | Maxcren Music Services</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1016;
+      --panel: #141a22;
+      --panel-2: #1a2230;
+      --text: #ebf0f8;
+      --muted: #9fa8b8;
+      --accent: #2cd4a6;
+      --accent-2: #26a5ff;
+      --danger: #ff6d79;
+      --border: #2a3345;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(38,165,255,0.14), transparent 42%),
+        radial-gradient(circle at 80% 82%, rgba(44,212,166,0.11), transparent 44%),
+        linear-gradient(180deg, #0b0f15 0%, #080a10 100%);
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .auth-shell {
+      width: min(960px, 100%);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .pitch {
+      padding: 2.5rem;
+      background: linear-gradient(180deg, rgba(38,165,255,0.08), rgba(44,212,166,0.05));
+      border-right: 1px solid var(--border);
+    }
+
+    .pitch h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      line-height: 1.1;
+    }
+
+    .pitch p {
+      margin: 0 0 1.4rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .pitch ul {
+      margin: 0;
+      padding-left: 1rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .panel {
+      padding: 2rem;
+      background: rgba(11, 15, 21, 0.85);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1.3rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem;
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.75rem 0.9rem;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #041421;
+    }
+
+    .auth-panel h2 {
+      margin: 0 0 1rem;
+      font-size: 1.2rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.45rem;
+      margin-bottom: 0.95rem;
+    }
+
+    label { color: var(--muted); font-size: 0.9rem; }
+
+    input {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 0.8rem 0.95rem;
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(38,165,255,0.2);
+    }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #031423;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .message {
+      display: none;
+      margin-top: 0.85rem;
+      border-radius: 10px;
+      padding: 0.75rem 0.85rem;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .message.error {
+      color: #ffd5da;
+      background: rgba(255, 109, 121, 0.14);
+      border: 1px solid rgba(255, 109, 121, 0.35);
+    }
+
+    .message.success {
+      color: #c7ffe9;
+      background: rgba(44, 212, 166, 0.14);
+      border: 1px solid rgba(44, 212, 166, 0.35);
+    }
+
+    .back-home {
+      display: inline-block;
+      margin-top: 1rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .back-home:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .pitch { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-shell">
+    <section class="pitch">
+      <h1>Customer Portal Access</h1>
+      <p>Create an account to track service requests, monitor order progress, and manage contact preferences.</p>
+      <ul>
+        <li>View active, pending, completed, and cancelled requests</li>
+        <li>Submit service tickets and attach files</li>
+        <li>Choose email updates or portal-only tracking</li>
+        <li>Save customer details for faster repeat service</li>
+      </ul>
+      <a class="back-home" href="index.html">Back to homepage</a>
+    </section>
+
+    <section class="panel" aria-label="Authentication panel">
+      <div class="tabs" role="tablist" aria-label="Authentication modes">
+        <button type="button" class="tab active" data-auth-tab="login">Login</button>
+        <button type="button" class="tab" data-auth-tab="signup">Sign up</button>
+      </div>
+
+      <div class="auth-panel" data-auth-panel="login">
+        <h2>Sign in to your account</h2>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn" type="submit">Login</button>
+          <p id="login-error" class="message error" role="alert"></p>
+        </form>
+      </div>
+
+      <div class="auth-panel" data-auth-panel="signup" style="display:none;">
+        <h2>Create your account</h2>
+        <form id="signup-form" novalidate>
+          <div class="field">
+            <label for="signup-username">Username (optional)</label>
+            <input id="signup-username" name="username" type="text" maxlength="50" autocomplete="nickname">
+          </div>
+          <div class="field">
+            <label for="signup-email">Email</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="field">
+            <label for="signup-confirm-password">Confirm password</label>
+            <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <button class="btn" type="submit">Create account</button>
+          <p id="signup-error" class="message error" role="alert"></p>
+          <p id="signup-success" class="message success"></p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/supabase-env.js"></script>
+  <script type="module" src="js/auth-page.js"></script>
+</body>
+</html>

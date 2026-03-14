@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FAQ - Maxcren Music Services. Page under development.">
+  <title>FAQ | Maxcren Music Services</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
+      --accent-red: #ff2d55;
+      --accent-red-dark: #d91e48;
+      --accent-green: #00ff9d;
+      --accent-green-dark: #00cc7a;
+      --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column; }
+    main { flex:1; }
+
+    .left-tab {
+      position:fixed; left:0; top:50%; transform:translateY(-50%);
+      width:38px; height:203px; background:#161616; border-radius:0 15px 15px 0;
+      display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px;
+      z-index:9999; box-shadow:3px 0 10px rgba(0,0,0,0.3); padding:5px 0;
+    }
+    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:var(--transition); color:var(--text); text-decoration:none; }
+    .left-tab a:hover { background:rgba(255,255,255,0.05); transform:translateX(2px); }
+    .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
+    .left-tab .fa-spotify { color:#1DB954; }
+    .left-tab .fa-youtube { color:#FF0000; }
+    .left-tab .fa-amazon { color:#00AEEF; }
+    .left-tab a::after, .left-tab a:hover::after { display:none !important; width:0 !important; }
+
+    nav {
+      position:fixed; top:0; width:100%; background:rgba(15,15,15,0.92); backdrop-filter:blur(16px);
+      z-index:1000; padding:1.2rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center;
+    }
+    nav.scrolled { padding:0.9rem 5%; background:rgba(15,15,15,0.98); }
+
+    .logo { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; color:white; text-decoration:none; position:relative; }
+    .logo::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:white; transition:width 0.4s ease; }
+    .logo:hover::after { width:100%; }
+
+    .nav-links-wrapper { position:relative; flex:1; display:flex; justify-content:flex-end; }
+    .nav-links { display:flex; align-items:center; gap:1.75rem; }
+    .nav-links a { color:var(--text-soft); text-decoration:none; font-weight:500; font-size:1rem; position:relative; transition:var(--transition); }
+    .nav-links a:hover { color:white; }
+    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
+    .nav-links a:hover::after { width:100%; }
+
+    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
+    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
+    .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
+    .account-btn:hover { color:white; }
+    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
+    .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
+    .logout { color:#ff6b6b !important; }
+    .logout:hover { color:#ff8787 !important; }
+
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
+    .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
+
+    .coming-soon {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      min-height:70vh; text-align:center; padding:120px 5% 80px;
+    }
+    .coming-soon h1 {
+      font-size:clamp(2.5rem,5vw,4rem); font-weight:800; margin-bottom:1.5rem;
+      background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
+      background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+      animation:gradient-shift 6s ease-in-out infinite;
+    }
+    .coming-soon p { color:var(--text-soft); font-size:1.15rem; max-width:600px; margin-bottom:1rem; }
+    .back-btn {
+      display:inline-block; margin-top:2rem; padding:0.9rem 2.2rem; border-radius:999px;
+      background:var(--accent-red); color:white; text-decoration:none; font-weight:600;
+      transition:var(--transition);
+    }
+    .back-btn:hover { background:var(--accent-red-dark); transform:translateY(-3px); }
+
+    .feedback-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center; }
+    .feedback-modal.active { display:flex; }
+    .feedback-modal-content { background:#151515; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); }
+    .feedback-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
+    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:12px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
+    .feedback-modal-content button { width:100%; padding:1rem; background:linear-gradient(90deg,var(--accent-red),var(--accent-green)); color:white; border:none; border-radius:12px; font-weight:600; cursor:pointer; }
+
+    .feedback-btn {
+      position:fixed; bottom:24px; right:24px; background:rgba(15,15,15,0.85); backdrop-filter:blur(12px);
+      color:white; padding:10px 18px; border-radius:999px; font-weight:600; font-size:0.85rem;
+      cursor:pointer; border:1px solid rgba(255,255,255,0.08); box-shadow:0 8px 24px rgba(0,0,0,0.5);
+      z-index:9998; transition:var(--transition); display:flex; align-items:center; gap:8px; letter-spacing:0.02em;
+    }
+    .feedback-btn::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent-green); flex-shrink:0; animation:glow-pulse 4.2s linear infinite; }
+    .feedback-btn:hover { background:rgba(25,25,25,0.95); border-color:rgba(255,255,255,0.15); transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,0.6); }
+    .feedback-btn:hover::before { animation-play-state:paused; }
+
+    .footer-column a { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s; }
+    .footer-column a:hover { color:white; text-shadow:0 0 8px rgba(255,255,255,0.6); }
+    footer a { text-decoration:none; }
+    .footer-link { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s ease; }
+    .footer-link:hover { color:white; }
+    .footer-social a::after, .footer-social a:hover::after { display:none !important; width:0 !important; }
+    .footer-social a:hover { background:rgba(255,255,255,0.05); }
+
+    @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+    @keyframes glow-pulse { 0% { box-shadow:0 0 4px rgba(0,255,157,0.1); } 50% { box-shadow:0 0 8px rgba(0,255,157,0.7),0 0 18px rgba(0,255,157,0.9),0 0 32px rgba(0,255,157,0.5); } 100% { box-shadow:0 0 4px rgba(0,255,157,0.1); } }
+    @keyframes gradient-flow { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
+
+    @media (max-width:768px) {
+      nav { padding:1rem 5%; flex-direction:column; gap:1rem; }
+      .nav-links { gap:1.5rem; }
+      .left-tab { width:48px; height:200px; gap:16px; }
+      .left-tab a { width:38px; height:38px; }
+      .left-tab i { font-size:18px; }
+      .feedback-btn { bottom:15px; right:15px; padding:10px 16px; font-size:0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+
+
+<nav id="nav" role="navigation">
+  <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
+  <div class="nav-links-wrapper">
+    <div class="nav-links" id="main-nav-links">
+      <a href="index.html" class="translate" data-key="nav_home">Home</a>
+      <a href="index.html#submit" class="translate" data-key="nav_submit">Mixing/Mastering</a>
+      <a href="about.html" class="translate" data-key="nav_why">About us</a>
+      <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright</a>
+    </div>
+    <button class="more-btn" id="more-btn" aria-label="More menu">More ▼</button>
+    <div class="more-dropdown" id="more-dropdown"></div>
+  </div>
+  <div class="nav-right">
+    <select id="lang-select" class="lang-select">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="it">Italiano</option>
+    </select>
+    <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
+      <i class="fa-regular fa-circle-user"></i>
+    </button>
+    <div id="account-dropdown" class="account-dropdown">
+      <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Manage Account</a>
+      <hr class="dropdown-divider">
+      <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="coming-soon">
+    <h1 class="translate" data-key="faq_h1">FAQ</h1>
+    <p class="translate" data-key="faq_p1">This page is currently under development.</p>
+    <p class="translate" data-key="faq_p2">Please check back soon for frequently asked questions about our services.</p>
+    <a href="index.html" class="back-btn translate" data-key="btn_back">Back to Home</a>
+  </section>
+</main>
+
+<div class="feedback-modal" id="feedbackModal">
+  <div class="feedback-modal-content">
+    <h3 class="translate" data-key="feedback_title">Submit Feedback</h3>
+    <textarea name="feedback" class="translate" data-key="feedback_placeholder" placeholder="Share your thoughts, suggestions, or experience..." required></textarea>
+    <button type="button" class="translate" data-key="btn_send_feedback" onclick="alert('Thank you for your feedback!'); document.getElementById('feedbackModal').classList.remove('active');">Send Feedback</button>
+  </div>
+</div>
+
+<footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:0.95rem;position:relative;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
+    <div style="flex:1 1 300px;max-width:340px;">
+      <h3 class="translate" data-key="hero_h1" style="font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:1.1rem;letter-spacing:-0.3px;">Maxcren Music Services</h3>
+      <p class="translate" data-key="footer_tagline" style="line-height:1.55;max-width:310px;color:var(--text-soft);">Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.</p>
+      <div class="footer-social" style="display:flex;gap:14px;margin-top:2.5rem;">
+        <a href="https://open.spotify.com/artist/3p5dBTaFQQSRJTzCV25Hzs" target="_blank" rel="noopener noreferrer" aria-label="Spotify" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-spotify" style="font-size:24px;color:#1DB954;"></i>
+        </a>
+        <a href="https://www.youtube.com/channel/UCKgiFe-FfKpIssWD2hFUqlg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-youtube" style="font-size:24px;color:#FF0000;"></i>
+        </a>
+        <a href="https://music.amazon.com/artists/B0DJ1RBSZ5/caedmon-crosby" target="_blank" rel="noopener noreferrer" aria-label="Amazon Music" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-amazon" style="font-size:24px;color:#00AEEF;"></i>
+        </a>
+      </div>
+    </div>
+    <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+      <div>
+        <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
+        <ul style="list-style:none;padding:0;margin:0;">
+          <li><a href="mailto:support@maxcrenmusicservices.com?subject=Support%20Inquiry" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+          <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
+          <li><a href="FAQ.html" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_legal" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">LEGAL</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="privacy-policy.html" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
+          <li><a href="terms-of-service.html" class="footer-link">Terms of Service</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="about.html" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
+          <li><a href="mailto:caedcros@gmail.com" class="footer-link translate" data-key="footer_contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">SERVICES</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="mixing-mastering.html" class="footer-link translate" data-key="footer_mixing">Audio Mixing &amp; Mastering</a></li>
+          <li><a href="copyright.html" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
+    <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;position:relative;z-index:1;">
+      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      document.getElementById('feedbackModal')?.classList.remove('active');
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  document.getElementById('feedbackModal')?.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+  });
+
+  document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('feedbackModal').classList.add('active');
+  });
+
+  const accountBtn = document.getElementById('account-btn');
+  const accountDropdown = document.getElementById('account-dropdown');
+  if (accountBtn && accountDropdown) {
+    accountBtn.addEventListener('click', () => {
+      accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.account-btn') && !e.target.closest('.account-dropdown')) {
+      if (accountDropdown) accountDropdown.style.display = 'none';
+    }
+  });
+
+  const translations = {
+    en: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Home",
+      nav_submit: "Mixing/Mastering",
+      nav_why: "About us",
+      nav_copyright: "Copyright",
+      beta_text: "This site is still in its beta version and is being tested. Expect possible bugs or layout issues \u2014 please report them using the Feedback button if you notice anything.",
+      feedback_btn: "Feedback",
+      feedback_title: "Submit Feedback",
+      feedback_placeholder: "Share your thoughts, suggestions, or experience...",
+      btn_send_feedback: "Send Feedback",
+      footer_help: "Help & Support",
+      footer_legal: "Legal",
+      footer_company: "Company",
+      footer_services: "Services",
+      contact_support: "Contact Support",
+      faq_btn: "FAQ",
+      footer_privacy: "Privacy Policy",
+      footer_about: "About Maxcren",
+      footer_contact: "Contact",
+      footer_mixing: "Audio Mixing & Mastering",
+      footer_copyright_service: "Copyright Registration",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",    faq_h1: "FAQ",
+      faq_p1: "This page is currently under development.",
+      faq_p2: "Please check back soon for frequently asked questions about our services.",
+      btn_back: "Back to Home",},
+    fr: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Accueil",
+      nav_submit: "Soumettre une piste",
+      nav_why: "\u00c0 propos de nous",
+      beta_text: "Ce site est encore en version b\u00eata et est en cours de test.",
+      feedback_btn: "Commentaires",
+      feedback_title: "Envoyer un commentaire",
+      feedback_placeholder: "Partagez vos pens\u00e9es, suggestions ou exp\u00e9rience...",
+      btn_send_feedback: "Envoyer le commentaire",
+      footer_help: "Aide & Support",
+      footer_legal: "L\u00e9gal",
+      footer_company: "Entreprise",
+      footer_services: "Services",
+      contact_support: "Contact Support",
+      faq_btn: "FAQ",
+      footer_privacy: "Politique de confidentialit\u00e9",
+      footer_about: "\u00c0 propos de Maxcren",
+      footer_contact: "Contact",
+      footer_mixing: "Mixage & Mastering Audio",
+      footer_copyright_service: "Enregistrement de droits d'auteur",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering humain professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",    },
+    es: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Inicio",
+      nav_submit: "Enviar pista",
+      nav_why: "Sobre nosotros",
+      beta_text: "Este sitio a\u00fan est\u00e1 en su versi\u00f3n beta.",
+      feedback_btn: "Comentarios",
+      feedback_title: "Enviar comentarios",
+      feedback_placeholder: "Comparte tus pensamientos, sugerencias o experiencia...",
+      btn_send_feedback: "Enviar comentarios",
+      footer_help: "Ayuda y Soporte",
+      footer_legal: "Legal",
+      footer_company: "Empresa",
+      footer_services: "Servicios",
+      contact_support: "Contacto de Soporte",
+      faq_btn: "Preguntas Frecuentes",
+      footer_privacy: "Pol\u00edtica de Privacidad",
+      footer_about: "Sobre Maxcren",
+      footer_contact: "Contacto",
+      footer_mixing: "Mezcla y Mastering de Audio",
+      footer_copyright_service: "Registro de derechos de autor",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering humano profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",    faq_h1: "FAQ",
+      faq_p1: "Esta p�gina est� actualmente en desarrollo.",
+      faq_p2: "Por favor, vuelva pronto para las preguntas frecuentes sobre nuestros servicios.",
+      btn_back: "Volver al inicio",},
+    de: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Startseite",
+      nav_submit: "Track einreichen",
+      nav_why: "\u00dcber uns",
+      beta_text: "Diese Seite ist noch in der Beta-Version und wird getestet.",
+      feedback_btn: "R\u00fcckmeldung",
+      feedback_title: "Feedback senden",
+      feedback_placeholder: "Teile deine Gedanken, Vorschl\u00e4ge oder Erfahrungen...",
+      btn_send_feedback: "Feedback senden",
+      footer_help: "Hilfe & Support",
+      footer_legal: "Rechtliches",
+      footer_company: "Unternehmen",
+      footer_services: "Dienste",
+      contact_support: "Support kontaktieren",
+      faq_btn: "FAQ",
+      footer_privacy: "Datenschutzrichtlinie",
+      footer_about: "\u00dcber Maxcren",
+      footer_contact: "Kontakt",
+      footer_mixing: "Audio Mixing & Mastering",
+      footer_copyright_service: "Copyright-Registrierung",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Professionelles humanes Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",    faq_h1: "FAQ",
+      faq_p1: "Diese Seite befindet sich derzeit in der Entwicklung.",
+      faq_p2: "Bitte schauen Sie bald wieder vorbei f�r h�ufig gestellte Fragen zu unseren Dienstleistungen.",
+      btn_back: "Zur�ck zur Startseite",},
+    it: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Home",
+      nav_submit: "Invia traccia",
+      nav_why: "Chi siamo",
+      beta_text: "Questo sito \u00e8 ancora in versione beta e in fase di test.",
+      feedback_btn: "Feedback",
+      feedback_title: "Invia feedback",
+      feedback_placeholder: "Condividi pensieri, suggerimenti o esperienze...",
+      btn_send_feedback: "Invia feedback",
+      footer_help: "Aiuto & Supporto",
+      footer_legal: "Legale",
+      footer_company: "Azienda",
+      footer_services: "Servizi",
+      contact_support: "Contatta il Supporto",
+      faq_btn: "FAQ",
+      footer_privacy: "Politica sulla Privacy",
+      footer_about: "Chi \u00e8 Maxcren",
+      footer_contact: "Contatto",
+      footer_mixing: "Mixaggio & Mastering Audio",
+      footer_copyright_service: "Registrazione del copyright",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering umano professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",    faq_h1: "FAQ",
+      faq_p1: "Questa pagina � attualmente in fase di sviluppo.",
+      faq_p2: "Si prega di tornare presto per le domande frequenti sui nostri servizi.",
+      btn_back: "Torna alla home"
+    }
+  };
+
+  function setLanguage(lang) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.translate').forEach(el => {
+      const key = el.dataset.key;
+      if (translations[lang] && translations[lang][key]) {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.placeholder = translations[lang][key];
+        } else {
+          el.textContent = translations[lang][key];
+        }
+      }
+    });
+    const select = document.getElementById('lang-select');
+    if (select) select.value = lang;
+    localStorage.setItem('lang', lang);
+  }
+
+  window.onload = () => {
+    const saved = localStorage.getItem('lang') || 'en';
+    setLanguage(saved);
+  };
+
+  document.getElementById('lang-select')?.addEventListener('change', function() {
+    setLanguage(this.value);
+  });
+</script>
+<script src="js/supabase-env.js"></script>
+<script type="module" src="js/nav-auth.js"></script>
+</body>
+</html>

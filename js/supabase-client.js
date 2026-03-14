@@ -1,0 +1,182 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const config = window.__SUPABASE_CONFIG__ || {};
+const authRedirectUrl = window.__AUTH_REDIRECT_URL__ || window.AUTH_REDIRECT_URL || null;
+
+if (!config.url || !config.anonKey) {
+  throw new Error("Missing Supabase configuration. Ensure js/supabase-env.js loads first.");
+}
+
+export const supabase = createClient(config.url, config.anonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});
+
+export async function getSession() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  return data.session;
+}
+
+export async function requireAuth(redirectTo = "auth.html") {
+  const session = await getSession();
+  if (!session) {
+    const next = encodeURIComponent(window.location.pathname.split("/").pop() || "dashboard.html");
+    window.location.href = `${redirectTo}?next=${next}`;
+    return null;
+  }
+  return session;
+}
+
+export function onAuthStateChange(callback) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(session);
+  });
+  return () => data.subscription.unsubscribe();
+}
+
+export async function signUpWithEmail({ email, password, username }) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        username: username || null,
+      },
+      emailRedirectTo: authRedirectUrl || `${window.location.origin}/auth.html`,
+    },
+  });
+
+  if (error) throw error;
+
+  // If email confirmation is disabled, a session may already exist.
+  const userId = data.user?.id;
+  if (userId) {
+    await upsertProfile(userId, {
+      username: username || null,
+    });
+  }
+
+  return data;
+}
+
+export async function signInWithEmail({ email, password }) {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return data;
+}
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+export async function upsertProfile(userId, payload = {}) {
+  const { error } = await supabase.from("profiles").upsert(
+    {
+      id: userId,
+      ...payload,
+    },
+    { onConflict: "id" }
+  );
+
+  if (error) throw error;
+}
+
+export async function getProfile(userId) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, created_at, username, full_name, address, preferred_contact, notify_by_email")
+    .eq("id", userId)
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function getAppRole() {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!user) return "customer";
+
+  const { data, error } = await supabase
+    .from("app_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    const message = String(error.message || "").toLowerCase();
+    // If the schema migration has not been run yet, default safely to customer.
+    if (message.includes("could not find the table") || message.includes("app_roles")) {
+      return "customer";
+    }
+    throw error;
+  }
+  return data?.role || "customer";
+}
+
+export async function isAdmin() {
+  const role = await getAppRole();
+  return role === "admin";
+}
+
+export async function getAdminAnalytics() {
+  const { data, error } = await supabase.rpc("get_admin_analytics");
+  if (error) throw error;
+  return data;
+}
+
+export async function setSubscriptionPreference({ enabled, planCode = null, notes = null }) {
+  const { data, error } = await supabase.rpc("set_subscription_preference", {
+    p_enabled: enabled,
+    p_plan_code: planCode,
+    p_notes: notes,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function setNewsletterSubscription(subscribed) {
+  const { data, error } = await supabase.rpc("set_newsletter_subscription", {
+    p_subscribed: subscribed,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function getNewsletterSubscription(userId) {
+  const { data, error } = await supabase
+    .from("newsletter_subscriptions")
+    .select("subscribed, updated_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    const message = String(error.message || "").toLowerCase();
+    if (message.includes("could not find the table") || message.includes("newsletter_subscriptions")) {
+      return null;
+    }
+    throw error;
+  }
+
+  return data;
+}
+
+export async function subscribeNewsletterAnonymous(email) {
+  const { data, error } = await supabase.rpc("subscribe_newsletter_anonymous", {
+    p_email: email,
+  });
+
+  if (error) throw error;
+  return data;
+}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal | Maxcren Music Services</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f13;
+      --panel: #171d26;
+      --soft: #202a38;
+      --border: #2f3d52;
+      --text: #ebf1ff;
+      --muted: #9cb0cc;
+      --accent: #2fd5a9;
+      --accent2: #2c9dff;
+      --warning: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(47,213,169,0.12), transparent 30%),
+        radial-gradient(circle at 86% 16%, rgba(44,157,255,0.14), transparent 32%),
+        linear-gradient(180deg, #0a0e14, #070a10);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 13, 19, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    h1 { margin: 0; font-size: 1.1rem; }
+    p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .actions { display: flex; gap: 0.6rem; }
+    .button {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .layout {
+      width: min(1300px, 100%);
+      margin: 1.1rem auto 2rem;
+      padding: 0 1rem;
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding: 1rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.8rem;
+      font-size: 1rem;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(100px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--soft);
+      padding: 0.7rem;
+    }
+
+    .kpi h3 {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi p {
+      margin: 0.35rem 0 0;
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      padding: 0.55rem 0.45rem;
+      vertical-align: top;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    select {
+      border: 1px solid var(--border);
+      background: #121925;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.35rem 0.45rem;
+      font-size: 0.84rem;
+    }
+
+    .muted { color: var(--muted); }
+    .warn { color: var(--warning); }
+
+    .full { grid-column: 1 / -1; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Admin Portal</h1>
+      <p>Operations, ticket workflow, and customer analytics</p>
+    </div>
+    <div class="actions">
+      <a class="button" href="dashboard.html">Customer Dashboard</a>
+      <a class="button" href="index.html">Main Site</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card full">
+      <h2>Analytics</h2>
+      <div class="kpis" id="kpi-grid">
+        <div class="kpi"><h3>Active Customers</h3><p id="kpi-active-customers">0</p></div>
+        <div class="kpi"><h3>Repeat Clients</h3><p id="kpi-repeat-clients">0</p></div>
+        <div class="kpi"><h3>Total Requests</h3><p id="kpi-total-requests">0</p></div>
+        <div class="kpi"><h3>Pending Approval</h3><p id="kpi-pending">0</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Service Pattern Breakdown</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Requests</th>
+          </tr>
+        </thead>
+        <tbody id="pattern-body">
+          <tr><td colspan="2" class="muted">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Recent Notifications</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Request</th>
+            <th>Channel</th>
+            <th>Status</th>
+            <th>Sent At</th>
+          </tr>
+        </thead>
+        <tbody id="notifications-body">
+          <tr><td colspan="4" class="muted">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card full">
+      <h2>Manage Service Requests</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Email Alerts</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody id="admin-requests-body">
+          <tr><td colspan="7" class="muted">Loading...</td></tr>
+        </tbody>
+      </table>
+      <p id="admin-feedback" class="warn"></p>
+    </section>
+  </main>
+
+  <script src="js/supabase-env.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

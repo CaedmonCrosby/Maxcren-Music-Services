@@ -1,0 +1,155 @@
+import { getSession, onAuthStateChange, signOut } from "./supabase-client.js";
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function firstAccountTrigger() {
+  return byId("account-btn") || byId("user-btn") || byId("login-btn");
+}
+
+function closeDropdown() {
+  const dropdown = byId("account-dropdown");
+  if (dropdown) dropdown.style.display = "none";
+}
+
+function setManageLink(session) {
+  const manageLink = byId("manage-account-link");
+  if (!manageLink) return;
+
+  if (session) {
+    manageLink.textContent = "Dashboard";
+    manageLink.href = "dashboard.html";
+  } else {
+    manageLink.textContent = "Manage Account";
+    manageLink.href = "auth.html";
+  }
+}
+
+function setLogoutVisibility(session) {
+  const logoutLink = byId("logout-link");
+  if (!logoutLink) return;
+  logoutLink.style.display = session ? "block" : "none";
+}
+
+function setAccountTooltip(session) {
+  const trigger = firstAccountTrigger();
+  if (!trigger) return;
+
+  if (session) {
+    trigger.setAttribute("title", `Signed in as ${session.user.email}`);
+    trigger.setAttribute("aria-label", "Account");
+  } else {
+    trigger.setAttribute("title", "Login or create account");
+    trigger.setAttribute("aria-label", "Login or create account");
+  }
+}
+
+function wireOpenAccount(currentSessionRef) {
+  const trigger = firstAccountTrigger();
+  const dropdown = byId("account-dropdown");
+
+  if (!trigger) return;
+
+  trigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (!currentSessionRef.value) {
+      window.location.href = "auth.html";
+      return;
+    }
+
+    if (!dropdown) {
+      window.location.href = "dashboard.html";
+      return;
+    }
+
+    dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+  });
+}
+
+function wireLogout(currentSessionRef) {
+  const oldLogout = byId("logout-link");
+  if (!oldLogout) return;
+
+  // Clone to remove any old inline listeners that were doing mock sign-out behavior.
+  const logoutLink = oldLogout.cloneNode(true);
+  oldLogout.replaceWith(logoutLink);
+
+  logoutLink.addEventListener(
+    "click",
+    async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (!currentSessionRef.value) {
+        window.location.href = "auth.html";
+        return;
+      }
+
+      try {
+        await signOut();
+        window.location.href = "auth.html";
+      } catch (error) {
+        // eslint-disable-next-line no-alert
+        alert(error.message || "Unable to sign out right now.");
+      }
+    },
+    { capture: true }
+  );
+}
+
+function wireGlobalClose() {
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#account-btn") && !event.target.closest("#user-btn") && !event.target.closest("#login-btn") && !event.target.closest("#account-dropdown")) {
+      closeDropdown();
+    }
+  });
+}
+
+function wireDirectLoginLinks() {
+  const loginLikeButtons = document.querySelectorAll("[id='login-btn'], .login-link");
+  loginLikeButtons.forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.location.href = "auth.html";
+    });
+  });
+}
+
+async function initNavAuth() {
+  const currentSessionRef = { value: null };
+
+  const refresh = async () => {
+    try {
+      const session = await getSession();
+      currentSessionRef.value = session;
+      setManageLink(session);
+      setLogoutVisibility(session);
+      setAccountTooltip(session);
+    } catch (_error) {
+      currentSessionRef.value = null;
+      setManageLink(null);
+      setLogoutVisibility(null);
+      setAccountTooltip(null);
+    }
+  };
+
+  wireOpenAccount(currentSessionRef);
+  wireGlobalClose();
+  wireDirectLoginLinks();
+  wireLogout(currentSessionRef);
+
+  await refresh();
+
+  onAuthStateChange((session) => {
+    currentSessionRef.value = session;
+    setManageLink(session);
+    setLogoutVisibility(session);
+    setAccountTooltip(session);
+    if (!session) closeDropdown();
+  });
+}
+
+initNavAuth();

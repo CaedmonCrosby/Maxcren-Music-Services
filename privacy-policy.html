@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy - Maxcren Music Services. How we collect, use, and protect your personal information.">
+  <title>Privacy Policy | Maxcren Music Services</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
+      --accent-red: #ff2d55;
+      --accent-red-dark: #d91e48;
+      --accent-green: #00ff9d;
+      --accent-green-dark: #00cc7a;
+      --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column; }
+    main { flex:1; }
+
+    .left-tab {
+      position:fixed; left:0; top:50%; transform:translateY(-50%);
+      width:38px; height:203px; background:#161616; border-radius:0 15px 15px 0;
+      display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px;
+      z-index:9999; box-shadow:3px 0 10px rgba(0,0,0,0.3); padding:5px 0;
+    }
+    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:var(--transition); color:var(--text); text-decoration:none; }
+    .left-tab a:hover { background:rgba(255,255,255,0.05); transform:translateX(2px); }
+    .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
+    .left-tab .fa-spotify { color:#1DB954; }
+    .left-tab .fa-youtube { color:#FF0000; }
+    .left-tab .fa-amazon { color:#00AEEF; }
+    .left-tab a::after, .left-tab a:hover::after { display:none !important; width:0 !important; }
+
+    nav {
+      position:fixed; top:0; width:100%; background:rgba(15,15,15,0.92); backdrop-filter:blur(16px);
+      z-index:1000; padding:1.2rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center;
+    }
+    nav.scrolled { padding:0.9rem 5%; background:rgba(15,15,15,0.98); }
+
+    .logo { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; color:white; text-decoration:none; position:relative; }
+    .logo::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:white; transition:width 0.4s ease; }
+    .logo:hover::after { width:100%; }
+
+    .nav-links-wrapper { position:relative; flex:1; display:flex; justify-content:flex-end; }
+    .nav-links { display:flex; align-items:center; gap:1.75rem; }
+    .nav-links a { color:var(--text-soft); text-decoration:none; font-weight:500; font-size:1rem; position:relative; transition:var(--transition); }
+    .nav-links a:hover { color:white; }
+    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
+    .nav-links a:hover::after { width:100%; }
+
+    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
+    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
+    .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
+    .account-btn:hover { color:white; }
+    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
+    .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
+    .logout { color:#ff6b6b !important; }
+    .logout:hover { color:#ff8787 !important; }
+
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
+    .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
+
+    .main-content {
+      max-width:900px; margin:0 auto; padding:120px 5% 80px;
+    }
+    .main-content h1 {
+      font-size:clamp(2.5rem,5vw,4rem); font-weight:800; margin-bottom:1.5rem;
+      background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
+      background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+      animation:gradient-shift 6s ease-in-out infinite;
+    }
+    .main-content h2 {
+      font-size:1.5rem; font-weight:700; color:white; margin:2rem 0 0.8rem;
+      background:none; -webkit-background-clip:unset; background-clip:unset; -webkit-text-fill-color:unset;
+      animation:none; text-align:left;
+    }
+    .main-content h3 {
+      font-size:1.2rem; font-weight:600; color:white; margin:1.5rem 0 0.6rem;
+    }
+    .main-content h4 {
+      font-size:1.05rem; font-weight:600; color:white; margin:1.2rem 0 0.5rem;
+    }
+    .main-content p { color:var(--text-soft); font-size:1rem; line-height:1.7; margin-bottom:1rem; }
+    .main-content ul { list-style:disc; padding-left:1.5rem; margin-bottom:1rem; }
+    .main-content li { color:var(--text-soft); font-size:1rem; line-height:1.7; margin-bottom:0.4rem; }
+    .main-content a { color:var(--accent-green); text-decoration:none; }
+    .main-content a:hover { text-decoration:underline; }
+    .main-content strong { color:white; }
+    .legal-note { margin-top:2rem; font-size:0.95rem; color:var(--text-soft); }
+
+    .footer-column a { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s; }
+    .footer-column a:hover { color:white; text-shadow:0 0 8px rgba(255,255,255,0.6); }
+    footer a { text-decoration:none; }
+    .footer-link { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s ease; }
+    .footer-link:hover { color:white; }
+    .footer-social a::after, .footer-social a:hover::after { display:none !important; width:0 !important; }
+    .footer-social a:hover { background:rgba(255,255,255,0.05); }
+
+    @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+    @keyframes glow-pulse { 0% { box-shadow:0 0 4px rgba(0,255,157,0.1); } 50% { box-shadow:0 0 8px rgba(0,255,157,0.7),0 0 18px rgba(0,255,157,0.9),0 0 32px rgba(0,255,157,0.5); } 100% { box-shadow:0 0 4px rgba(0,255,157,0.1); } }
+    @keyframes gradient-flow { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
+
+    @media (max-width:768px) {
+      nav { padding:1rem 5%; flex-direction:column; gap:1rem; }
+      .nav-links { gap:1.5rem; }
+      .left-tab { width:48px; height:200px; gap:16px; }
+      .left-tab a { width:38px; height:38px; }
+      .left-tab i { font-size:18px; }
+    }
+
+    .feedback-modal {
+      display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center;
+    }
+    .feedback-modal.active { display:flex; }
+    .feedback-modal-content {
+      background:#151515; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8);
+    }
+    .feedback-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
+    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:12px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
+    .feedback-modal-content button { width:100%; padding:1rem; background:linear-gradient(90deg,var(--accent-red),var(--accent-green)); color:white; border:none; border-radius:12px; font-weight:600; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+
+
+<nav id="nav" role="navigation">
+  <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
+  <div class="nav-links-wrapper">
+    <div class="nav-links" id="main-nav-links">
+      <a href="index.html" class="translate" data-key="nav_home">Home</a>
+      <a href="index.html#submit" class="translate" data-key="nav_submit">Mixing/Mastering</a>
+      <a href="about.html" class="translate" data-key="nav_why">About us</a>
+      <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright</a>
+    </div>
+    <button class="more-btn" id="more-btn" aria-label="More menu">More &#9660;</button>
+    <div class="more-dropdown" id="more-dropdown"></div>
+  </div>
+  <div class="nav-right">
+    <select id="lang-select" class="lang-select">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="it">Italiano</option>
+    </select>
+    <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
+      <i class="fa-regular fa-circle-user"></i>
+    </button>
+    <div id="account-dropdown" class="account-dropdown">
+      <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Manage Account</a>
+      <hr class="dropdown-divider">
+      <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
+    </div>
+  </div>
+</nav>
+
+<main class="main-content">
+  <h1>Privacy Policy</h1>
+  <p>Last updated: February 16, 2026</p>
+  <p>This Privacy Policy explains how Maxcren Music Services ("we", "us", or "our") collects, uses, shares, and protects your personal information when you visit our website (maxcrenmusicservices.com), submit tracks for mastering, or contact us. By using our services, you agree to the practices described here.</p>
+  <p>We use Your Personal Data to provide and improve the Service. By using the Service, You agree to the collection and use of information in accordance with this Privacy Policy.</p>
+
+  <h2>Interpretation and Definitions</h2>
+  <h3>Interpretation</h3>
+  <p>The words whose initial letters are capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.</p>
+  <h3>Definitions</h3>
+  <p>For the purposes of this Privacy Policy:</p>
+  <ul>
+    <li><strong>Account</strong> means a unique account created for You to access our Service or parts of our Service.</li>
+    <li><strong>Affiliate</strong> means an entity that controls, is controlled by, or is under common control with a party, where "control" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.</li>
+    <li><strong>Company</strong> (referred to as either "the Company", "We", "Us" or "Our" in this Privacy Policy) refers to Maxcren Music Services.</li>
+    <li><strong>Cookies</strong> are small files that are placed on Your computer, mobile device or any other device by a website, containing the details of Your browsing history on that website among its many uses.</li>
+    <li><strong>Country</strong> refers to: South Carolina, United States</li>
+    <li><strong>Device</strong> means any device that can access the Service such as a computer, a cell phone or a digital tablet.</li>
+    <li><strong>Personal Data</strong> (or "Personal Information") is any information that relates to an identified or identifiable individual. We use "Personal Data" and "Personal Information" interchangeably unless a law uses a specific term.</li>
+    <li><strong>Service</strong> refers to the Website.</li>
+    <li><strong>Service Provider</strong> means any natural or legal person who processes the data on behalf of the Company. It refers to third-party companies or individuals employed by the Company to facilitate the Service, to provide the Service on behalf of the Company, to perform services related to the Service or to assist the Company in analyzing how the Service is used.</li>
+    <li><strong>Usage Data</strong> refers to data collected automatically, either generated by the use of the Service or from the Service infrastructure itself (for example, the duration of a page visit).</li>
+    <li><strong>Website</strong> refers to Maxcren Music Services, accessible from <a href="https://maxcren.netlify.app" rel="external nofollow noopener" target="_blank">maxcren.netlify.app</a>.</li>
+    <li><strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.</li>
+  </ul>
+
+  <h2>Collecting and Using Your Personal Data</h2>
+  <h3>Types of Data Collected</h3>
+  <h4>Personal Data</h4>
+  <p>While using Our Service, We may ask You to provide Us with certain personally identifiable information that can be used to contact or identify You. Personally identifiable information may include, but is not limited to:</p>
+  <ul>
+    <li>Email address</li>
+    <li>First name and last name</li>
+    <li>Phone number</li>
+  </ul>
+
+  <h4>Usage Data</h4>
+  <p>Usage Data is collected automatically when using the Service.</p>
+  <p>Usage Data may include information such as Your Device's Internet Protocol address (e.g. IP address), browser type, browser version, the pages of our Service that You visit, the time and date of Your visit, the time spent on those pages, unique device identifiers and other diagnostic data.</p>
+  <p>When You access the Service by or through a mobile device, We may collect certain information automatically, including, but not limited to, the type of mobile device You use, Your mobile device's unique ID, the IP address of Your mobile device, Your mobile operating system, the type of mobile Internet browser You use, unique device identifiers and other diagnostic data.</p>
+  <p>We may also collect information that Your browser sends whenever You visit Our Service or when You access the Service by or through a mobile device.</p>
+
+  <h4>Tracking Technologies and Cookies</h4>
+  <p>We use Cookies and similar tracking technologies to track the activity on Our Service and store certain information. Tracking technologies We use include beacons, tags, and scripts to collect and track information and to improve and analyze Our Service. The technologies We use may include:</p>
+  <ul>
+    <li><strong>Cookies or Browser Cookies.</strong> A cookie is a small file placed on Your Device. You can instruct Your browser to refuse all Cookies or to indicate when a Cookie is being sent. However, if You do not accept Cookies, You may not be able to use some parts of our Service.</li>
+    <li><strong>Web Beacons.</strong> Certain sections of our Service and our emails may contain small electronic files known as web beacons (also referred to as clear gifs, pixel tags, and single-pixel gifs) that permit the Company, for example, to count users who have visited those pages or opened an email and for other related website statistics (for example, recording the popularity of a certain section and verifying system and server integrity).</li>
+  </ul>
+  <p>Cookies can be "Persistent" or "Session" Cookies. Persistent Cookies remain on Your personal computer or mobile device when You go offline, while Session Cookies are deleted as soon as You close Your web browser.</p>
+  <p>Where required by law, we use non-essential cookies (such as analytics, advertising, and remarketing cookies) only with Your consent. You can withdraw or change Your consent at any time using Our cookie preferences tool (if available) or through Your browser/device settings. Withdrawing consent does not affect the lawfulness of processing based on consent before its withdrawal.</p>
+  <p>We use both Session and Persistent Cookies for the purposes set out below:</p>
+  <ul>
+    <li>
+      <strong>Necessary / Essential Cookies</strong><br>
+      Type: Session Cookies<br>
+      Administered by: Us<br>
+      Purpose: These Cookies are essential to provide You with services available through the Website and to enable You to use some of its features. They help to authenticate users and prevent fraudulent use of user accounts. Without these Cookies, the services that You have asked for cannot be provided, and We only use these Cookies to provide You with those services.
+    </li>
+    <li>
+      <strong>Cookies Policy / Notice Acceptance Cookies</strong><br>
+      Type: Persistent Cookies<br>
+      Administered by: Us<br>
+      Purpose: These Cookies identify if users have accepted the use of cookies on the Website.
+    </li>
+    <li>
+      <strong>Functionality Cookies</strong><br>
+      Type: Persistent Cookies<br>
+      Administered by: Us<br>
+      Purpose: These Cookies allow Us to remember choices You make when You use the Website, such as remembering your login details or language preference. The purpose of these Cookies is to provide You with a more personal experience and to avoid You having to re-enter your preferences every time You use the Website.
+    </li>
+  </ul>
+  <p>For more information about the cookies we use and your choices regarding cookies, please visit our Cookies Policy or the Cookies section of Our Privacy Policy.</p>
+
+  <h3>Use of Your Personal Data</h3>
+  <p>The Company may use Personal Data for the following purposes:</p>
+  <ul>
+    <li><strong>To provide and maintain our Service</strong>, including to monitor the usage of our Service.</li>
+    <li><strong>To manage Your Account:</strong> to manage Your registration as a user of the Service. The Personal Data You provide can give You access to different functionalities of the Service that are available to You as a registered user.</li>
+    <li><strong>For the performance of a contract:</strong> the development, compliance and undertaking of the purchase contract for the products, items or services You have purchased or of any other contract with Us through the Service.</li>
+    <li><strong>To contact You:</strong> To contact You by email, telephone calls, SMS, or other equivalent forms of electronic communication, such as a mobile application's push notifications regarding updates or informative communications related to the functionalities, products or contracted services, including the security updates, when necessary or reasonable for their implementation.</li>
+    <li><strong>To provide You</strong> with news, special offers, and general information about other goods, services and events which We offer that are similar to those that you have already purchased or inquired about unless You have opted not to receive such information.</li>
+    <li><strong>To manage Your requests:</strong> To attend and manage Your requests to Us.</li>
+    <li><strong>For business transfers:</strong> We may use Your Personal Data to evaluate or conduct a merger, divestiture, restructuring, reorganization, dissolution, or other sale or transfer of some or all of Our assets, whether as a going concern or as part of bankruptcy, liquidation, or similar proceeding, in which Personal Data held by Us about our Service users is among the assets transferred.</li>
+    <li><strong>For other purposes</strong>: We may use Your information for other purposes, such as data analysis, identifying usage trends, determining the effectiveness of our promotional campaigns and to evaluate and improve our Service, products, services, marketing and your experience.</li>
+  </ul>
+  <p>We may share Your Personal Data in the following situations:</p>
+  <ul>
+    <li><strong>With Service Providers:</strong> We may share Your Personal Data with Service Providers to monitor and analyze the use of our Service, to contact You.</li>
+    <li><strong>For business transfers:</strong> We may share or transfer Your Personal Data in connection with, or during negotiations of, any merger, sale of Company assets, financing, or acquisition of all or a portion of Our business to another company.</li>
+    <li><strong>With Affiliates:</strong> We may share Your Personal Data with Our affiliates, in which case we will require those affiliates to honor this Privacy Policy. Affiliates include Our parent company and any other subsidiaries, joint venture partners or other companies that We control or that are under common control with Us.</li>
+    <li><strong>With business partners:</strong> We may share Your Personal Data with Our business partners to offer You certain products, services or promotions.</li>
+    <li><strong>With other users:</strong> If Our Service offers public areas, when You share Personal Data or otherwise interact in the public areas with other users, such information may be viewed by all users and may be publicly distributed outside.</li>
+    <li><strong>With Your consent</strong>: We may disclose Your Personal Data for any other purpose with Your consent.</li>
+  </ul>
+
+  <h3>Accounts, Customer Portal, and Newsletter Subscriptions</h3>
+  <p>If You create an account, We process account and customer portal data to authenticate You, keep You signed in, and provide access to account-only features such as service request tracking, file access, order status updates, and communication preferences.</p>
+  <p>Portal data may include Your account email, profile details (such as full name, address, and preferred contact method), service request metadata, uploaded files, and status history. We use this data to deliver services, improve support quality, and maintain operational records.</p>
+  <p>We also offer newsletter and announcement subscriptions. Logged-in users can subscribe or unsubscribe using their account. When You subscribe, We process Your account email and subscription status to send updates, service announcements, and relevant offers. You may opt out at any time from Your account portal or by contacting Us.</p>
+  <p>Transactional messages about active service requests may still be sent when necessary to deliver contracted services, even if You opt out of marketing-style newsletter communications.</p>
+
+  <h3>Third-Party Authentication and Infrastructure</h3>
+  <p>Our account system uses Supabase for authentication, session handling, and secure data storage. Supabase may process technical and account-related data (such as email address, authentication logs, and session tokens) as our service provider solely to provide infrastructure on our behalf.</p>
+  <p>We do not expose service-role credentials publicly. Client applications use restricted public keys and access controls enforced through database policies.</p>
+
+  <h3>Retention of Your Personal Data</h3>
+  <p>The Company will retain Your Personal Data only for as long as is necessary for the purposes set out in this Privacy Policy. We will retain and use Your Personal Data to the extent necessary to comply with our legal obligations (for example, if We are required to retain Your data to comply with applicable laws), resolve disputes, and enforce our legal agreements and policies.</p>
+  <p>Where possible, We apply shorter retention periods and/or reduce identifiability by deleting, aggregating, or anonymizing data. Unless otherwise stated, the retention periods below are maximum periods ("up to") and We may delete or anonymize data sooner when it is no longer needed for the relevant purpose. We apply different retention periods to different categories of Personal Data based on the purpose of processing and legal obligations:</p>
+  <ul>
+    <li>Account Information
+      <ul><li>User Accounts: retained for the duration of your account relationship plus up to 24 months after account closure to handle any post-termination issues or resolve disputes.</li></ul>
+    </li>
+    <li>Customer Support Data
+      <ul>
+        <li>Support tickets and correspondence: up to 24 months from the date of ticket closure to resolve follow-up inquiries, track service quality, and defend against potential legal claims</li>
+        <li>Chat transcripts: up to 24 months for quality assurance and staff training purposes.</li>
+      </ul>
+    </li>
+    <li>Usage Data
+      <ul>
+        <li>Website analytics data (cookies, IP addresses, device identifiers): up to 24 months from the date of collection, which allows us to analyze trends while respecting privacy principles.</li>
+        <li>Server logs (IP addresses, access times): up to 24 months for security monitoring and troubleshooting purposes.</li>
+      </ul>
+    </li>
+  </ul>
+  <p>Usage Data is retained in accordance with the retention periods described above, and may be retained longer only where necessary for security, fraud prevention, or legal compliance.</p>
+  <p>We may retain Personal Data beyond the periods stated above for different reasons:</p>
+  <ul>
+    <li>Legal obligation: We are required by law to retain specific data (e.g., financial records for tax authorities).</li>
+    <li>Legal claims: Data is necessary to establish, exercise, or defend legal claims.</li>
+    <li>Your explicit request: You ask Us to retain specific information.</li>
+    <li>Technical limitations: Data exists in backup systems that are scheduled for routine deletion.</li>
+  </ul>
+  <p>You may request information about how long We will retain Your Personal Data by contacting Us.</p>
+  <p>When retention periods expire, We securely delete or anonymize Personal Data according to the following procedures:</p>
+  <ul>
+    <li>Deletion: Personal Data is removed from Our systems and no longer actively processed.</li>
+    <li>Backup retention: Residual copies may remain in encrypted backups for a limited period consistent with our backup retention schedule and are not restored except where necessary for security, disaster recovery, or legal compliance.</li>
+    <li>Anonymization: In some cases, We convert Personal Data into anonymous statistical data that cannot be linked back to You. This anonymized data may be retained indefinitely for research and analytics.</li>
+  </ul>
+
+  <h3>Transfer of Your Personal Data</h3>
+  <p>Your information, including Personal Data, is processed at the Company's operating offices and in any other places where the parties involved in the processing are located. It means that this information may be transferred to — and maintained on — computers located outside of Your state, province, country or other governmental jurisdiction where the data protection laws may differ from those from Your jurisdiction.</p>
+  <p>Where required by applicable law, We will ensure that international transfers of Your Personal Data are subject to appropriate safeguards and supplementary measures where appropriate. The Company will take all steps reasonably necessary to ensure that Your data is treated securely and in accordance with this Privacy Policy and no transfer of Your Personal Data will take place to an organization or a country unless there are adequate controls in place including the security of Your data and other personal information.</p>
+
+  <h3>Delete Your Personal Data</h3>
+  <p>You have the right to delete or request that We assist in deleting the Personal Data that We have collected about You.</p>
+  <p>Our Service may give You the ability to delete certain information about You from within the Service.</p>
+  <p>You may update, amend, or delete Your information at any time by signing in to Your Account, if you have one, and visiting the account settings section that allows you to manage Your personal information. You may also contact Us to request access to, correct, or delete any Personal Data that You have provided to Us.</p>
+  <p>Please note, however, that We may need to retain certain information when we have a legal obligation or lawful basis to do so.</p>
+
+  <h3>Disclosure of Your Personal Data</h3>
+  <h4>Business Transactions</h4>
+  <p>If the Company is involved in a merger, acquisition or asset sale, Your Personal Data may be transferred. We will provide notice before Your Personal Data is transferred and becomes subject to a different Privacy Policy.</p>
+  <h4>Law enforcement</h4>
+  <p>Under certain circumstances, the Company may be required to disclose Your Personal Data if required to do so by law or in response to valid requests by public authorities (e.g. a court or a government agency).</p>
+  <h4>Other legal requirements</h4>
+  <p>The Company may disclose Your Personal Data in the good faith belief that such action is necessary to:</p>
+  <ul>
+    <li>Comply with a legal obligation</li>
+    <li>Protect and defend the rights or property of the Company</li>
+    <li>Prevent or investigate possible wrongdoing in connection with the Service</li>
+    <li>Protect the personal safety of Users of the Service or the public</li>
+    <li>Protect against legal liability</li>
+  </ul>
+
+  <h3>Security of Your Personal Data</h3>
+  <p>The security of Your Personal Data is important to Us, but remember that no method of transmission over the Internet, or method of electronic storage is 100% secure. While We strive to use commercially reasonable means to protect Your Personal Data, We cannot guarantee its absolute security.</p>
+
+  <h2>Children's Privacy</h2>
+  <p>Our Service does not address anyone under the age of 16. We do not knowingly collect personally identifiable information from anyone under the age of 16. If You are a parent or guardian and You are aware that Your child has provided Us with Personal Data, please contact Us. If We become aware that We have collected Personal Data from anyone under the age of 16 without verification of parental consent, We take steps to remove that information from Our servers.</p>
+  <p>If We need to rely on consent as a legal basis for processing Your information and Your country requires consent from a parent, We may require Your parent's consent before We collect and use that information.</p>
+
+  <h2>Links to Other Websites</h2>
+  <p>Our Service may contain links to other websites that are not operated by Us. If You click on a third party link, You will be directed to that third party's site. We strongly advise You to review the Privacy Policy of every site You visit.</p>
+  <p>We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.</p>
+
+  <h2>Changes to this Privacy Policy</h2>
+  <p>We may update Our Privacy Policy from time to time. We will notify You of any changes by posting the new Privacy Policy on this page.</p>
+  <p>We will let You know via email and/or a prominent notice on Our Service, prior to the change becoming effective and update the "Last updated" date at the top of this Privacy Policy.</p>
+  <p>You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.</p>
+
+  <h2>Contact Us</h2>
+  <p>If you have any questions about this Privacy Policy, You can contact us:</p>
+  <ul>
+    <li>By email: <a href="mailto:caedcros@gmail.com">caedcros@gmail.com</a></li>
+  </ul>
+  <p class="legal-note">For information about acceptable use of our services, please see our <a href="terms-of-service.html">Terms of Service</a>.</p>
+</main>
+
+<div class="feedback-modal" id="feedbackModal">
+  <div class="feedback-modal-content">
+    <h3 class="translate" data-key="feedback_title">Submit Feedback</h3>
+    <textarea name="feedback" class="translate" data-key="feedback_placeholder" placeholder="Share your thoughts, suggestions, or experience..." required></textarea>
+    <button type="button" class="translate" data-key="btn_send_feedback" onclick="alert('Thank you for your feedback!'); document.getElementById('feedbackModal').classList.remove('active');">Send Feedback</button>
+  </div>
+</div>
+
+<footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:0.95rem;position:relative;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
+    <div style="flex:1 1 300px;max-width:340px;">
+      <h3 class="translate" data-key="hero_h1" style="font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:1.1rem;letter-spacing:-0.3px;">Maxcren Music Services</h3>
+      <p class="translate" data-key="footer_tagline" style="line-height:1.55;max-width:310px;color:var(--text-soft);">Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.</p>
+      <div class="footer-social" style="display:flex;gap:14px;margin-top:2.5rem;">
+        <a href="https://open.spotify.com/artist/3p5dBTaFQQSRJTzCV25Hzs" target="_blank" rel="noopener noreferrer" aria-label="Spotify" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-spotify" style="font-size:24px;color:#1DB954;"></i>
+        </a>
+        <a href="https://www.youtube.com/channel/UCKgiFe-FfKpIssWD2hFUqlg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-youtube" style="font-size:24px;color:#FF0000;"></i>
+        </a>
+        <a href="https://music.amazon.com/artists/B0DJ1RBSZ5/caedmon-crosby" target="_blank" rel="noopener noreferrer" aria-label="Amazon Music" style="width:42px;height:42px;background:#161616;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+          <i class="fa-brands fa-amazon" style="font-size:24px;color:#00AEEF;"></i>
+        </a>
+      </div>
+    </div>
+    <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+      <div>
+        <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
+        <ul style="list-style:none;padding:0;margin:0;">
+          <li><a href="mailto:support@maxcrenmusicservices.com?subject=Support%20Inquiry" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+          <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
+          <li><a href="FAQ.html" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_legal" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">LEGAL</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="privacy-policy.html" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
+          <li><a href="terms-of-service.html" class="footer-link">Terms of Service</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="about.html" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
+          <li><a href="mailto:caedcros@gmail.com" class="footer-link translate" data-key="footer_contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">SERVICES</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+          <li><a href="mixing-mastering.html" class="footer-link translate" data-key="footer_mixing">Audio Mixing &amp; Mastering</a></li>
+          <li><a href="copyright.html" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
+    <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;position:relative;z-index:1;">
+      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      document.getElementById('feedbackModal')?.classList.remove('active');
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  const accountBtn = document.getElementById('account-btn');
+  const accountDropdown = document.getElementById('account-dropdown');
+  if (accountBtn && accountDropdown) {
+    accountBtn.addEventListener('click', () => {
+      accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.account-btn') && !e.target.closest('.account-dropdown')) {
+      if (accountDropdown) accountDropdown.style.display = 'none';
+    }
+  });
+
+  const translations = {
+    en: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Home",
+      nav_submit: "Mixing/Mastering",
+      nav_why: "About us",
+      nav_copyright: "Copyright",
+      beta_text: "This site is still in its beta version and is being tested. Expect possible bugs or layout issues \u2014 please report them using the Feedback button if you notice anything.",
+      footer_help: "Help & Support",
+      footer_legal: "Legal",
+      footer_company: "Company",
+      footer_services: "Services",
+      contact_support: "Contact Support",
+      faq_btn: "FAQ",
+      footer_privacy: "Privacy Policy",
+      footer_about: "About Maxcren",
+      footer_contact: "Contact",
+      footer_mixing: "Audio Mixing & Mastering",
+      footer_copyright_service: "Copyright Registration",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",    },
+    fr: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Accueil",
+      nav_submit: "Soumettre une piste",
+      nav_why: "\u00c0 propos de nous",
+      beta_text: "Ce site est encore en version b\u00eata et est en cours de test.",
+      footer_help: "Aide & Support",
+      footer_legal: "L\u00e9gal",
+      footer_company: "Entreprise",
+      footer_services: "Services",
+      contact_support: "Contact Support",
+      faq_btn: "FAQ",
+      footer_privacy: "Politique de confidentialit\u00e9",
+      footer_about: "\u00c0 propos de Maxcren",
+      footer_contact: "Contact",
+      footer_mixing: "Mixage & Mastering Audio",
+      footer_copyright_service: "Enregistrement de droits d'auteur",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering humain professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",    },
+    es: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Inicio",
+      nav_submit: "Enviar pista",
+      nav_why: "Sobre nosotros",
+      beta_text: "Este sitio a\u00fan est\u00e1 en su versi\u00f3n beta.",
+      footer_help: "Ayuda y Soporte",
+      footer_legal: "Legal",
+      footer_company: "Empresa",
+      footer_services: "Servicios",
+      contact_support: "Contacto de Soporte",
+      faq_btn: "Preguntas Frecuentes",
+      footer_privacy: "Pol\u00edtica de Privacidad",
+      footer_about: "Sobre Maxcren",
+      footer_contact: "Contacto",
+      footer_mixing: "Mezcla y Mastering de Audio",
+      footer_copyright_service: "Registro de derechos de autor",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering humano profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",    },
+    de: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Startseite",
+      nav_submit: "Track einreichen",
+      nav_why: "\u00dcber uns",
+      beta_text: "Diese Seite ist noch in der Beta-Version und wird getestet.",
+      footer_help: "Hilfe & Support",
+      footer_legal: "Rechtliches",
+      footer_company: "Unternehmen",
+      footer_services: "Dienste",
+      contact_support: "Support kontaktieren",
+      faq_btn: "FAQ",
+      footer_privacy: "Datenschutzrichtlinie",
+      footer_about: "\u00dcber Maxcren",
+      footer_contact: "Kontakt",
+      footer_mixing: "Audio Mixing & Mastering",
+      footer_copyright_service: "Copyright-Registrierung",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Professionelles humanes Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",    },
+    it: {
+      hero_h1: "Maxcren Music Services",
+      nav_home: "Home",
+      nav_submit: "Invia traccia",
+      nav_why: "Chi siamo",
+      beta_text: "Questo sito \u00e8 ancora in versione beta e in fase di test.",
+      footer_help: "Aiuto & Supporto",
+      footer_legal: "Legale",
+      footer_company: "Azienda",
+      footer_services: "Servizi",
+      contact_support: "Contatta il Supporto",
+      faq_btn: "FAQ",
+      footer_privacy: "Politica sulla Privacy",
+      footer_about: "Chi \u00e8 Maxcren",
+      footer_contact: "Contatto",
+      footer_mixing: "Mixaggio & Mastering Audio",
+      footer_copyright_service: "Registrazione del copyright",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering umano professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",    }
+  };
+
+  function setLanguage(lang) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.translate').forEach(el => {
+      const key = el.dataset.key;
+      if (translations[lang] && translations[lang][key]) {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.placeholder = translations[lang][key];
+        } else {
+          el.textContent = translations[lang][key];
+        }
+      }
+    });
+    const select = document.getElementById('lang-select');
+    if (select) select.value = lang;
+    localStorage.setItem('lang', lang);
+  }
+
+  window.onload = () => {
+    const saved = localStorage.getItem('lang') || 'en';
+    setLanguage(saved);
+  };
+
+  document.getElementById('lang-select')?.addEventListener('change', function() {
+    setLanguage(this.value);
+  });
+  document.getElementById('feedbackModal')?.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+  });
+
+  document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('feedbackModal').classList.add('active');
+  });
+</script>
+<script src="js/supabase-env.js"></script>
+<script type="module" src="js/nav-auth.js"></script>
+</body>
+</html>
