@@ -178,107 +178,127 @@ alter table public.customer_subscriptions enable row level security;
 alter table public.subscription_plans enable row level security;
 alter table public.newsletter_subscriptions enable row level security;
 
+drop policy if exists "Users can read own app role" on public.app_roles;
 create policy "Users can read own app role"
   on public.app_roles
   for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can read their own profile" on public.profiles;
 create policy "Users can read their own profile"
   on public.profiles
   for select
   using (auth.uid() = id or public.is_admin());
 
+drop policy if exists "Users can insert their own profile" on public.profiles;
 create policy "Users can insert their own profile"
   on public.profiles
   for insert
   with check (auth.uid() = id);
 
+drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
   on public.profiles
   for update
   using (auth.uid() = id or public.is_admin())
   with check (auth.uid() = id or public.is_admin());
 
+drop policy if exists "Users can read own service requests" on public.service_requests;
 create policy "Users can read own service requests"
   on public.service_requests
   for select
   using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users can create own service requests" on public.service_requests;
 create policy "Users can create own service requests"
   on public.service_requests
   for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update own service requests" on public.service_requests;
 create policy "Users can update own service requests"
   on public.service_requests
   for update
   using (auth.uid() = user_id or public.is_admin())
   with check (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users can read own notifications" on public.notification_events;
 create policy "Users can read own notifications"
   on public.notification_events
   for select
   using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Admins can insert notifications" on public.notification_events;
 create policy "Admins can insert notifications"
   on public.notification_events
   for insert
   with check (public.is_admin());
 
+drop policy if exists "Users can read own subscription preferences" on public.subscription_preferences;
 create policy "Users can read own subscription preferences"
   on public.subscription_preferences
   for select
   using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users can insert own subscription preferences" on public.subscription_preferences;
 create policy "Users can insert own subscription preferences"
   on public.subscription_preferences
   for insert
   with check (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users can update own subscription preferences" on public.subscription_preferences;
 create policy "Users can update own subscription preferences"
   on public.subscription_preferences
   for update
   using (auth.uid() = user_id or public.is_admin())
   with check (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users can read own newsletter subscription" on public.newsletter_subscriptions;
 create policy "Users can read own newsletter subscription"
   on public.newsletter_subscriptions
   for select
   using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users can insert own newsletter subscription" on public.newsletter_subscriptions;
 create policy "Users can insert own newsletter subscription"
   on public.newsletter_subscriptions
   for insert
   with check (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Anonymous can subscribe to newsletter" on public.newsletter_subscriptions;
 create policy "Anonymous can subscribe to newsletter"
   on public.newsletter_subscriptions
   for insert
   with check (user_id is null);
 
+drop policy if exists "Users can update own newsletter subscription" on public.newsletter_subscriptions;
 create policy "Users can update own newsletter subscription"
   on public.newsletter_subscriptions
   for update
   using (auth.uid() = user_id or public.is_admin())
   with check (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users can read own subscriptions" on public.customer_subscriptions;
 create policy "Users can read own subscriptions"
   on public.customer_subscriptions
   for select
   using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Admins can manage subscriptions" on public.customer_subscriptions;
 create policy "Admins can manage subscriptions"
   on public.customer_subscriptions
   for all
   using (public.is_admin())
   with check (public.is_admin());
 
+drop policy if exists "Plans readable to authenticated" on public.subscription_plans;
 create policy "Plans readable to authenticated"
   on public.subscription_plans
   for select
   to authenticated
   using (true);
 
+drop policy if exists "Admins manage plans" on public.subscription_plans;
 create policy "Admins manage plans"
   on public.subscription_plans
   for all
