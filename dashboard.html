@@ -230,7 +230,7 @@
   </header>
 
   <main class="container">
-    <section class="card" style="grid-column: 1 / -1;">
+    <section id="section-overview" class="card" style="grid-column: 1 / -1;">
       <h2>Service Dashboard</h2>
       <div id="status-counts" class="status-grid">
         <div class="status-card"><h4>active</h4><p>0</p></div>
@@ -240,7 +240,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section id="section-requests" class="card">
       <h2>Submit and Track Service Requests</h2>
       <form id="ticket-form" class="form-grid" novalidate>
         <div class="field">
@@ -274,7 +274,7 @@
       <p id="ticket-feedback" class="feedback" role="status"></p>
     </section>
 
-    <section class="card">
+    <section id="section-profile" class="card">
       <h2>Profile and Notification Settings</h2>
       <form id="profile-form" class="form-grid" novalidate>
         <div class="field">
@@ -286,15 +286,11 @@
           <input id="profile-username" name="username" type="text">
         </div>
         <div class="field">
-          <label for="profile-address">Address</label>
-          <input id="profile-address" name="address" type="text">
-        </div>
-        <div class="field">
           <label for="profile-contact">Preferred contact method</label>
           <select id="profile-contact" name="preferred_contact">
             <option value="email">Email</option>
+            <option value="email_portal">Email + Portal</option>
             <option value="portal">Portal only</option>
-            <option value="phone">Phone</option>
           </select>
         </div>
         <label class="check">
@@ -307,11 +303,11 @@
 
       <h2 style="margin-top:1.4rem;">Portal Sections</h2>
       <div class="portal-links">
-        <a href="#">Services</a>
-        <a href="#">Devices</a>
-        <a href="#">Invoices</a>
-        <a href="#">Files</a>
-        <a href="#">Settings</a>
+        <a href="#section-overview">Overview</a>
+        <a href="#section-requests">Submit Requests</a>
+        <a href="#section-history">Request History</a>
+        <a href="#section-profile">Profile</a>
+        <a href="#section-newsletter">Newsletter</a>
       </div>
 
       <h2 style="margin-top:1.4rem;">Subscription Preference</h2>
@@ -337,7 +333,7 @@
       </form>
       <p id="subscription-feedback" class="feedback" role="status"></p>
 
-      <h2 style="margin-top:1.4rem;">Newsletter Updates and Announcements</h2>
+      <h2 id="section-newsletter" style="margin-top:1.4rem;">Newsletter Updates and Announcements</h2>
       <p style="color:var(--muted); margin:0 0 0.8rem;">Use one click to opt in or out with your existing account email.</p>
       <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
         <button id="newsletter-subscribe-btn" class="button primary" type="button">Subscribe with my account</button>
@@ -347,7 +343,7 @@
       <p id="newsletter-feedback" class="feedback" role="status"></p>
     </section>
 
-    <section class="card" style="grid-column: 1 / -1;">
+    <section id="section-history" class="card" style="grid-column: 1 / -1;">
       <h2>Request History</h2>
       <div class="table-wrap">
         <table>

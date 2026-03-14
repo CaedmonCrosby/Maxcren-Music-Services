@@ -1,5 +1,5 @@
-// Footer newsletter subscription handler
-import { subscribeNewsletterAnonymous } from './supabase-client.js';
+// Footer newsletter CTA: manage newsletter from the customer portal account.
+import { getSession } from './supabase-client.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const newsletterForm = document.getElementById('footer-newsletter-form');
@@ -9,44 +9,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!newsletterForm) return;
 
+  const next = encodeURIComponent('dashboard.html#section-newsletter');
+
+  if (emailInput) {
+    emailInput.style.display = 'none';
+    emailInput.disabled = true;
+    emailInput.removeAttribute('required');
+  }
+
+  if (submitBtn) {
+    submitBtn.textContent = 'Manage in Portal';
+  }
+
   newsletterForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const email = emailInput.value.trim();
-    if (!email) {
-      showMessage('Please enter your email address.', 'error');
-      return;
-    }
-
-    if (!isValidEmail(email)) {
-      showMessage('Please enter a valid email address.', 'error');
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Subscribing...';
-
     try {
-      await subscribeNewsletterAnonymous(email);
-      showMessage('Thank you for subscribing! You\'ll receive updates about our services.', 'success');
-      emailInput.value = '';
-    } catch (error) {
-      console.error('Newsletter subscription error:', error);
-      const message = String(error?.message || '').toLowerCase();
-      if (message.includes('invalid email format')) {
-        showMessage('Please enter a valid email address.', 'error');
-      } else if (message.includes('could not find the function') || message.includes('subscribe_newsletter_anonymous')) {
-        showMessage('Newsletter signup is not live yet. The Supabase SQL migration still needs to be run.', 'error');
-      } else if (message.includes('permission denied')) {
-        showMessage('Newsletter signup is blocked by a Supabase permission setting. Run the latest SQL migration and try again.', 'error');
-      } else {
-        showMessage('Failed to subscribe. Please try again later.', 'error');
-      }
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Subscribe';
+      const session = await getSession();
+      const target = session ? 'dashboard.html#section-newsletter' : `auth.html?next=${next}`;
+      window.location.href = target;
+    } catch (_error) {
+      window.location.href = `auth.html?next=${next}`;
     }
   });
+
+  showMessage('Newsletter preferences are now managed from your customer portal account.', 'success');
 
   function showMessage(text, type) {
     if (!messageDiv) return;
@@ -58,8 +45,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 5000);
   }
 
-  function isValidEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
-  }
 });

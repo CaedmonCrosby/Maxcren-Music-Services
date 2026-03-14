@@ -89,12 +89,29 @@ export async function upsertProfile(userId, payload = {}) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, created_at, username, full_name, address, preferred_contact, notify_by_email")
+    .select("id, created_at, username, full_name, preferred_contact, notify_by_email")
     .eq("id", userId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
-  return data;
+
+  if (data) {
+    return data;
+  }
+
+  const fallbackProfile = {
+    username: null,
+    full_name: null,
+    preferred_contact: "email",
+    notify_by_email: true,
+  };
+
+  await upsertProfile(userId, fallbackProfile);
+  return {
+    id: userId,
+    created_at: null,
+    ...fallbackProfile,
+  };
 }
 
 export async function getAppRole() {

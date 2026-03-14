@@ -42,17 +42,28 @@ function formatDate(value) {
 }
 
 async function loadProfile() {
+  if (emailEl) emailEl.textContent = currentUser.email || "Not set";
+
+  const fallbackUsername =
+    currentUser.user_metadata?.username ||
+    currentUser.user_metadata?.full_name ||
+    "Not set";
+
+  if (usernameEl) {
+    usernameEl.textContent = fallbackUsername;
+  }
+
   const profile = await getProfile(currentUser.id);
 
-  if (emailEl) emailEl.textContent = currentUser.email;
-  if (usernameEl) usernameEl.textContent = profile.username || "Not set";
+  if (usernameEl) {
+    usernameEl.textContent = profile?.username || fallbackUsername;
+  }
 
   if (profileForm) {
-    profileForm.full_name.value = profile.full_name || "";
-    profileForm.username.value = profile.username || "";
-    profileForm.address.value = profile.address || "";
-    profileForm.preferred_contact.value = profile.preferred_contact || "email";
-    profileForm.notify_by_email.checked = !!profile.notify_by_email;
+    profileForm.full_name.value = profile?.full_name || "";
+    profileForm.username.value = profile?.username || "";
+    profileForm.preferred_contact.value = profile?.preferred_contact || "email";
+    profileForm.notify_by_email.checked = profile ? !!profile.notify_by_email : true;
   }
 }
 
@@ -236,13 +247,14 @@ async function handleProfileSave(event) {
   const formData = new FormData(profileForm);
 
   try {
-    await upsertProfile(currentUser.id, {
+    const payload = {
       full_name: String(formData.get("full_name") || "").trim() || null,
       username: String(formData.get("username") || "").trim() || null,
-      address: String(formData.get("address") || "").trim() || null,
       preferred_contact: String(formData.get("preferred_contact") || "email").trim(),
       notify_by_email: formData.get("notify_by_email") === "on",
-    });
+    };
+
+    await upsertProfile(currentUser.id, payload);
 
     setFeedback(profileFeedback, "Profile saved.");
     await loadProfile();
