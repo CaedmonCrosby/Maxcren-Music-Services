@@ -4,7 +4,6 @@ import {
   getProfile,
   requireAuth,
   setNewsletterSubscription,
-  setSubscriptionPreference,
   signOut,
   supabase,
   upsertProfile,
@@ -18,8 +17,6 @@ const ticketFeedback = document.getElementById("ticket-feedback");
 const requestsBody = document.getElementById("requests-body");
 const profileForm = document.getElementById("profile-form");
 const profileFeedback = document.getElementById("profile-feedback");
-const subscriptionForm = document.getElementById("subscription-form");
-const subscriptionFeedback = document.getElementById("subscription-feedback");
 const newsletterSubscribeBtn = document.getElementById("newsletter-subscribe-btn");
 const newsletterUnsubscribeBtn = document.getElementById("newsletter-unsubscribe-btn");
 const newsletterStatus = document.getElementById("newsletter-status");
@@ -39,6 +36,16 @@ function setFeedback(el, message, isError = false) {
 function formatDate(value) {
   if (!value) return "-";
   return new Date(value).toLocaleString();
+}
+
+function setButtonLoading(button, loading, labelWhenIdle) {
+  if (!button) return;
+  if (!button.dataset.originalLabel) {
+    button.dataset.originalLabel = labelWhenIdle || button.textContent || "";
+  }
+
+  button.disabled = loading;
+  button.textContent = loading ? "Saving..." : button.dataset.originalLabel;
 }
 
 async function loadProfile() {
@@ -209,6 +216,7 @@ async function uploadAttachment(file) {
 async function handleTicketSubmit(event) {
   event.preventDefault();
   setFeedback(ticketFeedback, "");
+  const submitButton = ticketForm?.querySelector('button[type="submit"]');
 
   const formData = new FormData(ticketForm);
   const title = String(formData.get("title") || "").trim();
@@ -217,7 +225,13 @@ async function handleTicketSubmit(event) {
   const notifyByEmail = formData.get("notify_by_email") === "on";
   const file = formData.get("attachment");
 
+  if (!title || !category || !description) {
+    setFeedback(ticketFeedback, "Title, category, and description are required.", true);
+    return;
+  }
+
   try {
+    setButtonLoading(submitButton, true, "Submit request");
     const attachmentPath = file instanceof File && file.size > 0 ? await uploadAttachment(file) : null;
 
     const { error } = await supabase.from("service_requests").insert({
@@ -237,20 +251,27 @@ async function handleTicketSubmit(event) {
     await loadRequests();
   } catch (error) {
     setFeedback(ticketFeedback, error.message || "Could not submit request.", true);
+  } finally {
+    setButtonLoading(submitButton, false, "Submit request");
   }
 }
 
 async function handleProfileSave(event) {
   event.preventDefault();
   setFeedback(profileFeedback, "");
+  const submitButton = profileForm?.querySelector('button[type="submit"]');
 
   const formData = new FormData(profileForm);
 
   try {
+    setButtonLoading(submitButton, true, "Save profile");
+    const preferredContact = String(formData.get("preferred_contact") || "email").trim();
+    const allowedContacts = new Set(["email", "portal", "email_portal"]);
+
     const payload = {
       full_name: String(formData.get("full_name") || "").trim() || null,
       username: String(formData.get("username") || "").trim() || null,
-      preferred_contact: String(formData.get("preferred_contact") || "email").trim(),
+      preferred_contact: allowedContacts.has(preferredContact) ? preferredContact : "email",
       notify_by_email: formData.get("notify_by_email") === "on",
     };
 
@@ -260,25 +281,8 @@ async function handleProfileSave(event) {
     await loadProfile();
   } catch (error) {
     setFeedback(profileFeedback, error.message || "Could not save profile.", true);
-  }
-}
-
-async function handleSubscriptionSave(event) {
-  event.preventDefault();
-  setFeedback(subscriptionFeedback, "");
-
-  const formData = new FormData(subscriptionForm);
-
-  try {
-    await setSubscriptionPreference({
-      enabled: formData.get("enabled") === "on",
-      planCode: String(formData.get("plan_code") || "").trim() || null,
-      notes: String(formData.get("notes") || "").trim() || null,
-    });
-
-    setFeedback(subscriptionFeedback, "Subscription preference saved.");
-  } catch (error) {
-    setFeedback(subscriptionFeedback, error.message || "Could not save preference.", true);
+  } finally {
+    setButtonLoading(submitButton, false, "Save profile");
   }
 }
 
@@ -303,6 +307,9 @@ async function refreshNewsletterState() {
 async function toggleNewsletter(subscribed) {
   setFeedback(newsletterFeedback, "");
   try {
+    if (newsletterSubscribeBtn) newsletterSubscribeBtn.disabled = true;
+    if (newsletterUnsubscribeBtn) newsletterUnsubscribeBtn.disabled = true;
+
     const data = await setNewsletterSubscription(subscribed);
     renderNewsletterStatus(data);
     setFeedback(
@@ -311,6 +318,9 @@ async function toggleNewsletter(subscribed) {
     );
   } catch (error) {
     setFeedback(newsletterFeedback, error.message || "Unable to update newsletter preference.", true);
+  } finally {
+    if (newsletterSubscribeBtn) newsletterSubscribeBtn.disabled = false;
+    if (newsletterUnsubscribeBtn) newsletterUnsubscribeBtn.disabled = false;
   }
 }
 
@@ -325,7 +335,17 @@ async function init() {
     adminLink.style.display = "inline-flex";
   }
 
-  await Promise.all([loadProfile(), loadRequests()]);
+  const [profileResult, requestsResult] = await Promise.allSettled([loadProfile(), loadRequests()]);
+  if (profileResult.status === "rejected") {
+    setFeedback(profileFeedback, profileResult.reason?.message || "Unable to load profile settings.", true);
+  }
+  if (requestsResult.status === "rejected") {
+    setFeedback(ticketFeedback, requestsResult.reason?.message || "Unable to load request history.", true);
+    if (requestsBody) {
+      requestsBody.innerHTML = '<tr><td colspan="7">Unable to load requests right now.</td></tr>';
+    }
+  }
+
   await refreshNewsletterState();
 
   if (ticketForm) {
@@ -334,10 +354,6 @@ async function init() {
 
   if (profileForm) {
     profileForm.addEventListener("submit", handleProfileSave);
-  }
-
-  if (subscriptionForm) {
-    subscriptionForm.addEventListener("submit", handleSubscriptionSave);
   }
 
   if (newsletterSubscribeBtn) {

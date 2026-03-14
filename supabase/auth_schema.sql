@@ -408,15 +408,43 @@ begin
     raise exception 'email not found';
   end if;
 
-  insert into public.newsletter_subscriptions (user_id, email, subscribed, source)
-  values (v_user_id, v_email, p_subscribed, 'account')
-  on conflict (user_id)
-  do update set
-    email = excluded.email,
-    subscribed = excluded.subscribed,
-    source = excluded.source,
+  -- If a legacy footer row exists for this email, claim it for the authenticated user.
+  update public.newsletter_subscriptions
+  set
+    user_id = v_user_id,
+    subscribed = p_subscribed,
+    source = 'account',
     updated_at = now()
+  where email = v_email
+    and (user_id is null or user_id = v_user_id)
   returning * into v_row;
+
+  if found then
+    return v_row;
+  end if;
+
+  begin
+    insert into public.newsletter_subscriptions (user_id, email, subscribed, source)
+    values (v_user_id, v_email, p_subscribed, 'account')
+    on conflict (user_id)
+    do update set
+      email = excluded.email,
+      subscribed = excluded.subscribed,
+      source = excluded.source,
+      updated_at = now()
+    returning * into v_row;
+  exception
+    when unique_violation then
+      insert into public.newsletter_subscriptions (user_id, email, subscribed, source)
+      values (v_user_id, v_email, p_subscribed, 'account')
+      on conflict (email)
+      do update set
+        user_id = excluded.user_id,
+        subscribed = excluded.subscribed,
+        source = excluded.source,
+        updated_at = now()
+      returning * into v_row;
+  end;
 
   return v_row;
 end;

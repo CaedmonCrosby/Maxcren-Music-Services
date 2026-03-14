@@ -167,8 +167,46 @@ export async function setNewsletterSubscription(subscribed) {
     p_subscribed: subscribed,
   });
 
-  if (error) throw error;
-  return data;
+  if (!error) return data;
+
+  const message = String(error.message || "").toLowerCase();
+  const isLegacyEmailConflict =
+    message.includes("duplicate key value") && message.includes("newsletter_subscriptions_pkey");
+
+  if (!isLegacyEmailConflict) {
+    throw error;
+  }
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  const userEmail = user?.email;
+  if (!userEmail) {
+    throw new Error("Unable to resolve your account email for newsletter updates.");
+  }
+
+  if (subscribed) {
+    const { data: compatibilityData, error: compatibilityError } = await supabase.rpc(
+      "subscribe_newsletter_anonymous",
+      {
+        p_email: userEmail,
+      }
+    );
+
+    if (compatibilityError) throw compatibilityError;
+
+    return {
+      subscribed: true,
+      updated_at: compatibilityData?.updated_at || new Date().toISOString(),
+    };
+  }
+
+  throw new Error(
+    "Your newsletter record is from an older schema and needs a one-time migration before unsubscribe is available."
+  );
 }
 
 export async function getNewsletterSubscription(userId) {
