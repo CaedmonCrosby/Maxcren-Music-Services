@@ -517,6 +517,7 @@ insert into storage.buckets (id, name, public)
 values ('service-files', 'service-files', false)
 on conflict (id) do nothing;
 
+drop policy if exists "Users can upload own files" on storage.objects;
 create policy "Users can upload own files"
 on storage.objects
 for insert
@@ -526,6 +527,7 @@ with check (
   and auth.uid()::text = split_part(name, '/', 1)
 );
 
+drop policy if exists "Users can read own files" on storage.objects;
 create policy "Users can read own files"
 on storage.objects
 for select
@@ -535,6 +537,7 @@ using (
   and (auth.uid()::text = split_part(name, '/', 1) or public.is_admin())
 );
 
+drop policy if exists "Users can update own files" on storage.objects;
 create policy "Users can update own files"
 on storage.objects
 for update
@@ -548,6 +551,7 @@ with check (
   and (auth.uid()::text = split_part(name, '/', 1) or public.is_admin())
 );
 
+drop policy if exists "Users can delete own files" on storage.objects;
 create policy "Users can delete own files"
 on storage.objects
 for delete
