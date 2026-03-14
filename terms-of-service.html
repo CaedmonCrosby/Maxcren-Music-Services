@@ -85,6 +85,17 @@
     }
     .nav-links a:hover::after { width: 100%; }
 
+    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
+    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
+    .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
+    .account-btn:hover { color:white; }
+    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
+    .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
+    .logout { color:#ff6b6b !important; }
+    .logout:hover { color:#ff8787 !important; }
+
     .content {
       max-width: 980px;
       margin: 0 auto;
@@ -162,6 +173,23 @@
         <a href="copyright.html">Copyright</a>
       </div>
     </div>
+    <div class="nav-right">
+      <select id="lang-select" class="lang-select">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+        <option value="it">Italiano</option>
+      </select>
+      <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
+        <i class="fa-regular fa-circle-user"></i>
+      </button>
+      <div id="account-dropdown" class="account-dropdown">
+        <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Manage Account</a>
+        <hr class="dropdown-divider">
+        <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
+      </div>
+    </div>
   </nav>
 
   <main class="content">
@@ -175,6 +203,7 @@
     <div class="toc">
       <h2>Contents</h2>
       <ol>
+        <li><a href="#definitions">Definitions</a></li>
         <li><a href="#acceptance">Acceptance of Terms</a></li>
         <li><a href="#eligibility">Eligibility and Account Responsibility</a></li>
         <li><a href="#services">Service Scope</a></li>
@@ -198,36 +227,51 @@
       </ol>
     </div>
 
+    <section class="section" id="definitions">
+      <h2>Definitions</h2>
+      <p>For the purposes of these Terms of Service:</p>
+      <ul>
+        <li><strong>Company</strong> (referred to as either "the Company", "We", "Us" or "Our" in this Agreement) refers to Maxcren Music Services.</li>
+        <li><strong>Country</strong> refers to: South Carolina, United States</li>
+        <li><strong>Device</strong> means any device that can access the Service such as a computer, a cell phone or a digital tablet.</li>
+        <li><strong>Service</strong> refers to the Website.</li>
+        <li><strong>Terms and Conditions</strong> (also referred as "Terms") mean these Terms and Conditions that form the entire agreement between You and the Company regarding the use of the Service.</li>
+        <li><strong>Third-party Social Media Service</strong> means any services or content (including data, information, products or services) provided by a third-party that may be displayed, included or made available by the Service.</li>
+        <li><strong>Website</strong> refers to Maxcren Music Services, accessible from <a href="https://maxcren.com" rel="external nofollow noopener" target="_blank">maxcren.com</a></li>
+        <li><strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.</li>
+      </ul>
+    </section>
+
     <section class="section" id="acceptance">
       <h2>1. Acceptance of Terms</h2>
-      <p>By accessing this website, requesting a quote, submitting files, placing an order, making payment, or otherwise using any Maxcren Music Services offering, you acknowledge that you have read, understood, and agree to these Terms and to our Privacy Policy.</p>
-      <p>If you are using the Services on behalf of a company, label, management entity, or other organization, you represent and warrant that you have authority to bind that entity to these Terms.</p>
+      <p>By accessing this Website, requesting a quote, submitting files, placing an order, making payment, or otherwise using any Maxcren Music Services offering, You acknowledge that You have read, understood, and agree to these Terms and to our Privacy Policy.</p>
+      <p>If You are using the Services on behalf of a Company, label, management entity, or other organization, You represent and warrant that You have authority to bind that entity to these Terms.</p>
     </section>
 
     <section class="section" id="eligibility">
       <h2>2. Eligibility and Account Responsibility</h2>
       <ul>
-        <li>You must be at least the age of legal majority in your jurisdiction to enter into this agreement.</li>
+        <li>You must be at least the age of legal majority in Your jurisdiction to enter into this agreement.</li>
         <li>You are responsible for maintaining confidentiality of any account credentials used with the Services.</li>
-        <li>You are responsible for all activity performed under your account or access credentials.</li>
+        <li>You are responsible for all activity performed under Your account or access credentials.</li>
       </ul>
     </section>
 
     <section class="section" id="services">
       <h2>3. Service Scope</h2>
       <h3>3.1 Mixing and Mastering Services</h3>
-      <p>We provide audio post-production services, which may include (as purchased): stereo mastering, mix plus master, project-level finishing, and iterative revisions.</p>
+      <p>We provide audio post-production Services, which may include (as purchased): stereo mastering, mix plus master, project-level finishing, and iterative revisions.</p>
       <h3>3.2 Copyright Filing Assistance</h3>
-      <p>We may provide administrative support in preparing and submitting copyright filing materials based on information you provide, subject to eligibility rules of the applicable office and platform requirements.</p>
+      <p>We may provide administrative support in preparing and submitting copyright filing materials based on information You provide, subject to eligibility rules of the applicable office and platform requirements.</p>
       <h3>3.3 Service Modifications</h3>
-      <p>We may modify features, workflows, or service offerings at any time to improve quality, security, legal compliance, or operational reliability.</p>
+      <p>We may modify features, workflows, or Service offerings at any time to improve quality, security, legal compliance, or operational reliability.</p>
     </section>
 
     <section class="section" id="no-legal-advice">
       <h2>4. No Legal Advice; Copyright Filing Limits</h2>
       <p>Maxcren Music Services is not a law firm and does not provide legal advice, legal strategy, or legal representation. Any service communications are informational and administrative only.</p>
-      <p>You remain solely responsible for legal decisions regarding authorship, ownership, splits, publication status, chain-of-title, and registration strategy. If legal interpretation is required, you should consult licensed counsel.</p>
-      <p>We do not guarantee acceptance of any filing by governmental or third-party agencies and are not responsible for rejection based on inaccurate, incomplete, conflicting, or ineligible information supplied by you or your collaborators.</p>
+      <p>You remain solely responsible for legal decisions regarding authorship, ownership, splits, publication status, chain-of-title, and registration strategy. If legal interpretation is required, You should consult licensed counsel.</p>
+      <p>We do not guarantee acceptance of any filing by governmental or third-party agencies and are not responsible for rejection based on inaccurate, incomplete, conflicting, or ineligible information supplied by You or Your collaborators.</p>
     </section>
 
     <section class="section" id="orders">
@@ -243,24 +287,24 @@
     <section class="section" id="payments">
       <h2>6. Fees, Payment, Taxes, and Refund Policy</h2>
       <h3>6.1 Fees and Billing</h3>
-      <p>Fees are as listed on the site, in approved quotes, or in written order confirmations. You authorize us to charge approved payment methods for purchased services.</p>
+      <p>Fees are as listed on the Site, in approved quotes, or in written order confirmations. You authorize us to charge approved payment methods for purchased Services.</p>
       <h3>6.2 Taxes</h3>
       <p>You are responsible for all applicable taxes, duties, and governmental charges except taxes on our net income.</p>
       <h3>6.3 Refunds</h3>
-      <p>Because services are customized and involve labor and technical processing, payments are generally non-refundable once substantive work has begun. Any courtesy refund, credit, or partial adjustment is at our sole discretion unless required by law.</p>
+      <p>Because Services are customized and involve labor and technical processing, payments are generally non-refundable once substantive work has begun. Any courtesy refund, credit, or partial adjustment is at our sole discretion unless required by law.</p>
       <h3>6.4 Chargebacks</h3>
-      <p>You agree to contact us first to resolve billing issues. Fraudulent or bad-faith chargebacks may result in suspension of services and legal recovery efforts.</p>
+      <p>You agree to contact us first to resolve billing issues. Fraudulent or bad-faith chargebacks may result in suspension of Services and legal recovery efforts.</p>
     </section>
 
     <section class="section" id="revisions">
       <h2>7. Revisions and Acceptance</h2>
-      <p>Where an offer includes revisions, revisions are limited to the scope of the originally agreed service for the same song/project. Scope-expanding requests may require additional fees.</p>
-      <p>Final acceptance occurs when you approve final files, release them publicly, or fail to respond within a commercially reasonable period after final delivery.</p>
+      <p>Where an offer includes revisions, revisions are limited to the scope of the originally agreed Service for the same song/project. Scope-expanding requests may require additional fees.</p>
+      <p>Final acceptance occurs when You approve final files, release them publicly, or fail to respond within a commercially reasonable period after final delivery.</p>
     </section>
 
     <section class="section" id="customer-content">
       <h2>8. Customer Content and Rights</h2>
-      <p>You retain ownership of your original content. You grant us a non-exclusive, worldwide, royalty-free, limited license to host, reproduce, modify, and process submitted content solely to perform the requested Services, quality control, security checks, and backups.</p>
+      <p>You retain ownership of Your original content. You grant us a non-exclusive, worldwide, royalty-free, limited license to host, reproduce, modify, and process submitted content solely to perform the requested Services, quality control, security checks, and backups.</p>
       <p>You represent and warrant that:</p>
       <ul>
         <li>You own or control all rights necessary to submit and authorize processing of the content.</li>
@@ -272,18 +316,18 @@
     <section class="section" id="acceptable-use">
       <h2>9. Acceptable Use</h2>
       <p>You agree not to use the Services to submit, store, distribute, or request processing of unlawful, abusive, fraudulent, or rights-infringing material. Prohibited behavior includes attempts to interfere with platform security, reverse engineer systems, distribute malware, or abuse support channels.</p>
-      <p>We may remove content and suspend services for policy violations, legal risk, or credible abuse reports.</p>
+      <p>We may remove content and suspend Services for policy violations, legal risk, or credible abuse reports.</p>
     </section>
 
     <section class="section" id="ip">
       <h2>10. Intellectual Property</h2>
-      <p>Except for your content, all site elements, branding, design, workflows, and materials are owned by Maxcren Music Services or its licensors and protected by applicable intellectual property laws.</p>
+      <p>Except for Your content, all site elements, branding, design, workflows, and materials are owned by Maxcren Music Services or its licensors and protected by applicable intellectual property laws.</p>
       <p>No license is granted except as expressly stated in these Terms.</p>
     </section>
 
     <section class="section" id="dmca">
       <h2>11. Copyright Complaints</h2>
-      <p>If you believe content submitted through our Services infringes your rights, send a written notice with sufficient detail for identification and verification. We may remove or disable disputed content and take other actions required by applicable law.</p>
+      <p>If You believe content submitted through our Services infringes Your rights, send a written notice with sufficient detail for identification and verification. We may remove or disable disputed content and take other actions required by applicable law.</p>
     </section>
 
     <section class="section" id="confidentiality">
@@ -300,14 +344,14 @@
 
     <section class="section" id="disclaimer">
       <h2>14. Disclaimers</h2>
-      <p>To the maximum extent permitted by law, services are provided on an "as is" and "as available" basis, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, non-infringement, uninterrupted availability, or error-free operation.</p>
+      <p>To the maximum extent permitted by law, Services are provided on an "as is" and "as available" basis, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, non-infringement, uninterrupted availability, or error-free operation.</p>
       <p>We do not warrant specific commercial outcomes, chart performance, audience growth, playlist placement, legal outcome, or filing acceptance.</p>
     </section>
 
     <section class="section" id="liability">
       <h2>15. Limitation of Liability</h2>
       <p>To the maximum extent permitted by law, Maxcren Music Services and its owners, contractors, and affiliates will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for lost profits, lost data, lost goodwill, or business interruption.</p>
-      <p>Our aggregate liability for any claim arising out of or related to the Services will not exceed the amount you paid to us for the specific service giving rise to the claim during the twelve (12) months preceding the event.</p>
+      <p>Our aggregate liability for any claim arising out of or related to the Services will not exceed the amount You paid to us for the specific Service giving rise to the claim during the twelve (12) months preceding the event.</p>
       <p>Some jurisdictions do not allow certain limitations, so parts of this section may not apply to you.</p>
     </section>
 
@@ -315,7 +359,7 @@
       <h2>16. Indemnification</h2>
       <p>You agree to defend, indemnify, and hold harmless Maxcren Music Services and its affiliates from and against claims, liabilities, damages, losses, and expenses (including reasonable attorneys' fees) arising out of:</p>
       <ul>
-        <li>Your content and its use within scope of your instructions.</li>
+        <li>Your content and its use within scope of Your instructions.</li>
         <li>Your breach of these Terms.</li>
         <li>Your violation of any third-party rights or law.</li>
       </ul>
@@ -323,7 +367,7 @@
 
     <section class="section" id="termination">
       <h2>17. Suspension and Termination</h2>
-      <p>We may suspend or terminate access immediately for policy violations, fraud risk, non-payment, abuse, legal compliance obligations, or security concerns. You may stop using the service at any time, but payment obligations for work performed remain due.</p>
+      <p>We may suspend or terminate access immediately for policy violations, fraud risk, non-payment, abuse, legal compliance obligations, or security concerns. You may stop using the Service at any time, but payment obligations for work performed remain due.</p>
     </section>
 
     <section class="section" id="governing-law">
@@ -335,14 +379,14 @@
 
     <section class="section" id="changes">
       <h2>19. Changes to Terms</h2>
-      <p>We may update these Terms periodically. Updated versions become effective when posted, unless a later effective date is stated. Continued use of Services after changes means you accept the updated Terms.</p>
+      <p>We may update these Terms periodically. Updated versions become effective when posted, unless a later effective date is stated. Continued use of Services after changes means You accept the updated Terms.</p>
     </section>
 
     <section class="section" id="contact">
       <h2>20. Contact Information</h2>
       <p>For legal notices or Terms questions:</p>
       <ul>
-        <li>Email: support@maxcrenmusicservices.com</li>
+        <li>Email: caedcros@gmail.com</li>
         <li>Alternative contact: caedcros@gmail.com</li>
       </ul>
       <p>When contacting us, include sufficient details (name, service, date, and issue summary) so we can respond accurately.</p>
@@ -352,22 +396,64 @@
   <footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:0.95rem;position:relative;">
     <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
       <div style="flex:1 1 300px;max-width:340px;">
-        <h3 style="font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:1.1rem;letter-spacing:-0.3px;">Maxcren Music Services</h3>
-        <p style="line-height:1.55;max-width:310px;color:var(--text-soft);">Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.</p>
+        <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
+        <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
+          Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
+        </p>
+
+        <!-- Newsletter Subscription -->
+        <div style="margin-top:2.5rem;">
+          <h4 style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
+          <p style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
+            Get the latest updates on our services and music production tips.
+          </p>
+          <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+            <input
+              type="email"
+              id="footer-newsletter-email"
+              placeholder="Enter your email"
+              required
+              style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:6px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+            >
+            <button
+              type="submit"
+              id="footer-newsletter-submit"
+              style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:6px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
+            >
+              Subscribe
+            </button>
+          </form>
+          <div id="footer-newsletter-message" class="newsletter-message" style="display:none; margin-top:10px; font-size:0.85rem;"></div>
+        </div>
       </div>
       <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
         <div>
-          <h4 style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">LEGAL</h4>
+          <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
+          <ul style="list-style:none;padding:0;margin:0;">
+            <li><a href="mailto:caedcros@gmail.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+            <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
+            <li><a href="FAQ.html" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_legal" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">LEGAL</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
-            <li><a href="privacy-policy.html" class="footer-link">Privacy Policy</a></li>
+            <li><a href="privacy-policy.html" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
             <li><a href="terms-of-service.html" class="footer-link">Terms of Service</a></li>
           </ul>
         </div>
         <div>
-          <h4 style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">SERVICES</h4>
+          <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
-            <li><a href="mixing-mastering.html" class="footer-link">Audio Mixing and Mastering</a></li>
-            <li><a href="copyright.html" class="footer-link">Copyright Registration</a></li>
+            <li><a href="about.html" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
+            <li><a href="mailto:caedcros@gmail.com" target="_blank" class="footer-link translate" data-key="footer_contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">SERVICES</h4>
+          <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+            <li><a href="mixing-mastering.html" class="footer-link translate" data-key="footer_mixing">Audio Mixing &amp; Mastering</a></li>
+            <li><a href="copyright.html" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
           </ul>
         </div>
       </div>
@@ -375,7 +461,7 @@
     <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;position:relative;z-index:1;">
-        <p style="margin:0;">Copyright 2026 Maxcren Music Services</p>
+        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
       </div>
     </div>
   </footer>
@@ -384,8 +470,22 @@
     window.addEventListener('scroll', () => {
       document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
     });
+
+    const accountBtn = document.getElementById('account-btn');
+    const accountDropdown = document.getElementById('account-dropdown');
+    if (accountBtn && accountDropdown) {
+      accountBtn.addEventListener('click', () => {
+        accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.account-btn') && !e.target.closest('.account-dropdown')) {
+        if (accountDropdown) accountDropdown.style.display = 'none';
+      }
+    });
   </script>
 <script src="js/supabase-env.js"></script>
 <script type="module" src="js/nav-auth.js"></script>
+<script src="js/footer-newsletter.js"></script>
 </body>
 </html>

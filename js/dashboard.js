@@ -88,7 +88,7 @@ function renderRequests(requests) {
 
   if (!requests.length) {
     const row = document.createElement("tr");
-    row.innerHTML = '<td colspan="6">No service requests yet.</td>';
+    row.innerHTML = '<td colspan="7">No service requests yet.</td>';
     requestsBody.appendChild(row);
     return;
   }
@@ -98,6 +98,11 @@ function renderRequests(requests) {
     const fileLink = request.attachment_path
       ? `<a href="#" data-file-path="${request.attachment_path}" class="file-link">View file</a>`
       : "-";
+    
+    // Show "Pay to Submit" button for approved copyright registrations
+    const actionCell = request.category === "copyright" && request.status === "active"
+      ? `<button class="pay-to-submit-btn" data-request-id="${request.id}" style="background:var(--accent);color:#041626;border:none;padding:0.5rem 1rem;border-radius:8px;font-weight:600;cursor:pointer;">Pay to Submit</button>`
+      : "-";
 
     row.innerHTML = `
       <td>${request.id}</td>
@@ -106,6 +111,7 @@ function renderRequests(requests) {
       <td>${request.notify_by_email ? "Email" : "Portal only"}</td>
       <td>${formatDate(request.created_at)}</td>
       <td>${fileLink}</td>
+      <td>${actionCell}</td>
     `;
 
     requestsBody.appendChild(row);
@@ -126,12 +132,46 @@ function renderRequests(requests) {
       window.open(data.signedUrl, "_blank", "noopener,noreferrer");
     });
   });
+
+  requestsBody.querySelectorAll(".pay-to-submit-btn").forEach((btn) => {
+    btn.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const requestId = btn.dataset.requestId;
+      
+      // Create a payment intent for this copyright submission
+      try {
+        const { data, error } = await supabase.functions.invoke("create-subscription-intent", {
+          body: {
+            request_id: requestId,
+            service_type: "copyright",
+          },
+        });
+
+        if (error) {
+          setFeedback(ticketFeedback, "Unable to initiate payment. Please contact support.", true);
+          return;
+        }
+
+        if (data && data.payment_url) {
+          // Redirect to payment page
+          window.location.href = data.payment_url;
+        } else if (data && data.client_secret) {
+          // Redirect to Stripe checkout
+          alert("Redirecting to payment processing...");
+          // In production, you would integrate with Stripe here
+          window.location.href = `https://dashboard.stripe.com/test/payments/${data.client_secret}`;
+        }
+      } catch (err) {
+        setFeedback(ticketFeedback, "Payment processing failed. Please try again.", true);
+      }
+    });
+  });
 }
 
 async function loadRequests() {
   const { data, error } = await supabase
     .from("service_requests")
-    .select("id, title, status, notify_by_email, attachment_path, created_at")
+    .select("id, title, category, status, notify_by_email, attachment_path, created_at")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
