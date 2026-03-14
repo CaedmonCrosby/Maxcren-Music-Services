@@ -55,18 +55,13 @@ function wireOpenAccount(currentSessionRef) {
     event.preventDefault();
     event.stopImmediatePropagation();
 
-    if (!currentSessionRef.value) {
-      window.location.href = "auth.html";
-      return;
-    }
-
     if (!dropdown) {
-      window.location.href = "dashboard.html";
+      window.location.href = currentSessionRef.value ? "dashboard.html" : "auth.html";
       return;
     }
 
     dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
-  });
+  }, { capture: true });
 }
 
 function wireLogout(currentSessionRef) {

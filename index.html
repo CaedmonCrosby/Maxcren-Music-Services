@@ -83,8 +83,9 @@
       width: 100%;
     }
 
+    .nav-links-wrapper { position: relative; flex: 1; display: flex; justify-content: flex-end; }
     .nav-links {
-      display:flex; align-items:center; gap:2.5rem;
+      display:flex; align-items:center; gap:1.75rem;
     }
     .nav-links a {
       color:var(--text-soft); text-decoration:none; font-weight:500; font-size:1rem; position:relative;
@@ -126,6 +127,8 @@
     #user-btn:hover::after {
       width: 100%;
     }
+
+    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
 
     .hero {
       height: 100vh;
@@ -473,17 +476,17 @@
   </div>
 
   <div class="nav-right">
-    <select id="lang-select" style="background:#1a1a1a; color:white; padding:8px; border-radius:8px; border:none;">
+    <select id="lang-select" style="background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem;">
       <option value="en">English</option>
       <option value="fr">Français</option>
       <option value="es">Español</option>
       <option value="de">Deutsch</option>
       <option value="it">Italiano</option>
     </select>
-    <button id="account-btn" class="account-btn" style="margin-left:1.2rem; background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative;" title="Account" aria-label="Account"><i class="fa-regular fa-circle-user"></i></button>
-    <div id="account-dropdown" style="display:none; position:absolute; right:0; top:100%; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:180px; z-index:10000;">
-      <a href="dashboard.html" id="manage-account-link" style="display:block; padding:8px; color:var(--text-soft); text-decoration:none;">Manage Account</a>
-      <a href="#" id="logout-link" style="display:block; padding:8px; color:var(--text-soft); text-decoration:none;">Sign out</a>
+    <button id="account-btn" class="account-btn" style="background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative;" title="Account" aria-label="Account"><i class="fa-regular fa-circle-user"></i></button>
+    <div id="account-dropdown" style="display:none; position:absolute; right:0; top:100%; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px 0; min-width:160px; z-index:10000;">
+      <a href="dashboard.html" id="manage-account-link" style="display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none;">Manage Account</a>
+      <a href="#" id="logout-link" style="display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none;">Sign out</a>
     </div>
   </div>
 </nav>
@@ -1086,6 +1089,7 @@ document.getElementById('footer-feedback')?.addEventListener('click', function(e
 });
 </script>
 <script src="js/supabase-env.js"></script>
+<script src="js/mobile-optimizations.js"></script>
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>
 

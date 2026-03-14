@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
   <style>
     :root {
       --bg: #0f0f0f;
@@ -95,6 +96,10 @@
     .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
     .logout:hover { color:#ff8787 !important; }
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
+    .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
     .content {
       max-width: 980px;
@@ -164,14 +169,16 @@
 </head>
 <body>
   <nav id="nav" role="navigation">
-    <a href="index.html" class="logo">Maxcren Music Services</a>
+    <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
     <div class="nav-links-wrapper">
-      <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="mixing-mastering.html">Mixing/Mastering</a>
-        <a href="copyright.html">Copyright</a>
+      <div class="nav-links" id="main-nav-links">
+        <a href="index.html" class="translate" data-key="nav_home">Home</a>
+        <a href="about.html" class="translate" data-key="nav_why">About us</a>
+        <a href="mixing-mastering.html" class="translate" data-key="nav_submit">Mixing/Mastering</a>
+        <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright</a>
       </div>
+      <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" type="button">More &#9660;</button>
+      <div class="more-dropdown" id="more-dropdown"></div>
     </div>
     <div class="nav-right">
       <select id="lang-select" class="lang-select">
@@ -483,8 +490,81 @@
         if (accountDropdown) accountDropdown.style.display = 'none';
       }
     });
+    
+    const navLinks = document.getElementById('main-nav-links');
+    const navLinksWrapper = document.querySelector('.nav-links-wrapper');
+    const moreBtn = document.getElementById('more-btn');
+    const moreDropdown = document.getElementById('more-dropdown');
+    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+
+    function closeMoreDropdown() {
+      if (!moreBtn || !moreDropdown) return;
+      moreDropdown.style.display = 'none';
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function restoreNavLinks() {
+      if (!navLinks || !moreDropdown) return;
+      navLinks.innerHTML = '';
+      originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+      moreDropdown.innerHTML = '';
+    }
+
+    function handleNavOverflow() {
+      if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
+
+      closeMoreDropdown();
+      restoreNavLinks();
+      moreBtn.style.display = 'none';
+
+      const availableWidth = navLinksWrapper.clientWidth;
+      const overflowBuffer = 24;
+      const moved = [];
+
+      while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
+        const lastLink = navLinks.lastElementChild;
+        moved.unshift(lastLink.cloneNode(true));
+        lastLink.remove();
+        moreBtn.style.display = 'inline-flex';
+      }
+
+      if (moved.length > 0) {
+        moved.forEach((link) => moreDropdown.appendChild(link));
+      } else {
+        moreBtn.style.display = 'none';
+      }
+    }
+
+    moreBtn?.addEventListener('click', function(event) {
+      event.stopPropagation();
+      const isOpen = moreDropdown.style.display === 'block';
+      moreDropdown.style.display = isOpen ? 'none' : 'block';
+      moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    });
+
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('.nav-links-wrapper')) {
+        closeMoreDropdown();
+      }
+    });
+
+    moreDropdown?.addEventListener('click', function(event) {
+      const clickedLink = event.target.closest('a');
+      if (clickedLink) {
+        closeMoreDropdown();
+      }
+    });
+
+    document.getElementById('lang-select')?.addEventListener('change', function() {
+      handleNavOverflow();
+    });
+
+    window.addEventListener('load', handleNavOverflow);
+    window.addEventListener('resize', handleNavOverflow);
   </script>
 <script src="js/supabase-env.js"></script>
+<script src="js/translations.js"></script>
+<script src="js/mobile-optimizations.js"></script>
 <script type="module" src="js/nav-auth.js"></script>
 <script src="js/footer-newsletter.js"></script>
 </body>

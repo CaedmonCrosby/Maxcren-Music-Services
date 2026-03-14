@@ -581,6 +581,77 @@
   document.getElementById('lang-select')?.addEventListener('change', function() {
     setLanguage(this.value);
   });
+
+  const navLinks = document.getElementById('main-nav-links');
+  const navLinksWrapper = document.querySelector('.nav-links-wrapper');
+  const moreBtn = document.getElementById('more-btn');
+  const moreDropdown = document.getElementById('more-dropdown');
+  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+
+  function closeMoreDropdown() {
+    if (!moreBtn || !moreDropdown) return;
+    moreDropdown.style.display = 'none';
+    moreBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function restoreNavLinks() {
+    if (!navLinks || !moreDropdown) return;
+    navLinks.innerHTML = '';
+    originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+    moreDropdown.innerHTML = '';
+  }
+
+  function handleNavOverflow() {
+    if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
+
+    closeMoreDropdown();
+    restoreNavLinks();
+    moreBtn.style.display = 'none';
+
+    const availableWidth = navLinksWrapper.clientWidth;
+    const overflowBuffer = 24;
+    const moved = [];
+
+    while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
+      const lastLink = navLinks.lastElementChild;
+      moved.unshift(lastLink.cloneNode(true));
+      lastLink.remove();
+      moreBtn.style.display = 'inline-flex';
+    }
+
+    if (moved.length > 0) {
+      moved.forEach((link) => moreDropdown.appendChild(link));
+    } else {
+      moreBtn.style.display = 'none';
+    }
+  }
+
+  moreBtn?.addEventListener('click', function(event) {
+    event.stopPropagation();
+    const isOpen = moreDropdown.style.display === 'block';
+    moreDropdown.style.display = isOpen ? 'none' : 'block';
+    moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+  });
+
+  document.addEventListener('click', function(event) {
+    if (!event.target.closest('.nav-links-wrapper')) {
+      closeMoreDropdown();
+    }
+  });
+
+  moreDropdown?.addEventListener('click', function(event) {
+    const clickedLink = event.target.closest('a');
+    if (clickedLink) {
+      closeMoreDropdown();
+    }
+  });
+
+  document.getElementById('lang-select')?.addEventListener('change', function() {
+    handleNavOverflow();
+  });
+
+  window.addEventListener('load', handleNavOverflow);
+  window.addEventListener('resize', handleNavOverflow);
   document.getElementById('feedbackModal')?.addEventListener('click', function(e) {
     if (e.target === this) this.classList.remove('active');
   });
@@ -591,6 +662,7 @@
   });
 </script>
 <script src="js/supabase-env.js"></script>
+<script src="js/mobile-optimizations.js"></script>
 <script type="module" src="js/nav-auth.js"></script>
 <script src="js/footer-newsletter.js"></script>
 </body>

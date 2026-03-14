@@ -95,6 +95,10 @@
       transition: width 0.4s ease;
     }
     .nav-links a:hover::after { width: 100%; }
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
+    .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
     .nav-right { display: flex; align-items: center; gap: 1rem; margin-left: 1.2rem; }
     .lang-select {
@@ -399,6 +403,20 @@
       color: white;
       background: linear-gradient(90deg, var(--accent-red), #ff5577);
     }
+    .package-card .plan-select {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.95rem 1.25rem;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-red), #ff5577);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .package-card .plan-select:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 45, 85, 0.25); }
+    .package-card.selected { border-color: var(--accent-red); box-shadow: 0 12px 32px rgba(255, 45, 85, 0.18); }
 
     .bundle-banner {
       margin-top: 2rem;
@@ -444,6 +462,36 @@
     }
     .stat-box strong { display: block; color: white; font-size: 1.5rem; }
     .stat-box span { color: var(--text-soft); font-size: 0.92rem; }
+
+    .registration-form { padding:80px 5%; background:#0a0a0a; border-top:1px solid #222; }
+    .form-container { max-width:800px; margin:0 auto; background:#161616; padding:3rem; border-radius:16px; border:1px solid #222; }
+    .form-container h2 { font-size:2rem; margin-bottom:1.5rem; color:white; text-align:center; }
+    .selected-plan-banner {
+      display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;
+      background:linear-gradient(135deg, rgba(255,45,85,0.14), rgba(0,255,157,0.08));
+      border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:1rem 1.1rem; margin-bottom:1.5rem;
+    }
+    .selected-plan-banner strong { display:block; color:white; margin-bottom:0.2rem; }
+    .selected-plan-banner span { color:var(--text-soft); font-size:0.95rem; }
+    .selected-plan-banner button {
+      background:transparent; border:1px solid rgba(255,255,255,0.14); color:white; border-radius:999px;
+      padding:0.75rem 1rem; cursor:pointer; font-weight:600;
+    }
+    .selected-plan-banner button:hover { border-color:var(--accent-green); color:var(--accent-green); }
+    .form-group { margin-bottom:1.5rem; }
+    .form-group label { display:block; margin-bottom:0.5rem; color:var(--text); font-weight:500; font-size:0.95rem; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; padding:1rem; border-radius:8px; background:#1a1a1a; border:1px solid #333; color:var(--text); font-size:1rem; transition:border-color 0.3s; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent-green); }
+    .form-group textarea { min-height:120px; resize:vertical; font-family:inherit; }
+    .bundle-toggle {
+      display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
+      border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+    }
+    .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
+    .bundle-toggle label { margin:0; font-weight:600; color:white; }
+    .bundle-toggle small { display:block; color:var(--text-soft); margin-top:0.2rem; }
+    .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
+    .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
 
     .cta-strip {
       max-width: 1240px;
@@ -493,6 +541,7 @@
       .hero-points { grid-template-columns: 1fr; }
       .process-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
+      .form-container { padding:2rem 1.5rem; }
       .cta-shell { padding: 1.5rem; }
     }
   </style>
@@ -507,6 +556,8 @@
         <a href="about.html" class="translate" data-key="nav_why">About us</a>
         <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright</a>
       </div>
+      <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" type="button">More &#9660;</button>
+      <div class="more-dropdown" id="more-dropdown"></div>
     </div>
     <div class="nav-right">
       <select id="lang-select" class="lang-select">
@@ -656,7 +707,7 @@
       <h2 class="section-title">Packages</h2>
       <p class="section-copy">Straightforward starting points for the most common project types.</p>
       <div class="packages-grid">
-        <article class="package-card">
+        <article class="package-card" data-plan-card="master-only">
           <h3>Master Only</h3>
           <div class="package-price">$79 <span>per song</span></div>
           <p>For finished mixes that need high-quality release mastering.</p>
@@ -665,9 +716,9 @@
             <li>Unlimited revisions</li>
             <li>Release-ready WAV delivery</li>
           </ul>
-          <a href="index.html#submit" class="package-link">Book mastering</a>
+          <button type="button" class="plan-select" data-plan="Master Only" data-track="single">Book mastering</button>
         </article>
-        <article class="package-card featured">
+        <article class="package-card featured" data-plan-card="mix-and-master">
           <h3>Mix and Master</h3>
           <div class="package-price">$199 <span>per song</span></div>
           <p>For artists who need the full record tightened before final mastering.</p>
@@ -676,9 +727,9 @@
             <li>Final mastering included</li>
             <li>Unlimited revisions</li>
           </ul>
-          <a href="index.html#submit" class="package-link">Start full-service mix</a>
+          <button type="button" class="plan-select" data-plan="Mix and Master" data-track="single">Start full-service mix</button>
         </article>
-        <article class="package-card">
+        <article class="package-card" data-plan-card="project-bundle">
           <h3>Project Bundle</h3>
           <div class="package-price">Custom <span>EP or album</span></div>
           <p>For multi-track releases, sequencing, and coordinated finishing across the whole project.</p>
@@ -687,7 +738,7 @@
             <li>Schedule planning</li>
             <li>Custom quote by scope</li>
           </ul>
-          <a href="mailto:caedcros@gmail.com?subject=Project%20Mixing%20Quote" target="_blank" class="package-link">Request a custom quote</a>
+          <button type="button" class="plan-select" data-plan="Project Bundle" data-track="album">Request a custom quote</button>
         </article>
       </div>
       <div class="bundle-banner">
@@ -748,6 +799,62 @@
         </article>
       </div>
     </section>
+  <!-- Submission Form -->
+  <section class="registration-form" id="submission-form">
+    <div class="form-container">
+      <h2>Submit Your Tracks for Mixing/Mastering</h2>
+      <form name="mixing-mastering-submission" method="POST" data-netlify="true" enctype="multipart/form-data">
+        <input type="hidden" name="form-name" value="mixing-mastering-submission">
+        <div class="selected-plan-banner" id="selected-plan-banner">
+          <div>
+            <strong id="selected-plan-label">No package selected yet</strong>
+            <span id="selected-plan-copy">Choose a package above and we'll carry it into your request.</span>
+          </div>
+          <button type="button" id="back-to-packages">Choose package</button>
+        </div>
+        <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
+        <div class="form-group">
+          <label for="fullname">Full Legal Name (include middle name) *</label>
+          <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" pattern="^\s*\S+\s+\S+\s+\S.*$" title="Please enter your full legal name including middle name.">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="song-title">Song/Album Title(s) *</label>
+          <input type="text" id="song-title" name="song-title" required>
+        </div>
+        <div class="form-group">
+          <label for="track-count">Number of Tracks *</label>
+          <select id="track-count" name="track-count" required>
+            <option value="">Select...</option>
+            <option value="single">Single Track</option>
+            <option value="ep">EP (2-5 tracks)</option>
+            <option value="album">Album (6+ tracks)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="file-upload">Upload Audio Files (required)</label>
+          <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac">
+        </div>
+        <div class="form-group">
+          <label for="message">Special Notes (genre, references, etc.)</label>
+          <textarea id="message" name="message" placeholder="Any additional information we should know..."></textarea>
+        </div>
+        <div class="bundle-toggle">
+          <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
+          <label for="bundle-checkbox">Include Copyright Registration Bundle</label>
+          <small>Get copyright registration for your tracks with a 20% discount when bundled with mixing/mastering.</small>
+        </div>
+        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-left:4px solid var(--accent-green);padding:1rem;border-radius:8px;margin-bottom:1.5rem;">
+          <p style="margin:0;color:var(--text-soft);font-size:0.95rem;"><strong style="color:#fff;">How it works:</strong> Submit your files for free. We'll review everything, prepare your mixing/mastering, and send you a quote. Payment happens only after we've approved the files and are ready to start. You'll see a "Pay to Start" button in your dashboard once we're ready.</p>
+        </div>
+        <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
+      </form>
+    </div>
+  </section>
+
   </main>
 
   <section class="cta-strip">
@@ -757,7 +864,7 @@
         <p>Submit your track, ask for a quote, or open the copyright bundle if you want both services lined up.</p>
       </div>
       <div class="hero-actions">
-        <a href="index.html#submit" class="cta-primary">Submit for Mastering</a>
+        <a href="#submission-form" class="cta-primary">Submit for Mastering</a>
         <a href="mailto:caedcros@gmail.com?subject=Mastering%20Question" target="_blank" class="cta-secondary">Email a question</a>
       </div>
     </div>
@@ -1025,8 +1132,215 @@
     document.getElementById('lang-select')?.addEventListener('change', function() {
       setLanguage(this.value);
     });
+
+    const navLinks = document.getElementById('main-nav-links');
+    const navLinksWrapper = document.querySelector('.nav-links-wrapper');
+    const moreBtn = document.getElementById('more-btn');
+    const moreDropdown = document.getElementById('more-dropdown');
+    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+
+    function closeMoreDropdown() {
+      if (!moreBtn || !moreDropdown) return;
+      moreDropdown.style.display = 'none';
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function restoreNavLinks() {
+      if (!navLinks || !moreDropdown) return;
+      navLinks.innerHTML = '';
+      originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+      moreDropdown.innerHTML = '';
+    }
+
+    function handleNavOverflow() {
+      if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
+
+      closeMoreDropdown();
+      restoreNavLinks();
+      moreBtn.style.display = 'none';
+
+      const availableWidth = navLinksWrapper.clientWidth;
+      const overflowBuffer = 24;
+      const moved = [];
+
+      while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
+        const lastLink = navLinks.lastElementChild;
+        moved.unshift(lastLink.cloneNode(true));
+        lastLink.remove();
+        moreBtn.style.display = 'inline-flex';
+      }
+
+      if (moved.length > 0) {
+        moved.forEach((link) => moreDropdown.appendChild(link));
+      } else {
+        moreBtn.style.display = 'none';
+      }
+    }
+
+    moreBtn?.addEventListener('click', function(event) {
+      event.stopPropagation();
+      const isOpen = moreDropdown.style.display === 'block';
+      moreDropdown.style.display = isOpen ? 'none' : 'block';
+      moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    });
+
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('.nav-links-wrapper')) {
+        closeMoreDropdown();
+      }
+    });
+
+    moreDropdown?.addEventListener('click', function(event) {
+      const clickedLink = event.target.closest('a');
+      if (clickedLink) {
+        closeMoreDropdown();
+      }
+    });
+
+    document.getElementById('lang-select')?.addEventListener('change', function() {
+      handleNavOverflow();
+    });
+
+    window.addEventListener('load', handleNavOverflow);
+    window.addEventListener('resize', handleNavOverflow);
+
+    const selectedPlanInput = document.getElementById('selected-plan-input');
+    const selectedPlanLabel = document.getElementById('selected-plan-label');
+    const selectedPlanCopy = document.getElementById('selected-plan-copy');
+    const planButtons = Array.from(document.querySelectorAll('.plan-select'));
+    const planCards = Array.from(document.querySelectorAll('[data-plan-card]'));
+    const trackCountSelect = document.getElementById('track-count');
+    const audioFilesInput = document.getElementById('file-upload');
+    const fullNameInput = document.getElementById('fullname');
+    const bundleCheckbox = document.getElementById('bundle-checkbox');
+    const mixingForm = document.querySelector('form[name="mixing-mastering-submission"]');
+
+    function getPlanCardKey(planName) {
+      if (planName === 'Master Only') return 'master-only';
+      if (planName === 'Mix and Master') return 'mix-and-master';
+      if (planName === 'Project Bundle') return 'project-bundle';
+      return '';
+    }
+
+    function selectPlan(planName, trackValue) {
+      if (!selectedPlanInput || !selectedPlanLabel || !selectedPlanCopy) return;
+
+      selectedPlanInput.value = planName;
+      selectedPlanLabel.textContent = planName + ' package selected';
+      selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so we can quote and review against the right scope.';
+
+      if (trackCountSelect && trackValue) {
+        trackCountSelect.value = trackValue;
+      }
+
+      const selectedKey = getPlanCardKey(planName);
+      planCards.forEach((card) => {
+        card.classList.toggle('selected', card.dataset.planCard === selectedKey);
+      });
+    }
+
+    function getFileRule(trackType) {
+      if (trackType === 'single') return { min: 1, max: 1, label: 'Single Track' };
+      if (trackType === 'ep') return { min: 2, max: 5, label: 'EP' };
+      if (trackType === 'album') return { min: 6, max: Number.POSITIVE_INFINITY, label: 'Album' };
+      return null;
+    }
+
+    function validateTrackFiles(inputEl, trackType, fieldLabel, isRequired) {
+      if (!inputEl) return true;
+      const filesCount = inputEl.files ? inputEl.files.length : 0;
+      const rule = getFileRule(trackType);
+
+      if (!rule) {
+        inputEl.setCustomValidity('Please choose a track type before uploading files.');
+        return false;
+      }
+
+      if (isRequired && filesCount === 0) {
+        inputEl.setCustomValidity(fieldLabel + ' are required.');
+        return false;
+      }
+
+      if (filesCount === 0 && !isRequired) {
+        inputEl.setCustomValidity('');
+        return true;
+      }
+
+      if (filesCount < rule.min || filesCount > rule.max) {
+        if (rule.max === Number.POSITIVE_INFINITY) {
+          inputEl.setCustomValidity(fieldLabel + ' must include at least ' + rule.min + ' files for an ' + rule.label + '.');
+        } else if (rule.min === rule.max) {
+          inputEl.setCustomValidity(fieldLabel + ' must include exactly ' + rule.min + ' file for a ' + rule.label + '.');
+        } else {
+          inputEl.setCustomValidity(fieldLabel + ' must include ' + rule.min + '-' + rule.max + ' files for an ' + rule.label + '.');
+        }
+        return false;
+      }
+
+      inputEl.setCustomValidity('');
+      return true;
+    }
+
+    function runFileValidation() {
+      const trackType = trackCountSelect ? trackCountSelect.value : '';
+      const mainValid = validateTrackFiles(audioFilesInput, trackType, 'Audio files', true);
+      return mainValid;
+    }
+
+    planButtons.forEach((button) => {
+      button.addEventListener('click', function() {
+        selectPlan(this.dataset.plan, this.dataset.track);
+        document.getElementById('submission-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    document.getElementById('back-to-packages')?.addEventListener('click', function() {
+      document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    trackCountSelect?.addEventListener('change', runFileValidation);
+    audioFilesInput?.addEventListener('change', runFileValidation);
+
+    fullNameInput?.addEventListener('blur', function() {
+      if (!this.value.trim()) return;
+      if (!this.checkValidity()) {
+        this.setCustomValidity('Please enter your full legal name including middle name.');
+      } else {
+        this.setCustomValidity('');
+      }
+    });
+
+    fullNameInput?.addEventListener('input', function() {
+      if (this.checkValidity()) {
+        this.setCustomValidity('');
+      }
+    });
+
+    window.addEventListener('load', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const plan = urlParams.get('plan');
+      if (plan === 'master-only') {
+        selectPlan('Master Only', 'single');
+      } else if (plan === 'mix-and-master') {
+        selectPlan('Mix and Master', 'single');
+      } else if (plan === 'project-bundle') {
+        selectPlan('Project Bundle', 'album');
+      }
+
+      if (urlParams.get('bundle') === '1' && bundleCheckbox) {
+        bundleCheckbox.checked = true;
+      }
+    });
+
+    mixingForm?.addEventListener('submit', function(event) {
+      const filesValid = runFileValidation();
+      if (!filesValid || !this.checkValidity()) {
+        event.preventDefault();
+      }
+    });
   </script>
 <script src="js/supabase-env.js"></script>
+<script src="js/mobile-optimizations.js"></script>
 <script type="module" src="js/nav-auth.js"></script>
 <script src="js/footer-newsletter.js"></script>
 </body>
