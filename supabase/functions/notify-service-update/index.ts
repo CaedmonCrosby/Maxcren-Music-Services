@@ -9,6 +9,7 @@ interface NotifyPayload {
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
+const WEBHOOK_TIMEOUT_MS = 10_000;
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
@@ -52,21 +53,32 @@ Deno.serve(async (request: Request) => {
     let providerResponse: unknown = null;
 
     if (notifyByEmail && notifyWebhookUrl) {
-      const webhookResponse = await fetch(notifyWebhookUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          user_id: requestRow.user_id,
-          request_id: requestRow.id,
-          title: requestRow.title,
-          status: payload.status,
-        }),
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort("Webhook request timed out."), WEBHOOK_TIMEOUT_MS);
 
-      deliveryStatus = webhookResponse.ok ? "sent" : "failed";
-      providerResponse = await webhookResponse.text();
+      try {
+        const webhookResponse = await fetch(notifyWebhookUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            user_id: requestRow.user_id,
+            request_id: requestRow.id,
+            title: requestRow.title,
+            status: payload.status,
+          }),
+        });
+
+        deliveryStatus = webhookResponse.ok ? "sent" : "failed";
+        providerResponse = await webhookResponse.text();
+      } catch (error) {
+        deliveryStatus = "failed";
+        providerResponse = error instanceof Error ? error.message : "Webhook request failed";
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
 
     if (notifyByEmail && !notifyWebhookUrl) {

@@ -2,7 +2,7 @@
 -- Creates auth-ready profile + customer/admin portal tables, analytics RPC,
 -- notification event storage, and subscription-ready scaffolding with RLS.
 
-create extension if not exists pgcrypto;
+create extension if not exists pg_net;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -127,20 +127,23 @@ as $$
   );
 $$;
 
-create or replace function public.handle_new_user_profile()
+create or replace function public.handle_new_service_request()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, username)
-  values (new.id, new.raw_user_meta_data ->> 'username')
-  on conflict (id) do nothing;
-
-  insert into public.app_roles (user_id, role)
-  values (new.id, 'customer')
-  on conflict (user_id) do nothing;
+  -- Call the Edge Function to notify about new submission
+  perform
+    net.http_post(
+      url := (select 'https://' || split_part(current_setting('app.settings.supabase_url', '://', 2), '/', 1) || '/functions/v1/notify-new-submission'),
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'Authorization', 'Bearer ' || current_setting('app.settings.service_role_key')
+      ),
+      body := jsonb_build_object('request_id', new.id)
+    );
 
   return new;
 end;
@@ -150,6 +153,11 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user_profile();
+
+drop trigger if exists on_service_request_created on public.service_requests;
+create trigger on_service_request_created
+  after insert on public.service_requests
+  for each row execute function public.handle_new_service_request();
 
 drop trigger if exists service_requests_set_updated_at on public.service_requests;
 create trigger service_requests_set_updated_at

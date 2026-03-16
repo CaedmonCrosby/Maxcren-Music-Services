@@ -24,13 +24,26 @@ function renderPatterns(patterns) {
   patternBody.innerHTML = "";
 
   if (!patterns.length) {
-    patternBody.innerHTML = '<tr><td colspan="2" class="muted">No data yet.</td></tr>';
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 2;
+    cell.className = "muted";
+    cell.textContent = "No data yet.";
+    row.appendChild(cell);
+    patternBody.appendChild(row);
     return;
   }
 
   patterns.forEach((item) => {
     const row = document.createElement("tr");
-    row.innerHTML = `<td>${item.category || "uncategorized"}</td><td>${item.request_count}</td>`;
+
+    const categoryCell = document.createElement("td");
+    categoryCell.textContent = item.category || "uncategorized";
+
+    const countCell = document.createElement("td");
+    countCell.textContent = String(item.request_count || 0);
+
+    row.append(categoryCell, countCell);
     patternBody.appendChild(row);
   });
 }
@@ -40,18 +53,32 @@ function renderNotifications(items) {
   notificationsBody.innerHTML = "";
 
   if (!items.length) {
-    notificationsBody.innerHTML = '<tr><td colspan="4" class="muted">No notifications sent yet.</td></tr>';
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.className = "muted";
+    cell.textContent = "No notifications sent yet.";
+    row.appendChild(cell);
+    notificationsBody.appendChild(row);
     return;
   }
 
   items.forEach((item) => {
     const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${item.service_request_id || "-"}</td>
-      <td>${item.channel}</td>
-      <td>${item.delivery_status}</td>
-      <td>${formatDate(item.sent_at)}</td>
-    `;
+
+    const requestCell = document.createElement("td");
+    requestCell.textContent = item.service_request_id ? String(item.service_request_id) : "-";
+
+    const channelCell = document.createElement("td");
+    channelCell.textContent = item.channel || "-";
+
+    const statusCell = document.createElement("td");
+    statusCell.textContent = item.delivery_status || "-";
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = formatDate(item.sent_at);
+
+    row.append(requestCell, channelCell, statusCell, dateCell);
     notificationsBody.appendChild(row);
   });
 }
@@ -81,28 +108,55 @@ function renderRequests(items) {
   requestsBody.innerHTML = "";
 
   if (!items.length) {
-    requestsBody.innerHTML = '<tr><td colspan="7" class="muted">No requests available.</td></tr>';
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 7;
+    cell.className = "muted";
+    cell.textContent = "No requests available.";
+    row.appendChild(cell);
+    requestsBody.appendChild(row);
     return;
   }
 
   items.forEach((item) => {
     const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${item.id}</td>
-      <td>${item.user_email || item.user_id}</td>
-      <td>${item.title}</td>
-      <td>${item.category || "-"}</td>
-      <td>
-        <select data-request-id="${item.id}" class="status-select">
-          <option value="pending_approval" ${item.status === "pending_approval" ? "selected" : ""}>pending_approval</option>
-          <option value="active" ${item.status === "active" ? "selected" : ""}>active</option>
-          <option value="completed" ${item.status === "completed" ? "selected" : ""}>completed</option>
-          <option value="cancelled" ${item.status === "cancelled" ? "selected" : ""}>cancelled</option>
-        </select>
-      </td>
-      <td>${item.notify_by_email ? "yes" : "no"}</td>
-      <td>${formatDate(item.created_at)}</td>
-    `;
+
+    const idCell = document.createElement("td");
+    idCell.textContent = String(item.id);
+
+    const userCell = document.createElement("td");
+    userCell.textContent = item.user_email || item.user_id || "-";
+
+    const titleCell = document.createElement("td");
+    titleCell.textContent = item.title || "-";
+
+    const categoryCell = document.createElement("td");
+    categoryCell.textContent = item.category || "-";
+
+    const statusCell = document.createElement("td");
+    const select = document.createElement("select");
+    select.className = "status-select";
+    select.dataset.requestId = String(item.id);
+
+    ["pending_approval", "active", "completed", "cancelled"].forEach((statusValue) => {
+      const option = document.createElement("option");
+      option.value = statusValue;
+      option.textContent = statusValue;
+      if (item.status === statusValue) {
+        option.selected = true;
+      }
+      select.appendChild(option);
+    });
+
+    statusCell.appendChild(select);
+
+    const notifyCell = document.createElement("td");
+    notifyCell.textContent = item.notify_by_email ? "yes" : "no";
+
+    const createdCell = document.createElement("td");
+    createdCell.textContent = formatDate(item.created_at);
+
+    row.append(idCell, userCell, titleCell, categoryCell, statusCell, notifyCell, createdCell);
 
     requestsBody.appendChild(row);
   });
@@ -132,7 +186,7 @@ async function loadAdminAnalytics() {
 }
 
 async function loadRequestsAndNotifications() {
-  const [{ data: requests, error: requestError }, { data: notifications, error: notificationError }] = await Promise.all([
+  const [requestsResult, notificationsResult] = await Promise.allSettled([
     supabase
       .from("admin_service_requests")
       .select("id, user_id, user_email, title, category, status, notify_by_email, created_at")
@@ -145,11 +199,31 @@ async function loadRequestsAndNotifications() {
       .limit(100),
   ]);
 
-  if (requestError) throw requestError;
-  if (notificationError) throw notificationError;
+  if (requestsResult.status === "fulfilled") {
+    const { data: requests, error: requestError } = requestsResult.value;
+    if (requestError) {
+      setFeedback(`Requests failed to load: ${requestError.message || "Unknown error."}`);
+      renderRequests([]);
+    } else {
+      renderRequests(requests || []);
+    }
+  } else {
+    setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`);
+    renderRequests([]);
+  }
 
-  renderRequests(requests || []);
-  renderNotifications(notifications || []);
+  if (notificationsResult.status === "fulfilled") {
+    const { data: notifications, error: notificationError } = notificationsResult.value;
+    if (notificationError) {
+      setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
+      renderNotifications([]);
+    } else {
+      renderNotifications(notifications || []);
+    }
+  } else {
+    setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`);
+    renderNotifications([]);
+  }
 }
 
 async function init() {
@@ -162,7 +236,15 @@ async function init() {
     return;
   }
 
-  await Promise.all([loadAdminAnalytics(), loadRequestsAndNotifications()]);
+  const [analyticsResult, tablesResult] = await Promise.allSettled([loadAdminAnalytics(), loadRequestsAndNotifications()]);
+
+  if (analyticsResult.status === "rejected") {
+    setFeedback(analyticsResult.reason?.message || "Analytics failed to load.");
+  }
+
+  if (tablesResult.status === "rejected") {
+    setFeedback(tablesResult.reason?.message || "Admin data failed to load.");
+  }
 }
 
 init().catch((error) => {

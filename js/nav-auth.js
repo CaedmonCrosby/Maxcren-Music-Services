@@ -8,9 +8,35 @@ function firstAccountTrigger() {
   return byId("account-btn") || byId("user-btn") || byId("login-btn");
 }
 
-function closeDropdown() {
-  const dropdown = byId("account-dropdown");
-  if (dropdown) dropdown.style.display = "none";
+function showLogoutMessage() {
+  const message = document.createElement("div");
+  message.textContent = "Logged out successfully";
+  message.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #00ff9d;
+    color: #0f0f0f;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    z-index: 10000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  `;
+  document.body.appendChild(message);
+  // Trigger animation
+  setTimeout(() => {
+    message.style.opacity = "1";
+    message.style.transform = "translateY(0)";
+  }, 10);
+  setTimeout(() => {
+    message.style.opacity = "0";
+    message.style.transform = "translateY(-10px)";
+    setTimeout(() => message.remove(), 300);
+  }, 2000);
 }
 
 function setManageLink(session) {
@@ -85,7 +111,10 @@ function wireLogout(currentSessionRef) {
 
       try {
         await signOut();
-        window.location.href = "auth.html";
+        showLogoutMessage();
+        setTimeout(() => {
+          window.location.href = "auth.html?logout=success";
+        }, 500);
       } catch (error) {
         // eslint-disable-next-line no-alert
         alert(error.message || "Unable to sign out right now.");
@@ -123,7 +152,8 @@ async function initNavAuth() {
       setManageLink(session);
       setLogoutVisibility(session);
       setAccountTooltip(session);
-    } catch (_error) {
+    } catch (error) {
+      console.error("Unable to refresh nav auth session.", error);
       currentSessionRef.value = null;
       setManageLink(null);
       setLogoutVisibility(null);

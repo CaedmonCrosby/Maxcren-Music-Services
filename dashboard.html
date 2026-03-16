@@ -284,6 +284,94 @@
       font-weight: 800;
     }
 
+    .progress-section {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-section h3 {
+      margin: 0 0 1rem 0;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .progress-bar-container {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .progress-bar {
+      position: relative;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      border-radius: 6px;
+      width: 0%;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .progress-fill.starting {
+      background: linear-gradient(90deg, #f9bf4b, #f9a825);
+    }
+
+    .progress-fill.good {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .progress-fill.complete {
+      background: linear-gradient(90deg, #00ff9d, #00cc7a);
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: progress-shine 2s ease-in-out infinite;
+    }
+
+    @keyframes progress-shine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .progress-text #progress-percentage {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .progress-text #progress-percentage.starting {
+      color: #f9bf4b;
+    }
+
+    .progress-text #progress-percentage.good {
+      color: var(--accent);
+    }
+
+    .progress-text #progress-percentage.complete {
+      color: #00ff9d;
+    }
+
     .main-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.75fr);
@@ -695,6 +783,18 @@
           <div class="status-card"><h4>Pending approval</h4><p>0</p></div>
           <div class="status-card"><h4>Completed</h4><p>0</p></div>
           <div class="status-card"><h4>Cancelled</h4><p>0</p></div>
+        </div>
+        <div class="progress-section">
+          <h3>Overall Progress</h3>
+          <div class="progress-bar-container">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text">
+              <span id="progress-percentage">0%</span>
+              <span id="progress-details">0 of 0 requests completed</span>
+            </div>
+          </div>
         </div>
       </aside>
     </section>

@@ -486,10 +486,11 @@
       <option value="de">Deutsch</option>
       <option value="it">Italiano</option>
     </select>
-    <button id="account-btn" class="account-btn" style="background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative;" title="Account" aria-label="Account"><i class="fa-regular fa-circle-user"></i></button>
+    <button id="account-btn" class="account-btn" title="Account" aria-label="Account"><i class="fa-regular fa-circle-user"></i></button>
     <div id="account-dropdown" class="account-dropdown">
       <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Manage Account</a>
-      <a href="#" id="logout-link" class="dropdown-item">Sign out</a>
+      <hr class="dropdown-divider">
+      <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
     </div>
   </div>
 </nav>

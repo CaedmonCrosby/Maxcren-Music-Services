@@ -58,6 +58,8 @@ const elements = {
 const state = {
   currentUser: null,
   requests: [],
+  newsletterToggleInFlight: false,
+  lastNewsletterToggleAt: 0,
 };
 
 function setFeedback(element, message, isError = false) {
@@ -68,15 +70,35 @@ function setFeedback(element, message, isError = false) {
   element.classList.toggle("error", Boolean(message && isError));
 }
 
-function setButtonLoading(button, loading, idleLabel, loadingLabel = "Saving...") {
-  if (!button) return;
-
-  if (!button.dataset.idleLabel) {
-    button.dataset.idleLabel = idleLabel || button.textContent || "";
-  }
-
-  button.disabled = loading;
-  button.textContent = loading ? loadingLabel : button.dataset.idleLabel;
+function showLogoutMessage() {
+  const message = document.createElement("div");
+  message.textContent = "Logged out successfully";
+  message.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #00ff9d;
+    color: #0f0f0f;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    z-index: 10000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  `;
+  document.body.appendChild(message);
+  // Trigger animation
+  setTimeout(() => {
+    message.style.opacity = "1";
+    message.style.transform = "translateY(0)";
+  }, 10);
+  setTimeout(() => {
+    message.style.opacity = "0";
+    message.style.transform = "translateY(-10px)";
+    setTimeout(() => message.remove(), 300);
+  }, 2000);
 }
 
 function formatDate(value, options) {
@@ -138,6 +160,23 @@ function createAttachmentButton(path) {
   return button;
 }
 
+function renderEmptyState(container, titleText, descriptionText) {
+  if (!container) return;
+  container.textContent = "";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "empty-state";
+
+  const title = document.createElement("strong");
+  title.textContent = titleText;
+
+  const description = document.createElement("p");
+  description.textContent = descriptionText;
+
+  wrapper.append(title, description);
+  container.appendChild(wrapper);
+}
+
 function renderStatusSummary(requests) {
   if (!elements.statusCounts) return;
 
@@ -159,7 +198,14 @@ function renderStatusSummary(requests) {
   STATUS_ORDER.forEach((status) => {
     const card = document.createElement("div");
     card.className = "status-card";
-    card.innerHTML = `<h4>${getStatusLabel(status)}</h4><p>${counts[status]}</p>`;
+
+    const heading = document.createElement("h4");
+    heading.textContent = getStatusLabel(status);
+
+    const value = document.createElement("p");
+    value.textContent = String(counts[status]);
+
+    card.append(heading, value);
     elements.statusCounts.appendChild(card);
   });
 
@@ -176,6 +222,39 @@ function renderStatusSummary(requests) {
         })
       : "No activity yet";
   }
+
+  // Update progress bar
+  const progressFill = document.getElementById("progress-fill");
+  const progressPercentage = document.getElementById("progress-percentage");
+  const progressDetails = document.getElementById("progress-details");
+
+  if (progressFill && progressPercentage && progressDetails) {
+    const total = requests.length;
+    const completed = counts.completed;
+    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    progressFill.style.width = `${percentage}%`;
+    progressPercentage.textContent = `${percentage}%`;
+    if (percentage === 100) {
+      progressDetails.innerHTML = `🎉 All ${total} requests completed!`;
+    } else {
+      progressDetails.textContent = `${completed} of ${total} requests completed`;
+    }
+
+    // Change color based on progress
+    progressFill.className = 'progress-fill';
+    progressPercentage.className = '';
+    if (percentage === 100) {
+      progressFill.classList.add('complete');
+      progressPercentage.classList.add('complete');
+    } else if (percentage >= 50) {
+      progressFill.classList.add('good');
+      progressPercentage.classList.add('good');
+    } else {
+      progressFill.classList.add('starting');
+      progressPercentage.classList.add('starting');
+    }
+  }
 }
 
 function renderRequestList(requests) {
@@ -184,12 +263,11 @@ function renderRequestList(requests) {
   elements.requestList.innerHTML = "";
 
   if (!requests.length) {
-    elements.requestList.innerHTML = `
-      <div class="empty-state">
-        <strong>No service requests yet</strong>
-        <p>Submit your first request below and it will appear here with live status tracking.</p>
-      </div>
-    `;
+    renderEmptyState(
+      elements.requestList,
+      "No service requests yet",
+      "Submit your first request below and it will appear here with live status tracking."
+    );
     return;
   }
 
@@ -207,12 +285,20 @@ function renderRequestList(requests) {
 
     const meta = document.createElement("div");
     meta.className = "request-meta";
-    meta.innerHTML = `
-      <span>#${request.id}</span>
-      <span>${formatCategory(request.category)}</span>
-      <span>Created ${formatDate(request.created_at)}</span>
-      <span>Updated ${formatDate(request.updated_at)}</span>
-    `;
+
+    const idMeta = document.createElement("span");
+    idMeta.textContent = `#${request.id}`;
+
+    const categoryMeta = document.createElement("span");
+    categoryMeta.textContent = formatCategory(request.category);
+
+    const createdMeta = document.createElement("span");
+    createdMeta.textContent = `Created ${formatDate(request.created_at)}`;
+
+    const updatedMeta = document.createElement("span");
+    updatedMeta.textContent = `Updated ${formatDate(request.updated_at)}`;
+
+    meta.append(idMeta, categoryMeta, createdMeta, updatedMeta);
 
     titleGroup.append(title, meta);
     header.append(titleGroup, createStatusPill(request.status));
@@ -449,13 +535,28 @@ async function handleTicketSubmit(event) {
     return;
   }
 
+  if (file && file.size > MAX_ATTACHMENT_SIZE_BYTES) {
+    const sizeInMb = (MAX_ATTACHMENT_SIZE_BYTES / (1024 * 1024)).toFixed(0);
+    setFeedback(
+      elements.ticketFeedback,
+      `Attachment \"${file.name}\" is too large. Maximum allowed size is ${sizeInMb} MB.`,
+      true
+    );
+    return;
+  }
+
   let attachmentPath = null;
 
   try {
     setButtonLoading(submitButton, true, "Submit request", "Submitting...");
 
     if (file) {
-      attachmentPath = await uploadAttachment(file);
+      try {
+        attachmentPath = await uploadAttachment(file);
+      } catch (error) {
+        const details = error?.message ? ` (${error.message})` : "";
+        throw new Error(`Unable to upload attachment \"${file.name}\"${details}`);
+      }
     }
 
     const { error } = await supabase.from("service_requests").insert({
@@ -470,9 +571,13 @@ async function handleTicketSubmit(event) {
 
     if (error) {
       if (attachmentPath) {
-        await supabase.storage.from("service-files").remove([attachmentPath]);
+        try {
+          await supabase.storage.from("service-files").remove([attachmentPath]);
+        } catch (cleanupError) {
+          console.warn("Attachment cleanup failed after request insert error.", cleanupError);
+        }
       }
-      throw error;
+      throw new Error(`Unable to create request record: ${error.message || "Unknown database error."}`);
     }
 
     elements.ticketForm.reset();
@@ -536,6 +641,13 @@ async function refreshNewsletterState() {
 }
 
 async function toggleNewsletter(subscribed) {
+  const now = Date.now();
+  if (state.newsletterToggleInFlight || now - state.lastNewsletterToggleAt < 700) {
+    return;
+  }
+
+  state.newsletterToggleInFlight = true;
+  state.lastNewsletterToggleAt = now;
   setFeedback(elements.newsletterFeedback, "");
 
   if (elements.newsletterSubscribeButton) {
@@ -556,6 +668,7 @@ async function toggleNewsletter(subscribed) {
   } catch (error) {
     setFeedback(elements.newsletterFeedback, error.message || "Unable to update newsletter setting.", true);
   } finally {
+    state.newsletterToggleInFlight = false;
     if (elements.newsletterSubscribeButton) {
       elements.newsletterSubscribeButton.disabled = false;
     }
@@ -637,7 +750,10 @@ function bindEvents() {
 
   elements.logoutButton?.addEventListener("click", async () => {
     await signOut();
-    window.location.href = "index.html";
+    showLogoutMessage();
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 500);
   });
 }
 

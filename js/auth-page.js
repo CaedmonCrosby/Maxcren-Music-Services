@@ -5,6 +5,7 @@ const signupForm = document.getElementById("signup-form");
 const loginError = document.getElementById("login-error");
 const signupError = document.getElementById("signup-error");
 const signupSuccess = document.getElementById("signup-success");
+const logoutSuccess = document.getElementById("logout-success");
 const tabs = document.querySelectorAll("[data-auth-tab]");
 const panels = document.querySelectorAll("[data-auth-panel]");
 
@@ -103,6 +104,10 @@ function init() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("mode") === "signup") {
     switchPanel("signup");
+  }
+
+  if (params.get("logout") === "success") {
+    setMessage(logoutSuccess, "You have been logged out successfully.");
   }
 
   if (loginForm) {
