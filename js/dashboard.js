@@ -9,72 +9,138 @@ import {
   upsertProfile,
 } from "./supabase-client.js";
 
-const emailEl = document.getElementById("dashboard-email");
-const usernameEl = document.getElementById("dashboard-username");
-const statusCountsEl = document.getElementById("status-counts");
-const ticketForm = document.getElementById("ticket-form");
-const ticketFeedback = document.getElementById("ticket-feedback");
-const requestsBody = document.getElementById("requests-body");
-const profileForm = document.getElementById("profile-form");
-const profileFeedback = document.getElementById("profile-feedback");
-const newsletterSubscribeBtn = document.getElementById("newsletter-subscribe-btn");
-const newsletterUnsubscribeBtn = document.getElementById("newsletter-unsubscribe-btn");
-const newsletterStatus = document.getElementById("newsletter-status");
-const newsletterFeedback = document.getElementById("newsletter-feedback");
-const adminLink = document.getElementById("admin-link");
-const logoutBtn = document.getElementById("dashboard-logout-btn");
+const STATUS_ORDER = ["active", "pending_approval", "completed", "cancelled"];
 
-let currentUser = null;
+const STATUS_META = {
+  pending_approval: { label: "Pending approval" },
+  active: { label: "Active" },
+  completed: { label: "Completed" },
+  cancelled: { label: "Cancelled" },
+};
 
-function setFeedback(el, message, isError = false) {
-  if (!el) return;
-  el.textContent = message || "";
-  el.style.display = message ? "block" : "none";
-  el.style.color = isError ? "#ff7b7b" : "#8fffcf";
+const CATEGORY_LABELS = {
+  copyright: "Copyright registration",
+  mixing: "Mixing / mastering",
+  technical: "Technical support",
+  distribution: "Distribution support",
+  other: "Other",
+};
+
+const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
+
+const elements = {
+  adminLink: document.getElementById("admin-link"),
+  email: document.getElementById("dashboard-email"),
+  heroLastUpdate: document.getElementById("hero-last-update"),
+  heroTotalRequests: document.getElementById("hero-total-requests"),
+  historyFeedback: document.getElementById("history-feedback"),
+  logoutButton: document.getElementById("dashboard-logout-btn"),
+  newsletterFeedback: document.getElementById("newsletter-feedback"),
+  newsletterStatus: document.getElementById("newsletter-status"),
+  newsletterSubscribeButton: document.getElementById("newsletter-subscribe-btn"),
+  newsletterUnsubscribeButton: document.getElementById("newsletter-unsubscribe-btn"),
+  notesFeedback: document.getElementById("notes-feedback"),
+  notesInput: document.getElementById("notes-input"),
+  notesList: document.getElementById("notes-list"),
+  notesSaveButton: document.getElementById("save-notes-btn"),
+  notesClearButton: document.getElementById("clear-notes-btn"),
+  profileFeedback: document.getElementById("profile-feedback"),
+  profileForm: document.getElementById("profile-form"),
+  requestList: document.getElementById("request-list"),
+  requestsBody: document.getElementById("requests-body"),
+  statusCounts: document.getElementById("status-counts"),
+  ticketAttachment: document.getElementById("ticket-attachment"),
+  ticketFeedback: document.getElementById("ticket-feedback"),
+  ticketForm: document.getElementById("ticket-form"),
+  username: document.getElementById("dashboard-username"),
+};
+
+const state = {
+  currentUser: null,
+  requests: [],
+};
+
+function setFeedback(element, message, isError = false) {
+  if (!element) return;
+
+  element.textContent = message || "";
+  element.style.display = message ? "block" : "none";
+  element.classList.toggle("error", Boolean(message && isError));
 }
 
-function formatDate(value) {
-  if (!value) return "-";
-  return new Date(value).toLocaleString();
-}
-
-function setButtonLoading(button, loading, labelWhenIdle) {
+function setButtonLoading(button, loading, idleLabel, loadingLabel = "Saving...") {
   if (!button) return;
-  if (!button.dataset.originalLabel) {
-    button.dataset.originalLabel = labelWhenIdle || button.textContent || "";
+
+  if (!button.dataset.idleLabel) {
+    button.dataset.idleLabel = idleLabel || button.textContent || "";
   }
 
   button.disabled = loading;
-  button.textContent = loading ? "Saving..." : button.dataset.originalLabel;
+  button.textContent = loading ? loadingLabel : button.dataset.idleLabel;
 }
 
-async function loadProfile() {
-  if (emailEl) emailEl.textContent = currentUser.email || "Not set";
+function formatDate(value, options) {
+  if (!value) return "-";
+  return new Date(value).toLocaleString(undefined, options);
+}
 
-  const fallbackUsername =
-    currentUser.user_metadata?.username ||
-    currentUser.user_metadata?.full_name ||
-    "Not set";
+function formatCategory(value) {
+  if (!value) return "Uncategorized";
+  return CATEGORY_LABELS[value] || value.replace(/_/g, " ");
+}
 
-  if (usernameEl) {
-    usernameEl.textContent = fallbackUsername;
-  }
+function getStatusLabel(status) {
+  return STATUS_META[status]?.label || status || "Unknown";
+}
 
-  const profile = await getProfile(currentUser.id);
+function getNotesStorageKey() {
+  return state.currentUser ? `dashboard_notes_${state.currentUser.id}` : null;
+}
 
-  if (usernameEl) {
-    usernameEl.textContent = profile?.username || fallbackUsername;
-  }
+function readNotes() {
+  const key = getNotesStorageKey();
+  if (!key) return [];
 
-  if (profileForm) {
-    profileForm.full_name.value = profile?.full_name || "";
-    profileForm.username.value = profile?.username || "";
-    profileForm.preferred_contact.value = profile?.preferred_contact || "email";
-    profileForm.notify_by_email.checked = profile ? !!profile.notify_by_email : true;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
   }
 }
 
-function summarizeStatuses(requests) {
+function writeNotes(notes) {
+  const key = getNotesStorageKey();
+  if (!key) return;
+  localStorage.setItem(key, JSON.stringify(notes));
+}
+
+function createStatusPill(status) {
+  const pill = document.createElement("span");
+  pill.className = `status-pill ${status || "pending_approval"}`;
+  pill.textContent = getStatusLabel(status);
+  return pill;
+}
+
+function createAttachmentButton(path) {
+  if (!path) {
+    const muted = document.createElement("span");
+    muted.className = "muted";
+    muted.textContent = "No file";
+    return muted;
+  }
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "text-button request-file-btn";
+  button.dataset.attachmentPath = path;
+  button.textContent = "Open file";
+  return button;
+}
+
+function renderStatusSummary(requests) {
+  if (!elements.statusCounts) return;
+
   const counts = {
     active: 0,
     pending_approval: 0,
@@ -82,130 +148,255 @@ function summarizeStatuses(requests) {
     cancelled: 0,
   };
 
-  requests.forEach((item) => {
-    if (counts[item.status] !== undefined) {
-      counts[item.status] += 1;
+  requests.forEach((request) => {
+    if (counts[request.status] !== undefined) {
+      counts[request.status] += 1;
     }
   });
 
-  if (statusCountsEl) {
-    statusCountsEl.innerHTML = "";
-    Object.entries(counts).forEach(([status, count]) => {
-      const card = document.createElement("div");
-      card.className = "status-card";
-      card.innerHTML = `<h4>${status.replace("_", " ")}</h4><p>${count}</p>`;
-      statusCountsEl.appendChild(card);
-    });
+  elements.statusCounts.innerHTML = "";
+
+  STATUS_ORDER.forEach((status) => {
+    const card = document.createElement("div");
+    card.className = "status-card";
+    card.innerHTML = `<h4>${getStatusLabel(status)}</h4><p>${counts[status]}</p>`;
+    elements.statusCounts.appendChild(card);
+  });
+
+  if (elements.heroTotalRequests) {
+    elements.heroTotalRequests.textContent = String(requests.length);
+  }
+
+  if (elements.heroLastUpdate) {
+    elements.heroLastUpdate.textContent = requests.length
+      ? formatDate(requests[0].updated_at || requests[0].created_at, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : "No activity yet";
   }
 }
 
-function renderRequests(requests) {
-  if (!requestsBody) return;
+function renderRequestList(requests) {
+  if (!elements.requestList) return;
 
-  requestsBody.innerHTML = "";
+  elements.requestList.innerHTML = "";
 
   if (!requests.length) {
-    const row = document.createElement("tr");
-    row.innerHTML = '<td colspan="7">No service requests yet.</td>';
-    requestsBody.appendChild(row);
+    elements.requestList.innerHTML = `
+      <div class="empty-state">
+        <strong>No service requests yet</strong>
+        <p>Submit your first request below and it will appear here with live status tracking.</p>
+      </div>
+    `;
+    return;
+  }
+
+  requests.forEach((request) => {
+    const item = document.createElement("article");
+    item.className = "request-item";
+
+    const header = document.createElement("div");
+    header.className = "request-item-header";
+
+    const titleGroup = document.createElement("div");
+    const title = document.createElement("h3");
+    title.className = "request-title";
+    title.textContent = request.title;
+
+    const meta = document.createElement("div");
+    meta.className = "request-meta";
+    meta.innerHTML = `
+      <span>#${request.id}</span>
+      <span>${formatCategory(request.category)}</span>
+      <span>Created ${formatDate(request.created_at)}</span>
+      <span>Updated ${formatDate(request.updated_at)}</span>
+    `;
+
+    titleGroup.append(title, meta);
+    header.append(titleGroup, createStatusPill(request.status));
+
+    const description = document.createElement("p");
+    description.className = "request-description";
+    description.textContent = request.description;
+
+    const actions = document.createElement("div");
+    actions.className = "request-actions";
+
+    const historyLink = document.createElement("a");
+    historyLink.className = "text-button";
+    historyLink.href = `#request-row-${request.id}`;
+    historyLink.textContent = "View in history";
+
+    const notification = document.createElement("span");
+    notification.className = "muted";
+    notification.textContent = request.notify_by_email ? "Email updates on" : "Portal updates only";
+
+    actions.append(historyLink, createAttachmentButton(request.attachment_path), notification);
+    item.append(header, description, actions);
+    elements.requestList.appendChild(item);
+  });
+}
+
+function renderRequestHistory(requests) {
+  if (!elements.requestsBody) return;
+
+  elements.requestsBody.innerHTML = "";
+
+  if (!requests.length) {
+    elements.requestsBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="muted">No requests submitted yet.</td>
+      </tr>
+    `;
     return;
   }
 
   requests.forEach((request) => {
     const row = document.createElement("tr");
-    const fileLink = request.attachment_path
-      ? `<a href="#" data-file-path="${request.attachment_path}" class="file-link">View file</a>`
-      : "-";
-    
-    // Show "Pay to Submit" button for approved copyright registrations
-    const actionCell = request.category === "copyright" && request.status === "active"
-      ? `<button class="pay-to-submit-btn" data-request-id="${request.id}" style="background:var(--accent);color:#041626;border:none;padding:0.5rem 1rem;border-radius:8px;font-weight:600;cursor:pointer;">Pay to Submit</button>`
-      : "-";
+    row.id = `request-row-${request.id}`;
 
-    row.innerHTML = `
-      <td>${request.id}</td>
-      <td>${request.title}</td>
-      <td>${request.status}</td>
-      <td>${request.notify_by_email ? "Email" : "Portal only"}</td>
-      <td>${formatDate(request.created_at)}</td>
-      <td>${fileLink}</td>
-      <td>${actionCell}</td>
-    `;
+    const idCell = document.createElement("td");
+    idCell.textContent = String(request.id);
 
-    requestsBody.appendChild(row);
-  });
+    const requestCell = document.createElement("td");
+    const requestTitle = document.createElement("div");
+    requestTitle.className = "row-title";
 
-  requestsBody.querySelectorAll(".file-link").forEach((anchor) => {
-    anchor.addEventListener("click", async (event) => {
-      event.preventDefault();
-      const path = anchor.dataset.filePath;
-      if (!path) return;
+    const title = document.createElement("strong");
+    title.textContent = request.title;
 
-      const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60);
-      if (error) {
-        setFeedback(ticketFeedback, error.message || "Unable to open attachment.", true);
-        return;
-      }
+    const category = document.createElement("span");
+    category.textContent = formatCategory(request.category);
 
-      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-    });
-  });
+    requestTitle.append(title, category);
+    requestCell.appendChild(requestTitle);
 
-  requestsBody.querySelectorAll(".pay-to-submit-btn").forEach((btn) => {
-    btn.addEventListener("click", async (event) => {
-      event.preventDefault();
-      const requestId = btn.dataset.requestId;
-      
-      // Create a payment intent for this copyright submission
-      try {
-        const { data, error } = await supabase.functions.invoke("create-subscription-intent", {
-          body: {
-            request_id: requestId,
-            service_type: "copyright",
-          },
-        });
+    const statusCell = document.createElement("td");
+    statusCell.appendChild(createStatusPill(request.status));
 
-        if (error) {
-          setFeedback(ticketFeedback, "Unable to initiate payment. Please contact support.", true);
-          return;
-        }
+    const createdCell = document.createElement("td");
+    createdCell.textContent = formatDate(request.created_at);
 
-        if (data && data.payment_url) {
-          // Redirect to payment page
-          window.location.href = data.payment_url;
-        } else if (data && data.client_secret) {
-          // Redirect to Stripe checkout
-          alert("Redirecting to payment processing...");
-          // In production, you would integrate with Stripe here
-          window.location.href = `https://dashboard.stripe.com/test/payments/${data.client_secret}`;
-        }
-      } catch (err) {
-        setFeedback(ticketFeedback, "Payment processing failed. Please try again.", true);
-      }
-    });
+    const updatedCell = document.createElement("td");
+    updatedCell.textContent = formatDate(request.updated_at);
+
+    const notifyCell = document.createElement("td");
+    notifyCell.textContent = request.notify_by_email ? "Enabled" : "Portal only";
+
+    const attachmentCell = document.createElement("td");
+    attachmentCell.appendChild(createAttachmentButton(request.attachment_path));
+
+    row.append(idCell, requestCell, statusCell, createdCell, updatedCell, notifyCell, attachmentCell);
+    elements.requestsBody.appendChild(row);
   });
 }
 
+function renderRequests(requests) {
+  state.requests = requests;
+  renderStatusSummary(requests);
+  renderRequestList(requests);
+  renderRequestHistory(requests);
+}
+
+function renderNotes() {
+  if (!elements.notesList) return;
+
+  const notes = readNotes();
+  elements.notesList.innerHTML = "";
+
+  if (!notes.length) {
+    elements.notesList.innerHTML = `
+      <div class="empty-state">
+        <strong>No notes yet</strong>
+        <p>Saved notes will appear here for quick reference while you track your requests.</p>
+      </div>
+    `;
+    return;
+  }
+
+  notes.forEach((note) => {
+    const item = document.createElement("article");
+    item.className = "note-item";
+
+    const body = document.createElement("p");
+    body.textContent = note.text;
+
+    const meta = document.createElement("div");
+    meta.className = "note-meta";
+
+    const timestamp = document.createElement("span");
+    timestamp.textContent = formatDate(note.created_at);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "text-button note-delete-btn";
+    removeButton.dataset.noteId = note.id;
+    removeButton.textContent = "Delete";
+
+    meta.append(timestamp, removeButton);
+    item.append(body, meta);
+    elements.notesList.appendChild(item);
+  });
+}
+
+async function loadProfile() {
+  if (!state.currentUser) return;
+
+  if (elements.email) {
+    elements.email.textContent = state.currentUser.email || "Not set";
+  }
+
+  const fallbackUsername =
+    state.currentUser.user_metadata?.username ||
+    state.currentUser.user_metadata?.full_name ||
+    "Not set";
+
+  if (elements.username) {
+    elements.username.textContent = fallbackUsername;
+  }
+
+  const profile = await getProfile(state.currentUser.id);
+
+  if (elements.username) {
+    elements.username.textContent = profile?.username || fallbackUsername;
+  }
+
+  if (elements.profileForm) {
+    elements.profileForm.full_name.value = profile?.full_name || "";
+    elements.profileForm.username.value = profile?.username || "";
+    elements.profileForm.preferred_contact.value = profile?.preferred_contact || "email";
+    elements.profileForm.notify_by_email.checked = profile?.notify_by_email !== false;
+  }
+}
+
 async function loadRequests() {
+  if (!state.currentUser) return;
+
   const { data, error } = await supabase
     .from("service_requests")
-    .select("id, title, category, status, notify_by_email, attachment_path, created_at")
+    .select("id, title, category, description, status, notify_by_email, attachment_path, created_at, updated_at")
+    .eq("user_id", state.currentUser.id)
     .order("created_at", { ascending: false });
 
   if (error) throw error;
 
-  const requests = data || [];
-  summarizeStatuses(requests);
-  renderRequests(requests);
+  renderRequests(data || []);
 }
 
 async function uploadAttachment(file) {
-  if (!file) return null;
+  if (!file || !state.currentUser) return null;
 
-  const extension = file.name.includes(".") ? file.name.substring(file.name.lastIndexOf(".")) : "";
-  const path = `${currentUser.id}/${crypto.randomUUID()}${extension}`;
+  if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
+    throw new Error("Attachment must be 50 MB or smaller.");
+  }
+
+  const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")) : "";
+  const path = `${state.currentUser.id}/${crypto.randomUUID()}${extension}`;
 
   const { error } = await supabase.storage.from("service-files").upload(path, file, {
+    cacheControl: "3600",
     upsert: false,
   });
 
@@ -213,44 +404,82 @@ async function uploadAttachment(file) {
   return path;
 }
 
+async function openAttachment(path, button) {
+  if (!path) return;
+
+  setFeedback(elements.historyFeedback, "");
+  const idleLabel = button?.textContent || "Open file";
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Opening...";
+  }
+
+  try {
+    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60);
+    if (error) throw error;
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  } catch (error) {
+    setFeedback(elements.historyFeedback, error.message || "Unable to open attachment.", true);
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = idleLabel;
+    }
+  }
+}
+
 async function handleTicketSubmit(event) {
   event.preventDefault();
-  setFeedback(ticketFeedback, "");
-  const submitButton = ticketForm?.querySelector('button[type="submit"]');
 
-  const formData = new FormData(ticketForm);
+  if (!elements.ticketForm || !state.currentUser) return;
+
+  setFeedback(elements.ticketFeedback, "");
+
+  const submitButton = elements.ticketForm.querySelector('button[type="submit"]');
+  const formData = new FormData(elements.ticketForm);
   const title = String(formData.get("title") || "").trim();
   const category = String(formData.get("category") || "").trim();
   const description = String(formData.get("description") || "").trim();
   const notifyByEmail = formData.get("notify_by_email") === "on";
-  const file = formData.get("attachment");
+  const file = elements.ticketAttachment?.files?.[0] || null;
 
   if (!title || !category || !description) {
-    setFeedback(ticketFeedback, "Title, category, and description are required.", true);
+    setFeedback(elements.ticketFeedback, "Title, category, and description are required.", true);
     return;
   }
 
+  let attachmentPath = null;
+
   try {
-    setButtonLoading(submitButton, true, "Submit request");
-    const attachmentPath = file instanceof File && file.size > 0 ? await uploadAttachment(file) : null;
+    setButtonLoading(submitButton, true, "Submit request", "Submitting...");
+
+    if (file) {
+      attachmentPath = await uploadAttachment(file);
+    }
 
     const { error } = await supabase.from("service_requests").insert({
-      user_id: currentUser.id,
+      user_id: state.currentUser.id,
       title,
       category,
       description,
+      status: "pending_approval",
       notify_by_email: notifyByEmail,
       attachment_path: attachmentPath,
-      status: "pending_approval",
     });
 
-    if (error) throw error;
+    if (error) {
+      if (attachmentPath) {
+        await supabase.storage.from("service-files").remove([attachmentPath]);
+      }
+      throw error;
+    }
 
-    setFeedback(ticketFeedback, "Request submitted successfully.");
-    ticketForm.reset();
+    elements.ticketForm.reset();
+    setFeedback(elements.ticketFeedback, "Request submitted. Your history and status summary have been updated.");
     await loadRequests();
   } catch (error) {
-    setFeedback(ticketFeedback, error.message || "Could not submit request.", true);
+    setFeedback(elements.ticketFeedback, error.message || "Unable to submit request.", true);
   } finally {
     setButtonLoading(submitButton, false, "Submit request");
   }
@@ -258,124 +487,193 @@ async function handleTicketSubmit(event) {
 
 async function handleProfileSave(event) {
   event.preventDefault();
-  setFeedback(profileFeedback, "");
-  const submitButton = profileForm?.querySelector('button[type="submit"]');
 
-  const formData = new FormData(profileForm);
+  if (!elements.profileForm || !state.currentUser) return;
+
+  setFeedback(elements.profileFeedback, "");
+
+  const submitButton = elements.profileForm.querySelector('button[type="submit"]');
+  const formData = new FormData(elements.profileForm);
+  const preferredContact = String(formData.get("preferred_contact") || "email").trim();
+  const allowedContacts = new Set(["email", "email_portal", "portal"]);
 
   try {
-    setButtonLoading(submitButton, true, "Save profile");
-    const preferredContact = String(formData.get("preferred_contact") || "email").trim();
-    const allowedContacts = new Set(["email", "portal", "email_portal"]);
+    setButtonLoading(submitButton, true, "Save profile", "Saving...");
 
-    const payload = {
+    await upsertProfile(state.currentUser.id, {
       full_name: String(formData.get("full_name") || "").trim() || null,
       username: String(formData.get("username") || "").trim() || null,
       preferred_contact: allowedContacts.has(preferredContact) ? preferredContact : "email",
       notify_by_email: formData.get("notify_by_email") === "on",
-    };
+    });
 
-    await upsertProfile(currentUser.id, payload);
-
-    setFeedback(profileFeedback, "Profile saved.");
     await loadProfile();
+    setFeedback(elements.profileFeedback, "Profile updated.");
   } catch (error) {
-    setFeedback(profileFeedback, error.message || "Could not save profile.", true);
+    setFeedback(elements.profileFeedback, error.message || "Unable to save profile.", true);
   } finally {
     setButtonLoading(submitButton, false, "Save profile");
   }
 }
 
-function renderNewsletterStatus(state) {
-  if (!newsletterStatus) return;
-  if (!state) {
-    newsletterStatus.textContent = "Status: Not subscribed";
+function renderNewsletterState(subscription) {
+  if (!elements.newsletterStatus) return;
+
+  if (!subscription) {
+    elements.newsletterStatus.textContent = "Status: Not subscribed";
     return;
   }
 
-  newsletterStatus.textContent = state.subscribed
-    ? `Status: Subscribed (${formatDate(state.updated_at)})`
-    : `Status: Unsubscribed (${formatDate(state.updated_at)})`;
+  elements.newsletterStatus.textContent = subscription.subscribed
+    ? `Status: Subscribed (${formatDate(subscription.updated_at)})`
+    : `Status: Unsubscribed (${formatDate(subscription.updated_at)})`;
 }
 
 async function refreshNewsletterState() {
-  if (!currentUser) return;
-  const state = await getNewsletterSubscription(currentUser.id);
-  renderNewsletterStatus(state);
+  if (!state.currentUser) return;
+  const subscription = await getNewsletterSubscription(state.currentUser.id);
+  renderNewsletterState(subscription);
 }
 
 async function toggleNewsletter(subscribed) {
-  setFeedback(newsletterFeedback, "");
-  try {
-    if (newsletterSubscribeBtn) newsletterSubscribeBtn.disabled = true;
-    if (newsletterUnsubscribeBtn) newsletterUnsubscribeBtn.disabled = true;
+  setFeedback(elements.newsletterFeedback, "");
 
+  if (elements.newsletterSubscribeButton) {
+    elements.newsletterSubscribeButton.disabled = true;
+  }
+
+  if (elements.newsletterUnsubscribeButton) {
+    elements.newsletterUnsubscribeButton.disabled = true;
+  }
+
+  try {
     const data = await setNewsletterSubscription(subscribed);
-    renderNewsletterStatus(data);
+    renderNewsletterState(data);
     setFeedback(
-      newsletterFeedback,
-      subscribed ? "You are now subscribed to updates and announcements." : "You have been unsubscribed from updates and announcements."
+      elements.newsletterFeedback,
+      subscribed ? "Newsletter subscription enabled." : "Newsletter subscription disabled."
     );
   } catch (error) {
-    setFeedback(newsletterFeedback, error.message || "Unable to update newsletter preference.", true);
+    setFeedback(elements.newsletterFeedback, error.message || "Unable to update newsletter setting.", true);
   } finally {
-    if (newsletterSubscribeBtn) newsletterSubscribeBtn.disabled = false;
-    if (newsletterUnsubscribeBtn) newsletterUnsubscribeBtn.disabled = false;
+    if (elements.newsletterSubscribeButton) {
+      elements.newsletterSubscribeButton.disabled = false;
+    }
+
+    if (elements.newsletterUnsubscribeButton) {
+      elements.newsletterUnsubscribeButton.disabled = false;
+    }
   }
 }
 
+function handleSaveNote() {
+  if (!elements.notesInput) return;
+
+  const value = elements.notesInput.value.trim();
+  if (!value) {
+    setFeedback(elements.notesFeedback, "Write a note before saving.", true);
+    return;
+  }
+
+  const notes = readNotes();
+  notes.unshift({
+    id: crypto.randomUUID(),
+    text: value,
+    created_at: new Date().toISOString(),
+  });
+
+  writeNotes(notes);
+  elements.notesInput.value = "";
+  renderNotes();
+  setFeedback(elements.notesFeedback, "Note saved on this device.");
+}
+
+function handleDeleteNote(noteId) {
+  const notes = readNotes().filter((note) => note.id !== noteId);
+  writeNotes(notes);
+  renderNotes();
+  setFeedback(elements.notesFeedback, "Note removed.");
+}
+
+function handleClearNotes() {
+  writeNotes([]);
+  renderNotes();
+  setFeedback(elements.notesFeedback, "All saved notes cleared.");
+}
+
+function bindEvents() {
+  elements.ticketForm?.addEventListener("submit", handleTicketSubmit);
+  elements.profileForm?.addEventListener("submit", handleProfileSave);
+
+  elements.newsletterSubscribeButton?.addEventListener("click", () => {
+    toggleNewsletter(true);
+  });
+
+  elements.newsletterUnsubscribeButton?.addEventListener("click", () => {
+    toggleNewsletter(false);
+  });
+
+  elements.notesSaveButton?.addEventListener("click", handleSaveNote);
+  elements.notesClearButton?.addEventListener("click", handleClearNotes);
+
+  elements.notesInput?.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      handleSaveNote();
+    }
+  });
+
+  elements.notesList?.addEventListener("click", (event) => {
+    const button = event.target.closest(".note-delete-btn");
+    if (!button) return;
+    handleDeleteNote(button.dataset.noteId);
+  });
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".request-file-btn");
+    if (!button) return;
+    openAttachment(button.dataset.attachmentPath, button);
+  });
+
+  elements.logoutButton?.addEventListener("click", async () => {
+    await signOut();
+    window.location.href = "index.html";
+  });
+}
+
 async function init() {
+  bindEvents();
+
   const session = await requireAuth("auth.html");
   if (!session) return;
 
-  currentUser = session.user;
+  state.currentUser = session.user;
+  renderNotes();
 
   const role = await getAppRole();
-  if (adminLink && role === "admin") {
-    adminLink.style.display = "inline-flex";
+  if (elements.adminLink && role === "admin") {
+    elements.adminLink.style.display = "inline-flex";
   }
 
-  const [profileResult, requestsResult] = await Promise.allSettled([loadProfile(), loadRequests()]);
-  if (profileResult.status === "rejected") {
-    setFeedback(profileFeedback, profileResult.reason?.message || "Unable to load profile settings.", true);
-  }
-  if (requestsResult.status === "rejected") {
-    setFeedback(ticketFeedback, requestsResult.reason?.message || "Unable to load request history.", true);
-    if (requestsBody) {
-      requestsBody.innerHTML = '<tr><td colspan="7">Unable to load requests right now.</td></tr>';
-    }
+  const results = await Promise.allSettled([loadProfile(), loadRequests(), refreshNewsletterState()]);
+
+  if (results[0].status === "rejected") {
+    setFeedback(elements.profileFeedback, results[0].reason?.message || "Unable to load profile.", true);
   }
 
-  await refreshNewsletterState();
-
-  if (ticketForm) {
-    ticketForm.addEventListener("submit", handleTicketSubmit);
+  if (results[1].status === "rejected") {
+    setFeedback(elements.historyFeedback, results[1].reason?.message || "Unable to load requests.", true);
   }
 
-  if (profileForm) {
-    profileForm.addEventListener("submit", handleProfileSave);
-  }
-
-  if (newsletterSubscribeBtn) {
-    newsletterSubscribeBtn.addEventListener("click", () => {
-      toggleNewsletter(true);
-    });
-  }
-
-  if (newsletterUnsubscribeBtn) {
-    newsletterUnsubscribeBtn.addEventListener("click", () => {
-      toggleNewsletter(false);
-    });
-  }
-
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", async () => {
-      await signOut();
-      window.location.href = "auth.html";
-    });
+  if (results[2].status === "rejected") {
+    setFeedback(
+      elements.newsletterFeedback,
+      results[2].reason?.message || "Unable to load newsletter status.",
+      true
+    );
   }
 }
 
 init().catch((error) => {
-  setFeedback(ticketFeedback, error.message || "Unable to load dashboard.", true);
+  setFeedback(elements.historyFeedback, error.message || "Unable to load dashboard.", true);
 });
