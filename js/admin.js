@@ -83,24 +83,16 @@ function renderNotifications(items) {
   });
 }
 
-async function updateStatus(requestId, status) {
-  const { error } = await supabase
-    .from("service_requests")
-    .update({ status })
-    .eq("id", requestId);
-
-  if (error) throw error;
-
-  const { error: notifyError } = await supabase.functions.invoke("notify-service-update", {
+async function sendProgressUpdate(requestId, message) {
+  const { error } = await supabase.functions.invoke("notify-service-update", {
     body: {
       request_id: requestId,
-      status,
+      progress_update: message,
+      type: "progress_update",
     },
   });
 
-  if (notifyError) {
-    setFeedback("Status updated, but notification hook failed. Check edge function logs.");
-  }
+  if (error) throw error;
 }
 
 function renderRequests(items) {
@@ -148,7 +140,20 @@ function renderRequests(items) {
       select.appendChild(option);
     });
 
-    statusCell.appendChild(select);
+    const actionsCell = document.createElement("td");
+    const actionsDiv = document.createElement("div");
+    actionsDiv.style.display = "flex";
+    actionsDiv.style.gap = "0.5rem";
+
+    const progressBtn = document.createElement("button");
+    progressBtn.className = "text-button";
+    progressBtn.textContent = "Send Update";
+    progressBtn.dataset.requestId = String(item.id);
+    progressBtn.title = "Send progress update to client";
+
+    actionsDiv.appendChild(select);
+    actionsDiv.appendChild(progressBtn);
+    statusCell.appendChild(actionsDiv);
 
     const notifyCell = document.createElement("td");
     notifyCell.textContent = item.notify_by_email ? "yes" : "no";
@@ -166,10 +171,28 @@ function renderRequests(items) {
       const requestId = Number(select.dataset.requestId);
       try {
         await updateStatus(requestId, select.value);
+        setFeedback("Status updated successfully.");
       } catch (error) {
-        setFeedback(error.message || "Unable to update status.");
+        setFeedback(error.message || "Unable to update status.", true);
       }
     });
+  });
+
+  requestsBody.querySelectorAll("[data-request-id]").forEach((btn) => {
+    if (btn.textContent === "Send Update") {
+      btn.addEventListener("click", async () => {
+        const requestId = Number(btn.dataset.requestId);
+        const message = prompt("Enter progress update message for the client:");
+        if (message && message.trim()) {
+          try {
+            await sendProgressUpdate(requestId, message.trim());
+            setFeedback("Progress update sent to client.");
+          } catch (error) {
+            setFeedback(error.message || "Unable to send progress update.", true);
+          }
+        }
+      });
+    }
   });
 }
 

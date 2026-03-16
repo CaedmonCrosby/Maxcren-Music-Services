@@ -3,7 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 interface NotifyPayload {
   request_id: number;
-  status: "active" | "pending_approval" | "completed" | "cancelled";
+  status?: "active" | "pending_approval" | "completed" | "cancelled";
+  progress_update?: string;
+  type?: "status_update" | "progress_update";
 }
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
@@ -24,8 +26,8 @@ Deno.serve(async (request: Request) => {
     }
 
     const payload = (await request.json()) as NotifyPayload;
-    if (!payload?.request_id || !payload?.status) {
-      return new Response(JSON.stringify({ error: "Invalid payload" }), { status: 400 });
+    if (!payload?.request_id || (!payload?.status && !payload?.progress_update)) {
+      return new Response(JSON.stringify({ error: "Invalid payload - must include request_id and either status or progress_update" }), { status: 400 });
     }
 
     const { data: requestRow, error: requestError } = await admin
@@ -64,10 +66,15 @@ Deno.serve(async (request: Request) => {
           },
           signal: controller.signal,
           body: JSON.stringify({
+            type: payload.type || "status_update",
             user_id: requestRow.user_id,
+            user_email: user?.user?.email,
+            user_name: profile?.full_name || profile?.username || user?.user?.email,
             request_id: requestRow.id,
             title: requestRow.title,
+            category: requestRow.category,
             status: payload.status,
+            progress_update: payload.progress_update,
           }),
         });
 

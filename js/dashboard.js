@@ -233,7 +233,11 @@ function renderStatusSummary(requests) {
     const completed = counts.completed;
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-    progressFill.style.width = `${percentage}%`;
+    // Use setTimeout to ensure the initial state is rendered before animating
+    setTimeout(() => {
+      progressFill.style.width = `${percentage}%`;
+    }, 100);
+
     progressPercentage.textContent = `${percentage}%`;
     if (percentage === 100) {
       progressDetails.innerHTML = `🎉 All ${total} requests completed!`;
