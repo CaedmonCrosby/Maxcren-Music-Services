@@ -7,6 +7,9 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://esm.sh">
+  <link rel="modulepreload" href="js/supabase-client.js">
+  <link rel="modulepreload" href="js/auth-page.js">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -204,7 +207,7 @@
 
       <div class="auth-panel" data-auth-panel="login">
         <h2>Sign in to your account</h2>
-        <form id="login-form" novalidate>
+        <form id="login-form" method="post" action="javascript:void(0)" novalidate>
           <div class="field">
             <label for="login-email">Email</label>
             <input id="login-email" name="email" type="email" autocomplete="email" required>
@@ -220,7 +223,7 @@
 
       <div class="auth-panel" data-auth-panel="signup" style="display:none;">
         <h2>Create your account</h2>
-        <form id="signup-form" novalidate>
+        <form id="signup-form" method="post" action="javascript:void(0)" novalidate>
           <div class="field">
             <label for="signup-username">Username (optional)</label>
             <input id="signup-username" name="username" type="text" maxlength="50" autocomplete="nickname">
