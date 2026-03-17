@@ -555,7 +555,19 @@
       }
     });
 
+    function setLanguage(lang) {
+      localStorage.setItem('lang', lang);
+      const select = document.getElementById('lang-select');
+      if (select) select.value = lang;
+    }
+
+    window.addEventListener('load', function() {
+      const saved = localStorage.getItem('lang') || 'en';
+      setLanguage(saved);
+    });
+
     document.getElementById('lang-select')?.addEventListener('change', function() {
+      setLanguage(this.value);
       handleNavOverflow();
     });
 
