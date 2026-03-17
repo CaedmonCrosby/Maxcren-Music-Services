@@ -74,7 +74,7 @@ Example for production:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://dqrrtrndszmeyggxvxfj.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-NEXT_PUBLIC_SITE_URL=https://maxcrenmusicservices.com
+NEXT_PUBLIC_SITE_URL=https://maxcren.com
 ```
 
 ## 5) Why localhost refused to connect
