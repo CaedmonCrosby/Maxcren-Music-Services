@@ -9,10 +9,6 @@ const notificationsBody = document.getElementById("notifications-body");
 const requestsBody = document.getElementById("admin-requests-body");
 const feedback = document.getElementById("admin-feedback");
 
-function unlockProtectedPage() {
-  document.body.classList.remove("auth-pending");
-}
-
 function setFeedback(message) {
   if (!feedback) return;
   feedback.textContent = message || "";
@@ -263,8 +259,6 @@ async function init() {
     return;
   }
 
-  unlockProtectedPage();
-
   const [analyticsResult, tablesResult] = await Promise.allSettled([loadAdminAnalytics(), loadRequestsAndNotifications()]);
 
   if (analyticsResult.status === "rejected") {
@@ -277,6 +271,5 @@ async function init() {
 }
 
 init().catch((error) => {
-  unlockProtectedPage();
   setFeedback(error.message || "Unable to load admin portal.");
 });

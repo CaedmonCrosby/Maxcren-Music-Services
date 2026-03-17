@@ -1,6 +1,14 @@
 [build]
   publish = "."
 
+[[edge_functions]]
+  path = "/admin.html"
+  function = "auth-guard"
+
+[[edge_functions]]
+  path = "/dashboard.html"
+  function = "auth-guard"
+
 # Keep admin and dashboard out of search engines
 [[headers]]
   for = "/admin.html"

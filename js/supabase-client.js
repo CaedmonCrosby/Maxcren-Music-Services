@@ -37,7 +37,16 @@ export const supabase = createClient(config.url, config.anonKey, {
 export async function getSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
-  return data.session;
+  const session = data.session;
+  // Set cookie immediately so the edge function sees it before any redirect.
+  if (session?.access_token) {
+    const maxAge = session.expires_in ?? 3600;
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie =
+      `sb-access-token=${encodeURIComponent(session.access_token)}` +
+      `; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+  }
+  return session;
 }
 
 export async function requireAuth(redirectTo = "auth.html") {

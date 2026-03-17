@@ -62,10 +62,6 @@ const state = {
   lastNewsletterToggleAt: 0,
 };
 
-function unlockProtectedPage() {
-  document.body.classList.remove("auth-pending");
-}
-
 function setFeedback(element, message, isError = false) {
   if (!element) return;
 
@@ -771,8 +767,6 @@ async function init() {
   const session = await requireAuth("auth.html");
   if (!session) return;
 
-  unlockProtectedPage();
-
   state.currentUser = session.user;
   renderNotes();
 
@@ -801,6 +795,5 @@ async function init() {
 }
 
 init().catch((error) => {
-  unlockProtectedPage();
   setFeedback(elements.historyFeedback, error.message || "Unable to load dashboard.", true);
 });
