@@ -9,8 +9,8 @@ Create a file called `env.js` in the root directory with:
 
 ```javascript
 // env.js - Local environment configuration
-window.SUPABASE_URL = "https://your-project.supabase.co";
-window.SUPABASE_ANON_KEY = "your-anon-key";
+window.SUPABASE_URL = "https://dqrrtrndszmeyggxvxfj.supabase.co";
+window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcnJ0cm5kc3ptZXlnZ3h2eGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyNzc0MjMsImV4cCI6MjA4ODg1MzQyM30.BEv8wsNRysKqGEVakGxjFb-GlpDjSMte3BxvJPwm8_U";
 window.AUTH_REDIRECT_URL = "http://localhost:8000/auth.html";
 ```
 
