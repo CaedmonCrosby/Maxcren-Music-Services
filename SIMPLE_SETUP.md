@@ -44,24 +44,22 @@ In `index.html`, `dashboard.html`, `admin.html`, and `auth.html`, add this line 
 
 # 📧 **Email Notifications Setup**
 
-## **Step 1: Choose an Email Service**
+# 📧 **Email Notifications Setup**
 
-You need a service that can receive webhooks. Here are free options:
+## **Step 1: Get a Resend API Key**
 
-### **Option A: Webhook.site (Easiest for Testing)**
-1. Go to [webhook.site](https://webhook.site)
-2. Copy your unique URL (looks like: `https://webhook.site/abc123`)
-
-### **Option B: Email Service with Webhooks**
-- **SendGrid**, **Mailgun**, **Postmark** - Professional email services
-- **Zapier** or **Make.com** - Automation tools that can receive webhooks and send emails
+1. Go to [resend.com](https://resend.com) and create a free account
+2. Verify your email address
+3. Go to **API Keys** in your dashboard
+4. Click **"Create API Key"**
+5. Copy the API key (it starts with `re_`)
 
 ## **Step 2: Set Supabase Secrets**
 
 ### **If you have Supabase CLI installed:**
 ```bash
-# Replace with your webhook URL and email
-supabase secrets set NOTIFY_WEBHOOK_URL=https://webhook.site/your-unique-url
+# Replace with your Resend API key and admin email
+supabase secrets set RESEND_API_KEY=re_your_api_key_here
 supabase secrets set ADMIN_EMAIL=caedcros@gmail.com
 ```
 
@@ -71,8 +69,8 @@ supabase secrets set ADMIN_EMAIL=caedcros@gmail.com
 2. Click **"Project Settings"** → **"Edge Functions"**
 3. Click **"Environment variables"**
 4. Add these secrets:
-   - **Name:** `NOTIFY_WEBHOOK_URL`
-   - **Value:** `https://webhook.site/your-unique-url` (or your email service webhook)
+   - **Name:** `RESEND_API_KEY`
+   - **Value:** `re_your_api_key_here` (your Resend API key)
    - **Name:** `ADMIN_EMAIL`
    - **Value:** `caedcros@gmail.com`
 
@@ -94,7 +92,7 @@ supabase functions deploy notify-service-update
 1. Go to your website
 2. Sign up as a test client
 3. Submit a service request
-4. Check your webhook.site page or email inbox
+4. Check your email inbox for the notification
 
 ---
 
@@ -111,9 +109,10 @@ supabase functions deploy notify-service-update
 - Verify Supabase URL is accessible
 
 ## **No email notifications:**
-- Check that secrets are set in Supabase
-- Verify webhook URL is working
+- Check that RESEND_API_KEY secret is set in Supabase
+- Verify your Resend API key is valid and active
 - Check Supabase function logs for errors
+- Make sure your admin email is correct
 
 ## **Admin access denied:**
 - Make sure your user has admin role in the database
@@ -126,7 +125,8 @@ supabase functions deploy notify-service-update
 If you get stuck:
 1. Check the browser console (F12) for error messages
 2. Verify all URLs and keys are copied correctly
-3. Test with webhook.site first (it's free and shows you exactly what data is sent)
+3. Check your Resend dashboard to see if emails are being sent
+4. Look at Supabase Edge Function logs for detailed error messages
 
 The setup is actually simpler than it looks - you just need to copy-paste the right values in the right places! 🎉</content>
 <parameter name="filePath">d:\Downloads\Maxcren Music Services\Maxcren-Music-Services\SIMPLE_SETUP.md

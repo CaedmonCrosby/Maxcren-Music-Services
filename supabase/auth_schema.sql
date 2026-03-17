@@ -149,6 +149,23 @@ begin
 end;
 $$;
 
+create or replace function public.handle_new_user_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, username)
+  values (new.id, new.raw_user_meta_data->>'username');
+  
+  insert into public.app_roles (user_id)
+  values (new.id);
+  
+  return new;
+end;
+$$;
+
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
@@ -191,6 +208,12 @@ create policy "Users can read own app role"
   on public.app_roles
   for select
   using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert own app role" on public.app_roles;
+create policy "Users can insert own app role"
+  on public.app_roles
+  for insert
+  with check (auth.uid() = user_id);
 
 drop policy if exists "Users can read their own profile" on public.profiles;
 create policy "Users can read their own profile"

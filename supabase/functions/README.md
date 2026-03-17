@@ -1,17 +1,18 @@
 # Supabase Edge Functions
 
 ## notify-new-submission
-Purpose: Triggered when a new service request is submitted. It records notification events and calls an external webhook for admin email notifications.
+Purpose: Triggered when a new service request is submitted. Sends email notifications to admin using Resend API.
 
 Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
-- NOTIFY_WEBHOOK_URL (required for email delivery)
-- ADMIN_EMAIL (required for admin notifications)
+- RESEND_API_KEY (get from https://resend.com)
+- ADMIN_EMAIL (your email address)
+- FROM_EMAIL (optional, defaults to noreply@maxcren.com)
 
 Deploy:
 1. supabase functions deploy notify-new-submission
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... NOTIFY_WEBHOOK_URL=... ADMIN_EMAIL=caedcros@gmail.com
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... ADMIN_EMAIL=caedcros@gmail.com
 
 ## notify-service-update
 Purpose: Triggered when an admin changes a service request status. It records notification events and optionally calls an external webhook for email delivery.

@@ -52,13 +52,8 @@ export async function signUpWithEmail({ email, password, username }) {
 
   if (error) throw error;
 
-  // If email confirmation is disabled, a session may already exist.
-  const userId = data.user?.id;
-  if (userId) {
-    await upsertProfile(userId, {
-      username: username || null,
-    });
-  }
+  // Profile creation is now handled by the database trigger
+  // No need to manually upsert here
 
   return data;
 }

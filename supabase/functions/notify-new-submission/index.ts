@@ -7,15 +7,51 @@ interface NewSubmissionPayload {
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
+const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
-const WEBHOOK_TIMEOUT_MS = 10_000;
+const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
 }
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
+
+// Custom email sending function using Resend
+async function sendEmail(to: string, subject: string, html: string) {
+  if (!resendApiKey) {
+    console.warn("No RESEND_API_KEY configured, skipping email send");
+    return { success: false, error: "No API key" };
+  }
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [to],
+        subject: subject,
+        html: html,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      console.error("Resend API error:", error);
+      return { success: false, error };
+    }
+
+    const result = await response.json();
+    return { success: true, data: result };
+  } catch (error) {
+    console.error("Email send failed:", error);
+    return { success: false, error: error.message };
+  }
+}
 
 Deno.serve(async (request: Request) => {
   try {
@@ -54,44 +90,36 @@ Deno.serve(async (request: Request) => {
     let deliveryStatus: "queued" | "sent" | "failed" = "queued";
     let providerResponse: unknown = null;
 
-    if (notifyByEmail && notifyWebhookUrl) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort("Webhook request timed out."), WEBHOOK_TIMEOUT_MS);
+    // Send email notification to admin
+    if (adminEmail) {
+      const adminEmailSubject = `New Service Request: ${requestRow.title}`;
+      const adminEmailHtml = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #333;">New Service Request Submitted</h2>
+          <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="margin-top: 0; color: #2c5aa0;">Request Details</h3>
+            <p><strong>Request ID:</strong> ${requestRow.id}</p>
+            <p><strong>Title:</strong> ${requestRow.title}</p>
+            <p><strong>Category:</strong> ${requestRow.category || 'Not specified'}</p>
+            <p><strong>Description:</strong> ${requestRow.description}</p>
+            <p><strong>Attachment:</strong> ${requestRow.attachment_path ? 'Yes' : 'No'}</p>
+          </div>
+          <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="margin-top: 0; color: #2c5aa0;">Client Information</h3>
+            <p><strong>Name:</strong> ${profile?.full_name || profile?.username || 'Not provided'}</p>
+            <p><strong>Email:</strong> ${user?.user?.email || 'Not available'}</p>
+            <p><strong>User ID:</strong> ${requestRow.user_id}</p>
+          </div>
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="https://maxcren.com/admin.html" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
+          </div>
+          <p style="color: #666; font-size: 12px;">This is an automated notification from Maxcren Music Services.</p>
+        </div>
+      `;
 
-      try {
-        const webhookResponse = await fetch(notifyWebhookUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          signal: controller.signal,
-          body: JSON.stringify({
-            type: "new_submission",
-            admin_email: adminEmail,
-            user_id: requestRow.user_id,
-            user_email: user?.user?.email,
-            user_name: profile?.full_name || profile?.username || user?.user?.email,
-            request_id: requestRow.id,
-            title: requestRow.title,
-            category: requestRow.category,
-            description: requestRow.description,
-            attachment_path: requestRow.attachment_path,
-          }),
-        });
-
-        deliveryStatus = webhookResponse.ok ? "sent" : "failed";
-        providerResponse = await webhookResponse.text();
-      } catch (error) {
-        deliveryStatus = "failed";
-        providerResponse = error instanceof Error ? error.message : "Webhook request failed";
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    }
-
-    if (notifyByEmail && !notifyWebhookUrl) {
-      // No provider configured yet; keep event as queued for visibility.
-      deliveryStatus = "queued";
+      const adminEmailResult = await sendEmail(adminEmail, adminEmailSubject, adminEmailHtml);
+      deliveryStatus = adminEmailResult.success ? "sent" : "failed";
+      providerResponse = adminEmailResult;
     }
 
     const { error: eventError } = await admin.from("notification_events").insert({
