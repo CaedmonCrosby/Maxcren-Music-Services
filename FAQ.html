@@ -72,17 +72,106 @@
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
-    .coming-soon {
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      min-height:70vh; text-align:center; padding:120px 5% 80px;
+    .faq-hero {
+      padding:130px 5% 44px;
+      text-align:center;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255,45,85,0.11), transparent 34%),
+        radial-gradient(circle at 86% 0%, rgba(0,255,157,0.12), transparent 32%),
+        linear-gradient(180deg, #121212 0%, #0f0f0f 100%);
+      border-bottom:1px solid #222;
     }
-    .coming-soon h1 {
-      font-size:clamp(2.5rem,5vw,4rem); font-weight:800; margin-bottom:1.5rem;
-      background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
-      background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    .faq-hero h1 {
+      font-size:clamp(2.2rem, 5vw, 3.6rem);
+      font-weight:800;
+      margin-bottom:1rem;
+      background:linear-gradient(90deg,var(--accent-red),#ff6b8a,var(--accent-green));
+      background-size:250% 100%;
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
       animation:gradient-shift 6s ease-in-out infinite;
     }
-    .coming-soon p { color:var(--text-soft); font-size:1.15rem; max-width:600px; margin-bottom:1rem; }
+    .faq-hero p {
+      color:var(--text-soft);
+      font-size:1.06rem;
+      max-width:760px;
+      margin:0.6rem auto 0;
+      line-height:1.65;
+    }
+
+    .faq-shell {
+      width:min(1100px, 100%);
+      margin:2.2rem auto 3.5rem;
+      padding:0 5%;
+      display:grid;
+      gap:1rem;
+      grid-template-columns:0.9fr 1.1fr;
+      align-items:start;
+    }
+    .faq-summary {
+      background:#151515;
+      border:1px solid #232323;
+      border-radius:16px;
+      padding:1.2rem 1.15rem;
+      position:sticky;
+      top:94px;
+    }
+    .faq-summary h2 { font-size:1.06rem; color:#fff; margin-bottom:0.7rem; }
+    .faq-summary ul { list-style:none; display:grid; gap:0.65rem; padding:0; margin:0; }
+    .faq-summary li {
+      color:var(--text-soft);
+      border:1px solid #252525;
+      background:#171717;
+      border-radius:10px;
+      padding:0.6rem 0.7rem;
+      font-size:0.93rem;
+    }
+
+    .faq-list {
+      display:grid;
+      gap:0.9rem;
+    }
+    details.faq-card {
+      background:#151515;
+      border:1px solid #232323;
+      border-radius:14px;
+      overflow:hidden;
+      transition:var(--transition);
+    }
+    details.faq-card[open] {
+      border-color:rgba(0,255,157,0.45);
+      box-shadow:0 10px 22px rgba(0,255,157,0.12);
+    }
+    details.faq-card summary {
+      list-style:none;
+      cursor:pointer;
+      padding:1rem 1.05rem;
+      color:#fff;
+      font-size:1rem;
+      font-weight:600;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:0.8rem;
+    }
+    details.faq-card summary::-webkit-details-marker { display:none; }
+    details.faq-card summary::after {
+      content:'+';
+      color:var(--accent-green);
+      font-weight:700;
+      font-size:1.1rem;
+      flex-shrink:0;
+      line-height:1;
+    }
+    details.faq-card[open] summary::after { content:'-'; }
+    .faq-answer {
+      color:var(--text-soft);
+      line-height:1.7;
+      font-size:0.95rem;
+      padding:0 1.05rem 1rem;
+      border-top:1px solid #212121;
+    }
     .back-btn {
       display:inline-block; margin-top:2rem; padding:0.9rem 2.2rem; border-radius:999px;
       background:var(--accent-red); color:white; text-decoration:none; font-weight:600;
@@ -126,6 +215,9 @@
       .left-tab a { width:38px; height:38px; }
       .left-tab i { font-size:18px; }
       .feedback-btn { bottom:15px; right:15px; padding:10px 16px; font-size:0.9rem; }
+      .faq-shell { grid-template-columns:1fr; gap:0.8rem; margin-top:1.3rem; }
+      .faq-summary { position:static; }
+      .faq-hero { padding-top:120px; padding-bottom:34px; }
     }
   </style>
 </head>
@@ -165,11 +257,46 @@
 </nav>
 
 <main>
-  <section class="coming-soon">
+  <section class="faq-hero">
     <h1 class="translate" data-key="faq_h1">FAQ</h1>
-    <p class="translate" data-key="faq_p1">This page is currently under development.</p>
-    <p class="translate" data-key="faq_p2">Please check back soon for frequently asked questions about our services.</p>
+    <p>Answers to the most common questions about turnaround, revisions, delivery, and support. If you do not find your answer here, use Feedback or Contact Support and we will help quickly.</p>
     <a href="index.html" class="back-btn translate" data-key="btn_back">Back to Home</a>
+  </section>
+
+  <section class="faq-shell" aria-label="Frequently asked questions">
+    <aside class="faq-summary">
+      <h2>Quick Topics</h2>
+      <ul>
+        <li>Turnaround and delivery windows</li>
+        <li>How revisions work</li>
+        <li>Accepted file formats</li>
+        <li>Pricing and payment timing</li>
+        <li>Copyright registration support</li>
+      </ul>
+    </aside>
+
+    <div class="faq-list">
+      <details class="faq-card" open>
+        <summary>How long does mixing or mastering usually take?</summary>
+        <div class="faq-answer">Most single-track jobs are returned within 2-4 business days. Multi-track projects can take longer depending on complexity and revision rounds.</div>
+      </details>
+      <details class="faq-card">
+        <summary>How many revisions are included?</summary>
+        <div class="faq-answer">Revisions are unlimited for standard service requests so you can reach the sound you want. Please bundle requested changes per round for the fastest turnaround.</div>
+      </details>
+      <details class="faq-card">
+        <summary>What files should I submit?</summary>
+        <div class="faq-answer">For mixing, send stems at consistent length with no limiter on the master bus. For mastering, send your best pre-master WAV/AIFF plus reference tracks and notes.</div>
+      </details>
+      <details class="faq-card">
+        <summary>When do I pay?</summary>
+        <div class="faq-answer">No upfront payment is required for standard requests. You receive your quote and progress updates in the portal, then pay when your request reaches the payment step.</div>
+      </details>
+      <details class="faq-card">
+        <summary>Do you support copyright registration too?</summary>
+        <div class="faq-answer">Yes. We can handle filing support for songs, recordings, and album releases. If your ownership is complex, mention it in your notes so we can recommend the best filing path.</div>
+      </details>
+    </div>
   </section>
 </main>
 

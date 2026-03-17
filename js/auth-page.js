@@ -99,6 +99,16 @@ async function handleSignup(event) {
 }
 
 function init() {
+  const config = window.__SUPABASE_CONFIG__ || {};
+  const hasPlaceholderConfig =
+    String(config.url || "").includes("your-project-url") ||
+    String(config.anonKey || "").includes("your-anon-public-key");
+
+  if (hasPlaceholderConfig) {
+    setMessage(loginError, "Authentication is not configured yet. Add real Supabase credentials in env.js.");
+    return;
+  }
+
   wireTabs();
 
   const params = new URLSearchParams(window.location.search);
