@@ -306,11 +306,14 @@
       .help-button {
         bottom:70px;
         right:15px;
-        width:42px;
-        height:42px;
+        width:36px;
+        height:36px;
+        min-width:36px;
         padding:0;
         justify-content:center;
+        border-radius:50%;
       }
+      .help-badge { width:20px; height:20px; font-size:0.85rem; }
       .help-text { display:none; }
       .copyright-hero { padding:120px 5% 80px; }
       .copyright-hero .trust-bar { flex-direction:column; gap:0.8rem; }
@@ -1276,7 +1279,41 @@
   });
 </script>
 <script src="js/supabase-env.js"></script>
+<script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
+<script type="module">
+import { initPublicRequestSubmission } from "./js/public-request-submit.js";
+
+initPublicRequestSubmission({
+  formSelector: 'form[name="copyright-registration"]',
+  category: 'copyright',
+  fileInputSelector: '#file-upload',
+  buildTitle(formData) {
+    const songTitle = String(formData.get('song-title') || '').trim();
+    const selectedPlan = String(formData.get('selected-plan') || '').trim();
+    if (selectedPlan && songTitle) {
+      return `${selectedPlan}: ${songTitle}`;
+    }
+    if (songTitle) {
+      return `Copyright request: ${songTitle}`;
+    }
+    return selectedPlan || 'Copyright request';
+  },
+  buildDescription(formData) {
+    const notes = String(formData.get('message') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const trackCount = String(formData.get('track-count') || '').trim();
+    const bundle = formData.get('bundle') ? 'Yes' : 'No';
+    return [
+      'Source form: Copyright registration page',
+      `Contact email: ${email || 'Not provided'}`,
+      `Track count: ${trackCount || 'Not provided'}`,
+      `Bundle selected: ${bundle}`,
+      notes ? `Notes: ${notes}` : 'Notes: None',
+    ].join('\n');
+  },
+});
+</script>
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>
 </body>

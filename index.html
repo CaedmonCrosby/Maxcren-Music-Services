@@ -127,11 +127,12 @@
       width: 100%;
     }
 
-    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
+    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; position:relative; }
     .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
     .account-btn:hover { color:white; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .account-dropdown.open { display:block; }
     .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
     .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
@@ -721,13 +722,15 @@
   const accountBtn = document.getElementById('account-btn');
   const accountDropdown = document.getElementById('account-dropdown');
   if (accountBtn && accountDropdown) {
-    accountBtn.addEventListener('click', () => {
-      accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
+    accountBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      accountDropdown.classList.toggle('open');
     });
   }
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.account-btn') && !e.target.closest('.account-dropdown')) {
-      if (accountDropdown) accountDropdown.style.display = 'none';
+      if (accountDropdown) accountDropdown.classList.remove('open');
     }
   });
 
@@ -1008,7 +1011,31 @@ document.getElementById('footer-feedback')?.addEventListener('click', function(e
 </script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
+<script type="module">
+import { initPublicRequestSubmission } from "./js/public-request-submit.js";
+
+initPublicRequestSubmission({
+  formSelector: 'form[name="mastering-submission"]',
+  category: 'mixing',
+  fileInputSelector: '#file-upload',
+  buildTitle(formData) {
+    const trackTitle = String(formData.get('track-title') || '').trim();
+    return trackTitle ? `Mastering request: ${trackTitle}` : 'Mastering request';
+  },
+  buildDescription(formData) {
+    const notes = String(formData.get('message') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const parts = [
+      'Source form: Homepage mastering submission',
+      `Contact email: ${email || 'Not provided'}`,
+      notes ? `Notes: ${notes}` : 'Notes: None',
+    ];
+    return parts.join('\n');
+  },
+});
+</script>
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>
 

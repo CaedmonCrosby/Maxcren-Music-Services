@@ -71,6 +71,13 @@ function setAccountTooltip(session) {
   }
 }
 
+function closeDropdown() {
+  const dropdown = byId("account-dropdown");
+  if (!dropdown) return;
+  dropdown.style.display = "none";
+  dropdown.classList.remove("open");
+}
+
 function wireOpenAccount(currentSessionRef) {
   const trigger = firstAccountTrigger();
   const dropdown = byId("account-dropdown");
@@ -79,14 +86,20 @@ function wireOpenAccount(currentSessionRef) {
 
   trigger.addEventListener("click", (event) => {
     event.preventDefault();
-    event.stopImmediatePropagation();
+    event.stopPropagation();
 
     if (!dropdown) {
       window.location.href = currentSessionRef.value ? "dashboard.html" : "auth.html";
       return;
     }
 
-    dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+    const isOpen = dropdown.style.display === "block" || dropdown.classList.contains("open");
+    if (isOpen) {
+      closeDropdown();
+      return;
+    }
+    dropdown.style.display = "block";
+    dropdown.classList.add("open");
   }, { capture: true });
 }
 

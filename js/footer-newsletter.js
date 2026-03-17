@@ -1,5 +1,4 @@
 // Footer newsletter CTA: manage newsletter from the customer portal account.
-import { getSession } from './supabase-client.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const newsletterForm = document.getElementById('footer-newsletter-form');
@@ -25,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
 
     try {
+      const { getSession } = await import('./supabase-client.js');
       const session = await getSession();
       const target = session ? 'dashboard.html#section-newsletter' : `auth.html?next=${next}`;
       window.location.href = target;

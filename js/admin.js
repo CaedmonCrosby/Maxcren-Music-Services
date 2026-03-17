@@ -251,16 +251,6 @@ async function loadRequestsAndNotifications() {
 }
 
 async function init() {
-  const config = window.__SUPABASE_CONFIG__ || {};
-  const hasPlaceholderConfig =
-    String(config.url || "").includes("your-project-url") ||
-    String(config.anonKey || "").includes("your-anon-public-key");
-
-  if (hasPlaceholderConfig) {
-    setFeedback("Admin auth is not configured yet. Add real Supabase credentials in env.js.");
-    return;
-  }
-
   const session = await requireAuth("auth.html");
   if (!session) return;
 

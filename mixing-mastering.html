@@ -1339,8 +1339,42 @@
     });
   </script>
 <script src="js/supabase-env.js"></script>
+<script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
+<script type="module">
+import { initPublicRequestSubmission } from "./js/public-request-submit.js";
+
+initPublicRequestSubmission({
+  formSelector: 'form[name="mixing-mastering-submission"]',
+  category: 'mixing',
+  fileInputSelector: '#file-upload',
+  buildTitle(formData) {
+    const songTitle = String(formData.get('song-title') || '').trim();
+    const selectedPlan = String(formData.get('selected-plan') || '').trim();
+    if (selectedPlan && songTitle) {
+      return `${selectedPlan}: ${songTitle}`;
+    }
+    if (songTitle) {
+      return `Mixing/mastering request: ${songTitle}`;
+    }
+    return selectedPlan || 'Mixing/mastering request';
+  },
+  buildDescription(formData) {
+    const notes = String(formData.get('message') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const trackCount = String(formData.get('track-count') || '').trim();
+    const bundle = formData.get('bundle') ? 'Yes' : 'No';
+    return [
+      'Source form: Mixing/mastering page',
+      `Contact email: ${email || 'Not provided'}`,
+      `Track count: ${trackCount || 'Not provided'}`,
+      `Bundle selected: ${bundle}`,
+      notes ? `Notes: ${notes}` : 'Notes: None',
+    ].join('\n');
+  },
+});
+</script>
 <script type="module" src="js/nav-auth.js"></script>
-<script src="js/footer-newsletter.js"></script>
+<script type="module" src="js/footer-newsletter.js"></script>
 </body>
 </html>

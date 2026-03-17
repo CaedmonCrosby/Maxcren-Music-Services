@@ -88,10 +88,10 @@ async function handleSignup(event) {
       return;
     }
 
-    setMessage(
-      signupSuccess,
-      "Account created. Check your email to confirm your account, then log in."
-    );
+    const verificationMessage = result.verificationEmailSent
+      ? "Account created. We sent a verification email. Check inbox/spam, then log in after confirming."
+      : "Account created. Check your email to confirm your account, then log in. If you do not get a message, check spam and verify your inbox in Supabase Auth settings.";
+    setMessage(signupSuccess, verificationMessage);
     signupForm.reset();
   } catch (error) {
     setMessage(signupError, error.message || "Signup failed. Please try again.");
@@ -99,16 +99,6 @@ async function handleSignup(event) {
 }
 
 function init() {
-  const config = window.__SUPABASE_CONFIG__ || {};
-  const hasPlaceholderConfig =
-    String(config.url || "").includes("your-project-url") ||
-    String(config.anonKey || "").includes("your-anon-public-key");
-
-  if (hasPlaceholderConfig) {
-    setMessage(loginError, "Authentication is not configured yet. Add real Supabase credentials in env.js.");
-    return;
-  }
-
   wireTabs();
 
   const params = new URLSearchParams(window.location.search);

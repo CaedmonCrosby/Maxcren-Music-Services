@@ -80,10 +80,29 @@ export async function signUpWithEmail({ email, password, username }) {
 
   if (error) throw error;
 
+  let verificationEmailSent = false;
+  if (data?.user && !data?.session) {
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: {
+          emailRedirectTo: authRedirectUrl || `${window.location.origin}/auth.html`,
+        },
+      });
+      verificationEmailSent = !resendError;
+    } catch {
+      verificationEmailSent = false;
+    }
+  }
+
   // Profile creation is now handled by the database trigger
   // No need to manually upsert here
 
-  return data;
+  return {
+    ...data,
+    verificationEmailSent,
+  };
 }
 
 export async function signInWithEmail({ email, password }) {
