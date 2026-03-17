@@ -197,24 +197,25 @@ function renderRequests(items) {
 }
 
 async function loadAdminAnalytics() {
-  const analytics = await getAdminAnalytics();
-  const summary = analytics?.summary || {};
+  try {
+    const analytics = await getAdminAnalytics();
+    const summary = analytics?.summary || {};
 
-  if (kpiActive) kpiActive.textContent = summary.active_customers || 0;
-  if (kpiRepeat) kpiRepeat.textContent = summary.repeat_clients || 0;
-  if (kpiTotal) kpiTotal.textContent = summary.total_requests || 0;
-  if (kpiPending) kpiPending.textContent = summary.pending_approval || 0;
+    if (kpiActive) kpiActive.textContent = summary.active_customers || 0;
+    if (kpiRepeat) kpiRepeat.textContent = summary.repeat_clients || 0;
+    if (kpiTotal) kpiTotal.textContent = summary.total_requests || 0;
+    if (kpiPending) kpiPending.textContent = summary.pending_approval || 0;
 
-  renderPatterns(analytics?.service_patterns || []);
+    renderPatterns(analytics?.service_patterns || []);
+  } catch (err) {
+    renderPatterns([]);
+    throw err;
+  }
 }
 
 async function loadRequestsAndNotifications() {
   const [requestsResult, notificationsResult] = await Promise.allSettled([
-    supabase
-      .from("admin_service_requests")
-      .select("id, user_id, user_email, title, category, status, notify_by_email, created_at")
-      .order("created_at", { ascending: false })
-      .limit(150),
+    supabase.rpc("get_admin_requests"),
     supabase
       .from("notification_events")
       .select("service_request_id, channel, delivery_status, sent_at")

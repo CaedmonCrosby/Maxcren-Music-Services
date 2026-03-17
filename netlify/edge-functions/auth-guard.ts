@@ -24,8 +24,9 @@ function isTokenValid(token: string): boolean {
     const parts = token.split(".");
     if (parts.length !== 3) return false;
 
-    // Decode the JWT payload (base64url → JSON)
-    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    // Decode the JWT payload (base64url → JSON, with correct padding)
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
     const payload = JSON.parse(atob(padded));
 
     // Check the expiry claim
@@ -56,5 +57,5 @@ export default async function handler(
   return context.next();
 }
 
-// Apply this guard to both protected pages
-export const config = { path: ["/admin.html", "/dashboard.html"] };
+// Apply this guard to both protected pages (with and without .html for Netlify Pretty URLs)
+export const config = { path: ["/admin.html", "/dashboard.html", "/admin", "/dashboard"] };

@@ -336,18 +336,44 @@ create policy "Admins manage plans"
   using (public.is_admin())
   with check (public.is_admin());
 
-create or replace view public.admin_service_requests as
-select
-  sr.id,
-  sr.user_id,
-  au.email as user_email,
-  sr.title,
-  sr.category,
-  sr.status,
-  sr.notify_by_email,
-  sr.created_at
-from public.service_requests sr
-left join auth.users au on au.id = sr.user_id;
+drop view if exists public.admin_service_requests;
+
+create or replace function public.get_admin_requests()
+returns table(
+  id bigint,
+  user_id uuid,
+  user_email text,
+  title text,
+  category text,
+  status text,
+  notify_by_email boolean,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not authorized';
+  end if;
+
+  return query
+  select
+    sr.id,
+    sr.user_id,
+    au.email as user_email,
+    sr.title,
+    sr.category,
+    sr.status,
+    sr.notify_by_email,
+    sr.created_at
+  from public.service_requests sr
+  left join auth.users au on au.id = sr.user_id
+  order by sr.created_at desc
+  limit 150;
+end;
+$$;
 
 create or replace function public.get_admin_analytics()
 returns jsonb

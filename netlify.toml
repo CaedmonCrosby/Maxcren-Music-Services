@@ -9,6 +9,14 @@
   path = "/dashboard.html"
   function = "auth-guard"
 
+[[edge_functions]]
+  path = "/admin"
+  function = "auth-guard"
+
+[[edge_functions]]
+  path = "/dashboard"
+  function = "auth-guard"
+
 # Keep admin and dashboard out of search engines
 [[headers]]
   for = "/admin.html"
