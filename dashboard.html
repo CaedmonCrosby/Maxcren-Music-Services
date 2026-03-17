@@ -42,6 +42,11 @@
         linear-gradient(180deg, #08101a 0%, #05080f 100%);
     }
 
+    body.auth-pending header,
+    body.auth-pending main {
+      visibility: hidden;
+    }
+
     a {
       color: inherit;
     }
@@ -736,7 +741,7 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-pending">
   <header class="topbar">
     <div class="brand">
       <span class="eyebrow">Client Workspace</span>

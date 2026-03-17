@@ -15,6 +15,25 @@ export const supabase = createClient(config.url, config.anonKey, {
   },
 });
 
+// Keep a "sb-access-token" cookie in sync with the Supabase session so
+// the Netlify edge function (netlify/edge-functions/auth-guard.ts) can
+// verify auth before the page is even served.
+(function syncAuthCookie() {
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if (session?.access_token) {
+      const maxAge = session.expires_in ?? 3600;
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie =
+        `sb-access-token=${encodeURIComponent(session.access_token)}` +
+        `; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    } else {
+      // Clear the cookie on sign-out or session expiry
+      document.cookie =
+        "sb-access-token=; path=/; max-age=0; SameSite=Lax";
+    }
+  });
+})();
+
 export async function getSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;

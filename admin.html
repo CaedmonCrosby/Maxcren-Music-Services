@@ -33,6 +33,11 @@
       min-height: 100vh;
     }
 
+    body.auth-pending header,
+    body.auth-pending main {
+      visibility: hidden;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -147,7 +152,7 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-pending">
   <header>
     <div>
       <h1>Admin Portal</h1>
