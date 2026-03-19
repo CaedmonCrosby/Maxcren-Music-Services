@@ -30,6 +30,11 @@ const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
 
 const elements = {
   adminLink: document.getElementById("admin-link"),
+  dashboardFeedbackFeedback: document.getElementById("dashboard-feedback-feedback"),
+  dashboardFeedbackForm: document.getElementById("dashboard-feedback-popdown"),
+  dashboardFeedbackMessage: document.getElementById("dashboard-feedback-message"),
+  dashboardFeedbackSubmit: document.getElementById("dashboard-feedback-submit"),
+  dashboardFeedbackToggle: document.getElementById("dashboard-feedback-toggle"),
   email: document.getElementById("dashboard-email"),
   heroLastUpdate: document.getElementById("hero-last-update"),
   heroTotalRequests: document.getElementById("hero-total-requests"),
@@ -65,6 +70,25 @@ const state = {
 function setFeedback(element, message, isError = false) {
   if (!element) return;
 
+  element.textContent = message || "";
+  element.style.display = message ? "block" : "none";
+  element.classList.toggle("error", Boolean(message && isError));
+}
+
+function setButtonLoading(button, loading, idleLabel, loadingLabel = "Working...") {
+  if (!button) return;
+
+  if (!button.dataset.idleLabel) {
+    button.dataset.idleLabel = idleLabel || button.textContent || "";
+  }
+
+  button.disabled = Boolean(loading);
+  button.textContent = loading ? loadingLabel : button.dataset.idleLabel;
+}
+
+function setDashboardFeedback(message, isError = false) {
+  const element = elements.dashboardFeedbackFeedback;
+  if (!element) return;
   element.textContent = message || "";
   element.style.display = message ? "block" : "none";
   element.classList.toggle("error", Boolean(message && isError));
@@ -758,6 +782,78 @@ function bindEvents() {
     setTimeout(() => {
       window.location.href = "index.html";
     }, 500);
+  });
+
+  elements.dashboardFeedbackToggle?.addEventListener("click", () => {
+    const panel = elements.dashboardFeedbackForm;
+    if (!panel) return;
+
+    const nextState = !panel.classList.contains("active");
+    panel.classList.toggle("active", nextState);
+    elements.dashboardFeedbackToggle.setAttribute("aria-expanded", nextState ? "true" : "false");
+
+    if (nextState) {
+      elements.dashboardFeedbackMessage?.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    const panel = elements.dashboardFeedbackForm;
+    const toggle = elements.dashboardFeedbackToggle;
+    if (!panel || !toggle || !panel.classList.contains("active")) return;
+
+    const clickedInsidePanel = panel.contains(event.target);
+    const clickedToggle = toggle.contains(event.target);
+    if (!clickedInsidePanel && !clickedToggle) {
+      panel.classList.remove("active");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  elements.dashboardFeedbackMessage?.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      elements.dashboardFeedbackForm?.requestSubmit();
+    }
+  });
+
+  elements.dashboardFeedbackForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!elements.dashboardFeedbackForm || !elements.dashboardFeedbackMessage) return;
+
+    const message = elements.dashboardFeedbackMessage.value.trim();
+    if (!message) {
+      setDashboardFeedback("Please write your feedback before sending.", true);
+      return;
+    }
+
+    setDashboardFeedback("Sending...");
+    setButtonLoading(elements.dashboardFeedbackSubmit, true, "Send feedback", "Sending...");
+
+    try {
+      const formData = new FormData(elements.dashboardFeedbackForm);
+      const encoded = new URLSearchParams(formData).toString();
+
+      await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encoded,
+      });
+
+      elements.dashboardFeedbackForm.reset();
+      setDashboardFeedback("Thanks for the feedback.");
+
+      setTimeout(() => {
+        elements.dashboardFeedbackForm?.classList.remove("active");
+        elements.dashboardFeedbackToggle?.setAttribute("aria-expanded", "false");
+        setDashboardFeedback("");
+      }, 1000);
+    } catch (error) {
+      setDashboardFeedback(error.message || "Unable to send feedback right now.", true);
+    } finally {
+      setButtonLoading(elements.dashboardFeedbackSubmit, false, "Send feedback");
+    }
   });
 }
 

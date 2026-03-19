@@ -59,7 +59,7 @@ In `index.html`, `dashboard.html`, `admin.html`, and `auth.html`, add this line 
 ### **If you have Supabase CLI installed:**
 ```bash
 # Replace with your Resend API key and admin email
-supabase secrets set RESEND_API_KEY=re_your_api_key_here
+supabase secrets set RESEND_API_KEY=re_Tihb2uk2_4Fi9Sw7CYdsezp3cnJcUkZJ3
 supabase secrets set ADMIN_EMAIL=caedcros@gmail.com
 ```
 
@@ -70,7 +70,7 @@ supabase secrets set ADMIN_EMAIL=caedcros@gmail.com
 3. Click **"Environment variables"**
 4. Add these secrets:
    - **Name:** `RESEND_API_KEY`
-   - **Value:** `re_your_api_key_here` (your Resend API key)
+   - **Value:** `re_Tihb2uk2_4Fi9Sw7CYdsezp3cnJcUkZJ3` (your Resend API key)
    - **Name:** `ADMIN_EMAIL`
    - **Value:** `caedcros@gmail.com`
 

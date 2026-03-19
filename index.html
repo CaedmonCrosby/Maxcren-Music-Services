@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -1038,6 +1038,13 @@ initPublicRequestSubmission({
 </script>
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>
+<script src="js/footer-feedback.js"></script>
 
+<form name="footer-feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+  <input type="hidden" name="form-name" value="footer-feedback">
+  <input type="text" name="bot-field">
+  <input type="text" name="page">
+  <textarea name="message"></textarea>
+</form>
 </body>
 </html>

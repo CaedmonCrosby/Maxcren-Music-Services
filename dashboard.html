@@ -97,6 +97,55 @@
       flex-wrap: wrap;
       gap: 0.65rem;
       justify-content: flex-end;
+      position: relative;
+    }
+
+    .feedback-popdown-wrapper {
+      position: relative;
+    }
+
+    .feedback-popdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(460px, 92vw);
+      display: none;
+      gap: 0.7rem;
+      padding: 0.9rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(155deg, rgba(9, 14, 22, 0.98), rgba(16, 25, 37, 0.97));
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+      z-index: 40;
+    }
+
+    .feedback-popdown.active {
+      display: grid;
+    }
+
+    .feedback-popdown textarea {
+      min-height: 100px;
+      background: rgba(7, 12, 20, 0.92);
+    }
+
+    .feedback-popdown-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .feedback-popdown-feedback {
+      margin: 0;
+      display: none;
+      color: #c7ffe9;
+      font-size: 0.86rem;
+    }
+
+    .feedback-popdown-feedback.error {
+      color: #ffd7dc;
     }
 
     .button,
@@ -747,6 +796,23 @@
     <div class="topbar-actions">
       <a id="admin-link" class="button ghost" href="admin.html" style="display:none;">Admin Portal</a>
       <a class="button ghost" href="index.html">Back to site</a>
+      <div class="feedback-popdown-wrapper">
+        <button id="dashboard-feedback-toggle" class="button ghost" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown">Dashboard feedback</button>
+        <form id="dashboard-feedback-popdown" class="feedback-popdown" name="dashboard-feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+          <input type="hidden" name="form-name" value="dashboard-feedback">
+          <input type="hidden" name="page" value="dashboard">
+          <div style="display:none;">
+            <label for="dashboard-feedback-bot-field">Leave this empty</label>
+            <input id="dashboard-feedback-bot-field" name="bot-field" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <textarea id="dashboard-feedback-message" name="message" placeholder="Have an idea to improve this page or improve Maxcren? Tell the Maxcren team" required></textarea>
+          <div class="feedback-popdown-footer">
+            <span>Press Ctrl + Enter to send</span>
+            <button id="dashboard-feedback-submit" class="button primary" type="submit">Send feedback</button>
+          </div>
+          <p id="dashboard-feedback-feedback" class="feedback-popdown-feedback" role="status"></p>
+        </form>
+      </div>
       <button id="dashboard-logout-btn" class="button danger" type="button">Logout</button>
     </div>
   </header>

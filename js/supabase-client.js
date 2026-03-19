@@ -74,7 +74,7 @@ export async function signUpWithEmail({ email, password, username }) {
       data: {
         username: username || null,
       },
-      emailRedirectTo: authRedirectUrl || `${window.location.origin}/auth.html`,
+      emailRedirectTo: `${window.location.origin}/auth.html`,
     },
   });
 
@@ -87,7 +87,7 @@ export async function signUpWithEmail({ email, password, username }) {
         type: "signup",
         email,
         options: {
-          emailRedirectTo: authRedirectUrl || `${window.location.origin}/auth.html`,
+          emailRedirectTo: `${window.location.origin}/auth.html`,
         },
       });
       verificationEmailSent = !resendError;
