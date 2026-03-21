@@ -138,9 +138,6 @@ async function updateStatus(requestId, newStatus) {
   if (error) throw error;
 }
 
-// Make updateStatus globally available for event handlers
-window.updateStatus = updateStatus;
-
 async function advanceCheckpoint(requestId, currentCheckpoint) {
   const newCheckpoint = currentCheckpoint + 1;
   const { error } = await supabase
@@ -151,6 +148,11 @@ async function advanceCheckpoint(requestId, currentCheckpoint) {
   if (error) throw error;
   return newCheckpoint;
 }
+
+// Make all async functions globally available for event handlers
+window.updateStatus = updateStatus;
+window.advanceCheckpoint = advanceCheckpoint;
+window.sendProgressUpdate = sendProgressUpdate;
 
 function getStagesForCategory(category) {
   return CHECKPOINT_STAGES[category] || CHECKPOINT_STAGES.other;
@@ -262,9 +264,9 @@ function renderRequests(items) {
   // Status change handlers
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
-      const requestId = Number(select.dataset.requestId);
+      const rewindow.questId = Number(select.dataset.requestId);
       try {
-        await window.updateStatus(requestId, select.value);
+        await updateStatus(requestId, select.value);
         setFeedback("Status updated successfully.");
         await loadRequestsAndNotifications();
       } catch (error) {
@@ -281,7 +283,7 @@ function renderRequests(items) {
       try {
         btn.disabled = true;
         btn.textContent = "Advancing...";
-        await advanceCheckpoint(requestId, currentCheckpoint);
+        await window.advanceCheckpoint(requestId, currentCheckpoint);
         setFeedback("Checkpoint advanced successfully.");
         await loadRequestsAndNotifications();
       } catch (error) {
@@ -298,7 +300,7 @@ function renderRequests(items) {
         const message = prompt("Enter progress update message for the client:");
         if (message && message.trim()) {
           try {
-            await sendProgressUpdate(requestId, message.trim());
+            await window.sendProgressUpdate(requestId, message.trim());
             setFeedback("Progress update sent to client.");
           } catch (error) {
             setFeedback(error.message || "Unable to send progress update.");
