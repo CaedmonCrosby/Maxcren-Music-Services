@@ -139,7 +139,7 @@
       <input type="hidden" name="page" value="${window.location.pathname}">
       <textarea name="message" placeholder="Have an idea to improve this page or improve Maxcren? Tell the Maxcren team" required></textarea>
       <div class="footer-feedback-row">
-        <div class="footer-feedback-hint">Need help? <a href="mailto:caedcros@gmail.com?subject=Support%20Inquiry">Contact us</a> or <a href="FAQ.html">see docs</a>.</div>
+        <div class="footer-feedback-hint">Need help? <a href="mailto:support@maxcren.com?subject=Support%20Inquiry">Contact us</a> or <a href="FAQ.html">see docs</a>.</div>
         <button type="submit" class="footer-feedback-submit">
           <span class="translate" data-key="feedback_send">Send</span>
           <span class="footer-feedback-keys">Ctrl + Enter</span>

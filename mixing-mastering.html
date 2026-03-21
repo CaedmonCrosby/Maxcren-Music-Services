@@ -536,8 +536,10 @@
     }
 
     @media (max-width: 768px) {
-      nav { padding: 1rem 5%; flex-direction: column; gap: 1rem; }
-      .nav-links { gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
+      nav { padding: 1rem 5%; flex-direction: row; gap: 1rem; align-items: center; overflow-wrap: break-word; }
+      .nav-links { gap: 1.2rem; flex-wrap: wrap; }
+      .nav-links-wrapper { width: 100%; order: 3; }
+      .nav-right { order: 4; }
       .hero { padding: 150px 5% 90px; }
       .hero-points { grid-template-columns: 1fr; }
       .process-grid { grid-template-columns: 1fr; }
@@ -868,7 +870,7 @@
       </div>
       <div class="hero-actions">
         <a href="#submission-form" class="cta-primary">Submit for Mastering</a>
-        <a href="mailto:caedcros@gmail.com?subject=Mastering%20Question" target="_blank" class="cta-secondary">Email a question</a>
+        <a href="mailto:support@maxcren.com?subject=Mastering%20Question" target="_blank" class="cta-secondary">Email a question</a>
       </div>
     </div>
   </section>
@@ -918,7 +920,7 @@
         <div>
           <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
           <ul style="list-style:none;padding:0;margin:0;">
-            <li><a href="mailto:caedcros@gmail.com?subject=Support%20Inquiry" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+            <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
             <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
             <li><a href="FAQ.html" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
           </ul>
@@ -934,7 +936,7 @@
           <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="about.html" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
-            <li><a href="mailto:caedcros@gmail.com" class="footer-link translate" data-key="footer_contact">Contact</a></li>
+            <li><a href="mailto:support@maxcren.com" class="footer-link translate" data-key="footer_contact">Contact</a></li>
           </ul>
         </div>
         <div>
