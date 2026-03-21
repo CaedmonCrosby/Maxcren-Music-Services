@@ -24,6 +24,7 @@ const paymentMethodBtn = document.getElementById("payment-method-btn");
 const billingOpenBtn = document.getElementById("billing-open-btn");
 const orderHistoryBtn = document.getElementById("order-history-btn");
 const referralCenterBtn = document.getElementById("referral-center-btn");
+const appearanceCenterBtn = document.getElementById("appearance-center-btn");
 const historyLastEntry = document.getElementById("history-last-entry");
 const historyTotalRequests = document.getElementById("history-total-requests");
 const referralStatus = document.getElementById("referral-status");
@@ -42,6 +43,13 @@ const changePasswordInput = document.getElementById("change-password");
 const updatePasswordBtn = document.getElementById("update-password-btn");
 const exportDataBtn = document.getElementById("export-data-btn");
 const settingsFeedback = document.getElementById("settings-feedback");
+const themeStatus = document.getElementById("theme-status");
+const themeAccentInput = document.getElementById("theme-accent");
+const themeGlowInput = document.getElementById("theme-glow");
+const themePanelInput = document.getElementById("theme-panel");
+const saveThemeBtn = document.getElementById("save-theme-btn");
+const resetThemeBtn = document.getElementById("reset-theme-btn");
+const appearanceFeedback = document.getElementById("appearance-feedback");
 const deleteAccountBtn = document.getElementById("delete-account-btn");
 const signOutBtn = document.getElementById("sign-out-btn");
 
@@ -52,11 +60,50 @@ const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
 const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
 const deleteFeedback = document.getElementById("delete-feedback");
 const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-const themeSelector = document.getElementById("theme-selector");
-const progressBar = document.getElementById("progress-bar");
-const sectionIndicators = document.getElementById("section-indicators");
+const themeOptionButtons = Array.from(document.querySelectorAll("[data-theme-option]"));
 
 let currentUserEmail = "";
+const THEME_STORAGE_KEY = "maxcren-account-theme-v1";
+const LOCAL_PREFS_KEY_PREFIX = "maxcren-account-local-prefs";
+
+const THEME_LABELS = {
+  midnight: "Midnight",
+  graphite: "Graphite",
+  aurora: "Aurora",
+  light: "Studio Light",
+  custom: "Custom Studio",
+};
+
+const THEME_PRESETS = {
+  midnight: {
+    accent: "#58d0ff",
+    glow: "#50f4d2",
+    panel: "#162236",
+  },
+  graphite: {
+    accent: "#ffb56b",
+    glow: "#7b82ff",
+    panel: "#241f29",
+  },
+  aurora: {
+    accent: "#4decc6",
+    glow: "#726fff",
+    panel: "#102d39",
+  },
+  light: {
+    accent: "#1a5cff",
+    glow: "#8ac7ff",
+    panel: "#f6f9ff",
+  },
+  custom: {
+    accent: "#58d0ff",
+    glow: "#50f4d2",
+    panel: "#162236",
+  },
+};
+
+let selectedTheme = "midnight";
+let navProgressFrame = 0;
 
 function setFeedback(element, message, type = "success") {
   if (!element) return;
@@ -68,6 +115,201 @@ function setFeedback(element, message, type = "success") {
 function formatDate(dateString) {
   if (!dateString) return "Never";
   return new Date(dateString).toLocaleDateString();
+}
+
+function getUserLocalPrefs(userId) {
+  try {
+    return JSON.parse(localStorage.getItem(`${LOCAL_PREFS_KEY_PREFIX}-${userId}`) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveUserLocalPrefs(userId, updates) {
+  const next = {
+    ...getUserLocalPrefs(userId),
+    ...updates,
+  };
+
+  try {
+    localStorage.setItem(`${LOCAL_PREFS_KEY_PREFIX}-${userId}`, JSON.stringify(next));
+  } catch {
+    // Ignore storage failures and keep the in-memory UI state.
+  }
+
+  return next;
+}
+
+function hexToRgb(hex) {
+  const sanitized = (hex || "").replace("#", "").trim();
+  if (sanitized.length !== 6) return null;
+
+  const value = Number.parseInt(sanitized, 16);
+  if (Number.isNaN(value)) return null;
+
+  return {
+    r: (value >> 16) & 255,
+    g: (value >> 8) & 255,
+    b: value & 255,
+  };
+}
+
+function rgbaFromHex(hex, alpha) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return `rgba(88, 208, 255, ${alpha})`;
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+}
+
+function shadeHex(hex, multiplier = 1) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+
+  const clamp = (value) => Math.max(0, Math.min(255, Math.round(value)));
+  const next = [rgb.r, rgb.g, rgb.b]
+    .map((value) => clamp(value * multiplier))
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("");
+
+  return `#${next}`;
+}
+
+function readStoredTheme() {
+  try {
+    return JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredTheme(theme, custom) {
+  try {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({
+        theme,
+        custom,
+      })
+    );
+  } catch {
+    // Ignore storage failures and leave the preview applied for the session.
+  }
+}
+
+function setThemeInputs(colors = THEME_PRESETS.midnight) {
+  if (themeAccentInput) themeAccentInput.value = colors.accent;
+  if (themeGlowInput) themeGlowInput.value = colors.glow;
+  if (themePanelInput) themePanelInput.value = colors.panel;
+}
+
+function readThemeInputs() {
+  return {
+    accent: themeAccentInput?.value || THEME_PRESETS.midnight.accent,
+    glow: themeGlowInput?.value || THEME_PRESETS.midnight.glow,
+    panel: themePanelInput?.value || THEME_PRESETS.midnight.panel,
+  };
+}
+
+function clearCustomThemeProperties() {
+  const root = document.documentElement;
+  [
+    "--accent",
+    "--accent-strong",
+    "--accent-soft",
+    "--border",
+    "--panel",
+    "--panel-soft",
+    "--panel-elevated",
+    "--bg-accent-1",
+    "--bg-accent-2",
+    "--topbar-bg",
+    "--stat-bg",
+  ].forEach((property) => root.style.removeProperty(property));
+}
+
+function applyCustomTheme(colors) {
+  const root = document.documentElement;
+  const accent = colors?.accent || THEME_PRESETS.custom.accent;
+  const glow = colors?.glow || THEME_PRESETS.custom.glow;
+  const panel = colors?.panel || THEME_PRESETS.custom.panel;
+
+  root.style.setProperty("--accent", accent);
+  root.style.setProperty("--accent-strong", shadeHex(accent, 0.88));
+  root.style.setProperty("--accent-soft", rgbaFromHex(accent, 0.16));
+  root.style.setProperty("--border", rgbaFromHex(accent, 0.18));
+  root.style.setProperty("--panel", rgbaFromHex(panel, 0.9));
+  root.style.setProperty("--panel-soft", rgbaFromHex(panel, 0.94));
+  root.style.setProperty("--panel-elevated", rgbaFromHex(panel, 0.98));
+  root.style.setProperty("--bg-accent-1", rgbaFromHex(glow, 0.22));
+  root.style.setProperty("--bg-accent-2", rgbaFromHex(accent, 0.16));
+  root.style.setProperty("--topbar-bg", rgbaFromHex(panel, 0.82));
+  root.style.setProperty("--stat-bg", rgbaFromHex(accent, 0.08));
+}
+
+function setActiveThemeButton(themeKey) {
+  themeOptionButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.themeOption === themeKey);
+  });
+}
+
+function setThemeStatus(themeKey) {
+  if (themeStatus) {
+    themeStatus.value = THEME_LABELS[themeKey] || THEME_LABELS.midnight;
+  }
+}
+
+function applyTheme(themeKey, { customColors = null } = {}) {
+  const nextTheme = THEME_LABELS[themeKey] ? themeKey : "midnight";
+  const root = document.documentElement;
+  selectedTheme = nextTheme;
+  root.dataset.theme = nextTheme;
+
+  if (nextTheme === "custom") {
+    applyCustomTheme(customColors || readThemeInputs());
+  } else {
+    clearCustomThemeProperties();
+  }
+
+  setThemeStatus(nextTheme);
+  setActiveThemeButton(nextTheme);
+}
+
+function loadAppearancePreferences() {
+  const stored = readStoredTheme();
+  if (stored?.custom) {
+    setThemeInputs({
+      ...THEME_PRESETS.custom,
+      ...stored.custom,
+    });
+  } else {
+    setThemeInputs(THEME_PRESETS.midnight);
+  }
+
+  if (stored?.theme && THEME_LABELS[stored.theme]) {
+    applyTheme(stored.theme, { customColors: stored.custom || readThemeInputs() });
+    return;
+  }
+
+  applyTheme("midnight");
+}
+
+function scheduleNavProgressUpdate() {
+  if (navProgressFrame) return;
+  navProgressFrame = window.requestAnimationFrame(() => {
+    navProgressFrame = 0;
+    navLinks.forEach((link) => {
+      const target = link.getAttribute("href");
+      if (!target || !target.startsWith("#")) return;
+
+      const section = document.querySelector(target);
+      if (!section) return;
+
+      const rect = section.getBoundingClientRect();
+      const height = Math.max(section.offsetHeight, 1);
+      const seen = window.innerHeight * 0.72 - rect.top;
+      const progress = Math.max(0, Math.min(100, (seen / height) * 100));
+      link.style.setProperty("--progress", progress.toFixed(2));
+    });
+  });
 }
 
 function setActiveNavLink(sectionId) {
@@ -104,17 +346,6 @@ function initSectionNav() {
     .map((href) => document.querySelector(href))
     .filter(Boolean);
 
-  if (sections.length && sectionIndicators) {
-    sections.forEach((_, index) => {
-      const dot = document.createElement("div");
-      dot.className = "section-dot";
-      dot.addEventListener("click", () => {
-        sections[index].scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-      sectionIndicators.appendChild(dot);
-    });
-  }
-
   if (!sections.length) return;
 
   const observer = new IntersectionObserver(
@@ -125,13 +356,6 @@ function initSectionNav() {
 
       if (visible?.target?.id) {
         setActiveNavLink(visible.target.id);
-        // Update section dots
-        const dots = sectionIndicators?.querySelectorAll(".section-dot");
-        if (dots) {
-          dots.forEach((dot, index) => {
-            dot.classList.toggle("active", sections[index] === visible.target);
-          });
-        }
       }
     },
     {
@@ -142,54 +366,9 @@ function initSectionNav() {
   );
 
   sections.forEach((section) => observer.observe(section));
-}
-
-function initProgressBar() {
-  const updateProgress = () => {
-    const scrollTop = window.pageYOffset;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = (scrollTop / docHeight) * 100;
-    if (progressBar) {
-      progressBar.style.width = `${scrollPercent}%`;
-    }
-
-    // Section transition timing based on scroll depth
-    const sections = document.querySelectorAll("section[id]");
-    sections.forEach((section, index) => {
-      const rect = section.getBoundingClientRect();
-      const sectionTop = rect.top;
-      const sectionHeight = rect.height;
-      const windowHeight = window.innerHeight;
-      
-      // Calculate how much of the section is visible
-      const visibleStart = Math.max(0, -sectionTop);
-      const visibleEnd = Math.min(sectionHeight, windowHeight - sectionTop);
-      const visiblePercent = (visibleEnd - visibleStart) / sectionHeight;
-      
-      // Add transition class when section is mostly visible
-      if (visiblePercent > 0.3) {
-        section.classList.add("in-view");
-      } else {
-        section.classList.remove("in-view");
-      }
-    });
-  };
-
-  window.addEventListener("scroll", updateProgress);
-  updateProgress(); // Initial call
-}
-
-function initThemeSelector() {
-  const savedTheme = localStorage.getItem("theme") || "dark";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  if (themeSelector) {
-    themeSelector.value = savedTheme;
-    themeSelector.addEventListener("change", (e) => {
-      const theme = e.target.value;
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("theme", theme);
-    });
-  }
+  scheduleNavProgressUpdate();
+  window.addEventListener("scroll", scheduleNavProgressUpdate, { passive: true });
+  window.addEventListener("resize", scheduleNavProgressUpdate, { passive: true });
 }
 
 async function loadAccountOverview(session) {
@@ -229,6 +408,8 @@ async function loadSubscriptionStatus() {
 
 async function loadCommunicationPreferences(userId) {
   try {
+    const localPrefs = getUserLocalPrefs(userId);
+
     // Load newsletter subscription status
     const newsletterData = await getNewsletterSubscription(userId);
     if (newsletterSubscription) {
@@ -241,9 +422,9 @@ async function loadCommunicationPreferences(userId) {
       emailNotifications.checked = profile?.notify_by_email ?? true;
     }
 
-    // Marketing emails - default to false for now
+    // Marketing emails are stored locally until a dedicated backend preference exists.
     if (marketingEmails) {
-      marketingEmails.checked = false; // Could be stored in profile if implemented
+      marketingEmails.checked = localPrefs.marketingEmails ?? false;
     }
   } catch (error) {
     console.error("Error loading communication preferences:", error);
@@ -252,19 +433,19 @@ async function loadCommunicationPreferences(userId) {
 
 async function loadServicePreferences(userId) {
   try {
-    const profile = await getProfile(userId);
-    
-    // Set default values - these could be stored in profile if implemented
+    await getProfile(userId);
+    const localPrefs = getUserLocalPrefs(userId);
+
     if (defaultService) {
-      defaultService.value = "mixing"; // Default to mixing
+      defaultService.value = localPrefs.defaultService || "mixing";
     }
-    
+
     if (fileFormat) {
-      fileFormat.value = "wav"; // Default to WAV
+      fileFormat.value = localPrefs.fileFormat || "wav";
     }
-    
+
     if (qualityPriority) {
-      qualityPriority.value = "balanced"; // Default to balanced
+      qualityPriority.value = localPrefs.qualityPriority || "balanced";
     }
   } catch (error) {
     console.error("Error loading service preferences:", error);
@@ -284,7 +465,9 @@ async function updateCommunicationPreferences(userId) {
     const emailNotify = emailNotifications.checked;
     await upsertProfile(userId, { notify_by_email: emailNotify });
 
-    // Marketing emails could be stored separately if implemented
+    saveUserLocalPrefs(userId, {
+      marketingEmails: marketingEmails?.checked ?? false,
+    });
 
     setFeedback(settingsFeedback, "Communication preferences updated successfully.", "success");
   } catch (error) {
@@ -336,15 +519,64 @@ async function updateServicePreferences(userId) {
     updateServicePrefsBtn.disabled = true;
     updateServicePrefsBtn.textContent = "Saving...";
 
-    // For now, we'll just show success since these preferences aren't stored yet
-    // In a real implementation, these would be saved to the user's profile
-    setFeedback(settingsFeedback, "Service preferences saved successfully.", "success");
+    saveUserLocalPrefs(userId, {
+      defaultService: defaultService?.value || "mixing",
+      fileFormat: fileFormat?.value || "wav",
+      qualityPriority: qualityPriority?.value || "balanced",
+    });
+
+    setFeedback(settingsFeedback, "Service preferences saved for this device.", "success");
   } catch (error) {
     setFeedback(settingsFeedback, error.message || "Failed to save preferences.", "error");
   } finally {
     updateServicePrefsBtn.disabled = false;
     updateServicePrefsBtn.textContent = "Save Preferences";
   }
+}
+
+function initAppearanceStudio() {
+  loadAppearancePreferences();
+
+  themeOptionButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const themeKey = button.dataset.themeOption;
+      if (!themeKey) return;
+
+      if (themeKey === "custom") {
+        const customColors = readThemeInputs();
+        applyTheme("custom", { customColors });
+        writeStoredTheme("custom", customColors);
+        setFeedback(appearanceFeedback, "Custom studio theme saved.", "success");
+        return;
+      }
+
+      setThemeInputs(THEME_PRESETS[themeKey] || THEME_PRESETS.midnight);
+      applyTheme(themeKey);
+      writeStoredTheme(themeKey, readThemeInputs());
+      setFeedback(appearanceFeedback, `${THEME_LABELS[themeKey]} theme applied.`, "success");
+    });
+  });
+
+  [themeAccentInput, themeGlowInput, themePanelInput].forEach((input) => {
+    input?.addEventListener("input", () => {
+      applyTheme("custom", { customColors: readThemeInputs() });
+      setFeedback(appearanceFeedback, "Previewing custom studio theme. Save it when you like the result.", "success");
+    });
+  });
+
+  saveThemeBtn?.addEventListener("click", () => {
+    const customColors = readThemeInputs();
+    applyTheme("custom", { customColors });
+    writeStoredTheme("custom", customColors);
+    setFeedback(appearanceFeedback, "Custom studio theme saved for future visits.", "success");
+  });
+
+  resetThemeBtn?.addEventListener("click", () => {
+    setThemeInputs(THEME_PRESETS.midnight);
+    applyTheme("midnight");
+    writeStoredTheme("midnight", THEME_PRESETS.custom);
+    setFeedback(appearanceFeedback, "Appearance reset to Midnight.", "success");
+  });
 }
 
 async function exportUserData(userId) {
@@ -520,6 +752,8 @@ async function deleteAccount() {
 }
 
 async function init() {
+  initAppearanceStudio();
+
   const session = await requireAuth("auth.html");
   if (!session) return;
 
@@ -546,8 +780,6 @@ async function init() {
 
   loadReferralSnapshot(userId);
   initSectionNav();
-  initProgressBar();
-  initThemeSelector();
 
   // Event listeners
   updatePasswordBtn.addEventListener("click", handlePasswordUpdate);
@@ -568,6 +800,11 @@ async function init() {
   paymentMethodBtn?.addEventListener("click", () => {
     document.querySelector("#billing")?.scrollIntoView({ behavior: "smooth", block: "start" });
     setActiveNavLink("billing");
+  });
+
+  appearanceCenterBtn?.addEventListener("click", () => {
+    document.querySelector("#appearance")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("appearance");
   });
 
   billingOpenBtn?.addEventListener("click", () => {

@@ -10,26 +10,108 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f0f0f;
-      --panel: #1a1a1a;
-      --panel-soft: #252525;
-      --text: #ffffff;
-      --muted: #a0a0a0;
-      --border: #333333;
-      --accent: #1a5cff;
-      --danger: #cf2647;
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-      --radius: 14px;
+      color-scheme: dark;
+      --bg: #08111d;
+      --bg-deep: #040812;
+      --bg-accent-1: rgba(72, 169, 255, 0.22);
+      --bg-accent-2: rgba(80, 244, 210, 0.16);
+      --panel: rgba(12, 20, 33, 0.9);
+      --panel-soft: rgba(20, 31, 48, 0.92);
+      --panel-elevated: rgba(29, 42, 64, 0.96);
+      --text: #edf4ff;
+      --muted: #98abc8;
+      --border: rgba(160, 184, 220, 0.18);
+      --accent: #58d0ff;
+      --accent-strong: #26b8f2;
+      --accent-soft: rgba(88, 208, 255, 0.16);
+      --danger: #ff7b8d;
+      --danger-soft: rgba(255, 123, 141, 0.12);
+      --success-bg: rgba(48, 210, 135, 0.14);
+      --success-text: #93f1ba;
+      --success-border: rgba(103, 227, 160, 0.28);
+      --error-bg: rgba(255, 123, 141, 0.12);
+      --error-text: #ffc3cc;
+      --error-border: rgba(255, 143, 157, 0.28);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+      --radius: 18px;
+      --topbar-bg: rgba(6, 10, 17, 0.82);
+      --stat-bg: rgba(255, 255, 255, 0.03);
+      --modal-backdrop: rgba(3, 7, 14, 0.72);
     }
 
-    [data-theme="light"] {
-      --bg: #f4f5f7;
-      --panel: #ffffff;
-      --panel-soft: #f7f8fa;
-      --text: #171a20;
-      --muted: #5f6673;
-      --border: #d7dbe3;
-      --shadow: 0 12px 30px rgba(18, 24, 36, 0.08);
+    :root[data-theme="graphite"] {
+      --bg-accent-1: rgba(255, 171, 89, 0.18);
+      --bg-accent-2: rgba(146, 162, 255, 0.14);
+      --panel: rgba(19, 18, 24, 0.92);
+      --panel-soft: rgba(30, 28, 37, 0.94);
+      --panel-elevated: rgba(41, 38, 50, 0.97);
+      --text: #f7f3ee;
+      --muted: #b8aca3;
+      --border: rgba(255, 211, 175, 0.14);
+      --accent: #ffb56b;
+      --accent-strong: #ff9f41;
+      --accent-soft: rgba(255, 181, 107, 0.14);
+      --danger: #ff8f8b;
+      --danger-soft: rgba(255, 143, 139, 0.12);
+      --success-bg: rgba(117, 231, 182, 0.12);
+      --success-text: #b5ffd7;
+      --success-border: rgba(117, 231, 182, 0.24);
+      --error-bg: rgba(255, 143, 139, 0.12);
+      --error-text: #ffd2cd;
+      --error-border: rgba(255, 162, 158, 0.28);
+      --topbar-bg: rgba(13, 11, 16, 0.84);
+      --stat-bg: rgba(255, 255, 255, 0.04);
+    }
+
+    :root[data-theme="aurora"] {
+      --bg-accent-1: rgba(46, 215, 196, 0.22);
+      --bg-accent-2: rgba(114, 111, 255, 0.16);
+      --panel: rgba(8, 23, 31, 0.9);
+      --panel-soft: rgba(15, 35, 46, 0.94);
+      --panel-elevated: rgba(24, 48, 61, 0.97);
+      --text: #ecfeff;
+      --muted: #96c3c9;
+      --border: rgba(104, 230, 211, 0.18);
+      --accent: #4decc6;
+      --accent-strong: #25d0ab;
+      --accent-soft: rgba(77, 236, 198, 0.14);
+      --danger: #ff8ca3;
+      --danger-soft: rgba(255, 140, 163, 0.12);
+      --topbar-bg: rgba(4, 17, 23, 0.82);
+      --stat-bg: rgba(255, 255, 255, 0.035);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eef2f8;
+      --bg-deep: #e4ebf5;
+      --bg-accent-1: rgba(26, 92, 255, 0.12);
+      --bg-accent-2: rgba(67, 138, 255, 0.08);
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-soft: rgba(246, 249, 255, 0.96);
+      --panel-elevated: rgba(255, 255, 255, 0.98);
+      --text: #171c26;
+      --muted: #5b677a;
+      --border: rgba(41, 63, 102, 0.12);
+      --accent: #1a5cff;
+      --accent-strong: #164fdd;
+      --accent-soft: rgba(26, 92, 255, 0.1);
+      --danger: #cf2647;
+      --danger-soft: rgba(207, 38, 71, 0.1);
+      --success-bg: rgba(15, 177, 83, 0.1);
+      --success-text: #0c6f32;
+      --success-border: rgba(15, 177, 83, 0.2);
+      --error-bg: rgba(207, 38, 71, 0.08);
+      --error-text: #92223a;
+      --error-border: rgba(207, 38, 71, 0.18);
+      --shadow: 0 18px 36px rgba(19, 28, 43, 0.1);
+      --topbar-bg: rgba(255, 255, 255, 0.82);
+      --stat-bg: rgba(18, 24, 36, 0.03);
+      --modal-backdrop: rgba(12, 16, 24, 0.56);
+    }
+
+    :root[data-theme="custom"] {
+      color-scheme: dark;
     }
 
     * {
@@ -46,9 +128,9 @@
       font-family: Inter, system-ui, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 12% 8%, rgba(26, 92, 255, 0.12), transparent 28%),
-        radial-gradient(circle at 88% 0%, rgba(34, 46, 74, 0.07), transparent 32%),
-        var(--bg);
+        radial-gradient(circle at 12% 8%, var(--bg-accent-1), transparent 28%),
+        radial-gradient(circle at 88% 0%, var(--bg-accent-2), transparent 32%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
     }
 
     a {
@@ -66,16 +148,29 @@
       gap: 1rem;
       padding: 0.95rem 1.2rem;
       border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(10px);
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px);
     }
 
-    .brand-link {
+    .brand {
       margin: 0;
       font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: 0.02em;
-      text-decoration: none;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      transition: color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .brand-link:hover,
+    .brand-link:focus-visible {
+      color: var(--accent);
+      opacity: 1;
+      outline: none;
     }
 
     .topbar-actions {
@@ -108,78 +203,38 @@
     }
 
     .button.primary:hover {
-      background: #164fdd;
-      border-color: #164fdd;
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
       transform: translateY(-1px);
     }
 
     .button.ghost {
-      background: #fff;
+      background: rgba(255, 255, 255, 0.03);
       border-color: var(--border);
       color: var(--text);
     }
 
     .button.ghost:hover {
-      border-color: #b7beca;
-      background: #fbfcfe;
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
       transform: translateY(-1px);
     }
 
     .button.danger {
-      background: #fff;
-      border-color: #f0bac4;
+      background: var(--danger-soft);
+      border-color: rgba(255, 145, 160, 0.26);
       color: var(--danger);
     }
 
     .button.danger:hover {
       border-color: var(--danger);
-      background: #fff5f7;
+      background: rgba(255, 255, 255, 0.04);
     }
 
-    .progress-container {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .progress-bar {
-      height: 3px;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.1s ease;
-    }
-
-    .section-indicators {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.5rem;
-    }
-
-    .section-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      transition: background 0.2s;
-      cursor: pointer;
-    }
-
-    .section-dot.active {
-      background: var(--accent);
-    }
-
-    section {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    section.in-view {
-      opacity: 1;
-      transform: translateY(0);
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .shell {
@@ -217,13 +272,15 @@
     }
 
     .nav-link {
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       gap: 0.55rem;
       border-radius: 10px;
       padding: 0.68rem 0.74rem;
       font-size: 0.93rem;
-      color: #2c3340;
+      color: var(--text);
       transition: background 0.2s, color 0.2s;
     }
 
@@ -232,21 +289,31 @@
       inline-size: 7px;
       block-size: 7px;
       border-radius: 999px;
-      background: #c2cad9;
+      background: rgba(255, 255, 255, 0.24);
       flex-shrink: 0;
       transition: background 0.2s, transform 0.2s;
     }
 
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 2px;
+      width: calc(var(--progress, 0) * 1%);
+      background: linear-gradient(90deg, var(--accent), transparent);
+      transition: width 0.18s ease;
+    }
+
     .nav-link:hover,
     .nav-link.active {
-      background: #edf2ff;
-      color: #143fa9;
+      background: var(--accent-soft);
+      color: var(--accent);
       font-weight: 600;
     }
 
     .nav-link:hover::before,
     .nav-link.active::before {
-      background: #1a5cff;
+      background: var(--accent);
       transform: scale(1.15);
     }
 
@@ -256,6 +323,8 @@
     }
 
     .page-head {
+      position: relative;
+      overflow: hidden;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -265,6 +334,15 @@
       justify-content: space-between;
       gap: 1rem;
       align-items: center;
+    }
+
+    .page-head::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -45% 42%;
+      height: 180px;
+      background: radial-gradient(circle, var(--accent-soft), transparent 68%);
+      pointer-events: none;
     }
 
     .page-head h1 {
@@ -299,14 +377,14 @@
 
     .quick-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 0.8rem;
       margin-top: 0.95rem;
     }
 
     .quick-card {
       border: 1px solid var(--border);
-      background: linear-gradient(165deg, #ffffff, #f6f8ff);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
       border-radius: 12px;
       padding: 0.85rem;
       min-height: 130px;
@@ -314,6 +392,13 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 0.8rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .quick-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
     }
 
     .quick-card h3 {
@@ -326,6 +411,87 @@
       font-size: 0.86rem;
       color: var(--muted);
       line-height: 1.45;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .theme-option {
+      display: grid;
+      gap: 0.45rem;
+      align-content: start;
+      min-height: 138px;
+      padding: 0.92rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .theme-option:hover,
+    .theme-option:focus-visible,
+    .theme-option.active {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+      outline: none;
+    }
+
+    .theme-option small {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .theme-swatch {
+      display: block;
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-size: cover;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .theme-swatch[data-swatch="midnight"] {
+      background: linear-gradient(135deg, #09111c, #101e33 52%, #18395a);
+    }
+
+    .theme-swatch[data-swatch="graphite"] {
+      background: linear-gradient(135deg, #151219, #2d2730 52%, #6b4a2a);
+    }
+
+    .theme-swatch[data-swatch="aurora"] {
+      background: linear-gradient(135deg, #091d28, #103846 48%, #195b57);
+    }
+
+    .theme-swatch[data-swatch="light"] {
+      background: linear-gradient(135deg, #f8fbff, #dfe9f8 48%, #b9cdf2);
+    }
+
+    .theme-swatch[data-swatch="custom"] {
+      background: linear-gradient(135deg, #09111c, #152540 50%, #58d0ff);
+    }
+
+    .appearance-tools {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      align-items: end;
+    }
+
+    input[type="color"] {
+      inline-size: 100%;
+      min-height: 46px;
+      padding: 0.35rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      cursor: pointer;
     }
 
     .card-head {
@@ -361,7 +527,7 @@
     label {
       font-size: 0.85rem;
       font-weight: 600;
-      color: #353e4d;
+      color: var(--text);
     }
 
     input[type="text"],
@@ -382,8 +548,8 @@
     input:focus,
     select:focus {
       outline: none;
-      border-color: #8aa9ff;
-      background: #fff;
+      border-color: rgba(138, 169, 255, 0.7);
+      background: var(--panel-elevated);
     }
 
     .stat-grid {
@@ -397,7 +563,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 0.8rem;
-      background: #fbfcff;
+      background: var(--stat-bg);
     }
 
     .stat span {
@@ -422,7 +588,7 @@
       align-items: flex-start;
       gap: 0.72rem;
       padding: 0.7rem 0;
-      border-bottom: 1px solid #eef1f6;
+      border-bottom: 1px solid var(--border);
     }
 
     .checkbox-row:last-child {
@@ -437,7 +603,7 @@
 
     .checkbox-row span {
       font-size: 0.92rem;
-      color: #2f3745;
+      color: var(--text);
       line-height: 1.45;
     }
 
@@ -463,20 +629,20 @@
     }
 
     .feedback.error {
-      background: #fff0f3;
-      color: #8f1830;
-      border-color: #f6c4cf;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-border);
     }
 
     .feedback.success {
-      background: #eaf8ef;
-      color: #0d6a2f;
-      border-color: #bde6ca;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
     }
 
     .danger-zone {
-      border: 1px solid #f2c8d0;
-      background: #fff7f9;
+      border: 1px solid rgba(255, 145, 160, 0.22);
+      background: linear-gradient(180deg, rgba(255, 123, 141, 0.08), rgba(255, 123, 141, 0.03));
       border-radius: var(--radius);
       padding: 1.1rem;
       margin-top: 0.2rem;
@@ -490,7 +656,7 @@
 
     .danger-zone p {
       margin: 0.35rem 0 0.9rem;
-      color: #6f4851;
+      color: var(--muted);
       font-size: 0.9rem;
     }
 
@@ -498,7 +664,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(12, 16, 24, 0.56);
+      background: var(--modal-backdrop);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -516,7 +682,7 @@
       padding: 1.25rem;
       max-width: 520px;
       width: 100%;
-      box-shadow: 0 24px 54px rgba(11, 18, 32, 0.28);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.38);
     }
 
     .modal h2 {
@@ -615,30 +781,70 @@
       }
     }
   </style>
+  <script>
+    (function () {
+      try {
+        const stored = JSON.parse(localStorage.getItem("maxcren-account-theme-v1") || "null");
+        if (!stored?.theme) return;
+
+        const root = document.documentElement;
+        root.dataset.theme = stored.theme;
+
+        if (stored.theme !== "custom" || !stored.custom) return;
+
+        const hexToRgb = (hex) => {
+          const sanitized = String(hex || "").replace("#", "").trim();
+          if (sanitized.length !== 6) return null;
+          const value = Number.parseInt(sanitized, 16);
+          if (Number.isNaN(value)) return null;
+          return {
+            r: (value >> 16) & 255,
+            g: (value >> 8) & 255,
+            b: value & 255,
+          };
+        };
+
+        const rgbaFromHex = (hex, alpha) => {
+          const rgb = hexToRgb(hex);
+          if (!rgb) return `rgba(88, 208, 255, ${alpha})`;
+          return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+        };
+
+        const accent = stored.custom.accent || "#58d0ff";
+        const glow = stored.custom.glow || "#50f4d2";
+        const panel = stored.custom.panel || "#162236";
+
+        root.style.setProperty("--accent", accent);
+        root.style.setProperty("--accent-soft", rgbaFromHex(accent, 0.16));
+        root.style.setProperty("--border", rgbaFromHex(accent, 0.18));
+        root.style.setProperty("--panel", rgbaFromHex(panel, 0.9));
+        root.style.setProperty("--panel-soft", rgbaFromHex(panel, 0.94));
+        root.style.setProperty("--panel-elevated", rgbaFromHex(panel, 0.98));
+        root.style.setProperty("--bg-accent-1", rgbaFromHex(glow, 0.22));
+        root.style.setProperty("--bg-accent-2", rgbaFromHex(accent, 0.16));
+        root.style.setProperty("--topbar-bg", rgbaFromHex(panel, 0.82));
+        root.style.setProperty("--stat-bg", rgbaFromHex(accent, 0.08));
+      } catch {
+        // Ignore malformed saved appearance data.
+      }
+    })();
+  </script>
 </head>
 <body>
   <header class="topbar">
-    <a href="index.html" class="brand-link">Maxcren Music Services</a>
+    <a href="index.html" class="brand brand-link" aria-label="Go to Maxcren Music Services home page">Maxcren Music Services</a>
     <div class="topbar-actions">
-      <select id="theme-selector" class="button ghost">
-        <option value="dark">Dark</option>
-        <option value="light">Light</option>
-      </select>
       <a href="dashboard.html" class="button ghost">Back to Dashboard</a>
       <button id="sign-out-btn" class="button ghost" type="button">Sign out</button>
     </div>
   </header>
 
-  <div class="progress-container">
-    <div class="progress-bar" id="progress-bar"></div>
-    <div class="section-indicators" id="section-indicators"></div>
-  </div>
-
   <main class="shell">
     <aside class="nav" aria-label="Account navigation">
       <p class="nav-title">Settings</p>
       <nav class="nav-list">
-        <a href="#overview" class="nav-link active">Account Overview</a>
+        <a href="#overview" class="nav-link">Account Overview</a>
+        <a href="#appearance" class="nav-link active">Appearance</a>
         <a href="#subscription" class="nav-link">Subscription</a>
         <a href="#billing" class="nav-link">Payment Method</a>
         <a href="#communications" class="nav-link">Communications</a>
@@ -654,9 +860,17 @@
       <article class="page-head">
         <div>
           <h1>My Account Settings</h1>
-          <p>Manage subscription status, communication preferences, security controls, and account lifecycle actions from one place.</p>
+          <p>Manage appearance, billing, communication preferences, security controls, and account lifecycle actions from one place.</p>
 
           <div class="quick-grid">
+            <article class="quick-card">
+              <div>
+                <h3>Appearance Studio</h3>
+                <p>Switch presets or build a custom console theme.</p>
+              </div>
+              <button id="appearance-center-btn" type="button" class="button ghost">Customize</button>
+            </article>
+
             <article class="quick-card">
               <div>
                 <h3>Payment Method</h3>
@@ -683,6 +897,78 @@
           </div>
         </div>
       </article>
+
+      <section id="appearance" class="card" style="--delay: 60ms;">
+        <div class="card-head">
+          <div>
+            <h2>Appearance Studio</h2>
+            <p>Dark mode is now the default. Switch to a preset instantly or shape a custom theme that matches your workflow.</p>
+          </div>
+        </div>
+
+        <div class="theme-grid" aria-label="Theme presets">
+          <button type="button" class="theme-option active" data-theme-option="midnight">
+            <span class="theme-swatch" data-swatch="midnight" aria-hidden="true"></span>
+            <strong>Midnight</strong>
+            <small>Default dark console with blue highlights.</small>
+          </button>
+
+          <button type="button" class="theme-option" data-theme-option="graphite">
+            <span class="theme-swatch" data-swatch="graphite" aria-hidden="true"></span>
+            <strong>Graphite</strong>
+            <small>Warmer, cinematic contrast with amber accents.</small>
+          </button>
+
+          <button type="button" class="theme-option" data-theme-option="aurora">
+            <span class="theme-swatch" data-swatch="aurora" aria-hidden="true"></span>
+            <strong>Aurora</strong>
+            <small>Teal-forward palette for a brighter studio feel.</small>
+          </button>
+
+          <button type="button" class="theme-option" data-theme-option="light">
+            <span class="theme-swatch" data-swatch="light" aria-hidden="true"></span>
+            <strong>Studio Light</strong>
+            <small>Clean light mode when you want less contrast.</small>
+          </button>
+
+          <button type="button" class="theme-option" data-theme-option="custom">
+            <span class="theme-swatch" data-swatch="custom" aria-hidden="true"></span>
+            <strong>Custom Studio</strong>
+            <small>Build your own accent, glow, and panel tint.</small>
+          </button>
+        </div>
+
+        <div class="form-grid appearance-tools">
+          <div class="field">
+            <label for="theme-status">Current theme</label>
+            <input type="text" id="theme-status" value="Midnight" readonly style="opacity: 0.8;">
+          </div>
+
+          <div class="field">
+            <label for="theme-accent">Accent color</label>
+            <input type="color" id="theme-accent" value="#58d0ff">
+          </div>
+
+          <div class="field">
+            <label for="theme-glow">Ambient glow</label>
+            <input type="color" id="theme-glow" value="#50f4d2">
+          </div>
+
+          <div class="field">
+            <label for="theme-panel">Panel tint</label>
+            <input type="color" id="theme-panel" value="#162236">
+          </div>
+        </div>
+
+        <p class="supporting-text">Preset changes apply immediately. Custom studio edits preview live and can be saved for future visits on this device.</p>
+
+        <div class="actions">
+          <button id="save-theme-btn" class="button primary" type="button">Save Appearance</button>
+          <button id="reset-theme-btn" class="button ghost" type="button">Reset to Midnight</button>
+        </div>
+
+        <p id="appearance-feedback" class="feedback" role="status" style="display:none;"></p>
+      </section>
 
       <section id="overview" class="card" style="--delay: 40ms;">
         <div class="card-head">
