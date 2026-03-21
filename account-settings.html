@@ -704,6 +704,97 @@
       margin-top: 0.95rem;
     }
 
+    /* ── Subscription plan comparison ──────────────────────────── */
+    .plan-badge {
+      align-self: flex-start;
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent-soft);
+      white-space: nowrap;
+    }
+
+    .plan-comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    .plan-tier {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .plan-tier--pro {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .plan-tier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .plan-tier-head strong { font-size: 1rem; }
+
+    .plan-tier-price {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .plan-feature-list {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.4rem;
+      flex: 1;
+    }
+
+    .plan-feature-list li {
+      font-size: 0.875rem;
+      color: var(--muted);
+      padding-left: 1.25rem;
+      position: relative;
+      line-height: 1.4;
+    }
+
+    .plan-feature-list li::before {
+      content: "\2713";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 0.8rem;
+    }
+
+    .plan-feature-list li:first-child { color: var(--text); font-weight: 600; }
+    .plan-feature-list li:first-child::before { content: ""; }
+
+    .plan-tier-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: auto;
+      padding-top: 0.35rem;
+    }
+
+    @media (max-width: 640px) {
+      .plan-comparison { grid-template-columns: 1fr; }
+    }
+
     @keyframes fadeUp {
       from {
         opacity: 0;
@@ -781,10 +872,11 @@
       }
     }
   </style>
+  <script src="js/theme-loader.js"></script>
   <script>
     (function () {
       try {
-        const stored = JSON.parse(localStorage.getItem("maxcren-account-theme-v1") || "null");
+        const stored = JSON.parse(localStorage.getItem("DISABLED-old-inline") || "null");
         if (!stored?.theme) return;
 
         const root = document.documentElement;
@@ -825,7 +917,7 @@
         root.style.setProperty("--topbar-bg", rgbaFromHex(panel, 0.82));
         root.style.setProperty("--stat-bg", rgbaFromHex(accent, 0.08));
       } catch {
-        // Ignore malformed saved appearance data.
+        // no-op
       }
     })();
   </script>
@@ -843,14 +935,13 @@
     <aside class="nav" aria-label="Account navigation">
       <p class="nav-title">Settings</p>
       <nav class="nav-list">
-        <a href="#overview" class="nav-link">Account Overview</a>
-        <a href="#appearance" class="nav-link active">Appearance</a>
+        <a href="#overview" class="nav-link active">Account Overview</a>
         <a href="#subscription" class="nav-link">Subscription</a>
         <a href="#billing" class="nav-link">Payment Method</a>
         <a href="#communications" class="nav-link">Communications</a>
-        <a href="#services" class="nav-link">Service Preferences</a>
         <a href="#history" class="nav-link">Order History</a>
         <a href="#referrals" class="nav-link">Refer and Earn</a>
+        <a href="#appearance" class="nav-link">Appearance</a>
         <a href="#security" class="nav-link">Security</a>
         <a href="#danger" class="nav-link">Danger Zone</a>
       </nav>
@@ -898,11 +989,42 @@
         </div>
       </article>
 
+      <section id="overview" class="card" style="--delay: 40ms;">
+        <div class="card-head">
+          <div>
+            <h2>Account Overview</h2>
+            <p>Your identity and account health at a glance.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Email address</label>
+            <input type="email" id="email-display" readonly style="opacity: 0.72;">
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <span>Account Created</span>
+            <input type="text" id="account-created" readonly style="opacity: 0.8;">
+          </div>
+          <div class="stat">
+            <span>Last Login</span>
+            <input type="text" id="last-login" readonly style="opacity: 0.8;">
+          </div>
+          <div class="stat">
+            <span>Status</span>
+            <input type="text" id="account-status" value="Active" readonly style="opacity: 0.8;">
+          </div>
+        </div>
+      </section>
+
       <section id="appearance" class="card" style="--delay: 60ms;">
         <div class="card-head">
           <div>
             <h2>Appearance Studio</h2>
-            <p>Dark mode is now the default. Switch to a preset instantly or shape a custom theme that matches your workflow.</p>
+            <p>Dark mode is the default. Switch to a preset or build a custom theme. Changes apply across the whole site.</p>
           </div>
         </div>
 
@@ -970,63 +1092,51 @@
         <p id="appearance-feedback" class="feedback" role="status" style="display:none;"></p>
       </section>
 
-      <section id="overview" class="card" style="--delay: 40ms;">
-        <div class="card-head">
-          <div>
-            <h2>Account Overview</h2>
-            <p>Your identity and account health at a glance.</p>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="field">
-            <label>Email address</label>
-            <input type="email" id="email-display" readonly style="opacity: 0.72;">
-          </div>
-        </div>
-
-        <div class="stat-grid">
-          <div class="stat">
-            <span>Account Created</span>
-            <input type="text" id="account-created" readonly style="opacity: 0.8;">
-          </div>
-          <div class="stat">
-            <span>Last Login</span>
-            <input type="text" id="last-login" readonly style="opacity: 0.8;">
-          </div>
-          <div class="stat">
-            <span>Status</span>
-            <input type="text" id="account-status" value="Active" readonly style="opacity: 0.8;">
-          </div>
-        </div>
-      </section>
-
       <section id="subscription" class="card" style="--delay: 80ms;">
         <div class="card-head">
           <div>
             <h2>Subscription</h2>
-            <p>Billing status and plan information.</p>
+            <p>Compare your current Free plan with what Pro unlocks.</p>
+          </div>
+          <span id="plan-badge" class="plan-badge">Free</span>
+        </div>
+
+        <div class="plan-comparison">
+          <div class="plan-tier plan-tier--free">
+            <div class="plan-tier-head">
+              <strong>Free</strong>
+              <span class="plan-tier-price">$0 / mo</span>
+            </div>
+            <ul class="plan-feature-list">
+              <li>Your current plan</li>
+              <li>Submit service requests</li>
+              <li>3 revisions per project</li>
+              <li>Email status updates</li>
+              <li>7–10 business day turnaround</li>
+              <li>Community support</li>
+            </ul>
+            <span class="plan-tier-label">Active now</span>
+          </div>
+
+          <div class="plan-tier plan-tier--pro">
+            <div class="plan-tier-head">
+              <strong>Pro</strong>
+              <span class="plan-tier-price">$29 / mo</span>
+            </div>
+            <ul class="plan-feature-list">
+              <li>Everything in Free, plus:</li>
+              <li>Priority processing queue</li>
+              <li>Unlimited project revisions</li>
+              <li>Dedicated track manager</li>
+              <li>3–5 day guaranteed turnaround</li>
+              <li>10% discount on all projects</li>
+              <li>Monthly strategy consultation</li>
+            </ul>
+            <button id="manage-subscription-btn" class="button primary" type="button" style="margin-top: auto;">Upgrade to Pro</button>
           </div>
         </div>
 
-        <div class="form-grid">
-          <div class="field">
-            <label>Current plan</label>
-            <input type="text" id="subscription-plan" value="Free Plan" readonly style="opacity: 0.75;">
-          </div>
-          <div class="field">
-            <label>Subscription status</label>
-            <input type="text" id="subscription-status" value="Not subscribed" readonly style="opacity: 0.75;">
-          </div>
-          <div class="field">
-            <label>Next billing date</label>
-            <input type="text" id="next-billing" value="N/A" readonly style="opacity: 0.75;">
-          </div>
-        </div>
-
-        <div class="actions">
-          <button id="manage-subscription-btn" class="button primary" type="button">Manage Subscription</button>
-        </div>
+        <p id="subscription-feedback" class="feedback" role="status" style="display:none;"></p>
       </section>
 
       <section id="billing" class="card" style="--delay: 110ms;">
@@ -1083,51 +1193,7 @@
         <div class="actions">
           <button id="update-preferences-btn" class="button primary" type="button">Update Preferences</button>
         </div>
-      </section>
-
-      <section id="services" class="card" style="--delay: 180ms;">
-        <div class="card-head">
-          <div>
-            <h2>Service Preferences</h2>
-            <p>Set defaults for new service requests.</p>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="default-service">Default service type</label>
-            <select id="default-service">
-              <option value="mixing">Mixing &amp; Mastering</option>
-              <option value="copyright">Copyright Registration</option>
-              <option value="distribution">Distribution</option>
-              <option value="technical">Technical Support</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="file-format">Preferred file format</label>
-            <select id="file-format">
-              <option value="wav">WAV (High Quality)</option>
-              <option value="flac">FLAC (Lossless)</option>
-              <option value="mp3">MP3 (Compressed)</option>
-              <option value="aac">AAC (Compressed)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="quality-priority">Quality priority</label>
-            <select id="quality-priority">
-              <option value="speed">Fast turnaround</option>
-              <option value="quality">Maximum quality</option>
-              <option value="balanced">Balanced</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="actions">
-          <button id="update-service-prefs-btn" class="button primary" type="button">Save Preferences</button>
-        </div>
+        <p id="communications-feedback" class="feedback" role="status" style="display:none;"></p>
       </section>
 
       <section id="history" class="card" style="--delay: 220ms;">
@@ -1223,6 +1289,25 @@
       </section>
     </section>
   </main>
+
+  <div id="subscription-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal">
+      <h2>Upgrade to Pro</h2>
+      <p>Pro subscribers get priority queue placement, unlimited revisions on every project, a dedicated track manager, and a 10% discount on all services — for $29 per month.</p>
+      <p>To get started, contact our team and we'll set up your Pro plan directly.</p>
+      <ul class="plan-feature-list" style="margin: 0.5rem 0 1rem; padding: 0;">
+        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Priority processing queue</li>
+        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Unlimited project revisions</li>
+        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>3–5 day guaranteed turnaround</li>
+        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>10% discount on all projects</li>
+        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted);"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Monthly strategy consultation</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="cancel-subscription-btn" class="button ghost" type="button">Maybe later</button>
+        <a href="mailto:support@maxcrenmusic.com?subject=Pro%20Subscription%20Inquiry" class="button primary">Contact to Subscribe</a>
+      </div>
+    </div>
+  </div>
 
   <div id="delete-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">

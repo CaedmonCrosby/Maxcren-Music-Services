@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="js/theme-loader.js"></script>
   <style>
     :root {
       --bg: #091018;
@@ -21,6 +22,42 @@
       --warning: #f9bf4b;
       --danger: #ff6d79;
       --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    /* ── Global theme overrides from Appearance Studio ─────────────────── */
+    :root[data-theme="graphite"] {
+      --accent:     #ffb56b;
+      --accent-2:   #a0a9ff;
+      --panel:      #131119;
+      --panel-soft: #1e1c27;
+      --bg:         #0d0a11;
+      --border:     rgba(255, 219, 178, 0.15);
+      --text:       #f6f2ed;
+      --muted:      #b5aaa1;
+    }
+
+    :root[data-theme="aurora"] {
+      --accent:     #4decc6;
+      --accent-2:   #726fff;
+      --panel:      #091c28;
+      --panel-soft: #112b38;
+      --bg:         #05101a;
+      --border:     rgba(100, 225, 206, 0.18);
+      --text:       #ebfefe;
+      --muted:      #94bfc6;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --accent:     #1a5cff;
+      --accent-2:   #0f48cc;
+      --panel:      rgba(255, 255, 255, 0.9);
+      --panel-soft: rgba(238, 244, 255, 0.96);
+      --bg:         #e8eff8;
+      --border:     rgba(30, 55, 100, 0.14);
+      --text:       #141922;
+      --muted:      #5a6679;
+      --danger:     #cf2647;
     }
 
     * {

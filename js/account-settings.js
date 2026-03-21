@@ -16,9 +16,6 @@ const billingEmail = document.getElementById("billing-email");
 const accountCreated = document.getElementById("account-created");
 const lastLogin = document.getElementById("last-login");
 const accountStatus = document.getElementById("account-status");
-const subscriptionPlan = document.getElementById("subscription-plan");
-const subscriptionStatus = document.getElementById("subscription-status");
-const nextBilling = document.getElementById("next-billing");
 const manageSubscriptionBtn = document.getElementById("manage-subscription-btn");
 const paymentMethodBtn = document.getElementById("payment-method-btn");
 const billingOpenBtn = document.getElementById("billing-open-btn");
@@ -34,15 +31,15 @@ const emailNotifications = document.getElementById("email-notifications");
 const marketingEmails = document.getElementById("marketing-emails");
 const newsletterSubscription = document.getElementById("newsletter-subscription");
 const updatePreferencesBtn = document.getElementById("update-preferences-btn");
-const defaultService = document.getElementById("default-service");
-const fileFormat = document.getElementById("file-format");
-const qualityPriority = document.getElementById("quality-priority");
-const updateServicePrefsBtn = document.getElementById("update-service-prefs-btn");
+const communicationsFeedback = document.getElementById("communications-feedback");
 const currentPasswordInput = document.getElementById("current-password");
 const changePasswordInput = document.getElementById("change-password");
 const updatePasswordBtn = document.getElementById("update-password-btn");
 const exportDataBtn = document.getElementById("export-data-btn");
 const settingsFeedback = document.getElementById("settings-feedback");
+const subscriptionFeedback = document.getElementById("subscription-feedback");
+const subscriptionModal = document.getElementById("subscription-modal");
+const cancelSubscriptionBtn = document.getElementById("cancel-subscription-btn");
 const themeStatus = document.getElementById("theme-status");
 const themeAccentInput = document.getElementById("theme-accent");
 const themeGlowInput = document.getElementById("theme-glow");
@@ -394,16 +391,9 @@ async function loadAccountOverview(session) {
   }
 }
 
-async function loadSubscriptionStatus() {
-  try {
-    // For now, show default values since subscription system isn't fully implemented
-    // This could be expanded to check actual subscription data from Supabase
-    subscriptionPlan.value = "Free Plan";
-    subscriptionStatus.value = "Active (Free)";
-    nextBilling.value = "N/A";
-  } catch (error) {
-    console.error("Error loading subscription status:", error);
-  }
+function loadSubscriptionStatus() {
+  // Subscription system is forthcoming. The UI shows a plan comparison
+  // grid already; no DOM fields to populate right now.
 }
 
 async function loadCommunicationPreferences(userId) {
@@ -431,27 +421,6 @@ async function loadCommunicationPreferences(userId) {
   }
 }
 
-async function loadServicePreferences(userId) {
-  try {
-    await getProfile(userId);
-    const localPrefs = getUserLocalPrefs(userId);
-
-    if (defaultService) {
-      defaultService.value = localPrefs.defaultService || "mixing";
-    }
-
-    if (fileFormat) {
-      fileFormat.value = localPrefs.fileFormat || "wav";
-    }
-
-    if (qualityPriority) {
-      qualityPriority.value = localPrefs.qualityPriority || "balanced";
-    }
-  } catch (error) {
-    console.error("Error loading service preferences:", error);
-  }
-}
-
 async function updateCommunicationPreferences(userId) {
   try {
     updatePreferencesBtn.disabled = true;
@@ -469,9 +438,9 @@ async function updateCommunicationPreferences(userId) {
       marketingEmails: marketingEmails?.checked ?? false,
     });
 
-    setFeedback(settingsFeedback, "Communication preferences updated successfully.", "success");
+    setFeedback(communicationsFeedback, "Communication preferences updated.", "success");
   } catch (error) {
-    setFeedback(settingsFeedback, error.message || "Failed to update preferences.", "error");
+    setFeedback(communicationsFeedback, error.message || "Failed to update preferences.", "error");
   } finally {
     updatePreferencesBtn.disabled = false;
     updatePreferencesBtn.textContent = "Update Preferences";
@@ -511,26 +480,6 @@ function loadReferralSnapshot(userId) {
   }
   if (referralLink) {
     referralLink.value = `${window.location.origin}/?ref=${userId.slice(0, 8)}`;
-  }
-}
-
-async function updateServicePreferences(userId) {
-  try {
-    updateServicePrefsBtn.disabled = true;
-    updateServicePrefsBtn.textContent = "Saving...";
-
-    saveUserLocalPrefs(userId, {
-      defaultService: defaultService?.value || "mixing",
-      fileFormat: fileFormat?.value || "wav",
-      qualityPriority: qualityPriority?.value || "balanced",
-    });
-
-    setFeedback(settingsFeedback, "Service preferences saved for this device.", "success");
-  } catch (error) {
-    setFeedback(settingsFeedback, error.message || "Failed to save preferences.", "error");
-  } finally {
-    updateServicePrefsBtn.disabled = false;
-    updateServicePrefsBtn.textContent = "Save Preferences";
   }
 }
 
@@ -604,9 +553,9 @@ async function exportUserData(userId) {
       profile: profile,
       requests: requests || [],
       subscription: {
-        plan: subscriptionPlan.value,
-        status: subscriptionStatus.value,
-        nextBilling: nextBilling.value
+        plan: "Free Plan",
+        status: "Active (Free)",
+        nextBilling: "N/A",
       }
     };
 
@@ -774,8 +723,7 @@ async function init() {
     loadAccountOverview(session),
     loadSubscriptionStatus(),
     loadCommunicationPreferences(userId),
-    loadServicePreferences(userId),
-    loadHistorySnapshot(userId)
+    loadHistorySnapshot(userId),
   ]);
 
   loadReferralSnapshot(userId);
@@ -791,10 +739,23 @@ async function init() {
   });
 
   updatePreferencesBtn.addEventListener("click", () => updateCommunicationPreferences(userId));
-  updateServicePrefsBtn.addEventListener("click", () => updateServicePreferences(userId));
   exportDataBtn.addEventListener("click", () => exportUserData(userId));
-  manageSubscriptionBtn.addEventListener("click", () => {
-    setFeedback(settingsFeedback, "Subscription management is being finalized. Support can help with plan changes today.", "success");
+
+  manageSubscriptionBtn?.addEventListener("click", () => {
+    subscriptionModal?.classList.add("active");
+    subscriptionModal?.setAttribute("aria-hidden", "false");
+  });
+
+  cancelSubscriptionBtn?.addEventListener("click", () => {
+    subscriptionModal?.classList.remove("active");
+    subscriptionModal?.setAttribute("aria-hidden", "true");
+  });
+
+  subscriptionModal?.addEventListener("click", (e) => {
+    if (e.target === subscriptionModal) {
+      subscriptionModal.classList.remove("active");
+      subscriptionModal.setAttribute("aria-hidden", "true");
+    }
   });
 
   paymentMethodBtn?.addEventListener("click", () => {
@@ -822,11 +783,24 @@ async function init() {
 
   copyReferralBtn?.addEventListener("click", async () => {
     if (!referralLink?.value) return;
+    const originalText = copyReferralBtn.textContent;
     try {
       await navigator.clipboard.writeText(referralLink.value);
-      setFeedback(settingsFeedback, "Referral link copied to clipboard.", "success");
+      copyReferralBtn.textContent = "\u2713 Copied!";
+      copyReferralBtn.disabled = true;
+      copyReferralBtn.style.borderColor = "var(--accent)";
+      copyReferralBtn.style.color = "var(--accent)";
+      setTimeout(() => {
+        copyReferralBtn.textContent = originalText;
+        copyReferralBtn.disabled = false;
+        copyReferralBtn.style.borderColor = "";
+        copyReferralBtn.style.color = "";
+      }, 2200);
     } catch {
-      setFeedback(settingsFeedback, "Copy failed. Please copy the referral link manually.", "error");
+      copyReferralBtn.textContent = "Copy failed";
+      setTimeout(() => {
+        copyReferralBtn.textContent = originalText;
+      }, 2000);
     }
   });
 
