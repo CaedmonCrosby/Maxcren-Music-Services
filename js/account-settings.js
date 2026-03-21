@@ -52,31 +52,11 @@ const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
 const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
 const deleteFeedback = document.getElementById("delete-feedback");
 const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-const themeToggleBtn = document.getElementById("theme-toggle-btn");
+const themeSelector = document.getElementById("theme-selector");
+const progressBar = document.getElementById("progress-bar");
+const sectionIndicators = document.getElementById("section-indicators");
 
 let currentUserEmail = "";
-
-// Theme management
-function initializeTheme() {
-  const savedTheme = localStorage.getItem("maxcren-theme") || "dark";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  updateThemeToggleIcon(savedTheme);
-}
-
-function updateThemeToggleIcon(theme) {
-  if (themeToggleBtn) {
-    themeToggleBtn.textContent = theme === "dark" ? "☀️" : "🌙";
-    themeToggleBtn.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
-  }
-}
-
-function toggleTheme() {
-  const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
-  const newTheme = currentTheme === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", newTheme);
-  localStorage.setItem("maxcren-theme", newTheme);
-  updateThemeToggleIcon(newTheme);
-}
 
 function setFeedback(element, message, type = "success") {
   if (!element) return;
@@ -124,34 +104,35 @@ function initSectionNav() {
     .map((href) => document.querySelector(href))
     .filter(Boolean);
 
-  if (!sections.length) return;
+  if (sections.length && sectionIndicators) {
+    sections.forEach((_, index) => {
+      const dot = document.createElement("div");
+      dot.className = "section-dot";
+      dot.addEventListener("click", () => {
+        sections[index].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      sectionIndicators.appendChild(dot);
+    });
+  }
 
-  // Add progress indicators to nav links
-  navLinks.forEach((link) => {
-    link.classList.add("progress-indicator");
-  });
+  if (!sections.length) return;
 
   const observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        const sectionId = entry.target.id;
-        const link = document.querySelector(`.nav-link[href="#${sectionId}"]`);
-        
-        if (link) {
-          if (entry.isIntersecting) {
-            link.classList.add("active");
-            link.setAttribute("aria-current", "true");
-            // Track scroll depth through section
-            const scrollPercent = Math.round(entry.intersectionRatio * 100);
-            if (scrollPercent > 10) {
-              link.style.setProperty("--scroll-depth", `${scrollPercent}%`);
-            }
-          } else {
-            link.classList.remove("active");
-            link.removeAttribute("aria-current");
-          }
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (visible?.target?.id) {
+        setActiveNavLink(visible.target.id);
+        // Update section dots
+        const dots = sectionIndicators?.querySelectorAll(".section-dot");
+        if (dots) {
+          dots.forEach((dot, index) => {
+            dot.classList.toggle("active", sections[index] === visible.target);
+          });
         }
-      });
+      }
     },
     {
       root: null,
@@ -161,6 +142,54 @@ function initSectionNav() {
   );
 
   sections.forEach((section) => observer.observe(section));
+}
+
+function initProgressBar() {
+  const updateProgress = () => {
+    const scrollTop = window.pageYOffset;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercent = (scrollTop / docHeight) * 100;
+    if (progressBar) {
+      progressBar.style.width = `${scrollPercent}%`;
+    }
+
+    // Section transition timing based on scroll depth
+    const sections = document.querySelectorAll("section[id]");
+    sections.forEach((section, index) => {
+      const rect = section.getBoundingClientRect();
+      const sectionTop = rect.top;
+      const sectionHeight = rect.height;
+      const windowHeight = window.innerHeight;
+      
+      // Calculate how much of the section is visible
+      const visibleStart = Math.max(0, -sectionTop);
+      const visibleEnd = Math.min(sectionHeight, windowHeight - sectionTop);
+      const visiblePercent = (visibleEnd - visibleStart) / sectionHeight;
+      
+      // Add transition class when section is mostly visible
+      if (visiblePercent > 0.3) {
+        section.classList.add("in-view");
+      } else {
+        section.classList.remove("in-view");
+      }
+    });
+  };
+
+  window.addEventListener("scroll", updateProgress);
+  updateProgress(); // Initial call
+}
+
+function initThemeSelector() {
+  const savedTheme = localStorage.getItem("theme") || "dark";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  if (themeSelector) {
+    themeSelector.value = savedTheme;
+    themeSelector.addEventListener("change", (e) => {
+      const theme = e.target.value;
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+    });
+  }
 }
 
 async function loadAccountOverview(session) {
@@ -491,9 +520,6 @@ async function deleteAccount() {
 }
 
 async function init() {
-  // Initialize theme from localStorage (default: dark)
-  initializeTheme();
-
   const session = await requireAuth("auth.html");
   if (!session) return;
 
@@ -520,9 +546,8 @@ async function init() {
 
   loadReferralSnapshot(userId);
   initSectionNav();
-
-  // Theme toggle event listener
-  themeToggleBtn?.addEventListener("click", toggleTheme);
+  initProgressBar();
+  initThemeSelector();
 
   // Event listeners
   updatePasswordBtn.addEventListener("click", handlePasswordUpdate);
