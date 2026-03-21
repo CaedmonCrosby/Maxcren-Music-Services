@@ -88,7 +88,6 @@ const elements = {
   heroTotalRequests: document.getElementById("hero-total-requests"),
   historyFeedback: document.getElementById("history-feedback"),
   logoutButton: document.getElementById("dashboard-logout-btn"),
-  deleteAccountButton: document.getElementById("delete-account-btn"),
   newsletterFeedback: document.getElementById("newsletter-feedback"),
   newsletterStatus: document.getElementById("newsletter-status"),
   newsletterSubscribeButton: document.getElementById("newsletter-subscribe-btn"),
@@ -925,33 +924,6 @@ function bindEvents() {
     setTimeout(() => {
       window.location.href = "index.html";
     }, 500);
-  });
-
-  elements.deleteAccountButton?.addEventListener("click", async () => {
-    const confirmed = confirm(
-      "Are you sure you want to delete your account? This action cannot be undone. All your data, requests, and history will be permanently removed."
-    );
-    if (!confirmed) return;
-
-    try {
-      const { data: session } = await supabase.auth.getSession();
-      if (!session?.user) throw new Error("No active session");
-
-      const response = await fetch("/.netlify/functions/delete-user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: session.user.id }),
-      });
-
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Failed to delete account");
-
-      alert("Account deleted successfully. You will be logged out.");
-      await signOut();
-      window.location.href = "index.html";
-    } catch (error) {
-      alert(`Error deleting account: ${error.message}`);
-    }
   });
 
   elements.dashboardFeedbackToggle?.addEventListener("click", () => {
