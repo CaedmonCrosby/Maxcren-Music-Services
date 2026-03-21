@@ -7,9 +7,11 @@ export default async (request: Request) => {
   }
 
   try {
-    // @ts-ignore Deno.env
+    // @ts-ignore - Deno is available in Netlify Edge Functions
     const supabase = createClient(
+      // @ts-ignore
       Deno.env.get("SUPABASE_URL")!,
+      // @ts-ignore
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
