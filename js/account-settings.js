@@ -2,11 +2,13 @@ import {
   getSession, 
   requireAuth, 
   updateUserPassword,
+  signInWithEmail,
   signOut,
   supabase
 } from "./supabase-client.js";
 
 const emailDisplay = document.getElementById("email-display");
+const currentPasswordInput = document.getElementById("current-password");
 const changePasswordInput = document.getElementById("change-password");
 const updatePasswordBtn = document.getElementById("update-password-btn");
 const settingsFeedback = document.getElementById("settings-feedback");
@@ -42,7 +44,13 @@ function hideModal() {
 }
 
 async function handlePasswordUpdate() {
+  const currentPassword = currentPasswordInput.value;
   const newPassword = changePasswordInput.value.trim();
+
+  if (!currentPassword) {
+    setFeedback(settingsFeedback, "Please enter your current password.", "error");
+    return;
+  }
 
   if (!newPassword) {
     setFeedback(settingsFeedback, "Please enter a new password.", "error");
@@ -50,15 +58,29 @@ async function handlePasswordUpdate() {
   }
 
   if (newPassword.length < 6) {
-    setFeedback(settingsFeedback, "Password must be at least 6 characters.", "error");
+    setFeedback(settingsFeedback, "New password must be at least 6 characters.", "error");
     return;
   }
 
   try {
     updatePasswordBtn.disabled = true;
+    updatePasswordBtn.textContent = "Verifying...";
+
+    // First, verify the current password by attempting to sign in
+    const { error: signInError } = await signInWithEmail({ 
+      email: currentUserEmail, 
+      password: currentPassword 
+    });
+    
+    if (signInError) {
+      setFeedback(settingsFeedback, "Current password is incorrect.", "error");
+      return;
+    }
+
     updatePasswordBtn.textContent = "Updating...";
     await updateUserPassword(newPassword);
     setFeedback(settingsFeedback, "Password updated successfully.", "success");
+    currentPasswordInput.value = "";
     changePasswordInput.value = "";
   } catch (error) {
     setFeedback(settingsFeedback, error.message || "Failed to update password.", "error");
@@ -140,6 +162,9 @@ async function init() {
 
   // Event listeners
   updatePasswordBtn.addEventListener("click", handlePasswordUpdate);
+  currentPasswordInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") handlePasswordUpdate();
+  });
   changePasswordInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") handlePasswordUpdate();
   });
