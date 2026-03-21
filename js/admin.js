@@ -264,7 +264,7 @@ function renderRequests(items) {
     select.addEventListener("change", async () => {
       const requestId = Number(select.dataset.requestId);
       try {
-        await updateStatus(requestId, select.value);
+        await window.updateStatus(requestId, select.value);
         setFeedback("Status updated successfully.");
         await loadRequestsAndNotifications();
       } catch (error) {
