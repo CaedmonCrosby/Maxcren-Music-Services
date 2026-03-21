@@ -1,5 +1,39 @@
 import { getAdminAnalytics, isAdmin, requireAuth, supabase } from "./supabase-client.js";
 
+const CHECKPOINT_STAGES = {
+  copyright: [
+    { label: "Received" },
+    { label: "Under Review" },
+    { label: "Filing Prepared" },
+    { label: "Submitted to USCO" },
+    { label: "Certificate Issued" },
+  ],
+  mixing: [
+    { label: "Received" },
+    { label: "Mixing" },
+    { label: "Mastering" },
+    { label: "Quality Check" },
+    { label: "Finished" },
+  ],
+  technical: [
+    { label: "Received" },
+    { label: "Investigating" },
+    { label: "In Progress" },
+    { label: "Resolved" },
+  ],
+  distribution: [
+    { label: "Reviewing" },
+    { label: "Preparing Release" },
+    { label: "Sent to Stores" },
+    { label: "Live" },
+  ],
+  other: [
+    { label: "Received" },
+    { label: "In Progress" },
+    { label: "Completed" },
+  ],
+};
+
 const kpiActive = document.getElementById("kpi-active-customers");
 const kpiRepeat = document.getElementById("kpi-repeat-clients");
 const kpiTotal = document.getElementById("kpi-total-requests");
@@ -95,6 +129,30 @@ async function sendProgressUpdate(requestId, message) {
   if (error) throw error;
 }
 
+async function updateStatus(requestId, newStatus) {
+  const { error } = await supabase
+    .from("service_requests")
+    .update({ status: newStatus })
+    .eq("id", requestId);
+
+  if (error) throw error;
+}
+
+async function advanceCheckpoint(requestId, currentCheckpoint) {
+  const newCheckpoint = currentCheckpoint + 1;
+  const { error } = await supabase
+    .from("service_requests")
+    .update({ current_checkpoint: newCheckpoint })
+    .eq("id", requestId);
+
+  if (error) throw error;
+  return newCheckpoint;
+}
+
+function getStagesForCategory(category) {
+  return CHECKPOINT_STAGES[category] || CHECKPOINT_STAGES.other;
+}
+
 function renderRequests(items) {
   if (!requestsBody) return;
   requestsBody.innerHTML = "";
@@ -102,7 +160,7 @@ function renderRequests(items) {
   if (!items.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 7;
+    cell.colSpan = 8;
     cell.className = "muted";
     cell.textContent = "No requests available.";
     row.appendChild(cell);
@@ -126,6 +184,11 @@ function renderRequests(items) {
     categoryCell.textContent = item.category || "-";
 
     const statusCell = document.createElement("td");
+    const actionsDiv = document.createElement("div");
+    actionsDiv.style.display = "flex";
+    actionsDiv.style.gap = "0.5rem";
+    actionsDiv.style.alignItems = "center";
+
     const select = document.createElement("select");
     select.className = "status-select";
     select.dataset.requestId = String(item.id);
@@ -140,11 +203,6 @@ function renderRequests(items) {
       select.appendChild(option);
     });
 
-    const actionsCell = document.createElement("td");
-    const actionsDiv = document.createElement("div");
-    actionsDiv.style.display = "flex";
-    actionsDiv.style.gap = "0.5rem";
-
     const progressBtn = document.createElement("button");
     progressBtn.className = "text-button";
     progressBtn.textContent = "Send Update";
@@ -155,30 +213,82 @@ function renderRequests(items) {
     actionsDiv.appendChild(progressBtn);
     statusCell.appendChild(actionsDiv);
 
+    // Checkpoint / Progress column
+    const checkpointCell = document.createElement("td");
+    const stages = getStagesForCategory(item.category);
+    const checkpoint = item.current_checkpoint ?? 0;
+    const maxStage = stages.length - 1;
+
+    const controls = document.createElement("div");
+    controls.className = "checkpoint-controls";
+
+    const labelEl = document.createElement("div");
+    labelEl.className = "checkpoint-label";
+    labelEl.innerHTML = `<strong>${stages[Math.min(checkpoint, maxStage)].label}</strong> (${Math.min(checkpoint + 1, stages.length)}/${stages.length})`;
+    controls.appendChild(labelEl);
+
+    if (item.status === "active" && checkpoint < maxStage) {
+      const advBtn = document.createElement("button");
+      advBtn.type = "button";
+      advBtn.className = "checkpoint-btn";
+      advBtn.textContent = `→ ${stages[checkpoint + 1].label}`;
+      advBtn.dataset.requestId = String(item.id);
+      advBtn.dataset.currentCheckpoint = String(checkpoint);
+      controls.appendChild(advBtn);
+    } else if (item.status === "completed") {
+      const done = document.createElement("span");
+      done.className = "checkpoint-label";
+      done.style.color = "var(--accent)";
+      done.textContent = "All stages complete";
+      controls.appendChild(done);
+    }
+
+    checkpointCell.appendChild(controls);
+
     const notifyCell = document.createElement("td");
     notifyCell.textContent = item.notify_by_email ? "yes" : "no";
 
     const createdCell = document.createElement("td");
     createdCell.textContent = formatDate(item.created_at);
 
-    row.append(idCell, userCell, titleCell, categoryCell, statusCell, notifyCell, createdCell);
+    row.append(idCell, userCell, titleCell, categoryCell, statusCell, checkpointCell, notifyCell, createdCell);
 
     requestsBody.appendChild(row);
   });
 
+  // Status change handlers
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
       const requestId = Number(select.dataset.requestId);
       try {
         await updateStatus(requestId, select.value);
         setFeedback("Status updated successfully.");
+        await loadRequestsAndNotifications();
       } catch (error) {
-        setFeedback(error.message || "Unable to update status.", true);
+        setFeedback(error.message || "Unable to update status.");
       }
     });
   });
 
-  requestsBody.querySelectorAll("[data-request-id]").forEach((btn) => {
+  // Checkpoint advance handlers
+  requestsBody.querySelectorAll(".checkpoint-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const requestId = Number(btn.dataset.requestId);
+      const currentCheckpoint = Number(btn.dataset.currentCheckpoint);
+      try {
+        btn.disabled = true;
+        btn.textContent = "Advancing...";
+        await advanceCheckpoint(requestId, currentCheckpoint);
+        setFeedback("Checkpoint advanced successfully.");
+        await loadRequestsAndNotifications();
+      } catch (error) {
+        setFeedback(error.message || "Unable to advance checkpoint.");
+      }
+    });
+  });
+
+  // Send update handlers
+  requestsBody.querySelectorAll(".text-button").forEach((btn) => {
     if (btn.textContent === "Send Update") {
       btn.addEventListener("click", async () => {
         const requestId = Number(btn.dataset.requestId);
@@ -188,12 +298,70 @@ function renderRequests(items) {
             await sendProgressUpdate(requestId, message.trim());
             setFeedback("Progress update sent to client.");
           } catch (error) {
-            setFeedback(error.message || "Unable to send progress update.", true);
+            setFeedback(error.message || "Unable to send progress update.");
           }
         }
       });
     }
   });
+}
+
+function shouldFallbackAdminRequests(error) {
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    message.includes("structure of query does not match function result type") ||
+    message.includes("return type mismatch") ||
+    message.includes("could not find the function public.get_admin_requests") ||
+    message.includes("function public.get_admin_requests") ||
+    message.includes("authorization") ||
+    message.includes("auth") ||
+    message.includes("not authorized")
+  );
+}
+
+async function fetchAdminRequests() {
+  // Ensure session is fresh before calling RPC
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError || !sessionData.session) {
+    throw new Error("Session expired. Please log in again.");
+  }
+
+  // Refresh the session to ensure token is valid
+  const { error: refreshError } = await supabase.auth.refreshSession({
+    refresh_token: sessionData.session.refresh_token,
+  });
+  if (refreshError) {
+    // If refresh fails, try with current session
+    console.warn("Session refresh failed:", refreshError.message);
+  }
+
+  const rpcResult = await supabase.rpc("get_admin_requests");
+
+  if (!rpcResult.error) {
+    return rpcResult;
+  }
+
+  if (!shouldFallbackAdminRequests(rpcResult.error)) {
+    return rpcResult;
+  }
+
+  const fallbackResult = await supabase
+    .from("service_requests")
+    .select("id, user_id, title, category, status, notify_by_email, current_checkpoint, created_at")
+    .order("created_at", { ascending: false })
+    .limit(150);
+
+  if (fallbackResult.error) {
+    return rpcResult;
+  }
+
+  return {
+    data: (fallbackResult.data || []).map((item) => ({
+      ...item,
+      user_email: null,
+    })),
+    error: null,
+  };
 }
 
 async function loadAdminAnalytics() {
@@ -215,7 +383,7 @@ async function loadAdminAnalytics() {
 
 async function loadRequestsAndNotifications() {
   const [requestsResult, notificationsResult] = await Promise.allSettled([
-    supabase.rpc("get_admin_requests"),
+    fetchAdminRequests(),
     supabase
       .from("notification_events")
       .select("service_request_id, channel, delivery_status, sent_at")

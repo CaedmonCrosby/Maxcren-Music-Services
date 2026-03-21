@@ -56,6 +56,8 @@ function setLogoutVisibility(session) {
   const logoutLink = byId("logout-link");
   if (!logoutLink) return;
   logoutLink.style.display = session ? "block" : "none";
+  const divider = logoutLink.closest(".account-dropdown")?.querySelector(".dropdown-divider");
+  if (divider) divider.style.display = session ? "block" : "none";
 }
 
 function setAccountTooltip(session) {

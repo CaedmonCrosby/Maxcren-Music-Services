@@ -1,13 +1,22 @@
-import { getSession, onAuthStateChange, signInWithEmail, signUpWithEmail } from "./supabase-client.js";
+import { getSession, onAuthStateChange, onAuthEvent, resetPasswordForEmail, signInWithEmail, signUpWithEmail, updateUserPassword } from "./supabase-client.js";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
+const forgotLink = document.getElementById("forgot-link");
 const loginError = document.getElementById("login-error");
+const loginSuccess = document.getElementById("login-success");
 const signupError = document.getElementById("signup-error");
 const signupSuccess = document.getElementById("signup-success");
 const logoutSuccess = document.getElementById("logout-success");
 const tabs = document.querySelectorAll("[data-auth-tab]");
 const panels = document.querySelectorAll("[data-auth-panel]");
+const resetPasswordPanel = document.getElementById("reset-password-panel");
+const resetPasswordForm = document.getElementById("reset-password-form");
+const resetError = document.getElementById("reset-error");
+const resetSuccess = document.getElementById("reset-success");
+const tabsContainer = document.querySelector(".tabs");
+
+let isRecoveryFlow = false;
 
 function setMessage(element, message) {
   if (!element) return;
@@ -18,6 +27,13 @@ function setMessage(element, message) {
 function getNextPath() {
   const params = new URLSearchParams(window.location.search);
   return params.get("next") || "dashboard.html";
+}
+
+function showResetPanel() {
+  isRecoveryFlow = true;
+  if (tabsContainer) tabsContainer.style.display = "none";
+  panels.forEach((p) => { p.style.display = "none"; });
+  if (resetPasswordPanel) resetPasswordPanel.style.display = "block";
 }
 
 function switchPanel(panelName) {
@@ -34,6 +50,7 @@ function wireTabs() {
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       setMessage(loginError, "");
+      setMessage(loginSuccess, "");
       setMessage(signupError, "");
       setMessage(signupSuccess, "");
       switchPanel(tab.dataset.authTab);
@@ -51,6 +68,7 @@ async function redirectIfLoggedIn() {
 async function handleLogin(event) {
   event.preventDefault();
   setMessage(loginError, "");
+  setMessage(loginSuccess, "");
 
   const formData = new FormData(loginForm);
   const email = String(formData.get("email") || "").trim();
@@ -61,6 +79,51 @@ async function handleLogin(event) {
     window.location.href = getNextPath();
   } catch (error) {
     setMessage(loginError, error.message || "Login failed. Please try again.");
+  }
+}
+
+async function handleResetPassword(event) {
+  event.preventDefault();
+  setMessage(resetError, "");
+  setMessage(resetSuccess, "");
+
+  const formData = new FormData(resetPasswordForm);
+  const newPassword = String(formData.get("newPassword") || "");
+  const confirmPassword = String(formData.get("confirmPassword") || "");
+
+  if (newPassword !== confirmPassword) {
+    setMessage(resetError, "Passwords do not match.");
+    return;
+  }
+
+  try {
+    await updateUserPassword(newPassword);
+    setMessage(resetSuccess, "Password updated successfully. Redirecting to login\u2026");
+    resetPasswordForm.reset();
+    setTimeout(() => { window.location.href = "auth.html"; }, 1500);
+  } catch (error) {
+    setMessage(resetError, error.message || "Unable to update password. Please try again.");
+  }
+}
+
+async function handleForgotPassword() {
+  setMessage(loginError, "");
+  setMessage(loginSuccess, "");
+
+  const emailInput = document.getElementById("login-email");
+  const email = String(emailInput?.value || "").trim();
+
+  if (!email) {
+    setMessage(loginError, "Enter your account email first, then click Forgot password.");
+    emailInput?.focus();
+    return;
+  }
+
+  try {
+    await resetPasswordForEmail(email);
+    setMessage(loginSuccess, "If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");
+  } catch (error) {
+    setMessage(loginError, error.message || "Unable to send reset email right now. Please try again.");
   }
 }
 
@@ -114,19 +177,37 @@ function init() {
     loginForm.addEventListener("submit", handleLogin);
   }
 
+  if (forgotLink) {
+    forgotLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      handleForgotPassword();
+    });
+  }
+
   if (signupForm) {
     signupForm.addEventListener("submit", handleSignup);
   }
 
-  redirectIfLoggedIn().catch((error) => {
-    setMessage(loginError, error.message || "Unable to verify your session.");
-  });
+  // Detect recovery flow from URL hash before checking session
+  if (window.location.hash.includes("type=recovery")) {
+    showResetPanel();
+  } else {
+    redirectIfLoggedIn().catch((error) => {
+      setMessage(loginError, error.message || "Unable to verify your session.");
+    });
+  }
 
-  onAuthStateChange((session) => {
-    if (session) {
+  onAuthEvent((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showResetPanel();
+    } else if (session && !isRecoveryFlow) {
       window.location.href = getNextPath();
     }
   });
+
+  if (resetPasswordForm) {
+    resetPasswordForm.addEventListener("submit", handleResetPassword);
+  }
 }
 
 init();

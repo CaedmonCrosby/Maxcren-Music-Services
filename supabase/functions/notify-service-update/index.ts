@@ -48,13 +48,19 @@ Deno.serve(async (request: Request) => {
       .eq("id", requestRow.user_id)
       .maybeSingle();
 
-    const notifyByEmail = Boolean(requestRow.notify_by_email && profile?.notify_by_email !== false);
+    const preferredContact = profile?.preferred_contact || "email";
+    const requestWantsEmail = Boolean(requestRow.notify_by_email);
+    const profileAllowsEmail = profile?.notify_by_email !== false;
 
-    let channel: "email" | "portal" = notifyByEmail ? "email" : "portal";
+    // Respect the preferred_contact setting from the user's profile
+    let channel: "email" | "portal" = "portal";
+    if (preferredContact !== "portal" && requestWantsEmail && profileAllowsEmail) {
+      channel = "email";
+    }
     let deliveryStatus: "queued" | "sent" | "failed" = "queued";
     let providerResponse: unknown = null;
 
-    if (notifyByEmail && notifyWebhookUrl) {
+    if (channel === "email" && notifyWebhookUrl) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort("Webhook request timed out."), WEBHOOK_TIMEOUT_MS);
 
@@ -88,7 +94,7 @@ Deno.serve(async (request: Request) => {
       }
     }
 
-    if (notifyByEmail && !notifyWebhookUrl) {
+    if (channel === "email" && !notifyWebhookUrl) {
       // No provider configured yet; keep event as queued for visibility.
       deliveryStatus = "queued";
     }

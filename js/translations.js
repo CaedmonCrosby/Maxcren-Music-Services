@@ -2,7 +2,6 @@
   const STORAGE_KEY = "lang";
   const CACHE_KEY_PREFIX = "auto_i18n_cache_v1_";
   const SUPPORTED_LANGS = new Set(["en", "fr", "es", "de", "it"]);
-  const ATTR_ORIGINAL_TEXT = "data-orig-text";
   const ATTR_ORIGINAL_PLACEHOLDER = "data-orig-placeholder";
   const ATTR_ORIGINAL_VALUE = "data-orig-value";
   const ATTR_ORIGINAL_ARIA = "data-orig-aria-label";
@@ -12,23 +11,60 @@
   if (!select) return;
 
   const translatableElements = [];
-  const textElements = Array.from(document.querySelectorAll("body *"))
-    .filter((element) => {
-      if (element.closest("script, style, noscript")) return false;
-      if (element.classList.contains("translate")) return false;
-      if (element.closest(".notranslate")) return false;
-      if (element.children.length > 0) return false;
-      const text = element.textContent ? element.textContent.trim() : "";
-      if (!text) return false;
-      if (/[@]|https?:\/\//i.test(text)) return false;
-      return true;
-    });
+  const translateTextNodeEntries = [];
+  const textWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 
-  textElements.forEach((element) => {
-    const originalText = element.textContent;
-    element.setAttribute(ATTR_ORIGINAL_TEXT, originalText);
-    translatableElements.push({ element, type: "text", original: originalText });
-  });
+  while (textWalker.nextNode()) {
+    const textNode = textWalker.currentNode;
+    const parent = textNode.parentElement;
+    if (!parent) continue;
+    if (parent.closest("script, style, noscript")) continue;
+    if (parent.closest(".translate")) continue;
+    if (parent.closest(".notranslate")) continue;
+    if (parent.closest("#lang-select")) continue;
+
+    const raw = textNode.nodeValue || "";
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    if (/[@]|https?:\/\//i.test(trimmed)) continue;
+
+    const leadingWhitespace = raw.match(/^\s*/)?.[0] || "";
+    const trailingWhitespace = raw.match(/\s*$/)?.[0] || "";
+
+    translatableElements.push({
+      node: textNode,
+      type: "text-node",
+      original: trimmed,
+      leadingWhitespace,
+      trailingWhitespace,
+    });
+  }
+
+  const translateTextWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (translateTextWalker.nextNode()) {
+    const textNode = translateTextWalker.currentNode;
+    const parent = textNode.parentElement;
+    if (!parent) continue;
+    if (!parent.closest(".translate")) continue;
+    if (parent.closest("script, style, noscript")) continue;
+    if (parent.closest(".notranslate")) continue;
+
+    const raw = textNode.nodeValue || "";
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    if (/[@]|https?:\/\//i.test(trimmed)) continue;
+
+    const leadingWhitespace = raw.match(/^\s*/)?.[0] || "";
+    const trailingWhitespace = raw.match(/\s*$/)?.[0] || "";
+
+    translateTextNodeEntries.push({
+      node: textNode,
+      type: "text-node",
+      original: trimmed,
+      leadingWhitespace,
+      trailingWhitespace,
+    });
+  }
 
   const attributeElements = Array.from(document.querySelectorAll("input, textarea, button"));
   attributeElements.forEach((element) => {
@@ -61,6 +97,20 @@
     }
   });
 
+  function getUnresolvedTranslateEntries() {
+    const entries = [];
+
+    translateTextNodeEntries.forEach((entry) => {
+      const current = (entry.node.nodeValue || "").trim();
+      if (!current) return;
+      // If a page dictionary already translated this node, keep that curated text.
+      if (current !== entry.original) return;
+      entries.push(entry);
+    });
+
+    return entries;
+  }
+
   function loadCache(lang) {
     try {
       const parsed = JSON.parse(localStorage.getItem(CACHE_KEY_PREFIX + lang) || "{}");
@@ -79,8 +129,8 @@
   }
 
   function applyText(entry, translatedText) {
-    if (entry.type === "text") {
-      entry.element.textContent = translatedText;
+    if (entry.type === "text-node") {
+      entry.node.nodeValue = `${entry.leadingWhitespace}${translatedText}${entry.trailingWhitespace}`;
       return;
     }
     if (entry.type === "placeholder") {
@@ -127,6 +177,11 @@
     return rows.map((row) => (Array.isArray(row) && row[0] ? row[0] : ""));
   }
 
+  async function fetchSingleTranslation(lang, text) {
+    const [single] = await fetchTranslations(lang, [text]);
+    return single || text;
+  }
+
   async function applyAutoFallback(lang) {
     if (lang === "en") {
       restoreOriginals();
@@ -134,9 +189,10 @@
     }
 
     const cache = loadCache(lang);
+    const unresolvedTranslateEntries = getUnresolvedTranslateEntries();
     const missing = [];
 
-    translatableElements.forEach((entry) => {
+    translatableElements.concat(unresolvedTranslateEntries).forEach((entry) => {
       const key = entry.original;
       if (cache[key]) {
         applyText(entry, cache[key]);
@@ -161,7 +217,16 @@
           applyText(entry, resolved);
         });
       } catch {
-        chunk.forEach((entry) => applyText(entry, entry.original));
+        // If one string in the chunk breaks the request, salvage the rest one by one.
+        for (const entry of chunk) {
+          try {
+            const resolved = await fetchSingleTranslation(lang, entry.original);
+            cache[entry.original] = resolved;
+            applyText(entry, resolved);
+          } catch {
+            applyText(entry, entry.original);
+          }
+        }
       }
     }
 
@@ -171,14 +236,16 @@
   async function applyLanguage(lang) {
     const normalizedLang = SUPPORTED_LANGS.has(lang) ? lang : "en";
 
+    document.documentElement.lang = normalizedLang;
+    try {
+      localStorage.setItem(STORAGE_KEY, normalizedLang);
+    } catch { }
+    if (select.value !== normalizedLang) {
+      select.value = normalizedLang;
+    }
+
     if (typeof window.setLanguage === "function") {
       window.setLanguage(normalizedLang);
-    } else {
-      document.documentElement.lang = normalizedLang;
-      localStorage.setItem(STORAGE_KEY, normalizedLang);
-      if (select.value !== normalizedLang) {
-        select.value = normalizedLang;
-      }
     }
 
     await applyAutoFallback(normalizedLang);
@@ -207,10 +274,37 @@
     syncLanguage(event.newValue);
   });
 
-  const savedLanguage = localStorage.getItem(STORAGE_KEY) || select.value || "en";
+  // Only read the persisted language from localStorage. Ignore select.value
+  // here because browsers can restore the last-selected option via form state
+  // (bfcache / autocomplete) and fire a change event AFTER this script runs,
+  // which would unexpectedly switch language without any user action.
+  let savedLanguage = "en";
+  try {
+    savedLanguage = localStorage.getItem(STORAGE_KEY) || "en";
+  } catch { }
+
   if (select.value !== savedLanguage) {
     select.value = savedLanguage;
   }
 
   syncLanguage(savedLanguage);
+
+  // Re-apply .translate elements after load handlers (handleNavOverflow
+  // restores English-original nav link clones, overwriting translations).
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      if (typeof window.setLanguage === "function") {
+        window.setLanguage(savedLanguage);
+      }
+    }, 0);
+  });
+
+  // Same fix for resize, since handleNavOverflow also runs on resize.
+  window.addEventListener("resize", function () {
+    setTimeout(function () {
+      if (typeof window.setLanguage === "function") {
+        window.setLanguage(savedLanguage);
+      }
+    }, 0);
+  });
 })();

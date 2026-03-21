@@ -34,9 +34,16 @@
         radial-gradient(circle at 20% 15%, rgba(38,165,255,0.14), transparent 42%),
         radial-gradient(circle at 80% 82%, rgba(44,212,166,0.11), transparent 44%),
         linear-gradient(180deg, #0b0f15 0%, #080a10 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 1rem 1.5rem;
+    }
+
+    .page-content {
+      width: 100%;
+      flex: 1;
       display: grid;
       place-items: center;
-      padding: 2rem 1rem;
     }
 
     .auth-shell {
@@ -146,6 +153,22 @@
       background: linear-gradient(90deg, var(--accent-2), var(--accent));
     }
 
+    .forgot-password {
+      margin-top: 0.7rem;
+      border: 0;
+      background: transparent;
+      color: var(--accent-2);
+      font-size: 0.88rem;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+    }
+
+    .forgot-password:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
     .message {
       display: none;
       margin-top: 0.85rem;
@@ -181,11 +204,24 @@
       .auth-shell { grid-template-columns: 1fr; }
       .pitch { border-right: 0; border-bottom: 1px solid var(--border); }
     }
+
+    .portal-footer {
+      width: 100%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .portal-footer p {
+      margin: 0;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div class="auth-shell">
-    <section class="pitch">
+  <main class="page-content">
+    <div class="auth-shell">
+      <section class="pitch">
       <h1>Customer Portal Access</h1>
       <p>Create an account to track service requests, monitor order progress, and manage contact preferences.</p>
       <ul>
@@ -195,9 +231,9 @@
         <li>Save customer details for faster repeat service</li>
       </ul>
       <a class="back-home" href="index.html">Back to homepage</a>
-    </section>
+      </section>
 
-    <section class="panel" aria-label="Authentication panel">
+      <section class="panel" aria-label="Authentication panel">
       <div class="tabs" role="tablist" aria-label="Authentication modes">
         <button type="button" class="tab active" data-auth-tab="login">Login</button>
         <button type="button" class="tab" data-auth-tab="signup">Sign up</button>
@@ -216,8 +252,10 @@
             <label for="login-password">Password</label>
             <input id="login-password" name="password" type="password" autocomplete="current-password" required>
           </div>
+            <a href="#" id="forgot-link" style="display:block; text-align:right; margin:8px 0;">Forgot password?</a>
           <button class="btn" type="submit">Login</button>
           <p id="login-error" class="message error" role="alert"></p>
+          <p id="login-success" class="message success"></p>
         </form>
       </div>
 
@@ -245,8 +283,30 @@
           <p id="signup-success" class="message success"></p>
         </form>
       </div>
-    </section>
-  </div>
+
+      <div id="reset-password-panel" style="display:none;">
+        <h2>Set new password</h2>
+        <form id="reset-password-form" method="post" action="">
+          <div class="field">
+            <label for="reset-new-password">New password</label>
+            <input id="reset-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="field">
+            <label for="reset-confirm-password">Confirm new password</label>
+            <input id="reset-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <button class="btn" type="submit">Update password</button>
+          <p id="reset-error" class="message error" role="alert"></p>
+          <p id="reset-success" class="message success"></p>
+        </form>
+      </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="portal-footer">
+    <p>© 2026 Maxcren Music Services. All rights reserved.</p>
+  </footer>
 
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>

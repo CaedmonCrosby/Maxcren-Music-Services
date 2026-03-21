@@ -1,8 +1,10 @@
 (function () {
   "use strict";
 
-  const feedbackTrigger = document.getElementById("footer-feedback");
-  if (!feedbackTrigger) return;
+  const feedbackTriggers = Array.from(
+    document.querySelectorAll("#footer-feedback, [data-feedback-trigger='footer']")
+  );
+  if (!feedbackTriggers.length) return;
 
   const styleId = "footer-feedback-style";
   if (!document.getElementById(styleId)) {
@@ -175,9 +177,11 @@
     return new URLSearchParams(data).toString();
   }
 
-  feedbackTrigger.addEventListener("click", function (event) {
-    event.preventDefault();
-    openComposer();
+  feedbackTriggers.forEach((feedbackTrigger) => {
+    feedbackTrigger.addEventListener("click", function (event) {
+      event.preventDefault();
+      openComposer();
+    });
   });
 
   textarea.addEventListener("input", setSubmitState);

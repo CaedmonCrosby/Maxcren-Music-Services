@@ -16,20 +16,28 @@
       --text: #e0e0e0;
       --text-soft: #a0a0a0;
       --accent-red: #ff2d55;
+      --accent-red-dark: #d91e48;
       --accent-green: #00ff9d;
+      --accent-green-dark: #00cc7a;
       --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column; }
+    main { flex:1; }
+
+    .left-tab {
+      position:fixed; left:0; top:50%; transform:translateY(-50%);
+      width:38px; height:203px; background:#161616; border-radius:0 15px 15px 0;
+      display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px;
+      z-index:9999; box-shadow:3px 0 10px rgba(0,0,0,0.3); padding:5px 0;
     }
-    main { flex: 1; }
+    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:var(--transition); color:var(--text); text-decoration:none; }
+    .left-tab a:hover { background:rgba(255,255,255,0.05); transform:translateX(2px); }
+    .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
+    .left-tab .fa-spotify { color:#1DB954; }
+    .left-tab .fa-youtube { color:#FF0000; }
+    .left-tab .fa-amazon { color:#00AEEF; }
+    .left-tab a::after, .left-tab a:hover::after { display:none !important; width:0 !important; }
     nav {
       position: fixed;
       top: 0;
@@ -91,7 +99,7 @@
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
     .account-btn:hover { color:white; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
-    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
     .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
@@ -110,10 +118,12 @@
       font-size: clamp(2.3rem, 5vw, 3.8rem);
       font-weight: 800;
       margin-bottom: 0.8rem;
-      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green), var(--accent-red));
+      background-size: 300% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      animation: gradient-shift 6s ease-in-out infinite;
     }
     .meta { color: var(--text-soft); margin-bottom: 2rem; }
     .note {
@@ -159,15 +169,29 @@
 
     .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
     .footer-link:hover { color: white; }
+    @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
     @keyframes gradient-flow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
 
+    .footer-social a::after, .footer-social a:hover::after { display:none !important; width:0 !important; }
+    .footer-social a:hover { background:rgba(255,255,255,0.05); }
+
     @media (max-width: 768px) {
+      .left-tab { width:48px; height:200px; gap:16px; }
+      .left-tab a { width:38px; height:38px; }
+      .left-tab i { font-size:18px; }
       nav { padding: 1rem 5%; flex-direction: column; gap: 1rem; }
       .nav-links { gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
     }
   </style>
 </head>
 <body>
+  <aside class="left-tab">
+    <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
+    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    <a href="https://music.amazon.com" target="_blank" rel="noopener noreferrer" aria-label="Amazon Music"><i class="fa-brands fa-amazon"></i></a>
+    <a href="https://music.apple.com" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><i class="fa-brands fa-apple"></i></a>
+  </aside>
+
   <nav id="nav" role="navigation">
     <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
     <div class="nav-links-wrapper">
@@ -181,7 +205,7 @@
       <div class="more-dropdown" id="more-dropdown"></div>
     </div>
     <div class="nav-right">
-      <select id="lang-select" class="lang-select">
+      <select id="lang-select" class="lang-select" autocomplete="off">
         <option value="en">English</option>
         <option value="fr">Français</option>
         <option value="es">Español</option>
@@ -400,9 +424,9 @@
     </section>
   </main>
 
-  <footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:0.95rem;position:relative;">
-    <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
-      <div style="flex:1 1 300px;max-width:340px;">
+  <footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
+    <div class="support-footer-layout">
+      <div class="support-footer-brand">
         <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
         <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
           Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
@@ -433,7 +457,7 @@
           <div id="footer-newsletter-message" class="newsletter-message" style="display:none; margin-top:10px; font-size:0.85rem;"></div>
         </div>
       </div>
-      <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+      <div class="support-footer-links">
         <div>
           <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
           <ul style="list-style:none;padding:0;margin:0;">
@@ -467,8 +491,8 @@
     </div>
     <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;position:relative;z-index:1;">
-        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
+      <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
+        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
       </div>
     </div>
   </footer>
@@ -560,16 +584,6 @@
       const select = document.getElementById('lang-select');
       if (select) select.value = lang;
     }
-
-    window.addEventListener('load', function() {
-      const saved = localStorage.getItem('lang') || 'en';
-      setLanguage(saved);
-    });
-
-    document.getElementById('lang-select')?.addEventListener('change', function() {
-      setLanguage(this.value);
-      handleNavOverflow();
-    });
 
     window.addEventListener('load', handleNavOverflow);
     window.addEventListener('resize', handleNavOverflow);

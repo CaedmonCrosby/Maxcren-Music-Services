@@ -62,7 +62,7 @@
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
     .account-btn:hover { color:white; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
-    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
     .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
@@ -145,7 +145,7 @@
     <div class="more-dropdown" id="more-dropdown"></div>
   </div>
   <div class="nav-right">
-    <select id="lang-select" class="lang-select">
+    <select id="lang-select" class="lang-select" autocomplete="off">
       <option value="en">English</option>
       <option value="fr">Français</option>
       <option value="es">Español</option>
@@ -178,9 +178,9 @@
   </div>
 </div>
 
-<footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:0.95rem;position:relative;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
-    <div style="flex:1 1 300px;max-width:340px;">
+<footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
+  <div class="support-footer-layout">
+    <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:1.1rem;letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55;max-width:310px;color:var(--text-soft);">Professional human mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.</p>
       <div class="footer-social" style="display:flex;gap:14px;margin-top:2.5rem;">
@@ -195,7 +195,7 @@
         </a>
       </div>
     </div>
-    <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+    <div class="support-footer-links">
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
         <ul style="list-style:none;padding:0;margin:0;">
@@ -229,7 +229,9 @@
   </div>
   <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
     <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
-    <p style="text-align:center;color:var(--text-soft);font-size:0.9rem;margin-top:2rem;">&copy; 2025 Maxcren Music Services. All rights reserved.</p>
+    <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
+      <p style="margin:0;color:var(--text-soft);">&copy; 2026 Maxcren Music Services. All rights reserved.</p>
+    </div>
   </div>
 </footer>
 
@@ -389,15 +391,6 @@
     if (select) select.value = lang;
     localStorage.setItem('lang', lang);
   }
-
-  window.onload = () => {
-    const saved = localStorage.getItem('lang') || 'en';
-    setLanguage(saved);
-  };
-
-  document.getElementById('lang-select')?.addEventListener('change', function() {
-    setLanguage(this.value);
-  });
 
   document.getElementById('account-btn')?.addEventListener('click', function(e) {
     e.stopPropagation();

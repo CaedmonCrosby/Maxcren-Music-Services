@@ -61,7 +61,7 @@
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
     .account-btn:hover { color:white; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
-    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
     .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
@@ -217,7 +217,10 @@
       .feedback-btn { bottom:15px; right:15px; padding:10px 16px; font-size:0.9rem; }
       .faq-shell { grid-template-columns:1fr; gap:0.8rem; margin-top:1.3rem; }
       .faq-summary { position:static; }
-      .faq-hero { padding-top:120px; padding-bottom:34px; }
+      .faq-hero { padding-top:150px; padding-bottom:34px; }
+    }
+    @media (max-width:480px) {
+      .faq-hero { padding-top:170px; }
     }
   </style>
 </head>
@@ -238,7 +241,7 @@
     <div class="more-dropdown" id="more-dropdown"></div>
   </div>
   <div class="nav-right">
-    <select id="lang-select" class="lang-select">
+    <select id="lang-select" class="lang-select" autocomplete="off">
       <option value="en">English</option>
       <option value="fr">Français</option>
       <option value="es">Español</option>
@@ -308,9 +311,9 @@
   </div>
 </div>
 
-<footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:0.95rem;position:relative;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
-    <div style="flex:1 1 300px;max-width:340px;">
+<footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
+  <div class="support-footer-layout">
+    <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
         Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
@@ -341,7 +344,7 @@
         <div id="footer-newsletter-message" class="newsletter-message" style="display:none; margin-top:10px; font-size:0.85rem;"></div>
       </div>
     </div>
-    <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+    <div class="support-footer-links">
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
         <ul style="list-style:none;padding:0;margin:0;">
@@ -375,8 +378,8 @@
   </div>
   <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
     <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;position:relative;z-index:1;">
-      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
+    <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
+      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
     </div>
   </div>
 </footer>
@@ -437,7 +440,7 @@
       footer_contact: "Contact",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",    faq_h1: "FAQ",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",    faq_h1: "FAQ",
       faq_p1: "This page is currently under development.",
       faq_p2: "Please check back soon for frequently asked questions about our services.",
       btn_back: "Back to Home",},
@@ -462,7 +465,7 @@
       footer_contact: "Contact",
       footer_mixing: "Mixage & Mastering Audio",
       footer_copyright_service: "Enregistrement de droits d'auteur",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",    },
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",    },
     es: {
       hero_h1: "Maxcren Music Services",
       nav_home: "Inicio",
@@ -484,7 +487,7 @@
       footer_contact: "Contacto",
       footer_mixing: "Mezcla y Mastering de Audio",
       footer_copyright_service: "Registro de derechos de autor",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",    faq_h1: "FAQ",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",    faq_h1: "FAQ",
       faq_p1: "Esta página está actualmente en desarrollo.",
       faq_p2: "Por favor, vuelva pronto para las preguntas frecuentes sobre nuestros servicios.",
       btn_back: "Volver al inicio",},
@@ -509,7 +512,7 @@
       footer_contact: "Kontakt",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright-Registrierung",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Professionelles Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",    faq_h1: "FAQ",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professionelles Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",    faq_h1: "FAQ",
       faq_p1: "Diese Seite befindet sich derzeit in der Entwicklung.",
       faq_p2: "Bitte schauen Sie bald wieder vorbei für häufig gestellte Fragen zu unseren Dienstleistungen.",
       btn_back: "Zurück zur Startseite",},
@@ -534,7 +537,7 @@
       footer_contact: "Contatto",
       footer_mixing: "Mixaggio & Mastering Audio",
       footer_copyright_service: "Registrazione del copyright",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",footer_tagline: "Mastering professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",    faq_h1: "FAQ",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",    faq_h1: "FAQ",
       faq_p1: "Questa pagina è attualmente in fase di sviluppo.",
       faq_p2: "Si prega di tornare presto per le domande frequenti sui nostri servizi.",
       btn_back: "Torna alla home"
@@ -557,15 +560,6 @@
     if (select) select.value = lang;
     localStorage.setItem('lang', lang);
   }
-
-  window.onload = () => {
-    const saved = localStorage.getItem('lang') || 'en';
-    setLanguage(saved);
-  };
-
-  document.getElementById('lang-select')?.addEventListener('change', function() {
-    setLanguage(this.value);
-  });
 
   const navLinks = document.getElementById('main-nav-links');
   const navLinksWrapper = document.querySelector('.nav-links-wrapper');

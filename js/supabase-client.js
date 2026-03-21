@@ -56,6 +56,17 @@ export async function requireAuth(redirectTo = "auth.html") {
     window.location.href = `${redirectTo}?next=${next}`;
     return null;
   }
+
+  // Refresh the session to ensure it's valid
+  try {
+    await supabase.auth.refreshSession({
+      refresh_token: session.refresh_token,
+    });
+  } catch (refreshError) {
+    console.warn("Session refresh failed in requireAuth:", refreshError.message);
+    // If refresh fails, proceed with current session
+  }
+
   return session;
 }
 
@@ -64,6 +75,18 @@ export function onAuthStateChange(callback) {
     callback(session);
   });
   return () => data.subscription.unsubscribe();
+}
+
+export function onAuthEvent(callback) {
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    callback(event, session);
+  });
+  return () => data.subscription.unsubscribe();
+}
+
+export async function updateUserPassword(newPassword) {
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw error;
 }
 
 export async function signUpWithEmail({ email, password, username }) {
@@ -109,6 +132,13 @@ export async function signInWithEmail({ email, password }) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
   return data;
+}
+
+export async function requestPasswordResetEmail(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/auth.html`,
+  });
+  if (error) throw error;
 }
 
 export async function signOut() {
@@ -276,4 +306,12 @@ export async function subscribeNewsletterAnonymous(email) {
 
   if (error) throw error;
   return data;
+}
+
+export async function resetPasswordForEmail(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/auth.html`,
+  });
+  if (error) throw error;
+  return true;
 }

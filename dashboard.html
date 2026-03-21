@@ -137,6 +137,10 @@
       font-size: 0.82rem;
     }
 
+    .feedback-popdown-shortcut {
+      display: inline;
+    }
+
     .feedback-popdown-feedback {
       margin: 0;
       display: none;
@@ -340,85 +344,126 @@
     }
 
     .progress-section h3 {
-      margin: 0 0 1rem 0;
+      margin: 0 0 0.4rem 0;
       font-size: 1rem;
       color: var(--text);
     }
 
-    .progress-bar-container {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .progress-bar {
-      position: relative;
-      height: 12px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 6px;
-      overflow: hidden;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      border-radius: 6px;
-      width: 0%;
-      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-    }
-
-    .progress-fill.starting {
-      background: linear-gradient(90deg, #f9bf4b, #f9a825);
-    }
-
-    .progress-fill.good {
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-    }
-
-    .progress-fill.complete {
-      background: linear-gradient(90deg, #00ff9d, #00cc7a);
-    }
-
-    .progress-fill::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-      animation: progress-shine 2s ease-in-out infinite;
-    }
-
-    @keyframes progress-shine {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
-
-    .progress-text {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
+    .progress-section > p {
+      margin: 0 0 0.3rem;
       color: var(--muted);
+      font-size: 0.85rem;
     }
 
-    .progress-text #progress-percentage {
-      font-weight: 700;
-      color: var(--accent);
+    .stage-tracker {
+      display: flex;
+      align-items: flex-start;
+      overflow-x: auto;
+      padding: 1rem 0.4rem 0.3rem;
+      scrollbar-width: thin;
     }
 
-    .progress-text #progress-percentage.starting {
-      color: #f9bf4b;
+    .stage-connector {
+      flex: 1 1 28px;
+      min-width: 20px;
+      height: 2px;
+      align-self: flex-start;
+      margin-top: 20px;
+      background: rgba(112, 128, 150, 0.32);
+      border-radius: 999px;
+      transition: background 250ms ease;
     }
 
-    .progress-text #progress-percentage.good {
-      color: var(--accent);
+    .stage-connector.is-active {
+      background: rgba(57, 211, 168, 0.72);
     }
 
-    .progress-text #progress-percentage.complete {
-      color: #00ff9d;
+    .stage-step {
+      display: grid;
+      gap: 0.44rem;
+      justify-items: center;
+      flex: 0 0 auto;
+      min-width: 140px;
+    }
+
+    .stage-node {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: linear-gradient(180deg, #161d28, #101722);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 18px rgba(0, 0, 0, 0.48);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .stage-step.is-current .stage-node {
+      border-color: rgba(36, 166, 255, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px rgba(36, 166, 255, 0.2), 0 10px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .stage-step.is-completed .stage-node {
+      border-color: rgba(57, 211, 168, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px rgba(57, 211, 168, 0.19), 0 10px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .stage-node-icon {
+      width: 17px;
+      height: 17px;
+      color: rgba(226, 235, 247, 0.9);
+      flex-shrink: 0;
+    }
+
+    .stage-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 0.22rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(146, 162, 184, 0.35);
+      background: rgba(37, 47, 64, 0.84);
+      color: #deebff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .stage-step.is-current .stage-label {
+      border-color: rgba(36, 166, 255, 0.55);
+      background: rgba(20, 86, 154, 0.75);
+      color: #dff1ff;
+    }
+
+    .stage-step.is-completed .stage-label {
+      border-color: rgba(57, 211, 168, 0.56);
+      background: rgba(12, 125, 95, 0.72);
+      color: #deffef;
+    }
+
+    .stage-date {
+      min-height: 16px;
+      font-size: 0.73rem;
+      line-height: 1;
+      color: rgba(156, 176, 202, 0.9);
+      white-space: nowrap;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
+    .stage-tracker-empty {
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 0.6rem 0;
+    }
+
+    #service-tracker-list {
+      max-height: 500px;
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
 
     .main-grid {
@@ -436,6 +481,10 @@
     .request-list {
       display: grid;
       gap: 0.85rem;
+      max-height: 520px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding-right: 0.2rem;
     }
 
     .request-item {
@@ -634,6 +683,8 @@
 
     .table-wrap {
       overflow-x: auto;
+      overflow-y: auto;
+      max-height: 380px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 18px;
       background: rgba(10, 15, 23, 0.62);
@@ -659,7 +710,10 @@
       font-size: 0.8rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(10, 15, 23, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
 
     tbody tr:hover {
@@ -702,6 +756,9 @@
     .notes-list {
       display: grid;
       gap: 0.7rem;
+      max-height: 360px;
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
 
     .note-item {
@@ -746,6 +803,58 @@
       color: var(--muted);
     }
 
+    /* Service tracker section */
+    .tracker-item {
+      display: grid;
+      gap: 0.62rem;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(36, 166, 255, 0.12), transparent 34%),
+        radial-gradient(circle at 60% 100%, rgba(36, 166, 255, 0.08), transparent 38%),
+        rgba(255, 255, 255, 0.02);
+    }
+
+    .tracker-item + .tracker-item {
+      margin-top: 0.85rem;
+    }
+
+    .tracker-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.8rem;
+    }
+
+    .tracker-item-title-group {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .tracker-item-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tracker-item-category {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .portal-footer {
+      padding: 0 1rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .portal-footer p {
+      margin: 0;
+      color: var(--muted);
+    }
+
     @media (max-width: 1080px) {
       .hero,
       .main-grid {
@@ -787,6 +896,16 @@
       .request-item-header {
         flex-direction: column;
       }
+
+      .stage-step {
+        min-width: 110px;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .feedback-popdown-shortcut {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -812,13 +931,14 @@
           </div>
           <textarea id="dashboard-feedback-message" name="message" placeholder="Have an idea to improve this page or improve Maxcren? Tell the Maxcren team" required></textarea>
           <div class="feedback-popdown-footer">
-            <span>Press Ctrl + Enter to send</span>
+            <span class="feedback-popdown-shortcut">Press Ctrl + Enter to send</span>
             <button id="dashboard-feedback-submit" class="button primary" type="submit">Send feedback</button>
           </div>
           <p id="dashboard-feedback-feedback" class="feedback-popdown-feedback" role="status"></p>
         </form>
       </div>
       <button id="dashboard-logout-btn" class="button danger" type="button">Logout</button>
+      <button id="delete-account-btn" class="button danger" type="button" style="background: rgba(255, 109, 121, 0.2); border-color: rgba(255, 109, 121, 0.5);">Delete Account</button>
     </div>
   </header>
 
@@ -856,16 +976,8 @@
           <div class="status-card"><h4>Cancelled</h4><p>0</p></div>
         </div>
         <div class="progress-section">
-          <h3>Overall Progress</h3>
-          <div class="progress-bar-container">
-            <div class="progress-bar">
-              <div class="progress-fill" id="progress-fill"></div>
-            </div>
-            <div class="progress-text">
-              <span id="progress-percentage">0%</span>
-              <span id="progress-details">0 of 0 requests completed</span>
-            </div>
-          </div>
+          <h3>Request Progress</h3>
+          <p>See the <strong>Service Progress</strong> panel below for detailed checkpoint stages.</p>
         </div>
       </aside>
     </section>
@@ -971,6 +1083,23 @@
             </div>
           </div>
         </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Service Progress</h2>
+              <p>Live checkpoint stages for each of your active requests.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="service-tracker-list">
+              <div class="empty-state">
+                <strong>Loading progress...</strong>
+                <p>Your request stages will appear here.</p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <aside class="stack">
@@ -1057,6 +1186,10 @@
       </aside>
     </section>
   </main>
+
+  <footer class="portal-footer">
+    <p>© 2026 Maxcren Music Services. All rights reserved.</p>
+  </footer>
 
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>

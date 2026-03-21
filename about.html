@@ -73,7 +73,7 @@
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
     .account-btn:hover { color:white; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
-    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
     .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
@@ -119,6 +119,29 @@
     .feedback-btn:hover { background:rgba(25,25,25,0.95); border-color:rgba(255,255,255,0.15); transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,0.6); }
     .feedback-btn:hover::before { animation-play-state:paused; }
 
+    .support-footer-layout {
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      flex-wrap:wrap;
+      gap:60px 90px;
+      align-items:flex-start;
+    }
+
+    .support-footer-brand {
+      flex:1 1 300px;
+      max-width:340px;
+      min-width:0;
+    }
+
+    .support-footer-links {
+      flex:2 1 500px;
+      min-width:0;
+      display:grid;
+      grid-template-columns:repeat(2, minmax(180px, 1fr));
+      gap:45px 80px;
+    }
+
     .footer-column a { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s; }
     .footer-column a:hover { color:white; text-shadow:0 0 8px rgba(255,255,255,0.6); }
     footer a { text-decoration:none; }
@@ -158,7 +181,7 @@
     <div class="more-dropdown" id="more-dropdown"></div>
   </div>
   <div class="nav-right">
-    <select id="lang-select" class="lang-select">
+    <select id="lang-select" class="lang-select" autocomplete="off">
       <option value="en">English</option>
       <option value="fr">Français</option>
       <option value="es">Español</option>
@@ -247,10 +270,10 @@
   </div>
 </div>
 
-<footer class="support-footer" style="padding:60px 5% 40px; background:#0a0a0a; border-top:1px solid #222; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
+<footer class="support-footer" style="padding:60px 5% 40px; background:#0a0a0a; border-top:1px solid #222; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
+  <div class="support-footer-layout">
 
-    <div style="flex:1 1 300px; max-width:340px;">
+    <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
         Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
@@ -282,7 +305,7 @@
       </div>
     </div>
 
-    <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+    <div class="support-footer-links">
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">HELP & SUPPORT</h4>
         <ul style="list-style:none; padding:0; margin:0;">
@@ -330,8 +353,8 @@
       animation: gradient-flow 8s linear infinite;
     "></div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem; position:relative; z-index:1;">
-      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
+    <div style="display:flex; justify-content:center; align-items:center; font-size:0.9rem; position:relative; z-index:1; text-align:center;">
+      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
     </div>
   </div>
 </footer>
@@ -392,7 +415,7 @@
       footer_contact: "Contact",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",      learn_h1: "Why Professional Mastering Matters",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",      learn_h1: "Why Professional Mastering Matters",
       learn_p1: "In today\u2019s streaming-dominated music landscape, where millions of tracks compete for listener attention, the difference between a good recording and a truly impactful release often comes down to one critical step: professional mastering.",
       learn_p2: "Many artists invest significant time and resources in writing, performing, and mixing their music\u2014yet overlook mastering, assuming it\u2019s optional or that automated tools suffice. This is a costly mistake. Professional mastering is not a luxury; it\u2019s essential for achieving the polish, competitiveness, and emotional resonance that modern audiences expect.",
       learn_h2_1: "What Is Mixing and Mastering\u2014and Why the Distinction Matters",
@@ -447,7 +470,7 @@
       footer_contact: "Contact",
       footer_mixing: "Mixage & Mastering Audio",
       footer_copyright_service: "Enregistrement de droits d'auteur",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Mastering humain professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",      learn_h1: "Pourquoi le mastering professionnel est important",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Mastering humain professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",      learn_h1: "Pourquoi le mastering professionnel est important",
       learn_p1: "Dans le paysage musical domin\u00e9 par le streaming d'aujourd'hui, o\u00f9 des millions de pistes se disputent l'attention des auditeurs, la diff\u00e9rence entre un bon enregistrement et une sortie vraiment impactante se r\u00e9sume souvent \u00e0 une \u00e9tape critique : le mastering professionnel.",
       learn_p2: "De nombreux artistes investissent un temps et des ressources significatifs dans l'\u00e9criture, l'interpr\u00e9tation et le mixage de leur musique, mais n\u00e9gligent le mastering, en supposant qu'il est optionnel ou que des outils automatis\u00e9s suffisent. C'est une erreur co\u00fbteuse. Le mastering professionnel n'est pas un luxe ; il est essentiel pour atteindre le poli, la comp\u00e9titivit\u00e9 et la r\u00e9sonance \u00e9motionnelle que les publics modernes attendent.",
       learn_h2_1: "Qu'est-ce que le mixage et le mastering \u2014 et pourquoi la distinction est importante",
@@ -502,7 +525,7 @@
       footer_contact: "Contacto",
       footer_mixing: "Mezcla y Mastering de Audio",
       footer_copyright_service: "Registro de derechos de autor",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Mastering humano profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",      learn_h1: "Por qu\u00e9 importa el mastering profesional",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Mastering humano profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",      learn_h1: "Por qu\u00e9 importa el mastering profesional",
       learn_p1: "En el paisaje musical dominado por el streaming de hoy, donde millones de pistas compiten por la atenci\u00f3n de los oyentes, la diferencia entre una buena grabaci\u00f3n y un lanzamiento verdaderamente impactante a menudo se reduce a un paso cr\u00edtico: el mastering profesional.",
       learn_p2: "Muchos artistas invierten tiempo y recursos significativos en escribir, interpretar y mezclar su m\u00fasica, pero pasan por alto el mastering, asumiendo que es opcional o que las herramientas automatizadas son suficientes. Esto es un error costoso. El mastering profesional no es un lujo; es esencial para lograr el pulido, la competitividad y la resonancia emocional que esperan las audiencias modernas.",
       learn_h2_1: "Qu\u00e9 es la mezcla y el mastering \u2014 y por qu\u00e9 importa la distinci\u00f3n",
@@ -557,7 +580,7 @@
       footer_contact: "Kontakt",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright-Registrierung",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Professionelles humanes Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",      learn_h1: "Warum professionelles Mastering wichtig ist",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professionelles humanes Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",      learn_h1: "Warum professionelles Mastering wichtig ist",
       learn_p1: "In der heutigen Streaming-dominierten Musiklandschaft, in der Millionen von Tracks um die Aufmerksamkeit der Zuh\u00f6rer konkurrieren, macht der Unterschied zwischen einer guten Aufnahme und einer wirklich einflussreichen Ver\u00f6ffentlichung oft einen entscheidenden Schritt aus: professionelles Mastering.",
       learn_p2: "Viele K\u00fcnstler investieren erhebliche Zeit und Ressourcen in das Schreiben, Auff\u00fchren und Mischen ihrer Musik \u2014 \u00fcbersehen jedoch das Mastering, unter der Annahme, dass es optional ist oder automatisierte Tools ausreichen. Das ist ein kostspieliger Fehler. Professionelles Mastering ist kein Luxus; es ist essenziell, um den Glanz, die Wettbewerbsf\u00e4higkeit und die emotionale Resonanz zu erreichen, die moderne Zuh\u00f6rer erwarten.",
       learn_h2_1: "Was ist Mixing und Mastering \u2014 und warum die Unterscheidung wichtig ist",
@@ -612,7 +635,7 @@
       footer_contact: "Contatto",
       footer_mixing: "Mixaggio & Mastering Audio",
       footer_copyright_service: "Registrazione del copyright",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services",      footer_tagline: "Mastering umano professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",      learn_h1: "Perch\u00e9 il mastering professionale \u00e8 importante",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Mastering umano professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",      learn_h1: "Perch\u00e9 il mastering professionale \u00e8 importante",
       learn_p1: "Nel paesaggio musicale dominato dallo streaming di oggi, dove milioni di tracce competono per l'attenzione degli ascoltatori, la differenza tra una buona registrazione e un'uscita veramente impattante spesso si riduce a un passo critico: il mastering professionale.",
       learn_p2: "Molti artisti investono tempo e risorse significative nello scrivere, eseguire e mixare la loro musica, ma trascurano il mastering, assumendo che sia opzionale o che gli strumenti automatizzati siano sufficienti. Questo \u00e8 un errore costoso. Il mastering professionale non \u00e8 un lusso; \u00e8 essenziale per raggiungere la lucidatura, la competitivit\u00e0 e la risonanza emotiva che il pubblico moderno si aspetta.",
       learn_h2_1: "Cos'\u00e8 il mixing e il mastering \u2014 e perch\u00e9 la distinzione \u00e8 importante",
@@ -664,15 +687,6 @@
     if (select) select.value = lang;
     localStorage.setItem('lang', lang);
   }
-
-  window.onload = () => {
-    const saved = localStorage.getItem('lang') || 'en';
-    setLanguage(saved);
-  };
-
-  document.getElementById('lang-select')?.addEventListener('change', function() {
-    setLanguage(this.value);
-  });
 
   const navLinks = document.getElementById('main-nav-links');
   const navLinksWrapper = document.querySelector('.nav-links-wrapper');

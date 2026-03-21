@@ -29,9 +29,21 @@ create table if not exists public.service_requests (
   status text not null default 'pending_approval' check (status in ('active', 'pending_approval', 'completed', 'cancelled')),
   notify_by_email boolean not null default true,
   attachment_path text,
+  current_checkpoint integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Migration: add current_checkpoint to existing service_requests tables
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public'
+                 and table_name = 'service_requests'
+                 and column_name = 'current_checkpoint') then
+    alter table public.service_requests add column current_checkpoint integer not null default 0;
+  end if;
+end $$;
 
 create table if not exists public.notification_events (
   id bigint generated always as identity primary key,
@@ -133,17 +145,41 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_supabase_url text;
+  v_service_role_key text;
+  v_project_host text;
 begin
-  -- Call the Edge Function to notify about new submission
-  perform
-    net.http_post(
-      url := (select 'https://' || split_part(current_setting('app.settings.supabase_url', '://', 2), '/', 1) || '/functions/v1/notify-new-submission'),
-      headers := jsonb_build_object(
-        'Content-Type', 'application/json',
-        'Authorization', 'Bearer ' || current_setting('app.settings.service_role_key')
-      ),
-      body := jsonb_build_object('request_id', new.id)
-    );
+  -- Never block request creation if notification settings are unavailable.
+  v_supabase_url := current_setting('app.settings.supabase_url', true);
+  v_service_role_key := current_setting('app.settings.service_role_key', true);
+
+  if v_supabase_url is null or v_service_role_key is null then
+    return new;
+  end if;
+
+  v_project_host := regexp_replace(v_supabase_url, '^https?://', '');
+  v_project_host := split_part(v_project_host, '/', 1);
+
+  if v_project_host = '' then
+    return new;
+  end if;
+
+  begin
+    perform
+      net.http_post(
+        url := 'https://' || v_project_host || '/functions/v1/notify-new-submission',
+        headers := jsonb_build_object(
+          'Content-Type', 'application/json',
+          'Authorization', 'Bearer ' || v_service_role_key
+        ),
+        body := jsonb_build_object('request_id', new.id)
+      );
+  exception
+    when others then
+      -- Ignore outbound notification failures to preserve request insert reliability.
+      null;
+  end;
 
   return new;
 end;
@@ -338,6 +374,8 @@ create policy "Admins manage plans"
 
 drop view if exists public.admin_service_requests;
 
+drop function if exists public.get_admin_requests();
+
 create or replace function public.get_admin_requests()
 returns table(
   id bigint,
@@ -347,6 +385,7 @@ returns table(
   category text,
   status text,
   notify_by_email boolean,
+  current_checkpoint integer,
   created_at timestamptz
 )
 language plpgsql
@@ -360,14 +399,15 @@ begin
 
   return query
   select
-    sr.id,
-    sr.user_id,
-    au.email as user_email,
-    sr.title,
-    sr.category,
-    sr.status,
-    sr.notify_by_email,
-    sr.created_at
+    sr.id::bigint,
+    sr.user_id::uuid,
+    au.email::text as user_email,
+    sr.title::text,
+    sr.category::text,
+    sr.status::text,
+    sr.notify_by_email::boolean,
+    sr.current_checkpoint::integer,
+    sr.created_at::timestamptz
   from public.service_requests sr
   left join auth.users au on au.id = sr.user_id
   order by sr.created_at desc

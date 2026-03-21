@@ -127,13 +127,12 @@
       width: 100%;
     }
 
-    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; position:relative; }
+    .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
     .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
     .account-btn:hover { color:white; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
-    .account-dropdown.open { display:block; }
-    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; }
+    .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
     .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
@@ -247,6 +246,21 @@
     .form-group textarea { min-height:clamp(100px,20vw,120px); resize:vertical; font-family:inherit; }
     iframe { width:100%; height:1200px; border:none; border-radius:16px; }
 
+    .policy-modal {
+      display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center;
+    }
+    .policy-modal.active { display:flex; }
+    .policy-modal-content {
+      background:#151515; padding:2rem; border-radius:16px; max-width:700px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); max-height:80vh; overflow-y:auto;
+    }
+    .policy-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
+    .policy-modal-content h4 { font-size:1.1rem; color:white; margin:1.5rem 0 0.5rem; }
+    .policy-modal-content p { color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin-bottom:0.8rem; }
+    .policy-modal-content ul { padding-left:1.3rem; margin-bottom:1rem; }
+    .policy-modal-content li { color:var(--text-soft); font-size:0.95rem; line-height:1.7; margin-bottom:0.3rem; }
+    .policy-modal-content .close-btn { float:right; font-size:2rem; cursor:pointer; color:var(--text-soft); background:none; border:none; line-height:1; }
+    .policy-modal-content .close-btn:hover { color:white; }
+
     .feedback-modal {
       display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center;
     }
@@ -311,6 +325,29 @@
       padding:60px 5% 40px; text-align:center; color:var(--text-soft); font-size:0.95rem;
     }
 
+    .support-footer-layout {
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      flex-wrap:wrap;
+      gap:60px 90px;
+      align-items:flex-start;
+    }
+
+    .support-footer-brand {
+      flex:1 1 300px;
+      max-width:340px;
+      min-width:0;
+    }
+
+    .support-footer-links {
+      flex:2 1 500px;
+      min-width:0;
+      display:grid;
+      grid-template-columns:repeat(2, minmax(180px, 1fr));
+      gap:45px 80px;
+    }
+
     @media (max-width:768px) {
       .hero h1 { font-size:3.8rem; line-height:1.05; padding-bottom:0.25em; }
       .hero p { font-size:1.25rem; }
@@ -333,6 +370,13 @@
       .form-column-title { font-size:1.3rem; }
       .form-column-box { padding:1.5rem; }
       h2 { font-size:clamp(2rem,5vw,4rem); margin-bottom:2rem; }
+      .support-footer-layout { gap:40px; }
+      .support-footer-brand { flex-basis:100%; max-width:none; }
+      .support-footer-links {
+        width:100%;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:28px 20px;
+      }
     }
 
 @media (max-width: 992px) {
@@ -367,6 +411,11 @@
       .hero p { padding:0 1rem; }
       nav { padding:0.8rem 5%; flex-direction:row; flex-wrap:wrap; }
       .logo { font-size:1.2rem; }
+      .support-footer-layout { gap:32px; }
+      .support-footer-links {
+        grid-template-columns:minmax(0, 1fr);
+        gap:24px;
+      }
       .login-link {
         font-weight: 500;
         text-decoration: none;
@@ -492,7 +541,7 @@
   </div>
 
   <div class="nav-right">
-    <select id="lang-select" class="lang-select">
+    <select id="lang-select" class="lang-select" autocomplete="off">
       <option value="en">English</option>
       <option value="fr">Français</option>
       <option value="es">Español</option>
@@ -618,10 +667,10 @@
 </div>
 </main>
 
-<footer class="support-footer" style="padding:60px 5% 40px; background:#0a0a0a; border-top:1px solid #222; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start;">
+<footer class="support-footer" style="padding:60px 5% 40px; background:#0a0a0a; border-top:1px solid #222; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
+  <div class="support-footer-layout">
 
-    <div style="flex:1 1 300px; max-width:340px;">
+    <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
         Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
@@ -653,7 +702,7 @@
       </div>
     </div>
 
-    <div style="flex:2 1 500px;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px;">
+    <div class="support-footer-links">
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">HELP & SUPPORT</h4>
         <ul style="list-style:none; padding:0; margin:0;">
@@ -701,8 +750,8 @@
       animation: gradient-flow 8s linear infinite;
     "></div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem; position:relative; z-index:1;">
-      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services</p>
+    <div style="display:flex; justify-content:center; align-items:center; font-size:0.9rem; position:relative; z-index:1; text-align:center;">
+      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
     </div>
   </div>
 </footer>
@@ -719,20 +768,6 @@
     document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
   });
 
-  const accountBtn = document.getElementById('account-btn');
-  const accountDropdown = document.getElementById('account-dropdown');
-  if (accountBtn && accountDropdown) {
-    accountBtn.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      accountDropdown.classList.toggle('open');
-    });
-  }
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.account-btn') && !e.target.closest('.account-dropdown')) {
-      if (accountDropdown) accountDropdown.classList.remove('open');
-    }
-  });
 
 const translations = {
   en: {
@@ -773,7 +808,7 @@ const translations = {
     footer_contact: "Contact",
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright Registration",
-    footer_copyright: "© 2026 Maxcren Music Services",
+    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment."
   },
   fr: {
@@ -814,7 +849,7 @@ const translations = {
     footer_contact: "Contact",
     footer_mixing: "Mixage & Mastering Audio",
     footer_copyright_service: "Enregistrement de droits d'auteur",
-    footer_copyright: "© 2026 Maxcren Music Services",
+    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Mastering professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance."
   },
   es: {
@@ -855,7 +890,7 @@ const translations = {
     footer_contact: "Contacto",
     footer_mixing: "Mezcla y Mastering de Audio",
     footer_copyright_service: "Registro de derechos de autor",
-    footer_copyright: "© 2026 Maxcren Music Services",
+    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Mastering profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado."
   },
   de: {
@@ -896,7 +931,7 @@ const translations = {
     footer_contact: "Kontakt",
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright-Registrierung",
-    footer_copyright: "© 2026 Maxcren Music Services",
+    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Professionelles Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung."
   },
   it: {
@@ -937,7 +972,7 @@ const translations = {
     footer_contact: "Contatto",
     footer_mixing: "Mixaggio & Mastering Audio",
     footer_copyright_service: "Registrazione del copyright",
-    footer_copyright: "© 2026 Maxcren Music Services",
+    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Mastering professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato."
   }
 };
@@ -959,51 +994,79 @@ const translations = {
     localStorage.setItem('lang', lang);
   }
 
-  window.onload = () => {
-    const saved = localStorage.getItem('lang') || 'en';
-    setLanguage(saved);
-  };
-
-  document.getElementById('lang-select')?.addEventListener('change', function() {
-    setLanguage(this.value);
-  });
-
   document.getElementById('policyBtn')?.addEventListener('click', function() {
     document.getElementById('policyModal').classList.add('active');
   });
-function handleNavOverflow() {
+(function() {
   const navLinks = document.getElementById('main-nav-links');
+  const navLinksWrapper = navLinks ? navLinks.closest('.nav-links-wrapper') : null;
   const moreBtn = document.getElementById('more-btn');
   const moreDropdown = document.getElementById('more-dropdown');
+  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map(l => l.cloneNode(true)) : [];
 
-  if (!navLinks || !moreBtn || !moreDropdown) return;
+  function closeMoreDropdown() {
+    if (!moreBtn || !moreDropdown) return;
+    moreDropdown.style.display = 'none';
+    moreBtn.setAttribute('aria-expanded', 'false');
+  }
 
-  moreBtn.style.display = 'none';
-  moreDropdown.innerHTML = '';
-  moreDropdown.style.display = 'none';
+  function restoreNavLinks() {
+    if (!navLinks || !moreDropdown) return;
+    navLinks.innerHTML = '';
+    originalNavLinks.forEach(l => navLinks.appendChild(l.cloneNode(true)));
+    moreDropdown.innerHTML = '';
+  }
 
-  const links = Array.from(navLinks.children);
-  const containerWidth = navLinks.parentElement.offsetWidth;
-  let usedWidth = 0;
+  function handleNavOverflow() {
+    if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
 
-  links.forEach(link => {
-    usedWidth += link.offsetWidth + 32;
-  });
+    closeMoreDropdown();
+    restoreNavLinks();
+    moreBtn.style.display = 'none';
 
-  if (usedWidth > containerWidth - 120) {
-    moreBtn.style.display = 'inline-block';
+    const navWrapMode = window.getComputedStyle(navLinks).flexWrap;
+    if (navWrapMode && navWrapMode !== 'nowrap') {
+      return;
+    }
 
-    while (navLinks.lastElementChild && usedWidth > containerWidth - 150) {
-      const last = navLinks.lastElementChild;
-      usedWidth -= last.offsetWidth + 32;
-      moreDropdown.appendChild(last.cloneNode(true));
-      last.remove();
+    const availableWidth = navLinksWrapper.clientWidth;
+    const overflowBuffer = 24;
+    const moved = [];
+
+    while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
+      const lastLink = navLinks.lastElementChild;
+      moved.unshift(lastLink.cloneNode(true));
+      lastLink.remove();
+      moreBtn.style.display = 'inline-flex';
+    }
+
+    if (moved.length > 0) {
+      moved.forEach(l => moreDropdown.appendChild(l));
+    } else {
+      moreBtn.style.display = 'none';
     }
   }
-}
 
-window.addEventListener('load', handleNavOverflow);
-window.addEventListener('resize', handleNavOverflow);
+  moreBtn?.addEventListener('click', function(event) {
+    event.stopPropagation();
+    const isOpen = moreDropdown.style.display === 'block';
+    moreDropdown.style.display = isOpen ? 'none' : 'block';
+    moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+  });
+
+  document.addEventListener('click', function(event) {
+    if (!event.target.closest('.nav-links-wrapper')) closeMoreDropdown();
+  });
+
+  moreDropdown?.addEventListener('click', function(event) {
+    if (event.target.closest('a')) closeMoreDropdown();
+  });
+
+  document.getElementById('lang-select')?.addEventListener('change', handleNavOverflow);
+
+  window.addEventListener('load', handleNavOverflow);
+  window.addEventListener('resize', handleNavOverflow);
+})();
 document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
   e.preventDefault();
   document.getElementById('feedbackModal').classList.add('active');

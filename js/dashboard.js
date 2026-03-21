@@ -26,11 +26,59 @@ const CATEGORY_LABELS = {
   other: "Other",
 };
 
+const STAGE_ICONS = {
+  globe: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3" ry="7.5"/><line x1="2.5" y1="10" x2="17.5" y2="10"/></svg>',
+  search: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="17" y2="17"/></svg>',
+  file: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h7l4 4v11H5V2z"/><path d="M12 2v4h4"/></svg>',
+  send: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3l16 7-16 7V3z"/><line x1="2" y1="10" x2="10" y2="10"/></svg>',
+  check: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M7 10l2 2 4-4"/></svg>',
+  sliders: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5" y1="4" x2="5" y2="16"/><line x1="10" y1="4" x2="10" y2="16"/><line x1="15" y1="4" x2="15" y2="16"/><circle cx="5" cy="7" r="1.5"/><circle cx="10" cy="13" r="1.5"/><circle cx="15" cy="9" r="1.5"/></svg>',
+  volume: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 4V4L6 8H3z"/><path d="M14 7a3 3 0 010 6"/></svg>',
+  wrench: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a4 4 0 00-5.3 5.3L4 14l2 2 5.2-5.2a4 4 0 005.3-5.3l-2.5 2.5-2-2 2.5-2.5z"/></svg>',
+  rocket: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-6m0-8c3 0 6 3 6 8h-6m0-8c-3 0-6 3-6 8h6"/><circle cx="10" cy="8" r="1.5"/></svg>',
+  gear: '<svg class="stage-node-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 2v2m0 12v2M2 10h2m12 0h2M4.2 4.2l1.4 1.4m8.8 8.8l1.4 1.4M15.8 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4"/></svg>',
+};
+
+const CHECKPOINT_STAGES = {
+  copyright: [
+    { label: "Received", icon: "globe" },
+    { label: "Under Review", icon: "search" },
+    { label: "Filing Prepared", icon: "file" },
+    { label: "Submitted to USCO", icon: "send" },
+    { label: "Certificate Issued", icon: "check" },
+  ],
+  mixing: [
+    { label: "Received", icon: "globe" },
+    { label: "Mixing", icon: "sliders" },
+    { label: "Mastering", icon: "volume" },
+    { label: "Quality Check", icon: "gear" },
+    { label: "Finished", icon: "check" },
+  ],
+  technical: [
+    { label: "Received", icon: "globe" },
+    { label: "Investigating", icon: "search" },
+    { label: "In Progress", icon: "wrench" },
+    { label: "Resolved", icon: "check" },
+  ],
+  distribution: [
+    { label: "Reviewing", icon: "search" },
+    { label: "Preparing Release", icon: "file" },
+    { label: "Sent to Stores", icon: "rocket" },
+    { label: "Live", icon: "check" },
+  ],
+  other: [
+    { label: "Received", icon: "globe" },
+    { label: "In Progress", icon: "gear" },
+    { label: "Completed", icon: "check" },
+  ],
+};
+
 const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
 
 const elements = {
   adminLink: document.getElementById("admin-link"),
   dashboardFeedbackFeedback: document.getElementById("dashboard-feedback-feedback"),
+  serviceTrackerList: document.getElementById("service-tracker-list"),
   dashboardFeedbackForm: document.getElementById("dashboard-feedback-popdown"),
   dashboardFeedbackMessage: document.getElementById("dashboard-feedback-message"),
   dashboardFeedbackSubmit: document.getElementById("dashboard-feedback-submit"),
@@ -40,6 +88,7 @@ const elements = {
   heroTotalRequests: document.getElementById("hero-total-requests"),
   historyFeedback: document.getElementById("history-feedback"),
   logoutButton: document.getElementById("dashboard-logout-btn"),
+  deleteAccountButton: document.getElementById("delete-account-btn"),
   newsletterFeedback: document.getElementById("newsletter-feedback"),
   newsletterStatus: document.getElementById("newsletter-status"),
   newsletterSubscribeButton: document.getElementById("newsletter-subscribe-btn"),
@@ -201,6 +250,78 @@ function renderEmptyState(container, titleText, descriptionText) {
   container.appendChild(wrapper);
 }
 
+function buildStageTracker(request) {
+  const category = request.category || "other";
+  const stages = CHECKPOINT_STAGES[category] || CHECKPOINT_STAGES.other;
+  const rawCheckpoint = Number.isFinite(request.current_checkpoint)
+    ? request.current_checkpoint
+    : Number.parseInt(request.current_checkpoint ?? "0", 10) || 0;
+  const checkpoint = Math.min(Math.max(rawCheckpoint, 0), Math.max(stages.length - 1, 0));
+  const isCompleted = request.status === "completed";
+  const isActive = request.status === "active";
+
+  const tracker = document.createElement("div");
+  tracker.className = "stage-tracker";
+
+  stages.forEach((stage, index) => {
+    const step = document.createElement("div");
+    step.className = "stage-step";
+
+    const completed = isCompleted || (isActive && index < checkpoint);
+    const current = (isActive && index === checkpoint) || (!isActive && index === 0);
+
+    if (completed) {
+      step.classList.add("is-completed");
+    }
+
+    if (current) {
+      step.classList.add("is-current");
+    }
+
+    const node = document.createElement("div");
+    node.className = "stage-node";
+    node.innerHTML = STAGE_ICONS[stage.icon] || STAGE_ICONS.globe;
+    step.appendChild(node);
+
+    const label = document.createElement("div");
+    label.className = "stage-label";
+    label.textContent = stage.label;
+    step.appendChild(label);
+
+    const date = document.createElement("div");
+    date.className = "stage-date";
+    if (index === 0) {
+      date.textContent = formatDate(request.created_at, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    } else if (current || isCompleted) {
+      date.textContent = formatDate(request.updated_at, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    } else {
+      date.textContent = "";
+    }
+    step.appendChild(date);
+
+    tracker.appendChild(step);
+
+    if (index < stages.length - 1) {
+      const conn = document.createElement("div");
+      conn.className = "stage-connector";
+      if (completed) conn.classList.add("is-active");
+      tracker.appendChild(conn);
+    }
+  });
+
+  return tracker;
+}
+
 function renderStatusSummary(requests) {
   if (!elements.statusCounts) return;
 
@@ -247,42 +368,6 @@ function renderStatusSummary(requests) {
       : "No activity yet";
   }
 
-  // Update progress bar
-  const progressFill = document.getElementById("progress-fill");
-  const progressPercentage = document.getElementById("progress-percentage");
-  const progressDetails = document.getElementById("progress-details");
-
-  if (progressFill && progressPercentage && progressDetails) {
-    const total = requests.length;
-    const completed = counts.completed;
-    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
-
-    // Use setTimeout to ensure the initial state is rendered before animating
-    setTimeout(() => {
-      progressFill.style.width = `${percentage}%`;
-    }, 100);
-
-    progressPercentage.textContent = `${percentage}%`;
-    if (percentage === 100) {
-      progressDetails.innerHTML = `🎉 All ${total} requests completed!`;
-    } else {
-      progressDetails.textContent = `${completed} of ${total} requests completed`;
-    }
-
-    // Change color based on progress
-    progressFill.className = 'progress-fill';
-    progressPercentage.className = '';
-    if (percentage === 100) {
-      progressFill.classList.add('complete');
-      progressPercentage.classList.add('complete');
-    } else if (percentage >= 50) {
-      progressFill.classList.add('good');
-      progressPercentage.classList.add('good');
-    } else {
-      progressFill.classList.add('starting');
-      progressPercentage.classList.add('starting');
-    }
-  }
 }
 
 function renderRequestList(requests) {
@@ -407,11 +492,55 @@ function renderRequestHistory(requests) {
   });
 }
 
+function renderServiceTrackerSection(requests) {
+  const container = elements.serviceTrackerList;
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  const visible = requests.filter((r) => r.status !== "cancelled");
+
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.innerHTML = "<strong>No requests yet</strong><p>Submit a request and its stage progress will appear here.</p>";
+    container.appendChild(empty);
+    return;
+  }
+
+  visible.forEach((request) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "tracker-item";
+
+    // Header row: title + status pill
+    const header = document.createElement("div");
+    header.className = "tracker-item-header";
+
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "tracker-item-title-group";
+
+    const title = document.createElement("strong");
+    title.className = "tracker-item-title";
+    title.textContent = request.title;
+
+    const category = document.createElement("span");
+    category.className = "tracker-item-category";
+    category.textContent = formatCategory(request.category);
+
+    titleGroup.append(title, category);
+    header.append(titleGroup, createStatusPill(request.status));
+    wrapper.append(header, buildStageTracker(request));
+
+    container.appendChild(wrapper);
+  });
+}
+
 function renderRequests(requests) {
   state.requests = requests;
   renderStatusSummary(requests);
   renderRequestList(requests);
   renderRequestHistory(requests);
+  renderServiceTrackerSection(requests);
 }
 
 function renderNotes() {
@@ -488,11 +617,22 @@ async function loadProfile() {
 async function loadRequests() {
   if (!state.currentUser) return;
 
-  const { data, error } = await supabase
+  const baseSelect = "id, title, category, description, status, notify_by_email, attachment_path, created_at, updated_at";
+
+  // Try with checkpoint column first; if column doesn't exist yet (migration pending), fall back gracefully
+  let { data, error } = await supabase
     .from("service_requests")
-    .select("id, title, category, description, status, notify_by_email, attachment_path, created_at, updated_at")
+    .select(`${baseSelect}, current_checkpoint`)
     .eq("user_id", state.currentUser.id)
     .order("created_at", { ascending: false });
+
+  if (error && error.message?.includes("current_checkpoint")) {
+    ({ data, error } = await supabase
+      .from("service_requests")
+      .select(baseSelect)
+      .eq("user_id", state.currentUser.id)
+      .order("created_at", { ascending: false }));
+  }
 
   if (error) throw error;
 
@@ -664,7 +804,10 @@ function renderNewsletterState(subscription) {
 
 async function refreshNewsletterState() {
   if (!state.currentUser) return;
-  const subscription = await getNewsletterSubscription(state.currentUser.id);
+  const subscription = await getNewsletterSubscription(
+    state.currentUser.id,
+    state.currentUser.email || null
+  );
   renderNewsletterState(subscription);
 }
 
@@ -782,6 +925,33 @@ function bindEvents() {
     setTimeout(() => {
       window.location.href = "index.html";
     }, 500);
+  });
+
+  elements.deleteAccountButton?.addEventListener("click", async () => {
+    const confirmed = confirm(
+      "Are you sure you want to delete your account? This action cannot be undone. All your data, requests, and history will be permanently removed."
+    );
+    if (!confirmed) return;
+
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      if (!session?.user) throw new Error("No active session");
+
+      const response = await fetch("/.netlify/functions/delete-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: session.user.id }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Failed to delete account");
+
+      alert("Account deleted successfully. You will be logged out.");
+      await signOut();
+      window.location.href = "index.html";
+    } catch (error) {
+      alert(`Error deleting account: ${error.message}`);
+    }
   });
 
   elements.dashboardFeedbackToggle?.addEventListener("click", () => {
