@@ -12,6 +12,7 @@ import {
 } from "./supabase-client.js";
 
 const emailDisplay = document.getElementById("email-display");
+const billingEmail = document.getElementById("billing-email");
 const accountCreated = document.getElementById("account-created");
 const lastLogin = document.getElementById("last-login");
 const accountStatus = document.getElementById("account-status");
@@ -19,6 +20,15 @@ const subscriptionPlan = document.getElementById("subscription-plan");
 const subscriptionStatus = document.getElementById("subscription-status");
 const nextBilling = document.getElementById("next-billing");
 const manageSubscriptionBtn = document.getElementById("manage-subscription-btn");
+const paymentMethodBtn = document.getElementById("payment-method-btn");
+const billingOpenBtn = document.getElementById("billing-open-btn");
+const orderHistoryBtn = document.getElementById("order-history-btn");
+const referralCenterBtn = document.getElementById("referral-center-btn");
+const historyLastEntry = document.getElementById("history-last-entry");
+const historyTotalRequests = document.getElementById("history-total-requests");
+const referralStatus = document.getElementById("referral-status");
+const referralLink = document.getElementById("referral-link");
+const copyReferralBtn = document.getElementById("copy-referral-btn");
 const emailNotifications = document.getElementById("email-notifications");
 const marketingEmails = document.getElementById("marketing-emails");
 const newsletterSubscription = document.getElementById("newsletter-subscription");
@@ -41,6 +51,7 @@ const confirmPasswordInput = document.getElementById("confirm-password");
 const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
 const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
 const deleteFeedback = document.getElementById("delete-feedback");
+const navLinks = Array.from(document.querySelectorAll(".nav-link"));
 
 let currentUserEmail = "";
 
@@ -56,6 +67,62 @@ function formatDate(dateString) {
   return new Date(dateString).toLocaleDateString();
 }
 
+function setActiveNavLink(sectionId) {
+  navLinks.forEach((link) => {
+    const isActive = link.getAttribute("href") === `#${sectionId}`;
+    link.classList.toggle("active", isActive);
+    if (isActive) {
+      link.setAttribute("aria-current", "true");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
+function initSectionNav() {
+  if (!navLinks.length) return;
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const target = link.getAttribute("href");
+      if (!target || !target.startsWith("#")) return;
+      event.preventDefault();
+      const section = document.querySelector(target);
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActiveNavLink(target.slice(1));
+      }
+    });
+  });
+
+  const sections = navLinks
+    .map((link) => link.getAttribute("href"))
+    .filter((href) => href && href.startsWith("#"))
+    .map((href) => document.querySelector(href))
+    .filter(Boolean);
+
+  if (!sections.length) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (visible?.target?.id) {
+        setActiveNavLink(visible.target.id);
+      }
+    },
+    {
+      root: null,
+      rootMargin: "-20% 0px -60% 0px",
+      threshold: [0.2, 0.5, 0.8],
+    }
+  );
+
+  sections.forEach((section) => observer.observe(section));
+}
+
 async function loadAccountOverview(session) {
   try {
     // Account creation date
@@ -66,6 +133,10 @@ async function loadAccountOverview(session) {
     // Last login (we'll use the session creation time as approximation)
     if (lastLogin && session.created_at) {
       lastLogin.value = formatDate(session.created_at);
+    }
+
+    if (billingEmail && currentUserEmail) {
+      billingEmail.value = currentUserEmail;
     }
 
     // Account status is always "Active" for now
@@ -152,6 +223,42 @@ async function updateCommunicationPreferences(userId) {
   } finally {
     updatePreferencesBtn.disabled = false;
     updatePreferencesBtn.textContent = "Update Preferences";
+  }
+}
+
+async function loadHistorySnapshot(userId) {
+  try {
+    const { data: requests, error } = await supabase
+      .from("service_requests")
+      .select("title, status, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(25);
+
+    if (error) throw error;
+
+    const total = requests?.length || 0;
+    if (historyTotalRequests) {
+      historyTotalRequests.value = String(total);
+    }
+
+    const latest = requests?.[0];
+    if (historyLastEntry) {
+      historyLastEntry.value = latest
+        ? `${latest.title || "Untitled request"} (${latest.status || "pending"})`
+        : "No recent request activity";
+    }
+  } catch (error) {
+    console.error("Error loading history snapshot:", error);
+  }
+}
+
+function loadReferralSnapshot(userId) {
+  if (referralStatus) {
+    referralStatus.value = "Ready to share";
+  }
+  if (referralLink) {
+    referralLink.value = `${window.location.origin}/?ref=${userId.slice(0, 8)}`;
   }
 }
 
@@ -364,8 +471,12 @@ async function init() {
     loadAccountOverview(session),
     loadSubscriptionStatus(),
     loadCommunicationPreferences(userId),
-    loadServicePreferences(userId)
+    loadServicePreferences(userId),
+    loadHistorySnapshot(userId)
   ]);
+
+  loadReferralSnapshot(userId);
+  initSectionNav();
 
   // Event listeners
   updatePasswordBtn.addEventListener("click", handlePasswordUpdate);
@@ -380,8 +491,35 @@ async function init() {
   updateServicePrefsBtn.addEventListener("click", () => updateServicePreferences(userId));
   exportDataBtn.addEventListener("click", () => exportUserData(userId));
   manageSubscriptionBtn.addEventListener("click", () => {
-    // For now, just show a message. Could link to subscription management page
-    alert("Subscription management coming soon! Contact support for now.");
+    setFeedback(settingsFeedback, "Subscription management is being finalized. Support can help with plan changes today.", "success");
+  });
+
+  paymentMethodBtn?.addEventListener("click", () => {
+    document.querySelector("#billing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("billing");
+  });
+
+  billingOpenBtn?.addEventListener("click", () => {
+    setFeedback(settingsFeedback, "Secure billing vault is coming next. We can add card tokenization next.", "success");
+  });
+
+  orderHistoryBtn?.addEventListener("click", () => {
+    window.location.href = "dashboard.html#history-feedback";
+  });
+
+  referralCenterBtn?.addEventListener("click", () => {
+    document.querySelector("#referrals")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("referrals");
+  });
+
+  copyReferralBtn?.addEventListener("click", async () => {
+    if (!referralLink?.value) return;
+    try {
+      await navigator.clipboard.writeText(referralLink.value);
+      setFeedback(settingsFeedback, "Referral link copied to clipboard.", "success");
+    } catch {
+      setFeedback(settingsFeedback, "Copy failed. Please copy the referral link manually.", "error");
+    }
   });
 
   deleteAccountBtn.addEventListener("click", showModal);

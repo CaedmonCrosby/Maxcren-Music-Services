@@ -10,17 +10,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #091018;
-      --panel: #121c28;
-      --panel-soft: #182434;
-      --text: #ebf2ff;
-      --muted: #9cb0ca;
-      --border: #2b3a4e;
-      --accent: #39d3a8;
-      --accent-2: #24a6ff;
-      --warning: #f9bf4b;
-      --danger: #ff6d79;
-      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --panel-soft: #f7f8fa;
+      --text: #171a20;
+      --muted: #5f6673;
+      --border: #d7dbe3;
+      --accent: #1a5cff;
+      --danger: #cf2647;
+      --shadow: 0 12px 30px rgba(18, 24, 36, 0.08);
+      --radius: 14px;
     }
 
     * {
@@ -37,13 +36,14 @@
       font-family: Inter, system-ui, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 14% 18%, rgba(36, 166, 255, 0.16), transparent 28%),
-        radial-gradient(circle at 82% 14%, rgba(57, 211, 168, 0.15), transparent 32%),
-        linear-gradient(180deg, #08101a 0%, #05080f 100%);
+        radial-gradient(circle at 12% 8%, rgba(26, 92, 255, 0.12), transparent 28%),
+        radial-gradient(circle at 88% 0%, rgba(34, 46, 74, 0.07), transparent 32%),
+        var(--bg);
     }
 
     a {
       color: inherit;
+      text-decoration: none;
     }
 
     .topbar {
@@ -54,197 +54,400 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      padding: 1rem 1.2rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      background: rgba(7, 11, 17, 0.84);
-      backdrop-filter: blur(14px);
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
     }
 
-    .brand h1 {
+    .brand {
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
     }
 
     .topbar-actions {
       display: flex;
-      gap: 0.65rem;
-    }
-
-    main {
-      max-width: 900px;
-      margin: 2rem auto;
-      padding: 0 1.2rem;
-    }
-
-    .back-link {
-      display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      margin-bottom: 1.5rem;
-      padding: 0.5rem 0;
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 0.95rem;
-      transition: color 0.2s;
-    }
-
-    .back-link:hover {
-      color: var(--accent-2);
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      margin: 0 0 0.5rem;
-      font-size: 1.1rem;
-    }
-
-    .card p {
-      margin: 0 0 1.2rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .form-grid {
-      display: grid;
-      gap: 1.2rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    label {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--text);
-    }
-
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    select,
-    textarea {
-      padding: 0.65rem 0.9rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--panel-soft);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 1rem;
-      transition: border-color 0.2s;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: rgba(57, 211, 168, 0.05);
+      gap: 0.7rem;
     }
 
     .button {
-      padding: 0.7rem 1.4rem;
-      border: none;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: 500;
+      padding: 0.68rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.18s ease;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
+      background: var(--panel-soft);
+      color: var(--text);
     }
 
     .button.primary {
       background: var(--accent);
-      color: #000;
-    }
-
-    .button.primary:hover {
-      background: #2bc89b;
-    }
-
-    .button.ghost {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-    }
-
-    .button.ghost:hover {
-      background: rgba(57, 211, 168, 0.1);
-    }
-
-    .button.danger {
-      background: var(--danger);
+      border-color: var(--accent);
       color: #fff;
     }
 
+    .button.primary:hover {
+      background: #164fdd;
+      border-color: #164fdd;
+      transform: translateY(-1px);
+    }
+
+    .button.ghost {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .button.ghost:hover {
+      border-color: #b7beca;
+      background: #fbfcfe;
+      transform: translateY(-1px);
+    }
+
+    .button.danger {
+      background: #fff;
+      border-color: #f0bac4;
+      color: var(--danger);
+    }
+
     .button.danger:hover {
-      background: #ff5661;
+      border-color: var(--danger);
+      background: #fff5f7;
     }
 
     .button:disabled {
-      opacity: 0.5;
+      opacity: 0.55;
       cursor: not-allowed;
+      transform: none;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 1.2rem;
+      width: min(1220px, 100% - 2rem);
+      margin: 1.35rem auto 2rem;
+      align-items: start;
+    }
+
+    .nav {
+      position: sticky;
+      top: 76px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 0.8rem;
+    }
+
+    .nav-title {
+      margin: 0.35rem 0 0.85rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0 0.45rem;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 0.28rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      border-radius: 10px;
+      padding: 0.68rem 0.74rem;
+      font-size: 0.93rem;
+      color: #2c3340;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-link::before {
+      content: "";
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 999px;
+      background: #c2cad9;
+      flex-shrink: 0;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: #edf2ff;
+      color: #143fa9;
+      font-weight: 600;
+    }
+
+    .nav-link:hover::before,
+    .nav-link.active::before {
+      background: #1a5cff;
+      transform: scale(1.15);
+    }
+
+    .content {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .page-head {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .page-head h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 1.6vw, 1.8rem);
+    }
+
+    .page-head p {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.45;
+      max-width: 65ch;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem;
+      scroll-margin-top: 90px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 0.45s ease both;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(18, 24, 36, 0.12);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.95rem;
+    }
+
+    .quick-card {
+      border: 1px solid var(--border);
+      background: linear-gradient(165deg, #ffffff, #f6f8ff);
+      border-radius: 12px;
+      padding: 0.85rem;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .quick-card h3 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .quick-card p {
+      margin: 0.3rem 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .card p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.95rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.36rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #353e4d;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      padding: 0.66rem 0.78rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--panel-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, background 0.2s;
+      min-height: 43px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #8aa9ff;
+      background: #fff;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.35rem;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+      background: #fbfcff;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.35rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      margin-top: 0.9rem;
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.72rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid #eef1f6;
+    }
+
+    .checkbox-row:last-child {
+      border-bottom: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 0.14rem;
+      inline-size: 16px;
+      block-size: 16px;
+    }
+
+    .checkbox-row span {
+      font-size: 0.92rem;
+      color: #2f3745;
+      line-height: 1.45;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+      border: none;
+    }
+
+    .supporting-text {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
     }
 
     .feedback {
-      padding: 0.8rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
       margin-top: 1rem;
+      border: 1px solid transparent;
     }
 
     .feedback.error {
-      background: rgba(255, 109, 121, 0.15);
-      color: #ff9ca3;
+      background: #fff0f3;
+      color: #8f1830;
+      border-color: #f6c4cf;
     }
 
     .feedback.success {
-      background: rgba(57, 211, 168, 0.15);
-      color: #39d3a8;
+      background: #eaf8ef;
+      color: #0d6a2f;
+      border-color: #bde6ca;
     }
 
     .danger-zone {
-      border: 1px solid var(--danger);
-      background: rgba(255, 109, 121, 0.05);
-      padding: 1.5rem;
-      border-radius: 8px;
-      margin-top: 2rem;
+      border: 1px solid #f2c8d0;
+      background: #fff7f9;
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      margin-top: 0.2rem;
     }
 
     .danger-zone h3 {
-      margin: 0 0 0.5rem;
+      margin: 0;
       color: var(--danger);
       font-size: 1rem;
     }
 
     .danger-zone p {
-      margin: 0 0 1rem;
-      color: var(--muted);
+      margin: 0.35rem 0 0.9rem;
+      color: #6f4851;
       font-size: 0.9rem;
     }
 
     .modal-overlay {
       display: none;
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.6);
+      inset: 0;
+      background: rgba(12, 16, 24, 0.56);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -258,252 +461,427 @@
     .modal {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2rem;
-      max-width: 500px;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      max-width: 520px;
       width: 100%;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 54px rgba(11, 18, 32, 0.28);
     }
 
     .modal h2 {
-      margin: 0 0 0.5rem;
-      font-size: 1.15rem;
+      margin: 0;
+      font-size: 1.1rem;
     }
 
     .modal p {
-      margin: 0 0 1.5rem;
+      margin: 0.45rem 0 1.1rem;
       color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.5;
+      line-height: 1.45;
+      font-size: 0.92rem;
     }
 
-    .checkbox-row {
+    .modal-actions {
       display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 0.95rem;
     }
 
-    .checkbox-row:last-child {
-      border-bottom: none;
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    .checkbox-row input[type="checkbox"] {
-      margin-top: 0.1rem;
-      flex-shrink: 0;
-    }
-
-    .checkbox-row span {
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: var(--text);
-    }
-
-    .section-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 2rem 0;
-      border: none;
-    }
-
-    .supporting-text {
+    .portal-footer {
+      text-align: center;
+      padding: 1.2rem 1rem 1.8rem;
       color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 0.85rem;
     }
 
-    @media (max-width: 720px) {
-      main {
-        margin: 1rem auto;
+    .portal-footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
       }
 
-      .card {
-        padding: 1rem;
+      .nav {
+        position: static;
       }
 
-      .modal {
-        padding: 1.5rem;
+      .nav-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .quick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-list {
+        grid-template-columns: 1fr;
       }
 
       .modal-actions {
         flex-direction: column;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        animation: none;
+      }
+
+      .button,
+      .nav-link,
+      .card {
+        transition: none;
       }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <h1 class="brand">Account Settings</h1>
+    <h1 class="brand">Maxcren Account</h1>
     <div class="topbar-actions">
-      <button id="sign-out-btn" class="button ghost">Sign out</button>
+      <a href="dashboard.html" class="button ghost">Back to Dashboard</a>
+      <button id="sign-out-btn" class="button ghost" type="button">Sign out</button>
     </div>
   </header>
 
-  <main>
-    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+  <main class="shell">
+    <aside class="nav" aria-label="Account navigation">
+      <p class="nav-title">Settings</p>
+      <nav class="nav-list">
+        <a href="#overview" class="nav-link active">Account Overview</a>
+        <a href="#subscription" class="nav-link">Subscription</a>
+        <a href="#billing" class="nav-link">Payment Method</a>
+        <a href="#communications" class="nav-link">Communications</a>
+        <a href="#services" class="nav-link">Service Preferences</a>
+        <a href="#history" class="nav-link">Order History</a>
+        <a href="#referrals" class="nav-link">Refer and Earn</a>
+        <a href="#security" class="nav-link">Security</a>
+        <a href="#danger" class="nav-link">Danger Zone</a>
+      </nav>
+    </aside>
 
-    <div class="card">
-      <h2>Account Overview</h2>
-      <p>Your account information and status.</p>
+    <section class="content">
+      <article class="page-head">
+        <div>
+          <h1>My Account Settings</h1>
+          <p>Manage subscription status, communication preferences, security controls, and account lifecycle actions from one place.</p>
 
-      <div class="form-grid">
-        <div class="field">
-          <label>Account created</label>
-          <input type="text" id="account-created" readonly style="opacity: 0.7;">
+          <div class="quick-grid">
+            <article class="quick-card">
+              <div>
+                <h3>Payment Method</h3>
+                <p>Add and review your default billing method.</p>
+              </div>
+              <button id="payment-method-btn" type="button" class="button ghost">Manage</button>
+            </article>
+
+            <article class="quick-card">
+              <div>
+                <h3>Order History</h3>
+                <p>Open your complete request and delivery timeline.</p>
+              </div>
+              <button id="order-history-btn" type="button" class="button ghost">Open</button>
+            </article>
+
+            <article class="quick-card">
+              <div>
+                <h3>Refer and Earn</h3>
+                <p>Invite collaborators and unlock account perks.</p>
+              </div>
+              <button id="referral-center-btn" type="button" class="button ghost">View Program</button>
+            </article>
+          </div>
+        </div>
+      </article>
+
+      <section id="overview" class="card" style="--delay: 40ms;">
+        <div class="card-head">
+          <div>
+            <h2>Account Overview</h2>
+            <p>Your identity and account health at a glance.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label>Last login</label>
-          <input type="text" id="last-login" readonly style="opacity: 0.7;">
+        <div class="form-grid">
+          <div class="field">
+            <label>Email address</label>
+            <input type="email" id="email-display" readonly style="opacity: 0.72;">
+          </div>
         </div>
 
-        <div class="field">
-          <label>Account status</label>
-          <input type="text" id="account-status" value="Active" readonly style="opacity: 0.7;">
+        <div class="stat-grid">
+          <div class="stat">
+            <span>Account Created</span>
+            <input type="text" id="account-created" readonly style="opacity: 0.8;">
+          </div>
+          <div class="stat">
+            <span>Last Login</span>
+            <input type="text" id="last-login" readonly style="opacity: 0.8;">
+          </div>
+          <div class="stat">
+            <span>Status</span>
+            <input type="text" id="account-status" value="Active" readonly style="opacity: 0.8;">
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <div class="card">
-      <h2>Subscription Status</h2>
-      <p>Your current subscription and billing information.</p>
-
-      <div class="form-grid">
-        <div class="field">
-          <label>Current plan</label>
-          <input type="text" id="subscription-plan" value="Free Plan" readonly style="opacity: 0.7;">
-        </div>
-
-        <div class="field">
-          <label>Subscription status</label>
-          <input type="text" id="subscription-status" value="Not subscribed" readonly style="opacity: 0.7;">
-        </div>
-
-        <div class="field">
-          <label>Next billing date</label>
-          <input type="text" id="next-billing" value="N/A" readonly style="opacity: 0.7;">
-        </div>
-      </div>
-
-      <div style="margin-top: 1.5rem;">
-        <button id="manage-subscription-btn" class="button primary" type="button">Manage Subscription</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Communication Preferences</h2>
-      <p>Control how and when we communicate with you.</p>
-
-      <div class="form-grid">
-        <label class="checkbox-row">
-          <input id="email-notifications" type="checkbox" checked>
-          <span>Email notifications for service updates and important account changes.</span>
-        </label>
-
-        <label class="checkbox-row">
-          <input id="marketing-emails" type="checkbox">
-          <span>Marketing emails about new features and promotions.</span>
-        </label>
-
-        <label class="checkbox-row">
-          <input id="newsletter-subscription" type="checkbox" checked>
-          <span>Weekly newsletter with industry insights and tips.</span>
-        </label>
-      </div>
-
-      <div style="margin-top: 1.5rem;">
-        <button id="update-preferences-btn" class="button primary" type="button">Update Preferences</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Service Preferences</h2>
-      <p>Customize your default service settings.</p>
-
-      <div class="form-grid">
-        <div class="field">
-          <label for="default-service">Default service type</label>
-          <select id="default-service">
-            <option value="mixing">Mixing & Mastering</option>
-            <option value="copyright">Copyright Registration</option>
-            <option value="distribution">Distribution</option>
-            <option value="technical">Technical Support</option>
-            <option value="other">Other</option>
-          </select>
+      <section id="subscription" class="card" style="--delay: 80ms;">
+        <div class="card-head">
+          <div>
+            <h2>Subscription</h2>
+            <p>Billing status and plan information.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="file-format">Preferred file format</label>
-          <select id="file-format">
-            <option value="wav">WAV (High Quality)</option>
-            <option value="flac">FLAC (Lossless)</option>
-            <option value="mp3">MP3 (Compressed)</option>
-            <option value="aac">AAC (Compressed)</option>
-          </select>
+        <div class="form-grid">
+          <div class="field">
+            <label>Current plan</label>
+            <input type="text" id="subscription-plan" value="Free Plan" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Subscription status</label>
+            <input type="text" id="subscription-status" value="Not subscribed" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Next billing date</label>
+            <input type="text" id="next-billing" value="N/A" readonly style="opacity: 0.75;">
+          </div>
         </div>
 
-        <div class="field">
-          <label for="quality-priority">Quality priority</label>
-          <select id="quality-priority">
-            <option value="speed">Fast turnaround</option>
-            <option value="quality">Maximum quality</option>
-            <option value="balanced">Balanced</option>
-          </select>
+        <div class="actions">
+          <button id="manage-subscription-btn" class="button primary" type="button">Manage Subscription</button>
         </div>
-      </div>
+      </section>
 
-      <div style="margin-top: 1.5rem;">
-        <button id="update-service-prefs-btn" class="button primary" type="button">Save Preferences</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Security & Privacy</h2>
-      <p>Manage your account security and privacy settings.</p>
-
-      <div class="form-grid">
-        <div class="field">
-          <label for="current-password">Current password</label>
-          <input type="password" id="current-password" placeholder="Enter current password" autocomplete="current-password" required>
+      <section id="billing" class="card" style="--delay: 110ms;">
+        <div class="card-head">
+          <div>
+            <h2>Payment Method</h2>
+            <p>Manage how future services and subscriptions are billed.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="change-password">New password</label>
-          <input type="password" id="change-password" placeholder="Enter new password" autocomplete="new-password">
-          <small style="color: var(--muted); margin-top: 0.25rem;">Leave blank to keep current password.</small>
+        <div class="form-grid">
+          <div class="field">
+            <label>Primary method</label>
+            <input type="text" value="No payment method on file" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Billing contact</label>
+            <input type="email" id="billing-email" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Tax and receipts</label>
+            <input type="text" value="Receipts sent to billing contact" readonly style="opacity: 0.75;">
+          </div>
         </div>
+
+        <div class="actions">
+          <button id="billing-open-btn" type="button" class="button primary">Update Payment Method</button>
+        </div>
+      </section>
+
+      <section id="communications" class="card" style="--delay: 140ms;">
+        <div class="card-head">
+          <div>
+            <h2>Communication Preferences</h2>
+            <p>Control what updates and promotional content you receive.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="checkbox-row">
+            <input id="email-notifications" type="checkbox" checked>
+            <span>Email notifications for service updates and critical account activity.</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="marketing-emails" type="checkbox">
+            <span>Marketing emails about new service features, launch promos, and offers.</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="newsletter-subscription" type="checkbox" checked>
+            <span>Weekly newsletter with production insights and release strategy tips.</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="update-preferences-btn" class="button primary" type="button">Update Preferences</button>
+        </div>
+      </section>
+
+      <section id="services" class="card" style="--delay: 180ms;">
+        <div class="card-head">
+          <div>
+            <h2>Service Preferences</h2>
+            <p>Set defaults for new service requests.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="default-service">Default service type</label>
+            <select id="default-service">
+              <option value="mixing">Mixing &amp; Mastering</option>
+              <option value="copyright">Copyright Registration</option>
+              <option value="distribution">Distribution</option>
+              <option value="technical">Technical Support</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="file-format">Preferred file format</label>
+            <select id="file-format">
+              <option value="wav">WAV (High Quality)</option>
+              <option value="flac">FLAC (Lossless)</option>
+              <option value="mp3">MP3 (Compressed)</option>
+              <option value="aac">AAC (Compressed)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="quality-priority">Quality priority</label>
+            <select id="quality-priority">
+              <option value="speed">Fast turnaround</option>
+              <option value="quality">Maximum quality</option>
+              <option value="balanced">Balanced</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="update-service-prefs-btn" class="button primary" type="button">Save Preferences</button>
+        </div>
+      </section>
+
+      <section id="history" class="card" style="--delay: 220ms;">
+        <div class="card-head">
+          <div>
+            <h2>Order History</h2>
+            <p>Track your request lifecycle, downloads, and completed deliveries.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Recent activity</label>
+            <input id="history-last-entry" type="text" value="No recent request activity" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Total requests</label>
+            <input id="history-total-requests" type="text" value="0" readonly style="opacity: 0.75;">
+          </div>
+        </div>
+
+        <div class="actions">
+          <a href="dashboard.html#history-feedback" class="button ghost">Open Full Dashboard History</a>
+        </div>
+      </section>
+
+      <section id="referrals" class="card" style="--delay: 250ms;">
+        <div class="card-head">
+          <div>
+            <h2>Refer and Earn</h2>
+            <p>Share Maxcren with artists in your network and unlock rewards.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Your referral status</label>
+            <input id="referral-status" type="text" value="Program available" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Referral link</label>
+            <input id="referral-link" type="text" readonly style="opacity: 0.75;">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="copy-referral-btn" class="button ghost" type="button">Copy Referral Link</button>
+        </div>
+      </section>
+
+      <section id="security" class="card" style="--delay: 290ms;">
+        <div class="card-head">
+          <div>
+            <h2>Security &amp; Privacy</h2>
+            <p>Protect your account and control your personal data.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="current-password">Current password</label>
+            <input type="password" id="current-password" placeholder="Enter current password" autocomplete="current-password" required>
+          </div>
+
+          <div class="field">
+            <label for="change-password">New password</label>
+            <input type="password" id="change-password" placeholder="Enter new password" autocomplete="new-password">
+            <small class="supporting-text">Leave blank to keep your current password.</small>
+          </div>
+
+          <div class="actions">
+            <button id="update-password-btn" class="button primary" type="button">Update password</button>
+          </div>
+        </div>
+
+        <hr class="section-divider">
 
         <div>
-          <button id="update-password-btn" class="button primary" type="button">Update password</button>
+          <h3 style="margin:0; font-size:1rem;">Data Export</h3>
+          <p class="supporting-text" style="margin-top:0.35rem;">Download a complete copy of your account data.</p>
+          <div class="actions">
+            <button id="export-data-btn" class="button ghost" type="button">Export My Data</button>
+          </div>
         </div>
-      </div>
 
-      <div class="section-divider"></div>
+        <p id="settings-feedback" class="feedback" role="status" style="display:none;"></p>
+      </section>
 
-      <div>
-        <h3 style="margin:0; font-size:1rem;">Data Export</h3>
-        <p class="supporting-text" style="margin-top:0.35rem;">Download a copy of all your account data.</p>
-        <div style="margin-top:0.9rem;">
-          <button id="export-data-btn" class="button ghost" type="button">Export My Data</button>
-        </div>
-      </div>
-
-      <p id="settings-feedback" class="feedback" role="status" style="display: none;"></p>
-    </div>
-
-    <div class="danger-zone">
-      <h3>⚠ Danger Zone</h3>
-      <p>Once you delete your account, there is no going back. Please be certain.</p>
-      <button id="delete-account-btn" class="button danger">Delete account</button>
-    </div>
+      <section id="danger" class="danger-zone" style="--delay: 330ms; animation: fadeUp 0.45s ease both;">
+        <h3>Danger Zone</h3>
+        <p>Deleting your account is permanent and will remove your history and request records.</p>
+        <button id="delete-account-btn" class="button danger" type="button">Delete Account</button>
+      </section>
+    </section>
   </main>
 
-  <!-- Delete Account Confirmation Modal -->
-  <div id="delete-modal" class="modal-overlay">
+  <div id="delete-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">
       <h2>Delete account</h2>
-      <p>This action cannot be undone. Your account and all associated data will be permanently deleted.</p>
+      <p>This action cannot be undone. Your account and associated data will be permanently removed.</p>
 
       <div class="form-grid">
         <div class="field">
@@ -517,11 +895,11 @@
         </div>
       </div>
 
-      <p id="delete-feedback" class="feedback" role="status" style="display: none;"></p>
+      <p id="delete-feedback" class="feedback" role="status" style="display:none;"></p>
 
       <div class="modal-actions">
-        <button id="cancel-delete-btn" class="button ghost">Cancel</button>
-        <button id="confirm-delete-btn" class="button danger">Delete permanently</button>
+        <button id="cancel-delete-btn" class="button ghost" type="button">Cancel</button>
+        <button id="confirm-delete-btn" class="button danger" type="button">Delete permanently</button>
       </div>
     </div>
   </div>
