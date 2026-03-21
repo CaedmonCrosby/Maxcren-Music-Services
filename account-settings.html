@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
+      color-scheme: light;
       --bg: #f4f5f7;
       --panel: #ffffff;
       --panel-soft: #f7f8fa;
@@ -19,6 +20,20 @@
       --accent: #1a5cff;
       --danger: #cf2647;
       --shadow: 0 12px 30px rgba(18, 24, 36, 0.08);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --panel: #1a1f2e;
+      --panel-soft: #242b3a;
+      --text: #f0f2f5;
+      --muted: #a5adb5;
+      --border: #2a3141;
+      --accent: #1a5cff;
+      --danger: #cf2647;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
       --radius: 14px;
     }
 
@@ -56,8 +71,13 @@
       gap: 1rem;
       padding: 0.95rem 1.2rem;
       border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(31, 41, 55, 0.88);
       backdrop-filter: blur(10px);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    [data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.88);
     }
 
     .brand {
@@ -65,12 +85,39 @@
       font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .brand:hover {
+      opacity: 0.8;
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
       gap: 0.7rem;
+    }
+
+    .theme-toggle {
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      width: 36px;
+      height: 36px;
+    }
+
+    .theme-toggle:hover {
+      background: var(--border);
+      transform: scale(1.05);
     }
 
     .button {
@@ -499,6 +546,61 @@
       }
     }
 
+    @keyframes slideInFromLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.65rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      position: absolute;
+      right: -80px;
+      opacity: 0;
+      pointer-events: none;
+      animation: slideInFromLeft 0.3s ease forwards;
+    }
+
+    .progress-indicator::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .progress-indicator.active::before {
+      opacity: 1;
+    }
+
+    * {
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input, textarea, select {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
     .portal-footer {
       text-align: center;
       padding: 1.2rem 1rem 1.8rem;
@@ -567,9 +669,10 @@
 </head>
 <body>
   <header class="topbar">
-    <h1 class="brand">Maxcren Account</h1>
+    <a href="index.html" class="brand">Maxcren Music Services</a>
     <div class="topbar-actions">
       <a href="dashboard.html" class="button ghost">Back to Dashboard</a>
+      <button id="theme-toggle-btn" class="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
       <button id="sign-out-btn" class="button ghost" type="button">Sign out</button>
     </div>
   </header>

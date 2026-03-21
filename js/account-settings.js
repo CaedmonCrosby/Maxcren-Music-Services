@@ -52,8 +52,31 @@ const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
 const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
 const deleteFeedback = document.getElementById("delete-feedback");
 const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+const themeToggleBtn = document.getElementById("theme-toggle-btn");
 
 let currentUserEmail = "";
+
+// Theme management
+function initializeTheme() {
+  const savedTheme = localStorage.getItem("maxcren-theme") || "dark";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  updateThemeToggleIcon(savedTheme);
+}
+
+function updateThemeToggleIcon(theme) {
+  if (themeToggleBtn) {
+    themeToggleBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+    themeToggleBtn.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  }
+}
+
+function toggleTheme() {
+  const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
+  const newTheme = currentTheme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", newTheme);
+  localStorage.setItem("maxcren-theme", newTheme);
+  updateThemeToggleIcon(newTheme);
+}
 
 function setFeedback(element, message, type = "success") {
   if (!element) return;
@@ -103,15 +126,32 @@ function initSectionNav() {
 
   if (!sections.length) return;
 
+  // Add progress indicators to nav links
+  navLinks.forEach((link) => {
+    link.classList.add("progress-indicator");
+  });
+
   const observer = new IntersectionObserver(
     (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-      if (visible?.target?.id) {
-        setActiveNavLink(visible.target.id);
-      }
+      entries.forEach((entry) => {
+        const sectionId = entry.target.id;
+        const link = document.querySelector(`.nav-link[href="#${sectionId}"]`);
+        
+        if (link) {
+          if (entry.isIntersecting) {
+            link.classList.add("active");
+            link.setAttribute("aria-current", "true");
+            // Track scroll depth through section
+            const scrollPercent = Math.round(entry.intersectionRatio * 100);
+            if (scrollPercent > 10) {
+              link.style.setProperty("--scroll-depth", `${scrollPercent}%`);
+            }
+          } else {
+            link.classList.remove("active");
+            link.removeAttribute("aria-current");
+          }
+        }
+      });
     },
     {
       root: null,
@@ -451,6 +491,9 @@ async function deleteAccount() {
 }
 
 async function init() {
+  // Initialize theme from localStorage (default: dark)
+  initializeTheme();
+
   const session = await requireAuth("auth.html");
   if (!session) return;
 
@@ -477,6 +520,9 @@ async function init() {
 
   loadReferralSnapshot(userId);
   initSectionNav();
+
+  // Theme toggle event listener
+  themeToggleBtn?.addEventListener("click", toggleTheme);
 
   // Event listeners
   updatePasswordBtn.addEventListener("click", handlePasswordUpdate);
