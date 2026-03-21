@@ -138,6 +138,9 @@ async function updateStatus(requestId, newStatus) {
   if (error) throw error;
 }
 
+// Make updateStatus globally available for event handlers
+window.updateStatus = updateStatus;
+
 async function advanceCheckpoint(requestId, currentCheckpoint) {
   const newCheckpoint = currentCheckpoint + 1;
   const { error } = await supabase
