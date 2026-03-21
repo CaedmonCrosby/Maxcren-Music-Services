@@ -47,7 +47,7 @@ function setManageLink(session) {
     manageLink.textContent = "Dashboard";
     manageLink.href = "dashboard.html";
   } else {
-    manageLink.textContent = "Manage Account";
+    manageLink.textContent = "Dashboard";
     manageLink.href = "auth.html";
   }
 }
