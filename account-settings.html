@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings | Maxcren Music Services</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #091018;
+      --panel: #121c28;
+      --panel-soft: #182434;
+      --text: #ebf2ff;
+      --muted: #9cb0ca;
+      --border: #2b3a4e;
+      --accent: #39d3a8;
+      --accent-2: #24a6ff;
+      --warning: #f9bf4b;
+      --danger: #ff6d79;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 14% 18%, rgba(36, 166, 255, 0.16), transparent 28%),
+        radial-gradient(circle at 82% 14%, rgba(57, 211, 168, 0.15), transparent 32%),
+        linear-gradient(180deg, #08101a 0%, #05080f 100%);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(7, 11, 17, 0.84);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+      padding: 0.5rem 0;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover {
+      color: var(--accent-2);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .card p {
+      margin: 0 0 1.2rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1.2rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(57, 211, 168, 0.05);
+    }
+
+    .button {
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .button.primary:hover {
+      background: #2bc89b;
+    }
+
+    .button.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .button.ghost:hover {
+      background: rgba(57, 211, 168, 0.1);
+    }
+
+    .button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .button.danger:hover {
+      background: #ff5661;
+    }
+
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      padding: 0.8rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .feedback.error {
+      background: rgba(255, 109, 121, 0.15);
+      color: #ff9ca3;
+    }
+
+    .feedback.success {
+      background: rgba(57, 211, 168, 0.15);
+      color: #39d3a8;
+    }
+
+    .danger-zone {
+      border: 1px solid var(--danger);
+      background: rgba(255, 109, 121, 0.05);
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-top: 2rem;
+    }
+
+    .danger-zone h3 {
+      margin: 0 0 0.5rem;
+      color: var(--danger);
+      font-size: 1rem;
+    }
+
+    .danger-zone p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    .modal p {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+
+    .portal-footer {
+      text-align: center;
+      padding: 2rem 1.2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .portal-footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 720px) {
+      main {
+        margin: 1rem auto;
+      }
+
+      .card {
+        padding: 1rem;
+      }
+
+      .modal {
+        padding: 1.5rem;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Account Settings</h1>
+    <div class="topbar-actions">
+      <button id="sign-out-btn" class="button ghost">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+    <div class="card">
+      <h2>Account Settings</h2>
+      <p>Manage your account security and preferences.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Email address (read-only)</label>
+          <input type="email" id="email-display" readonly style="opacity: 0.7;">
+        </div>
+
+        <div class="field">
+          <label for="change-password">Change password</label>
+          <input type="password" id="change-password" placeholder="Enter new password">
+          <small style="color: var(--muted); margin-top: 0.25rem;">Leave blank to keep current password.</small>
+        </div>
+
+        <div>
+          <button id="update-password-btn" class="button primary" type="button">Update password</button>
+        </div>
+      </div>
+
+      <p id="settings-feedback" class="feedback" role="status" style="display: none;"></p>
+    </div>
+
+    <div class="danger-zone">
+      <h3>⚠ Danger Zone</h3>
+      <p>Once you delete your account, there is no going back. Please be certain.</p>
+      <button id="delete-account-btn" class="button danger">Delete account</button>
+    </div>
+  </main>
+
+  <!-- Delete Account Confirmation Modal -->
+  <div id="delete-modal" class="modal-overlay">
+    <div class="modal">
+      <h2>Delete account</h2>
+      <p>This action cannot be undone. Your account and all associated data will be permanently deleted.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="confirm-email">Email address</label>
+          <input type="email" id="confirm-email" placeholder="Enter your email to confirm">
+        </div>
+
+        <div class="field">
+          <label for="confirm-password">Password</label>
+          <input type="password" id="confirm-password" placeholder="Enter your password">
+        </div>
+      </div>
+
+      <p id="delete-feedback" class="feedback" role="status" style="display: none;"></p>
+
+      <div class="modal-actions">
+        <button id="cancel-delete-btn" class="button ghost">Cancel</button>
+        <button id="confirm-delete-btn" class="button danger">Delete permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="portal-footer">
+    <p>© 2026 Maxcren Music Services. All rights reserved.</p>
+  </footer>
+
+  <script src="env.js"></script>
+  <script src="js/supabase-env.js"></script>
+  <script type="module" src="js/account-settings.js"></script>
+</body>
+</html>
