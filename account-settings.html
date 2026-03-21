@@ -277,21 +277,40 @@
       line-height: 1.5;
     }
 
-    .modal-actions {
+    .checkbox-row {
       display: flex;
-      gap: 1rem;
-      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    .portal-footer {
-      text-align: center;
-      padding: 2rem 1.2rem;
+    .checkbox-row:last-child {
+      border-bottom: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 0.1rem;
+      flex-shrink: 0;
+    }
+
+    .checkbox-row span {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2rem 0;
+      border: none;
+    }
+
+    .supporting-text {
       color: var(--muted);
       font-size: 0.9rem;
-    }
-
-    .portal-footer p {
-      margin: 0;
+      line-height: 1.5;
     }
 
     @media (max-width: 720px) {
@@ -325,15 +344,125 @@
     <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
 
     <div class="card">
-      <h2>Account Settings</h2>
-      <p>Manage your account security and preferences.</p>
+      <h2>Account Overview</h2>
+      <p>Your account information and status.</p>
 
       <div class="form-grid">
         <div class="field">
-          <label>Email address (read-only)</label>
-          <input type="email" id="email-display" readonly style="opacity: 0.7;">
+          <label>Account created</label>
+          <input type="text" id="account-created" readonly style="opacity: 0.7;">
         </div>
 
+        <div class="field">
+          <label>Last login</label>
+          <input type="text" id="last-login" readonly style="opacity: 0.7;">
+        </div>
+
+        <div class="field">
+          <label>Account status</label>
+          <input type="text" id="account-status" value="Active" readonly style="opacity: 0.7;">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Subscription Status</h2>
+      <p>Your current subscription and billing information.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Current plan</label>
+          <input type="text" id="subscription-plan" value="Free Plan" readonly style="opacity: 0.7;">
+        </div>
+
+        <div class="field">
+          <label>Subscription status</label>
+          <input type="text" id="subscription-status" value="Not subscribed" readonly style="opacity: 0.7;">
+        </div>
+
+        <div class="field">
+          <label>Next billing date</label>
+          <input type="text" id="next-billing" value="N/A" readonly style="opacity: 0.7;">
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <button id="manage-subscription-btn" class="button primary" type="button">Manage Subscription</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Communication Preferences</h2>
+      <p>Control how and when we communicate with you.</p>
+
+      <div class="form-grid">
+        <label class="checkbox-row">
+          <input id="email-notifications" type="checkbox" checked>
+          <span>Email notifications for service updates and important account changes.</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="marketing-emails" type="checkbox">
+          <span>Marketing emails about new features and promotions.</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="newsletter-subscription" type="checkbox" checked>
+          <span>Weekly newsletter with industry insights and tips.</span>
+        </label>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <button id="update-preferences-btn" class="button primary" type="button">Update Preferences</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Service Preferences</h2>
+      <p>Customize your default service settings.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="default-service">Default service type</label>
+          <select id="default-service">
+            <option value="mixing">Mixing & Mastering</option>
+            <option value="copyright">Copyright Registration</option>
+            <option value="distribution">Distribution</option>
+            <option value="technical">Technical Support</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="file-format">Preferred file format</label>
+          <select id="file-format">
+            <option value="wav">WAV (High Quality)</option>
+            <option value="flac">FLAC (Lossless)</option>
+            <option value="mp3">MP3 (Compressed)</option>
+            <option value="aac">AAC (Compressed)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="quality-priority">Quality priority</label>
+          <select id="quality-priority">
+            <option value="speed">Fast turnaround</option>
+            <option value="quality">Maximum quality</option>
+            <option value="balanced">Balanced</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <button id="update-service-prefs-btn" class="button primary" type="button">Save Preferences</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Security & Privacy</h2>
+      <p>Manage your account security and privacy settings.</p>
+
+      <div class="form-grid">
         <div class="field">
           <label for="current-password">Current password</label>
           <input type="password" id="current-password" placeholder="Enter current password" autocomplete="current-password" required>
@@ -347,6 +476,16 @@
 
         <div>
           <button id="update-password-btn" class="button primary" type="button">Update password</button>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div>
+        <h3 style="margin:0; font-size:1rem;">Data Export</h3>
+        <p class="supporting-text" style="margin-top:0.35rem;">Download a copy of all your account data.</p>
+        <div style="margin-top:0.9rem;">
+          <button id="export-data-btn" class="button ghost" type="button">Export My Data</button>
         </div>
       </div>
 
