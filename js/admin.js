@@ -264,9 +264,9 @@ function renderRequests(items) {
   // Status change handlers
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
-      const rewindow.questId = Number(select.dataset.requestId);
+      const requestId = Number(select.dataset.requestId);
       try {
-        await updateStatus(requestId, select.value);
+        await window.updateStatus(requestId, select.value);
         setFeedback("Status updated successfully.");
         await loadRequestsAndNotifications();
       } catch (error) {
