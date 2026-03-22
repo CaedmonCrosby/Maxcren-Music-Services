@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Open roles at Maxcren Music Services across audio engineering, compliance, customer support, integrations, and full-stack development.">
+  <title>Jobs | Maxcren Music Services</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <script src="js/theme-loader.js"></script>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
+      --accent-red: #ff2d55;
+      --accent-red-dark: #d91e48;
+      --accent-green: #00ff9d;
+      --accent-green-dark: #00cc7a;
+      --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main { flex: 1; }
+
+    .left-tab {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 203px;
+      background: #161616;
+      border-radius: 0 15px 15px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 11px;
+      z-index: 9999;
+      box-shadow: 3px 0 10px rgba(0, 0, 0, 0.3);
+      padding: 5px 0;
+    }
+
+    .left-tab a {
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      transition: var(--transition);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .left-tab a:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateX(2px);
+    }
+
+    .left-tab i {
+      font-size: 25px;
+      line-height: 1;
+      color: var(--text);
+      transition: 0.12s;
+    }
+
+    .left-tab .fa-spotify { color: #1DB954; }
+    .left-tab .fa-youtube { color: #FF0000; }
+    .left-tab .fa-amazon { color: #00AEEF; }
+    .left-tab a::after,
+    .left-tab a:hover::after { display: none !important; width: 0 !important; }
+
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(15, 15, 15, 0.92);
+      backdrop-filter: blur(16px);
+      z-index: 1000;
+      padding: 1.2rem 5%;
+      transition: var(--transition);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav.scrolled {
+      padding: 0.9rem 5%;
+      background: rgba(15, 15, 15, 0.98);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: white;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .logo::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: white;
+      transition: width 0.4s ease;
+    }
+
+    .logo:hover::after { width: 100%; }
+
+    .nav-links-wrapper { position: relative; flex: 1; display: flex; justify-content: flex-end; }
+    .nav-links { display: flex; align-items: center; gap: 1.75rem; }
+
+    .nav-links a {
+      color: var(--text-soft);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1rem;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover { color: white; }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      transition: width 0.4s ease;
+    }
+
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-right { display: flex; align-items: center; gap: 1rem; margin-left: 1.2rem; }
+    .lang-select {
+      background: #1a1a1a;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .account-btn {
+      background: none;
+      border: none;
+      color: var(--text-soft);
+      font-size: 1.8rem;
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.3s ease;
+      position: relative;
+    }
+
+    .account-btn:hover { color: white; }
+
+    .account-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: #151515;
+      border: 1px solid #222;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      padding: 12px 0;
+      min-width: 160px;
+      z-index: 1000;
+    }
+
+    .dropdown-item {
+      display: block;
+      padding: 10px 20px;
+      color: var(--text-soft);
+      text-decoration: none;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .dropdown-item:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .dropdown-divider { border: none; border-top: 1px solid #333; margin: 8px 0; }
+    .logout { color: #ff6b6b !important; }
+    .logout:hover { color: #ff8787 !important; }
+
+    .more-btn {
+      background: none;
+      border: none;
+      color: var(--accent-green);
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0.5rem 1rem;
+      display: none;
+    }
+
+    .more-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: #151515;
+      border: 1px solid #222;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      padding: 12px;
+      min-width: 160px;
+      z-index: 1000;
+      display: none;
+    }
+
+    .more-dropdown a {
+      display: block;
+      padding: 8px 12px;
+      color: var(--text-soft);
+      text-decoration: none;
+    }
+
+    .more-dropdown a:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .hero {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 140px 5% 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(2.8rem, 5vw, 4.4rem);
+      line-height: 1.04;
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green), var(--accent-red));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradient-shift 6s ease-in-out infinite;
+    }
+
+    .hero-copy p {
+      color: var(--text-soft);
+      font-size: 1.02rem;
+      margin-bottom: 1rem;
+      max-width: 720px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.4rem;
+    }
+
+    .hero-badges span,
+    .apply-panel li,
+    .role-card li {
+      color: var(--text-soft);
+    }
+
+    .hero-badges span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.92rem;
+    }
+
+    .apply-panel {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+      padding: 1.5rem;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .apply-panel h2,
+    .roles-header h2 {
+      color: white;
+      font-size: 1.45rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .apply-panel p {
+      color: var(--text-soft);
+      margin-bottom: 1rem;
+    }
+
+    .apply-panel ul {
+      list-style: disc;
+      padding-left: 1.2rem;
+      margin: 0 0 1.2rem;
+    }
+
+    .apply-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      color: #0b1110;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .apply-link:hover { filter: brightness(1.06); }
+
+    .roles-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 5% 90px;
+    }
+
+    .roles-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .roles-header p {
+      color: var(--text-soft);
+      max-width: 720px;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .role-card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+      padding: 1.4rem;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .role-card:nth-child(5) {
+      grid-column: 1 / -1;
+    }
+
+    .role-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-green);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .role-card h3 {
+      color: white;
+      font-size: 1.28rem;
+      line-height: 1.25;
+      margin-bottom: 0.8rem;
+    }
+
+    .role-card p {
+      color: var(--text-soft);
+      margin-bottom: 0.95rem;
+    }
+
+    .role-card ul {
+      list-style: disc;
+      padding-left: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .qualification-note {
+      margin-top: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 255, 157, 0.14);
+      color: white;
+      font-weight: 600;
+    }
+
+    .main-content a,
+    .apply-panel a,
+    .role-card a {
+      color: var(--accent-green);
+      text-decoration: none;
+    }
+
+    .main-content a:hover,
+    .apply-panel a:hover,
+    .role-card a:hover { text-decoration: underline; }
+
+    .job-details-btn {
+      margin-top: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: rgba(0, 255, 157, 0.12);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      color: #e9fff6 !important;
+      border-radius: 999px;
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      width: fit-content;
+      transition: var(--transition);
+      text-decoration: none !important;
+    }
+
+    .job-details-btn:hover {
+      background: rgba(0, 255, 157, 0.24);
+      border-color: rgba(0, 255, 157, 0.5);
+      color: white !important;
+      transform: translateY(-1px);
+      text-decoration: none !important;
+    }
+
+    .footer-column a { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s; }
+    .footer-column a:hover { color: white; text-shadow: 0 0 8px rgba(255,255,255,0.6); }
+    footer a { text-decoration: none; }
+    .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
+    .footer-link:hover { color: white; }
+    .footer-social a::after, .footer-social a:hover::after { display: none !important; width: 0 !important; }
+    .footer-social a:hover { background: rgba(255, 255, 255, 0.05); }
+
+    .feedback-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .feedback-modal.active { display: flex; }
+
+    .feedback-modal-content {
+      background: #151515;
+      padding: 2rem;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .feedback-modal-content h3 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      color: white;
+      text-align: center;
+    }
+
+    .feedback-modal-content textarea {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 12px;
+      background: #1a1a1a;
+      color: var(--text);
+      border: none;
+      min-height: 150px;
+      margin-bottom: 1rem;
+    }
+
+    .feedback-modal-content button {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes gradient-flow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .roles-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .role-card:nth-child(5) {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        padding: 1rem 5%;
+        flex-direction: row;
+        gap: 1rem;
+        align-items: center;
+        overflow-wrap: break-word;
+      }
+
+      .nav-links { gap: 1.2rem; flex-wrap: wrap; }
+      .nav-links-wrapper { width: 100%; order: 3; }
+      .nav-right { order: 4; }
+      .left-tab { width: 48px; height: 200px; gap: 16px; }
+      .left-tab a { width: 38px; height: 38px; }
+      .left-tab i { font-size: 18px; }
+      .roles-header { align-items: start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="left-tab">
+    <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
+    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    <a href="https://music.amazon.com" target="_blank" rel="noopener noreferrer" aria-label="Amazon Music"><i class="fa-brands fa-amazon"></i></a>
+    <a href="https://music.apple.com" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><i class="fa-brands fa-apple"></i></a>
+  </aside>
+
+  <nav id="nav" role="navigation">
+    <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
+    <div class="nav-links-wrapper">
+      <div class="nav-links" id="main-nav-links">
+        <a href="index.html" class="translate" data-key="nav_home">Home</a>
+        <a href="mixing-mastering.html" class="translate" data-key="nav_submit">Mixing/Mastering</a>
+        <a href="about.html" class="translate" data-key="nav_why">About us</a>
+        <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright</a>
+      </div>
+      <button class="more-btn" id="more-btn" aria-label="More menu">More &#9660;</button>
+      <div class="more-dropdown" id="more-dropdown"></div>
+    </div>
+    <div class="nav-right">
+      <select id="lang-select" class="lang-select" autocomplete="off">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+        <option value="it">Italiano</option>
+      </select>
+      <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
+        <i class="fa-regular fa-circle-user"></i>
+      </button>
+      <div id="account-dropdown" class="account-dropdown">
+        <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Dashboard</a>
+        <hr class="dropdown-divider">
+        <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Join the Maxcren team.</h1>
+        <p>We are hiring across audio production, catalog operations, customer experience, platform integrations, and full-stack product engineering. We want operators who can ship work cleanly, communicate clearly, and maintain a professional standard around artist-facing deliverables.</p>
+        <p>Every opening below is active. If you match a role closely, apply with a resume, work samples, and proof of qualification so we can review your background efficiently.</p>
+        <div class="hero-badges">
+          <span><i class="fa-solid fa-wave-square"></i> Music services</span>
+          <span><i class="fa-solid fa-shield-check"></i> Professional standards</span>
+          <span><i class="fa-solid fa-code-branch"></i> Product and operations</span>
+        </div>
+      </div>
+
+      <aside class="apply-panel" aria-label="Application instructions">
+        <h2>Application Instructions</h2>
+        <p>We review applicants based on role fit, quality of prior work, operational reliability, and the ability to provide evidence that your experience is real and current.</p>
+        <ul>
+          <li>Include role title in the email subject line.</li>
+          <li>Attach a current resume and relevant portfolio or work samples.</li>
+          <li>Add concise notes explaining the scale and scope of work you personally handled.</li>
+          <li>Provide links, credits, certifications, client references, or other verifiable proof where relevant.</li>
+        </ul>
+        <p>Email resume, portfolio, and proof of qualification to <a href="mailto:careers@maxcren.com?subject=Maxcren%20Job%20Application" target="_blank">careers@maxcren.com</a>.</p>
+        <a class="apply-link" href="mailto:careers@maxcren.com?subject=Maxcren%20Job%20Application" target="_blank"><i class="fa-solid fa-paper-plane"></i> Start your application</a>
+      </aside>
+    </section>
+
+    <section class="roles-section">
+      <div class="roles-header">
+        <div>
+          <h2>Open Positions</h2>
+          <p>These roles cover both artist-facing delivery and the systems that support submissions, distribution, support, and account operations across Maxcren Music Services.</p>
+        </div>
+      </div>
+
+      <div class="roles-grid">
+        <article class="role-card">
+          <span class="role-kicker"><i class="fa-solid fa-sliders"></i> Audio Production</span>
+          <h3>Audio Engineer (Mixing &amp; Mastering)</h3>
+          <p>Own client-ready mix and master delivery with a strong ear for balance, translation, loudness management, revision handling, and clean export standards.</p>
+          <ul>
+            <li>Handle artist revisions with fast, accurate communication.</li>
+            <li>Deliver polished masters prepared for streaming release.</li>
+            <li>Maintain consistent technical standards across multiple genres.</li>
+          </ul>
+          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <a class="job-details-btn" href="job-details.html?role=audio-engineer"><i class="fa-solid fa-circle-info"></i> View job details</a>
+        </article>
+
+        <article class="role-card">
+          <span class="role-kicker"><i class="fa-solid fa-barcode"></i> Compliance</span>
+          <h3>Music Metadata &amp; Compliance Specialist (ISRC/UPC handling)</h3>
+          <p>Manage release metadata accuracy, identifier handling, catalog hygiene, and compliance checks before music is sent to downstream distribution and platform partners.</p>
+          <ul>
+            <li>Validate ISRC, UPC, release naming, credits, and versioning.</li>
+            <li>Catch delivery issues before they affect artist releases.</li>
+            <li>Coordinate clean handoff standards between ops and engineering.</li>
+          </ul>
+          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <a class="job-details-btn" href="job-details.html?role=metadata-compliance"><i class="fa-solid fa-circle-info"></i> View job details</a>
+        </article>
+
+        <article class="role-card">
+          <span class="role-kicker"><i class="fa-solid fa-headset"></i> Support</span>
+          <h3>Submission Reviewer / Customer Support Agent</h3>
+          <p>Review incoming submissions, triage issues, keep customers informed, and ensure support responses are fast, accurate, and aligned with company policy.</p>
+          <ul>
+            <li>Review requests for completeness and handoff readiness.</li>
+            <li>Answer artist questions with precise next steps.</li>
+            <li>Escalate payment, file, and delivery issues appropriately.</li>
+          </ul>
+          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <a class="job-details-btn" href="job-details.html?role=submission-support"><i class="fa-solid fa-circle-info"></i> View job details</a>
+        </article>
+
+        <article class="role-card">
+          <span class="role-kicker"><i class="fa-solid fa-plug-circle-bolt"></i> Integrations</span>
+          <h3>Distribution Integration Engineer (Spotify / Apple Music API partnerships)</h3>
+          <p>Design and maintain integration paths for platform partnerships, release synchronization, metadata exchange, and operational tooling that supports distribution workflows.</p>
+          <ul>
+            <li>Work with external APIs and partner requirements.</li>
+            <li>Build resilient ingestion, validation, and sync tooling.</li>
+            <li>Document technical constraints for internal operations teams.</li>
+          </ul>
+          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <a class="job-details-btn" href="job-details.html?role=distribution-integrations"><i class="fa-solid fa-circle-info"></i> View job details</a>
+        </article>
+
+        <article class="role-card">
+          <span class="role-kicker"><i class="fa-solid fa-laptop-code"></i> Engineering</span>
+          <h3>Full-stack developer (Supabase, Netlify, JavaScript focus)</h3>
+          <p>Extend the Maxcren customer portal, admin workflows, submission systems, and notification infrastructure with a strong focus on maintainable JavaScript and lean backend architecture.</p>
+          <ul>
+            <li>Ship product features across Supabase, Netlify, and frontend UI.</li>
+            <li>Improve account, submission, billing-adjacent, and admin flows.</li>
+            <li>Work pragmatically in an existing codebase without unnecessary churn.</li>
+          </ul>
+          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <a class="job-details-btn" href="job-details.html?role=full-stack-developer"><i class="fa-solid fa-circle-info"></i> View job details</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="feedback-modal" id="feedbackModal">
+    <div class="feedback-modal-content">
+      <h3 class="translate" data-key="feedback_title">Submit Feedback</h3>
+      <textarea name="feedback" class="translate" data-key="feedback_placeholder" placeholder="Share your thoughts, suggestions, or experience..." required></textarea>
+      <button type="button" class="translate" data-key="btn_send_feedback" onclick="alert('Thank you for your feedback!'); document.getElementById('feedbackModal').classList.remove('active');">Send Feedback</button>
+    </div>
+  </div>
+
+  <footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
+    <div class="support-footer-layout">
+      <div class="support-footer-brand">
+        <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
+        <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
+          Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
+        </p>
+
+        <div style="margin-top:2.5rem;">
+          <h4 style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
+          <p style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
+            Get the latest updates on our services and music production tips.
+          </p>
+          <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+            <input
+              type="email"
+              id="footer-newsletter-email"
+              placeholder="Enter your email"
+              required
+              style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:6px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+            >
+            <button
+              type="submit"
+              id="footer-newsletter-submit"
+              style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:6px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
+            >
+              Subscribe
+            </button>
+          </form>
+          <div id="footer-newsletter-message" class="newsletter-message" style="display:none; margin-top:10px; font-size:0.85rem;"></div>
+        </div>
+      </div>
+      <div class="support-footer-links">
+        <div>
+          <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
+          <ul style="list-style:none;padding:0;margin:0;">
+            <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+            <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
+            <li><a href="FAQ.html" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_legal" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">LEGAL</h4>
+          <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+            <li><a href="privacy-policy.html" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
+            <li><a href="terms-of-service.html" class="footer-link">Terms of Service</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
+          <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+            <li><a href="about.html" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
+            <li><a href="jobs.html" class="footer-link">Jobs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">SERVICES</h4>
+          <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+            <li><a href="mixing-mastering.html" class="footer-link translate" data-key="footer_mixing">Audio Mixing &amp; Mastering</a></li>
+            <li><a href="copyright.html" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:1200px;margin:3rem auto 0;padding-top:2rem;position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+      <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
+        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        document.getElementById('feedbackModal')?.classList.remove('active');
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    const accountBtn = document.getElementById('account-btn');
+    const accountDropdown = document.getElementById('account-dropdown');
+    if (accountBtn && accountDropdown) {
+      accountBtn.addEventListener('click', () => {
+        accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#account-btn') && !event.target.closest('#account-dropdown')) {
+        if (accountDropdown) accountDropdown.style.display = 'none';
+      }
+    });
+
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('.translate').forEach((el) => {
+        const key = el.dataset.key;
+        const translations = window.translations || {};
+        if (translations[lang] && translations[lang][key]) {
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+            el.placeholder = translations[lang][key];
+          } else {
+            el.textContent = translations[lang][key];
+          }
+        }
+      });
+      const select = document.getElementById('lang-select');
+      if (select) select.value = lang;
+      localStorage.setItem('lang', lang);
+    }
+
+    const navLinks = document.getElementById('main-nav-links');
+    const navLinksWrapper = document.querySelector('.nav-links-wrapper');
+    const moreBtn = document.getElementById('more-btn');
+    const moreDropdown = document.getElementById('more-dropdown');
+    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+
+    function closeMoreDropdown() {
+      if (!moreBtn || !moreDropdown) return;
+      moreDropdown.style.display = 'none';
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function restoreNavLinks() {
+      if (!navLinks || !moreDropdown) return;
+      navLinks.innerHTML = '';
+      originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+      moreDropdown.innerHTML = '';
+    }
+
+    function handleNavOverflow() {
+      if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
+
+      closeMoreDropdown();
+      restoreNavLinks();
+      moreBtn.style.display = 'none';
+
+      const availableWidth = navLinksWrapper.clientWidth;
+      const overflowBuffer = 24;
+      const moved = [];
+
+      while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
+        const lastLink = navLinks.lastElementChild;
+        moved.unshift(lastLink.cloneNode(true));
+        lastLink.remove();
+        moreBtn.style.display = 'inline-flex';
+      }
+
+      if (moved.length > 0) {
+        moved.forEach((link) => moreDropdown.appendChild(link));
+      } else {
+        moreBtn.style.display = 'none';
+      }
+    }
+
+    moreBtn?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const isOpen = moreDropdown.style.display === 'block';
+      moreDropdown.style.display = isOpen ? 'none' : 'block';
+      moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.nav-links-wrapper')) {
+        closeMoreDropdown();
+      }
+    });
+
+    moreDropdown?.addEventListener('click', (event) => {
+      const clickedLink = event.target.closest('a');
+      if (clickedLink) closeMoreDropdown();
+    });
+
+    document.getElementById('lang-select')?.addEventListener('change', function() {
+      setLanguage(this.value);
+      handleNavOverflow();
+    });
+
+    window.addEventListener('load', () => {
+      const savedLang = localStorage.getItem('lang') || 'en';
+      setLanguage(savedLang);
+      handleNavOverflow();
+    });
+
+    window.addEventListener('resize', handleNavOverflow);
+
+    document.getElementById('feedbackModal')?.addEventListener('click', function(event) {
+      if (event.target === this) this.classList.remove('active');
+    });
+
+    document.getElementById('footer-feedback')?.addEventListener('click', function(event) {
+      event.preventDefault();
+      document.getElementById('feedbackModal').classList.add('active');
+    });
+  </script>
+  <script src="js/supabase-env.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/mobile-optimizations.js"></script>
+  <script type="module" src="js/nav-auth.js"></script>
+  <script type="module" src="js/footer-newsletter.js"></script>
+  <script src="js/footer-feedback.js"></script>
+</body>
+</html>

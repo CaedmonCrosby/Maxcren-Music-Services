@@ -129,6 +129,19 @@ async function sendProgressUpdate(requestId, message) {
   if (error) throw error;
 }
 
+async function sendStatusUpdate(requestId, status, message = "") {
+  const { error } = await supabase.functions.invoke("notify-service-update", {
+    body: {
+      request_id: requestId,
+      status,
+      progress_update: message || undefined,
+      type: "status_update",
+    },
+  });
+
+  if (error) throw error;
+}
+
 async function updateStatus(requestId, newStatus) {
   const { error } = await supabase
     .from("service_requests")
@@ -138,21 +151,25 @@ async function updateStatus(requestId, newStatus) {
   if (error) throw error;
 }
 
-async function advanceCheckpoint(requestId, currentCheckpoint) {
-  const newCheckpoint = currentCheckpoint + 1;
+async function advanceCheckpoint(requestId, currentCheckpoint, maxStage, currentStatus = "active") {
+  const newCheckpoint = Math.min(currentCheckpoint + 1, maxStage);
+  const willComplete = currentStatus === "active" && newCheckpoint >= maxStage;
+  const nextStatus = willComplete ? "completed" : currentStatus;
+
   const { error } = await supabase
     .from("service_requests")
-    .update({ current_checkpoint: newCheckpoint })
+    .update({ current_checkpoint: newCheckpoint, status: nextStatus })
     .eq("id", requestId);
 
   if (error) throw error;
-  return newCheckpoint;
+  return { checkpoint: newCheckpoint, status: nextStatus, completed: willComplete };
 }
 
 // Make all async functions globally available for event handlers
 window.updateStatus = updateStatus;
 window.advanceCheckpoint = advanceCheckpoint;
 window.sendProgressUpdate = sendProgressUpdate;
+window.sendStatusUpdate = sendStatusUpdate;
 
 function getStagesForCategory(category) {
   return CHECKPOINT_STAGES[category] || CHECKPOINT_STAGES.other;
@@ -239,6 +256,10 @@ function renderRequests(items) {
       advBtn.textContent = `→ ${stages[checkpoint + 1].label}`;
       advBtn.dataset.requestId = String(item.id);
       advBtn.dataset.currentCheckpoint = String(checkpoint);
+      advBtn.dataset.maxStage = String(maxStage);
+      advBtn.dataset.currentStatus = item.status;
+      advBtn.dataset.nextStageLabel = stages[checkpoint + 1].label;
+      advBtn.dataset.reachesFinal = String(checkpoint + 1 >= maxStage);
       controls.appendChild(advBtn);
     } else if (item.status === "completed") {
       const done = document.createElement("span");
@@ -280,11 +301,31 @@ function renderRequests(items) {
     btn.addEventListener("click", async () => {
       const requestId = Number(btn.dataset.requestId);
       const currentCheckpoint = Number(btn.dataset.currentCheckpoint);
+      const maxStage = Number(btn.dataset.maxStage);
+      const currentStatus = btn.dataset.currentStatus || "active";
+      const nextStageLabel = btn.dataset.nextStageLabel || "next checkpoint";
+      const reachesFinal = btn.dataset.reachesFinal === "true";
+
       try {
         btn.disabled = true;
         btn.textContent = "Advancing...";
-        await window.advanceCheckpoint(requestId, currentCheckpoint);
-        setFeedback("Checkpoint advanced successfully.");
+        const result = await window.advanceCheckpoint(requestId, currentCheckpoint, maxStage, currentStatus);
+
+        if (result.completed) {
+          await window.sendStatusUpdate(
+            requestId,
+            "completed",
+            "Your request reached the final checkpoint and is now completed."
+          );
+          setFeedback("Checkpoint advanced and request automatically marked completed. Completion update sent.");
+        } else {
+          const progressMessage = reachesFinal
+            ? "Your request reached the final stage and is pending completion review."
+            : `Progress update: moved to ${nextStageLabel}.`;
+          await window.sendProgressUpdate(requestId, progressMessage);
+          setFeedback("Checkpoint advanced successfully and update sent.");
+        }
+
         await loadRequestsAndNotifications();
       } catch (error) {
         setFeedback(error.message || "Unable to advance checkpoint.");

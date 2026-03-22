@@ -9,6 +9,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
+const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren-music-services.netlify.app").replace(/\/$/, "");
 const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
 
 if (!supabaseUrl || !serviceRoleKey) {
@@ -111,7 +112,7 @@ Deno.serve(async (request: Request) => {
             <p><strong>User ID:</strong> ${requestRow.user_id}</p>
           </div>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="https://maxcren.com/admin.html" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
+            <a href="${siteUrl}/admin.html" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
           </div>
           <p style="color: #666; font-size: 12px;">This is an automated notification from Maxcren Music Services.</p>
         </div>

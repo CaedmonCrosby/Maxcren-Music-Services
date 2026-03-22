@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Role overview and application information for careers at Maxcren Music Services.">
+  <title>Job Details | Maxcren Music Services</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --panel: #171717;
+      --panel-soft: #1e1e1e;
+      --text: #e7e7e7;
+      --text-soft: #b1b1b1;
+      --accent-red: #ff2d55;
+      --accent-green: #00ff9d;
+      --border: rgba(255, 255, 255, 0.12);
+      --transition: all 0.25s ease;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255, 45, 85, 0.12), transparent 28%),
+        radial-gradient(circle at 80% 10%, rgba(0, 255, 157, 0.1), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 5%;
+      background: rgba(12, 12, 12, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .logo {
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-soft);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.92rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+      padding: 0.5rem 0.85rem;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: white;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 5% 3rem;
+    }
+
+    .hero {
+      background: linear-gradient(150deg, rgba(255, 45, 85, 0.12), rgba(0, 255, 157, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .meta-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent-green);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.09em;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    h1 {
+      margin: 0;
+      color: white;
+      font-size: clamp(1.7rem, 4.2vw, 2.6rem);
+      line-height: 1.15;
+    }
+
+    .hero-sub {
+      margin: 0.8rem 0 1rem;
+      color: #f0f0f0;
+      line-height: 1.6;
+      max-width: 860px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin: 0 0 1rem;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f4f4f4;
+      border-radius: 999px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.82rem;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 999px;
+      padding: 0.65rem 1rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      color: #131313;
+      background: var(--accent-green);
+      border-color: rgba(0, 255, 157, 0.5);
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-secondary {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.38);
+      color: white;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem 1rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.05rem;
+      color: white;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.15rem;
+      color: var(--text-soft);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .small-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .info-item {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--panel-soft);
+      border-radius: 12px;
+      padding: 0.75rem;
+    }
+
+    .info-item strong {
+      display: block;
+      color: white;
+      margin-bottom: 0.25rem;
+      font-size: 0.83rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .info-item span {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .section-divider {
+      height: 1px;
+      margin: 1.1rem 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+    }
+
+    .disclaimer {
+      font-size: 0.82rem;
+      color: #c6c6c6;
+      line-height: 1.6;
+      margin-top: 0.75rem;
+    }
+
+    footer {
+      padding: 1.4rem 5% 2.2rem;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { align-items: flex-start; flex-direction: column; gap: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Maxcren Music Services</a>
+    <div class="nav-links">
+      <a href="jobs.html">All jobs</a>
+      <a href="about.html">About</a>
+      <a href="mixing-mastering.html">Services</a>
+    </div>
+  </nav>
+
+  <main class="page" id="job-content" aria-live="polite"></main>
+
+  <footer>
+    <p>&copy; 2026 Maxcren Music Services. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const JOBS = {
+      "audio-engineer": {
+        department: "Audio Production",
+        title: "Audio Engineer (Mixing & Mastering)",
+        location: "Remote",
+        type: "Contract / Part-time to Full-time",
+        compensation: "Competitive per-project pay; scaled by experience and output quality",
+        schedule: "Flexible with response-time expectations",
+        overview: "Own artist-facing mixing and mastering outcomes from intake through delivery. This role requires production judgment, technical consistency, and dependable revision workflow handling.",
+        responsibilities: [
+          "Perform high-quality mixing and mastering across multiple genres while preserving artist intent.",
+          "Standardize delivery specs for streaming readiness, loudness targets, format exports, and file naming.",
+          "Handle revision rounds quickly with clear communication and documented changes.",
+          "Flag source-material issues early and provide corrective guidance to clients and support staff.",
+          "Maintain internal quality benchmarks and contribute to process improvements."
+        ],
+        requirements: [
+          "Demonstrable professional experience in mixing and mastering.",
+          "Strong command of EQ, dynamics, stereo imaging, limiting, and translation checks.",
+          "Portfolio of released work with clear credits or verifiable client references.",
+          "Reliable turnaround discipline and accurate revision tracking.",
+          "Comfort working inside defined process, quality, and communication standards."
+        ],
+        preferred: [
+          "Experience with artist onboarding or client support collaboration.",
+          "Familiarity with delivery expectations across DSPs and distribution pipelines.",
+          "Experience mentoring junior engineers or documenting technical best practices."
+        ],
+        applySubject: "Application - Audio Engineer (Mixing & Mastering)"
+      },
+      "metadata-compliance": {
+        department: "Compliance",
+        title: "Music Metadata & Compliance Specialist (ISRC/UPC handling)",
+        location: "Remote",
+        type: "Contract / Full-time",
+        compensation: "Role-dependent monthly compensation with performance review milestones",
+        schedule: "Core overlap hours required",
+        overview: "Ensure release metadata, identifiers, and catalog records are accurate before downstream delivery. You will protect release integrity by enforcing compliance and reducing preventable errors.",
+        responsibilities: [
+          "Validate ISRC/UPC assignments, release metadata, credits, and version labels.",
+          "Audit submission packets for policy and platform compliance before handoff.",
+          "Coordinate with support and engineering when metadata rules require tooling adjustments.",
+          "Maintain internal checklists, exception logs, and compliance documentation.",
+          "Investigate recurring metadata failures and recommend process fixes."
+        ],
+        requirements: [
+          "Hands-on experience with music metadata standards and digital release workflows.",
+          "Detail-oriented QA habits and ability to catch edge-case inconsistencies.",
+          "Strong written communication for escalation notes and handoff documentation.",
+          "Ability to manage multiple release timelines with low error tolerance.",
+          "Verifiable prior role exposure in operations, label, distributor, or similar environment."
+        ],
+        preferred: [
+          "Experience working with distributor dashboards and partner delivery tooling.",
+          "Comfort with spreadsheet-based QA and lightweight automation.",
+          "Prior collaboration with legal/compliance stakeholders."
+        ],
+        applySubject: "Application - Music Metadata & Compliance Specialist"
+      },
+      "submission-support": {
+        department: "Support",
+        title: "Submission Reviewer / Customer Support Agent",
+        location: "Remote",
+        type: "Full-time / Shift-based coverage",
+        compensation: "Base pay with performance incentives tied to quality and resolution speed",
+        schedule: "Rotational coverage across business hours",
+        overview: "Serve as a frontline operator for submission review and customer support. You will help artists move smoothly through intake, payment, and delivery with accurate responses and clean escalation.",
+        responsibilities: [
+          "Review incoming submissions for completeness, correctness, and processing readiness.",
+          "Respond to customer questions with clear policy-aligned next steps.",
+          "Escalate technical, billing, or delivery issues with complete context.",
+          "Track ticket quality metrics and contribute to support knowledge base updates.",
+          "Maintain consistent tone, response quality, and SLA adherence."
+        ],
+        requirements: [
+          "Prior customer support experience in digital services, media, or SaaS.",
+          "High written communication quality and structured troubleshooting habits.",
+          "Ability to triage effectively and prioritize urgent user-impacting issues.",
+          "Comfort learning basic technical workflows used by product and operations teams.",
+          "Proof of prior professional work quality via references or documented outcomes."
+        ],
+        preferred: [
+          "Background in music workflows, artist support, or creator-focused products.",
+          "Experience with support tooling (ticketing, macros, escalation pipelines).",
+          "Knowledge of common audio file and delivery issues."
+        ],
+        applySubject: "Application - Submission Reviewer / Customer Support Agent"
+      },
+      "distribution-integrations": {
+        department: "Integrations",
+        title: "Distribution Integration Engineer (Spotify / Apple Music API partnerships)",
+        location: "Remote",
+        type: "Contract / Full-time",
+        compensation: "Competitive engineering compensation tied to scope and impact",
+        schedule: "Flexible with release-cycle deadlines",
+        overview: "Build and maintain integration pathways that connect submission operations with distribution and platform partner workflows. Reliability, observability, and clean data contracts are critical in this role.",
+        responsibilities: [
+          "Develop and maintain API integrations for partner data exchange and release synchronization.",
+          "Design validation pipelines to prevent malformed or non-compliant delivery payloads.",
+          "Improve resiliency using retries, idempotency, and clear failure-state handling.",
+          "Document partner constraints and provide implementation guidance to internal teams.",
+          "Work with operations and support to reduce recurring integration incidents."
+        ],
+        requirements: [
+          "Strong practical engineering experience with REST APIs and integration architecture.",
+          "Experience with asynchronous workflows, queues, and robust error handling.",
+          "Ability to reason about data contracts, schema evolution, and backward compatibility.",
+          "Clear technical writing and collaboration across non-engineering stakeholders.",
+          "Evidence of production-level integration work in previous roles."
+        ],
+        preferred: [
+          "Experience in music, media, fintech, or other regulated data environments.",
+          "Familiarity with monitoring and incident-response workflows.",
+          "Knowledge of release metadata structures and DSP delivery expectations."
+        ],
+        applySubject: "Application - Distribution Integration Engineer"
+      },
+      "full-stack-developer": {
+        department: "Engineering",
+        title: "Full-stack Developer (Supabase, Netlify, JavaScript focus)",
+        location: "Remote",
+        type: "Contract with path to long-term role",
+        compensation: "Scope-based compensation with growth path tied to sustained delivery",
+        schedule: "Flexible with sprint and deployment milestones",
+        overview: "Extend Maxcren's customer portal and internal tooling using practical full-stack JavaScript patterns. This role spans frontend UX, backend functions, and operational reliability in a lean production environment.",
+        responsibilities: [
+          "Ship features across frontend pages, Supabase workflows, and Netlify edge/serverless functions.",
+          "Improve dashboard, submission, auth, and admin experiences with minimal regressions.",
+          "Harden data validation, authorization checks, and role-sensitive flows.",
+          "Write maintainable code and documentation that supports handoff and iteration.",
+          "Collaborate with support and operations to convert recurring pain points into product improvements."
+        ],
+        requirements: [
+          "Professional experience building and shipping full-stack JavaScript applications.",
+          "Working knowledge of Supabase/Postgres, auth concepts, and API-based architecture.",
+          "Experience deploying and troubleshooting on Netlify or equivalent serverless platforms.",
+          "Ability to work safely in an existing codebase without unnecessary churn.",
+          "Demonstrable record of shipping production features with measurable outcomes."
+        ],
+        preferred: [
+          "Experience with RLS policies, migration workflows, and webhook/integration pipelines.",
+          "Comfort with lightweight product analytics and release monitoring.",
+          "Background in music-tech, creator economy, or subscription product environments."
+        ],
+        applySubject: "Application - Full-stack Developer"
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const roleKey = params.get("role") || "";
+    const role = JOBS[roleKey];
+
+    function listHtml(items) {
+      return `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+    }
+
+    const mount = document.getElementById("job-content");
+
+    if (!role) {
+      document.title = "Job Details | Maxcren Music Services";
+      mount.innerHTML = `
+        <section class="hero">
+          <p class="meta-kicker"><i class="fa-solid fa-circle-exclamation"></i> Role not found</p>
+          <h1>This job listing is unavailable.</h1>
+          <p class="hero-sub">The role may have moved or the link may be incomplete. Browse current openings from the jobs page.</p>
+          <div class="cta-row">
+            <a class="btn btn-secondary" href="jobs.html"><i class="fa-solid fa-arrow-left"></i> Back to all jobs</a>
+          </div>
+        </section>
+      `;
+    } else {
+      const encodedSubject = encodeURIComponent(role.applySubject);
+      const applyMailto = `mailto:careers@maxcren.com?subject=${encodedSubject}`;
+      document.title = `${role.title} | Maxcren Careers`;
+
+      mount.innerHTML = `
+        <section class="hero">
+          <p class="meta-kicker"><i class="fa-solid fa-briefcase"></i> ${role.department}</p>
+          <h1>${role.title}</h1>
+          <p class="hero-sub">${role.overview}</p>
+          <div class="chip-row">
+            <span class="chip"><i class="fa-solid fa-location-dot"></i> ${role.location}</span>
+            <span class="chip"><i class="fa-solid fa-business-time"></i> ${role.type}</span>
+            <span class="chip"><i class="fa-solid fa-coins"></i> ${role.compensation}</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="${applyMailto}" target="_blank"><i class="fa-solid fa-paper-plane"></i> Apply by email</a>
+            <a class="btn btn-secondary" href="jobs.html"><i class="fa-solid fa-arrow-left"></i> Back to all jobs</a>
+          </div>
+        </section>
+
+        <section class="layout">
+          <div>
+            <article class="card">
+              <h2>Key Responsibilities</h2>
+              ${listHtml(role.responsibilities)}
+            </article>
+
+            <article class="card">
+              <h2>Required Qualifications</h2>
+              ${listHtml(role.requirements)}
+            </article>
+
+            <article class="card">
+              <h2>Preferred Qualifications</h2>
+              ${listHtml(role.preferred)}
+            </article>
+
+            <article class="card">
+              <h2>Application Checklist</h2>
+              <ul>
+                <li>Use this role title in your email subject line.</li>
+                <li>Attach a current resume (PDF preferred).</li>
+                <li>Include portfolio links, samples, or shipped work evidence.</li>
+                <li>Add concise notes describing your direct contribution to prior work.</li>
+                <li>Include references, certifications, credits, or other verifiable proof where relevant.</li>
+              </ul>
+            </article>
+          </div>
+
+          <aside>
+            <article class="card">
+              <h2>Role Snapshot</h2>
+              <div class="small-grid">
+                <div class="info-item"><strong>Department</strong><span>${role.department}</span></div>
+                <div class="info-item"><strong>Location</strong><span>${role.location}</span></div>
+                <div class="info-item"><strong>Employment Type</strong><span>${role.type}</span></div>
+                <div class="info-item"><strong>Compensation</strong><span>${role.compensation}</span></div>
+                <div class="info-item"><strong>Schedule</strong><span>${role.schedule}</span></div>
+              </div>
+              <div class="section-divider"></div>
+              <a class="btn btn-primary" href="${applyMailto}" target="_blank"><i class="fa-solid fa-paper-plane"></i> Start application</a>
+            </article>
+
+            <article class="card">
+              <h2>Hiring Process</h2>
+              <ul>
+                <li>Initial screening for role alignment and qualification evidence.</li>
+                <li>Practical review of portfolio or technical samples.</li>
+                <li>Short interview focused on real-world execution and communication.</li>
+                <li>Final decision and offer discussion for qualified candidates.</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <h2>Equal Opportunity & Privacy</h2>
+              <p>Maxcren Music Services evaluates candidates based on role requirements, relevant experience, and demonstrated capability. Candidate information is used only for recruitment decisions and operational hiring records.</p>
+              <p class="disclaimer">By applying, you confirm the information you provide is accurate and that supporting qualifications can be verified if requested.</p>
+            </article>
+          </aside>
+        </section>
+      `;
+    }
+  </script>
+</body>
+</html>

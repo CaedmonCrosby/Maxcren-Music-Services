@@ -11,7 +11,15 @@ interface NotifyPayload {
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
+const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
+const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
 const WEBHOOK_TIMEOUT_MS = 10_000;
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
@@ -21,26 +29,37 @@ const admin = createClient(supabaseUrl, serviceRoleKey);
 
 Deno.serve(async (request: Request) => {
   try {
+    if (request.method === "OPTIONS") {
+      return new Response("ok", { headers: corsHeaders });
+    }
+
     if (request.method !== "POST") {
-      return new Response("Method not allowed", { status: 405 });
+      return new Response("Method not allowed", { status: 405, headers: corsHeaders });
     }
 
     const payload = (await request.json()) as NotifyPayload;
     if (!payload?.request_id || (!payload?.status && !payload?.progress_update)) {
-      return new Response(JSON.stringify({ error: "Invalid payload - must include request_id and either status or progress_update" }), { status: 400 });
+      return new Response(
+        JSON.stringify({ error: "Invalid payload - must include request_id and either status or progress_update" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const { data: requestRow, error: requestError } = await admin
       .from("service_requests")
-      .select("id, user_id, title, status, notify_by_email")
+      .select("id, user_id, title, status, notify_by_email, category")
       .eq("id", payload.request_id)
       .single();
 
     if (requestError || !requestRow) {
       return new Response(JSON.stringify({ error: requestError?.message || "Request not found" }), {
         status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const { data: userLookup } = await admin.auth.admin.getUserById(requestRow.user_id);
+    const userEmail = userLookup?.user?.email || null;
 
     const { data: profile } = await admin
       .from("profiles")
@@ -74,8 +93,8 @@ Deno.serve(async (request: Request) => {
           body: JSON.stringify({
             type: payload.type || "status_update",
             user_id: requestRow.user_id,
-            user_email: user?.user?.email,
-            user_name: profile?.full_name || profile?.username || user?.user?.email,
+            user_email: userEmail,
+            user_name: userEmail,
             request_id: requestRow.id,
             title: requestRow.title,
             category: requestRow.category,
@@ -94,9 +113,51 @@ Deno.serve(async (request: Request) => {
       }
     }
 
+    if (channel === "email" && !notifyWebhookUrl && resendApiKey && userEmail) {
+      try {
+        const updateLine = payload.progress_update
+          ? `<p style=\"margin:0 0 10px;\"><strong>Update:</strong> ${payload.progress_update}</p>`
+          : "";
+        const statusLine = payload.status
+          ? `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> ${payload.status}</p>`
+          : "";
+
+        const resendResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [userEmail],
+            subject: `Service update: ${requestRow.title}`,
+            html: `
+              <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;padding:20px;background:#0f172a;color:#e2e8f0;">
+                <h2 style="margin:0 0 12px;color:#ffffff;">Your service request was updated</h2>
+                <p style="margin:0 0 10px;"><strong>Request:</strong> ${requestRow.title}</p>
+                <p style="margin:0 0 10px;"><strong>Category:</strong> ${requestRow.category || "other"}</p>
+                ${statusLine}
+                ${updateLine}
+                <p style="margin:16px 0 0;color:#94a3b8;">Log in to your dashboard for full details.</p>
+              </div>
+            `,
+          }),
+        });
+
+        deliveryStatus = resendResponse.ok ? "sent" : "failed";
+        providerResponse = await resendResponse.text();
+      } catch (error) {
+        deliveryStatus = "failed";
+        providerResponse = error instanceof Error ? error.message : "Resend request failed";
+      }
+    }
+
     if (channel === "email" && !notifyWebhookUrl) {
-      // No provider configured yet; keep event as queued for visibility.
-      deliveryStatus = "queued";
+      // If no provider is configured at all, keep event as queued for visibility.
+      if (!resendApiKey || !userEmail) {
+        deliveryStatus = "queued";
+      }
     }
 
     const { error: eventError } = await admin.from("notification_events").insert({
@@ -111,7 +172,10 @@ Deno.serve(async (request: Request) => {
     });
 
     if (eventError) {
-      return new Response(JSON.stringify({ error: eventError.message }), { status: 500 });
+      return new Response(JSON.stringify({ error: eventError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     return new Response(
@@ -120,14 +184,14 @@ Deno.serve(async (request: Request) => {
         channel,
         delivery_status: deliveryStatus,
       }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
     return new Response(
       JSON.stringify({
         error: error instanceof Error ? error.message : "Unexpected error",
       }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

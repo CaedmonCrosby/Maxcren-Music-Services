@@ -7,15 +7,15 @@
   <meta name="keywords" content="music mastering, professional mastering, audio mastering, music production, Maxcren Music Services">
   <meta property="og:title" content="Maxcren Music Services – Professional Music Mastering">
   <meta property="og:description" content="Expert mastering with unlimited revisions. Pay only when satisfied. Elevate your tracks today.">
-  <meta property="og:image" content="https://maxcren.com/og-image.jpg">
-  <meta property="og:url" content="https://maxcren.com">
+  <meta property="og:image" content="/og-image.jpg">
+  <meta property="og:url" content="/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Maxcren Music Services – Professional Mastering">
   <meta name="twitter:description" content="Mastering by Maxcren Music Services. Unlimited revisions. Submit now.">
-  <meta name="twitter:image" content="https://maxcren.com/og-image.jpg">
+  <meta name="twitter:image" content="/og-image.jpg">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://maxcren.com">
+  <link rel="canonical" href="/">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <title>Professional Music Services | Mastering by Maxcren Music Services – Maxcren Music Services</title>
   
@@ -90,42 +90,9 @@
       color:var(--text-soft); text-decoration:none; font-weight:500; font-size:1rem; position:relative;
       transition:var(--transition);
     }
-    .nav-links a,
-    .login-link,
-    #user-btn,
-    #login-btn {
-      color: var(--text-soft);
-      text-decoration: none;
-      font-weight: 500;
-      position: relative;
-      transition: color 0.3s ease;
-    }
-
-    .nav-links a:hover,
-    .login-link:hover,
-    #user-btn:hover,
-    #login-btn:hover {
-      color: white;
-    }
-
-    .nav-links a::after,
-    .login-link::after,
-    #user-btn::after {
-      content: '';
-      position: absolute;
-      bottom: -6px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
-      transition: width 0.4s ease;
-    }
-
-    .nav-links a:hover::after,
-    .login-link:hover::after,
-    #user-btn:hover::after {
-      width: 100%;
-    }
+    .nav-links a:hover { color:white; }
+    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
+    .nav-links a:hover::after { width:100%; }
 
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
     .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
@@ -218,7 +185,29 @@
     .btn-learn { background:transparent; border:2px solid var(--accent-green); color:var(--accent-green); }
     .btn-learn:hover { background:var(--accent-green); color:black; transform:translateY(-3px); }
 
-    .section { padding:140px 5% 100px; }
+    .section { padding:110px 5% 85px; }
+    .section-tight { padding:80px 5% 64px; }
+    .section-shell { max-width: 1200px; margin: 0 auto; }
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green);
+      border: 1px solid rgba(0, 255, 157, 0.25);
+      border-radius: 999px;
+      padding: 0.32rem 0.7rem;
+      margin-bottom: 0.9rem;
+      font-weight: 700;
+    }
+    .section-intro {
+      max-width: 760px;
+      margin: 0 auto 2rem;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
     h2 {
       font-size:clamp(2.8rem,6vw,4.8rem); font-weight:800; text-align:center; margin-bottom:3rem;
       background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
@@ -245,6 +234,163 @@
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent-green); }
     .form-group textarea { min-height:clamp(100px,20vw,120px); resize:vertical; font-family:inherit; }
     iframe { width:100%; height:1200px; border:none; border-radius:16px; }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+    .how-step {
+      background: rgba(20, 20, 20, 0.75);
+      border: 1px solid #252525;
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .how-step::before {
+      content: "";
+      position: absolute;
+      inset: auto -35% -40% auto;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(0, 255, 157, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .step-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #0b0b0b;
+      background: linear-gradient(90deg, var(--accent-green), #77ffd0);
+      margin-bottom: 0.9rem;
+    }
+    .how-step h3 { color: #fff; font-size: 1.05rem; margin-bottom: 0.55rem; }
+    .how-step p { color: var(--text-soft); font-size: 0.95rem; line-height: 1.55; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.3rem;
+    }
+    .service-card {
+      background: linear-gradient(155deg, rgba(19, 19, 19, 0.96) 0%, rgba(15, 15, 15, 0.98) 100%);
+      border: 1px solid #292929;
+      border-radius: 18px;
+      padding: 1.9rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: #3a3a3a;
+    }
+    .service-pill {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #0f0f0f;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent-red), #ff6d8d);
+      margin-bottom: 1rem;
+    }
+    .service-card h3 { font-size: 1.45rem; color: #fff; margin-bottom: 0.65rem; }
+    .service-card .price { color: var(--accent-green); font-weight: 700; margin-bottom: 0.8rem; }
+    .service-card p { color: var(--text-soft); margin-bottom: 1rem; line-height: 1.55; }
+    .service-card ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem; }
+    .service-card li {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      padding-left: 1rem;
+      position: relative;
+    }
+    .service-card li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+    }
+    .service-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 0.7rem;
+      padding-top: 1.1rem;
+      flex-wrap: wrap;
+    }
+    .service-link {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      transition: var(--transition);
+    }
+    .service-link:hover { color: var(--accent-green); border-color: var(--accent-green); }
+    .pricing-note-inline {
+      margin: 1.5rem auto 0;
+      color: var(--text-soft);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    .split-cta {
+      padding: 2rem;
+      border-radius: 20px;
+      border: 1px solid #2a2a2a;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(255, 45, 85, 0.16) 0%, transparent 35%),
+        radial-gradient(circle at 92% 90%, rgba(0, 255, 157, 0.16) 0%, transparent 35%),
+        #121212;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .split-cta h3 { color: #fff; font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 0.6rem; }
+    .split-cta p { color: var(--text-soft); max-width: 680px; }
+    .split-cta-actions {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .dashboard-preview {
+      display: none;
+      border: 1px solid #293432;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(11, 18, 17, 0.95), rgba(17, 17, 17, 0.95));
+      padding: 1.5rem;
+    }
+    .dashboard-preview.active { display: block; }
+    .dashboard-preview h3 { color: #fff; margin-bottom: 0.8rem; }
+    .dashboard-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+    .dashboard-preview-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0.95rem;
+    }
+    .dashboard-preview-item strong { color: #fff; display: block; margin-bottom: 0.35rem; }
+    .dashboard-preview-item span { color: var(--text-soft); font-size: 0.9rem; }
 
     .policy-modal {
       display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center;
@@ -370,6 +516,11 @@
       .form-column-title { font-size:1.3rem; }
       .form-column-box { padding:1.5rem; }
       h2 { font-size:clamp(2rem,5vw,4rem); margin-bottom:2rem; }
+      .how-grid { grid-template-columns: 1fr 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .split-cta { grid-template-columns: 1fr; padding: 1.35rem; }
+      .split-cta-actions { justify-content: flex-start; }
+      .dashboard-preview-grid { grid-template-columns: 1fr; }
       .support-footer-layout { gap:40px; }
       .support-footer-brand { flex-basis:100%; max-width:none; }
       .support-footer-links {
@@ -409,49 +560,13 @@
       .hero-buttons { flex-direction:column; width:100%; }
       .hero-buttons > * { width:100%; }
       .hero p { padding:0 1rem; }
-      nav { padding:0.8rem 5%; flex-direction:row; flex-wrap:wrap; }
+      .how-grid { grid-template-columns: 1fr; }
       .logo { font-size:1.2rem; }
       .support-footer-layout { gap:32px; }
       .support-footer-links {
         grid-template-columns:minmax(0, 1fr);
         gap:24px;
       }
-      .login-link {
-        font-weight: 500;
-        text-decoration: none;
-        position: relative;
-        transition: color 0.25s ease;
-        margin-left: 1rem;
-      }
-    }
-
-    .login-link:hover,
-    .login-link:focus {
-      color: white;
-      text-decoration: none;
-    }
-
-    .login-link::after {
-      content: '';
-      position: absolute;
-      bottom: -6px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
-      transition: width var(--transition);
-    }
-
-    .login-link:hover::after {
-      width: 100%;
-    }
-
-    .nav-links {
-      gap: 2rem;
-    }
-
-    .nav-links > *:last-child {
-      margin-left: 1rem;
     }
 
     #netlify-identity-widget {
@@ -572,6 +687,134 @@
   </div>
 </section>
 
+<section class="section section-tight" id="how-it-works">
+  <div class="section-shell">
+  <div style="text-align:center;">
+    <span class="section-kicker">Simple Workflow</span>
+  </div>
+  <h2>How It Works</h2>
+  <p class="section-intro">From first upload to final release, every step is clear so you always know what happens next.</p>
+  <div class="how-grid">
+    <article class="how-step">
+      <span class="step-index">1</span>
+      <h3>Submit Your Track</h3>
+      <p>Send your stems or final mix with notes. We review every request before we start.</p>
+    </article>
+    <article class="how-step">
+      <span class="step-index">2</span>
+      <h3>We Engineer Your Sound</h3>
+      <p>Choose mastering, full mixing/mastering, or copyright filing support based on your release.</p>
+    </article>
+    <article class="how-step">
+      <span class="step-index">3</span>
+      <h3>Review and Revise</h3>
+      <p>Get updates quickly, request revisions, and approve only when you are fully satisfied.</p>
+    </article>
+    <article class="how-step">
+      <span class="step-index">4</span>
+      <h3>Release with Confidence</h3>
+      <p>Receive your deliverables and tracking updates in your dashboard for downloads and records.</p>
+    </article>
+  </div>
+  </div>
+</section>
+
+<section class="section section-tight" id="services-overview">
+  <div class="section-shell">
+  <div style="text-align:center;">
+    <span class="section-kicker">Built for Artists</span>
+  </div>
+  <h2>Services and Pricing Overview</h2>
+  <p class="section-intro">Pick a lane now and expand later. You can combine audio production and copyright support in one release cycle.</p>
+  <div class="services-grid">
+    <article class="service-card">
+      <span class="service-pill">Mastering</span>
+      <h3>Mastering</h3>
+      <div class="price">Starting at $79 / track</div>
+      <p>Polished loudness, tonal balance, and release-ready masters with unlimited revisions.</p>
+      <ul>
+        <li>Fast turnaround with revision rounds</li>
+        <li>Streaming-ready exports</li>
+        <li>Perfect for singles and EPs</li>
+      </ul>
+      <div class="service-actions">
+        <a href="#submit" class="service-link">Start mastering request</a>
+      </div>
+    </article>
+    <article class="service-card">
+      <span class="service-pill">Mixing</span>
+      <h3>Mixing + Mastering</h3>
+      <div class="price">Starting at $199 / song</div>
+      <p>Full mix sessions plus final master for artists who want a single end-to-end process.</p>
+      <ul>
+        <li>Detailed mix notes and creative direction</li>
+        <li>Vocal polish and instrument balance</li>
+        <li>Ideal for commercial-ready releases</li>
+      </ul>
+      <div class="service-actions">
+        <a href="mixing-mastering.html" class="service-link">See full mixing packages</a>
+      </div>
+    </article>
+    <article class="service-card">
+      <span class="service-pill">Copyright</span>
+      <h3>Copyright Filing</h3>
+      <div class="price">Starting at $199 (fees included)</div>
+      <p>Administrative U.S. copyright filing support with ownership checks and status tracking.</p>
+      <ul>
+        <li>Single and group filing options</li>
+        <li>Includes review before submission</li>
+        <li>Bundle discount with mastering</li>
+      </ul>
+      <div class="service-actions">
+        <a href="copyright.html" class="service-link">Start copyright filing</a>
+      </div>
+    </article>
+  </div>
+  <p class="pricing-note-inline">Final quote depends on track count, revisions, and release complexity. No surprise fees.</p>
+  </div>
+</section>
+
+<section class="section section-tight" id="quick-cta">
+  <div class="section-shell">
+  <div class="split-cta">
+    <div>
+      <h3>Ready to move your release forward?</h3>
+      <p>Use one flow for audio production and another for legal protection. You can start with either and bundle later.</p>
+    </div>
+    <div class="split-cta-actions">
+      <a href="#submit" class="btn btn-submit">Submit Track</a>
+      <a href="copyright.html" class="btn btn-learn">Start Copyright Filing</a>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="section section-tight" id="client-dashboard-preview">
+  <div class="section-shell">
+  <div id="dashboard-preview" class="dashboard-preview" aria-live="polite">
+    <h3>Client Dashboard Preview</h3>
+    <p style="color:var(--text-soft);">You are signed in. Jump into your dashboard to track submissions, grab deliverables, and review billing updates.</p>
+    <div class="dashboard-preview-grid">
+      <div class="dashboard-preview-item">
+        <strong>Track Submissions</strong>
+        <span>See pending, active, and completed requests at a glance.</span>
+      </div>
+      <div class="dashboard-preview-item">
+        <strong>Deliverables</strong>
+        <span>Download final masters and attached files from one place.</span>
+      </div>
+      <div class="dashboard-preview-item">
+        <strong>Invoices</strong>
+        <span>Keep payment status and order history organized per project.</span>
+      </div>
+    </div>
+    <div style="margin-top:1rem;">
+      <a href="dashboard.html" class="btn btn-submit">Open Dashboard</a>
+    </div>
+  </div>
+  </div>
+</section>
+
 <section class="section" id="submit">
   <h2 class="translate" data-key="upload_h2">Upload Your Track</h2>
   <button id="policyBtn" class="btn btn-learn translate" data-key="policy_btn" style="margin: 1.5rem auto; display:block;">View Submission Policy</button>
@@ -584,6 +827,7 @@
           <p class="form-column-desc">Get professional mastering with unlimited revisions. Pay only when satisfied.</p>
         </div>
         <form name="mastering-submission" method="POST" data-netlify="true" enctype="multipart/form-data">
+          <input type="hidden" name="form-name" value="mastering-submission">
           <div class="form-group">
             <label for="email">Email Address *</label>
             <input type="email" id="email" name="email" required>
@@ -724,7 +968,7 @@
         <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">COMPANY</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="about.html" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
-          <li><a href="cdn-cgi/l/email-protection#debdbfbbbabdacb1ad9eb9b3bfb7b2f0bdb1b3" target="_blank" class="footer-link translate" data-key="footer_contact">Contact</a></li>
+          <li><a href="jobs.html" class="footer-link">Jobs</a></li>
         </ul>
       </div>
 
@@ -1098,6 +1342,22 @@ initPublicRequestSubmission({
     return parts.join('\n');
   },
 });
+</script>
+<script type="module">
+import { getSession } from "./js/supabase-client.js";
+
+const preview = document.getElementById("dashboard-preview");
+if (preview) {
+  getSession()
+    .then((session) => {
+      if (session) {
+        preview.classList.add("active");
+      }
+    })
+    .catch(() => {
+      preview.classList.remove("active");
+    });
+}
 </script>
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>

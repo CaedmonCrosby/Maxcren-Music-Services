@@ -229,10 +229,16 @@
 
     .back-home {
       display: inline-block;
-      margin-top: 1rem;
       color: var(--muted);
       text-decoration: none;
       font-size: 0.9rem;
+    }
+
+    .pitch-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
     }
 
     .back-home:hover { color: var(--text); }
@@ -267,7 +273,10 @@
         <li>Choose email updates or portal-only tracking</li>
         <li>Save customer details for faster repeat service</li>
       </ul>
-      <a class="back-home" href="index.html">Back to homepage</a>
+      <div class="pitch-links">
+        <a class="back-home" href="index.html">Back to homepage</a>
+        <a class="back-home" href="jobs.html">View open jobs</a>
+      </div>
       </section>
 
       <section class="panel" aria-label="Authentication panel">

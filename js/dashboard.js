@@ -267,7 +267,7 @@ function buildStageTracker(request) {
     step.className = "stage-step";
 
     const completed = isCompleted || (isActive && index < checkpoint);
-    const current = (isActive && index === checkpoint) || (!isActive && index === 0);
+    const current = (isActive && index === checkpoint) || (!isActive && !isCompleted && index === 0);
 
     if (completed) {
       step.classList.add("is-completed");
