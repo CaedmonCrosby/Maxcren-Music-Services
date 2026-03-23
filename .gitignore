@@ -1,0 +1,32 @@
+# Supabase CLI binaries
+supabase.exe
+supabase_cli.tar.gz
+
+# Supabase temp files
+supabase/.temp/
+
+# Node modules
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Build outputs
+dist/
+build/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
