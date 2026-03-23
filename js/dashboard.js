@@ -101,6 +101,9 @@ const elements = {
   profileForm: document.getElementById("profile-form"),
   requestList: document.getElementById("request-list"),
   requestsBody: document.getElementById("requests-body"),
+  overallProgressFill: document.getElementById("overall-progress-fill"),
+  overallProgressPercent: document.getElementById("overall-progress-percent"),
+  overallProgressCopy: document.getElementById("overall-progress-copy"),
   statusCounts: document.getElementById("status-counts"),
   ticketAttachment: document.getElementById("ticket-attachment"),
   ticketFeedback: document.getElementById("ticket-feedback"),
@@ -365,6 +368,28 @@ function renderStatusSummary(requests) {
           year: "numeric",
         })
       : "No activity yet";
+  }
+
+  const totalRequests = requests.length;
+  const completedRequests = counts.completed;
+  const progressPercent = totalRequests > 0 ? Math.round((completedRequests / totalRequests) * 100) : 0;
+
+  if (elements.overallProgressFill) {
+    elements.overallProgressFill.style.width = `${progressPercent}%`;
+    elements.overallProgressFill.classList.toggle("is-empty", progressPercent === 0);
+
+    const track = elements.overallProgressFill.parentElement;
+    if (track) {
+      track.setAttribute("aria-valuenow", String(progressPercent));
+    }
+  }
+
+  if (elements.overallProgressPercent) {
+    elements.overallProgressPercent.textContent = `${progressPercent}%`;
+  }
+
+  if (elements.overallProgressCopy) {
+    elements.overallProgressCopy.textContent = `${completedRequests} of ${totalRequests} requests completed`;
   }
 
 }

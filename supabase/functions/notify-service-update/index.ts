@@ -27,6 +27,65 @@ if (!supabaseUrl || !serviceRoleKey) {
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 
+async function resolveUserEmail(userId: string) {
+  try {
+    const { data, error } = await admin.auth.admin.getUserById(userId);
+    if (error) {
+      console.error("Failed to look up user email:", error);
+      return null;
+    }
+    return data?.user?.email || null;
+  } catch (error) {
+    console.error("Unexpected user lookup failure:", error);
+    return null;
+  }
+}
+
+async function resolveProfile(userId: string) {
+  try {
+    const { data, error } = await admin
+      .from("profiles")
+      .select("id, preferred_contact, notify_by_email")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Failed to look up profile:", error);
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    console.error("Unexpected profile lookup failure:", error);
+    return null;
+  }
+}
+
+async function recordNotificationEvent(requestRow: { user_id: string; id: number }, channel: "email" | "portal", deliveryStatus: "queued" | "sent" | "failed", payload: NotifyPayload, providerResponse: unknown) {
+  try {
+    const { error } = await admin.from("notification_events").insert({
+      user_id: requestRow.user_id,
+      service_request_id: requestRow.id,
+      channel,
+      delivery_status: deliveryStatus,
+      payload: {
+        status: payload.status,
+        provider_response: providerResponse,
+      },
+    });
+
+    if (error) {
+      console.error("Failed to insert notification event:", error);
+      return error.message;
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Unexpected notification event failure:", error);
+    return error instanceof Error ? error.message : "Unexpected notification event failure";
+  }
+}
+
 Deno.serve(async (request: Request) => {
   try {
     if (request.method === "OPTIONS") {
@@ -58,14 +117,8 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    const { data: userLookup } = await admin.auth.admin.getUserById(requestRow.user_id);
-    const userEmail = userLookup?.user?.email || null;
-
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("id, preferred_contact, notify_by_email")
-      .eq("id", requestRow.user_id)
-      .maybeSingle();
+    const userEmail = await resolveUserEmail(requestRow.user_id);
+    const profile = await resolveProfile(requestRow.user_id);
 
     const preferredContact = profile?.preferred_contact || "email";
     const requestWantsEmail = Boolean(requestRow.notify_by_email);
@@ -160,38 +213,31 @@ Deno.serve(async (request: Request) => {
       }
     }
 
-    const { error: eventError } = await admin.from("notification_events").insert({
-      user_id: requestRow.user_id,
-      service_request_id: requestRow.id,
+    const notificationEventError = await recordNotificationEvent(
+      { user_id: requestRow.user_id, id: requestRow.id },
       channel,
-      delivery_status: deliveryStatus,
-      payload: {
-        status: payload.status,
-        provider_response: providerResponse,
-      },
-    });
-
-    if (eventError) {
-      return new Response(JSON.stringify({ error: eventError.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+      deliveryStatus,
+      payload,
+      providerResponse,
+    );
 
     return new Response(
       JSON.stringify({
         ok: true,
         channel,
         delivery_status: deliveryStatus,
+        notification_event_error: notificationEventError,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
+    console.error("Unexpected error in notify-service-update:", error);
     return new Response(
       JSON.stringify({
+        ok: false,
         error: error instanceof Error ? error.message : "Unexpected error",
       }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

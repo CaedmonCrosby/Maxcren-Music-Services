@@ -118,28 +118,56 @@ function renderNotifications(items) {
 }
 
 async function sendProgressUpdate(requestId, message) {
-  const { error } = await supabase.functions.invoke("notify-service-update", {
-    body: {
-      request_id: requestId,
-      progress_update: message,
-      type: "progress_update",
-    },
-  });
+  try {
+    const { data, error } = await supabase.functions.invoke("notify-service-update", {
+      body: {
+        request_id: requestId,
+        progress_update: message,
+        type: "progress_update",
+      },
+    });
 
-  if (error) throw error;
+    if (error) {
+      return {
+        ok: false,
+        error: error.message || "Unable to send progress update.",
+      };
+    }
+
+    return data || { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error?.message || "Unable to send progress update.",
+    };
+  }
 }
 
 async function sendStatusUpdate(requestId, status, message = "") {
-  const { error } = await supabase.functions.invoke("notify-service-update", {
-    body: {
-      request_id: requestId,
-      status,
-      progress_update: message || undefined,
-      type: "status_update",
-    },
-  });
+  try {
+    const { data, error } = await supabase.functions.invoke("notify-service-update", {
+      body: {
+        request_id: requestId,
+        status,
+        progress_update: message || undefined,
+        type: "status_update",
+      },
+    });
 
-  if (error) throw error;
+    if (error) {
+      return {
+        ok: false,
+        error: error.message || "Unable to send status update.",
+      };
+    }
+
+    return data || { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error?.message || "Unable to send status update.",
+    };
+  }
 }
 
 async function updateStatus(requestId, newStatus) {
@@ -153,7 +181,7 @@ async function updateStatus(requestId, newStatus) {
 
 async function advanceCheckpoint(requestId, currentCheckpoint, maxStage, currentStatus = "active") {
   const newCheckpoint = Math.min(currentCheckpoint + 1, maxStage);
-  const willComplete = currentStatus === "active" && newCheckpoint >= maxStage;
+  const willComplete = newCheckpoint >= maxStage;
   const nextStatus = willComplete ? "completed" : currentStatus;
 
   const { error } = await supabase
@@ -288,7 +316,18 @@ function renderRequests(items) {
       const requestId = Number(select.dataset.requestId);
       try {
         await window.updateStatus(requestId, select.value);
-        setFeedback("Status updated successfully.");
+        const updateResult = await window.sendStatusUpdate(
+          requestId,
+          select.value,
+          select.value === "completed"
+            ? "Your request has been marked completed."
+            : `Your request status is now ${select.value}.`
+        );
+        setFeedback(
+          updateResult?.ok === false
+            ? "Status updated successfully, but the client update could not be delivered automatically."
+            : "Status updated successfully."
+        );
         await loadRequestsAndNotifications();
       } catch (error) {
         setFeedback(error.message || "Unable to update status.");
@@ -304,30 +343,47 @@ function renderRequests(items) {
       const maxStage = Number(btn.dataset.maxStage);
       const currentStatus = btn.dataset.currentStatus || "active";
       const nextStageLabel = btn.dataset.nextStageLabel || "next checkpoint";
-      const reachesFinal = btn.dataset.reachesFinal === "true";
 
       try {
         btn.disabled = true;
         btn.textContent = "Advancing...";
         const result = await window.advanceCheckpoint(requestId, currentCheckpoint, maxStage, currentStatus);
+        let notificationResult = { ok: true };
 
         if (result.completed) {
-          await window.sendStatusUpdate(
+          notificationResult = await window.sendStatusUpdate(
             requestId,
             "completed",
             "Your request reached the final checkpoint and is now completed."
           );
-          setFeedback("Checkpoint advanced and request automatically marked completed. Completion update sent.");
         } else {
-          const progressMessage = reachesFinal
-            ? "Your request reached the final stage and is pending completion review."
-            : `Progress update: moved to ${nextStageLabel}.`;
-          await window.sendProgressUpdate(requestId, progressMessage);
-          setFeedback("Checkpoint advanced successfully and update sent.");
+          const progressMessage = `Progress update: moved to ${nextStageLabel}.`;
+          notificationResult = await window.sendProgressUpdate(requestId, progressMessage);
+        }
+
+        if (result.completed) {
+          setFeedback(
+            notificationResult?.ok === false
+              ? "Checkpoint advanced and request marked completed. The client update could not be delivered automatically."
+              : "Checkpoint advanced and request automatically marked completed. Completion update sent."
+          );
+        } else {
+          setFeedback(
+            notificationResult?.ok === false
+              ? "Checkpoint advanced successfully, but the client update could not be delivered automatically."
+              : "Checkpoint advanced successfully and update sent."
+          );
         }
 
         await loadRequestsAndNotifications();
       } catch (error) {
+        const errorMessage = String(error?.message || "");
+        if (errorMessage.toLowerCase().includes("edge function returned a non-2xx status code")) {
+          setFeedback("Checkpoint advanced. Notification delivery reported an error, but progress was saved.");
+          await loadRequestsAndNotifications();
+          return;
+        }
+
         setFeedback(error.message || "Unable to advance checkpoint.");
       }
     });
@@ -341,8 +397,12 @@ function renderRequests(items) {
         const message = prompt("Enter progress update message for the client:");
         if (message && message.trim()) {
           try {
-            await window.sendProgressUpdate(requestId, message.trim());
-            setFeedback("Progress update sent to client.");
+            const result = await window.sendProgressUpdate(requestId, message.trim());
+            setFeedback(
+              result?.ok === false
+                ? "Progress update could not be delivered automatically."
+                : "Progress update sent to client."
+            );
           } catch (error) {
             setFeedback(error.message || "Unable to send progress update.");
           }

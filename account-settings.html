@@ -607,6 +607,37 @@
       line-height: 1.45;
     }
 
+    .checkbox-copy {
+      display: grid;
+      gap: 0.28rem;
+      flex: 1;
+    }
+
+    .info-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .info-note-badge {
+      inline-size: 1.2rem;
+      block-size: 1.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      cursor: help;
+    }
+
     .section-divider {
       height: 1px;
       background: var(--border);
@@ -924,10 +955,10 @@
 </head>
 <body>
   <header class="topbar">
-    <a href="index.html" class="brand brand-link" aria-label="Go to Maxcren Music Services home page">Maxcren Music Services</a>
+    <a href="index" class="brand brand-link" aria-label="Go to Maxcren Music Services home page">Maxcren Music Services</a>
     <div class="topbar-actions">
-      <a href="dashboard.html" class="button ghost">Back to Dashboard</a>
-      <a href="jobs.html" class="button ghost">Jobs</a>
+      <a href="dashboard" class="button ghost">Back to Dashboard</a>
+      <a href="jobs" class="button ghost">Jobs</a>
       <button id="sign-out-btn" class="button ghost" type="button">Sign out</button>
     </div>
   </header>
@@ -937,12 +968,12 @@
       <p class="nav-title">Settings</p>
       <nav class="nav-list">
         <a href="#overview" class="nav-link active">Account Overview</a>
+        <a href="#appearance" class="nav-link">Appearance</a>
         <a href="#subscription" class="nav-link">Subscription</a>
         <a href="#billing" class="nav-link">Payment Method</a>
         <a href="#communications" class="nav-link">Communications</a>
         <a href="#history" class="nav-link">Order History</a>
         <a href="#referrals" class="nav-link">Refer and Earn</a>
-        <a href="#appearance" class="nav-link">Appearance</a>
         <a href="#security" class="nav-link">Security</a>
         <a href="#danger" class="nav-link">Danger Zone</a>
       </nav>
@@ -1179,7 +1210,13 @@
         <div class="form-grid">
           <label class="checkbox-row">
             <input id="email-notifications" type="checkbox" checked>
-            <span>Email notifications for service updates and critical account activity.</span>
+            <span class="checkbox-copy">
+              <span>Allow email updates for account activity and service progress.</span>
+              <span class="info-note">
+                <span class="info-note-badge" title="Important security emails still go out even if this is turned off.">i</span>
+                Important security emails, like password changes and sign-in recovery, are always sent.
+              </span>
+            </span>
           </label>
           <label class="checkbox-row">
             <input id="marketing-emails" type="checkbox">

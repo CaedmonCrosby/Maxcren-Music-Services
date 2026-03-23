@@ -387,9 +387,48 @@
     }
 
     .progress-section > p {
-      margin: 0 0 0.3rem;
+      margin: 0 0 0.7rem;
       color: var(--muted);
       font-size: 0.85rem;
+    }
+
+    .overall-progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(156, 176, 202, 0.22);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .overall-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #23abff 0%, #3ad6c6 100%);
+      transition: width 280ms ease;
+    }
+
+    .overall-progress-fill.is-empty {
+      background: linear-gradient(90deg, #f0bf57 0%, #f6d37e 100%);
+    }
+
+    .overall-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 0.5rem;
+      font-size: 0.84rem;
+    }
+
+    .overall-progress-percent {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .overall-progress-copy {
+      color: #d4e1f4;
     }
 
     .stage-tracker {
@@ -416,7 +455,7 @@
     .stage-connector.is-active {
       background: linear-gradient(90deg, rgba(38, 176, 255, 0.8), rgba(57, 211, 168, 0.88));
     }
-
+  
     .stage-step {
       display: grid;
       gap: 0.48rem;
@@ -956,9 +995,8 @@
     </div>
 
     <div class="topbar-actions">
-      <a id="admin-link" class="button ghost" href="admin.html" style="display:none;">Admin Portal</a>
-      <a class="button ghost" href="index.html">Back to site</a>
-      <a class="button ghost" href="jobs.html">Jobs</a>
+      <a id="admin-link" class="button ghost" href="admin" style="display:none;">Admin Portal</a>
+      <a class="button ghost" href="index">Back to site</a>
       <div class="feedback-popdown-wrapper">
         <button id="dashboard-feedback-toggle" class="button ghost" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown">Dashboard feedback</button>
         <form id="dashboard-feedback-popdown" class="feedback-popdown" name="dashboard-feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
@@ -1014,8 +1052,21 @@
           <div class="status-card"><h4>Cancelled</h4><p>0</p></div>
         </div>
         <div class="progress-section">
-          <h3>Request Progress</h3>
-          <p>See the <strong>Service Progress</strong> panel below for detailed checkpoint stages.</p>
+          <h3>Overall Progress</h3>
+          <div
+            class="overall-progress-track"
+            role="progressbar"
+            aria-label="Overall request completion progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="overall-progress-fill" class="overall-progress-fill is-empty"></div>
+          </div>
+          <div class="overall-progress-meta">
+            <span id="overall-progress-percent" class="overall-progress-percent">0%</span>
+            <span id="overall-progress-copy" class="overall-progress-copy">0 of 0 requests completed</span>
+          </div>
         </div>
       </aside>
     </section>
@@ -1174,7 +1225,7 @@
               <h2>Profile</h2>
               <p>Manage your display name, username, and preferred contact method.</p>
             </div>
-            <a href="account-settings.html" class="button ghost" style="white-space: nowrap; align-self: center;">⚙ Settings</a>
+            <a href="account-settings" class="button ghost" style="white-space: nowrap; align-self: center;">⚙ Settings</a>
           </div>
           <div class="card-body">
             <form id="profile-form" class="form-grid" novalidate>
