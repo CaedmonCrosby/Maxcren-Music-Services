@@ -413,6 +413,19 @@
       background: linear-gradient(90deg, #f0bf57 0%, #f6d37e 100%);
     }
 
+    .overall-progress-fill:not(.is-empty) {
+      animation: progressPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes progressPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(35, 171, 255, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 4px rgba(35, 171, 255, 0);
+      }
+    }
+
     .overall-progress-meta {
       display: flex;
       justify-content: space-between;
