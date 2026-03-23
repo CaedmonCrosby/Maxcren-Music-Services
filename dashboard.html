@@ -399,13 +399,20 @@
       background: rgba(156, 176, 202, 0.22);
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .overall-progress-track.is-active {
+      border-color: rgba(58, 214, 198, 0.7);
+      animation: progressTrackPulse 1.9s ease-in-out infinite;
     }
 
     .overall-progress-fill {
+      position: relative;
       width: 0%;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #23abff 0%, #3ad6c6 100%);
+      background: linear-gradient(90deg, #1f9ff7 0%, #33c9b8 55%, #58f2dd 100%);
       transition: width 280ms ease;
     }
 
@@ -413,16 +420,32 @@
       background: linear-gradient(90deg, #f0bf57 0%, #f6d37e 100%);
     }
 
-    .overall-progress-fill:not(.is-empty) {
-      animation: progressPulse 2s ease-in-out infinite;
+    .overall-progress-fill:not(.is-empty)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.2) 45%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      transform: translateX(-140%);
+      animation: progressShimmer 2.1s linear infinite;
     }
 
-    @keyframes progressPulse {
+    @keyframes progressTrackPulse {
       0%, 100% {
-        box-shadow: 0 0 0 0 rgba(35, 171, 255, 0.4);
+        box-shadow: 0 0 0 0 rgba(31, 159, 247, 0.12), 0 0 0 0 rgba(58, 214, 198, 0.1);
       }
       50% {
-        box-shadow: 0 0 0 4px rgba(35, 171, 255, 0);
+        box-shadow: 0 0 0 5px rgba(31, 159, 247, 0.22), 0 0 12px 1px rgba(58, 214, 198, 0.32);
+      }
+    }
+
+    @keyframes progressShimmer {
+      to {
+        transform: translateX(140%);
       }
     }
 

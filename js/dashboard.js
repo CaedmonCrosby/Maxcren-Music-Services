@@ -381,6 +381,7 @@ function renderStatusSummary(requests) {
     const track = elements.overallProgressFill.parentElement;
     if (track) {
       track.setAttribute("aria-valuenow", String(progressPercent));
+      track.classList.toggle("is-active", progressPercent > 0);
     }
   }
 
