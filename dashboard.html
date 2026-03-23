@@ -399,12 +399,10 @@
       background: rgba(156, 176, 202, 0.22);
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.06);
-      transition: box-shadow 220ms ease, border-color 220ms ease;
     }
 
     .overall-progress-track.is-active {
       border-color: rgba(58, 214, 198, 0.7);
-      animation: progressTrackPulse 1.9s ease-in-out infinite;
     }
 
     .overall-progress-fill {
@@ -432,15 +430,6 @@
       );
       transform: translateX(-140%);
       animation: progressShimmer 2.1s linear infinite;
-    }
-
-    @keyframes progressTrackPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(31, 159, 247, 0.12), 0 0 0 0 rgba(58, 214, 198, 0.1);
-      }
-      50% {
-        box-shadow: 0 0 0 5px rgba(31, 159, 247, 0.22), 0 0 12px 1px rgba(58, 214, 198, 0.32);
-      }
     }
 
     @keyframes progressShimmer {
