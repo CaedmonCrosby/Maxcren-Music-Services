@@ -208,6 +208,21 @@ function init() {
   if (resetPasswordForm) {
     resetPasswordForm.addEventListener("submit", handleResetPassword);
   }
+
+  // Password visibility toggle
+  document.querySelectorAll('.toggle-password').forEach(button => {
+    button.addEventListener('click', function() {
+      const targetId = this.dataset.target;
+      const input = document.getElementById(targetId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        this.innerHTML = '<i class="fas fa-eye-slash"></i>';
+      } else {
+        input.type = 'password';
+        this.innerHTML = '<i class="fas fa-eye"></i>';
+      }
+    });
+  });
 }
 
 init();
