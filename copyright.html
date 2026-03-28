@@ -279,6 +279,13 @@
     .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .bundle-toggle label { margin:0; font-weight:600; color:white; }
     .bundle-toggle small { display:block; color:var(--text-soft); margin-top:0.2rem; }
+    .ownership-confirm, .terms-confirm {
+      display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
+      border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+    }
+    .ownership-confirm input, .terms-confirm input { margin-top:0.28rem; accent-color:var(--accent-green); }
+    .ownership-confirm label, .terms-confirm label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
+    .ownership-confirm label a, .terms-confirm label a { color:var(--accent-green); text-decoration:underline; }
     .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
 
@@ -652,6 +659,18 @@
           <label for="bundle-checkbox">Include Mixing/Mastering Bundle</label>
           <small>Get professional mixing and mastering for your tracks with a 20% discount when bundled with copyright registration.</small>
           <small id="bundle-discount-selected" style="display:none;color:var(--accent-green);font-weight:600;">Bundle selected: your Mixing/Mastering add-on quote includes a 20% discount.</small>
+        </div>
+        <div class="form-group">
+          <label for="artist-name">Artist/Performer Name *</label>
+          <input type="text" id="artist-name" name="artist-name" required placeholder="The name that will appear on the copyright">
+        </div>
+        <div class="ownership-confirm">
+          <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
+          <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no third-party ownership claims.</label>
+        </div>
+        <div class="terms-confirm">
+          <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
+          <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
         </div>
         <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-left:4px solid var(--accent-green);padding:1rem;border-radius:8px;margin-bottom:1.5rem;">
           <p style="margin:0;color:var(--text-soft);font-size:0.95rem;"><strong style="color:#fff;">How it works:</strong> Submit your files for free. We'll review everything, prepare your eCO application, and send you a quote. Payment happens only after we've approved the files and are ready to submit to the U.S. Copyright Office. You'll see a "Pay to Submit" button in your dashboard once we're ready.</p>

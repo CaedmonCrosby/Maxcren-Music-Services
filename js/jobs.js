@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const roleCards = document.querySelectorAll('.role-card');
 
     function filterJobs() {
-        const searchTerm = searchInput.value.toLowerCase();
+        const searchTerm = searchInput.value.toLowerCase().trim();
         const selectedDepartment = departmentFilter.value;
         const selectedLocation = locationFilter.value;
         const selectedType = typeFilter.value;
@@ -19,7 +19,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const location = card.dataset.location;
             const type = card.dataset.type;
 
-            const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm);
+            // Improved search: check if any word in search term is in title or description
+            const searchWords = searchTerm.split(/\s+/).filter(word => word.length > 0);
+            const matchesSearch = searchWords.length === 0 || searchWords.some(word => 
+                title.includes(word) || description.includes(word)
+            );
+
             const matchesDepartment = !selectedDepartment || department === selectedDepartment;
             const matchesLocation = !selectedLocation || location === selectedLocation;
             const matchesType = !selectedType || type === selectedType;
