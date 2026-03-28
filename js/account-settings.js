@@ -398,8 +398,6 @@ function loadSubscriptionStatus() {
 
 async function loadCommunicationPreferences(userId) {
   try {
-    const localPrefs = getUserLocalPrefs(userId);
-
     // Load newsletter subscription status
     const newsletterData = await getNewsletterSubscription(userId);
     if (newsletterSubscription) {
@@ -412,9 +410,9 @@ async function loadCommunicationPreferences(userId) {
       emailNotifications.checked = profile?.notify_by_email ?? true;
     }
 
-    // Marketing emails are stored locally until a dedicated backend preference exists.
+    // Load marketing email preferences from profile
     if (marketingEmails) {
-      marketingEmails.checked = localPrefs.marketingEmails ?? false;
+      marketingEmails.checked = profile?.marketing_emails ?? false;
     }
   } catch (error) {
     console.error("Error loading communication preferences:", error);
@@ -432,10 +430,10 @@ async function updateCommunicationPreferences(userId) {
 
     // Update profile preferences
     const emailNotify = emailNotifications.checked;
-    await upsertProfile(userId, { notify_by_email: emailNotify });
-
-    saveUserLocalPrefs(userId, {
-      marketingEmails: marketingEmails?.checked ?? false,
+    const marketingEmailPrefs = marketingEmails?.checked ?? false;
+    await upsertProfile(userId, {
+      notify_by_email: emailNotify,
+      marketing_emails: marketingEmailPrefs
     });
 
     setFeedback(communicationsFeedback, "Communication preferences updated.", "success");

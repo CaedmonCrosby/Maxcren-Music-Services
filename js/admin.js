@@ -319,15 +319,9 @@ function renderRequests(items) {
         const updateResult = await window.sendStatusUpdate(
           requestId,
           select.value,
-          select.value === "completed"
-            ? "Your request has been marked completed."
-            : `Your request status is now ${select.value}.`
+          select.value === "completed" ? undefined : `Your request status is now ${select.value}.`
         );
-        setFeedback(
-          updateResult?.ok === false
-            ? "Status updated successfully, but the client update could not be delivered automatically."
-            : "Status updated successfully."
-        );
+        setFeedback("Status updated successfully.");
         await loadRequestsAndNotifications();
       } catch (error) {
         setFeedback(error.message || "Unable to update status.");
@@ -353,8 +347,7 @@ function renderRequests(items) {
         if (result.completed) {
           notificationResult = await window.sendStatusUpdate(
             requestId,
-            "completed",
-            "Your request reached the final checkpoint and is now completed."
+            "completed"
           );
         } else {
           const progressMessage = `Progress update: moved to ${nextStageLabel}.`;
@@ -362,17 +355,9 @@ function renderRequests(items) {
         }
 
         if (result.completed) {
-          setFeedback(
-            notificationResult?.ok === false
-              ? "Checkpoint advanced and request marked completed. The client update could not be delivered automatically."
-              : "Checkpoint advanced and request automatically marked completed. Completion update sent."
-          );
+          setFeedback("Checkpoint advanced and request automatically marked completed.");
         } else {
-          setFeedback(
-            notificationResult?.ok === false
-              ? "Checkpoint advanced successfully, but the client update could not be delivered automatically."
-              : "Checkpoint advanced successfully and update sent."
-          );
+          setFeedback("Checkpoint advanced successfully.");
         }
 
         await loadRequestsAndNotifications();

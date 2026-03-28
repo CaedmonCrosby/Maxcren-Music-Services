@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Professional mastering and production by Maxcren Music Services. Unlimited revisions, no upfront payment.">
-  <meta name="keywords" content="music mastering, professional mastering, audio mastering, music production, Maxcren Music Services">
-  <meta property="og:title" content="Maxcren Music Services – Professional Music Mastering">
-  <meta property="og:description" content="Expert mastering with unlimited revisions. Pay only when satisfied. Elevate your tracks today.">
+  <meta name="description" content="Professional audio mastering, mixing, and copyright filing by Maxcren Music Services. Unlimited revisions, no upfront payment.">
+  <meta name="keywords" content="music mastering, audio mixing, copyright filing, professional mastering, music production, Maxcren Music Services">
+  <meta property="og:title" content="Maxcren Music Services - Professional Music Mastering">
+  <meta property="og:description" content="Professional audio production + copyright support with unlimited revisions. Mastering, mixing/mastering, or filing â€” pay only when satisfied.">  
   <meta property="og:image" content="/og-image.jpg">
   <meta property="og:url" content="/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Maxcren Music Services – Professional Mastering">
-  <meta name="twitter:description" content="Mastering by Maxcren Music Services. Unlimited revisions. Submit now.">
+  <meta name="twitter:title" content="Maxcren Music Services - Professional Mastering">
+  <meta name="twitter:description" content="Mastering, mixing/mastering, or copyright filing by Maxcren. Unlimited revisions. Choose your service.">  
   <meta name="twitter:image" content="/og-image.jpg">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="/">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <title>Professional Music Services | Mastering by Maxcren Music Services – Maxcren Music Services</title>
+  <title>Audio Production & Copyright Filing | Mastering, Mixing, Legal by Maxcren Music Services</title>
   
   
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -658,8 +658,8 @@
   <div class="nav-right">
     <select id="lang-select" class="lang-select" autocomplete="off">
       <option value="en">English</option>
-      <option value="fr">Français</option>
-      <option value="es">Español</option>
+      <option value="fr">FranÃ§ais</option>
+      <option value="es">EspaÃ±ol</option>
       <option value="de">Deutsch</option>
       <option value="it">Italiano</option>
     </select>
@@ -679,10 +679,17 @@
 <section id="home" class="hero">
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
-    <p class="translate" data-key="hero_p">Professional music mastering and production by Maxcren Music Services. Unlimited revisions, no upfront payment.</p>
+    <p style="font-size:clamp(0.95rem,2.2vw,1.25rem); color:rgba(255,255,255,0.45); font-weight:300; letter-spacing:0.5px; text-align:center; margin:0 0 0.4rem;">Mastering â€¢ Mixing â€¢ Copyright Filing</p>
+    <p class="translate" data-key="hero_p">Professional audio production and copyright support. Choose mastering, mixing+mastering, or filing support. Unlimited revisions, no upfront payment â€” you only pay when satisfied.</p>
     <div class="hero-buttons">
-      <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Submit for Mastering</a>
+      <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Choose Your Service</a>
       <a href="about" class="btn btn-learn translate" data-key="btn_about">About us</a>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:1.2rem 2rem; justify-content:center; margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.06);">
+      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; Unlimited revisions</span>
+      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; No upfront payment</span>
+      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; Human mastering only</span>
+      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; ~48 hr average turnaround</span>
     </div>
   </div>
 </section>
@@ -702,8 +709,8 @@
     </article>
     <article class="how-step">
       <span class="step-index">2</span>
-      <h3>We Engineer Your Sound</h3>
-      <p>Choose mastering, full mixing/mastering, or copyright filing support based on your release.</p>
+      <h3>Pick Your Service Path</h3>
+      <p>Audio mastering for final polish, mixing+mastering for full production, or copyright filing for legal protection. Each service includes unlimited revisions.</p>
     </article>
     <article class="how-step">
       <span class="step-index">3</span>
@@ -815,16 +822,17 @@
   </div>
 </section>
 
+  <button id="policyBtn" type="button" class="btn btn-learn translate" data-key="policy_btn" style="margin: 1.5rem auto; display:block;" onclick="return openPolicyModal(event)">View Submission Policy</button>
+
 <section class="section" id="submit">
   <h2 class="translate" data-key="upload_h2">Upload Your Track</h2>
-  <button id="policyBtn" class="btn btn-learn translate" data-key="policy_btn" style="margin: 1.5rem auto; display:block;">View Submission Policy</button>
   <div class="form-section">
     <div class="form-container">
       <!-- Mastering Form Column -->
       <div class="form-column">
         <div>
-          <h3 class="form-column-title">Music Mastering</h3>
-          <p class="form-column-desc">Get professional mastering with unlimited revisions. Pay only when satisfied.</p>
+          <h3 class="form-column-title">Audio Mastering</h3>
+          <p class="form-column-desc">Final polish for mixed tracks. Tonal balance, loudness optimization, platform translation. Start at $79.</p>
         </div>
         <form name="mastering-submission" method="POST" data-netlify="true" enctype="multipart/form-data">
           <input type="hidden" name="form-name" value="mastering-submission">
@@ -856,7 +864,7 @@
           
           <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:12px; border-left:3px solid var(--accent-green);">
             <p style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $199</p>
-            <p style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
+            <p style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45â€“$85)</p>
           </div>
 
           <p style="color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin:1.5rem 0;">
@@ -865,19 +873,19 @@
 
           <ul style="list-style:none; padding:0; margin:1.5rem 0; color:var(--text-soft); font-size:0.95rem;">
             <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">?</span>
+              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">âœ“</span>
               Sound Recording & Composition registrations
             </li>
             <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">?</span>
+              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">âœ“</span>
               Group registrations for albums
             </li>
             <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">?</span>
+              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">âœ“</span>
               Fast processing & certificate tracking
             </li>
             <li style="padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">?</span>
+              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">âœ“</span>
               20% bundle discount with mastering
             </li>
           </ul>
@@ -892,23 +900,7 @@
   </div>
 </section>
 
-<div id="policyModal" class="feedback-modal">
-  <div class="feedback-modal-content" style="max-width:700px; max-height:80vh; overflow-y:auto; padding:2.5rem;">
-    <span class="close" onclick="document.getElementById('policyModal').classList.remove('active')" style="float:right; font-size:2rem; cursor:pointer; color:var(--text-soft);">&times;</span>
-    <h3 class="translate" data-key="policy_title">Submission Policy</h3>
-    <p class="translate" data-key="policy_p1">Please review these guidelines before submitting your track for mastering:</p>
-    <ul>
-      <li class="translate" data-key="policy_li1">File formats: 24-bit WAV or AIFF preferred (16-bit acceptable if necessary).</li>
-      <li class="translate" data-key="policy_li2">Sample rate: Match your mix session (44.1kHz–192kHz accepted; do not upsample).</li>
-      <li class="translate" data-key="policy_li3">No limiting/compression on the master bus; provide headroom (avoid "pre-mastered" loud mixes).</li>
-      <li class="translate" data-key="policy_li4">Unlimited revisions until satisfied; no upfront payment required.</li>
-      <li class="translate" data-key="policy_li5">Final payment due only upon approval of the master.</li>
-      <li class="translate" data-key="policy_li6">Typical turnaround: Up to 48 hours per revision round.</li>
-      <li class="translate" data-key="policy_li7">We reserve the right to decline projects that do not meet technical standards.</li>
-    </ul>
-    <p class="translate" data-key="policy_p2">By submitting, you agree to these terms. Contact us with questions before upload.</p>
-  </div>
-</div>
+
 </main>
 
 <footer class="support-footer" style="padding:60px 5% 40px; background:#0a0a0a; border-top:1px solid #222; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
@@ -995,16 +987,47 @@
     "></div>
 
     <div style="display:flex; justify-content:center; align-items:center; font-size:0.9rem; position:relative; z-index:1; text-align:center;">
-      <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
+      <p class="translate" data-key="footer_copyright" style="margin:0;">Â© 2026 Maxcren Music Services. All rights reserved.</p>
     </div>
   </div>
 </footer>
 
-<script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+<script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+<script>
+  function openPolicyModal(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    document.getElementById('policyModal')?.classList.add('active');
+    return false;
+  }
+
+  function closePolicyModal(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    document.getElementById('policyModal')?.classList.remove('active');
+    return false;
+  }
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       document.getElementById('feedbackModal')?.classList.remove('active');
       document.getElementById('policyModal')?.classList.remove('active');
+    }
+  });
+
+  // Click outside modal to close
+  document.addEventListener('click', (event) => {
+    const feedbackModal = document.getElementById('feedbackModal');
+    if (feedbackModal && feedbackModal.classList.contains('active') && event.target === feedbackModal) {
+      feedbackModal.classList.remove('active');
+    }
+    const policyModal = document.getElementById('policyModal');
+    if (policyModal && policyModal.classList.contains('active') && event.target === policyModal) {
+      policyModal.classList.remove('active');
     }
   });
 
@@ -1016,7 +1039,7 @@
 const translations = {
   en: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Professional music mastering and production by Maxcren Music Services. Unlimited revisions, no upfront payment.",
+    hero_p: "Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied â€” unlimited revisions, zero upfront cost.",
     btn_submit: "Submit for Mastering",
     btn_about: "About us",
     account_btn: "Account",
@@ -1029,18 +1052,8 @@ const translations = {
     feedback_title: "Submit Feedback",
     feedback_placeholder: "Share your thoughts, suggestions, or experience...",
     btn_send_feedback: "Send Feedback",
-    policy_title: "Submission Policy",
-    policy_p1: "Please review these guidelines before submitting your track for mastering:",
-    policy_li1: "File formats: 24-bit WAV or AIFF preferred (16-bit acceptable if necessary).",
-    policy_li2: "Sample rate: Match your mix session (44.1kHz–192kHz accepted; do not upsample).",
-    policy_li3: "No limiting/compression on the master bus; provide headroom (avoid \"pre-mastered\" loud mixes).",
-    policy_li4: "Unlimited revisions until satisfied; no upfront payment required.",
-    policy_li5: "Final payment due only upon approval of the master.",
-    policy_li6: "Typical turnaround: Up to 48 hours per revision round.",
-    policy_li7: "We reserve the right to decline projects that do not meet technical standards.",
-    policy_p2: "By submitting, you agree to these terms. Contact us with questions before upload.",
     policy_btn: "View Submission Policy",
-    beta_text: "This site is still in its beta version and is being tested. Expect possible bugs or layout issues — please report them using the Feedback button if you notice anything.",
+    beta_text: "This site is still in its beta version and is being tested. Expect possible bugs or layout issues â€“ please report them using the Feedback button if you notice anything.",
     footer_help: "Help & Support",
     footer_legal: "Legal",
     footer_company: "Company",
@@ -1052,53 +1065,43 @@ const translations = {
     footer_contact: "Contact",
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright Registration",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
+    footer_copyright: "Â© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment."
   },
   fr: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Services professionnels de mastering et production musicale par le pianiste/compositeur Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",
+    hero_p: "Services professionnels de mastering et production musicale par le pianiste/compositeur Maxcren Music Services. RÃ©visions illimitÃ©es, aucun paiement Ã  l'avance.",
     btn_submit: "Soumettre pour Mastering",
-    btn_about: "À propos de nous",
+    btn_about: "Ã€ propos de nous",
     account_btn: "Compte",
-    upload_h2: "Téléchargez votre piste",
+    upload_h2: "TÃ©lÃ©chargez votre piste",
     feedback_btn: "Commentaires",
     nav_home: "Accueil",
     nav_submit: "Soumettre pour Mastering",
-    nav_why: "À propos de nous",
+    nav_why: "Ã€ propos de nous",
     nav_copyright: "Enregistrement de droits d'auteur",
     feedback_title: "Envoyer un commentaire",
-    feedback_placeholder: "Partagez vos pensées, suggestions ou expérience...",
+    feedback_placeholder: "Partagez vos pensÃ©es, suggestions ou expÃ©rience...",
     btn_send_feedback: "Envoyer le commentaire",
-    policy_title: "Politique de soumission",
-    policy_p1: "Veuillez lire ces directives avant de soumettre votre piste pour le mastering :",
-    policy_li1: "Formats de fichier : WAV ou AIFF 24 bits préférés (16 bits acceptable si nécessaire).",
-    policy_li2: "Fréquence d'échantillonnage : Identique à votre session de mixage (44.1 kHz–192 kHz acceptés ; ne pas suréchantillonner).",
-    policy_li3: "Pas de limiting/compression sur le bus master ; laissez de la marge (évitez les mixes déjà loud « pré-masterisés »).",
-    policy_li4: "Révisions illimitées jusqu'à satisfaction ; aucun paiement initial requis.",
-    policy_li5: "Paiement final uniquement après approbation du master.",
-    policy_li6: "Délai habituel : Jusqu'à 48 heures par cycle de révision.",
-    policy_li7: "Nous nous réservons le droit de refuser les projets ne respectant pas les standards techniques.",
-    policy_p2: "En soumettant, vous acceptez ces conditions. Contactez-nous en cas de question avant l'envoi.",
     policy_btn: "Voir la politique de soumission",
-    beta_text: "Ce site est encore en version bêta et est en cours de test. Attendez-vous à des bugs ou problèmes de mise en page — veuillez les signaler avec le bouton Commentaires si vous en remarquez.",
+    beta_text: "Ce site est encore en version bÃªta et est en cours de test. Attendez-vous Ã  des bugs ou problÃ¨mes de mise en page â€“ veuillez les signaler avec le bouton Commentaires si vous en remarquez.",
     footer_help: "Aide & Support",
-    footer_legal: "Légal",
+    footer_legal: "LÃ©gal",
     footer_company: "Entreprise",
     footer_services: "Services",
     footer_contact_support: "Contact Support",
     footer_faq: "FAQ",
-    footer_privacy: "Politique de confidentialité",
-    footer_about: "À propos de Maxcren",
+    footer_privacy: "Politique de confidentialitÃ©",
+    footer_about: "Ã€ propos de Maxcren",
     footer_contact: "Contact",
     footer_mixing: "Mixage & Mastering Audio",
     footer_copyright_service: "Enregistrement de droits d'auteur",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance."
+    footer_copyright: "Â© 2026 Maxcren Music Services. All rights reserved.",
+    footer_tagline: "Mastering professionnel par Maxcren Music Services. RÃ©visions illimitÃ©es, aucun paiement Ã  l'avance."
   },
   es: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Servicios profesionales de mastering y producción musical por el pianista/compositor Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",
+    hero_p: "Servicios profesionales de mastering y producciÃ³n musical por el pianista/compositor Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",
     btn_submit: "Enviar para Mastering",
     btn_about: "Sobre nosotros",
     account_btn: "Cuenta",
@@ -1111,59 +1114,39 @@ const translations = {
     feedback_title: "Enviar comentarios",
     feedback_placeholder: "Comparte tus pensamientos, sugerencias o experiencia...",
     btn_send_feedback: "Enviar comentarios",
-    policy_title: "Política de envío",
-    policy_p1: "Por favor revisa estas directrices antes de enviar tu pista para mastering:",
-    policy_li1: "Formatos de archivo: Se prefieren WAV o AIFF de 24 bits (16 bits aceptable si es necesario).",
-    policy_li2: "Frecuencia de muestreo: Igual a la de tu sesión de mezcla (44.1 kHz–192 kHz aceptados; no hagas upsampling).",
-    policy_li3: "Sin limitación/compresión en el bus master; deja headroom (evita mezclas ya loud «pre-masterizadas»).",
-    policy_li4: "Revisiones ilimitadas hasta que estés satisfecho; no se requiere pago inicial.",
-    policy_li5: "Pago final solo tras aprobación del master.",
-    policy_li6: "Tiempo habitual: Hasta 48 horas por ronda de revisión.",
-    policy_li7: "Nos reservamos el derecho de rechazar proyectos que no cumplan los estándares técnicos.",
-    policy_p2: "Al enviar, aceptas estos términos. Contáctanos si tienes dudas antes de subir.",
-    policy_btn: "Ver política de envío",
-    beta_text: "Este sitio aún está en su versión beta y se está probando. Espera posibles errores o problemas de diseño — repórtalos usando el botón Comentarios si notas algo.",
+    policy_btn: "Ver polÃ­tica de envÃ­o",
+    beta_text: "Este sitio aÃºn estÃ¡ en su versiÃ³n beta y se estÃ¡ probando. Espera posibles errores o problemas de diseÃ±o â€“ repÃ³rtalos usando el botÃ³n Comentarios si notas algo.",
     footer_help: "Ayuda y Soporte",
     footer_legal: "Legal",
     footer_company: "Empresa",
     footer_services: "Servicios",
     footer_contact_support: "Contacto de Soporte",
     footer_faq: "Preguntas Frecuentes",
-    footer_privacy: "Política de Privacidad",
+    footer_privacy: "PolÃ­tica de Privacidad",
     footer_about: "Sobre Maxcren",
     footer_contact: "Contacto",
     footer_mixing: "Mezcla y Mastering de Audio",
     footer_copyright_service: "Registro de derechos de autor",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
+    footer_copyright: "Â© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Mastering profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado."
   },
   de: {
     hero_h1: "Maxcren Music Services",
     hero_p: "Professionelles Musik-Mastering und Produktion von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",
-    btn_submit: "Für Mastering einreichen",
-    btn_about: "Über uns",
+    btn_submit: "FÃ¼r Mastering einreichen",
+    btn_about: "Ãœber uns",
     account_btn: "Konto",
     upload_h2: "Deinen Track hochladen",
-    feedback_btn: "Rückmeldung",
+    feedback_btn: "RÃ¼ckmeldung",
     nav_home: "Startseite",
-    nav_submit: "Für Mastering einreichen",
-    nav_why: "Über uns",
+    nav_submit: "FÃ¼r Mastering einreichen",
+    nav_why: "Ãœber uns",
     nav_copyright: "Copyright-Registrierung",
     feedback_title: "Feedback senden",
-    feedback_placeholder: "Teile deine Gedanken, Vorschläge oder Erfahrungen...",
+    feedback_placeholder: "Teile deine Gedanken, VorschlÃ¤ge oder Erfahrungen...",
     btn_send_feedback: "Feedback senden",
-    policy_title: "Einreichungsrichtlinien",
-    policy_p1: "Bitte lies diese Richtlinien, bevor du deinen Track zum Mastering einreichst:",
-    policy_li1: "Dateiformate: 24-Bit WAV oder AIFF bevorzugt (16-Bit akzeptabel, falls nötig).",
-    policy_li2: "Sample-Rate: Passe sie an deine Mix-Session an (44,1 kHz–192 kHz akzeptiert; kein Upsampling).",
-    policy_li3: "Kein Limiting/Kompression auf dem Master-Bus; lass Headroom (vermeide bereits laute „pre-mastered“ Mixe).",
-    policy_li4: "Unbegrenzte Revisionen bis zur Zufriedenheit; keine Vorauszahlung erforderlich.",
-    policy_li5: "Endzahlung erst nach Freigabe des Masters.",
-    policy_li6: "Übliche Bearbeitungszeit: Bis zu 48 Stunden pro Revisionsrunde.",
-    policy_li7: "Wir behalten uns vor, Projekte abzulehnen, die nicht den technischen Standards entsprechen.",
-    policy_p2: "Mit dem Absenden akzeptierst du diese Bedingungen. Bei Fragen vor dem Upload bitte kontaktieren.",
     policy_btn: "Einreichungsrichtlinien ansehen",
-    beta_text: "Diese Seite ist noch in der Beta-Version und wird getestet. Erwarte mögliche Fehler oder Layout-Probleme — melde sie bitte über den Feedback-Button, wenn du etwas bemerkst.",
+    beta_text: "Diese Seite ist noch in der Beta-Version und wird getestet. Erwarte mÃ¶gliche Fehler oder Layout-Probleme â€“ melde sie bitte Ã¼ber den Feedback-Button, wenn du etwas bemerkst.",
     footer_help: "Hilfe & Support",
     footer_legal: "Rechtliches",
     footer_company: "Unternehmen",
@@ -1171,11 +1154,11 @@ const translations = {
     footer_contact_support: "Support kontaktieren",
     footer_faq: "FAQ",
     footer_privacy: "Datenschutzrichtlinie",
-    footer_about: "Über Maxcren",
+    footer_about: "Ãœber Maxcren",
     footer_contact: "Kontakt",
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright-Registrierung",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
+    footer_copyright: "Â© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Professionelles Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung."
   },
   it: {
@@ -1193,18 +1176,8 @@ const translations = {
     feedback_title: "Invia feedback",
     feedback_placeholder: "Condividi pensieri, suggerimenti o esperienze...",
     btn_send_feedback: "Invia feedback",
-    policy_title: "Politica di invio",
-    policy_p1: "Leggi queste linee guida prima di inviare la tua traccia per il mastering:",
-    policy_li1: "Formati file: Preferiti WAV o AIFF a 24 bit (16 bit accettabile se necessario).",
-    policy_li2: "Frequenza di campionamento: Uguale alla sessione di mix (44,1 kHz–192 kHz accettati; non fare upsampling).",
-    policy_li3: "Nessun limiting/compressione sul bus master; lascia headroom (evita mix già loud «pre-masterizzati»).",
-    policy_li4: "Revisioni illimitate fino a soddisfazione; nessun pagamento anticipato richiesto.",
-    policy_li5: "Pagamento finale solo dopo approvazione del master.",
-    policy_li6: "Tempi tipici: Fino a 48 ore per round di revisione.",
-    policy_li7: "Ci riserviamo il diritto di rifiutare progetti che non rispettano gli standard tecnici.",
-    policy_p2: "Con l'invio accetti questi termini. Contattaci per domande prima del caricamento.",
     policy_btn: "Visualizza politica di invio",
-    beta_text: "Questo sito è ancora in versione beta e in fase di test. Aspettati possibili bug o problemi di layout — segnalali usando il pulsante Feedback se noti qualcosa.",
+    beta_text: "Questo sito Ã¨ ancora in versione beta e in fase di test. Aspettati possibili bug o problemi di layout â€“ segnalali usando il pulsante Feedback se noti qualcosa.",
     footer_help: "Aiuto & Supporto",
     footer_legal: "Legale",
     footer_company: "Azienda",
@@ -1212,11 +1185,11 @@ const translations = {
     footer_contact_support: "Contatta il Supporto",
     footer_faq: "FAQ",
     footer_privacy: "Politica sulla Privacy",
-    footer_about: "Chi è Maxcren",
+    footer_about: "Chi Ã¨ Maxcren",
     footer_contact: "Contatto",
     footer_mixing: "Mixaggio & Mastering Audio",
     footer_copyright_service: "Registrazione del copyright",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
+    footer_copyright: "Â© 2026 Maxcren Music Services. All rights reserved.",
     footer_tagline: "Mastering professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato."
   }
 };
@@ -1238,9 +1211,7 @@ const translations = {
     localStorage.setItem('lang', lang);
   }
 
-  document.getElementById('policyBtn')?.addEventListener('click', function() {
-    document.getElementById('policyModal').classList.add('active');
-  });
+
 (function() {
   const navLinks = document.getElementById('main-nav-links');
   const navLinksWrapper = navLinks ? navLinks.closest('.nav-links-wrapper') : null;
@@ -1369,5 +1340,43 @@ if (preview) {
   <input type="text" name="page">
   <textarea name="message"></textarea>
 </form>
+
+<!-- Policy Modal - isolated at end of body for guaranteed top z-index -->
+<div id="policyModal" class="feedback-modal" style="z-index:10001 !important;">
+  <div class="feedback-modal-content" style="max-width:600px; max-height:70vh; overflow-y:auto; padding:2rem;">
+    <span class="close" onclick="return closePolicyModal(event)" style="float:right; font-size:2rem; cursor:pointer; color:var(--text-soft);">&times;</span>
+    <h3 style="color:white; margin-bottom:1.5rem; text-align:center; font-size:1.6rem;">Technical Requirements</h3>
+    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
+      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">File Format & Quality</h4>
+      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
+        <li><strong style="color:white;">Format:</strong> 24-bit WAV or AIFF (16-bit acceptable)</li>
+        <li><strong style="color:white;">Sample Rate:</strong> Match your session (44.1kHzâ€“192kHz)</li>
+        <li><strong style="color:white;">No upsampling</strong> - use original sample rate</li>
+      </ul>
+    </div>
+    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
+      <h4 style="color:var(--accent-red); margin-bottom:1rem; font-size:1.1rem;">Mix Preparation</h4>
+      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
+        <li><strong style="color:white;">No limiting/compression</strong> on master bus</li>
+        <li><strong style="color:white;">Leave headroom</strong> - avoid "pre-mastered" loud mixes</li>
+        <li><strong style="color:white;">Balanced levels</strong> across frequency spectrum</li>
+      </ul>
+    </div>
+    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px;">
+      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Project Terms</h4>
+      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
+        <li><strong style="color:white;">Unlimited revisions</strong> until satisfied</li>
+        <li><strong style="color:white;">No upfront payment</strong> required</li>
+        <li><strong style="color:white;">Payment due</strong> only after final approval</li>
+        <li><strong style="color:white;">Average ~48-hour turnaround</strong> per revision</li>
+        <li><strong style="color:white;">Maxcren reserves the right</strong> to decline any project that does not meet our technical standards</li>
+      </ul>
+    </div>
+    <p style="color:var(--text-soft); font-size:0.9rem; text-align:center; margin-top:1.5rem; line-height:1.5;">
+      By submitting, you agree to these terms. Contact us with questions before upload.
+    </p>
+  </div>
+</div>
+
 </body>
 </html>

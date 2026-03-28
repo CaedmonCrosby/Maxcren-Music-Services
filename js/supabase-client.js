@@ -161,7 +161,7 @@ export async function upsertProfile(userId, payload = {}) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, created_at, username, full_name, preferred_contact, notify_by_email")
+    .select("id, created_at, username, full_name, preferred_contact, notify_by_email, marketing_emails")
     .eq("id", userId)
     .maybeSingle();
 

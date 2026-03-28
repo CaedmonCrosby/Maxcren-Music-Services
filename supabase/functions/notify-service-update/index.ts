@@ -168,11 +168,75 @@ Deno.serve(async (request: Request) => {
 
     if (channel === "email" && !notifyWebhookUrl && resendApiKey && userEmail) {
       try {
+        let subject = `Service update: ${requestRow.title}`;
+        let heading = "Your service request was updated";
+        let statusLine = payload.status
+          ? `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> ${payload.status}</p>`
+          : "";
+        let customContent = "";
+
+        // Special handling for completion with service-specific messaging
+        if (payload.status === "completed") {
+          subject = `Service completed: ${requestRow.title}`;
+          heading = "Your service request is now complete!";
+
+          const category = requestRow.category || "other";
+          switch (category) {
+            case "copyright":
+              customContent = `
+                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+                  <h3 style="margin:0 0 10px;color:#ffffff;">Copyright Registration Complete</h3>
+                  <p style="margin:0 0 8px;color:#ffffff;">Your copyright application has been successfully filed with the U.S. Copyright Office.</p>
+                  <p style="margin:0 0 8px;color:#ffffff;">You will receive your official certificate via mail within 6-8 weeks.</p>
+                  <p style="margin:0;color:#ffffff;">A digital copy of your filing confirmation is available in your dashboard.</p>
+                </div>
+              `;
+              break;
+            case "mixing":
+              customContent = `
+                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+                  <h3 style="margin:0 0 10px;color:#ffffff;">Mixing & Mastering Complete</h3>
+                  <p style="margin:0 0 8px;color:#ffffff;">Your tracks have been professionally mixed and mastered to industry standards.</p>
+                  <p style="margin:0 0 8px;color:#ffffff;">All final files are ready for download in multiple formats (WAV, MP3, etc.).</p>
+                  <p style="margin:0;color:#ffffff;">Access your completed project files from your dashboard.</p>
+                </div>
+              `;
+              break;
+            case "technical":
+              customContent = `
+                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+                  <h3 style="margin:0 0 10px;color:#ffffff;">Technical Support Complete</h3>
+                  <p style="margin:0 0 8px;color:#ffffff;">Your technical issue has been resolved and all systems are functioning properly.</p>
+                  <p style="margin:0 0 8px;color:#ffffff;">If you encounter any further issues, please don't hesitate to reach out.</p>
+                  <p style="margin:0;color:#ffffff;">View the complete resolution details in your dashboard.</p>
+                </div>
+              `;
+              break;
+            case "distribution":
+              customContent = `
+                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+                  <h3 style="margin:0 0 10px;color:#ffffff;">Distribution Complete</h3>
+                  <p style="margin:0 0 8px;color:#ffffff;">Your music has been successfully distributed to all selected platforms.</p>
+                  <p style="margin:0 0 8px;color:#ffffff;">Track your performance and streaming data from your dashboard.</p>
+                  <p style="margin:0;color:#ffffff;">Distribution reports and analytics are now available.</p>
+                </div>
+              `;
+              break;
+            default:
+              customContent = `
+                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+                  <h3 style="margin:0 0 10px;color:#ffffff;">Service Complete</h3>
+                  <p style="margin:0 0 8px;color:#ffffff;">Your service request has been completed successfully.</p>
+                  <p style="margin:0;color:#ffffff;">All deliverables and documentation are available in your dashboard.</p>
+                </div>
+              `;
+          }
+
+          statusLine = `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> <span style=\"color:#10b981;\">Completed</span></p>`;
+        }
+
         const updateLine = payload.progress_update
           ? `<p style=\"margin:0 0 10px;\"><strong>Update:</strong> ${payload.progress_update}</p>`
-          : "";
-        const statusLine = payload.status
-          ? `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> ${payload.status}</p>`
           : "";
 
         const resendResponse = await fetch("https://api.resend.com/emails", {
@@ -184,15 +248,16 @@ Deno.serve(async (request: Request) => {
           body: JSON.stringify({
             from: fromEmail,
             to: [userEmail],
-            subject: `Service update: ${requestRow.title}`,
+            subject,
             html: `
               <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;padding:20px;background:#0f172a;color:#e2e8f0;">
-                <h2 style="margin:0 0 12px;color:#ffffff;">Your service request was updated</h2>
+                <h2 style="margin:0 0 12px;color:#ffffff;">${heading}</h2>
                 <p style="margin:0 0 10px;"><strong>Request:</strong> ${requestRow.title}</p>
                 <p style="margin:0 0 10px;"><strong>Category:</strong> ${requestRow.category || "other"}</p>
                 ${statusLine}
                 ${updateLine}
-                <p style="margin:16px 0 0;color:#94a3b8;">Log in to your dashboard for full details.</p>
+                ${customContent}
+                <p style="margin:16px 0 0;color:#94a3b8;">Log in to your dashboard for full details and to download your files.</p>
               </div>
             `,
           }),

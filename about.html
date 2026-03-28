@@ -53,9 +53,9 @@
 
     nav {
       position:fixed; top:0; width:100%; background:rgba(15,15,15,0.92); backdrop-filter:blur(16px);
-      z-index:1000; padding:1.2rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center;
+      z-index:1000; padding:1.8rem 5% 1.5rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center;
     }
-    nav.scrolled { padding:0.9rem 5%; background:rgba(15,15,15,0.98); }
+    nav.scrolled { padding:1.2rem 5% 0.9rem 5%; background:rgba(15,15,15,0.98); }
 
     .logo { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; color:white; text-decoration:none; position:relative; }
     .logo::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:white; transition:width 0.4s ease; }
@@ -87,6 +87,8 @@
     .content {
       max-width:900px; margin:0 auto; padding:120px 5% 80px;
     }
+    .content a.link-glow { color:var(--text-soft); text-decoration:none; transition:color 0.3s ease; display:inline; }
+    .content a.link-glow:hover { color:white; text-shadow:0 0 8px rgba(255,255,255,0.6); }
     .content h1 {
       font-size:clamp(2.5rem,5vw,4rem); font-weight:800; margin-bottom:2rem;
       background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
@@ -202,66 +204,78 @@
 </nav>
 
 <main id="main" class="content">
-  <h1 class="translate" data-key="learn_h1">Why Professional Mastering Matters</h1>
+  <div style="text-align:center; margin-bottom:3rem;">
+    <span style="display:inline-block; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-green); border:1px solid rgba(0,255,157,0.25); border-radius:999px; padding:0.32rem 0.8rem; margin-bottom:1.2rem;">Who We Are</span>
+    <h1>Built by creators.<br>For creators.</h1>
+    <p style="font-size:1.08rem; max-width:740px; margin:0 auto; color:var(--text-soft); line-height:1.75;">Maxcren Music Services was built to solve a specific problem: independent artists often choose between expensive studios and mediocre online mastering. Neither feels right. We created a third path — professional, ethical, and artist-centered. We focus on three connected pillars with equal depth: audio mastering, mixing plus mastering, and copyright filing support. The mission is straightforward: help artists ship records that compete sonically with professionally released music, while protecting their legal rights, without the upfront cost, time pressure, or algorithmic shortcuts.</p>
+  </div>
 
-  <p class="translate" data-key="learn_p1">In today's streaming-dominated music landscape, where millions of tracks compete for listener attention, the difference between a good recording and a truly impactful release often comes down to one critical step: professional mastering.</p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1.2rem; margin:2.1rem 0 3.2rem;">
+    <article style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-green); border-radius:14px; padding:1.6rem;">
+      <p style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.5rem;">Audio Service 1</p>
+      <h3 style="color:white; font-size:1.08rem; font-weight:700; margin-bottom:0.55rem;">Mastering</h3>
+      <p style="color:var(--text-soft); font-size:0.94rem; line-height:1.68; margin:0;">Mastering is for mixes that are complete and ready for final enhancement. We handle tonal balance, loudness optimization, stereo width, and multi-format delivery so your track translates across earbuds, headphones, car systems, clubs, streaming, and broadcast. Every decision made in your service is driven by critical listening and genre context.</p>
+      <a href="mixing-mastering" class="btn btn-learn" style="text-decoration:none; display:inline-block;">See Mastering Details</a>
+    </article>
+    <article style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-red); border-radius:14px; padding:1.6rem;">
+      <p style="color:var(--accent-red); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.5rem;">Audio Service 2</p>
+      <h3 style="color:white; font-size:1.08rem; font-weight:700; margin-bottom:0.55rem;">Mixing + Mastering</h3>
+      <p style="color:var(--text-soft); font-size:0.94rem; line-height:1.68; margin:0;">Mixing plus mastering is the full-service path: we take your stems, build a cohesive mix with proper balance and depth, then master it for consistency and platform readiness. It eliminates the handoff gap that can happen when mix and master are separate stages, and ensures sonic continuity from start to finish.</p>
+      <a href="mixing-mastering" class="btn btn-learn" style="text-decoration:none; display:inline-block;">See Full Packages</a>
+    </article>
+    <article style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-green); border-radius:14px; padding:1.6rem;">
+      <p style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.5rem;">Legal Service</p>
+      <h3 style="color:white; font-size:1.08rem; font-weight:700; margin-bottom:0.55rem;">Copyright Filing</h3>
+      <p style="color:var(--text-soft); font-size:0.94rem; line-height:1.68; margin:0;">Copyright filing is the legal foundation for your release. We guide you through U.S. Copyright Office registration with clarity on ownership, composition vs. sound recording, and group vs. individual filings. You get the protection your music deserves without the administrative confusion.</p>
+      <a href="copyright" class="btn btn-learn" style="text-decoration:none; display:inline-block;">Explore Filing Support</a>
+    </article>
+  </div>
 
-  <p class="translate" data-key="learn_p2">Many artists invest significant time and resources in writing, performing, and mixing their music—yet overlook mastering, assuming it's optional or that automated tools suffice. This is a costly mistake. Professional mastering is not a luxury; it's essential for achieving the polish, competitiveness, and emotional resonance that modern audiences expect.</p>
+  <h2>How We Work</h2>
+  <p>Every project starts with context: genre, goals, references, and release plans. Instead of dropping your music into a rigid template, we tailor the process to your intent and distribution strategy. We keep communication direct, revisions open, and decisions transparent so you always know why a change is being made.</p>
+  <p>Across all services, the standards stay the same: no upfront payment, clear deliverables, and practical guidance before and after final delivery. Whether you need one final master, a full mix and master package, or filing support, the workflow is designed to feel professional without becoming complicated.</p>
 
-  <h2 class="translate" data-key="learn_h2_1">What Is Mixing and Mastering—and Why the Distinction Matters</h2>
+  <h2>Service Breakdown: Mastering</h2>
+  <p>Mastering is the final technical filter between your mix and the world. It's not about making music "loud" — it's about making your mix transparent, translatable, and competitive. We ensure your track performs well on Spotify's loudness normalization, punches on big speakers, and feels intimate on headphones all at the same time.</p>
+  <p>The process begins with a full critical listen of your mix in our treated monitoring environment. We identify where the mix sits tonally, check for phase issues, evaluate stereo width, and note any dynamic inconsistencies. From there, we apply surgical processing: EQ shaping, multiband compression, limiting, and metering calibration to loudness standards like LUFS targets for streaming.</p>
+  <p>You get multiple revision rounds at no extra cost. The goal is not our idea of perfect — it's your satisfaction. If the master doesn't feel right after your first listen, we adjust. Unlimited revisions means we keep working until the outcome matches your vision.</p>
+  <p>Deliverables are prepared for every modern format: streaming masters, mastered for iTunes, vinyl-ready premaster files, and spatial audio versions when applicable. We provide metadata guidance so your release reaches distributors correctly and your work gets tagged properly across platforms.</p>
+  <div style="margin:1.2rem 0 2.6rem;">
+    <a href="mixing-mastering" class="btn btn-submit" style="text-decoration:none;">Open Mastering Packages</a>
+  </div>
 
-  <p class="translate" data-key="learn_p3">Mixing is the creative process of blending individual tracks into a cohesive stereo composition. It involves balancing levels, panning instruments, applying EQ, compression, reverb, and effects to create depth, clarity, and excitement.</p>
+  <h2>Service Breakdown: Mixing + Mastering</h2>
+  <p>Mixing plus mastering is the full journey: from raw stems to release-ready master in one cohesive workflow. We start by importing your stems, establishing gain structure, and building a clear foundation for every element. Vocals sit properly in the stereo field, low-end stays tight and controlled, and each instrument has space without clashing.</p>
+  <p>The mixing phase includes critical element balance, compression and EQ for clarity and tone, panning and delay for depth, and automation for dynamic interest. We listen for frequency buildup, phase alignment, and dynamic consistency. The goal is not over-polishing — it's clarity, energy, and intent.</p>
+  <p>Once you approve the mix, we transition to mastering without losing context. We already know the source material, the arrangement, and your aesthetic. This continuity means the master is built specifically for your mix, not applied generically afterward. The result is cohesion and confidence across every listening platform.</p>
+  <p>Like our mastering service, mixing plus mastering includes unlimited revisions until you are satisfied. You also get stem export options, DDP files, and format variations so you can adapt your release to different platforms without starting over.</p>
+  <div style="margin:1.2rem 0 2.6rem;">
+    <a href="mixing-mastering" class="btn btn-submit" style="text-decoration:none;">Compare Mixing + Mastering Plans</a>
+  </div>
 
-  <p class="translate" data-key="learn_p4">Mastering takes the finished mix and prepares it for distribution. A mastering engineer optimizes overall tonal balance, dynamics, stereo imaging, and loudness while ensuring consistency across an album or playlist. The result is a track that sounds powerful and professional on every device—from phone speakers to high-end systems.</p>
+  <h2>Service Breakdown: Copyright Filing</h2>
+  <p>Copyright protection starts with accurate registration. Many independent artists file incorrectly — mixing composition and sound recording rights, missing co-writer claims, or filing under the wrong category. These mistakes cost you later.</p>
+  <p>We handle the administrative foundation. We review your song metadata, clarify ownership for any co-writers or producers, identify the correct filing category (sound recording vs. composition vs. both), and guide the entire eCO submission process. If you have group registrations or compilations, we know the strategies that save money and time.</p>
+  <p>The result is a registered certificate from the U.S. Copyright Office that protects your work and establishes a clear ownership record. This matters when licensing, sampling negotiations, or dispute resolution comes up later. Your music deserves the same legal foundation as any major label release.</p>
+  <p>Filing can also bundle with audio work: if you use Maxcren for both mixing/mastering and copyright filing, you get a 20% discount on the filing fee. It's a natural pairing — your release sounds right and is legally protected.</p>
+  <div style="margin:1.2rem 0 2.6rem;">
+    <a href="copyright" class="btn btn-submit" style="text-decoration:none;">Start Copyright Filing</a>
+  </div>
 
-  <p class="translate" data-key="learn_p5">Without mastering, mixes often sound dull, inconsistent, or overwhelmed when placed alongside commercially released music.</p>
+  <h2>Why Artists Stay With Us</h2>
+  <p>Artists stay because the experience is professional without feeling corporate. Every project gets individual attention. You are not a ticket number in a queue or a Spotify stream statistic. We remember your last release, your mixing preferences, your genre conventions, and your deadlines. Continuity matters.</p>
+  <p>We also stay honest about limitations. If a track doesn't translate well, we will tell you before mastering instead of mastering over a problem. If a mix needs a different approach, we suggest it. Some tracks need more healing; others need surgical restraint. We adapt instead of applying a formula.</p>
+  <p>Pricing is transparent. No surprise fees, no hidden revision caps, no "upgrades" pushed at the last minute. What we quote is what you pay. If your project needs more time than expected, we absorb it instead of billing overages.</p>
+  <p>Our role is not just to process audio or handle paperwork. It is to help you ship releases that compete sonically with professional records, protect your rights legally, and build confidence in your release process release after release.</p>
 
-  <h2 class="translate" data-key="learn_h2_2">The Real-World Impact of Professional Mastering</h2>
-
-  <p class="translate" data-key="learn_p6">Consider these common issues in unmastered releases:</p>
-
-  <ul>
-    <li class="translate" data-key="learn_li1">Low perceived volume compared to major label tracks on Spotify or Apple Music</li>
-    <li class="translate" data-key="learn_li2">Inconsistent tonal balance (muddy lows, harsh highs, or thin mids)</li>
-    <li class="translate" data-key="learn_li3">Loss of dynamics and emotional impact due to over-compression</li>
-    <li class="translate" data-key="learn_li4">Poor translation across playback systems (great on studio monitors, weak on earbuds)</li>
-    <li class="translate" data-key="learn_li5">Reduced playlist potential—algorithms favor well-mastered tracks</li>
-  </ul>
-
-  <p class="translate" data-key="learn_p7">Professional mastering resolves these problems, giving your music the competitive edge needed to stand out and connect with listeners.</p>
-
-  <h2 class="translate" data-key="learn_h2_3">Why AI Mastering Falls Short</h2>
-
-  <p class="translate" data-key="learn_p8">Automated mastering services promise quick results at low cost, but they rely on algorithms trained on generic reference tracks. While convenient, AI cannot:</p>
-
-  <ul>
-    <li class="translate" data-key="learn_li6">Understand your artistic intent or genre nuances</li>
-    <li class="translate" data-key="learn_li7">Make contextual decisions about preserving transients or vocal intimacy</li>
-    <li class="translate" data-key="learn_li8">Provide critical listening across diverse reference systems</li>
-    <li class="translate" data-key="learn_li9">Offer revisions based on your feedback</li>
-  </ul>
-
-<p class="translate" data-key="learn_p9">The result is often over-processed, lifeless sound that lacks the warmth and character of mastering.</p>
-
-  <h2 class="translate" data-key="learn_h2_4">The Maxcren Music Services Difference</h2>
-
-  <p class="translate" data-key="learn_p10">At Maxcren Music Services, every track receives dedicated human attention from start to finish:</p>
-
-  <ul>
-    <li class="translate" data-key="learn_li10">Detailed critical listening by experienced engineers</li>
-    <li class="translate" data-key="learn_li11">Precise analog and digital processing tailored to your music</li>
-    <li class="translate" data-key="learn_li12">Multiple rounds of refinement and quality checks</li>
-    <li class="translate" data-key="learn_li13">Unlimited revisions until you're completely satisfied</li>
-    <li class="translate" data-key="learn_li14">Founded by Maxcren Music Services—musical understanding built in</li>
-  </ul>
-
-  <p class="translate" data-key="learn_p11">We don't just make your track louder—we make it better.</p>
-
-  <h2 class="translate" data-key="learn_h2_5">Ready to Elevate Your Music?</h2>
-
-  <p class="translate" data-key="learn_p12">Your music deserves to be heard at its absolute best. Professional mastering is the final step that transforms a great mix into a world-class release.</p>
-
-  <p class="translate" data-key="learn_p13">Submit your track today and experience the difference human expertise makes.</p>
+  <div style="background:linear-gradient(135deg, rgba(255,45,85,0.07) 0%, rgba(0,255,157,0.07) 100%); border:1px solid #2a2a2a; border-radius:16px; padding:2.4rem; text-align:center; margin-top:2.2rem;">
+    <h2 style="background:none; -webkit-text-fill-color:white; animation:none; margin:0 0 0.8rem; font-size:1.72rem; text-align:center;">Ready to plan your release?</h2>
+    <p style="color:var(--text-soft); max-width:610px; margin:0 auto 1.4rem; line-height:1.7;">Choose your path below. Audio services are on the Mixing/Mastering page, and filing support is on the Copyright page.</p>
+    <div style="display:flex; justify-content:center; gap:0.8rem; flex-wrap:wrap;">
+      <a href="mixing-mastering" class="btn btn-submit" style="text-decoration:none; display:inline-block;">Go to Mixing/Mastering</a>
+      <a href="copyright" class="btn btn-learn" style="text-decoration:none; display:inline-block;">Go to Copyright Services</a>
+    </div>
+  </div>
 </main>
 
 <div class="feedback-modal" id="feedbackModal">
