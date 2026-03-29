@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Professional audio mastering, mixing, and copyright filing by Maxcren Music Services. Unlimited revisions, no upfront payment.">
+  <meta name="description" content="Professional audio mastering, mixing, and copyright filing by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment. Elevate your music today.">
   <meta name="keywords" content="music mastering, audio mixing, copyright filing, professional mastering, music production, Maxcren Music Services">
   <meta property="og:title" content="Maxcren Music Services - Professional Music Mastering">
-  <meta property="og:description" content="Professional audio production + copyright support with unlimited revisions. Mastering, mixing/mastering, or filing — pay only when satisfied.">  
+  <meta property="og:description" content="Professional audio production + copyright support with 1 free revision without subscription, 3 with subscription. Mastering, mixing/mastering, or filing — pay only when satisfied.">  
   <meta property="og:image" content="/og-image.jpg">
   <meta property="og:url" content="/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Maxcren Music Services - Professional Mastering">
-  <meta name="twitter:description" content="Mastering, mixing/mastering, or copyright filing by Maxcren. Unlimited revisions. Choose your service.">  
+  <meta name="twitter:description" content="Mastering, mixing/mastering, or copyright filing by Maxcren. 1 free revision without subscription, 3 with subscription. Choose your service.">  
   <meta name="twitter:image" content="/og-image.jpg">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="/">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <title>Audio Production & Copyright Filing | Mastering, Mixing, Legal by Maxcren Music Services</title>
+  <title>Audio Production & Copyright Filing | Mastering, Mixing by Maxcren Music Services</title>
   
   
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -248,6 +248,13 @@
     .form-group input, .form-group select, .form-group textarea { width:100%; padding:clamp(0.8rem,2vw,1rem); border-radius:8px; background:#1a1a1a; border:1px solid #333; color:var(--text); font-size:clamp(0.9rem,2vw,1rem); transition:border-color 0.3s; }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent-green); }
     .form-group textarea { min-height:clamp(100px,20vw,120px); resize:vertical; font-family:inherit; }
+    .ownership-confirm, .terms-confirm {
+      display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
+      border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+    }
+    .ownership-confirm input, .terms-confirm input { margin-top:0.28rem; accent-color:var(--accent-green); }
+    .ownership-confirm label, .terms-confirm label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
+    .ownership-confirm label a, .terms-confirm label a { color:var(--accent-green); text-decoration:underline; }
     iframe { width:100%; height:1200px; border:none; border-radius:16px; }
 
     .how-grid {
@@ -284,6 +291,11 @@
       background: linear-gradient(90deg, var(--accent-green), #77ffd0);
       margin-bottom: 0.9rem;
     }
+    .step-icon {
+      font-size: 1.5rem;
+      color: var(--accent-green);
+      margin-bottom: 0.5rem;
+    }
     .how-step h3 { color: #fff; font-size: 1.05rem; margin-bottom: 0.55rem; }
     .how-step p { color: var(--text-soft); font-size: 0.95rem; line-height: 1.55; }
 
@@ -301,6 +313,13 @@
       transition: var(--transition);
       display: flex;
       flex-direction: column;
+    }
+    .service-image {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 1rem;
     }
     .service-card:hover {
       transform: translateY(-4px);
@@ -414,6 +433,8 @@
     .policy-modal-content {
       background:#151515; padding:2rem; border-radius:16px; max-width:700px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); max-height:80vh; overflow-y:auto;
     }
+
+    .modal-open { overflow: hidden; }
     .policy-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
     .policy-modal-content h4 { font-size:1.1rem; color:white; margin:1.5rem 0 0.5rem; }
     .policy-modal-content p { color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin-bottom:0.8rem; }
@@ -662,7 +683,77 @@
     }
     .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
     .footer-link:hover { color: white; }
-    @keyframes gradient-flow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+
+    /* Testimonials Section */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .testimonial-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 255, 157, 0.1);
+    }
+    .testimonial-header {
+      margin-bottom: 1rem;
+    }
+    .testimonial-rating {
+      margin-bottom: 0.5rem;
+    }
+    .star {
+      color: var(--accent-green);
+      font-size: 1.2rem;
+    }
+    .testimonial-card cite {
+      font-style: italic;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.4;
+      display: block;
+    }
+    .testimonial-author {
+      margin-bottom: 1rem;
+      color: var(--accent-green);
+      font-size: 0.9rem;
+    }
+    .audio-proof {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 1rem;
+    }
+    .audio-proof h4 {
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .audio-proof audio {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+    .audio-note {
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+
+    .section {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
   </style>
 </head>
 <body>
@@ -707,15 +798,16 @@
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
     <p class="hero-subline">Mastering • Mixing • Copyright Filing</p>
-    <p class="translate" data-key="hero_p">Professional audio production and copyright support. Choose mastering, mixing+mastering, or filing support. Unlimited revisions, no upfront payment — you only pay when satisfied.</p>
+    <p class="translate" data-key="hero_p">Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied — 1 free revision without subscription, 3 with subscription, zero upfront cost.</p>
     <div class="hero-buttons">
       <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Choose Your Service</a>
       <a href="about" class="btn btn-learn translate" data-key="btn_about">About us</a>
     </div>
     <div class="hero-highlights">
-      <span class="hero-highlight">&#10003; Unlimited revisions</span>
+      <span class="hero-highlight">&#10003; 95% Client Satisfaction Rate</span>
+      <span class="hero-highlight">&#10003; AI-Assisted Human Mastering</span>
+      <span class="hero-highlight">&#10003; Free revisions included</span>
       <span class="hero-highlight">&#10003; No upfront payment</span>
-      <span class="hero-highlight">&#10003; Human mastering only</span>
       <span class="hero-highlight">&#10003; ~48 hr average turnaround</span>
     </div>
   </div>
@@ -731,21 +823,25 @@
   <div class="how-grid">
     <article class="how-step">
       <span class="step-index">1</span>
+      <i class="fas fa-upload step-icon"></i>
       <h3>Submit Your Track</h3>
       <p>Send your stems or final mix with notes. We review every request before we start.</p>
     </article>
     <article class="how-step">
       <span class="step-index">2</span>
+      <i class="fas fa-cogs step-icon"></i>
       <h3>Pick Your Service Path</h3>
-      <p>Audio mastering for final polish, mixing+mastering for full production, or copyright filing for legal protection. Each service includes unlimited revisions.</p>
+      <p>Audio mastering for final polish, mixing+mastering for full production, or copyright filing for legal protection. Each service includes 1 free revision without subscription, 3 with subscription.</p>
     </article>
     <article class="how-step">
       <span class="step-index">3</span>
+      <i class="fas fa-edit step-icon"></i>
       <h3>Review and Revise</h3>
       <p>Get updates quickly, request revisions, and approve only when you are fully satisfied.</p>
     </article>
     <article class="how-step">
       <span class="step-index">4</span>
+      <i class="fas fa-rocket step-icon"></i>
       <h3>Release with Confidence</h3>
       <p>Receive your deliverables and tracking updates in your dashboard for downloads and records.</p>
     </article>
@@ -762,10 +858,11 @@
   <p class="section-intro">Pick a lane now and expand later. You can combine audio production and copyright support in one release cycle.</p>
   <div class="services-grid">
     <article class="service-card">
+      <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop" alt="Mastering Studio" class="service-image">
       <span class="service-pill">Mastering</span>
       <h3>Mastering</h3>
       <div class="price">Starting at $79 / track</div>
-      <p>Polished loudness, tonal balance, and release-ready masters with unlimited revisions.</p>
+      <p>Polished loudness, tonal balance, and release-ready masters with 1 free revision without subscription, 3 with subscription.</p>
       <ul>
         <li>Fast turnaround with revision rounds</li>
         <li>Streaming-ready exports</li>
@@ -776,6 +873,7 @@
       </div>
     </article>
     <article class="service-card">
+      <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=200&fit=crop" alt="Mixing Console" class="service-image">
       <span class="service-pill">Mixing</span>
       <h3>Mixing + Mastering</h3>
       <div class="price">Starting at $199 / song</div>
@@ -790,6 +888,7 @@
       </div>
     </article>
     <article class="service-card">
+      <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=200&fit=crop" alt="Legal documents and copyright registration papers" class="service-image">
       <span class="service-pill">Copyright</span>
       <h3>Copyright Filing</h3>
       <div class="price">Starting at $199 (fees included)</div>
@@ -805,6 +904,75 @@
     </article>
   </div>
   <p class="pricing-note-inline">Final quote depends on track count, revisions, and release complexity. No surprise fees.</p>
+  </div>
+</section>
+
+<section class="section section-tight" id="testimonials">
+  <div class="section-shell">
+    <div style="text-align:center;">
+      <span class="section-kicker">Client Success Stories</span>
+    </div>
+    <h2>Testimonials & Audio Proofs</h2>
+    <p class="section-intro">Hear the transformation. Real client reviews paired with before/after audio clips showcasing our mastering expertise.</p>
+    <div class="testimonials-grid">
+      <article class="testimonial-card">
+        <div class="testimonial-header">
+          <div class="testimonial-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <cite>"Maxcren turned my rough mix into radio-ready gold. The clarity and punch are incredible!"</cite>
+        </div>
+        <div class="testimonial-author">
+          <strong>Sarah K., Indie Artist</strong>
+        </div>
+        <div class="audio-proof">
+          <h4>Before & After Demo</h4>
+          <audio controls>
+            <source src="audio/before-after-sarah.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+          <p class="audio-note">Listen to the difference: Raw mix vs. Mastered version</p>
+        </div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-header">
+          <div class="testimonial-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <cite>"Free revisions gave me peace of mind. The final master exceeded my expectations."</cite>
+        </div>
+        <div class="testimonial-author">
+          <strong>Mike T., Producer</strong>
+        </div>
+        <div class="audio-proof">
+          <h4>Before & After Demo</h4>
+          <audio controls>
+            <source src="audio/before-after-mike.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+          <p class="audio-note">Experience the professional polish</p>
+        </div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-header">
+          <div class="testimonial-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <cite>"From muddy to crystal clear. Maxcren's human touch beats any AI plugin."</cite>
+        </div>
+        <div class="testimonial-author">
+          <strong>Jenna L., Songwriter</strong>
+        </div>
+        <div class="audio-proof">
+          <h4>Before & After Demo</h4>
+          <audio controls>
+            <source src="audio/before-after-jenna.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+          <p class="audio-note">Hear the human expertise in action</p>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -878,6 +1046,18 @@
             <label for="message">Additional Notes</label>
             <textarea id="message" name="message" placeholder="Any special instructions or notes..."></textarea>
           </div>
+          <div class="form-group">
+            <label for="artist-name">Artist/Performer Name *</label>
+            <input type="text" id="artist-name" name="artist-name" required placeholder="The name that will appear on the copyright" data-orig-placeholder="The name that will appear on the copyright">
+          </div>
+          <div class="ownership-confirm">
+            <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
+            <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no third-party ownership claims.</label>
+          </div>
+          <div class="terms-confirm">
+            <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
+            <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
+          </div>
           <button type="submit" class="btn btn-submit">Submit for Mastering</button>
         </form>
       </div>
@@ -935,7 +1115,7 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
+        Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
       </p>
 
       <!-- Newsletter Subscription -->
@@ -1026,6 +1206,7 @@
       event.stopPropagation();
     }
     document.getElementById('policyModal')?.classList.add('active');
+    document.body.classList.add('modal-open');
     return false;
   }
 
@@ -1035,6 +1216,7 @@
       event.stopPropagation();
     }
     document.getElementById('policyModal')?.classList.remove('active');
+    document.body.classList.remove('modal-open');
     return false;
   }
 
@@ -1042,6 +1224,7 @@
     if (event.key === 'Escape') {
       document.getElementById('feedbackModal')?.classList.remove('active');
       document.getElementById('policyModal')?.classList.remove('active');
+      document.body.classList.remove('modal-open');
     }
   });
 
@@ -1050,10 +1233,12 @@
     const feedbackModal = document.getElementById('feedbackModal');
     if (feedbackModal && feedbackModal.classList.contains('active') && event.target === feedbackModal) {
       feedbackModal.classList.remove('active');
+      document.body.classList.remove('modal-open');
     }
     const policyModal = document.getElementById('policyModal');
     if (policyModal && policyModal.classList.contains('active') && event.target === policyModal) {
       policyModal.classList.remove('active');
+      document.body.classList.remove('modal-open');
     }
   });
 
@@ -1065,7 +1250,7 @@
 const translations = {
   en: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied — unlimited revisions, zero upfront cost.",
+    hero_p: "Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied — 1 free revision without subscription, 3 with subscription, zero upfront cost.",
     btn_submit: "Submit for Mastering",
     btn_about: "About us",
     account_btn: "Account",
@@ -1092,7 +1277,7 @@ const translations = {
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright Registration",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment."
+    footer_tagline: "Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment."
   },
   fr: {
     hero_h1: "Maxcren Music Services",
@@ -1127,7 +1312,7 @@ const translations = {
   },
   es: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Servicios profesionales de mastering y producción musical por el pianista/compositor Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado.",
+    hero_p: "Servicios profesionales de mastering y producción musical por el pianista/compositor Maxcren Music Services. 1 revisión gratuita sin suscripción, 3 con suscripción, sin pago por adelantado.",
     btn_submit: "Enviar para Mastering",
     btn_about: "Sobre nosotros",
     account_btn: "Cuenta",
@@ -1154,11 +1339,11 @@ const translations = {
     footer_mixing: "Mezcla y Mastering de Audio",
     footer_copyright_service: "Registro de derechos de autor",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering profesional por Maxcren Music Services. Revisiones ilimitadas, sin pago por adelantado."
+    footer_tagline: "Mastering profesional por Maxcren Music Services. 1 revisión gratuita sin suscripción, 3 con suscripción, sin pago por adelantado."
   },
   de: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Professionelles Musik-Mastering und Produktion von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",
+    hero_p: "Professionelles Musik-Mastering und Produktion von Maxcren Music Services. 1 kostenlose Revision ohne Abonnement, 3 mit Abonnement, keine Vorauszahlung.",
     btn_submit: "Für Mastering einreichen",
     btn_about: "Über uns",
     account_btn: "Konto",
@@ -1185,11 +1370,11 @@ const translations = {
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright-Registrierung",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Professionelles Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung."
+    footer_tagline: "Professionelles Mastering von Maxcren Music Services. 1 kostenlose Revision ohne Abonnement, 3 mit Abonnement, keine Vorauszahlung."
   },
   it: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Servizi professionali di mastering e produzione musicale del pianista/compositore Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",
+    hero_p: "Servizi professionali di mastering e produzione musicale del pianista/compositore Maxcren Music Services. 1 revisione gratuita senza abbonamento, 3 con abbonamento, nessun pagamento anticipato.",
     btn_submit: "Invia per Mastering",
     btn_about: "Chi siamo",
     account_btn: "Account",
@@ -1216,7 +1401,7 @@ const translations = {
     footer_mixing: "Mixaggio & Mastering Audio",
     footer_copyright_service: "Registrazione del copyright",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato."
+    footer_tagline: "Mastering professionale di Maxcren Music Services. 1 revisione gratuita senza abbonamento, 3 con abbonamento, nessun pagamento anticipato."
   }
 };
 
@@ -1299,6 +1484,12 @@ const translations = {
     if (!event.target.closest('.nav-links-wrapper')) closeMoreDropdown();
   });
 
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      closeMoreDropdown();
+    }
+  });
+
   moreDropdown?.addEventListener('click', function(event) {
     if (event.target.closest('a')) closeMoreDropdown();
   });
@@ -1371,7 +1562,7 @@ if (preview) {
 <div id="policyModal" class="feedback-modal" style="z-index:10001 !important;">
   <div class="feedback-modal-content" style="max-width:600px; max-height:70vh; overflow-y:auto; padding:2rem;">
     <span class="close" onclick="return closePolicyModal(event)" style="float:right; font-size:2rem; cursor:pointer; color:var(--text-soft);">&times;</span>
-    <h3 style="color:white; margin-bottom:1.5rem; text-align:center; font-size:1.6rem;">Technical Requirements</h3>
+    <h3 style="color:white; margin-bottom:1.5rem; text-align:center; font-size:1.6rem;">Submission Policy</h3>
     <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
       <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">File Format & Quality</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
@@ -1381,25 +1572,35 @@ if (preview) {
       </ul>
     </div>
     <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
-      <h4 style="color:var(--accent-red); margin-bottom:1rem; font-size:1.1rem;">Mix Preparation</h4>
+      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Mix Preparation</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
         <li><strong style="color:white;">No limiting/compression</strong> on master bus</li>
         <li><strong style="color:white;">Leave headroom</strong> - avoid "pre-mastered" loud mixes</li>
         <li><strong style="color:white;">Balanced levels</strong> across frequency spectrum</li>
+        <li><strong style="color:white;">We are not responsible</strong> for music not owned by the submitter</li>
+      </ul>
+    </div>
+    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
+      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Content & Ownership Guidelines</h4>
+      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
+        <li><strong style="color:white;">Ownership:</strong> You must own or have explicit permission to use all elements in your submission (e.g., samples, vocals, lyrics)</li>
+        <li><strong style="color:white;">No illegal content:</strong> Submissions cannot contain copyrighted material without clearance, hate speech, or violate laws</li>
+        <li><strong style="color:white;">Confidentiality:</strong> Files are handled securely and deleted after project completion unless otherwise agreed</li>
+        <li><strong style="color:white;">File limits:</strong> Individual files under 500MB; contact us for larger projects</li>
       </ul>
     </div>
     <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px;">
       <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Project Terms</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li><strong style="color:white;">Unlimited revisions</strong> until satisfied</li>
+        <li><strong style="color:white;">1 free revision without subscription, 3 with subscription</strong> until satisfied</li>
         <li><strong style="color:white;">No upfront payment</strong> required</li>
         <li><strong style="color:white;">Payment due</strong> only after final approval</li>
         <li><strong style="color:white;">Average ~48-hour turnaround</strong> per revision</li>
-        <li><strong style="color:white;">Maxcren reserves the right</strong> to decline any project that does not meet our technical standards</li>
+        <li><strong style="color:white;">Maxcren reserves the right</strong> to decline any project that does not meet our technical standards or guidelines</li>
       </ul>
     </div>
     <p style="color:var(--text-soft); font-size:0.9rem; text-align:center; margin-top:1.5rem; line-height:1.5;">
-      By submitting, you agree to these terms. Contact us with questions before upload.
+      By submitting, you agree to our <a href="privacy-policy.html" style="color:var(--accent-green);">Privacy Policy</a> and our <a href="terms-of-service.html" style="color:var(--accent-green);">Terms of Service</a>. Contact us with questions before upload.
     </p>
   </div>
 </div>

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Fast professional music copyright registration service with the U.S. Copyright Office. We handle filing as your agent for songs, sound recordings, and albums. Starting at $199 + government fees.">
-  <title>Copyright Registration for Music | Maxcren Music Services</title>
+  <meta name="description" content="Fast, professional music copyright registration with the U.S. Copyright Office. We file as your agent for songs, sound recordings, and albums. Starting at $199 + fees.">
+  <meta name="keywords" content="music copyright, copyright registration, US Copyright Office, song registration, sound recording copyright, legal filing, Maxcren Music Services">
+  <title>Music Copyright Registration | US Copyright Office Filing by Maxcren</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,7 +211,7 @@
     .pricing-card .price { font-size:3rem; font-weight:800; color:var(--accent-red); margin:1rem 0; }
     .pricing-card .price span { font-size:1.2rem; color:var(--text-soft); font-weight:400; }
     .pricing-card ul { list-style:none; text-align:left; margin:1.5rem 0; color:var(--text-soft); line-height:2; }
-    .pricing-card ul li::before { content:'•'; color:var(--accent-green); font-weight:700; margin-right:0.5rem; }
+    .pricing-card ul li::before { content:'\2022'; color:var(--accent-green); font-weight:700; margin-right:0.5rem; }
     .pricing-card .plan-description { color:var(--text-soft); min-height:48px; }
     .pricing-card .plan-select {
       width:100%; margin-top:0.8rem; padding:1rem 1.2rem; border:none; border-radius:999px;
@@ -278,6 +279,13 @@
     .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .bundle-toggle label { margin:0; font-weight:600; color:white; }
     .bundle-toggle small { display:block; color:var(--text-soft); margin-top:0.2rem; }
+    .ownership-confirm, .terms-confirm {
+      display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
+      border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+    }
+    .ownership-confirm input, .terms-confirm input { margin-top:0.28rem; accent-color:var(--accent-green); }
+    .ownership-confirm label, .terms-confirm label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
+    .ownership-confirm label a, .terms-confirm label a { color:var(--accent-green); text-decoration:underline; }
     .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
 
@@ -454,7 +462,7 @@
       <div class="eligibility-result" id="eligibility-result">
         <div class="eligibility-status review" id="eligibility-status">Review needed</div>
         <h3 id="eligibility-title">Answer the four questions</h3>
-        <p id="eligibility-copy">Once you answer, we?ll tell you whether a combined filing looks likely, whether separate filings are safer, or whether we need to review the ownership details with you first.</p>
+        <p id="eligibility-copy">Once you answer, we'll tell you whether a combined filing looks likely, whether separate filings are safer, or whether we need to review the ownership details with you first.</p>
         <ul class="eligibility-points" id="eligibility-points">
           <li>Combined filing usually works best when ownership is clean and the same claimant owns both the master and the composition.</li>
           <li>If ownership is split, we may recommend separate filings to avoid rejection or delays.</li>
@@ -490,7 +498,7 @@
       <div class="timeline-step">
         <div class="icon"><i class="fas fa-certificate"></i></div>
         <h4>Step 4</h4>
-        <p>You receive your official certificate (usually 3?6 months; we track it for you).</p>
+        <p>You receive your official certificate (usually 3–6 months; we track it for you).</p>
       </div>
     </div>
     <div style="text-align:center;">
@@ -583,7 +591,7 @@
     </div>
     <div class="faq-item">
       <div class="faq-question">How long does it actually take?</div>
-      <div class="faq-answer">We typically submit within 48 hours of receiving your files/info. Official processing by the Copyright Office usually takes 3?6 months for electronic filings.</div>
+      <div class="faq-answer">We typically submit within 48 hours of receiving your files/info. Official processing by the Copyright Office usually takes 3–6 months for electronic filings.</div>
     </div>
     <div class="faq-item">
       <div class="faq-question">Can you file for me even if I'm not in the U.S.?</div>
@@ -591,11 +599,11 @@
     </div>
     <div class="faq-item">
       <div class="faq-question">Do you need a lawyer?</div>
-      <div class="faq-answer">No, for standard registration. We provide administrative filing help only ? we are not a law firm and do not give legal advice.</div>
+      <div class="faq-answer">No, for standard registration. We provide administrative filing help only—we are not a law firm and do not give legal advice.</div>
     </div>
     <div class="faq-item">
       <div class="faq-question">What if you have an album with 12 songs?</div>
-      <div class="faq-answer">Use the group registration for published albums (up to certain limits, often $65 fee) or group of unpublished works (up to 10?20). We'll advise the best option.</div>
+      <div class="faq-answer">Use the group registration for published albums (up to certain limits, often $65 fee) or group of unpublished works (up to 10–20). We'll advise the best option.</div>
     </div>
     <div class="faq-item">
       <div class="faq-question">What information do we need from you?</div>
@@ -610,11 +618,11 @@
       <div class="selected-plan-banner" id="selected-plan-banner">
         <div>
           <strong id="selected-plan-label">No package selected yet</strong>
-          <span id="selected-plan-copy">Choose a package above and we?ll carry it into your request.</span>
+          <span id="selected-plan-copy">Choose a package above and we'll carry it into your request.</span>
         </div>
         <button type="button" id="back-to-pricing">Choose package</button>
       </div>
-      <form name="copyright-registration" method="POST" data-netlify="true">
+      <form name="copyright-registration" method="POST">
         <input type="hidden" name="form-name" value="copyright-registration">
         <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
         <div class="form-group">
@@ -651,6 +659,18 @@
           <label for="bundle-checkbox">Include Mixing/Mastering Bundle</label>
           <small>Get professional mixing and mastering for your tracks with a 20% discount when bundled with copyright registration.</small>
           <small id="bundle-discount-selected" style="display:none;color:var(--accent-green);font-weight:600;">Bundle selected: your Mixing/Mastering add-on quote includes a 20% discount.</small>
+        </div>
+        <div class="form-group">
+          <label for="artist-name">Artist/Performer Name *</label>
+          <input type="text" id="artist-name" name="artist-name" required placeholder="The name that will appear on the copyright">
+        </div>
+        <div class="ownership-confirm">
+          <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
+          <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no third-party ownership claims.</label>
+        </div>
+        <div class="terms-confirm">
+          <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
+          <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
         </div>
         <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-left:4px solid var(--accent-green);padding:1rem;border-radius:8px;margin-bottom:1.5rem;">
           <p style="margin:0;color:var(--text-soft);font-size:0.95rem;"><strong style="color:#fff;">How it works:</strong> Submit your files for free. We'll review everything, prepare your eCO application, and send you a quote. Payment happens only after we've approved the files and are ready to submit to the U.S. Copyright Office. You'll see a "Pay to Submit" button in your dashboard once we're ready.</p>
@@ -704,7 +724,7 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
+        Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
       </p>
 
       <!-- Newsletter Subscription -->
@@ -828,7 +848,7 @@
       footer_contact: "Contact",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",    },
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.",    },
     fr: {
       hero_h1: "Maxcren Music Services",
       nav_home: "Accueil",

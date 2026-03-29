@@ -11,6 +11,7 @@
   <link rel="modulepreload" href="js/supabase-client.js">
   <link rel="modulepreload" href="js/auth-page.js">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <script src="js/theme-loader.js"></script>
   <style>
     :root {
@@ -199,11 +200,38 @@
       cursor: pointer;
       padding: 0;
       text-align: left;
+      text-decoration: underline;
     }
 
     .forgot-password:hover {
       color: var(--accent);
       text-decoration: underline;
+    }
+
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      flex: 1;
+      padding-right: 2.5rem;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 0.5rem;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .toggle-password:hover {
+      color: var(--text);
     }
 
     .message {
@@ -296,9 +324,12 @@
           </div>
           <div class="field">
             <label for="login-password">Password</label>
-            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <div class="password-wrapper">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+              <button type="button" class="toggle-password" data-target="login-password"><i class="fas fa-eye"></i></button>
+            </div>
           </div>
-            <a href="#" id="forgot-link" style="display:block; text-align:right; margin:8px 0;">Forgot password?</a>
+            <a href="#" id="forgot-link" class="forgot-password" style="display:block; text-align:right; margin:8px 0;">Forgot password?</a>
           <button class="btn" type="submit">Login</button>
           <p id="login-error" class="message error" role="alert"></p>
           <p id="login-success" class="message success"></p>
@@ -318,11 +349,17 @@
           </div>
           <div class="field">
             <label for="signup-password">Password</label>
-            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="password-wrapper">
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              <button type="button" class="toggle-password" data-target="signup-password"><i class="fas fa-eye"></i></button>
+            </div>
           </div>
           <div class="field">
             <label for="signup-confirm-password">Confirm password</label>
-            <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="password-wrapper">
+              <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+              <button type="button" class="toggle-password" data-target="signup-confirm-password"><i class="fas fa-eye"></i></button>
+            </div>
           </div>
           <button class="btn" type="submit">Create account</button>
           <p id="signup-error" class="message error" role="alert"></p>

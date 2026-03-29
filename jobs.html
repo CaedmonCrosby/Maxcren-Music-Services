@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Open roles at Maxcren Music Services across audio engineering, compliance, customer support, integrations, and full-stack development.">
-  <title>Jobs | Maxcren Music Services</title>
+  <meta name="description" content="Join Maxcren Music Services! Open roles in audio engineering, compliance, customer support, integrations, and full-stack development. Shape the future of music production.">
+  <meta name="keywords" content="jobs, careers, audio engineering, compliance, customer support, integrations, full-stack development, Maxcren Music Services">
+  <title>Careers at Maxcren Music Services | Audio Engineering Jobs</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,19 +249,40 @@
     }
 
     .hero {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 140px 5% 40px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
-      gap: 2rem;
-      align-items: start;
+      position: relative;
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(15, 15, 15, 0.9), rgba(0, 0, 0, 0.8)), linear-gradient(45deg, #0f0f0f, #1a1a1a, #0f0f0f);
+      background-size: cover;
+      color: white;
+      text-align: center;
+      padding: 2rem 5%;
+      overflow: hidden;
     }
 
-    .hero-copy h1 {
-      font-size: clamp(2.8rem, 5vw, 4.4rem);
-      line-height: 1.04;
-      margin-bottom: 1rem;
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 30% 40%, rgba(255, 45, 85, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(0, 255, 157, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 5rem);
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
       background: linear-gradient(90deg, var(--accent-red), var(--accent-green), var(--accent-red));
       background-size: 300% 100%;
       -webkit-background-clip: text;
@@ -269,76 +291,14 @@
       animation: gradient-shift 6s ease-in-out infinite;
     }
 
-    .hero-copy p {
+    .hero p {
+      font-size: 1.2rem;
       color: var(--text-soft);
-      font-size: 1.02rem;
-      margin-bottom: 1rem;
-      max-width: 720px;
+      margin-bottom: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
     }
-
-    .hero-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.8rem;
-      margin-top: 1.4rem;
-    }
-
-    .hero-badges span,
-    .apply-panel li,
-    .role-card li {
-      color: var(--text-soft);
-    }
-
-    .hero-badges span {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.7rem 0.9rem;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 0.92rem;
-    }
-
-    .apply-panel {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
-      padding: 1.5rem;
-      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.28);
-    }
-
-    .apply-panel h2,
-    .roles-header h2 {
-      color: white;
-      font-size: 1.45rem;
-      margin-bottom: 0.8rem;
-    }
-
-    .apply-panel p {
-      color: var(--text-soft);
-      margin-bottom: 1rem;
-    }
-
-    .apply-panel ul {
-      list-style: disc;
-      padding-left: 1.2rem;
-      margin: 0 0 1.2rem;
-    }
-
-    .apply-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.9rem 1.1rem;
-      border-radius: 12px;
-      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
-      color: #0b1110;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .apply-link:hover { filter: brightness(1.06); }
 
     .roles-section {
       max-width: 1200px;
@@ -369,10 +329,54 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 22px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
-      padding: 1.4rem;
+      padding: 1.8rem;
       min-height: 100%;
       display: flex;
       flex-direction: column;
+      transition: var(--transition);
+    }
+
+    .role-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .role-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .role-tags {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-end;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag.location {
+      background: rgba(0, 255, 157, 0.1);
+      color: #00ff9d;
+      border: 1px solid rgba(0, 255, 157, 0.2);
+    }
+
+    .tag.experience {
+      background: rgba(255, 45, 85, 0.1);
+      color: #ff2d55;
+      border: 1px solid rgba(255, 45, 85, 0.2);
     }
 
     .role-card:nth-child(5) {
@@ -456,6 +460,81 @@
       text-decoration: none !important;
     }
 
+    .search-filters {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 5%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 15, 15, 0.5);
+      border-radius: 16px;
+      margin-top: -2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .search-container {
+      display: flex;
+      flex: 1;
+      min-width: 200px;
+      max-width: 400px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px 0 0 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-soft);
+    }
+
+    .search-btn {
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+      background: var(--accent-red);
+      color: white;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .search-btn:hover {
+      background: var(--accent-red-dark);
+    }
+
+    .filters {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-select option {
+      background: #1a1a1a;
+      color: var(--text);
+    }
+
     .footer-column a { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s; }
     .footer-column a:hover { color: white; text-shadow: 0 0 8px rgba(255,255,255,0.6); }
     footer a { text-decoration: none; }
@@ -537,6 +616,26 @@
       .role-card:nth-child(5) {
         grid-column: auto;
       }
+
+      .search-filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filters {
+        justify-content: center;
+      }
+
+      .role-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .role-tags {
+        flex-direction: row;
+        align-items: flex-start;
+      }
     }
 
     @media (max-width: 768px) {
@@ -555,6 +654,19 @@
       .left-tab a { width: 38px; height: 38px; }
       .left-tab i { font-size: 18px; }
       .roles-header { align-items: start; flex-direction: column; }
+
+      .search-container {
+        max-width: none;
+      }
+
+      .filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-select {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -573,7 +685,7 @@
         <a href="index" class="translate" data-key="nav_home">Home</a>
         <a href="mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
         <a href="about" class="translate" data-key="nav_why">About us</a>
-        <a href="copyright" class="translate" data-key="nav_copyright">Copyright</a>
+        <a href="copyright" class="translate" data-key="nav_copyright">Copyright Registration</a>
       </div>
       <button class="more-btn" id="more-btn" aria-label="More menu">More &#9660;</button>
       <div class="more-dropdown" id="more-dropdown"></div>
@@ -599,29 +711,40 @@
 
   <main>
     <section class="hero">
-      <div class="hero-copy">
-        <h1>Join the Maxcren team.</h1>
-        <p>We are hiring across audio production, catalog operations, customer experience, platform integrations, and full-stack product engineering. We want operators who can ship work cleanly, communicate clearly, and maintain a professional standard around artist-facing deliverables.</p>
-        <p>Every opening below is active. If you match a role closely, apply with a resume, work samples, and proof of qualification so we can review your background efficiently.</p>
+      <div class="hero-content">
+        <h1>Shape the Future of Music Production</h1>
+        <p>Join Maxcren and help build the next generation of music services. We're looking for passionate professionals in audio engineering, compliance, support, integrations, and development to innovate and deliver exceptional results.</p>
         <div class="hero-badges">
-          <span><i class="fa-solid fa-wave-square"></i> Music services</span>
-          <span><i class="fa-solid fa-shield-check"></i> Professional standards</span>
-          <span><i class="fa-solid fa-code-branch"></i> Product and operations</span>
+          <span><i class="fa-solid fa-wave-square"></i> Music Innovation</span>
+          <span><i class="fa-solid fa-shield-check"></i> Professional Excellence</span>
+          <span><i class="fa-solid fa-code-branch"></i> Tech-Driven Solutions</span>
         </div>
       </div>
+    </section>
 
-      <aside class="apply-panel" aria-label="Application instructions">
-        <h2>Application Instructions</h2>
-        <p>We review applicants based on role fit, quality of prior work, operational reliability, and the ability to provide evidence that your experience is real and current.</p>
-        <ul>
-          <li>Include role title in the email subject line.</li>
-          <li>Attach a current resume and relevant portfolio or work samples.</li>
-          <li>Add concise notes explaining the scale and scope of work you personally handled.</li>
-          <li>Provide links, credits, certifications, client references, or other verifiable proof where relevant.</li>
-        </ul>
-        <p>Email resume, portfolio, and proof of qualification to <a href="mailto:careers@maxcren.com?subject=Maxcren%20Job%20Application" target="_blank">careers@maxcren.com</a>.</p>
-        <a class="apply-link" href="mailto:careers@maxcren.com?subject=Maxcren%20Job%20Application" target="_blank"><i class="fa-solid fa-paper-plane"></i> Start your application</a>
-      </aside>
+    <section class="search-filters">
+      <div class="search-container">
+        <input type="text" id="job-search" placeholder="Search jobs..." class="search-input">
+        <button class="search-btn"><i class="fa-solid fa-search"></i></button>
+      </div>
+      <div class="filters">
+        <select id="department-filter" class="filter-select">
+          <option value="">All Departments</option>
+          <option value="audio-production">Audio Production</option>
+          <option value="compliance">Compliance</option>
+          <option value="support">Support</option>
+          <option value="integrations">Integrations</option>
+          <option value="engineering">Engineering</option>
+        </select>
+        <select id="location-filter" class="filter-select">
+          <option value="">All Locations</option>
+          <option value="remote">Remote</option>
+        </select>
+        <select id="type-filter" class="filter-select">
+          <option value="">All Types</option>
+          <option value="full-time">Full-time</option>
+        </select>
+      </div>
     </section>
 
     <section class="roles-section">
@@ -633,68 +756,98 @@
       </div>
 
       <div class="roles-grid">
-        <article class="role-card">
-          <span class="role-kicker"><i class="fa-solid fa-sliders"></i> Audio Production</span>
+        <article class="role-card" data-department="audio-production" data-location="remote" data-type="full-time" data-experience="senior">
+          <div class="role-header">
+            <span class="role-kicker"><i class="fa-solid fa-sliders"></i> Audio Production</span>
+            <div class="role-tags">
+              <span class="tag location"><i class="fa-solid fa-globe"></i> Remote</span>
+              <span class="tag experience">Senior</span>
+            </div>
+          </div>
           <h3>Audio Engineer (Mixing &amp; Mastering)</h3>
-          <p>Own client-ready mix and master delivery with a strong ear for balance, translation, loudness management, revision handling, and clean export standards.</p>
+          <p>Own client-ready mix and master delivery with a strong ear for balance, translation, loudness management, revision handling, and clean export standards. We're looking for very experienced engineers who are avid about crafting exceptional sound.</p>
           <ul>
             <li>Handle artist revisions with fast, accurate communication.</li>
             <li>Deliver polished masters prepared for streaming release.</li>
             <li>Maintain consistent technical standards across multiple genres.</li>
           </ul>
-          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <p class="qualification-note">We seek very experienced and avid audio professionals passionate about music production. Provide verifiable proof of extensive qualification and portfolio.</p>
           <a class="job-details-btn" href="job-details.html?role=audio-engineer"><i class="fa-solid fa-circle-info"></i> View job details</a>
         </article>
 
-        <article class="role-card">
-          <span class="role-kicker"><i class="fa-solid fa-barcode"></i> Compliance</span>
+        <article class="role-card" data-department="compliance" data-location="remote" data-type="full-time" data-experience="senior">
+          <div class="role-header">
+            <span class="role-kicker"><i class="fa-solid fa-barcode"></i> Compliance</span>
+            <div class="role-tags">
+              <span class="tag location"><i class="fa-solid fa-globe"></i> Remote</span>
+              <span class="tag experience">Senior</span>
+            </div>
+          </div>
           <h3>Music Metadata &amp; Compliance Specialist (ISRC/UPC handling)</h3>
-          <p>Manage release metadata accuracy, identifier handling, catalog hygiene, and compliance checks before music is sent to downstream distribution and platform partners.</p>
+          <p>Manage release metadata accuracy, identifier handling, catalog hygiene, and compliance checks before music is sent to downstream distribution and platform partners. Ideal for very experienced compliance experts who are avid about maintaining industry standards.</p>
           <ul>
             <li>Validate ISRC, UPC, release naming, credits, and versioning.</li>
             <li>Catch delivery issues before they affect artist releases.</li>
             <li>Coordinate clean handoff standards between ops and engineering.</li>
           </ul>
-          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <p class="qualification-note">We seek very experienced and avid compliance professionals passionate about music industry standards. Provide verifiable proof of extensive qualification and portfolio.</p>
           <a class="job-details-btn" href="job-details.html?role=metadata-compliance"><i class="fa-solid fa-circle-info"></i> View job details</a>
         </article>
 
-        <article class="role-card">
-          <span class="role-kicker"><i class="fa-solid fa-headset"></i> Support</span>
+        <article class="role-card" data-department="support" data-location="remote" data-type="full-time" data-experience="experienced">
+          <div class="role-header">
+            <span class="role-kicker"><i class="fa-solid fa-headset"></i> Support</span>
+            <div class="role-tags">
+              <span class="tag location"><i class="fa-solid fa-globe"></i> Remote</span>
+              <span class="tag experience">Experienced</span>
+            </div>
+          </div>
           <h3>Submission Reviewer / Customer Support Agent</h3>
-          <p>Review incoming submissions, triage issues, keep customers informed, and ensure support responses are fast, accurate, and aligned with company policy.</p>
+          <p>Review incoming submissions, triage issues, keep customers informed, and ensure support responses are fast, accurate, and aligned with company policy. We're seeking very experienced support professionals who are avid about helping artists succeed.</p>
           <ul>
             <li>Review requests for completeness and handoff readiness.</li>
             <li>Answer artist questions with precise next steps.</li>
             <li>Escalate payment, file, and delivery issues appropriately.</li>
           </ul>
-          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <p class="qualification-note">We seek very experienced and avid support professionals passionate about customer service in the creative industry. Provide verifiable proof of extensive qualification and portfolio.</p>
           <a class="job-details-btn" href="job-details.html?role=submission-support"><i class="fa-solid fa-circle-info"></i> View job details</a>
         </article>
 
-        <article class="role-card">
-          <span class="role-kicker"><i class="fa-solid fa-plug-circle-bolt"></i> Integrations</span>
+        <article class="role-card" data-department="integrations" data-location="remote" data-type="full-time" data-experience="senior">
+          <div class="role-header">
+            <span class="role-kicker"><i class="fa-solid fa-plug-circle-bolt"></i> Integrations</span>
+            <div class="role-tags">
+              <span class="tag location"><i class="fa-solid fa-globe"></i> Remote</span>
+              <span class="tag experience">Senior</span>
+            </div>
+          </div>
           <h3>Distribution Integration Engineer (Spotify / Apple Music API partnerships)</h3>
-          <p>Design and maintain integration paths for platform partnerships, release synchronization, metadata exchange, and operational tooling that supports distribution workflows.</p>
+          <p>Design and maintain integration paths for platform partnerships, release synchronization, metadata exchange, and operational tooling that supports distribution workflows. We're looking for very experienced engineers who are avid about building seamless music distribution systems.</p>
           <ul>
             <li>Work with external APIs and partner requirements.</li>
             <li>Build resilient ingestion, validation, and sync tooling.</li>
             <li>Document technical constraints for internal operations teams.</li>
           </ul>
-          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <p class="qualification-note">We seek very experienced and avid integration engineers passionate about music technology. Provide verifiable proof of extensive qualification and portfolio.</p>
           <a class="job-details-btn" href="job-details.html?role=distribution-integrations"><i class="fa-solid fa-circle-info"></i> View job details</a>
         </article>
 
-        <article class="role-card">
-          <span class="role-kicker"><i class="fa-solid fa-laptop-code"></i> Engineering</span>
+        <article class="role-card" data-department="engineering" data-location="remote" data-type="full-time" data-experience="senior">
+          <div class="role-header">
+            <span class="role-kicker"><i class="fa-solid fa-laptop-code"></i> Engineering</span>
+            <div class="role-tags">
+              <span class="tag location"><i class="fa-solid fa-globe"></i> Remote</span>
+              <span class="tag experience">Senior</span>
+            </div>
+          </div>
           <h3>Full-stack developer (Supabase, Netlify, JavaScript focus)</h3>
-          <p>Extend the Maxcren customer portal, admin workflows, submission systems, and notification infrastructure with a strong focus on maintainable JavaScript and lean backend architecture.</p>
+          <p>Extend the Maxcren customer portal, admin workflows, submission systems, and notification infrastructure with a strong focus on maintainable JavaScript and lean backend architecture. We're seeking very experienced developers who are avid about creating tools that empower musicians.</p>
           <ul>
             <li>Ship product features across Supabase, Netlify, and frontend UI.</li>
             <li>Improve account, submission, billing-adjacent, and admin flows.</li>
             <li>Work pragmatically in an existing codebase without unnecessary churn.</li>
           </ul>
-          <p class="qualification-note">Applicants must have relevant professional experience and/or provide verifiable proof of qualification.</p>
+          <p class="qualification-note">We seek very experienced and avid full-stack developers passionate about music industry software. Provide verifiable proof of extensive qualification and portfolio.</p>
           <a class="job-details-btn" href="job-details.html?role=full-stack-developer"><i class="fa-solid fa-circle-info"></i> View job details</a>
         </article>
       </div>
@@ -714,7 +867,7 @@
       <div class="support-footer-brand">
         <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
         <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-          Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
+          Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
         </p>
 
         <div style="margin-top:2.5rem;">
@@ -914,5 +1067,6 @@
   <script type="module" src="js/nav-auth.js"></script>
   <script type="module" src="js/footer-newsletter.js"></script>
   <script src="js/footer-feedback.js"></script>
+  <script src="js/jobs.js"></script>
 </body>
 </html>
