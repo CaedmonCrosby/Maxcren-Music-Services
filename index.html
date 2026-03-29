@@ -32,6 +32,7 @@
       --accent-red-dark: #d91e48;
       --accent-green: #00ff9d;
       --accent-green-dark: #00cc7a;
+      --nav-height: 88px;
       --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -111,38 +112,16 @@
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
     .hero {
-      height: 100vh;
-      min-height: unset;
+      min-height: 100svh;
       margin: 0;
-      padding: 0;
+      padding: calc(var(--nav-height) + clamp(1.25rem, 4vh, 2.5rem)) 5% clamp(2.5rem, 6vh, 4rem);
       background: linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.75) 100%),
                   url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat fixed;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
       text-align: center;
       position: relative;
-    }
-
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 30% 70%, rgba(255,45,85,0.08) 0%, transparent 40%);
-}
-    .hero h1 {
-      margin-top: 8vh;
-      margin-bottom: 1.5rem;
-    }
-    .hero p {
-      margin-bottom: 2.5rem;
-    }
-    .hero-buttons {
-      display: flex;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-      justify-content: center;
     }
     @media (max-width:768px) { .hero { background-attachment:scroll; } }
     .hero::before {
@@ -150,30 +129,63 @@
       background:radial-gradient(circle at 30% 70%, rgba(255,45,85,0.08) 0%, transparent 40%);
       pointer-events:none;
     }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      width: min(960px, 100%);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:1.05rem;
+    }
     .hero h1 {
-      font-size:clamp(3.5rem,8vw,7.2rem); font-weight:800; letter-spacing:-2px; line-height:1.05;
-      margin-bottom:1.2rem; padding-bottom:0.2em;
+      font-size:clamp(3.2rem,7.5vw,7rem); font-weight:800; letter-spacing:-2px; line-height:1.05;
+      margin:0; padding-bottom:0.14em;
       background:linear-gradient(90deg,#fff,var(--accent-red),var(--accent-green),var(--accent-red),#fff);
       background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
       animation:gradient-shift 6s ease-in-out infinite;
     }
     @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
-    .hero p { font-size:clamp(1.25rem,3vw,1.6rem); max-width:920px; color:var(--text-soft); line-height:1.45; margin-bottom:1.8rem; }
-
-    .hero-content {
-      max-width:920px;
-      width:100%;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      gap:1.8rem;
+    .hero-subline {
+      font-size:clamp(0.95rem,2.2vw,1.25rem);
+      color:rgba(255,255,255,0.45);
+      font-weight:300;
+      letter-spacing:0.5px;
+      margin:0;
     }
-
+    .hero p {
+      font-size:clamp(1.12rem,2.5vw,1.45rem);
+      max-width:920px;
+      color:var(--text-soft);
+      line-height:1.45;
+      margin:0;
+    }
     .hero-buttons {
       display:flex;
       gap:1rem;
       flex-wrap:wrap;
       justify-content:center;
+      margin-top:0.35rem;
+    }
+    .hero-highlights {
+      width:100%;
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:0.85rem 1.6rem;
+      margin-top:0.2rem;
+      padding-top:1rem;
+      border-top:1px solid rgba(255,255,255,0.08);
+    }
+    .hero-highlight {
+      color:var(--accent-green);
+      font-size:0.85rem;
+      font-weight:500;
+      display:flex;
+      align-items:center;
+      gap:0.45rem;
+      white-space:nowrap;
     }
 
     .btn {
@@ -188,6 +200,9 @@
     .section { padding:110px 5% 85px; }
     .section-tight { padding:80px 5% 64px; }
     .section-shell { max-width: 1200px; margin: 0 auto; }
+    #submit { padding-top: 25px; }
+    #client-dashboard-preview { padding-bottom: 15px; }
+    #quick-cta { padding-bottom: 15px; }
     .section-kicker {
       display: inline-block;
       font-size: 0.78rem;
@@ -556,10 +571,22 @@
       .form-group input, .form-group select, .form-group textarea { padding:0.8rem 0.75rem; font-size:1rem; }
       .btn { padding:0.85rem 1.5rem; font-size:0.95rem; }
       h2 { font-size:clamp(1.8rem,4vw,3rem); margin-bottom:1.5rem; }
-      .hero { min-height:100vh; }
+      .hero {
+        min-height:100svh;
+        padding: calc(var(--nav-height) + 1rem) 5% 2.25rem;
+      }
+      .hero-content { gap:0.9rem; }
       .hero-buttons { flex-direction:column; width:100%; }
       .hero-buttons > * { width:100%; }
       .hero p { padding:0 1rem; }
+      .hero-highlights {
+        gap:0.7rem 0.9rem;
+        justify-content:flex-start;
+      }
+      .hero-highlight {
+        white-space:normal;
+        text-align:left;
+      }
       .how-grid { grid-template-columns: 1fr; }
       .logo { font-size:1.2rem; }
       .support-footer-layout { gap:32px; }
@@ -679,17 +706,17 @@
 <section id="home" class="hero">
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
-    <p style="font-size:clamp(0.95rem,2.2vw,1.25rem); color:rgba(255,255,255,0.45); font-weight:300; letter-spacing:0.5px; text-align:center; margin:0 0 0.4rem;">Mastering • Mixing • Copyright Filing</p>
+    <p class="hero-subline">Mastering • Mixing • Copyright Filing</p>
     <p class="translate" data-key="hero_p">Professional audio production and copyright support. Choose mastering, mixing+mastering, or filing support. Unlimited revisions, no upfront payment — you only pay when satisfied.</p>
     <div class="hero-buttons">
       <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Choose Your Service</a>
       <a href="about" class="btn btn-learn translate" data-key="btn_about">About us</a>
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:1.2rem 2rem; justify-content:center; margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.06);">
-      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; Unlimited revisions</span>
-      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; No upfront payment</span>
-      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; Human mastering only</span>
-      <span style="color:var(--accent-green); font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:0.4rem;">&#10003; ~48 hr average turnaround</span>
+    <div class="hero-highlights">
+      <span class="hero-highlight">&#10003; Unlimited revisions</span>
+      <span class="hero-highlight">&#10003; No upfront payment</span>
+      <span class="hero-highlight">&#10003; Human mastering only</span>
+      <span class="hero-highlight">&#10003; ~48 hr average turnaround</span>
     </div>
   </div>
 </section>
@@ -822,10 +849,9 @@
   </div>
 </section>
 
-  <button id="policyBtn" type="button" class="btn btn-learn translate" data-key="policy_btn" style="margin: 1.5rem auto; display:block;" onclick="return openPolicyModal(event)">View Submission Policy</button>
-
 <section class="section" id="submit">
   <h2 class="translate" data-key="upload_h2">Upload Your Track</h2>
+  <button id="policyBtn" type="button" class="btn btn-learn translate" data-key="policy_btn" style="margin: 1.5rem auto; display:block;" onclick="return openPolicyModal(event)">View Submission Policy</button>
   <div class="form-section">
     <div class="form-container">
       <!-- Mastering Form Column -->
