@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer Dashboard | Maxcren Music Services</title>
+  <title>Release Dashboard | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1010,344 +1010,336 @@
       }
     }
 
-    /* Dashboard Layout */
-    .dashboard-layout {
-      display: flex;
-      min-height: calc(100vh - 80px);
-    }
-
-    .sidebar {
-      width: 250px;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      padding: 2rem 0;
-    }
-
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.75rem 1.5rem;
-      color: var(--muted);
-      text-decoration: none;
-      transition: all 0.3s ease;
-      border-left: 3px solid transparent;
-    }
-
-    .nav-item:hover {
-      background: var(--panel-soft);
-      color: var(--text);
-    }
-
-    .nav-item.active {
-      background: var(--panel-soft);
-      color: var(--text);
-      border-left-color: var(--accent);
-    }
-
-    .nav-item i {
-      width: 20px;
-      text-align: center;
-    }
-
-    .main-content {
-      flex: 1;
-      padding: 2rem;
-      overflow-y: auto;
-    }
-
-    .content-section {
-      display: none;
-    }
-
-    .content-section.active {
-      display: block;
-    }
-
-    /* Overview Section */
-    .overview-header {
-      margin-bottom: 2rem;
-    }
-
-    .overview-header h1 {
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-    }
-
-    .overview-header p {
-      color: var(--muted);
-      font-size: 1.1rem;
-    }
-
-    .overview-cards {
+    .workspace-shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 1.2rem 1rem 2.8rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 3rem;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
     }
 
-    .overview-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      align-items: center;
+    .dashboard-main {
+      width: auto;
+      margin: 0;
+      padding: 0;
+      display: grid;
       gap: 1rem;
     }
 
-    .card-icon {
-      width: 50px;
-      height: 50px;
-      background: var(--accent);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #0f0f0f;
-      font-size: 1.2rem;
+    .sidebar {
+      position: sticky;
+      top: 88px;
+      overflow: visible;
+      background:
+        radial-gradient(circle at top left, rgba(57, 211, 168, 0.12), transparent 34%),
+        linear-gradient(180deg, rgba(14, 22, 33, 0.94), rgba(8, 13, 21, 0.98));
     }
 
-    .card-content h3 {
-      font-size: 2rem;
-      margin: 0 0 0.25rem 0;
-      color: var(--text);
+    .sidebar-panel {
+      padding: 1.15rem;
+      display: grid;
+      gap: 1rem;
     }
 
-    .card-content p {
+    .sidebar-panel h2 {
+      margin: 0.35rem 0 0;
+      font-size: 1.32rem;
+      line-height: 1.15;
+    }
+
+    .sidebar-panel p {
       margin: 0;
       color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .sidebar-section {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .sidebar-title {
+      margin: 0;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .sidebar-nav,
+    .sidebar-actions,
+    .prep-list,
+    .launch-actions {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .sidebar-link,
+    .sidebar-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link:focus-visible,
+    .sidebar-action:hover,
+    .sidebar-action:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .sidebar-link.is-active {
+      border-color: rgba(57, 211, 168, 0.38);
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.14), rgba(57, 211, 168, 0.12));
+      box-shadow: inset 0 0 0 1px rgba(57, 211, 168, 0.08);
+    }
+
+    .sidebar-action-primary {
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.2), rgba(57, 211, 168, 0.18));
+      border-color: rgba(57, 211, 168, 0.28);
+      font-weight: 700;
+    }
+
+    .sidebar-note {
+      padding: 1rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .sidebar-note strong {
+      display: block;
+      margin-bottom: 0.3rem;
       font-size: 0.9rem;
     }
 
-    .recent-activity {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
+    .section-anchor {
+      scroll-margin-top: 104px;
     }
 
-    .recent-activity h2 {
-      margin-bottom: 1rem;
-      color: var(--text);
+    .dashboard-main .hero {
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.82fr);
+      align-items: stretch;
     }
 
-    .activity-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+    .workspace-hero {
+      background:
+        radial-gradient(circle at 10% 12%, rgba(36, 166, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 88% 20%, rgba(57, 211, 168, 0.16), transparent 28%),
+        linear-gradient(180deg, rgba(18, 28, 40, 0.96), rgba(10, 16, 24, 0.98));
     }
 
-    .activity-item {
-      padding: 0.75rem;
-      background: var(--panel-soft);
-      border-radius: 8px;
-      border-left: 3px solid var(--accent);
+    .workspace-hero .hero-copy {
+      min-height: 100%;
+      justify-content: space-between;
     }
 
-    .activity-item p {
+    .kpi-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hero-stat {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .hero-stat span {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-stat strong {
       margin: 0;
-      color: var(--text);
+      font-size: clamp(1.2rem, 2.3vw, 1.7rem);
+      line-height: 1.15;
     }
 
-    /* Section Headers */
-    .section-header {
-      margin-bottom: 2rem;
+    .section-block {
+      display: grid;
+      gap: 1rem;
     }
 
-    .section-header h1 {
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-      color: var(--text);
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
     }
 
-    .section-header p {
+    .section-heading h2 {
+      margin: 0.3rem 0 0;
+      font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+      line-height: 1.12;
+    }
+
+    .section-heading p {
+      margin: 0.35rem 0 0;
+      max-width: 72ch;
       color: var(--muted);
-      font-size: 1.1rem;
     }
 
-    /* Submit Form */
-    .submit-container {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-    }
-
-    .submit-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .form-row {
+    .launch-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
     }
 
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .form-field label {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .form-field input,
-    .form-field select,
-    .form-field textarea {
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
-    .form-field textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
-
-    .checkbox-field {
-      margin-top: 1rem;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      cursor: pointer;
-    }
-
-    .checkbox-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-    }
-
-    .form-actions {
-      margin-top: 1rem;
-    }
-
-    .submit-btn {
-      padding: 0.75rem 2rem;
-      background: var(--accent);
-      color: #0f0f0f;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .submit-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(57, 211, 168, 0.3);
-    }
-
-    /* Analytics */
-    .analytics-container {
+    .launch-card {
+      padding: 1.1rem;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02)),
+        rgba(11, 17, 26, 0.92);
+      box-shadow: var(--shadow);
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
+      gap: 0.85rem;
     }
 
-    .analytics-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
+    .launch-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
     }
 
-    .analytics-card h3 {
+    .launch-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.58;
+      font-size: 0.92rem;
+    }
+
+    .launch-tag {
+      display: inline-flex;
+      width: fit-content;
+      padding: 0.3rem 0.58rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d4e7ff;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+
+    .intake-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(280px, 0.82fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .form-intro {
+      display: grid;
+      gap: 0.3rem;
       margin-bottom: 1rem;
-      color: var(--text);
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      border: 1px solid rgba(57, 211, 168, 0.16);
+      background: linear-gradient(180deg, rgba(36, 166, 255, 0.08), rgba(57, 211, 168, 0.05));
     }
 
-    .chart-placeholder {
-      height: 200px;
-      background: var(--panel-soft);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .form-intro strong {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b8ddff;
+    }
+
+    .form-intro p {
+      margin: 0;
       color: var(--muted);
+      line-height: 1.55;
     }
 
-    /* Account */
-    .account-container {
-      max-width: 600px;
+    .field-hint {
+      display: block;
+      margin-top: 0.4rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
     }
 
-    .account-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
+    .prep-card .card-body {
+      display: grid;
+      gap: 0.9rem;
     }
 
-    .account-card h3 {
-      margin-bottom: 1.5rem;
+    .prep-item {
+      padding: 0.9rem 0.95rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .prep-item strong {
+      display: block;
+      margin-bottom: 0.28rem;
+      font-size: 0.94rem;
       color: var(--text);
     }
 
-    .account-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
+    .prep-item p,
+    .prep-card .supporting-text {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
     }
 
-    .save-btn {
-      padding: 0.75rem 2rem;
-      background: var(--accent);
-      color: #0f0f0f;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      align-self: flex-start;
+    #account-hub {
+      scroll-margin-top: 104px;
     }
 
-    /* Mobile Responsive */
-    @media (max-width: 768px) {
-      .dashboard-layout {
-        flex-direction: column;
+    .portal-footer {
+      padding: 0 1rem 2rem;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace-shell {
+        grid-template-columns: 1fr;
       }
 
       .sidebar {
-        width: 100%;
-        padding: 1rem 0;
+        position: static;
       }
 
-      .nav-item {
-        padding: 0.5rem 1rem;
+      .dashboard-main .hero,
+      .launch-grid,
+      .intake-grid,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace-shell {
+        padding-inline: 0.85rem;
       }
 
-      .main-content {
-        padding: 1rem;
-      }
-
-      .overview-cards {
+      .kpi-strip,
+      .status-grid,
+      .hero-meta,
+      .two-up {
         grid-template-columns: 1fr;
       }
 
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-
-      .analytics-container {
-        grid-template-columns: 1fr;
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
       }
     }
   </style>
@@ -1356,7 +1348,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="eyebrow">Client Workspace</span>
-      <h1>Customer Dashboard</h1>
+      <h1>Release Dashboard</h1>
       <p>Signed in as <strong id="dashboard-email">-</strong> · Username <strong id="dashboard-username">-</strong></p>
     </div>
 
@@ -1384,307 +1376,403 @@
     </div>
   </header>
 
-  <main class="dashboard-layout">
-    <aside class="sidebar">
-      <nav class="sidebar-nav">
-        <a href="#overview" class="nav-item active" data-section="overview">
-          <i class="fas fa-tachometer-alt"></i>
-          <span>Overview</span>
-        </a>
-        <a href="#requests" class="nav-item" data-section="requests">
-          <i class="fas fa-list"></i>
-          <span>My Requests</span>
-        </a>
-        <a href="#submit" class="nav-item" data-section="submit">
-          <i class="fas fa-plus-circle"></i>
-          <span>Submit New</span>
-        </a>
-        <a href="#analytics" class="nav-item" data-section="analytics">
-          <i class="fas fa-chart-bar"></i>
-          <span>Analytics</span>
-        </a>
-        <a href="#account" class="nav-item" data-section="account">
-          <i class="fas fa-user-cog"></i>
-          <span>Account</span>
-        </a>
-      </nav>
+  <div class="workspace-shell">
+    <aside class="sidebar card">
+      <div class="sidebar-panel">
+        <div class="sidebar-section">
+          <span class="eyebrow">Workspace Menu</span>
+          <h2>Run your release from one place.</h2>
+          <p>Move from mastering to copyright and support without losing track of files, approvals, or account settings.</p>
+        </div>
+
+        <div class="sidebar-section">
+          <p class="sidebar-title">Navigate</p>
+          <nav class="sidebar-nav" aria-label="Dashboard sections">
+            <a class="sidebar-link is-active" href="#overview">Overview</a>
+            <a class="sidebar-link" href="#launchpad">Start a service</a>
+            <a class="sidebar-link" href="#request-feed">Requests</a>
+            <a class="sidebar-link" href="#new-request">New request</a>
+            <a class="sidebar-link" href="#service-progress">Progress</a>
+            <a class="sidebar-link" href="#account-hub">Account</a>
+          </nav>
+        </div>
+
+        <div class="sidebar-section">
+          <p class="sidebar-title">Fast actions</p>
+          <div class="sidebar-actions">
+            <a class="sidebar-action sidebar-action-primary" href="mixing-mastering">Open mastering intake</a>
+            <a class="sidebar-action" href="copyright">Open copyright intake</a>
+            <a class="sidebar-action" href="account-settings">Open account settings</a>
+          </div>
+        </div>
+
+        <div class="sidebar-note">
+          <strong>What changed</strong>
+          <p>The dashboard now behaves more like a music platform workspace: overview first, launch cards second, then request management and account tools underneath.</p>
+        </div>
+      </div>
     </aside>
 
-    <div class="main-content">
-      <section id="overview" class="content-section active">
-        <div class="overview-header">
-          <h1>Dashboard Overview</h1>
-          <p>Welcome back! Here's your music service activity at a glance.</p>
+    <main class="shell dashboard-main">
+      <section id="overview" class="hero section-anchor">
+        <article class="card workspace-hero">
+          <div class="hero-copy">
+            <div>
+              <span class="eyebrow">Release Control</span>
+              <h2>Manage mastering, copyright, and support from one command center.</h2>
+            </div>
+            <p>This view now prioritizes the same things artists look for in a professional release platform: a clear overview, direct service entry points, and a single place to manage active work.</p>
+            <div class="hero-meta kpi-strip">
+              <div class="hero-stat">
+                <span>Requests on file</span>
+                <strong id="hero-total-requests">0</strong>
+              </div>
+              <div class="hero-stat">
+                <span>Latest update</span>
+                <strong id="hero-last-update">No activity yet</strong>
+              </div>
+              <div class="hero-stat">
+                <span>Review target</span>
+                <strong>24 hours</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="card summary-panel">
+          <div>
+            <h2>Status Summary</h2>
+            <p>These live counts come directly from your request records, so the workspace stays aligned with what the Maxcren team sees internally.</p>
+          </div>
+          <div id="status-counts" class="status-grid">
+            <div class="status-card"><h4>Active</h4><p>0</p></div>
+            <div class="status-card"><h4>Pending approval</h4><p>0</p></div>
+            <div class="status-card"><h4>Completed</h4><p>0</p></div>
+            <div class="status-card"><h4>Cancelled</h4><p>0</p></div>
+          </div>
+          <div class="progress-section">
+            <h3>Overall Progress</h3>
+            <p>Completion is based on the share of requests marked completed in your account history.</p>
+            <div
+              class="overall-progress-track"
+              role="progressbar"
+              aria-label="Overall request completion progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="overall-progress-fill" class="overall-progress-fill is-empty"></div>
+            </div>
+            <div class="overall-progress-meta">
+              <span id="overall-progress-percent" class="overall-progress-percent">0%</span>
+              <span id="overall-progress-copy" class="overall-progress-copy">0 of 0 requests completed</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="launchpad" class="section-anchor section-block">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Launchpad</span>
+            <h2>Start the right service flow.</h2>
+            <p>Open the dedicated service pages for full intake, or prefill a quick dashboard request when you need the team to jump in fast.</p>
+          </div>
         </div>
 
-        <div class="overview-cards">
-          <div class="overview-card">
-            <div class="card-icon">
-              <i class="fas fa-music"></i>
+        <div class="launch-grid">
+          <article class="launch-card">
+            <span class="launch-tag">Audio Production</span>
+            <h3>Mastering intake</h3>
+            <p>Use the full mastering page when you want track uploads, service notes, bundle options, and a purpose-built intake flow.</p>
+            <div class="launch-actions">
+              <a class="button primary" href="mixing-mastering">Open mastering page</a>
+              <button
+                type="button"
+                class="button ghost request-preset-btn"
+                data-request-category="mixing"
+                data-request-title="Mastering request"
+                data-request-description="I need help with mastering. Here is the track status, reference direction, and delivery timeline."
+              >Start in dashboard</button>
             </div>
-            <div class="card-content">
-              <h3 id="total-requests">0</h3>
-              <p>Total Requests</p>
-            </div>
-          </div>
-          <div class="overview-card">
-            <div class="card-icon">
-              <i class="fas fa-clock"></i>
-            </div>
-            <div class="card-content">
-              <h3 id="active-requests">0</h3>
-              <p>Active Requests</p>
-            </div>
-          </div>
-          <div class="overview-card">
-            <div class="card-icon">
-              <i class="fas fa-check-circle"></i>
-            </div>
-            <div class="card-content">
-              <h3 id="completed-requests">0</h3>
-              <p>Completed</p>
-            </div>
-          </div>
-          <div class="overview-card">
-            <div class="card-icon">
-              <i class="fas fa-hdd"></i>
-            </div>
-            <div class="card-content">
-              <h3 id="storage-used">0 MB</h3>
-              <p>Storage Used</p>
-            </div>
-          </div>
-        </div>
+          </article>
 
-        <div class="recent-activity">
-          <h2>Recent Activity</h2>
-          <div id="recent-activity-list" class="activity-list">
-            <div class="activity-item">
-              <p>No recent activity</p>
+          <article class="launch-card">
+            <span class="launch-tag">Legal Protection</span>
+            <h3>Copyright filing</h3>
+            <p>Open the copyright page when you need ownership declarations, filing details, and the dedicated registration intake.</p>
+            <div class="launch-actions">
+              <a class="button primary" href="copyright">Open copyright page</a>
+              <button
+                type="button"
+                class="button ghost request-preset-btn"
+                data-request-category="copyright"
+                data-request-title="Copyright registration request"
+                data-request-description="I need copyright registration support. Here are the songs, ownership details, and filing notes."
+              >Start in dashboard</button>
             </div>
-          </div>
+          </article>
+
+          <article class="launch-card">
+            <span class="launch-tag">Support Desk</span>
+            <h3>Project support</h3>
+            <p>Use a quick dashboard request for revisions, file re-delivery, release timing questions, or anything that does not need a full intake page.</p>
+            <div class="launch-actions">
+              <button
+                type="button"
+                class="button primary request-preset-btn"
+                data-request-category="technical"
+                data-request-title="Project support request"
+                data-request-description="I need help with an existing project or delivery. Here is the issue, what I have already checked, and the deadline."
+              >Create support request</button>
+              <a class="button ghost" href="mailto:support@maxcren.com?subject=Dashboard%20Support">Email support</a>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section id="requests" class="content-section">
-        <div class="section-header">
-          <h1>My Requests</h1>
-          <p>Track every request, attachment, and status update in one place.</p>
+      <section id="request-feed" class="card section-anchor">
+        <div class="card-head">
+          <div>
+            <h2>Your Requests</h2>
+            <p>Current and past work lands here first, so you can scan status, attachments, and recent activity before jumping into deeper history.</p>
+          </div>
         </div>
-
-        <div class="requests-container">
+        <div class="card-body">
           <div id="request-list" class="request-list">
             <div class="empty-state">
               <strong>Loading requests...</strong>
               <p>Your request timeline will appear here once the dashboard finishes loading.</p>
             </div>
           </div>
+          <p id="history-feedback" class="feedback" role="status"></p>
         </div>
       </section>
 
-      <section id="submit" class="content-section">
-        <div class="section-header">
-          <h1>Submit a New Request</h1>
-          <p>Create a new service request with an optional attachment.</p>
-        </div>
-
-        <div class="submit-container">
-          <form id="ticket-form" class="submit-form" novalidate>
-            <div class="form-row">
-              <div class="form-field">
-                <label for="ticket-title">Request title</label>
-                <input id="ticket-title" name="title" type="text" maxlength="140" required>
-              </div>
-
-              <div class="form-field">
-                <label for="ticket-category">Category</label>
-                <select id="ticket-category" name="category" required>
-                  <option value="">Select a category</option>
-                  <option value="copyright">Copyright registration</option>
-                  <option value="mixing">Mixing / mastering</option>
-                  <option value="technical">Technical support</option>
-                  <option value="distribution">Distribution support</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="ticket-description">Describe your request</label>
-              <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
-            </div>
-
-            <div class="form-field">
-              <label for="ticket-attachment">Attachment (optional)</label>
-              <input id="ticket-attachment" name="attachment" type="file">
-            </div>
-
-            <div class="form-field checkbox-field">
-              <label class="checkbox-label">
-                <input id="ticket-notify-by-email" name="notify_by_email" type="checkbox" checked>
-                <span>Email me when this request status changes.</span>
-              </label>
-            </div>
-
-            <div class="form-actions">
-              <button id="ticket-submit-btn" class="submit-btn" type="submit">Submit request</button>
-            </div>
-          </form>
-          <p id="ticket-feedback" class="feedback" role="status"></p>
-        </div>
-      </section>
-
-      <section id="analytics" class="content-section">
-        <div class="section-header">
-          <h1>Analytics</h1>
-          <p>Insights into your service usage and performance.</p>
-        </div>
-
-        <div class="analytics-container">
-          <div class="analytics-card">
-            <h3>Request Status Distribution</h3>
-            <div id="status-chart" class="chart-placeholder">
-              <p>Chart will be implemented</p>
-            </div>
-          </div>
-          <div class="analytics-card">
-            <h3>Monthly Activity</h3>
-            <div id="monthly-chart" class="chart-placeholder">
-              <p>Chart will be implemented</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="account" class="content-section">
-        <div class="section-header">
-          <h1>Account Settings</h1>
-          <p>Manage your profile and preferences.</p>
-        </div>
-
-        <div class="account-container">
-          <div class="account-card">
-            <h3>Profile Information</h3>
-            <form id="profile-form" class="account-form">
-              <div class="form-field">
-                <label for="profile-email">Email</label>
-                <input id="profile-email" name="email" type="email" readonly>
-              </div>
-              <div class="form-field">
-                <label for="profile-name">Full Name</label>
-                <input id="profile-name" name="name" type="text">
-              </div>
-              <button type="submit" class="save-btn">Save Changes</button>
-            </form>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
+      <section id="new-request" class="section-anchor intake-grid">
         <section class="card">
           <div class="card-head">
             <div>
-              <h2>Service Progress</h2>
-              <p>Live checkpoint stages for each of your active requests.</p>
+              <h2>Create a New Request</h2>
+              <p>Use this quick submission desk for briefs, follow-ups, revisions, delivery questions, and project support inside the dashboard.</p>
             </div>
           </div>
           <div class="card-body">
-            <div id="service-tracker-list">
-              <div class="empty-state">
-                <strong>Loading progress...</strong>
-                <p>Your request stages will appear here.</p>
-              </div>
+            <div class="form-intro">
+              <strong>Step 1</strong>
+              <p>Choose the service lane, describe the work clearly, and attach anything the team needs to review before responding.</p>
             </div>
-          </div>
-        </section>
-      </div>
+            <form id="ticket-form" class="form-grid" novalidate>
+              <div class="two-up">
+                <div class="field">
+                  <label for="ticket-title">Request title</label>
+                  <input id="ticket-title" name="title" type="text" maxlength="140" required>
+                  <span class="field-hint">Keep it short and specific so it is easy to identify in your history.</span>
+                </div>
 
-      <aside class="stack">
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>Personal Notes</h2>
-              <p>Keep private dashboard notes in your browser. These are local to this device and account session.</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="field">
-              <label for="notes-input">New note</label>
-              <textarea id="notes-input" placeholder="Write a reminder, revision checklist, or delivery note."></textarea>
-            </div>
-            <div class="notes-actions">
-              <button id="save-notes-btn" class="button primary" type="button">Save note</button>
-              <button id="clear-notes-btn" class="button ghost" type="button">Clear all</button>
-            </div>
-            <p id="notes-feedback" class="feedback" role="status"></p>
-            <div class="section-divider"></div>
-            <div id="notes-list" class="notes-list">
-              <div class="empty-state">
-                <strong>No notes yet</strong>
-                <p>Saved notes will appear here for quick reference while you track your requests.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>Profile</h2>
-              <p>Manage your display name, username, and preferred contact method.</p>
-            </div>
-            <a href="account-settings" class="button ghost" style="white-space: nowrap; align-self: center;">⚙ Settings</a>
-          </div>
-          <div class="card-body">
-            <form id="profile-form" class="form-grid" novalidate>
-              <div class="field">
-                <label for="profile-full-name">Full name</label>
-                <input id="profile-full-name" name="full_name" type="text" autocomplete="name">
+                <div class="field">
+                  <label for="ticket-category">Category</label>
+                  <select id="ticket-category" name="category" required>
+                    <option value="">Select a category</option>
+                    <option value="copyright">Copyright registration</option>
+                    <option value="mixing">Mixing / mastering</option>
+                    <option value="technical">Technical support</option>
+                    <option value="distribution">Distribution support</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <span class="field-hint">Choose the closest service lane so the request lands in the right queue immediately.</span>
+                </div>
               </div>
 
               <div class="field">
-                <label for="profile-username">Username</label>
-                <input id="profile-username" name="username" type="text" autocomplete="nickname">
+                <label for="ticket-description">Describe your request</label>
+                <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
+                <span class="field-hint">Include filenames, revision goals, release dates, references, or ownership context when relevant.</span>
               </div>
 
               <div class="field">
-                <label for="profile-contact">Preferred contact method</label>
-                <select id="profile-contact" name="preferred_contact">
-                  <option value="email">Email</option>
-                  <option value="email_portal">Email + Portal</option>
-                  <option value="portal">Portal only</option>
-                </select>
+                <label for="ticket-attachment">Attachment (optional)</label>
+                <input id="ticket-attachment" name="attachment" type="file">
+                <span class="field-hint">Add one supporting file when it helps the team understand the request faster.</span>
               </div>
 
               <label class="checkbox-row">
-                <input name="notify_by_email" type="checkbox">
-                <span>Allow email updates for account activity.</span>
+                <input id="ticket-notify-by-email" name="notify_by_email" type="checkbox" checked>
+                <span>Email me when this request status changes.</span>
               </label>
 
               <div>
-                <button id="profile-submit-btn" class="button primary" type="submit">Save profile</button>
+                <button id="ticket-submit-btn" class="button primary" type="submit">Submit request</button>
               </div>
             </form>
-            <p id="profile-feedback" class="feedback" role="status"></p>
-
-            <div class="section-divider"></div>
-
-            <div>
-              <h3 style="margin:0; font-size:1rem;">Newsletter Updates</h3>
-              <p class="supporting-text" style="margin-top:0.35rem;">Subscribe or unsubscribe with the email already attached to your account.</p>
-              <div class="newsletter-actions" style="margin-top:0.9rem;">
-                <button id="newsletter-subscribe-btn" class="button primary" type="button">Subscribe</button>
-                <button id="newsletter-unsubscribe-btn" class="button ghost" type="button">Unsubscribe</button>
-              </div>
-              <p id="newsletter-status" class="supporting-text" style="margin-top:0.8rem;">Status: Loading...</p>
-              <p id="newsletter-feedback" class="feedback" role="status"></p>
-            </div>
+            <p id="ticket-feedback" class="feedback" role="status"></p>
           </div>
         </section>
-      </aside>
-    </section>
-  </main>
+
+        <aside class="card prep-card">
+          <div class="card-head">
+            <div>
+              <h2>Before You Submit</h2>
+              <p>Use the same preparation logic you would expect from a polished release platform.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="prep-list">
+              <div class="prep-item">
+                <strong>Be specific about the outcome</strong>
+                <p>Tell us whether you need mastering, filing help, revisions, or support so the team can triage without guessing.</p>
+              </div>
+              <div class="prep-item">
+                <strong>Reference the files involved</strong>
+                <p>Mention the track title, version number, stems, artwork, or filing documents tied to the request.</p>
+              </div>
+              <div class="prep-item">
+                <strong>Flag timing early</strong>
+                <p>If there is a release date, live issue, or approval deadline, include it in the description before submitting.</p>
+              </div>
+            </div>
+            <p class="supporting-text">Need the full intake experience instead? Use the launch cards above to open the dedicated mastering or copyright pages.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="main-grid">
+        <div class="stack">
+          <section class="card section-anchor" id="request-history">
+            <div class="card-head">
+              <div>
+                <h2>Request History</h2>
+                <p>A full table view of your service request history, including attachments and notification preferences.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Request</th>
+                      <th>Status</th>
+                      <th>Created</th>
+                      <th>Updated</th>
+                      <th>Email Alerts</th>
+                      <th>Attachment</th>
+                    </tr>
+                  </thead>
+                  <tbody id="requests-body">
+                    <tr>
+                      <td colspan="7" class="loading-copy">Loading request history...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="card section-anchor" id="service-progress">
+            <div class="card-head">
+              <div>
+                <h2>Service Progress</h2>
+                <p>Active requests show their stage flow here so you can see how each project is moving without contacting support first.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="service-tracker-list">
+                <div class="empty-state">
+                  <strong>Loading progress...</strong>
+                  <p>Your request stages will appear here.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="stack section-anchor" id="account-hub">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Session Notes</h2>
+                <p>Keep private dashboard notes in your browser. These stay local to this device and account session.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="field">
+                <label for="notes-input">New note</label>
+                <textarea id="notes-input" placeholder="Write a reminder, revision checklist, or delivery note."></textarea>
+              </div>
+              <div class="notes-actions">
+                <button id="save-notes-btn" class="button primary" type="button">Save note</button>
+                <button id="clear-notes-btn" class="button ghost" type="button">Clear all</button>
+              </div>
+              <p id="notes-feedback" class="feedback" role="status"></p>
+              <div class="section-divider"></div>
+              <div id="notes-list" class="notes-list">
+                <div class="empty-state">
+                  <strong>No notes yet</strong>
+                  <p>Saved notes will appear here for quick reference while you track your requests.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Account &amp; Preferences</h2>
+                <p>Manage your display name, username, contact routing, and update preferences from the same workspace.</p>
+              </div>
+              <a href="account-settings" class="button ghost" style="white-space: nowrap; align-self: center;">Settings</a>
+            </div>
+            <div class="card-body">
+              <form id="profile-form" class="form-grid" novalidate>
+                <div class="field">
+                  <label for="profile-full-name">Full name</label>
+                  <input id="profile-full-name" name="full_name" type="text" autocomplete="name">
+                </div>
+
+                <div class="field">
+                  <label for="profile-username">Username</label>
+                  <input id="profile-username" name="username" type="text" autocomplete="nickname">
+                </div>
+
+                <div class="field">
+                  <label for="profile-contact">Preferred contact method</label>
+                  <select id="profile-contact" name="preferred_contact">
+                    <option value="email">Email</option>
+                    <option value="email_portal">Email + Portal</option>
+                    <option value="portal">Portal only</option>
+                  </select>
+                </div>
+
+                <label class="checkbox-row">
+                  <input name="notify_by_email" type="checkbox">
+                  <span>Allow email updates for account activity.</span>
+                </label>
+
+                <div>
+                  <button id="profile-submit-btn" class="button primary" type="submit">Save profile</button>
+                </div>
+              </form>
+              <p id="profile-feedback" class="feedback" role="status"></p>
+
+              <div class="section-divider"></div>
+
+              <div>
+                <h3 style="margin:0; font-size:1rem;">Newsletter Updates</h3>
+                <p class="supporting-text" style="margin-top:0.35rem;">Subscribe or unsubscribe with the email already attached to your account.</p>
+                <div class="newsletter-actions" style="margin-top:0.9rem;">
+                  <button id="newsletter-subscribe-btn" class="button primary" type="button">Subscribe</button>
+                  <button id="newsletter-unsubscribe-btn" class="button ghost" type="button">Unsubscribe</button>
+                </div>
+                <p id="newsletter-status" class="supporting-text" style="margin-top:0.8rem;">Status: Loading...</p>
+                <p id="newsletter-feedback" class="feedback" role="status"></p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
 
   <footer class="portal-footer">
     <p>© 2026 Maxcren Music Services. All rights reserved.</p>

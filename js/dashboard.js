@@ -9,31 +9,6 @@ import {
   upsertProfile,
 } from "./supabase-client.js";
 
-// Navigation handling
-document.addEventListener('DOMContentLoaded', function() {
-  const navItems = document.querySelectorAll('.nav-item');
-  const contentSections = document.querySelectorAll('.content-section');
-
-  navItems.forEach(item => {
-    item.addEventListener('click', function(e) {
-      e.preventDefault();
-      const targetSection = this.getAttribute('data-section');
-
-      // Update active nav item
-      navItems.forEach(nav => nav.classList.remove('active'));
-      this.classList.add('active');
-
-      // Show target section
-      contentSections.forEach(section => {
-        section.classList.remove('active');
-        if (section.id === targetSection) {
-          section.classList.add('active');
-        }
-      });
-    });
-  });
-});
-
 const STATUS_ORDER = ["active", "pending_approval", "completed", "cancelled"];
 
 const STATUS_META = {
@@ -124,22 +99,20 @@ const elements = {
   notesClearButton: document.getElementById("clear-notes-btn"),
   profileFeedback: document.getElementById("profile-feedback"),
   profileForm: document.getElementById("profile-form"),
+  requestPresetButtons: Array.from(document.querySelectorAll(".request-preset-btn")),
   requestList: document.getElementById("request-list"),
   requestsBody: document.getElementById("requests-body"),
   overallProgressFill: document.getElementById("overall-progress-fill"),
   overallProgressPercent: document.getElementById("overall-progress-percent"),
-  // New overview elements
-  totalRequests: document.getElementById("total-requests"),
-  activeRequests: document.getElementById("active-requests"),
-  completedRequests: document.getElementById("completed-requests"),
-  storageUsed: document.getElementById("storage-used"),
-  recentActivityList: document.getElementById("recent-activity-list"),
-};
   overallProgressCopy: document.getElementById("overall-progress-copy"),
+  sidebarLinks: Array.from(document.querySelectorAll(".sidebar-link")),
   statusCounts: document.getElementById("status-counts"),
   ticketAttachment: document.getElementById("ticket-attachment"),
+  ticketCategory: document.getElementById("ticket-category"),
+  ticketDescription: document.getElementById("ticket-description"),
   ticketFeedback: document.getElementById("ticket-feedback"),
   ticketForm: document.getElementById("ticket-form"),
+  ticketTitle: document.getElementById("ticket-title"),
   username: document.getElementById("dashboard-username"),
 };
 
@@ -598,26 +571,6 @@ function renderRequests(requests) {
   renderRequestList(requests);
   renderRequestHistory(requests);
   renderServiceTrackerSection(requests);
-  updateOverviewCards(requests);
-}
-
-function updateOverviewCards(requests) {
-  const total = requests.length;
-  const active = requests.filter(r => r.status === 'active').length;
-  const completed = requests.filter(r => r.status === 'completed').length;
-
-  if (elements.totalRequests) elements.totalRequests.textContent = total;
-  if (elements.activeRequests) elements.activeRequests.textContent = active;
-  if (elements.completedRequests) elements.completedRequests.textContent = completed;
-  if (elements.storageUsed) elements.storageUsed.textContent = 'Calculating...'; // TODO: calculate storage
-
-  // Update recent activity
-  if (elements.recentActivityList) {
-    const recent = requests.slice(0, 5);
-    elements.recentActivityList.innerHTML = recent.length ?
-      recent.map(r => `<div class="activity-item"><p>${r.title} - ${getStatusLabel(r.status)}</p></div>`).join('') :
-      '<div class="activity-item"><p>No recent activity</p></div>';
-  }
 }
 
 function renderNotes() {
@@ -962,9 +915,95 @@ function handleClearNotes() {
   setFeedback(elements.notesFeedback, "All saved notes cleared.");
 }
 
+function setActiveSidebarLink(sectionId) {
+  if (!sectionId || !elements.sidebarLinks.length) return;
+
+  elements.sidebarLinks.forEach((link) => {
+    link.classList.toggle("is-active", link.getAttribute("href") === `#${sectionId}`);
+  });
+}
+
+function applyRequestPreset(button) {
+  if (!button) return;
+
+  const category = button.dataset.requestCategory || "";
+  const title = button.dataset.requestTitle || "";
+  const description = button.dataset.requestDescription || "";
+
+  if (category && elements.ticketCategory) {
+    elements.ticketCategory.value = category;
+  }
+
+  if (title && elements.ticketTitle && !elements.ticketTitle.value.trim()) {
+    elements.ticketTitle.value = title;
+  }
+
+  if (description && elements.ticketDescription && !elements.ticketDescription.value.trim()) {
+    elements.ticketDescription.value = description;
+  }
+
+  const requestSection = document.getElementById("new-request");
+  requestSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  setActiveSidebarLink("new-request");
+
+  window.setTimeout(() => {
+    if (!elements.ticketTitle) return;
+    elements.ticketTitle.focus({ preventScroll: true });
+    elements.ticketTitle.select();
+  }, 220);
+}
+
+function bindSectionNavigation() {
+  if (!elements.sidebarLinks.length) return;
+
+  elements.sidebarLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      const targetId = link.getAttribute("href")?.slice(1);
+      if (targetId) {
+        setActiveSidebarLink(targetId);
+      }
+    });
+  });
+
+  if (!("IntersectionObserver" in window)) {
+    return;
+  }
+
+  const sections = elements.sidebarLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  if (!sections.length) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visibleEntry = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
+
+      if (visibleEntry?.target?.id) {
+        setActiveSidebarLink(visibleEntry.target.id);
+      }
+    },
+    {
+      threshold: [0.25, 0.5, 0.7],
+      rootMargin: "-24% 0px -58% 0px",
+    }
+  );
+
+  sections.forEach((section) => observer.observe(section));
+}
+
 function bindEvents() {
   elements.ticketForm?.addEventListener("submit", handleTicketSubmit);
   elements.profileForm?.addEventListener("submit", handleProfileSave);
+  bindSectionNavigation();
+
+  elements.requestPresetButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      applyRequestPreset(button);
+    });
+  });
 
   elements.newsletterSubscribeButton?.addEventListener("click", () => {
     toggleNewsletter(true);
