@@ -9,6 +9,31 @@ import {
   upsertProfile,
 } from "./supabase-client.js";
 
+// Navigation handling
+document.addEventListener('DOMContentLoaded', function() {
+  const navItems = document.querySelectorAll('.nav-item');
+  const contentSections = document.querySelectorAll('.content-section');
+
+  navItems.forEach(item => {
+    item.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetSection = this.getAttribute('data-section');
+
+      // Update active nav item
+      navItems.forEach(nav => nav.classList.remove('active'));
+      this.classList.add('active');
+
+      // Show target section
+      contentSections.forEach(section => {
+        section.classList.remove('active');
+        if (section.id === targetSection) {
+          section.classList.add('active');
+        }
+      });
+    });
+  });
+});
+
 const STATUS_ORDER = ["active", "pending_approval", "completed", "cancelled"];
 
 const STATUS_META = {
@@ -103,6 +128,13 @@ const elements = {
   requestsBody: document.getElementById("requests-body"),
   overallProgressFill: document.getElementById("overall-progress-fill"),
   overallProgressPercent: document.getElementById("overall-progress-percent"),
+  // New overview elements
+  totalRequests: document.getElementById("total-requests"),
+  activeRequests: document.getElementById("active-requests"),
+  completedRequests: document.getElementById("completed-requests"),
+  storageUsed: document.getElementById("storage-used"),
+  recentActivityList: document.getElementById("recent-activity-list"),
+};
   overallProgressCopy: document.getElementById("overall-progress-copy"),
   statusCounts: document.getElementById("status-counts"),
   ticketAttachment: document.getElementById("ticket-attachment"),
@@ -566,6 +598,26 @@ function renderRequests(requests) {
   renderRequestList(requests);
   renderRequestHistory(requests);
   renderServiceTrackerSection(requests);
+  updateOverviewCards(requests);
+}
+
+function updateOverviewCards(requests) {
+  const total = requests.length;
+  const active = requests.filter(r => r.status === 'active').length;
+  const completed = requests.filter(r => r.status === 'completed').length;
+
+  if (elements.totalRequests) elements.totalRequests.textContent = total;
+  if (elements.activeRequests) elements.activeRequests.textContent = active;
+  if (elements.completedRequests) elements.completedRequests.textContent = completed;
+  if (elements.storageUsed) elements.storageUsed.textContent = 'Calculating...'; // TODO: calculate storage
+
+  // Update recent activity
+  if (elements.recentActivityList) {
+    const recent = requests.slice(0, 5);
+    elements.recentActivityList.innerHTML = recent.length ?
+      recent.map(r => `<div class="activity-item"><p>${r.title} - ${getStatusLabel(r.status)}</p></div>`).join('') :
+      '<div class="activity-item"><p>No recent activity</p></div>';
+  }
 }
 
 function renderNotes() {

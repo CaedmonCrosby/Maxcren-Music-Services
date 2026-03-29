@@ -1009,6 +1009,347 @@
         display: none;
       }
     }
+
+    /* Dashboard Layout */
+    .dashboard-layout {
+      display: flex;
+      min-height: calc(100vh - 80px);
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 2rem 0;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--panel-soft);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--panel-soft);
+      color: var(--text);
+      border-left-color: var(--accent);
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    /* Overview Section */
+    .overview-header {
+      margin-bottom: 2rem;
+    }
+
+    .overview-header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .overview-header p {
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    .overview-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .overview-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f0f0f;
+      font-size: 1.2rem;
+    }
+
+    .card-content h3 {
+      font-size: 2rem;
+      margin: 0 0 0.25rem 0;
+      color: var(--text);
+    }
+
+    .card-content p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .recent-activity {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .recent-activity h2 {
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .activity-item {
+      padding: 0.75rem;
+      background: var(--panel-soft);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .activity-item p {
+      margin: 0;
+      color: var(--text);
+    }
+
+    /* Section Headers */
+    .section-header {
+      margin-bottom: 2rem;
+    }
+
+    .section-header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    /* Submit Form */
+    .submit-container {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    .submit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-field label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .form-field textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .checkbox-field {
+      margin-top: 1rem;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .form-actions {
+      margin-top: 1rem;
+    }
+
+    .submit-btn {
+      padding: 0.75rem 2rem;
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(57, 211, 168, 0.3);
+    }
+
+    /* Analytics */
+    .analytics-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .analytics-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .analytics-card h3 {
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .chart-placeholder {
+      height: 200px;
+      background: var(--panel-soft);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    /* Account */
+    .account-container {
+      max-width: 600px;
+    }
+
+    .account-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    .account-card h3 {
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    .account-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .save-btn {
+      padding: 0.75rem 2rem;
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .dashboard-layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 1rem 0;
+      }
+
+      .nav-item {
+        padding: 0.5rem 1rem;
+      }
+
+      .main-content {
+        padding: 1rem;
+      }
+
+      .overview-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .analytics-container {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1043,160 +1384,203 @@
     </div>
   </header>
 
-  <main class="shell">
-    <section class="hero">
-      <article class="card">
-        <div class="hero-copy">
-          <div>
-            <span class="eyebrow">Project Tracking</span>
-            <h2>Track every request, attachment, and status update in one place.</h2>
-          </div>
-          <p>Your dashboard reflects the same request states used by the admin team, so pending approvals, active work, completions, and cancellations stay aligned without guesswork.</p>
-          <div class="hero-meta">
-            <div class="hero-stat">
-              <strong id="hero-total-requests">0</strong>
-              <span>Total requests submitted</span>
+  <main class="dashboard-layout">
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <a href="#overview" class="nav-item active" data-section="overview">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Overview</span>
+        </a>
+        <a href="#requests" class="nav-item" data-section="requests">
+          <i class="fas fa-list"></i>
+          <span>My Requests</span>
+        </a>
+        <a href="#submit" class="nav-item" data-section="submit">
+          <i class="fas fa-plus-circle"></i>
+          <span>Submit New</span>
+        </a>
+        <a href="#analytics" class="nav-item" data-section="analytics">
+          <i class="fas fa-chart-bar"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#account" class="nav-item" data-section="account">
+          <i class="fas fa-user-cog"></i>
+          <span>Account</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <section id="overview" class="content-section active">
+        <div class="overview-header">
+          <h1>Dashboard Overview</h1>
+          <p>Welcome back! Here's your music service activity at a glance.</p>
+        </div>
+
+        <div class="overview-cards">
+          <div class="overview-card">
+            <div class="card-icon">
+              <i class="fas fa-music"></i>
             </div>
-            <div class="hero-stat">
-              <strong id="hero-last-update">No activity yet</strong>
-              <span>Latest request update</span>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <aside class="card summary-panel">
-        <div>
-          <h2>Status Summary</h2>
-          <p>These KPIs are calculated from your service_requests records and update after every submission or admin status change.</p>
-        </div>
-        <div id="status-counts" class="status-grid">
-          <div class="status-card"><h4>Active</h4><p>0</p></div>
-          <div class="status-card"><h4>Pending approval</h4><p>0</p></div>
-          <div class="status-card"><h4>Completed</h4><p>0</p></div>
-          <div class="status-card"><h4>Cancelled</h4><p>0</p></div>
-        </div>
-        <div class="progress-section">
-          <h3>Overall Progress</h3>
-          <div
-            class="overall-progress-track"
-            role="progressbar"
-            aria-label="Overall request completion progress"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <div id="overall-progress-fill" class="overall-progress-fill is-empty"></div>
-          </div>
-          <div class="overall-progress-meta">
-            <span id="overall-progress-percent" class="overall-progress-percent">0%</span>
-            <span id="overall-progress-copy" class="overall-progress-copy">0 of 0 requests completed</span>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Your Requests</h2>
-          <p>Current and past requests appear here with status pills, attachment access, and a direct jump into your history table.</p>
-        </div>
-      </div>
-      <div class="card-body">
-        <div id="request-list" class="request-list">
-          <div class="empty-state">
-            <strong>Loading requests...</strong>
-            <p>Your request timeline will appear here once the dashboard finishes loading.</p>
-          </div>
-        </div>
-        <p id="history-feedback" class="feedback" role="status"></p>
-      </div>
-    </section>
-
-    <section class="main-grid">
-      <div class="stack">
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>Submit a New Request</h2>
-              <p>Create a new service request with an optional attachment. Files are uploaded before the row is created and linked through attachment_path.</p>
+            <div class="card-content">
+              <h3 id="total-requests">0</h3>
+              <p>Total Requests</p>
             </div>
           </div>
-          <div class="card-body">
-            <form id="ticket-form" class="form-grid" novalidate>
-              <div class="two-up">
-                <div class="field">
-                  <label for="ticket-title">Request title</label>
-                  <input id="ticket-title" name="title" type="text" maxlength="140" required>
-                </div>
+          <div class="overview-card">
+            <div class="card-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="card-content">
+              <h3 id="active-requests">0</h3>
+              <p>Active Requests</p>
+            </div>
+          </div>
+          <div class="overview-card">
+            <div class="card-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="card-content">
+              <h3 id="completed-requests">0</h3>
+              <p>Completed</p>
+            </div>
+          </div>
+          <div class="overview-card">
+            <div class="card-icon">
+              <i class="fas fa-hdd"></i>
+            </div>
+            <div class="card-content">
+              <h3 id="storage-used">0 MB</h3>
+              <p>Storage Used</p>
+            </div>
+          </div>
+        </div>
 
-                <div class="field">
-                  <label for="ticket-category">Category</label>
-                  <select id="ticket-category" name="category" required>
-                    <option value="">Select a category</option>
-                    <option value="copyright">Copyright registration</option>
-                    <option value="mixing">Mixing / mastering</option>
-                    <option value="technical">Technical support</option>
-                    <option value="distribution">Distribution support</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
+        <div class="recent-activity">
+          <h2>Recent Activity</h2>
+          <div id="recent-activity-list" class="activity-list">
+            <div class="activity-item">
+              <p>No recent activity</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="requests" class="content-section">
+        <div class="section-header">
+          <h1>My Requests</h1>
+          <p>Track every request, attachment, and status update in one place.</p>
+        </div>
+
+        <div class="requests-container">
+          <div id="request-list" class="request-list">
+            <div class="empty-state">
+              <strong>Loading requests...</strong>
+              <p>Your request timeline will appear here once the dashboard finishes loading.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="submit" class="content-section">
+        <div class="section-header">
+          <h1>Submit a New Request</h1>
+          <p>Create a new service request with an optional attachment.</p>
+        </div>
+
+        <div class="submit-container">
+          <form id="ticket-form" class="submit-form" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="ticket-title">Request title</label>
+                <input id="ticket-title" name="title" type="text" maxlength="140" required>
               </div>
 
-              <div class="field">
-                <label for="ticket-description">Describe your request</label>
-                <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
+              <div class="form-field">
+                <label for="ticket-category">Category</label>
+                <select id="ticket-category" name="category" required>
+                  <option value="">Select a category</option>
+                  <option value="copyright">Copyright registration</option>
+                  <option value="mixing">Mixing / mastering</option>
+                  <option value="technical">Technical support</option>
+                  <option value="distribution">Distribution support</option>
+                  <option value="other">Other</option>
+                </select>
               </div>
+            </div>
 
-              <div class="field">
-                <label for="ticket-attachment">Attachment (optional)</label>
-                <input id="ticket-attachment" name="attachment" type="file">
-              </div>
+            <div class="form-field">
+              <label for="ticket-description">Describe your request</label>
+              <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
+            </div>
 
-              <label class="checkbox-row">
+            <div class="form-field">
+              <label for="ticket-attachment">Attachment (optional)</label>
+              <input id="ticket-attachment" name="attachment" type="file">
+            </div>
+
+            <div class="form-field checkbox-field">
+              <label class="checkbox-label">
                 <input id="ticket-notify-by-email" name="notify_by_email" type="checkbox" checked>
                 <span>Email me when this request status changes.</span>
               </label>
+            </div>
 
-              <div>
-                <button id="ticket-submit-btn" class="button primary" type="submit">Submit request</button>
+            <div class="form-actions">
+              <button id="ticket-submit-btn" class="submit-btn" type="submit">Submit request</button>
+            </div>
+          </form>
+          <p id="ticket-feedback" class="feedback" role="status"></p>
+        </div>
+      </section>
+
+      <section id="analytics" class="content-section">
+        <div class="section-header">
+          <h1>Analytics</h1>
+          <p>Insights into your service usage and performance.</p>
+        </div>
+
+        <div class="analytics-container">
+          <div class="analytics-card">
+            <h3>Request Status Distribution</h3>
+            <div id="status-chart" class="chart-placeholder">
+              <p>Chart will be implemented</p>
+            </div>
+          </div>
+          <div class="analytics-card">
+            <h3>Monthly Activity</h3>
+            <div id="monthly-chart" class="chart-placeholder">
+              <p>Chart will be implemented</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="account" class="content-section">
+        <div class="section-header">
+          <h1>Account Settings</h1>
+          <p>Manage your profile and preferences.</p>
+        </div>
+
+        <div class="account-container">
+          <div class="account-card">
+            <h3>Profile Information</h3>
+            <form id="profile-form" class="account-form">
+              <div class="form-field">
+                <label for="profile-email">Email</label>
+                <input id="profile-email" name="email" type="email" readonly>
               </div>
+              <div class="form-field">
+                <label for="profile-name">Full Name</label>
+                <input id="profile-name" name="name" type="text">
+              </div>
+              <button type="submit" class="save-btn">Save Changes</button>
             </form>
-            <p id="ticket-feedback" class="feedback" role="status"></p>
           </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>Request History</h2>
-              <p>A full table view of your service request history, including attachments and notification preferences.</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Request</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Updated</th>
-                    <th>Email Alerts</th>
-                    <th>Attachment</th>
-                  </tr>
-                </thead>
-                <tbody id="requests-body">
-                  <tr>
-                    <td colspan="7" class="loading-copy">Loading request history...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+        </div>
+      </section>
+    </div>
+  </main>
 
         <section class="card">
           <div class="card-head">
