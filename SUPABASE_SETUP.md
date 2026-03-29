@@ -40,6 +40,13 @@ supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
 ```
 
+3. **Run Database Migration:**
+```bash
+supabase db push
+# Or run the migration manually in Supabase SQL Editor:
+# \i supabase/migrate_attachment_paths.sql
+```
+
 3. **Your email service webhook should expect:**
 ```json
 {

@@ -87,6 +87,18 @@ supabase functions deploy notify-service-update
 2. Click **"Deploy"** for each function
 3. Or use the SQL editor to run the function deployment
 
+## **Step 3.5: Run Database Migration**
+
+### **With Supabase CLI:**
+```bash
+supabase db push
+```
+
+### **Without Supabase CLI:**
+1. Go to Supabase dashboard → **"SQL Editor"**
+2. Copy and paste the contents of `supabase/migrate_attachment_paths.sql`
+3. Click **"Run"** to execute the migration
+
 ## **Step 4: Test Email Notifications**
 
 1. Go to your website

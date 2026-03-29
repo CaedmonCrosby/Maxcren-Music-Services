@@ -787,15 +787,26 @@ async function loadProfile() {
 async function loadRequests() {
   if (!state.currentUser) return;
 
-  const baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, created_at, updated_at";
+  // Try with attachment_paths first; if column doesn't exist yet (migration pending), fall back to attachment_path
+  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, created_at, updated_at";
 
-  // Try with checkpoint column first; if column doesn't exist yet (migration pending), fall back gracefully
   let { data, error } = await supabase
     .from("service_requests")
     .select(`${baseSelect}, current_checkpoint`)
     .eq("user_id", state.currentUser.id)
     .order("created_at", { ascending: false });
 
+  // If attachment_paths column doesn't exist, try with attachment_path
+  if (error && error.message?.includes("attachment_paths")) {
+    baseSelect = "id, title, category, description, status, notify_by_email, attachment_path, created_at, updated_at";
+    ({ data, error } = await supabase
+      .from("service_requests")
+      .select(`${baseSelect}, current_checkpoint`)
+      .eq("user_id", state.currentUser.id)
+      .order("created_at", { ascending: false }));
+  }
+
+  // If current_checkpoint column doesn't exist, try without it
   if (error && error.message?.includes("current_checkpoint")) {
     ({ data, error } = await supabase
       .from("service_requests")
