@@ -286,6 +286,202 @@
       margin: 0 auto 2.5rem;
     }
 
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 0 auto 1rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .proof-strip {
+      max-width: 1240px;
+      margin: -42px auto 0;
+      padding: 0 5%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .proof-card {
+      background: rgba(15, 15, 15, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 1.2rem;
+      box-shadow: 0 24px 55px rgba(0,0,0,0.3);
+    }
+
+    .proof-card span {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+
+    .proof-card strong {
+      display: block;
+      color: white;
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .proof-card p {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .path-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 1.65rem;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.22);
+    }
+
+    .path-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.38rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(0,255,157,0.09);
+      border: 1px solid rgba(0,255,157,0.2);
+      color: var(--accent-green);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .path-card h3 {
+      color: white;
+      font-size: 1.3rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .path-card p {
+      color: var(--text-soft);
+      margin-bottom: 1rem;
+    }
+
+    .path-list {
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .path-list li {
+      color: var(--text-soft);
+      padding-left: 1rem;
+      position: relative;
+    }
+
+    .path-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.62rem;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+    }
+
+    .path-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .path-link:hover {
+      color: var(--accent-green);
+    }
+
+    .comparison-panel {
+      margin-top: 2rem;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #121212;
+      box-shadow: 0 24px 55px rgba(0,0,0,0.24);
+    }
+
+    .comparison-scroll {
+      overflow-x: auto;
+    }
+
+    .comparison-table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    .comparison-table thead th {
+      padding: 1rem 1.2rem;
+      background: #0f0f0f;
+      color: white;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #222;
+    }
+
+    .comparison-table thead th:first-child {
+      text-align: left;
+      width: 24%;
+    }
+
+    .comparison-table tbody th {
+      padding: 1rem 1.2rem;
+      text-align: left;
+      color: white;
+      font-weight: 700;
+      border-bottom: 1px solid #222;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .comparison-table td {
+      padding: 1rem 1.2rem;
+      color: var(--text-soft);
+      border-bottom: 1px solid #222;
+      vertical-align: top;
+    }
+
+    .comparison-table td.highlight,
+    .comparison-table th.highlight {
+      background: rgba(0,255,157,0.06);
+    }
+
+    .comparison-table tr:last-child td,
+    .comparison-table tr:last-child th {
+      border-bottom: none;
+    }
+
     .services-grid, .deliverables-grid, .faq-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -472,6 +668,20 @@
       display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;
       background:linear-gradient(135deg, rgba(255,45,85,0.14), rgba(0,255,157,0.08));
       border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:1rem 1.1rem; margin-bottom:1.5rem;
+      transition: all 0.3s ease;
+    }
+    .selected-plan-banner.error {
+      background: linear-gradient(135deg, rgba(255,45,85,0.2), rgba(255,45,85,0.1));
+      border: 2px solid var(--accent-red);
+      animation: pulse-error 0.6s ease-in-out;
+    }
+    @keyframes pulse-error {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    @keyframes highlight-packages {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 45, 85, 0.2); }
     }
     .selected-plan-banner strong { display:block; color:white; margin-bottom:0.2rem; }
     .selected-plan-banner span { color:var(--text-soft); font-size:0.95rem; }
@@ -480,6 +690,12 @@
       padding:0.75rem 1rem; cursor:pointer; font-weight:600;
     }
     .selected-plan-banner button:hover { border-color:var(--accent-green); color:var(--accent-green); }
+    .package-card.plan-unavailable {
+      opacity: 0.52;
+    }
+    .package-card.plan-unavailable .package-price {
+      color: #727272;
+    }
     .form-group { margin-bottom:1.5rem; }
     .form-group label { display:block; margin-bottom:0.5rem; color:var(--text); font-weight:500; font-size:0.95rem; }
     .form-group input, .form-group select, .form-group textarea { width:100%; padding:1rem; border-radius:8px; background:#1a1a1a; border:1px solid #333; color:var(--text); font-size:1rem; transition:border-color 0.3s; }
@@ -705,6 +921,20 @@
       transform: translateY(-2px);
       border-color: rgba(255,255,255,0.18);
     }
+    .intake-plan-card.is-disabled,
+    .plan-select:disabled {
+      cursor: not-allowed;
+    }
+    .intake-plan-card.is-disabled {
+      opacity: 0.46;
+      transform: none;
+      border-color: #232323;
+      box-shadow: none;
+    }
+    .intake-plan-card.is-disabled:hover {
+      transform: none;
+      border-color: #232323;
+    }
     .intake-plan-card.selected {
       border-color: rgba(0,255,157,0.42);
       box-shadow: inset 0 0 0 1px rgba(0,255,157,0.16), 0 16px 30px rgba(0,255,157,0.08);
@@ -726,6 +956,9 @@
       color: var(--text-soft);
       line-height: 1.5;
       font-size: 0.9rem;
+    }
+    .intake-plan-card.is-disabled .intake-plan-price {
+      color: #6f6f6f;
     }
     .intake-note {
       padding: 1rem 1.1rem;
@@ -814,6 +1047,7 @@
 
     @media (max-width: 980px) {
       .hero-inner, .founder-panel { grid-template-columns: 1fr; }
+      .proof-grid, .path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .intake-shell { grid-template-columns: 1fr; }
       .intake-sidebar { position: static; }
@@ -825,7 +1059,9 @@
       .nav-links-wrapper { width: 100%; order: 3; }
       .nav-right { order: 4; }
       .hero { padding: 150px 5% 90px; }
+      .proof-strip { margin-top: -24px; }
       .hero-points { grid-template-columns: 1fr; }
+      .proof-grid, .path-grid { grid-template-columns: 1fr; }
       .process-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
       .form-container { padding:2rem 1.5rem; }
@@ -874,6 +1110,7 @@
     <section class="hero">
       <div class="hero-inner">
         <div>
+          <span class="eyebrow"><i class="fas fa-wave-square"></i> Artist-first audio finishing</span>
           <h1>Mixing and mastering that keeps the <span>emotion</span> in the record.</h1>
           <p>Work directly with Maxcren Music Services for detailed, musical finishing on singles, EPs, and albums. No template chain. No generic AI polish. 1 free revision without subscription, 3 with subscription, and no upfront payment.</p>
           <div class="hero-actions">
@@ -916,6 +1153,31 @@
       </div>
     </section>
 
+    <section class="proof-strip" aria-label="Mixing service proof points">
+      <div class="proof-grid">
+        <article class="proof-card">
+          <span>Typical turnaround</span>
+          <strong>48 hours per round</strong>
+          <p>Clear review cycles so artists know when the next pass is coming.</p>
+        </article>
+        <article class="proof-card">
+          <span>Approval model</span>
+          <strong>No upfront payment</strong>
+          <p>You hear the direction first, then approve before final payment is due.</p>
+        </article>
+        <article class="proof-card">
+          <span>Revision policy</span>
+          <strong>1 free or 3 with subscription</strong>
+          <p>Enough room to refine details without turning the process into guesswork.</p>
+        </article>
+        <article class="proof-card">
+          <span>Release support</span>
+          <strong>20% bundle savings</strong>
+          <p>Pair mastering with copyright registration when you want one release workflow.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="section-wrapper">
       <h2 class="section-title">Built for artists who care how the record feels</h2>
       <p class="section-copy">This is not a loudness-only service. The goal is translation, impact, balance, and emotional clarity across headphones, cars, phones, and club systems.</p>
@@ -934,6 +1196,47 @@
           <i class="fas fa-compact-disc"></i>
           <h3>EP and Album Cohesion</h3>
           <p>Track-to-track consistency, sequencing guidance, and a release-focused approach for artists preparing complete projects instead of one-offs.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-wrapper">
+      <p class="section-kicker">Choose Your Path</p>
+      <h2 class="section-title">Pick the service lane that matches your release stage</h2>
+      <p class="section-copy">The fastest way to make this page feel more productized is to remove ambiguity. Start with the lane that sounds most like your project, then jump straight into the matching package or intake flow.</p>
+      <div class="path-grid">
+        <article class="path-card">
+          <span class="path-tag">Master only</span>
+          <h3>Your mix already feels finished</h3>
+          <p>Use this when the balance is done and you mainly need translation, impact, and release polish.</p>
+          <ul class="path-list">
+            <li>Best for release-ready singles</li>
+            <li>Fastest path to final delivery</li>
+            <li>Focused on tone, width, loudness, and consistency</li>
+          </ul>
+          <a href="#packages" class="path-link">Compare mastering options <i class="fas fa-arrow-right"></i></a>
+        </article>
+        <article class="path-card">
+          <span class="path-tag">Mix + master</span>
+          <h3>The song still needs shaping</h3>
+          <p>Choose this when vocals, low end, punch, or spatial balance are still fighting the record.</p>
+          <ul class="path-list">
+            <li>Ideal if your references still sound bigger than your draft</li>
+            <li>Includes mix refinement before final mastering</li>
+            <li>Better fit for tracks that are close, but not there yet</li>
+          </ul>
+          <a href="#submission-form" class="path-link">Start the full-service intake <i class="fas fa-arrow-right"></i></a>
+        </article>
+        <article class="path-card">
+          <span class="path-tag">Project bundle</span>
+          <h3>You are building a release rollout</h3>
+          <p>For EPs, albums, and multi-song campaigns where consistency matters as much as individual track quality.</p>
+          <ul class="path-list">
+            <li>Track-to-track cohesion and sequencing support</li>
+            <li>Custom scope for larger projects</li>
+            <li>Easy to pair with copyright registration support</li>
+          </ul>
+          <a href="#submission-form" class="path-link">Request a project quote <i class="fas fa-arrow-right"></i></a>
         </article>
       </div>
     </section>
@@ -1007,7 +1310,7 @@
             <li>1 free revision without subscription, 3 with subscription</li>
             <li>Release-ready WAV delivery</li>
           </ul>
-          <button type="button" class="plan-select" data-plan="Master Only" data-track="single">Book mastering</button>
+          <button type="button" class="plan-select" data-plan="Master Only" data-track="1">Book mastering</button>
         </article>
         <article class="package-card featured" data-plan-card="mix-and-master">
           <h3>Mix and Master</h3>
@@ -1018,7 +1321,7 @@
             <li>Final mastering included</li>
             <li>1 free revision without subscription, 3 with subscription</li>
           </ul>
-          <button type="button" class="plan-select" data-plan="Mix and Master" data-track="single">Start full-service mix</button>
+          <button type="button" class="plan-select" data-plan="Mix and Master" data-track="1">Start full-service mix</button>
         </article>
         <article class="package-card" data-plan-card="project-bundle">
           <h3>Project Bundle</h3>
@@ -1029,7 +1332,7 @@
             <li>Schedule planning</li>
             <li>Custom quote by scope</li>
           </ul>
-          <button type="button" class="plan-select" data-plan="Project Bundle" data-track="album">Request a custom quote</button>
+          <button type="button" class="plan-select" data-plan="Project Bundle" data-track="">Request a custom quote</button>
         </article>
       </div>
       <div class="bundle-banner">
@@ -1038,6 +1341,70 @@
           <span>Pair mastering with copyright registration and receive a 20% bundle discount. The copyright service page will preload the Standard plan for you.</span>
         </div>
         <a href="copyright.html?plan=standard&bundle=1#registration-form">Open copyright bundle</a>
+      </div>
+    </section>
+
+    <section class="section-wrapper">
+      <p class="section-kicker">Compare Packages</p>
+      <h2 class="section-title">See what changes from one service level to the next</h2>
+      <p class="section-copy">The pricing cards give you the starting point. This matrix makes the scope difference obvious before you upload files, which is how stronger SaaS product pages reduce friction.</p>
+      <div class="comparison-panel">
+        <div class="comparison-scroll">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Master Only</th>
+                <th class="highlight">Mix and Master</th>
+                <th>Project Bundle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Best for</th>
+                <td>Release-ready stereo mixes</td>
+                <td class="highlight">Songs that still need balance work before mastering</td>
+                <td>EPs, albums, and coordinated multi-song releases</td>
+              </tr>
+              <tr>
+                <th>Mix refinement</th>
+                <td>Not included</td>
+                <td class="highlight">Included</td>
+                <td>Scoped to the project quote</td>
+              </tr>
+              <tr>
+                <th>Final mastering</th>
+                <td>Included</td>
+                <td class="highlight">Included</td>
+                <td>Included across the release plan</td>
+              </tr>
+              <tr>
+                <th>Revision rounds</th>
+                <td>1 free or 3 with subscription</td>
+                <td class="highlight">1 free or 3 with subscription</td>
+                <td>Set by scope and release needs</td>
+              </tr>
+              <tr>
+                <th>Delivery assets</th>
+                <td>Release-ready WAV plus technical notes</td>
+                <td class="highlight">Refined mix plus final release master</td>
+                <td>Project notes, sequencing guidance, and final release files</td>
+              </tr>
+              <tr>
+                <th>Pricing model</th>
+                <td>$79 per song</td>
+                <td class="highlight">$199 per song</td>
+                <td>Custom quote</td>
+              </tr>
+              <tr>
+                <th>Bundle-ready</th>
+                <td>Yes</td>
+                <td class="highlight">Yes</td>
+                <td>Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -1122,7 +1489,7 @@
           <h3>Request snapshot</h3>
           <div class="intake-summary-row"><span>Package</span><strong id="mix-summary-plan">Not selected</strong></div>
           <div class="intake-summary-row"><span>Release</span><strong id="mix-summary-release">No title yet</strong></div>
-          <div class="intake-summary-row"><span>Scope</span><strong id="mix-summary-scope">Choose track count</strong></div>
+          <div class="intake-summary-row"><span>Scope</span><strong id="mix-summary-scope">Choose file count</strong></div>
           <div class="intake-summary-row"><span>Files</span><strong id="mix-summary-files">0 uploaded</strong></div>
           <div class="intake-summary-row"><span>Bundle</span><strong id="mix-summary-bundle">Mixing only</strong></div>
         </div>
@@ -1138,15 +1505,15 @@
       </aside>
 
       <div class="form-container intake-form-panel">
-        <h2>Submit Your Tracks for Mixing/Mastering</h2>
+        <h2>Submit Your Files for Mixing/Mastering</h2>
         <form name="mixing-mastering-submission" method="POST" novalidate>
           <input type="hidden" name="form-name" value="mixing-mastering-submission">
           <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
 
-          <div class="selected-plan-banner" id="selected-plan-banner">
+          <div class="selected-plan-banner" id="selected-plan-banner" aria-live="polite">
             <div>
               <strong id="selected-plan-label">Choose a package to start</strong>
-              <span id="selected-plan-copy">Select a package below or from the pricing section and we will carry it into your request.</span>
+              <span id="selected-plan-copy">Select a package below to continue with your mixing/mastering request.</span>
             </div>
             <button type="button" id="back-to-packages">Compare packages</button>
           </div>
@@ -1165,17 +1532,17 @@
             </div>
 
             <div class="intake-plan-grid">
-              <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="single" data-plan-card="master-only">
+              <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="1" data-plan-card="master-only">
                 <strong>Master Only</strong>
                 <div class="intake-plan-price">$79</div>
                 <span>For final mixes that only need release mastering.</span>
               </button>
-              <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="single" data-plan-card="mix-and-master">
+              <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="1" data-plan-card="mix-and-master">
                 <strong>Mix and Master</strong>
                 <div class="intake-plan-price">$199</div>
                 <span>For songs that still need balance work before mastering.</span>
               </button>
-              <button type="button" class="intake-plan-card plan-select" data-plan="Project Bundle" data-track="album" data-plan-card="project-bundle">
+              <button type="button" class="intake-plan-card plan-select" data-plan="Project Bundle" data-track="" data-plan-card="project-bundle">
                 <strong>Project Bundle</strong>
                 <div class="intake-plan-price">Custom</div>
                 <span>For EPs, albums, or rollout planning across multiple tracks.</span>
@@ -1192,13 +1559,17 @@
                 <input type="text" id="song-title" name="song-title" required>
               </div>
               <div class="form-group">
-                <label for="track-count">Number of Tracks *</label>
+                <label for="track-count">Number of Files *</label>
                 <select id="track-count" name="track-count" required>
                   <option value="">Select...</option>
-                  <option value="single">Single Track</option>
-                  <option value="ep">EP (2-5 tracks)</option>
-                  <option value="album">Album (6+ tracks)</option>
+                  <option value="1">1 file</option>
+                  <option value="2">2 files</option>
+                  <option value="3">3 files</option>
+                  <option value="4">4 files</option>
+                  <option value="5">5 files</option>
+                  <option value="6plus">6+ files</option>
                 </select>
+                <small id="track-package-guidance">Choose your exact file count. Single-song requests can use single-file packages, and 2 or more files route into Project Bundle.</small>
               </div>
               <div class="form-group">
                 <label for="project-stage">Project Stage *</label>
@@ -1241,7 +1612,7 @@
               <div class="form-group">
                 <label for="file-upload">Upload Audio Files *</label>
                 <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac">
-                <small>Singles require 1 file, EPs require 2-5 files, and album requests require 6 or more files.</small>
+                <small id="file-upload-guidance">Select multiple audio files at once or reopen the picker to add more. Upload the exact number of files you selected in Step 1, or at least 6 files for larger album projects.</small>
               </div>
             </div>
 
@@ -1269,6 +1640,11 @@
             </div>
 
             <div class="field-grid">
+              <div class="form-group">
+                <label for="reference-track-links">Reference Track Links</label>
+                <textarea id="reference-track-links" name="reference-track-links" placeholder="Paste links to songs on Spotify, YouTube, SoundCloud, etc. that match the sound you're looking for. One link per line."></textarea>
+                <small>Help us understand your vision by sharing tracks with similar production, mixing, or mastering styles.</small>
+              </div>
               <div class="form-group">
                 <label for="reference-notes">Reference Notes</label>
                 <textarea id="reference-notes" name="reference-notes" placeholder="Describe the tone, width, punch, vocal position, or specific records you want us to reference."></textarea>
@@ -1298,8 +1674,8 @@
 
             <div class="field-grid two-up">
               <div class="form-group">
-                <label for="fullname">Full Legal Name (include middle name) *</label>
-                <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" pattern="^\s*\S+\s+\S+\s+\S.*$" title="Please enter your full legal name including middle name.">
+                <label for="fullname">Full Name *</label>
+                <input type="text" id="fullname" name="fullname" required placeholder="Your full name">
               </div>
               <div class="form-group">
                 <label for="email">Email Address *</label>
@@ -1671,6 +2047,10 @@
     const selectedPlanInput = document.getElementById('selected-plan-input');
     const selectedPlanLabel = document.getElementById('selected-plan-label');
     const selectedPlanCopy = document.getElementById('selected-plan-copy');
+    const selectedPlanBanner = document.getElementById('selected-plan-banner');
+    const intakePlanGrid = document.querySelector('.intake-plan-grid');
+    const trackPackageGuidance = document.getElementById('track-package-guidance');
+    const fileUploadGuidance = document.getElementById('file-upload-guidance');
     const planButtons = Array.from(document.querySelectorAll('.plan-select'));
     const planCards = Array.from(document.querySelectorAll('[data-plan-card]'));
     const trackCountSelect = document.getElementById('track-count');
@@ -1703,13 +2083,123 @@
       return '';
     }
 
+    function getTrackCountQuantity(trackValue) {
+      if (/^\d+$/.test(trackValue)) return Number(trackValue);
+      if (trackValue === '6plus') return 6;
+      return 0;
+    }
+
+    function getAllowedPlans(trackValue) {
+      if (trackValue === '1') return ['Master Only', 'Mix and Master'];
+      if (getTrackCountQuantity(trackValue) >= 2) return ['Project Bundle'];
+      return [];
+    }
+
+    function isPlanAllowedForTrack(planName, trackValue) {
+      const allowedPlans = getAllowedPlans(trackValue);
+      return allowedPlans.length === 0 || allowedPlans.includes(planName);
+    }
+
+    function getPlanGuidance(trackValue) {
+      if (trackValue === '1') {
+        return '1-file requests can use Master Only or Mix and Master.';
+      }
+      if (/^[2-5]$/.test(trackValue)) {
+        return trackValue + '-file requests use Project Bundle so we can quote the whole release correctly.';
+      }
+      if (trackValue === '6plus') {
+        return '6+ file requests use Project Bundle so we can scope the full project together.';
+      }
+      return 'Select a package below to continue with your mixing/mastering request.';
+    }
+
+    function getFileUploadGuidance(trackValue) {
+      if (trackValue === '1') {
+        return 'Upload exactly 1 audio file in Step 2.';
+      }
+      if (/^[2-5]$/.test(trackValue)) {
+        return 'Upload exactly ' + trackValue + ' audio files in Step 2.';
+      }
+      if (trackValue === '6plus') {
+        return 'Upload at least 6 audio files in Step 2 for larger album projects.';
+      }
+      return 'Upload the exact number of audio files you selected in Step 1. Choose 6 or more files for larger album projects.';
+    }
+
+    function focusFirstAvailablePlanButton() {
+      const nextPlanButton = planButtons.find((button) => !button.disabled && button.classList.contains('intake-plan-card'))
+        || planButtons.find((button) => !button.disabled);
+      nextPlanButton?.focus({ preventScroll: true });
+    }
+
+    function clearPlanSelection(message = getPlanGuidance(trackCountSelect?.value || '')) {
+      if (!selectedPlanInput || !selectedPlanLabel || !selectedPlanCopy) return;
+
+      selectedPlanInput.value = '';
+      selectedPlanLabel.textContent = 'Choose a package to start';
+      selectedPlanCopy.textContent = message;
+      selectedPlanCopy.style.color = '';
+      selectedPlanBanner?.classList.remove('error');
+
+      planCards.forEach((card) => {
+        card.classList.remove('selected');
+      });
+
+      updateMixingSummary();
+    }
+
+    function updatePlanAvailability() {
+      const trackValue = trackCountSelect?.value || '';
+      const guidance = getPlanGuidance(trackValue);
+
+      planButtons.forEach((button) => {
+        const isAllowed = isPlanAllowedForTrack(button.dataset.plan || '', trackValue);
+        button.disabled = !isAllowed;
+        button.classList.toggle('is-disabled', !isAllowed);
+        button.setAttribute('aria-disabled', String(!isAllowed));
+        button.closest('.package-card')?.classList.toggle('plan-unavailable', !isAllowed);
+      });
+
+      if (trackPackageGuidance) {
+        trackPackageGuidance.textContent = guidance;
+      }
+      if (fileUploadGuidance) {
+        fileUploadGuidance.textContent = getFileUploadGuidance(trackValue);
+      }
+
+      if (selectedPlanInput?.value && !isPlanAllowedForTrack(selectedPlanInput.value, trackValue)) {
+        if (getTrackCountQuantity(trackValue) >= 2) {
+          selectPlan('Project Bundle', trackValue);
+          if (selectedPlanCopy) {
+            selectedPlanCopy.textContent = guidance + ' We switched your request to Project Bundle.';
+            selectedPlanCopy.style.color = '';
+          }
+        } else {
+          clearPlanSelection(guidance);
+        }
+        return;
+      }
+
+      if (!selectedPlanInput?.value && selectedPlanCopy && !selectedPlanBanner?.classList.contains('error')) {
+        selectedPlanCopy.textContent = guidance;
+        selectedPlanCopy.style.color = '';
+      }
+    }
+
     function selectPlan(planName, trackValue) {
       if (!selectedPlanInput || !selectedPlanLabel || !selectedPlanCopy) return;
+
+      const effectiveTrackValue = trackCountSelect?.value || trackValue || '';
+      if (!isPlanAllowedForTrack(planName, effectiveTrackValue)) {
+        validatePlanSelection();
+        return;
+      }
 
       selectedPlanInput.value = planName;
       selectedPlanLabel.textContent = planName + ' package selected';
       selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so we can quote and review against the right scope.';
       selectedPlanCopy.style.color = '';
+      selectedPlanBanner?.classList.remove('error');
 
       if (trackCountSelect && trackValue) {
         trackCountSelect.value = trackValue;
@@ -1720,6 +2210,7 @@
         card.classList.toggle('selected', card.dataset.planCard === selectedKey);
       });
 
+      updatePlanAvailability();
       updateMixingSummary();
     }
 
@@ -1756,23 +2247,44 @@
     }
 
     function validatePlanSelection() {
-      if (selectedPlanInput?.value) {
+      const trackValue = trackCountSelect?.value || '';
+
+      if (selectedPlanInput?.value && isPlanAllowedForTrack(selectedPlanInput.value, trackValue)) {
+        selectedPlanBanner?.classList.remove('error');
         return true;
       }
 
+      if (selectedPlanLabel) {
+        selectedPlanLabel.textContent = 'Package required';
+      }
       if (selectedPlanCopy) {
-        selectedPlanCopy.textContent = 'Choose a package in the form or pricing section before continuing.';
-        selectedPlanCopy.style.color = 'var(--accent-green)';
+        selectedPlanCopy.textContent = trackValue
+          ? getPlanGuidance(trackValue)
+          : 'Select a package below to continue with your mixing/mastering request.';
+        selectedPlanCopy.style.color = 'var(--accent-red)';
       }
 
-      document.getElementById('selected-plan-banner')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      selectedPlanBanner?.classList.add('error');
+      selectedPlanBanner?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      if (intakePlanGrid) {
+        intakePlanGrid.style.animation = 'none';
+        setTimeout(() => {
+          intakePlanGrid.style.animation = 'highlight-packages 1s ease-in-out';
+        }, 10);
+      }
+
+      window.setTimeout(focusFirstAvailablePlanButton, 220);
+
       return false;
     }
 
     function getFileRule(trackType) {
-      if (trackType === 'single') return { min: 1, max: 1, label: 'Single Track' };
-      if (trackType === 'ep') return { min: 2, max: 5, label: 'EP' };
-      if (trackType === 'album') return { min: 6, max: Number.POSITIVE_INFINITY, label: 'Album' };
+      if (/^[1-5]$/.test(trackType)) {
+        const count = Number(trackType);
+        return { min: count, max: count, label: count + ' file' + (count === 1 ? '' : 's') };
+      }
+      if (trackType === '6plus') return { min: 6, max: Number.POSITIVE_INFINITY, label: '6+ files' };
       return null;
     }
 
@@ -1782,7 +2294,7 @@
       const rule = getFileRule(trackType);
 
       if (!rule) {
-        inputEl.setCustomValidity('Please choose a track type before uploading files.');
+        inputEl.setCustomValidity('Please choose the number of files before uploading audio files.');
         return false;
       }
 
@@ -1873,7 +2385,15 @@
 
     planButtons.forEach((button) => {
       button.addEventListener('click', function() {
-        selectPlan(this.dataset.plan, this.dataset.track);
+        if (this.disabled) {
+          return;
+        }
+
+        const targetTrack = this.dataset.plan === 'Project Bundle'
+          ? (trackCountSelect?.value || this.dataset.track || '')
+          : this.dataset.track;
+
+        selectPlan(this.dataset.plan, targetTrack);
         if (!this.closest('#submission-form')) {
           document.getElementById('submission-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -1885,6 +2405,7 @@
     });
 
     trackCountSelect?.addEventListener('change', () => {
+      updatePlanAvailability();
       runFileValidation();
       updateMixingSummary();
     });
@@ -1900,7 +2421,7 @@
     fullNameInput?.addEventListener('blur', function() {
       if (!this.value.trim()) return;
       if (!this.checkValidity()) {
-        this.setCustomValidity('Please enter your full legal name including middle name.');
+        this.setCustomValidity('Please enter your full name.');
       } else {
         this.setCustomValidity('');
       }
@@ -1939,17 +2460,18 @@
       const urlParams = new URLSearchParams(window.location.search);
       const plan = urlParams.get('plan');
       if (plan === 'master-only') {
-        selectPlan('Master Only', 'single');
+        selectPlan('Master Only', '1');
       } else if (plan === 'mix-and-master') {
-        selectPlan('Mix and Master', 'single');
+        selectPlan('Mix and Master', '1');
       } else if (plan === 'project-bundle') {
-        selectPlan('Project Bundle', 'album');
+        selectPlan('Project Bundle', '');
       }
 
       if (urlParams.get('bundle') === '1' && bundleCheckbox) {
         bundleCheckbox.checked = true;
       }
 
+      updatePlanAvailability();
       updateMixingSummary();
       setMixingStep(0);
     });
@@ -2010,6 +2532,9 @@ initPublicRequestSubmission({
     const email = String(formData.get('email') || '').trim();
     const artistName = String(formData.get('artist-name') || '').trim();
     const trackCount = String(formData.get('track-count') || '').trim();
+    const trackCountLabel = trackCount === '6plus'
+      ? '6+ files'
+      : (/^\d+$/.test(trackCount) ? `${trackCount} file${trackCount === '1' ? '' : 's'}` : trackCount);
     const projectStage = String(formData.get('project-stage') || '').trim();
     const turnaroundGoal = String(formData.get('turnaround-goal') || '').trim();
     const mixStatus = String(formData.get('mix-status') || '').trim();
@@ -2021,7 +2546,7 @@ initPublicRequestSubmission({
       'Source form: Mixing/mastering page',
       `Contact email: ${email || 'Not provided'}`,
       `Artist name: ${artistName || 'Not provided'}`,
-      `Track count: ${trackCount || 'Not provided'}`,
+      `File count: ${trackCountLabel || 'Not provided'}`,
       `Project stage: ${projectStage || 'Not provided'}`,
       `Turnaround goal: ${turnaroundGoal || 'Not provided'}`,
       `Priority need: ${mixStatus || 'Not provided'}`,

@@ -1349,9 +1349,141 @@
         flex-direction: column;
       }
     }
+
+    /* Development Banner Styles */
+    .dev-banner {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: white;
+      padding: 0.75rem 1rem;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      max-width: 320px;
+      font-size: 0.9rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .dev-banner-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .dev-banner-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .dev-banner-text strong {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dev-banner-text span {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      line-height: 1.3;
+    }
+
+    .dev-banner-contact {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .dev-banner-contact span {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+
+    .dev-contact-link {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .dev-contact-link:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .dev-banner-close {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .dev-banner-close:hover {
+      background: var(--panel-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: scale(1.1);
+    }
+
+    @media (max-width: 768px) {
+      .dev-banner {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+        padding: 0.6rem 0.8rem;
+      }
+
+      .dev-banner-content {
+        gap: 0.75rem;
+      }
+
+      .dev-banner-contact {
+        display: none; /* Hide contact on mobile to save space */
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- Development Banner -->
+  <div class="dev-banner" id="dev-banner">
+    <div class="dev-banner-content">
+      <div class="dev-banner-text">
+        <strong>🚧 Dashboard</strong>
+        <span>Under active development. Some features may be limited.</span>
+      </div>
+      <div class="dev-banner-contact">
+        <a href="mailto:caedcros@gmail.com" class="dev-contact-link">Contact</a>
+      </div>
+    </div>
+    <button class="dev-banner-close" aria-label="Close banner" type="button">×</button>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <span class="eyebrow">Client Workspace</span>
@@ -1693,7 +1825,7 @@
           <section class="card">
             <div class="card-head">
               <div>
-                <h2>Shared Notes</h2>
+                <h2>Personal Notes</h2>
                 <p>Save working notes to your portal account so the same checklist, reminders, and delivery details are available on any signed-in device.</p>
               </div>
             </div>

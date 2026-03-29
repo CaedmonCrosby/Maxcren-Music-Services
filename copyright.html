@@ -135,6 +135,11 @@
     .copyright-hero::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(255,45,85,0.08) 0%, rgba(0,255,157,0.05) 100%); z-index:1; }
     .copyright-hero::after { content:''; position:absolute; bottom:0; left:0; width:200%; height:120px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0,30 Q300,60 600,30 T1200,30 L1200,100 L0,100 Z' fill='%23ff2d55' fill-opacity='0.03'/%3E%3Cpath d='M0,50 Q400,80 800,50 T1600,50' stroke='%2300ff9d' stroke-width='1' fill='none' opacity='0.15'/%3E%3C/svg%3E") repeat-x; animation:wave 20s linear infinite; z-index:0; }
     .copyright-hero > * { position:relative; z-index:2; }
+    .hero-kicker {
+      display:inline-flex; align-items:center; gap:0.5rem; padding:0.55rem 0.95rem; border-radius:999px;
+      border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.04); color:var(--text-soft);
+      font-size:0.84rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:1.1rem;
+    }
     .copyright-hero h1 { font-size:clamp(2.2rem,5vw,3.8rem); font-weight:800; line-height:1.15; margin-bottom:1.2rem; background:linear-gradient(90deg,var(--accent-red),var(--accent-green)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:gradient-shift 6s ease-in-out infinite; }
     .copyright-hero .subheadline { font-size:1.2rem; color:var(--text-soft); max-width:720px; margin:0 auto 2rem; line-height:1.6; }
     .copyright-hero .trust-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:1.5rem; margin:2rem auto 2.5rem; font-size:0.95rem; color:var(--text-soft); max-width:900px; }
@@ -146,6 +151,83 @@
     .cta-secondary { padding:1rem 2.5rem; border-radius:999px; background:rgba(255,255,255,0.05); color:white; text-decoration:none; font-weight:600; font-size:1.05rem; border:1px solid rgba(255,255,255,0.12); transition:var(--transition); }
     .cta-secondary:hover { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.2); }
     .copyright-hero .note { font-size:0.9rem; color:var(--text-soft); }
+
+    .hero-metrics {
+      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1rem; max-width:980px; margin:2rem auto 0;
+    }
+    .hero-metric {
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:1rem 1.1rem;
+      text-align:left; box-shadow:0 18px 40px rgba(0,0,0,0.22);
+    }
+    .hero-metric strong { display:block; color:white; font-size:1.15rem; margin-bottom:0.25rem; }
+    .hero-metric span { color:var(--text-soft); font-size:0.9rem; }
+
+    .proof-strip {
+      max-width:1300px; margin:-34px auto 0; padding:0 5%; position:relative; z-index:3;
+    }
+    .proof-grid {
+      display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1rem;
+    }
+    .proof-card {
+      background:rgba(15,15,15,0.92); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:1.15rem;
+      box-shadow:0 22px 50px rgba(0,0,0,0.3);
+    }
+    .proof-card span { display:block; color:var(--text-soft); font-size:0.82rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.45rem; }
+    .proof-card strong { display:block; color:white; font-size:1.1rem; margin-bottom:0.4rem; }
+    .proof-card p { color:var(--text-soft); font-size:0.9rem; line-height:1.55; }
+
+    .section-kicker {
+      display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; margin:0 auto 1rem;
+      padding:0.5rem 0.9rem; border-radius:999px; border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.03); color:var(--text-soft); font-size:0.84rem; text-transform:uppercase; letter-spacing:0.05em;
+    }
+
+    .support-fit-grid {
+      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1.5rem;
+    }
+    .support-fit-card {
+      background:#161616; border:1px solid #222; border-radius:20px; padding:1.7rem; box-shadow:0 18px 42px rgba(0,0,0,0.24);
+    }
+    .support-fit-tag {
+      display:inline-flex; align-items:center; padding:0.38rem 0.72rem; border-radius:999px; margin-bottom:1rem;
+      background:rgba(0,255,157,0.08); border:1px solid rgba(0,255,157,0.2); color:var(--accent-green);
+      font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+    }
+    .support-fit-card h3 { color:white; font-size:1.3rem; margin-bottom:0.7rem; }
+    .support-fit-card p { color:var(--text-soft); margin-bottom:1rem; }
+    .support-fit-list { list-style:none; display:grid; gap:0.7rem; margin-bottom:1.2rem; }
+    .support-fit-list li { color:var(--text-soft); padding-left:1rem; position:relative; }
+    .support-fit-list li::before {
+      content:''; position:absolute; left:0; top:0.62rem; width:6px; height:6px; border-radius:50%; background:var(--accent-green);
+    }
+    .support-fit-link { color:white; font-weight:700; text-decoration:none; }
+    .support-fit-link:hover { color:var(--accent-green); }
+
+    .comparison-panel {
+      margin-top:2rem; border-radius:24px; border:1px solid #222; overflow:hidden; background:#121212; box-shadow:0 24px 55px rgba(0,0,0,0.24);
+    }
+    .comparison-scroll { overflow-x:auto; }
+    .comparison-table {
+      width:100%; min-width:760px; border-collapse:collapse;
+    }
+    .comparison-table thead th {
+      padding:1rem 1.2rem; background:#0f0f0f; color:white; font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; border-bottom:1px solid #222;
+    }
+    .comparison-table thead th:first-child { text-align:left; width:24%; }
+    .comparison-table tbody th {
+      padding:1rem 1.2rem; text-align:left; color:white; font-weight:700; border-bottom:1px solid #222; background:rgba(255,255,255,0.02);
+    }
+    .comparison-table td {
+      padding:1rem 1.2rem; color:var(--text-soft); border-bottom:1px solid #222; vertical-align:top;
+    }
+    .comparison-table td.highlight,
+    .comparison-table th.highlight {
+      background:rgba(0,255,157,0.06);
+    }
+    .comparison-table tr:last-child td,
+    .comparison-table tr:last-child th {
+      border-bottom:none;
+    }
 
     .section-wrapper { padding:80px 5%; max-width:1300px; margin:0 auto; }
     .section-title { font-size:clamp(2rem,4vw,2.8rem); font-weight:700; text-align:center; margin-bottom:3rem; color:white; }
@@ -587,6 +669,10 @@
     .disclaimer-block a { color:var(--accent-green); text-decoration:none; font-weight:600; }
     .disclaimer-block a:hover { text-decoration:underline; }
 
+    @media (max-width:980px) {
+      .proof-grid, .support-fit-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    }
+
     @media (max-width:768px) {
       nav { padding:1rem 5%; flex-direction:row; gap:1rem; align-items:center; overflow-wrap:break-word; }
       .nav-links { gap:1.2rem; flex-wrap:wrap; }
@@ -604,6 +690,9 @@
       }
       .help-button i { font-size:1.1rem; }
       .copyright-hero { padding:150px 5% 80px; }
+      .hero-metrics { grid-template-columns:1fr; }
+      .proof-strip { margin-top:-18px; }
+      .proof-grid, .support-fit-grid { grid-template-columns:1fr; }
       .copyright-hero .trust-bar { flex-direction:column; gap:0.8rem; }
       .eligibility-panel { grid-template-columns:1fr; }
       .timeline::before { display:none; }
@@ -657,19 +746,59 @@
 <main>
   <!-- Hero Section -->
   <section class="copyright-hero">
-    <h1>Register Your Music Copyright in Days - Not Months</h1>
-    <p class="subheadline">Professional filing service for songwriters & producers. We handle the U.S. Copyright Office paperwork so you can focus on creating.</p>
+    <span class="hero-kicker"><i class="fas fa-copyright"></i> U.S. copyright filing support</span>
+    <h1>Register your music without getting buried in the paperwork.</h1>
+    <p class="subheadline">Maxcren prepares and submits U.S. Copyright Office filings for singles, albums, and combined sound recording plus composition releases when eligible.</p>
     <div class="trust-bar">
-      <span><i class="fas fa-check-circle"></i> Official eCO agent</span>
-      <span><i class="fas fa-check-circle"></i> 100% electronic filings</span>
-      <span><i class="fas fa-check-circle"></i> Fast-track processing</span>
-      <span><i class="fas fa-check-circle"></i> Backed by a real musician</span>
+      <span><i class="fas fa-check-circle"></i> Musician-led review</span>
+      <span><i class="fas fa-check-circle"></i> 100% electronic filing workflow</span>
+      <span><i class="fas fa-check-circle"></i> Government fee included</span>
+      <span><i class="fas fa-check-circle"></i> Dashboard follow-up after review</span>
     </div>
     <div class="cta-buttons">
-      <a href="#registration-form" class="cta-primary">Start Your Registration Now</a>
-      <a href="#pricing" class="cta-secondary">See Pricing & Packages</a>
+      <a href="#registration-form" class="cta-primary">Start your filing brief</a>
+      <a href="#pricing" class="cta-secondary">Compare packages</a>
     </div>
-    <p class="note">Starting at $199 (government registration fee $45-$85 included)</p>
+    <p class="note">Starting at $199 with government filing fees already included in the package quote.</p>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <strong>48 hrs</strong>
+        <span>Typical prep target from submission to filing-ready review.</span>
+      </div>
+      <div class="hero-metric">
+        <strong>1 to 10 tracks</strong>
+        <span>Supported in the standard filing path for larger releases and combined reviews.</span>
+      </div>
+      <div class="hero-metric">
+        <strong>Bundle ready</strong>
+        <span>Easy to pair with mixing and mastering when you want one release workflow.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof-strip" aria-label="Copyright service proof points">
+    <div class="proof-grid">
+      <article class="proof-card">
+        <span>Rights coverage</span>
+        <strong>Composition, master, or both</strong>
+        <p>We help you route the filing path based on the rights that actually need protection.</p>
+      </article>
+      <article class="proof-card">
+        <span>Package clarity</span>
+        <strong>Fees already included</strong>
+        <p>The package pricing already accounts for the government registration fee range.</p>
+      </article>
+      <article class="proof-card">
+        <span>Combined review</span>
+        <strong>One filing when eligible</strong>
+        <p>We review whether your release can be handled in a single combined sound recording filing.</p>
+      </article>
+      <article class="proof-card">
+        <span>Support model</span>
+        <strong>Admin help, not legal advice</strong>
+        <p>You get structured filing support without pretending this is a law-firm engagement.</p>
+      </article>
+    </div>
   </section>
 
   <!-- Benefits Section -->
@@ -694,6 +823,46 @@
     </div>
     <div class="mini-note">
       <i class="fas fa-info-circle"></i> We also handle sound recordings + compositions together when eligible.
+    </div>
+  </section>
+
+  <section class="section-wrapper">
+    <p class="section-kicker">Choose Your Path</p>
+    <h2 class="section-title">Pick the filing lane that matches your release</h2>
+    <div class="support-fit-grid">
+      <article class="support-fit-card">
+        <span class="support-fit-tag">Basic</span>
+        <h3>You have one song and one clear filing path</h3>
+        <p>This is the cleanest starting point when you already know whether you are filing the composition or the sound recording.</p>
+        <ul class="support-fit-list">
+          <li>Single-song registration support</li>
+          <li>Best for straightforward ownership</li>
+          <li>Lowest-friction path to filing</li>
+        </ul>
+        <a href="#pricing" class="support-fit-link">See Basic package</a>
+      </article>
+      <article class="support-fit-card">
+        <span class="support-fit-tag">Standard</span>
+        <h3>You want combined coverage or a multi-track release</h3>
+        <p>This is the strongest default when you need both the recording and composition reviewed together, or when the release has more moving pieces.</p>
+        <ul class="support-fit-list">
+          <li>Combined filing review when eligible</li>
+          <li>Album and EP support up to 10 tracks</li>
+          <li>Best fit for most serious release plans</li>
+        </ul>
+        <a href="#pricing" class="support-fit-link">See Standard package</a>
+      </article>
+      <article class="support-fit-card">
+        <span class="support-fit-tag">Premium</span>
+        <h3>Ownership or follow-up work needs more attention</h3>
+        <p>Choose this when the filing path involves split ownership, amendment risk, or you want extended support after submission.</p>
+        <ul class="support-fit-list">
+          <li>Amendment support built in</li>
+          <li>Better for more involved ownership situations</li>
+          <li>Higher-touch admin follow-up</li>
+        </ul>
+        <a href="#registration-form" class="support-fit-link">Start a premium review</a>
+      </article>
     </div>
   </section>
 
@@ -833,6 +1002,64 @@
       </div>
     </div>
     <p class="pricing-note">Government filing fee included ($45-$85). No hidden charges.</p>
+    <div class="comparison-panel">
+      <div class="comparison-scroll">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Basic</th>
+              <th class="highlight">Standard</th>
+              <th>Premium</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Best for</th>
+              <td>One clear filing path for one song</td>
+              <td class="highlight">Combined review or multi-track releases up to 10 tracks</td>
+              <td>More involved ownership or support needs</td>
+            </tr>
+            <tr>
+              <th>Filing scope</th>
+              <td>Composition or recording</td>
+              <td class="highlight">Composition plus recording when eligible, or album support</td>
+              <td>Everything in Standard plus higher-touch follow-up</td>
+            </tr>
+            <tr>
+              <th>Review depth</th>
+              <td>Standard filing review</td>
+              <td class="highlight">Priority review</td>
+              <td>Priority review plus extended admin support</td>
+            </tr>
+            <tr>
+              <th>Dashboard follow-up</th>
+              <td>Included</td>
+              <td class="highlight">Included</td>
+              <td>Included</td>
+            </tr>
+            <tr>
+              <th>Amendment support</th>
+              <td>Not included</td>
+              <td class="highlight">Not included</td>
+              <td>1 year included</td>
+            </tr>
+            <tr>
+              <th>Bundle coordination</th>
+              <td>Available</td>
+              <td class="highlight">Recommended</td>
+              <td>Available</td>
+            </tr>
+            <tr>
+              <th>Price</th>
+              <td>$199</td>
+              <td class="highlight">$299</td>
+              <td>$449</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <!-- Why Musicians Choose Maxcren -->

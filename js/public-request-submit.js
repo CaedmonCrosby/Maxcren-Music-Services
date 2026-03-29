@@ -3,6 +3,208 @@ import { getSession, supabase } from "./supabase-client.js";
 const MAX_ATTACHMENT_SIZE_BYTES = 500 * 1024 * 1024;
 const WARN_SIZE_BYTES = 100 * 1024 * 1024; // Warn at 100MB
 
+function formatFileSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return "0 MB";
+  }
+
+  const sizeInMb = bytes / (1024 * 1024);
+  if (sizeInMb >= 1024) {
+    return `${(sizeInMb / 1024).toFixed(2)} GB`;
+  }
+  if (sizeInMb >= 100) {
+    return `${sizeInMb.toFixed(0)} MB`;
+  }
+  return `${sizeInMb.toFixed(1)} MB`;
+}
+
+function getFileIdentity(file) {
+  return [file?.name || "", file?.size || 0, file?.lastModified || 0].join("::");
+}
+
+function mergeFiles(existingFiles, incomingFiles) {
+  const mergedFiles = [...existingFiles];
+  const seenFileKeys = new Set(existingFiles.map((file) => getFileIdentity(file)));
+
+  for (const file of incomingFiles) {
+    const fileKey = getFileIdentity(file);
+    if (seenFileKeys.has(fileKey)) {
+      continue;
+    }
+
+    mergedFiles.push(file);
+    seenFileKeys.add(fileKey);
+  }
+
+  return mergedFiles;
+}
+
+function syncInputFiles(input, files) {
+  if (typeof DataTransfer === "undefined") {
+    return false;
+  }
+
+  try {
+    const transfer = new DataTransfer();
+    for (const file of files) {
+      transfer.items.add(file);
+    }
+    input.files = transfer.files;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function ensureSelectedFilesPanel(fileInput) {
+  const parent = fileInput.parentNode;
+  if (!parent) {
+    return null;
+  }
+
+  let panel = parent.querySelector(".selected-files-panel");
+  if (panel) {
+    return {
+      panel,
+      summary: panel.querySelector(".selected-files-summary"),
+      list: panel.querySelector(".selected-files-list"),
+      clearButton: panel.querySelector(".selected-files-clear"),
+    };
+  }
+
+  panel = document.createElement("div");
+  panel.className = "selected-files-panel";
+  panel.hidden = true;
+  panel.style.cssText = [
+    "margin-top: 0.85rem",
+    "padding: 0.9rem 1rem",
+    "border: 1px solid rgba(255, 255, 255, 0.08)",
+    "border-radius: 12px",
+    "background: rgba(255, 255, 255, 0.03)",
+  ].join("; ");
+
+  const summary = document.createElement("div");
+  summary.className = "selected-files-summary";
+  summary.style.cssText = "font-size: 0.92rem; color: #d7d7d7; margin-bottom: 0.65rem;";
+
+  const list = document.createElement("ul");
+  list.className = "selected-files-list";
+  list.style.cssText = [
+    "list-style: none",
+    "margin: 0",
+    "padding: 0",
+    "display: grid",
+    "gap: 0.45rem",
+    "max-height: 180px",
+    "overflow-y: auto",
+  ].join("; ");
+
+  const clearButton = document.createElement("button");
+  clearButton.type = "button";
+  clearButton.className = "selected-files-clear";
+  clearButton.textContent = "Clear selection";
+  clearButton.style.cssText = [
+    "margin-top: 0.8rem",
+    "padding: 0.55rem 0.85rem",
+    "border: 1px solid rgba(255, 255, 255, 0.14)",
+    "border-radius: 999px",
+    "background: transparent",
+    "color: #f1f1f1",
+    "cursor: pointer",
+    "font-size: 0.85rem",
+  ].join("; ");
+
+  panel.append(summary, list, clearButton);
+
+  const smallHints = Array.from(parent.querySelectorAll("small"));
+  const anchor = smallHints[smallHints.length - 1];
+  if (anchor?.nextSibling) {
+    parent.insertBefore(panel, anchor.nextSibling);
+  } else {
+    parent.appendChild(panel);
+  }
+
+  return { panel, summary, list, clearButton };
+}
+
+function renderSelectedFiles(fileInput, files, onClear) {
+  const elements = ensureSelectedFilesPanel(fileInput);
+  if (!elements) {
+    return;
+  }
+
+  const { panel, summary, list, clearButton } = elements;
+  const totalSize = files.reduce((sum, file) => sum + (file?.size || 0), 0);
+
+  list.replaceChildren();
+  clearButton.onclick = onClear;
+
+  if (files.length === 0) {
+    summary.textContent = "";
+    panel.hidden = true;
+    return;
+  }
+
+  summary.textContent = `${files.length} ${files.length === 1 ? "file" : "files"} selected (${formatFileSize(totalSize)} total). Reopen the picker to add more files if needed.`;
+
+  for (const file of files) {
+    const item = document.createElement("li");
+    item.style.cssText = [
+      "display: flex",
+      "justify-content: space-between",
+      "gap: 0.75rem",
+      "align-items: center",
+      "padding: 0.45rem 0.55rem",
+      "border-radius: 8px",
+      "background: rgba(255, 255, 255, 0.025)",
+      "font-size: 0.88rem",
+      "color: #cfcfcf",
+    ].join("; ");
+
+    const name = document.createElement("span");
+    name.textContent = file.name;
+    name.style.cssText = "min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;";
+
+    const size = document.createElement("span");
+    size.textContent = formatFileSize(file.size || 0);
+    size.style.cssText = "flex-shrink: 0; color: #9f9f9f;";
+
+    item.append(name, size);
+    list.appendChild(item);
+  }
+
+  panel.hidden = false;
+}
+
+function renderValidationMessage(form, fileInput, validation) {
+  const existingMsg = form.querySelector(".file-validation-msg");
+  if (existingMsg) {
+    existingMsg.remove();
+  }
+
+  if (validation.warnings.length === 0 && validation.errors.length === 0) {
+    return;
+  }
+
+  const msgDiv = document.createElement("div");
+  msgDiv.className = "file-validation-msg";
+  msgDiv.style.cssText = "margin-top: 1rem; padding: 1rem; border-radius: 8px; font-size: 0.9rem;";
+
+  if (validation.errors.length > 0) {
+    msgDiv.style.background = "rgba(255, 45, 85, 0.1)";
+    msgDiv.style.border = "1px solid var(--accent-red)";
+    msgDiv.style.color = "var(--accent-red)";
+    msgDiv.innerHTML = "<strong>Errors:</strong><br>" + validation.errors.join("<br>");
+  } else {
+    msgDiv.style.background = "rgba(255, 193, 7, 0.1)";
+    msgDiv.style.border = "1px solid #ffc107";
+    msgDiv.style.color = "#856404";
+    msgDiv.innerHTML = "<strong>Warnings:</strong><br>" + validation.warnings.join("<br>");
+  }
+
+  fileInput.parentNode?.appendChild(msgDiv);
+}
+
 function getAcceptedFileRules(acceptValue = "") {
   return String(acceptValue)
     .split(",")
@@ -92,8 +294,10 @@ function validateFiles(files, acceptValue = "") {
     }
   }
 
-  if (totalSize > MAX_ATTACHMENT_SIZE_BYTES) {
-    errors.push(`Total file size exceeds ${MAX_ATTACHMENT_SIZE_BYTES / (1024 * 1024)} MB limit.`);
+  if (files.length > 1 && totalSize > MAX_ATTACHMENT_SIZE_BYTES) {
+    warnings.push(
+      `Combined file size is ${formatFileSize(totalSize)}. Larger uploads may take longer to finish.`
+    );
   }
 
   return {
@@ -165,32 +369,47 @@ export function initPublicRequestSubmission(config) {
   // Add file validation on change
   const fileInput = config.fileInputSelector ? form.querySelector(config.fileInputSelector) : null;
   if (fileInput) {
-    fileInput.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files);
-      const validation = validateFiles(files, fileInput.accept);
-      
-      // Clear previous messages
-      const existingMsg = form.querySelector('.file-validation-msg');
-      if (existingMsg) existingMsg.remove();
-      
-      if (validation.warnings.length > 0 || validation.errors.length > 0) {
-        const msgDiv = document.createElement('div');
-        msgDiv.className = 'file-validation-msg';
-        msgDiv.style.cssText = 'margin-top: 1rem; padding: 1rem; border-radius: 8px; font-size: 0.9rem;';
-        
-        if (validation.errors.length > 0) {
-          msgDiv.style.background = 'rgba(255, 45, 85, 0.1)';
-          msgDiv.style.border = '1px solid var(--accent-red)';
-          msgDiv.style.color = 'var(--accent-red)';
-          msgDiv.innerHTML = '<strong>Errors:</strong><br>' + validation.errors.join('<br>');
-        } else if (validation.warnings.length > 0) {
-          msgDiv.style.background = 'rgba(255, 193, 7, 0.1)';
-          msgDiv.style.border = '1px solid #ffc107';
-          msgDiv.style.color = '#856404';
-          msgDiv.innerHTML = '<strong>Warnings:</strong><br>' + validation.warnings.join('<br>');
-        }
-        
-        fileInput.parentNode.insertBefore(msgDiv, fileInput.nextSibling);
+    const supportsFileAccumulation = fileInput.multiple && syncInputFiles(fileInput, Array.from(fileInput.files || []));
+    let selectedFiles = Array.from(fileInput.files || []);
+    let isSyncingSelection = false;
+
+    const updateSelectedFilesUi = () => {
+      renderSelectedFiles(fileInput, selectedFiles, () => {
+        selectedFiles = [];
+        syncInputFiles(fileInput, selectedFiles);
+        renderSelectedFiles(fileInput, selectedFiles, updateSelectedFilesUi);
+        renderValidationMessage(form, fileInput, validateFiles(selectedFiles, fileInput.accept));
+        isSyncingSelection = true;
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    };
+
+    updateSelectedFilesUi();
+
+    fileInput.addEventListener("change", (event) => {
+      if (isSyncingSelection) {
+        isSyncingSelection = false;
+        updateSelectedFilesUi();
+        renderValidationMessage(form, fileInput, validateFiles(selectedFiles, fileInput.accept));
+        return;
+      }
+
+      const nextFiles = Array.from(event.target.files || []);
+      const previousFileCount = selectedFiles.length;
+
+      if (supportsFileAccumulation && nextFiles.length > 0) {
+        selectedFiles = mergeFiles(selectedFiles, nextFiles);
+        syncInputFiles(fileInput, selectedFiles);
+      } else {
+        selectedFiles = nextFiles;
+      }
+
+      updateSelectedFilesUi();
+      renderValidationMessage(form, fileInput, validateFiles(selectedFiles, fileInput.accept));
+
+      if (supportsFileAccumulation && selectedFiles.length > nextFiles.length && previousFileCount > 0) {
+        isSyncingSelection = true;
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
   }
