@@ -67,7 +67,7 @@ Deno.serve(async (request: Request) => {
 
     const { data: requestRow, error: requestError } = await admin
       .from("service_requests")
-      .select("id, user_id, title, category, description, attachment_path, notify_by_email")
+      .select("id, user_id, title, category, description, attachment_paths, notify_by_email")
       .eq("id", payload.request_id)
       .single();
 
@@ -84,6 +84,10 @@ Deno.serve(async (request: Request) => {
       .maybeSingle();
 
     const { data: user } = await admin.auth.admin.getUserById(requestRow.user_id);
+
+    const attachmentPaths = Array.isArray(requestRow.attachment_paths)
+      ? requestRow.attachment_paths.filter(Boolean)
+      : [requestRow.attachment_paths].filter(Boolean);
 
     const notifyByEmail = Boolean(requestRow.notify_by_email && profile?.notify_by_email !== false);
 
@@ -103,7 +107,7 @@ Deno.serve(async (request: Request) => {
             <p><strong>Title:</strong> ${requestRow.title}</p>
             <p><strong>Category:</strong> ${requestRow.category || 'Not specified'}</p>
             <p><strong>Description:</strong> ${requestRow.description}</p>
-            <p><strong>Attachment:</strong> ${requestRow.attachment_path ? 'Yes' : 'No'}</p>
+            <p><strong>Attachment:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : 'No'}</p>
           </div>
           <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0; color: #2c5aa0;">Client Information</h3>

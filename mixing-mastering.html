@@ -495,6 +495,287 @@
     .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
 
+    .intake-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.08fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .intake-sidebar {
+      display: grid;
+      gap: 1rem;
+      position: sticky;
+      top: 96px;
+    }
+    .intake-panel,
+    .intake-form-panel {
+      background: #161616;
+      border: 1px solid #222;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.24);
+    }
+    .intake-panel {
+      padding: 1.45rem;
+    }
+    .intake-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      margin-bottom: 0.9rem;
+    }
+    .intake-panel h2,
+    .intake-panel h3 {
+      color: white;
+      margin-bottom: 0.6rem;
+    }
+    .intake-panel p {
+      color: var(--text-soft);
+    }
+    .intake-progress {
+      margin-top: 1.25rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+    .intake-progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .intake-progress-bar span {
+      display: block;
+      width: 33.333%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      transition: width 0.3s ease;
+    }
+    .intake-step-list {
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+    .intake-step-list li {
+      padding: 0.95rem 1rem;
+      border-radius: 18px;
+      border: 1px solid #272727;
+      background: #111;
+    }
+    .intake-step-list li.is-active {
+      border-color: rgba(0,255,157,0.4);
+      box-shadow: inset 0 0 0 1px rgba(0,255,157,0.15);
+    }
+    .intake-step-list strong {
+      display: block;
+      color: white;
+      margin-bottom: 0.25rem;
+    }
+    .intake-step-list span {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .intake-summary {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .intake-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 16px;
+      background: #111;
+      border: 1px solid #262626;
+      color: var(--text-soft);
+    }
+    .intake-summary-row strong {
+      color: white;
+      font-size: 0.95rem;
+      text-align: right;
+    }
+    .intake-aside-list {
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 0.4rem;
+    }
+    .intake-aside-list li {
+      padding: 0.85rem 0.95rem;
+      border-radius: 16px;
+      background: #111;
+      border: 1px solid #262626;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .intake-form-panel {
+      max-width: none;
+      margin: 0;
+      padding: 1.7rem;
+    }
+    .step-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+    .step-tab {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: var(--text-soft);
+      border-radius: 999px;
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .step-tab.is-active {
+      color: white;
+      border-color: rgba(0,255,157,0.36);
+      background: rgba(0,255,157,0.08);
+    }
+    .step-panel {
+      display: none;
+      gap: 1rem;
+    }
+    .step-panel.is-active {
+      display: grid;
+    }
+    .step-panel-head {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .step-panel-head span {
+      color: var(--accent-green);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .step-panel-head h3 {
+      color: white;
+      font-size: 1.5rem;
+    }
+    .step-panel-head p {
+      color: var(--text-soft);
+      line-height: 1.65;
+    }
+    .field-grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .field-grid.two-up {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .form-group small {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      margin-top: 0.45rem;
+      line-height: 1.5;
+    }
+    .intake-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+    }
+    .intake-plan-card {
+      text-align: left;
+      border: 1px solid #2a2a2a;
+      background: #111;
+      border-radius: 20px;
+      padding: 1.1rem;
+      color: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .intake-plan-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .intake-plan-card.selected {
+      border-color: rgba(0,255,157,0.42);
+      box-shadow: inset 0 0 0 1px rgba(0,255,157,0.16), 0 16px 30px rgba(0,255,157,0.08);
+    }
+    .intake-plan-card strong {
+      display: block;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+    .intake-plan-price {
+      color: var(--accent-green);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+    .intake-plan-card span {
+      display: block;
+      color: var(--text-soft);
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+    .intake-note {
+      padding: 1rem 1.1rem;
+      border-radius: 18px;
+      border: 1px solid #292929;
+      background: #111;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+    .intake-note strong {
+      color: white;
+    }
+    .stacked-checks {
+      display: grid;
+      gap: 0.9rem;
+    }
+    .bundle-toggle {
+      margin-bottom: 0;
+    }
+    .step-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .step-hint {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .step-action-btn {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: white;
+      padding: 0.9rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .step-action-btn.primary {
+      border: none;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-green-dark));
+      color: #0f0f0f;
+    }
+    .step-action-btn:hover {
+      transform: translateY(-2px);
+    }
+
     .cta-strip {
       max-width: 1240px;
       margin: 0 auto 90px;
@@ -534,6 +815,8 @@
     @media (max-width: 980px) {
       .hero-inner, .founder-panel { grid-template-columns: 1fr; }
       .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .intake-shell { grid-template-columns: 1fr; }
+      .intake-sidebar { position: static; }
     }
 
     @media (max-width: 768px) {
@@ -547,6 +830,8 @@
       .stats-grid { grid-template-columns: 1fr; }
       .form-container { padding:2rem 1.5rem; }
       .cta-shell { padding: 1.5rem; }
+      .field-grid.two-up { grid-template-columns: 1fr; }
+      .intake-form-panel { padding: 1.35rem; }
     }
     @media (max-width: 480px) {
       .hero { padding-top: 170px; }
@@ -592,7 +877,7 @@
           <h1>Mixing and mastering that keeps the <span>emotion</span> in the record.</h1>
           <p>Work directly with Maxcren Music Services for detailed, musical finishing on singles, EPs, and albums. No template chain. No generic AI polish. 1 free revision without subscription, 3 with subscription, and no upfront payment.</p>
           <div class="hero-actions">
-            <a href="index.html#submit" class="cta-primary">Submit for Mastering</a>
+            <a href="#submission-form" class="cta-primary">Build Your Project Brief</a>
             <a href="copyright.html?plan=standard&bundle=1#registration-form" class="cta-secondary">Bundle with Copyright and Save 20%</a>
           </div>
           <div class="hero-points">
@@ -807,68 +1092,252 @@
     </section>
   <!-- Submission Form -->
   <section class="registration-form" id="submission-form">
-    <div class="form-container">
-      <h2>Submit Your Tracks for Mixing/Mastering</h2>
-      <form name="mixing-mastering-submission" method="POST">
-        <input type="hidden" name="form-name" value="mixing-mastering-submission">
-        <div class="selected-plan-banner" id="selected-plan-banner">
-          <div>
-            <strong id="selected-plan-label">No package selected yet</strong>
-            <span id="selected-plan-copy">Choose a package above and we'll carry it into your request.</span>
+    <div class="intake-shell">
+      <aside class="intake-sidebar">
+        <div class="intake-panel">
+          <span class="intake-kicker">Guided intake</span>
+          <h2>Build your mastering brief</h2>
+          <p>Move through the same checkpoints we use internally so your quote, prep notes, and turnaround estimate arrive faster.</p>
+          <div class="intake-progress">
+            <div class="intake-progress-bar"><span id="mixing-progress-bar"></span></div>
+            <p id="mixing-step-copy">Step 1 of 3 · Scope your release</p>
           </div>
-          <button type="button" id="back-to-packages">Choose package</button>
+          <ol class="intake-step-list">
+            <li class="is-active" data-mixing-step-indicator="0">
+              <strong>Scope</strong>
+              <span>Choose the service level and define the release.</span>
+            </li>
+            <li data-mixing-step-indicator="1">
+              <strong>Prep</strong>
+              <span>Upload files and explain the sonic direction you want.</span>
+            </li>
+            <li data-mixing-step-indicator="2">
+              <strong>Review</strong>
+              <span>Confirm ownership, contact info, and bundle options.</span>
+            </li>
+          </ol>
         </div>
-        <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
-        <div class="form-group">
-          <label for="fullname">Full Legal Name (include middle name) *</label>
-          <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" pattern="^\s*\S+\s+\S+\s+\S.*$" title="Please enter your full legal name including middle name.">
+
+        <div class="intake-panel intake-summary">
+          <h3>Request snapshot</h3>
+          <div class="intake-summary-row"><span>Package</span><strong id="mix-summary-plan">Not selected</strong></div>
+          <div class="intake-summary-row"><span>Release</span><strong id="mix-summary-release">No title yet</strong></div>
+          <div class="intake-summary-row"><span>Scope</span><strong id="mix-summary-scope">Choose track count</strong></div>
+          <div class="intake-summary-row"><span>Files</span><strong id="mix-summary-files">0 uploaded</strong></div>
+          <div class="intake-summary-row"><span>Bundle</span><strong id="mix-summary-bundle">Mixing only</strong></div>
         </div>
-        <div class="form-group">
-          <label for="email">Email Address *</label>
-          <input type="email" id="email" name="email" required>
+
+        <div class="intake-panel">
+          <h3>What speeds up review</h3>
+          <ul class="intake-aside-list">
+            <li>Upload the highest-quality exports you have, preferably 24-bit WAV files.</li>
+            <li>Tell us whether the mix is final or if you need full mix shaping before mastering.</li>
+            <li>Reference songs help when you want a certain low end, vocal feel, or overall loudness target.</li>
+          </ul>
         </div>
-        <div class="form-group">
-          <label for="song-title">Song/Album Title(s) *</label>
-          <input type="text" id="song-title" name="song-title" required>
-        </div>
-        <div class="form-group">
-          <label for="track-count">Number of Tracks *</label>
-          <select id="track-count" name="track-count" required>
-            <option value="">Select...</option>
-            <option value="single">Single Track</option>
-            <option value="ep">EP (2-5 tracks)</option>
-            <option value="album">Album (6+ tracks)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="file-upload">Upload Audio Files (required)</label>
-          <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac">
-        </div>
-        <div class="form-group">
-          <label for="message">Special Notes (genre, references, etc.)</label>
-          <textarea id="message" name="message" placeholder="Any additional information we should know..."></textarea>
-        </div>
-        <div class="form-group">
-          <label for="artist-name">Artist Name *</label>
-          <input type="text" id="artist-name" name="artist-name" required>
-        </div>
-        <div class="bundle-toggle">
-          <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
-          <label for="ownership-confirm">I confirm that I am the rightful owner or authorized representative of the submitted work(s) and have the legal right to submit them for mixing/mastering services.</label>
-        </div>
-        <div class="bundle-toggle">
-          <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
-          <label for="bundle-checkbox">Include Copyright Registration Bundle</label>
-          <small>Get copyright registration for your tracks with a 20% discount when bundled with mixing/mastering.</small>
-        </div>
-        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-left:4px solid var(--accent-green);padding:1rem;border-radius:8px;margin-bottom:1.5rem;">
-          <p style="margin:0;color:var(--text-soft);font-size:0.95rem;"><strong style="color:#fff;">How it works:</strong> Submit your files for free. We'll review everything, prepare your mixing/mastering, and send you a quote. Payment happens only after we've approved the files and are ready to start. You'll see a "Pay to Start" button in your dashboard once we're ready.</p>
-        </div>
-        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-left:4px solid #ffc107;padding:1rem;border-radius:8px;margin-bottom:1.5rem;">
-          <p style="margin:0;color:#856404;font-size:0.9rem;"><strong style="color:#fff;">Storage & Files:</strong> Files are securely stored and automatically cleaned up after 30 days for completed/cancelled requests. Maximum 500MB per file. Contact us for larger projects.</p>
-        </div>
-        <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
-      </form>
+      </aside>
+
+      <div class="form-container intake-form-panel">
+        <h2>Submit Your Tracks for Mixing/Mastering</h2>
+        <form name="mixing-mastering-submission" method="POST" novalidate>
+          <input type="hidden" name="form-name" value="mixing-mastering-submission">
+          <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
+
+          <div class="selected-plan-banner" id="selected-plan-banner">
+            <div>
+              <strong id="selected-plan-label">Choose a package to start</strong>
+              <span id="selected-plan-copy">Select a package below or from the pricing section and we will carry it into your request.</span>
+            </div>
+            <button type="button" id="back-to-packages">Compare packages</button>
+          </div>
+
+          <div class="step-tabs" role="tablist" aria-label="Mixing intake steps">
+            <button type="button" class="step-tab is-active" data-mixing-step-tab="0">1. Scope</button>
+            <button type="button" class="step-tab" data-mixing-step-tab="1">2. Prep</button>
+            <button type="button" class="step-tab" data-mixing-step-tab="2">3. Review</button>
+          </div>
+
+          <section class="step-panel is-active" data-mixing-step="0">
+            <div class="step-panel-head">
+              <span>Step 1</span>
+              <h3>Scope your release</h3>
+              <p>Pick the service level, tell us what the project is, and define how much finishing support you need.</p>
+            </div>
+
+            <div class="intake-plan-grid">
+              <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="single" data-plan-card="master-only">
+                <strong>Master Only</strong>
+                <div class="intake-plan-price">$79</div>
+                <span>For final mixes that only need release mastering.</span>
+              </button>
+              <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="single" data-plan-card="mix-and-master">
+                <strong>Mix and Master</strong>
+                <div class="intake-plan-price">$199</div>
+                <span>For songs that still need balance work before mastering.</span>
+              </button>
+              <button type="button" class="intake-plan-card plan-select" data-plan="Project Bundle" data-track="album" data-plan-card="project-bundle">
+                <strong>Project Bundle</strong>
+                <div class="intake-plan-price">Custom</div>
+                <span>For EPs, albums, or rollout planning across multiple tracks.</span>
+              </button>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="artist-name">Artist Name *</label>
+                <input type="text" id="artist-name" name="artist-name" required>
+              </div>
+              <div class="form-group">
+                <label for="song-title">Song/Album Title(s) *</label>
+                <input type="text" id="song-title" name="song-title" required>
+              </div>
+              <div class="form-group">
+                <label for="track-count">Number of Tracks *</label>
+                <select id="track-count" name="track-count" required>
+                  <option value="">Select...</option>
+                  <option value="single">Single Track</option>
+                  <option value="ep">EP (2-5 tracks)</option>
+                  <option value="album">Album (6+ tracks)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="project-stage">Project Stage *</label>
+                <select id="project-stage" name="project-stage" required>
+                  <option value="">Select...</option>
+                  <option value="ready-master">Mix is release-ready and only needs mastering</option>
+                  <option value="needs-mix-work">Song needs mix and master support</option>
+                  <option value="project-planning">Project needs sequencing or release planning</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="turnaround-goal">Turnaround Goal</label>
+                <select id="turnaround-goal" name="turnaround-goal">
+                  <option value="">No rush</option>
+                  <option value="48-hours">Fastest possible turnaround</option>
+                  <option value="release-week">Working toward a release this week</option>
+                  <option value="release-month">Planning a release later this month</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reference-artists">Reference Artists or Records</label>
+                <input type="text" id="reference-artists" name="reference-artists" placeholder="Example: SZA, Fred again.., Brent Faiyaz">
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <p class="step-hint">Choose a package inside the form or from the pricing section above. We keep both in sync.</p>
+              <button type="button" class="step-action-btn primary" data-mixing-step-next>Continue to files</button>
+            </div>
+          </section>
+
+          <section class="step-panel" data-mixing-step="1">
+            <div class="step-panel-head">
+              <span>Step 2</span>
+              <h3>Upload files and sonic direction</h3>
+              <p>Send the files, references, and production notes we need to review the job properly the first time.</p>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group">
+                <label for="file-upload">Upload Audio Files *</label>
+                <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac">
+                <small>Singles require 1 file, EPs require 2-5 files, and album requests require 6 or more files.</small>
+              </div>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="mix-status">What do you need most?</label>
+                <select id="mix-status" name="mix-status">
+                  <option value="">Select...</option>
+                  <option value="final-master">Final mastering and loudness translation</option>
+                  <option value="mix-balance">Mix balance and vocal clarity</option>
+                  <option value="low-end">Low-end control and punch</option>
+                  <option value="cohesion">Track-to-track cohesion for a project</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="release-goal">Release Goal</label>
+                <select id="release-goal" name="release-goal">
+                  <option value="">Select...</option>
+                  <option value="dsp-release">DSP release master</option>
+                  <option value="content-rollout">Short-form content rollout</option>
+                  <option value="ep-sequencing">EP or album release prep</option>
+                  <option value="not-sure">Not sure yet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group">
+                <label for="reference-notes">Reference Notes</label>
+                <textarea id="reference-notes" name="reference-notes" placeholder="Describe the tone, width, punch, vocal position, or specific records you want us to reference."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="message">Special Notes</label>
+                <textarea id="message" name="message" placeholder="Tell us about revisions, arrangement concerns, deadlines, or anything else we should know before reviewing."></textarea>
+              </div>
+            </div>
+
+            <div class="intake-note">
+              <strong>How quoting works:</strong> submit your files for review first. We check the scope, confirm whether the package still fits, and only then send the quote into your dashboard for approval.
+            </div>
+
+            <div class="step-actions">
+              <button type="button" class="step-action-btn" data-mixing-step-prev>Back</button>
+              <button type="button" class="step-action-btn primary" data-mixing-step-next>Continue to review</button>
+            </div>
+          </section>
+
+          <section class="step-panel" data-mixing-step="2">
+            <div class="step-panel-head">
+              <span>Step 3</span>
+              <h3>Review and send</h3>
+              <p>Confirm who is submitting the material, where we should send updates, and whether this release should bundle into copyright support.</p>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="fullname">Full Legal Name (include middle name) *</label>
+                <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" pattern="^\s*\S+\s+\S+\s+\S.*$" title="Please enter your full legal name including middle name.">
+              </div>
+              <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required>
+              </div>
+            </div>
+
+            <div class="stacked-checks">
+              <div class="bundle-toggle">
+                <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
+                <div>
+                  <label for="bundle-checkbox">Include Copyright Registration Bundle</label>
+                  <small>Get copyright registration for your tracks with a 20% discount when bundled with mixing/mastering.</small>
+                </div>
+              </div>
+
+              <div class="bundle-toggle">
+                <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
+                <div>
+                  <label for="ownership-confirm">I confirm that I own the submitted work or I am authorized to submit it for mixing/mastering services.</label>
+                  <small>Only send files you have the legal right to represent and release.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="intake-note">
+              <strong>Storage &amp; files:</strong> files are stored securely and automatically cleaned up after 30 days for completed or cancelled requests. Maximum 500 MB per file. Contact us for larger projects.
+            </div>
+
+            <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
+
+            <div class="step-actions">
+              <button type="button" class="step-action-btn" data-mixing-step-prev>Back</button>
+              <p class="step-hint">No upfront payment. You will see the approved scope and payment action in your dashboard before work starts.</p>
+            </div>
+          </section>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -1208,7 +1677,24 @@
     const audioFilesInput = document.getElementById('file-upload');
     const fullNameInput = document.getElementById('fullname');
     const bundleCheckbox = document.getElementById('bundle-checkbox');
+    const projectStageSelect = document.getElementById('project-stage');
+    const mixSummaryPlan = document.getElementById('mix-summary-plan');
+    const mixSummaryRelease = document.getElementById('mix-summary-release');
+    const mixSummaryScope = document.getElementById('mix-summary-scope');
+    const mixSummaryFiles = document.getElementById('mix-summary-files');
+    const mixSummaryBundle = document.getElementById('mix-summary-bundle');
+    const mixingProgressBar = document.getElementById('mixing-progress-bar');
+    const mixingStepCopy = document.getElementById('mixing-step-copy');
+    const mixingStepPanels = Array.from(document.querySelectorAll('[data-mixing-step]'));
+    const mixingStepIndicators = Array.from(document.querySelectorAll('[data-mixing-step-indicator]'));
+    const mixingStepTabs = Array.from(document.querySelectorAll('[data-mixing-step-tab]'));
     const mixingForm = document.querySelector('form[name="mixing-mastering-submission"]');
+    const mixingStepLabels = [
+      'Scope your release',
+      'Upload files and notes',
+      'Review and send',
+    ];
+    let currentMixingStep = 0;
 
     function getPlanCardKey(planName) {
       if (planName === 'Master Only') return 'master-only';
@@ -1223,6 +1709,7 @@
       selectedPlanInput.value = planName;
       selectedPlanLabel.textContent = planName + ' package selected';
       selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so we can quote and review against the right scope.';
+      selectedPlanCopy.style.color = '';
 
       if (trackCountSelect && trackValue) {
         trackCountSelect.value = trackValue;
@@ -1232,6 +1719,54 @@
       planCards.forEach((card) => {
         card.classList.toggle('selected', card.dataset.planCard === selectedKey);
       });
+
+      updateMixingSummary();
+    }
+
+    function getTrackCountLabel() {
+      const label = trackCountSelect?.selectedOptions?.[0]?.textContent || '';
+      return label && label !== 'Select...' ? label : 'Choose track count';
+    }
+
+    function updateMixingSummary() {
+      if (mixSummaryPlan) {
+        mixSummaryPlan.textContent = selectedPlanInput?.value || 'Not selected';
+      }
+
+      if (mixSummaryRelease) {
+        const artist = document.getElementById('artist-name')?.value.trim() || '';
+        const title = document.getElementById('song-title')?.value.trim() || '';
+        mixSummaryRelease.textContent = title ? `${artist ? artist + ' · ' : ''}${title}` : (artist || 'No title yet');
+      }
+
+      if (mixSummaryScope) {
+        const projectStage = projectStageSelect?.selectedOptions?.[0]?.textContent || '';
+        const normalizedStage = projectStage && projectStage !== 'Select...' ? projectStage : 'Stage not set';
+        mixSummaryScope.textContent = `${getTrackCountLabel()} · ${normalizedStage}`;
+      }
+
+      if (mixSummaryFiles) {
+        const fileCount = audioFilesInput?.files?.length || 0;
+        mixSummaryFiles.textContent = fileCount === 1 ? '1 file uploaded' : `${fileCount} files uploaded`;
+      }
+
+      if (mixSummaryBundle) {
+        mixSummaryBundle.textContent = bundleCheckbox?.checked ? 'Copyright bundle added' : 'Mixing only';
+      }
+    }
+
+    function validatePlanSelection() {
+      if (selectedPlanInput?.value) {
+        return true;
+      }
+
+      if (selectedPlanCopy) {
+        selectedPlanCopy.textContent = 'Choose a package in the form or pricing section before continuing.';
+        selectedPlanCopy.style.color = 'var(--accent-green)';
+      }
+
+      document.getElementById('selected-plan-banner')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
     }
 
     function getFileRule(trackType) {
@@ -1282,10 +1817,66 @@
       return mainValid;
     }
 
+    function syncMixingStepUi() {
+      mixingStepPanels.forEach((panel, index) => {
+        panel.classList.toggle('is-active', index === currentMixingStep);
+      });
+
+      mixingStepTabs.forEach((tab, index) => {
+        tab.classList.toggle('is-active', index === currentMixingStep);
+      });
+
+      mixingStepIndicators.forEach((item, index) => {
+        item.classList.toggle('is-active', index === currentMixingStep);
+      });
+
+      if (mixingProgressBar) {
+        mixingProgressBar.style.width = `${((currentMixingStep + 1) / mixingStepPanels.length) * 100}%`;
+      }
+
+      if (mixingStepCopy) {
+        mixingStepCopy.textContent = `Step ${currentMixingStep + 1} of ${mixingStepPanels.length} · ${mixingStepLabels[currentMixingStep]}`;
+      }
+    }
+
+    function setMixingStep(stepIndex) {
+      currentMixingStep = Math.min(Math.max(stepIndex, 0), mixingStepPanels.length - 1);
+      syncMixingStepUi();
+    }
+
+    function validateMixingStep(stepIndex) {
+      if (stepIndex === 0 && !validatePlanSelection()) {
+        return false;
+      }
+
+      const panel = mixingStepPanels[stepIndex];
+      if (!panel) return true;
+
+      const requiredFields = Array.from(panel.querySelectorAll('input, select, textarea')).filter((field) => field.required);
+      for (const field of requiredFields) {
+        if (!field.checkValidity()) {
+          field.reportValidity();
+          return false;
+        }
+      }
+
+      if (stepIndex === 1) {
+        const filesValid = runFileValidation();
+        if (!filesValid) {
+          audioFilesInput?.reportValidity();
+          return false;
+        }
+      }
+
+      return true;
+    }
+
     planButtons.forEach((button) => {
       button.addEventListener('click', function() {
         selectPlan(this.dataset.plan, this.dataset.track);
-        document.getElementById('submission-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!this.closest('#submission-form')) {
+          document.getElementById('submission-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
 
@@ -1293,8 +1884,18 @@
       document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    trackCountSelect?.addEventListener('change', runFileValidation);
-    audioFilesInput?.addEventListener('change', runFileValidation);
+    trackCountSelect?.addEventListener('change', () => {
+      runFileValidation();
+      updateMixingSummary();
+    });
+    audioFilesInput?.addEventListener('change', () => {
+      runFileValidation();
+      updateMixingSummary();
+    });
+    bundleCheckbox?.addEventListener('change', updateMixingSummary);
+    document.getElementById('artist-name')?.addEventListener('input', updateMixingSummary);
+    document.getElementById('song-title')?.addEventListener('input', updateMixingSummary);
+    projectStageSelect?.addEventListener('change', updateMixingSummary);
 
     fullNameInput?.addEventListener('blur', function() {
       if (!this.value.trim()) return;
@@ -1311,6 +1912,29 @@
       }
     });
 
+    mixingStepTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const nextStep = Number(tab.dataset.mixingStepTab || '0');
+        if (nextStep <= currentMixingStep || validateMixingStep(currentMixingStep)) {
+          setMixingStep(nextStep);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-mixing-step-next]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (validateMixingStep(currentMixingStep)) {
+          setMixingStep(currentMixingStep + 1);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-mixing-step-prev]').forEach((button) => {
+      button.addEventListener('click', () => {
+        setMixingStep(currentMixingStep - 1);
+      });
+    });
+
     window.addEventListener('load', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const plan = urlParams.get('plan');
@@ -1325,12 +1949,38 @@
       if (urlParams.get('bundle') === '1' && bundleCheckbox) {
         bundleCheckbox.checked = true;
       }
+
+      updateMixingSummary();
+      setMixingStep(0);
     });
 
     mixingForm?.addEventListener('submit', function(event) {
+      const hasPlan = validatePlanSelection();
       const filesValid = runFileValidation();
-      if (!filesValid || !this.checkValidity()) {
+      if (!hasPlan) {
         event.preventDefault();
+        setMixingStep(0);
+        return;
+      }
+
+      if (!filesValid) {
+        event.preventDefault();
+        setMixingStep(1);
+        audioFilesInput?.reportValidity();
+        return;
+      }
+
+      if (!this.checkValidity()) {
+        event.preventDefault();
+        this.reportValidity();
+
+        const firstInvalidPanel = mixingStepPanels.findIndex((panel) =>
+          Array.from(panel.querySelectorAll('input, select, textarea')).some((field) => !field.checkValidity())
+        );
+
+        if (firstInvalidPanel >= 0) {
+          setMixingStep(firstInvalidPanel);
+        }
       }
     });
   </script>
@@ -1358,12 +2008,26 @@ initPublicRequestSubmission({
   buildDescription(formData) {
     const notes = String(formData.get('message') || '').trim();
     const email = String(formData.get('email') || '').trim();
+    const artistName = String(formData.get('artist-name') || '').trim();
     const trackCount = String(formData.get('track-count') || '').trim();
+    const projectStage = String(formData.get('project-stage') || '').trim();
+    const turnaroundGoal = String(formData.get('turnaround-goal') || '').trim();
+    const mixStatus = String(formData.get('mix-status') || '').trim();
+    const releaseGoal = String(formData.get('release-goal') || '').trim();
+    const referenceArtists = String(formData.get('reference-artists') || '').trim();
+    const referenceNotes = String(formData.get('reference-notes') || '').trim();
     const bundle = formData.get('bundle') ? 'Yes' : 'No';
     return [
       'Source form: Mixing/mastering page',
       `Contact email: ${email || 'Not provided'}`,
+      `Artist name: ${artistName || 'Not provided'}`,
       `Track count: ${trackCount || 'Not provided'}`,
+      `Project stage: ${projectStage || 'Not provided'}`,
+      `Turnaround goal: ${turnaroundGoal || 'Not provided'}`,
+      `Priority need: ${mixStatus || 'Not provided'}`,
+      `Release goal: ${releaseGoal || 'Not provided'}`,
+      `Reference artists: ${referenceArtists || 'None'}`,
+      `Reference notes: ${referenceNotes || 'None'}`,
       `Bundle selected: ${bundle}`,
       notes ? `Notes: ${notes}` : 'Notes: None',
     ].join('\n');

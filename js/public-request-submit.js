@@ -3,6 +3,43 @@ import { getSession, supabase } from "./supabase-client.js";
 const MAX_ATTACHMENT_SIZE_BYTES = 500 * 1024 * 1024;
 const WARN_SIZE_BYTES = 100 * 1024 * 1024; // Warn at 100MB
 
+function getAcceptedFileRules(acceptValue = "") {
+  return String(acceptValue)
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean)
+    .map((rule) => {
+      if (rule.startsWith(".")) {
+        return { kind: "extension", value: rule, label: rule };
+      }
+
+      if (rule.endsWith("/*")) {
+        return {
+          kind: "mime-prefix",
+          value: rule.slice(0, -1),
+          label: rule,
+        };
+      }
+
+      return { kind: "mime", value: rule, label: rule };
+    });
+}
+
+function matchesAcceptedFileRule(file, rule) {
+  const fileName = String(file?.name || "").toLowerCase();
+  const fileType = String(file?.type || "").toLowerCase();
+
+  if (rule.kind === "extension") {
+    return fileName.endsWith(rule.value);
+  }
+
+  if (rule.kind === "mime-prefix") {
+    return fileType.startsWith(rule.value);
+  }
+
+  return fileType === rule.value;
+}
+
 function buildNextPath() {
   const path = window.location.pathname.split("/").pop() || "index.html";
   const hash = window.location.hash || "";
@@ -23,12 +60,16 @@ function setSubmitState(form, isSubmitting) {
     : submitButton.dataset.originalText;
 }
 
-function validateFiles(files) {
-  if (!files || files.length === 0) return { valid: true };
+function validateFiles(files, acceptValue = "") {
+  if (!files || files.length === 0) {
+    return { valid: true, warnings: [], errors: [] };
+  }
 
   let totalSize = 0;
   const warnings = [];
   const errors = [];
+  const acceptedFileRules = getAcceptedFileRules(acceptValue);
+  const acceptedFileLabel = acceptedFileRules.map((rule) => rule.label).join(", ");
 
   for (const file of files) {
     totalSize += file.size;
@@ -41,10 +82,13 @@ function validateFiles(files) {
       warnings.push(`File "${file.name}" is ${fileSizeMb} MB - large files may take longer to upload.`);
     }
 
-    // Check file type
-    const allowedTypes = ['audio/wav', 'audio/aiff', 'audio/mp3', 'audio/flac', 'audio/m4a'];
-    if (!allowedTypes.some(type => file.type === type || file.name.toLowerCase().endsWith(type.split('/')[1]))) {
-      warnings.push(`File "${file.name}" may not be a supported audio format.`);
+    if (
+      acceptedFileRules.length > 0 &&
+      !acceptedFileRules.some((rule) => matchesAcceptedFileRule(file, rule))
+    ) {
+      warnings.push(
+        `File "${file.name}" does not match the expected file types (${acceptedFileLabel}).`
+      );
     }
   }
 
@@ -123,7 +167,7 @@ export function initPublicRequestSubmission(config) {
   if (fileInput) {
     fileInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
-      const validation = validateFiles(files);
+      const validation = validateFiles(files, fileInput.accept);
       
       // Clear previous messages
       const existingMsg = form.querySelector('.file-validation-msg');
@@ -165,7 +209,7 @@ export function initPublicRequestSubmission(config) {
 
     // Validate files before submission
     const files = fileInput ? Array.from(fileInput.files) : [];
-    const validation = validateFiles(files);
+    const validation = validateFiles(files, fileInput?.accept || "");
     if (!validation.valid) {
       alert('Please fix the file errors before submitting:\n' + validation.errors.join('\n'));
       return;

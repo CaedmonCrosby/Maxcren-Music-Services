@@ -81,6 +81,16 @@ create table if not exists public.newsletter_subscriptions (
   unique (user_id)
 );
 
+create table if not exists public.dashboard_notes (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(trim(body)) > 0),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists dashboard_notes_user_id_created_at_idx
+  on public.dashboard_notes (user_id, created_at desc);
+
 -- Migration for existing table
 do $$
 begin
@@ -238,6 +248,7 @@ alter table public.subscription_preferences enable row level security;
 alter table public.customer_subscriptions enable row level security;
 alter table public.subscription_plans enable row level security;
 alter table public.newsletter_subscriptions enable row level security;
+alter table public.dashboard_notes enable row level security;
 
 drop policy if exists "Users can read own app role" on public.app_roles;
 create policy "Users can read own app role"
@@ -344,6 +355,24 @@ create policy "Users can update own newsletter subscription"
   for update
   using (auth.uid() = user_id or public.is_admin())
   with check (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "Users can read own dashboard notes" on public.dashboard_notes;
+create policy "Users can read own dashboard notes"
+  on public.dashboard_notes
+  for select
+  using (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "Users can insert own dashboard notes" on public.dashboard_notes;
+create policy "Users can insert own dashboard notes"
+  on public.dashboard_notes
+  for insert
+  with check (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "Users can delete own dashboard notes" on public.dashboard_notes;
+create policy "Users can delete own dashboard notes"
+  on public.dashboard_notes
+  for delete
+  using (auth.uid() = user_id or public.is_admin());
 
 drop policy if exists "Users can read own subscriptions" on public.customer_subscriptions;
 create policy "Users can read own subscriptions"

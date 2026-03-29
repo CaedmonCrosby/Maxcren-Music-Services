@@ -754,6 +754,120 @@
         transform: translateY(0);
       }
     }
+
+    /* Development Banner Styles */
+    .dev-banner {
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      color: white;
+      padding: 1rem 5%;
+      position: relative;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 2px 10px rgba(255, 107, 53, 0.3);
+    }
+
+    .dev-banner-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .dev-banner-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .dev-banner-text strong {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .dev-banner-text span {
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+
+    .dev-banner-contact {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .dev-banner-contact span {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .dev-contact-link {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .dev-contact-link:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .dev-banner-close {
+      position: absolute;
+      top: 50%;
+      right: 5%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      opacity: 0.8;
+    }
+
+    .dev-banner-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .dev-banner {
+        padding: 1rem 4%;
+      }
+
+      .dev-banner-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .dev-banner-contact {
+        align-self: flex-end;
+      }
+
+      .dev-banner-close {
+        position: static;
+        transform: none;
+        align-self: flex-end;
+        margin-top: -0.5rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -791,6 +905,21 @@
     </div>
   </div>
 </nav>
+
+<!-- Development Banner -->
+<div class="dev-banner">
+  <div class="dev-banner-content">
+    <div class="dev-banner-text">
+      <strong>🚧 Site Under Development</strong>
+      <span>This website is actively being developed and is not intended for actual use yet. Features may change or be unavailable.</span>
+    </div>
+    <div class="dev-banner-contact">
+      <span>Need help or have questions?</span>
+      <a href="mailto:caedcros@gmail.com" class="dev-contact-link">Contact Support</a>
+    </div>
+  </div>
+  <button class="dev-banner-close" aria-label="Close banner" type="button">×</button>
+</div>
 
 <main id="main">
 
@@ -1499,6 +1628,31 @@ const translations = {
   window.addEventListener('load', handleNavOverflow);
   window.addEventListener('resize', handleNavOverflow);
 })();
+
+// Development Banner Close Functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const devBanner = document.querySelector('.dev-banner');
+  const closeButton = document.querySelector('.dev-banner-close');
+
+  if (closeButton && devBanner) {
+    closeButton.addEventListener('click', function() {
+      devBanner.style.display = 'none';
+    });
+  }
+
+  // Check if banner was previously closed
+  if (localStorage.getItem('dev-banner-closed') === 'true') {
+    devBanner.style.display = 'none';
+  }
+
+  // Save banner closed state
+  if (closeButton && devBanner) {
+    closeButton.addEventListener('click', function() {
+      localStorage.setItem('dev-banner-closed', 'true');
+    });
+  }
+});
+
 document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
   e.preventDefault();
   document.getElementById('feedbackModal').classList.add('active');

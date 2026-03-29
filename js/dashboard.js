@@ -1,7 +1,11 @@
 import {
+  clearDashboardNotes,
+  createDashboardNote,
+  deleteDashboardNote as deleteDashboardNoteRecord,
   getAppRole,
   getNewsletterSubscription,
   getProfile,
+  listDashboardNotes,
   requireAuth,
   setNewsletterSubscription,
   signOut,
@@ -97,6 +101,7 @@ const elements = {
   notesList: document.getElementById("notes-list"),
   notesSaveButton: document.getElementById("save-notes-btn"),
   notesClearButton: document.getElementById("clear-notes-btn"),
+  notesSyncStatus: document.getElementById("notes-sync-status"),
   profileFeedback: document.getElementById("profile-feedback"),
   profileForm: document.getElementById("profile-form"),
   requestPresetButtons: Array.from(document.querySelectorAll(".request-preset-btn")),
@@ -119,6 +124,8 @@ const elements = {
 const state = {
   currentUser: null,
   requests: [],
+  notes: [],
+  notesStorageMode: "cloud",
   newsletterToggleInFlight: false,
   lastNewsletterToggleAt: 0,
 };
@@ -195,26 +202,96 @@ function getStatusLabel(status) {
   return STATUS_META[status]?.label || status || "Unknown";
 }
 
-function getNotesStorageKey() {
+function getLocalNotesStorageKey() {
   return state.currentUser ? `dashboard_notes_${state.currentUser.id}` : null;
 }
 
-function readNotes() {
-  const key = getNotesStorageKey();
+function normalizeNotes(notes) {
+  return (Array.isArray(notes) ? notes : [])
+    .map((note) => ({
+      id: String(note?.id ?? ""),
+      text: String(note?.text ?? note?.body ?? "").trim(),
+      created_at: note?.created_at || new Date().toISOString(),
+    }))
+    .filter((note) => note.id && note.text);
+}
+
+function getNoteSignature(note) {
+  return `${note.text}::${note.created_at}`;
+}
+
+function readLocalNotes() {
+  const key = getLocalNotesStorageKey();
   if (!key) return [];
 
   try {
     const parsed = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    return normalizeNotes(parsed);
   } catch {
     return [];
   }
 }
 
-function writeNotes(notes) {
-  const key = getNotesStorageKey();
+function writeLocalNotes(notes) {
+  const key = getLocalNotesStorageKey();
   if (!key) return;
-  localStorage.setItem(key, JSON.stringify(notes));
+  localStorage.setItem(key, JSON.stringify(normalizeNotes(notes)));
+}
+
+function updateNotesSyncStatus() {
+  if (!elements.notesSyncStatus) return;
+
+  elements.notesSyncStatus.textContent =
+    state.notesStorageMode === "cloud"
+      ? "Synced to your portal account and available on any signed-in device."
+      : "Using browser-only fallback notes until the online notes table is available.";
+}
+
+function setNotesState(notes, storageMode = state.notesStorageMode) {
+  state.notes = normalizeNotes(notes);
+  state.notesStorageMode = storageMode;
+  updateNotesSyncStatus();
+}
+
+function saveNoteLocally(text) {
+  const nextNotes = normalizeNotes([
+    {
+      id: crypto.randomUUID(),
+      text,
+      created_at: new Date().toISOString(),
+    },
+    ...state.notes,
+  ]);
+
+  writeLocalNotes(nextNotes);
+  setNotesState(nextNotes, "local");
+}
+
+function deleteNoteLocally(noteId) {
+  const nextNotes = state.notes.filter((note) => note.id !== noteId);
+  writeLocalNotes(nextNotes);
+  setNotesState(nextNotes, "local");
+}
+
+function clearNotesLocally() {
+  writeLocalNotes([]);
+  setNotesState([], "local");
+}
+
+function getAttachmentPaths(requestOrValue) {
+  const source = requestOrValue && typeof requestOrValue === "object"
+    ? requestOrValue.attachment_paths ?? requestOrValue.attachment_path ?? null
+    : requestOrValue;
+
+  if (Array.isArray(source)) {
+    return source.filter(Boolean);
+  }
+
+  if (typeof source === "string" && source.trim()) {
+    return [source.trim()];
+  }
+
+  return [];
 }
 
 function createStatusPill(status) {
@@ -238,6 +315,29 @@ function createAttachmentButton(path) {
   button.dataset.attachmentPath = path;
   button.textContent = "Open file";
   return button;
+}
+
+function createAttachmentControls(requestOrValue) {
+  const paths = getAttachmentPaths(requestOrValue);
+
+  if (!paths.length) {
+    return createAttachmentButton("");
+  }
+
+  if (paths.length === 1) {
+    return createAttachmentButton(paths[0]);
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "attachment-button-group";
+
+  paths.forEach((path, index) => {
+    const button = createAttachmentButton(path);
+    button.textContent = `File ${index + 1}`;
+    wrapper.appendChild(button);
+  });
+
+  return wrapper;
 }
 
 function renderEmptyState(container, titleText, descriptionText) {
@@ -462,7 +562,7 @@ function renderRequestList(requests) {
     notification.className = "muted";
     notification.textContent = request.notify_by_email ? "Email updates on" : "Portal updates only";
 
-    actions.append(historyLink, createAttachmentButton(request.attachment_path), notification);
+    actions.append(historyLink, createAttachmentControls(request), notification);
     item.append(header, description, actions);
     elements.requestList.appendChild(item);
   });
@@ -515,7 +615,7 @@ function renderRequestHistory(requests) {
     notifyCell.textContent = request.notify_by_email ? "Enabled" : "Portal only";
 
     const attachmentCell = document.createElement("td");
-    attachmentCell.appendChild(createAttachmentButton(request.attachment_path));
+    attachmentCell.appendChild(createAttachmentControls(request));
 
     row.append(idCell, requestCell, statusCell, createdCell, updatedCell, notifyCell, attachmentCell);
     elements.requestsBody.appendChild(row);
@@ -576,20 +676,19 @@ function renderRequests(requests) {
 function renderNotes() {
   if (!elements.notesList) return;
 
-  const notes = readNotes();
   elements.notesList.innerHTML = "";
 
-  if (!notes.length) {
+  if (!state.notes.length) {
     elements.notesList.innerHTML = `
       <div class="empty-state">
         <strong>No notes yet</strong>
-        <p>Saved notes will appear here for quick reference while you track your requests.</p>
+        <p>Saved notes will appear here for quick reference across your signed-in devices.</p>
       </div>
     `;
     return;
   }
 
-  notes.forEach((note) => {
+  state.notes.forEach((note) => {
     const item = document.createElement("article");
     item.className = "note-item";
 
@@ -612,6 +711,47 @@ function renderNotes() {
     item.append(body, meta);
     elements.notesList.appendChild(item);
   });
+}
+
+async function loadNotes() {
+  if (!state.currentUser) return;
+
+  const localNotes = readLocalNotes();
+
+  try {
+    let remoteNotes = normalizeNotes(await listDashboardNotes(state.currentUser.id));
+
+    if (localNotes.length) {
+      const remoteSignatures = new Set(remoteNotes.map(getNoteSignature));
+      const notesToImport = localNotes.filter((note) => !remoteSignatures.has(getNoteSignature(note)));
+
+      if (notesToImport.length) {
+        for (const note of notesToImport.slice().reverse()) {
+          const createdNote = await createDashboardNote(state.currentUser.id, note.text, note.created_at);
+          remoteNotes.unshift({
+            id: createdNote.id,
+            text: createdNote.body,
+            created_at: createdNote.created_at,
+          });
+        }
+
+        writeLocalNotes([]);
+        setFeedback(elements.notesFeedback, "Local notes were moved into your portal account.");
+      }
+    }
+
+    setNotesState(remoteNotes, "cloud");
+    renderNotes();
+  } catch (error) {
+    console.warn("Dashboard notes falling back to local storage.", error);
+    setNotesState(localNotes, "local");
+    renderNotes();
+    setFeedback(
+      elements.notesFeedback,
+      "Online notes are not available yet. Using this browser as a fallback until the dashboard notes migration is applied.",
+      true
+    );
+  }
 }
 
 async function loadProfile() {
@@ -647,7 +787,7 @@ async function loadProfile() {
 async function loadRequests() {
   if (!state.currentUser) return;
 
-  const baseSelect = "id, title, category, description, status, notify_by_email, attachment_path, created_at, updated_at";
+  const baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, created_at, updated_at";
 
   // Try with checkpoint column first; if column doesn't exist yet (migration pending), fall back gracefully
   let { data, error } = await supabase
@@ -764,7 +904,7 @@ async function handleTicketSubmit(event) {
       description,
       status: "pending_approval",
       notify_by_email: notifyByEmail,
-      attachment_path: attachmentPath,
+      attachment_paths: attachmentPath ? [attachmentPath] : null,
     });
 
     if (error) {
@@ -880,7 +1020,7 @@ async function toggleNewsletter(subscribed) {
   }
 }
 
-function handleSaveNote() {
+async function handleSaveNote() {
   if (!elements.notesInput) return;
 
   const value = elements.notesInput.value.trim();
@@ -889,30 +1029,104 @@ function handleSaveNote() {
     return;
   }
 
-  const notes = readNotes();
-  notes.unshift({
-    id: crypto.randomUUID(),
-    text: value,
-    created_at: new Date().toISOString(),
-  });
+  try {
+    setButtonLoading(elements.notesSaveButton, true, "Save note", "Saving...");
 
-  writeNotes(notes);
-  elements.notesInput.value = "";
-  renderNotes();
-  setFeedback(elements.notesFeedback, "Note saved on this device.");
+    if (state.notesStorageMode === "cloud" && state.currentUser) {
+      const createdNote = await createDashboardNote(state.currentUser.id, value);
+      setNotesState(
+        [
+          {
+            id: createdNote.id,
+            text: createdNote.body,
+            created_at: createdNote.created_at,
+          },
+          ...state.notes,
+        ],
+        "cloud"
+      );
+      renderNotes();
+      setFeedback(elements.notesFeedback, "Note saved to your portal account.");
+    } else {
+      saveNoteLocally(value);
+      renderNotes();
+      setFeedback(elements.notesFeedback, "Note saved in this browser.");
+    }
+
+    elements.notesInput.value = "";
+  } catch (error) {
+    console.warn("Cloud note save failed, switching to local notes.", error);
+    saveNoteLocally(value);
+    renderNotes();
+    elements.notesInput.value = "";
+    setFeedback(
+      elements.notesFeedback,
+      "Online notes are unavailable right now. Your note was saved in this browser instead.",
+      true
+    );
+  } finally {
+    setButtonLoading(elements.notesSaveButton, false, "Save note");
+  }
 }
 
-function handleDeleteNote(noteId) {
-  const notes = readNotes().filter((note) => note.id !== noteId);
-  writeNotes(notes);
-  renderNotes();
-  setFeedback(elements.notesFeedback, "Note removed.");
+async function handleDeleteNote(noteId) {
+  if (!noteId) return;
+
+  try {
+    if (state.notesStorageMode === "cloud") {
+      await deleteDashboardNoteRecord(noteId);
+      setNotesState(
+        state.notes.filter((note) => note.id !== noteId),
+        "cloud"
+      );
+    } else {
+      deleteNoteLocally(noteId);
+    }
+
+    renderNotes();
+    setFeedback(elements.notesFeedback, "Note removed.");
+  } catch (error) {
+    console.warn("Cloud note delete failed, switching to local notes.", error);
+    deleteNoteLocally(noteId);
+    renderNotes();
+    setFeedback(
+      elements.notesFeedback,
+      "Online notes are unavailable right now. The note was removed from this browser only.",
+      true
+    );
+  }
 }
 
-function handleClearNotes() {
-  writeNotes([]);
-  renderNotes();
-  setFeedback(elements.notesFeedback, "All saved notes cleared.");
+async function handleClearNotes() {
+  if (!state.notes.length) {
+    setFeedback(elements.notesFeedback, "There are no notes to clear.", true);
+    return;
+  }
+
+  try {
+    setButtonLoading(elements.notesClearButton, true, "Clear all", "Clearing...");
+
+    if (state.notesStorageMode === "cloud" && state.currentUser) {
+      await clearDashboardNotes(state.currentUser.id);
+      setNotesState([], "cloud");
+    } else {
+      clearNotesLocally();
+    }
+
+    renderNotes();
+    setFeedback(elements.notesFeedback, "All saved notes cleared.");
+  } catch (error) {
+    console.warn("Cloud note clear failed, switching to local notes.", error);
+    clearNotesLocally();
+    renderNotes();
+    setFeedback(
+      elements.notesFeedback,
+      "Online notes are unavailable right now. Local notes were cleared in this browser only.",
+      true
+    );
+  } finally {
+    setButtonLoading(elements.notesClearButton, false, "Clear all");
+  }
 }
 
 function setActiveSidebarLink(sectionId) {
@@ -1123,6 +1337,7 @@ async function init() {
   if (!session) return;
 
   state.currentUser = session.user;
+  setNotesState([], "cloud");
   renderNotes();
 
   const role = await getAppRole();
@@ -1130,7 +1345,7 @@ async function init() {
     elements.adminLink.style.display = "inline-flex";
   }
 
-  const results = await Promise.allSettled([loadProfile(), loadRequests(), refreshNewsletterState()]);
+  const results = await Promise.allSettled([loadProfile(), loadRequests(), refreshNewsletterState(), loadNotes()]);
 
   if (results[0].status === "rejected") {
     setFeedback(elements.profileFeedback, results[0].reason?.message || "Unable to load profile.", true);
@@ -1146,6 +1361,10 @@ async function init() {
       results[2].reason?.message || "Unable to load newsletter status.",
       true
     );
+  }
+
+  if (results[3].status === "rejected") {
+    setFeedback(elements.notesFeedback, results[3].reason?.message || "Unable to load notes.", true);
   }
 }
 

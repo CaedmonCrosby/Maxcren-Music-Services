@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Release Dashboard | Maxcren Music Services</title>
+  <title>Client Dashboard | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -637,6 +637,13 @@
       align-items: center;
     }
 
+    .attachment-button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -1030,7 +1037,7 @@
 
     .sidebar {
       position: sticky;
-      top: 88px;
+      top: 96px;
       overflow: visible;
       background:
         radial-gradient(circle at top left, rgba(57, 211, 168, 0.12), transparent 34%),
@@ -1348,7 +1355,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="eyebrow">Client Workspace</span>
-      <h1>Release Dashboard</h1>
+      <h1>Client Dashboard</h1>
       <p>Signed in as <strong id="dashboard-email">-</strong> · Username <strong id="dashboard-username">-</strong></p>
     </div>
 
@@ -1381,7 +1388,7 @@
       <div class="sidebar-panel">
         <div class="sidebar-section">
           <span class="eyebrow">Workspace Menu</span>
-          <h2>Run your release from one place.</h2>
+          <h2>Manage your music services from one place.</h2>
           <p>Move from mastering to copyright and support without losing track of files, approvals, or account settings.</p>
         </div>
 
@@ -1405,11 +1412,6 @@
             <a class="sidebar-action" href="account-settings">Open account settings</a>
           </div>
         </div>
-
-        <div class="sidebar-note">
-          <strong>What changed</strong>
-          <p>The dashboard now behaves more like a music platform workspace: overview first, launch cards second, then request management and account tools underneath.</p>
-        </div>
       </div>
     </aside>
 
@@ -1418,10 +1420,10 @@
         <article class="card workspace-hero">
           <div class="hero-copy">
             <div>
-              <span class="eyebrow">Release Control</span>
+              <span class="eyebrow">Client Portal</span>
               <h2>Manage mastering, copyright, and support from one command center.</h2>
             </div>
-            <p>This view now prioritizes the same things artists look for in a professional release platform: a clear overview, direct service entry points, and a single place to manage active work.</p>
+            <p>This view now prioritizes the same things artists look for in a professional music services platform: a clear overview, direct service entry points, and a single place to manage active work.</p>
             <div class="hero-meta kpi-strip">
               <div class="hero-stat">
                 <span>Requests on file</span>
@@ -1691,11 +1693,12 @@
           <section class="card">
             <div class="card-head">
               <div>
-                <h2>Session Notes</h2>
-                <p>Keep private dashboard notes in your browser. These stay local to this device and account session.</p>
+                <h2>Shared Notes</h2>
+                <p>Save working notes to your portal account so the same checklist, reminders, and delivery details are available on any signed-in device.</p>
               </div>
             </div>
             <div class="card-body">
+              <p id="notes-sync-status" class="supporting-text">Synced to your portal account and available on any signed-in device.</p>
               <div class="field">
                 <label for="notes-input">New note</label>
                 <textarea id="notes-input" placeholder="Write a reminder, revision checklist, or delivery note."></textarea>
@@ -1709,7 +1712,7 @@
               <div id="notes-list" class="notes-list">
                 <div class="empty-state">
                   <strong>No notes yet</strong>
-                  <p>Saved notes will appear here for quick reference while you track your requests.</p>
+                  <p>Saved notes will appear here for quick reference across your signed-in devices.</p>
                 </div>
               </div>
             </div>

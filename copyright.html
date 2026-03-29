@@ -289,6 +289,285 @@
     .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
 
+    .intake-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.08fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .intake-sidebar {
+      display: grid;
+      gap: 1rem;
+      position: sticky;
+      top: 96px;
+    }
+    .intake-panel,
+    .intake-form-panel {
+      background: #161616;
+      border: 1px solid #222;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.24);
+    }
+    .intake-panel { padding: 1.45rem; }
+    .intake-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      margin-bottom: 0.9rem;
+    }
+    .intake-panel h2,
+    .intake-panel h3 {
+      color: white;
+      margin-bottom: 0.6rem;
+    }
+    .intake-panel p { color: var(--text-soft); }
+    .intake-progress {
+      margin-top: 1.25rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+    .intake-progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .intake-progress-bar span {
+      display: block;
+      width: 33.333%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      transition: width 0.3s ease;
+    }
+    .intake-step-list {
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+    .intake-step-list li {
+      padding: 0.95rem 1rem;
+      border-radius: 18px;
+      border: 1px solid #272727;
+      background: #111;
+    }
+    .intake-step-list li.is-active {
+      border-color: rgba(0,255,157,0.4);
+      box-shadow: inset 0 0 0 1px rgba(0,255,157,0.15);
+    }
+    .intake-step-list strong {
+      display: block;
+      color: white;
+      margin-bottom: 0.25rem;
+    }
+    .intake-step-list span {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .intake-summary {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .intake-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 16px;
+      background: #111;
+      border: 1px solid #262626;
+      color: var(--text-soft);
+    }
+    .intake-summary-row strong {
+      color: white;
+      font-size: 0.95rem;
+      text-align: right;
+    }
+    .intake-aside-list {
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 0.4rem;
+    }
+    .intake-aside-list li {
+      padding: 0.85rem 0.95rem;
+      border-radius: 16px;
+      background: #111;
+      border: 1px solid #262626;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .intake-form-panel {
+      max-width: none;
+      margin: 0;
+      padding: 1.7rem;
+    }
+    .step-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+    .step-tab {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: var(--text-soft);
+      border-radius: 999px;
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .step-tab.is-active {
+      color: white;
+      border-color: rgba(0,255,157,0.36);
+      background: rgba(0,255,157,0.08);
+    }
+    .step-panel {
+      display: none;
+      gap: 1rem;
+    }
+    .step-panel.is-active {
+      display: grid;
+    }
+    .step-panel-head {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .step-panel-head span {
+      color: var(--accent-green);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .step-panel-head h3 {
+      color: white;
+      font-size: 1.5rem;
+    }
+    .step-panel-head p {
+      color: var(--text-soft);
+      line-height: 1.65;
+    }
+    .field-grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .field-grid.two-up {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .form-group small {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      margin-top: 0.45rem;
+      line-height: 1.5;
+    }
+    .intake-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+    }
+    .intake-plan-card {
+      text-align: left;
+      border: 1px solid #2a2a2a;
+      background: #111;
+      border-radius: 20px;
+      padding: 1.1rem;
+      color: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .intake-plan-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .intake-plan-card.selected {
+      border-color: rgba(0,255,157,0.42);
+      box-shadow: inset 0 0 0 1px rgba(0,255,157,0.16), 0 16px 30px rgba(0,255,157,0.08);
+    }
+    .intake-plan-card strong {
+      display: block;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+    .intake-plan-price {
+      color: var(--accent-green);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+    .intake-plan-card span {
+      display: block;
+      color: var(--text-soft);
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+    .intake-note {
+      padding: 1rem 1.1rem;
+      border-radius: 18px;
+      border: 1px solid #292929;
+      background: #111;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+    .intake-note strong {
+      color: white;
+    }
+    .stacked-checks {
+      display: grid;
+      gap: 0.9rem;
+    }
+    .bundle-toggle,
+    .ownership-confirm,
+    .terms-confirm {
+      margin-bottom: 0;
+    }
+    .step-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .step-hint {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .step-action-btn {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: white;
+      padding: 0.9rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .step-action-btn.primary {
+      border: none;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-green-dark));
+      color: #0f0f0f;
+    }
+    .step-action-btn:hover {
+      transform: translateY(-2px);
+    }
+
     .help-button {
       position:fixed; bottom:90px; right:24px;
       background:rgba(15,15,15,0.9); backdrop-filter:blur(12px); color:white; padding:12px;
@@ -330,6 +609,10 @@
       .timeline::before { display:none; }
       .timeline { flex-direction:column; gap:2rem; }
       .form-container { padding:2rem 1.5rem; }
+      .intake-shell { grid-template-columns:1fr; }
+      .intake-sidebar { position:static; }
+      .field-grid.two-up { grid-template-columns:1fr; }
+      .intake-form-panel { padding:1.35rem; }
     }
     @media (max-width:480px) {
       .copyright-hero { padding-top:170px; }
@@ -613,70 +896,253 @@
 
   <!-- Registration Form -->
   <section class="registration-form" id="registration-form">
-    <div class="form-container">
-      <h2>Get Started - Free Quote Within 24 Hours</h2>
-      <div class="selected-plan-banner" id="selected-plan-banner">
-        <div>
-          <strong id="selected-plan-label">No package selected yet</strong>
-          <span id="selected-plan-copy">Choose a package above and we'll carry it into your request.</span>
+    <div class="intake-shell">
+      <aside class="intake-sidebar">
+        <div class="intake-panel">
+          <span class="intake-kicker">Guided filing intake</span>
+          <h2>Build your registration brief</h2>
+          <p>Move through the same checkpoints we use before preparing an eCO submission so ownership, rights, and release details are cleaner from the start.</p>
+          <div class="intake-progress">
+            <div class="intake-progress-bar"><span id="copyright-progress-bar"></span></div>
+            <p id="copyright-step-copy">Step 1 of 3 · Define the filing scope</p>
+          </div>
+          <ol class="intake-step-list">
+            <li class="is-active" data-copyright-step-indicator="0">
+              <strong>Scope</strong>
+              <span>Choose the filing level and tell us what rights need coverage.</span>
+            </li>
+            <li data-copyright-step-indicator="1">
+              <strong>Ownership</strong>
+              <span>Upload files and outline writers, claimants, and release status.</span>
+            </li>
+            <li data-copyright-step-indicator="2">
+              <strong>Review</strong>
+              <span>Confirm contact details, bundle options, and submission authority.</span>
+            </li>
+          </ol>
         </div>
-        <button type="button" id="back-to-pricing">Choose package</button>
+
+        <div class="intake-panel intake-summary">
+          <h3>Request snapshot</h3>
+          <div class="intake-summary-row"><span>Package</span><strong id="copyright-summary-plan">Not selected</strong></div>
+          <div class="intake-summary-row"><span>Release</span><strong id="copyright-summary-release">No title yet</strong></div>
+          <div class="intake-summary-row"><span>Rights path</span><strong id="copyright-summary-rights">Still deciding</strong></div>
+          <div class="intake-summary-row"><span>Files</span><strong id="copyright-summary-files">0 uploaded</strong></div>
+          <div class="intake-summary-row"><span>Bundle</span><strong id="copyright-summary-bundle">Copyright only</strong></div>
+        </div>
+
+        <div class="intake-panel">
+          <h3>What speeds up filing prep</h3>
+          <ul class="intake-aside-list">
+            <li>Tell us whether you are filing the composition, the master recording, or both together.</li>
+            <li>Flag any co-writers, producers, beat leases, or split-sheet questions before we prep the application.</li>
+            <li>Upload the release audio plus supporting documents such as lyric sheets, metadata, or ownership notes if you have them.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="form-container intake-form-panel">
+        <h2>Get Started - Free Quote Within 24 Hours</h2>
+
+        <div class="selected-plan-banner" id="selected-plan-banner">
+          <div>
+            <strong id="selected-plan-label">Choose a package to start</strong>
+            <span id="selected-plan-copy">Select a package below or from the pricing section and we will carry it into your filing request.</span>
+          </div>
+          <button type="button" id="back-to-pricing">Compare packages</button>
+        </div>
+
+        <form name="copyright-registration" method="POST" novalidate>
+          <input type="hidden" name="form-name" value="copyright-registration">
+          <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
+
+          <div class="step-tabs" role="tablist" aria-label="Copyright intake steps">
+            <button type="button" class="step-tab is-active" data-copyright-step-tab="0">1. Scope</button>
+            <button type="button" class="step-tab" data-copyright-step-tab="1">2. Ownership</button>
+            <button type="button" class="step-tab" data-copyright-step-tab="2">3. Review</button>
+          </div>
+
+          <section class="step-panel is-active" data-copyright-step="0">
+            <div class="step-panel-head">
+              <span>Step 1</span>
+              <h3>Define the filing scope</h3>
+              <p>Pick the support level and tell us whether this request is for the composition, the master recording, or both together.</p>
+            </div>
+
+            <div class="intake-plan-grid">
+              <button type="button" class="intake-plan-card plan-select" data-plan="Basic" data-track="single" data-plan-card="basic">
+                <strong>Basic</strong>
+                <div class="intake-plan-price">$199</div>
+                <span>Best for a single song when you only need one registration path handled.</span>
+              </button>
+              <button type="button" class="intake-plan-card plan-select" data-plan="Standard" data-track="album" data-plan-card="standard">
+                <strong>Standard</strong>
+                <div class="intake-plan-price">$299</div>
+                <span>Best for combined song plus recording coverage or multi-track releases up to 10 songs.</span>
+              </button>
+              <button type="button" class="intake-plan-card plan-select" data-plan="Premium" data-track="album" data-plan-card="premium">
+                <strong>Premium</strong>
+                <div class="intake-plan-price">$449</div>
+                <span>Best when ownership, amendments, or support needs are more involved.</span>
+              </button>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="fullname">Full Legal Name (include middle name) *</label>
+                <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" pattern="^\s*\S+\s+\S+\s+\S.*$" title="Please enter your full legal name including middle name.">
+              </div>
+              <div class="form-group">
+                <label for="artist-name">Artist/Performer Name *</label>
+                <input type="text" id="artist-name" name="artist-name" required placeholder="The name that will appear on the copyright">
+              </div>
+              <div class="form-group">
+                <label for="song-title">Song/Album Title(s) *</label>
+                <input type="text" id="song-title" name="song-title" required>
+              </div>
+              <div class="form-group">
+                <label for="track-count">Number of Tracks *</label>
+                <select id="track-count" name="track-count" required>
+                  <option value="">Select...</option>
+                  <option value="single">Single Track</option>
+                  <option value="ep">EP (2-5 tracks)</option>
+                  <option value="album">Album (6+ tracks)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="registration-path">What rights need coverage? *</label>
+                <select id="registration-path" name="registration-path" required>
+                  <option value="">Select...</option>
+                  <option value="composition-only">Composition only</option>
+                  <option value="sound-recording-only">Sound recording only</option>
+                  <option value="both-together">Both together if eligible</option>
+                  <option value="not-sure">Not sure yet</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="publication-status">Publication Status *</label>
+                <select id="publication-status" name="publication-status" required>
+                  <option value="">Select...</option>
+                  <option value="unpublished">Unpublished</option>
+                  <option value="published">Published / already released</option>
+                  <option value="scheduled">Scheduled for release soon</option>
+                  <option value="not-sure">Not sure</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <p class="step-hint">The eligibility checker above helps, but this step is where we capture the filing path you want reviewed.</p>
+              <button type="button" class="step-action-btn primary" data-copyright-step-next>Continue to ownership</button>
+            </div>
+          </section>
+
+          <section class="step-panel" data-copyright-step="1">
+            <div class="step-panel-head">
+              <span>Step 2</span>
+              <h3>Upload files and ownership details</h3>
+              <p>Give us the source files and any claim, split, or release details that could affect the final filing path.</p>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group">
+                <label for="file-upload">Upload Copyright Files *</label>
+                <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac,.pdf,.doc,.docx,.zip">
+                <small>Upload the audio plus any lyric sheets, metadata, or ownership documents you want us to review with the filing.</small>
+              </div>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="co-writers">Co-writers / producers / featured creators</label>
+                <input type="text" id="co-writers" name="co-writers" placeholder="List names or write none">
+              </div>
+              <div class="form-group">
+                <label for="claimant-setup">Claimant / ownership setup</label>
+                <select id="claimant-setup" name="claimant-setup">
+                  <option value="">Select...</option>
+                  <option value="sole-owner">Sole owner / one claimant</option>
+                  <option value="split-owners">Split ownership / multiple claimants</option>
+                  <option value="label-admin">Managed by label, publisher, or admin partner</option>
+                  <option value="not-sure">Not sure</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group">
+                <label for="message">Special Notes</label>
+                <textarea id="message" name="message" placeholder="Include split-sheet details, sample questions, beat lease info, prior releases, or any filing concerns we should review."></textarea>
+              </div>
+            </div>
+
+            <div class="intake-note">
+              <strong>How quoting works:</strong> submit the files first. We review eligibility, confirm whether the package still matches the filing path, and only then send the final quote and next action into your dashboard.
+            </div>
+
+            <div class="step-actions">
+              <button type="button" class="step-action-btn" data-copyright-step-prev>Back</button>
+              <button type="button" class="step-action-btn primary" data-copyright-step-next>Continue to review</button>
+            </div>
+          </section>
+
+          <section class="step-panel" data-copyright-step="2">
+            <div class="step-panel-head">
+              <span>Step 3</span>
+              <h3>Review and send</h3>
+              <p>Confirm how we should contact you, whether this release should also route into mixing/mastering, and that you are authorized to submit the work.</p>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required>
+              </div>
+              <div class="form-group">
+                <label for="review-priority">Priority</label>
+                <select id="review-priority" name="review-priority">
+                  <option value="">Standard review</option>
+                  <option value="rush">Rush review requested</option>
+                  <option value="deadline-week">Deadline within 7 days</option>
+                  <option value="deadline-month">Release deadline later this month</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stacked-checks">
+              <div class="bundle-toggle">
+                <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
+                <div>
+                  <label for="bundle-checkbox">Include Mixing/Mastering Bundle</label>
+                  <small>Get professional mixing and mastering for your tracks with a 20% discount when bundled with copyright registration.</small>
+                  <small id="bundle-discount-selected" style="display:none;color:var(--accent-green);font-weight:600;">Bundle selected: your mixing/mastering add-on quote includes a 20% discount.</small>
+                </div>
+              </div>
+
+              <div class="ownership-confirm">
+                <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
+                <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no undisclosed third-party ownership claims.</label>
+              </div>
+
+              <div class="terms-confirm">
+                <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
+                <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
+              </div>
+            </div>
+
+            <div class="intake-note">
+              <strong>Administrative note:</strong> Maxcren prepares and submits the filing as your authorized agent. This is administrative support, not legal advice, and you will see the approval/payment step in your dashboard once review is complete.
+            </div>
+
+            <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
+
+            <div class="step-actions">
+              <button type="button" class="step-action-btn" data-copyright-step-prev>Back</button>
+              <p class="step-hint">Government filing fees are included in the package quote once we confirm the correct registration path.</p>
+            </div>
+          </section>
+        </form>
       </div>
-      <form name="copyright-registration" method="POST">
-        <input type="hidden" name="form-name" value="copyright-registration">
-        <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
-        <div class="form-group">
-          <label for="fullname">Full Legal Name (include middle name) *</label>
-          <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" pattern="^\s*\S+\s+\S+\s+\S.*$" title="Please enter your full legal name including middle name.">
-        </div>
-        <div class="form-group">
-          <label for="email">Email Address *</label>
-          <input type="email" id="email" name="email" required>
-        </div>
-        <div class="form-group">
-          <label for="song-title">Song/Album Title(s) *</label>
-          <input type="text" id="song-title" name="song-title" required>
-        </div>
-        <div class="form-group">
-          <label for="track-count">Number of Tracks *</label>
-          <select id="track-count" name="track-count" required>
-            <option value="">Select...</option>
-            <option value="single">Single Track</option>
-            <option value="ep">EP (2-5 tracks)</option>
-            <option value="album">Album (6+ tracks)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="file-upload">Upload Copyright Files (required)</label>
-          <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac,.pdf,.doc,.docx,.zip">
-        </div>
-        <div class="form-group">
-          <label for="message">Special Notes (co-writers, samples, etc.)</label>
-          <textarea id="message" name="message" placeholder="Any additional information we should know..."></textarea>
-        </div>
-        <div class="bundle-toggle">
-          <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
-          <label for="bundle-checkbox">Include Mixing/Mastering Bundle</label>
-          <small>Get professional mixing and mastering for your tracks with a 20% discount when bundled with copyright registration.</small>
-          <small id="bundle-discount-selected" style="display:none;color:var(--accent-green);font-weight:600;">Bundle selected: your Mixing/Mastering add-on quote includes a 20% discount.</small>
-        </div>
-        <div class="form-group">
-          <label for="artist-name">Artist/Performer Name *</label>
-          <input type="text" id="artist-name" name="artist-name" required placeholder="The name that will appear on the copyright">
-        </div>
-        <div class="ownership-confirm">
-          <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
-          <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no third-party ownership claims.</label>
-        </div>
-        <div class="terms-confirm">
-          <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
-          <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
-        </div>
-        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-left:4px solid var(--accent-green);padding:1rem;border-radius:8px;margin-bottom:1.5rem;">
-          <p style="margin:0;color:var(--text-soft);font-size:0.95rem;"><strong style="color:#fff;">How it works:</strong> Submit your files for free. We'll review everything, prepare your eCO application, and send you a quote. Payment happens only after we've approved the files and are ready to submit to the U.S. Copyright Office. You'll see a "Pay to Submit" button in your dashboard once we're ready.</p>
-        </div>
-        <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
-      </form>
     </div>
   </section>
 
@@ -958,18 +1424,6 @@
     localStorage.setItem('lang', lang);
   }
 
-  window.addEventListener('load', function() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const plan = urlParams.get('plan');
-    if (plan) {
-      selectPlan(plan, '');
-    }
-    if (urlParams.get('bundle') === '1') {
-      if (bundleCheckbox) bundleCheckbox.checked = true;
-    }
-    updateBundleDiscountMessage();
-  });
-
   const navLinks = document.getElementById('main-nav-links');
   const navLinksWrapper = document.querySelector('.nav-links-wrapper');
   const moreBtn = document.getElementById('more-btn');
@@ -1055,11 +1509,30 @@
   const fullNameInput = document.getElementById('fullname');
   const bundleCheckbox = document.getElementById('bundle-checkbox');
   const bundleDiscountSelected = document.getElementById('bundle-discount-selected');
+  const registrationPathSelect = document.getElementById('registration-path');
+  const publicationStatusSelect = document.getElementById('publication-status');
+  const copyrightSummaryPlan = document.getElementById('copyright-summary-plan');
+  const copyrightSummaryRelease = document.getElementById('copyright-summary-release');
+  const copyrightSummaryRights = document.getElementById('copyright-summary-rights');
+  const copyrightSummaryFiles = document.getElementById('copyright-summary-files');
+  const copyrightSummaryBundle = document.getElementById('copyright-summary-bundle');
+  const copyrightProgressBar = document.getElementById('copyright-progress-bar');
+  const copyrightStepCopy = document.getElementById('copyright-step-copy');
+  const copyrightStepPanels = Array.from(document.querySelectorAll('[data-copyright-step]'));
+  const copyrightStepIndicators = Array.from(document.querySelectorAll('[data-copyright-step-indicator]'));
+  const copyrightStepTabs = Array.from(document.querySelectorAll('[data-copyright-step-tab]'));
   const copyrightForm = document.querySelector('form[name="copyright-registration"]');
+  const copyrightStepLabels = [
+    'Define the filing scope',
+    'Upload files and ownership details',
+    'Review and send',
+  ];
+  let currentCopyrightStep = 0;
 
   function updateBundleDiscountMessage() {
     if (!bundleCheckbox || !bundleDiscountSelected) return;
     bundleDiscountSelected.style.display = bundleCheckbox.checked ? 'block' : 'none';
+    updateCopyrightSummary();
   }
 
   function getFileRule(trackType) {
@@ -1116,7 +1589,7 @@
         statusClass: 'review',
         statusText: 'Review needed',
         title: 'Answer the four questions',
-        copy: 'Once you answer, we?ll tell you whether a combined filing looks likely, whether separate filings are safer, or whether we need to review the ownership details with you first.',
+        copy: 'Once you answer, we\'ll tell you whether a combined filing looks likely, whether separate filings are safer, or whether we need to review the ownership details with you first.',
         points: [
           'Combined filing usually works best when ownership is clean and the same claimant owns both the master and the composition.',
           'If ownership is split, we may recommend separate filings to avoid rejection or delays.',
@@ -1192,10 +1665,108 @@
     renderEligibilityResult('likely');
   }
 
+  function updateCopyrightSummary() {
+    if (copyrightSummaryPlan) {
+      copyrightSummaryPlan.textContent = selectedPlanInput?.value || 'Not selected';
+    }
+
+    if (copyrightSummaryRelease) {
+      const artist = document.getElementById('artist-name')?.value.trim() || '';
+      const title = document.getElementById('song-title')?.value.trim() || '';
+      copyrightSummaryRelease.textContent = title ? `${artist ? artist + ' · ' : ''}${title}` : (artist || 'No title yet');
+    }
+
+    if (copyrightSummaryRights) {
+      const rightsLabel = registrationPathSelect?.selectedOptions?.[0]?.textContent || '';
+      const publicationLabel = publicationStatusSelect?.selectedOptions?.[0]?.textContent || '';
+      const normalizedRights = rightsLabel && rightsLabel !== 'Select...' ? rightsLabel : 'Still deciding';
+      const normalizedPublication = publicationLabel && publicationLabel !== 'Select...' ? publicationLabel : 'Status not set';
+      copyrightSummaryRights.textContent = `${normalizedRights} · ${normalizedPublication}`;
+    }
+
+    if (copyrightSummaryFiles) {
+      const fileCount = copyrightFilesInput?.files?.length || 0;
+      copyrightSummaryFiles.textContent = fileCount === 1 ? '1 file uploaded' : `${fileCount} files uploaded`;
+    }
+
+    if (copyrightSummaryBundle) {
+      copyrightSummaryBundle.textContent = bundleCheckbox?.checked ? 'Copyright + mixing bundle' : 'Copyright only';
+    }
+  }
+
+  function validatePlanSelection() {
+    if (selectedPlanInput?.value) {
+      return true;
+    }
+
+    if (selectedPlanCopy) {
+      selectedPlanCopy.textContent = 'Choose a package in the form or pricing section before continuing.';
+      selectedPlanCopy.style.color = 'var(--accent-green)';
+    }
+
+    document.getElementById('selected-plan-banner')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+
+  function syncCopyrightStepUi() {
+    copyrightStepPanels.forEach((panel, index) => {
+      panel.classList.toggle('is-active', index === currentCopyrightStep);
+    });
+
+    copyrightStepTabs.forEach((tab, index) => {
+      tab.classList.toggle('is-active', index === currentCopyrightStep);
+    });
+
+    copyrightStepIndicators.forEach((item, index) => {
+      item.classList.toggle('is-active', index === currentCopyrightStep);
+    });
+
+    if (copyrightProgressBar) {
+      copyrightProgressBar.style.width = `${((currentCopyrightStep + 1) / copyrightStepPanels.length) * 100}%`;
+    }
+
+    if (copyrightStepCopy) {
+      copyrightStepCopy.textContent = `Step ${currentCopyrightStep + 1} of ${copyrightStepPanels.length} · ${copyrightStepLabels[currentCopyrightStep]}`;
+    }
+  }
+
+  function setCopyrightStep(stepIndex) {
+    currentCopyrightStep = Math.min(Math.max(stepIndex, 0), copyrightStepPanels.length - 1);
+    syncCopyrightStepUi();
+  }
+
+  function validateCopyrightStep(stepIndex) {
+    if (stepIndex === 0 && !validatePlanSelection()) {
+      return false;
+    }
+
+    const panel = copyrightStepPanels[stepIndex];
+    if (!panel) return true;
+
+    const requiredFields = Array.from(panel.querySelectorAll('input, select, textarea')).filter((field) => field.required);
+    for (const field of requiredFields) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return false;
+      }
+    }
+
+    if (stepIndex === 1) {
+      const filesValid = runFileValidation();
+      if (!filesValid) {
+        copyrightFilesInput?.reportValidity();
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   function selectPlan(planName, trackValue) {
     selectedPlanInput.value = planName;
     selectedPlanLabel.textContent = planName + ' package selected';
     selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so we can quote and review against the right scope.';
+    selectedPlanCopy.style.color = '';
 
     if (trackCountSelect && trackValue) {
       trackCountSelect.value = trackValue;
@@ -1205,6 +1776,8 @@
       const isSelected = card.dataset.planCard === planName.toLowerCase();
       card.classList.toggle('selected', isSelected);
     });
+
+    updateCopyrightSummary();
   }
 
   eligibilityQuestions.forEach((question) => {
@@ -1214,7 +1787,9 @@
   planButtons.forEach((button) => {
     button.addEventListener('click', function() {
       selectPlan(this.dataset.plan, this.dataset.track);
-      document.getElementById('registration-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!this.closest('#registration-form')) {
+        document.getElementById('registration-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   });
 
@@ -1222,8 +1797,14 @@
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  trackCountSelect?.addEventListener('change', runFileValidation);
-  copyrightFilesInput?.addEventListener('change', runFileValidation);
+  trackCountSelect?.addEventListener('change', () => {
+    runFileValidation();
+    updateCopyrightSummary();
+  });
+  copyrightFilesInput?.addEventListener('change', () => {
+    runFileValidation();
+    updateCopyrightSummary();
+  });
 
   fullNameInput?.addEventListener('blur', function() {
     if (!this.value.trim()) return;
@@ -1241,12 +1822,61 @@
   });
 
   bundleCheckbox?.addEventListener('change', updateBundleDiscountMessage);
+  registrationPathSelect?.addEventListener('change', updateCopyrightSummary);
+  publicationStatusSelect?.addEventListener('change', updateCopyrightSummary);
+  document.getElementById('artist-name')?.addEventListener('input', updateCopyrightSummary);
+  document.getElementById('song-title')?.addEventListener('input', updateCopyrightSummary);
+
+  copyrightStepTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const nextStep = Number(tab.dataset.copyrightStepTab || '0');
+      if (nextStep <= currentCopyrightStep || validateCopyrightStep(currentCopyrightStep)) {
+        setCopyrightStep(nextStep);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-copyright-step-next]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (validateCopyrightStep(currentCopyrightStep)) {
+        setCopyrightStep(currentCopyrightStep + 1);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-copyright-step-prev]').forEach((button) => {
+    button.addEventListener('click', () => {
+      setCopyrightStep(currentCopyrightStep - 1);
+    });
+  });
 
   copyrightForm?.addEventListener('submit', function(event) {
+    const hasPlan = validatePlanSelection();
     const filesValid = runFileValidation();
-    if (!filesValid || !this.checkValidity()) {
+    if (!hasPlan) {
+      event.preventDefault();
+      setCopyrightStep(0);
+      return;
+    }
+
+    if (!filesValid) {
+      event.preventDefault();
+      setCopyrightStep(1);
+      copyrightFilesInput?.reportValidity();
+      return;
+    }
+
+    if (!this.checkValidity()) {
       event.preventDefault();
       this.reportValidity();
+
+      const firstInvalidPanel = copyrightStepPanels.findIndex((panel) =>
+        Array.from(panel.querySelectorAll('input, select, textarea')).some((field) => !field.checkValidity())
+      );
+
+      if (firstInvalidPanel >= 0) {
+        setCopyrightStep(firstInvalidPanel);
+      }
     }
   });
 
@@ -1255,18 +1885,29 @@
     const recommendedPlan = this.dataset.recommendedPlan || 'Standard';
     const suggestedTrack = recommendedPlan === 'Basic' ? 'single' : 'album';
     selectPlan(recommendedPlan, suggestedTrack);
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('registration-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setCopyrightStep(0);
   });
 
-  const queryParams = new URLSearchParams(window.location.search);
-  const queryPlan = queryParams.get('plan');
-  if (queryPlan) {
-    const normalizedPlan = queryPlan.charAt(0).toUpperCase() + queryPlan.slice(1).toLowerCase();
-    const trackMap = { Basic: 'single', Standard: 'album', Premium: 'album' };
-    if (trackMap[normalizedPlan]) {
-      selectPlan(normalizedPlan, trackMap[normalizedPlan]);
+  window.addEventListener('load', function() {
+    const queryParams = new URLSearchParams(window.location.search);
+    const queryPlan = queryParams.get('plan');
+    if (queryPlan) {
+      const normalizedPlan = queryPlan.charAt(0).toUpperCase() + queryPlan.slice(1).toLowerCase();
+      const trackMap = { Basic: 'single', Standard: 'album', Premium: 'album' };
+      if (trackMap[normalizedPlan]) {
+        selectPlan(normalizedPlan, trackMap[normalizedPlan]);
+      }
     }
-  }
+
+    if (queryParams.get('bundle') === '1' && bundleCheckbox) {
+      bundleCheckbox.checked = true;
+    }
+
+    updateBundleDiscountMessage();
+    updateCopyrightSummary();
+    setCopyrightStep(0);
+  });
 
   renderEligibilityResult('pending');
 
@@ -1376,12 +2017,24 @@ initPublicRequestSubmission({
   buildDescription(formData) {
     const notes = String(formData.get('message') || '').trim();
     const email = String(formData.get('email') || '').trim();
+    const artistName = String(formData.get('artist-name') || '').trim();
     const trackCount = String(formData.get('track-count') || '').trim();
+    const registrationPath = String(formData.get('registration-path') || '').trim();
+    const publicationStatus = String(formData.get('publication-status') || '').trim();
+    const claimantSetup = String(formData.get('claimant-setup') || '').trim();
+    const cowriters = String(formData.get('co-writers') || '').trim();
+    const reviewPriority = String(formData.get('review-priority') || '').trim();
     const bundle = formData.get('bundle') ? 'Yes' : 'No';
     return [
       'Source form: Copyright registration page',
       `Contact email: ${email || 'Not provided'}`,
+      `Artist name: ${artistName || 'Not provided'}`,
       `Track count: ${trackCount || 'Not provided'}`,
+      `Registration path: ${registrationPath || 'Not provided'}`,
+      `Publication status: ${publicationStatus || 'Not provided'}`,
+      `Claimant setup: ${claimantSetup || 'Not provided'}`,
+      `Co-writers / producers: ${cowriters || 'None'}`,
+      `Review priority: ${reviewPriority || 'Standard review'}`,
       `Bundle selected: ${bundle}`,
       notes ? `Notes: ${notes}` : 'Notes: None',
     ].join('\n');

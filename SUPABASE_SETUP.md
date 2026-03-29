@@ -52,7 +52,7 @@ supabase functions deploy notify-service-update
   "title": "Mixing Request",
   "category": "mixing",
   "description": "Please mix my track",
-  "attachment_path": "path/to/file"
+  "attachment_paths": ["path/to/file"]
 }
 ```
 

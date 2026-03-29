@@ -186,6 +186,83 @@ export async function getProfile(userId) {
   };
 }
 
+function isMissingRelationError(error, relationName) {
+  const message = String(error?.message || "").toLowerCase();
+  const normalizedRelation = String(relationName || "").toLowerCase();
+
+  return (
+    message.includes("could not find the table") ||
+    message.includes(`relation \"${normalizedRelation}\" does not exist`) ||
+    message.includes(`table \"${normalizedRelation}\" does not exist`) ||
+    message.includes(normalizedRelation)
+  );
+}
+
+export async function listDashboardNotes(userId) {
+  const { data, error } = await supabase
+    .from("dashboard_notes")
+    .select("id, body, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    if (isMissingRelationError(error, "dashboard_notes")) {
+      throw new Error("Dashboard notes table is not available yet.");
+    }
+    throw error;
+  }
+
+  return data || [];
+}
+
+export async function createDashboardNote(userId, body, createdAt = null) {
+  const payload = {
+    user_id: userId,
+    body,
+  };
+
+  if (createdAt) {
+    payload.created_at = createdAt;
+  }
+
+  const { data, error } = await supabase
+    .from("dashboard_notes")
+    .insert(payload)
+    .select("id, body, created_at")
+    .single();
+
+  if (error) {
+    if (isMissingRelationError(error, "dashboard_notes")) {
+      throw new Error("Dashboard notes table is not available yet.");
+    }
+    throw error;
+  }
+
+  return data;
+}
+
+export async function deleteDashboardNote(noteId) {
+  const { error } = await supabase.from("dashboard_notes").delete().eq("id", noteId);
+
+  if (error) {
+    if (isMissingRelationError(error, "dashboard_notes")) {
+      throw new Error("Dashboard notes table is not available yet.");
+    }
+    throw error;
+  }
+}
+
+export async function clearDashboardNotes(userId) {
+  const { error } = await supabase.from("dashboard_notes").delete().eq("user_id", userId);
+
+  if (error) {
+    if (isMissingRelationError(error, "dashboard_notes")) {
+      throw new Error("Dashboard notes table is not available yet.");
+    }
+    throw error;
+  }
+}
+
 export async function getAppRole() {
   const {
     data: { user },
