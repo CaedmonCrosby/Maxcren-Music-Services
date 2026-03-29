@@ -24,9 +24,30 @@ function setMessage(element, message) {
   element.style.display = message ? "block" : "none";
 }
 
+function sanitizeNextPath(value) {
+  const fallbackPath = "dashboard.html";
+  const nextPath = String(value || "").trim();
+
+  if (!nextPath) {
+    return fallbackPath;
+  }
+
+  if (/^[a-z]+:/i.test(nextPath) || nextPath.startsWith("//") || nextPath.startsWith("\\\\")) {
+    return fallbackPath;
+  }
+
+  const normalizedPath = nextPath.replace(/^\/+/, "");
+
+  if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.html(?:[?#].*)?$/i.test(normalizedPath)) {
+    return fallbackPath;
+  }
+
+  return normalizedPath;
+}
+
 function getNextPath() {
   const params = new URLSearchParams(window.location.search);
-  return params.get("next") || "dashboard.html";
+  return sanitizeNextPath(params.get("next"));
 }
 
 function showResetPanel() {

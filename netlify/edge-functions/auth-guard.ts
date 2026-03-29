@@ -7,10 +7,22 @@
  * whenever a Supabase session is active. This edge function runs BEFORE the
  * page is served and redirects unauthenticated visitors to the login page.
  *
- * It validates the token by checking the JWT expiry field (no extra packages
- * or env vars required). Supabase RLS still enforces all data access, so even
- * if someone somehow bypassed this guard they would see an empty page.
+ * It validates the token with Supabase Auth using the project's public anon
+ * key. Supabase RLS still enforces all data access, so this remains a UX
+ * layer in front of the real data boundary.
  */
+
+const SUPABASE_URL = (
+  // @ts-ignore - Deno is available in Netlify Edge Functions
+  Deno.env.get("SUPABASE_URL") || "https://dqrrtrndszmeyggxvxfj.supabase.co"
+).replace(/\/$/, "");
+
+const SUPABASE_ANON_KEY =
+  // @ts-ignore - Deno is available in Netlify Edge Functions
+  Deno.env.get("SUPABASE_ANON_KEY") ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcnJ0cm5kc3ptZXlnZ3h2eGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyNzc0MjMsImV4cCI6MjA4ODg1MzQyM30.BEv8wsNRysKqGEVakGxjFb-GlpDjSMte3BxvJPwm8_U";
+
+const AUTH_USER_ENDPOINT = `${SUPABASE_URL}/auth/v1/user`;
 
 function getCookie(cookieHeader: string, name: string): string | null {
   const match = cookieHeader.match(
@@ -19,7 +31,7 @@ function getCookie(cookieHeader: string, name: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-function isTokenValid(token: string): boolean {
+function hasValidExpiry(token: string): boolean {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return false;
@@ -37,6 +49,25 @@ function isTokenValid(token: string): boolean {
   }
 }
 
+async function isTokenValid(token: string): Promise<boolean> {
+  if (!hasValidExpiry(token)) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(AUTH_USER_ENDPOINT, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: SUPABASE_ANON_KEY,
+      },
+    });
+
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(
   request: Request,
   context: any
@@ -45,9 +76,10 @@ export default async function handler(
   const cookies = request.headers.get("cookie") ?? "";
   const token = getCookie(cookies, "sb-access-token");
 
-  if (!token || !isTokenValid(token)) {
+  if (!token || !(await isTokenValid(token))) {
     // Preserve the page name so auth.html can redirect back after login
-    const page = url.pathname.replace(/^\//, "") || "dashboard.html";
+    const rawPage = url.pathname.replace(/^\//, "") || "dashboard.html";
+    const page = rawPage.includes(".") ? rawPage : `${rawPage}.html`;
     const redirectUrl =
       `${url.origin}/auth.html?next=${encodeURIComponent(page)}`;
     return Response.redirect(redirectUrl, 302);

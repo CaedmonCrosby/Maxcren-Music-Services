@@ -1,5 +1,9 @@
 import { getAdminAnalytics, isAdmin, requireAuth, supabase } from "./supabase-client.js";
 
+function t(key, fallback, vars) {
+  return window.i18n?.t(key, fallback, vars) || fallback;
+}
+
 const CHECKPOINT_STAGES = {
   copyright: [
     { label: "Received" },
@@ -379,7 +383,7 @@ function renderRequests(items) {
     if (btn.textContent === "Send Update") {
       btn.addEventListener("click", async () => {
         const requestId = Number(btn.dataset.requestId);
-        const message = prompt("Enter progress update message for the client:");
+        const message = prompt(t("admin.prompt.progress_update", "Enter progress update message for the client:"));
         if (message && message.trim()) {
           try {
             const result = await window.sendProgressUpdate(requestId, message.trim());

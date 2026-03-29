@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const t = (key, fallback, vars) => window.i18n?.t(key, fallback, vars) || fallback;
   const newsletterForm = document.getElementById("footer-newsletter-form");
   const emailInput = document.getElementById("footer-newsletter-email");
   const submitBtn = document.getElementById("footer-newsletter-submit");
@@ -42,9 +43,10 @@ document.addEventListener("DOMContentLoaded", () => {
     emailInput.value = normalizedEmail;
 
     if (!normalizedEmail) {
-      setEmailValidity("Enter an email address to subscribe.");
+      const emptyEmailMessage = t("newsletter.validation.enter_email", "Enter an email address to subscribe.");
+      setEmailValidity(emptyEmailMessage);
       if (showFeedback) {
-        showMessage("Enter an email address to subscribe.", "error");
+        showMessage(emptyEmailMessage, "error");
       }
       return false;
     }
@@ -52,9 +54,9 @@ document.addEventListener("DOMContentLoaded", () => {
     setEmailValidity("");
 
     if (!emailInput.checkValidity()) {
-      setEmailValidity("Enter a valid email address.");
+      setEmailValidity(t("newsletter.validation.invalid_email", "Enter a valid email address."));
       if (showFeedback) {
-        showMessage("Enter a valid email address before subscribing.", "error");
+        showMessage(t("newsletter.validation.invalid_email_feedback", "Enter a valid email address before subscribing."), "error");
       }
       return false;
     }
@@ -95,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
     inFlight = true;
     submitBtn.disabled = true;
     const idleLabel = submitBtn.textContent;
-    submitBtn.textContent = "Subscribing...";
+    submitBtn.textContent = t("newsletter.status.subscribing", "Subscribing...");
 
     try {
       const {
@@ -116,9 +118,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       newsletterForm.reset();
-      showMessage("Subscribed. Your email has been added to newsletter updates.", "success");
+      showMessage(t("newsletter.status.subscribed", "Subscribed. Your email has been added to newsletter updates."), "success");
     } catch (error) {
-      showMessage(error.message || "Unable to subscribe right now. Please try again.", "error");
+      showMessage(error.message || t("newsletter.status.error", "Unable to subscribe right now. Please try again."), "error");
     } finally {
       inFlight = false;
       submitBtn.disabled = false;

@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Expert mixing and mastering for independent artists. 1 free revision without subscription, 3 with subscription, no upfront payment, bundle savings with copyright registration. Get professional sound now.">
   <meta name="keywords" content="audio mixing, music mastering, independent artists, 1 free revision without subscription 3 with subscription, copyright registration, professional sound, Maxcren Music Services">
+  <meta property="og:title" content="Audio Mixing and Mastering Services | Maxcren Music Services">
+  <meta property="og:description" content="Professional mixing and mastering for independent artists with flexible revisions and no upfront payment.">
+  <meta property="og:image" content="https://maxcren-music-services.netlify.app/og-image.svg">
+  <meta property="og:url" content="https://maxcren-music-services.netlify.app/mixing-mastering.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Maxcren Music Services">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Audio Mixing and Mastering Services | Maxcren Music Services">
+  <meta name="twitter:description" content="Mixing and mastering support for independent artists, with flexible revisions and no upfront payment.">
+  <meta name="twitter:image" content="https://maxcren-music-services.netlify.app/og-image.svg">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://maxcren-music-services.netlify.app/mixing-mastering.html">
   <title>Audio Mixing and Mastering Services | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -703,10 +715,10 @@
     .form-group textarea { min-height:120px; resize:vertical; font-family:inherit; }
     .bundle-toggle {
       display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
-      border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+      border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem; cursor:pointer;
     }
     .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
-    .bundle-toggle label { margin:0; font-weight:600; color:white; }
+    .bundle-toggle div { margin:0; font-weight:600; color:white; }
     .bundle-toggle small { display:block; color:var(--text-soft); margin-top:0.2rem; }
     .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
@@ -1684,21 +1696,21 @@
             </div>
 
             <div class="stacked-checks">
-              <div class="bundle-toggle">
+              <label class="bundle-toggle">
                 <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
                 <div>
-                  <label for="bundle-checkbox">Include Copyright Registration Bundle</label>
+                  Include Copyright Registration Bundle
                   <small>Get copyright registration for your tracks with a 20% discount when bundled with mixing/mastering.</small>
                 </div>
-              </div>
+              </label>
 
-              <div class="bundle-toggle">
+              <label class="bundle-toggle">
                 <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
                 <div>
-                  <label for="ownership-confirm">I confirm that I own the submitted work or I am authorized to submit it for mixing/mastering services.</label>
+                  I confirm that I own the submitted work or I am authorized to submit it for mixing/mastering services.
                   <small>Only send files you have the legal right to represent and release.</small>
                 </div>
-              </div>
+              </label>
             </div>
 
             <div class="intake-note">
@@ -1833,7 +1845,7 @@
       }
     });
 
-    const translations = {
+    const translations = window.translations = {
       en: {
         hero_h1: 'Maxcren Music Services',
         nav_home: 'Home',

@@ -12,7 +12,7 @@ Required secrets:
 
 Deploy:
 1. supabase functions deploy notify-new-submission
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... ADMIN_EMAIL=caedcros@gmail.com
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... ADMIN_EMAIL=you@example.com
 
 ## notify-service-update
 Purpose: Triggered when an admin changes a service request status. It records notification events and optionally calls an external webhook for email delivery.

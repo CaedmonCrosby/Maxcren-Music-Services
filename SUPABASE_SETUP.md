@@ -1,57 +1,58 @@
 # Supabase Setup Guide
 
-## Environment Variables Setup
+## Browser runtime config
 
-You need to set these environment variables for the application to work:
-
-### For Local Development
-Create a file called `env.js` in the root directory with:
+For local development, create `env.js` in the repository root with your project values:
 
 ```javascript
-// env.js - Local environment configuration
-window.SUPABASE_URL = "https://dqrrtrndszmeyggxvxfj.supabase.co";
-window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcnJ0cm5kc3ptZXlnZ3h2eGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyNzc0MjMsImV4cCI6MjA4ODg1MzQyM30.BEv8wsNRysKqGEVakGxjFb-GlpDjSMte3BxvJPwm8_U";
-window.AUTH_REDIRECT_URL = "http://localhost:8000/auth.html";
+window.SUPABASE_URL = "https://your-project-ref.supabase.co";
+window.SUPABASE_ANON_KEY = "your-public-anon-key";
+window.AUTH_REDIRECT_URL = "http://localhost:3000/auth.html";
 ```
 
-Then load it in your HTML files before supabase-env.js:
+Load it before `js/supabase-env.js` on pages that need Supabase:
+
 ```html
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
 ```
 
-### For Production
-Set these as environment variables in your hosting platform:
+For production, inject these values through your hosting platform:
+
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `AUTH_REDIRECT_URL`
 
-## Email Notifications Setup
+## Supabase secrets
 
-1. **Set Supabase Secrets:**
+Server-side functions require private secrets that must stay out of the repo:
+
 ```bash
-supabase secrets set NOTIFY_WEBHOOK_URL=https://your-email-service-webhook-url
-supabase secrets set ADMIN_EMAIL=caedcros@gmail.com
+supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
+supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+supabase secrets set RESEND_API_KEY=your-resend-api-key
+supabase secrets set ADMIN_EMAIL=you@example.com
 ```
 
-2. **Deploy Edge Functions:**
+## Function deployment
+
 ```bash
 supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
+supabase functions deploy create-subscription-intent
+supabase functions deploy cleanup-old-files
 ```
 
-3. **Run Database Migration:**
-```bash
-supabase db push
-# Or run the migration manually in Supabase SQL Editor:
-# \i supabase/migrate_attachment_paths.sql
-```
+## Database setup
 
-3. **Your email service webhook should expect:**
+Apply the SQL files in `supabase/` using the Supabase SQL editor or your migration workflow.
+
+## Example notification payload
+
 ```json
 {
   "type": "new_submission",
-  "admin_email": "caedcros@gmail.com",
+  "admin_email": "you@example.com",
   "user_id": "uuid",
   "user_email": "client@example.com",
   "user_name": "Client Name",
@@ -63,12 +64,12 @@ supabase db push
 }
 ```
 
-## Admin Access
+## Admin access
 
-Admin access is controlled by the `app_roles` table in Supabase. Only users with `role = 'admin'` can access `/admin.html`.
+Admin access is controlled by `public.app_roles`. To promote a user:
 
-To make a user an admin:
 ```sql
-UPDATE app_roles SET role = 'admin' WHERE user_id = 'user-uuid';
-```</content>
-<parameter name="filePath">d:\Downloads\Maxcren Music Services\Maxcren-Music-Services\SUPABASE_SETUP.md
+update public.app_roles
+set role = 'admin'
+where user_id = 'user-uuid';
+```

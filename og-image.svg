@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Maxcren Music Services">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091018"/>
+      <stop offset="55%" stop-color="#121c28"/>
+      <stop offset="100%" stop-color="#05080f"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(220 160) rotate(28) scale(380 260)">
+      <stop offset="0%" stop-color="#24a6ff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#24a6ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientTransform="translate(980 120) rotate(-12) scale(320 220)">
+      <stop offset="0%" stop-color="#39d3a8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#39d3a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glowA)"/>
+  <rect width="1200" height="630" fill="url(#glowB)"/>
+
+  <g opacity="0.9">
+    <circle cx="110" cy="500" r="18" fill="#39d3a8"/>
+    <circle cx="160" cy="470" r="12" fill="#24a6ff"/>
+    <circle cx="210" cy="440" r="9" fill="#39d3a8"/>
+    <rect x="106" y="198" width="4" height="270" rx="2" fill="#2b3a4e"/>
+    <rect x="156" y="168" width="4" height="300" rx="2" fill="#2b3a4e"/>
+    <rect x="206" y="138" width="4" height="330" rx="2" fill="#2b3a4e"/>
+  </g>
+
+  <rect x="286" y="110" width="820" height="410" rx="28" fill="#121c28" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  <rect x="316" y="142" width="760" height="346" rx="22" fill="url(#card)" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <text x="356" y="228" fill="#9cb0ca" font-family="Inter, Arial, sans-serif" font-size="28" letter-spacing="4">MAXCREN MUSIC SERVICES</text>
+  <text x="356" y="312" fill="#ebf2ff" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="700">Mastering. Mixing.</text>
+  <text x="356" y="386" fill="#ebf2ff" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="700">Copyright filing.</text>
+  <text x="356" y="446" fill="#9cb0ca" font-family="Inter, Arial, sans-serif" font-size="30">Professional audio production and client delivery with a built-in portal.</text>
+
+  <g transform="translate(356 492)">
+    <rect width="220" height="18" rx="9" fill="#2b3a4e"/>
+    <rect width="164" height="18" rx="9" fill="#39d3a8"/>
+    <rect x="246" width="220" height="18" rx="9" fill="#2b3a4e"/>
+    <rect x="246" width="188" height="18" rx="9" fill="#24a6ff"/>
+    <rect x="492" width="220" height="18" rx="9" fill="#2b3a4e"/>
+    <rect x="492" width="132" height="18" rx="9" fill="#39d3a8"/>
+  </g>
+</svg>

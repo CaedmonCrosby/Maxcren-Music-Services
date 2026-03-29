@@ -3,6 +3,10 @@ import { getSession, supabase } from "./supabase-client.js";
 const MAX_ATTACHMENT_SIZE_BYTES = 500 * 1024 * 1024;
 const WARN_SIZE_BYTES = 100 * 1024 * 1024; // Warn at 100MB
 
+function t(key, fallback, vars) {
+  return window.i18n?.t(key, fallback, vars) || fallback;
+}
+
 function formatFileSize(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) {
     return "0 MB";
@@ -430,7 +434,7 @@ export function initPublicRequestSubmission(config) {
     const files = fileInput ? Array.from(fileInput.files) : [];
     const validation = validateFiles(files, fileInput?.accept || "");
     if (!validation.valid) {
-      alert('Please fix the file errors before submitting:\n' + validation.errors.join('\n'));
+      alert(`${t("public_request.validation.fix_file_errors", "Please fix the file errors before submitting:")}\n${validation.errors.join("\n")}`);
       return;
     }
 
@@ -466,14 +470,14 @@ export function initPublicRequestSubmission(config) {
       });
 
       if (error) {
-        throw new Error(error.message || "Unable to create your portal request.");
+        throw new Error(error.message || t("public_request.create.error", "Unable to create your portal request."));
       }
 
       // Success - redirect to dashboard
       window.location.href = "dashboard.html?success=submitted";
     } catch (error) {
       setSubmitState(form, false);
-      window.alert(error.message || "Unable to submit right now. Please try again.");
+      window.alert(error.message || t("public_request.submit.error", "Unable to submit right now. Please try again."));
     }
   });
 }

@@ -1,5 +1,9 @@
 import { getSession, onAuthStateChange, signOut } from "./supabase-client.js";
 
+function t(key, fallback, vars) {
+  return window.i18n?.t(key, fallback, vars) || fallback;
+}
+
 function byId(id) {
   return document.getElementById(id);
 }
@@ -10,7 +14,7 @@ function firstAccountTrigger() {
 
 function showLogoutMessage() {
   const message = document.createElement("div");
-  message.textContent = "Logged out successfully";
+  message.textContent = t("nav.logout_success", "Logged out successfully");
   message.style.cssText = `
     position: fixed;
     top: 20px;
@@ -44,10 +48,10 @@ function setManageLink(session) {
   if (!manageLink) return;
 
   if (session) {
-    manageLink.textContent = "Dashboard";
+    manageLink.textContent = t("nav.manage.dashboard", "Dashboard");
     manageLink.href = "dashboard.html";
   } else {
-    manageLink.textContent = "Login/Signup";
+    manageLink.textContent = t("nav.manage.auth", "Login/Signup");
     manageLink.href = "auth.html";
   }
 }
@@ -65,11 +69,12 @@ function setAccountTooltip(session) {
   if (!trigger) return;
 
   if (session) {
-    trigger.setAttribute("title", `Signed in as ${session.user.email}`);
-    trigger.setAttribute("aria-label", "Account");
+    trigger.setAttribute("title", t("nav.account.signed_in_title", "Signed in as {email}", { email: session.user.email }));
+    trigger.setAttribute("aria-label", t("nav.account.default_aria", "Account"));
   } else {
-    trigger.setAttribute("title", "Login or create account");
-    trigger.setAttribute("aria-label", "Login or create account");
+    const loginTitle = t("nav.account.login_title", "Login or create account");
+    trigger.setAttribute("title", loginTitle);
+    trigger.setAttribute("aria-label", loginTitle);
   }
 }
 
@@ -132,7 +137,7 @@ function wireLogout(currentSessionRef) {
         }, 500);
       } catch (error) {
         // eslint-disable-next-line no-alert
-        alert(error.message || "Unable to sign out right now.");
+        alert(error.message || t("nav.logout_error", "Unable to sign out right now."));
       }
     },
     { capture: true }
