@@ -1228,8 +1228,8 @@
 
             <div class="field-grid two-up">
               <div class="form-group">
-                <label for="fullname">Full Legal Name *</label>
-                <input type="text" id="fullname" name="fullname" required placeholder="Your full legal name">
+                <label for="fullname">Full Legal Name (include middle name) *</label>
+                <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" title="Please enter your full legal name including middle name.">
               </div>
               <div class="form-group">
                 <label for="artist-name">Artist/Performer Name *</label>
@@ -2045,17 +2045,37 @@
     updateCopyrightSummary();
   });
 
+  function validateFullLegalName(inputEl) {
+    if (!inputEl) return true;
+
+    const normalizedValue = inputEl.value.trim().replace(/\s+/g, ' ');
+    inputEl.value = normalizedValue;
+    inputEl.setCustomValidity('');
+
+    if (!normalizedValue) {
+      return false;
+    }
+
+    const nameParts = normalizedValue.split(' ').filter(Boolean);
+    if (nameParts.length < 3) {
+      inputEl.setCustomValidity('Please enter your full legal name including middle name.');
+      return false;
+    }
+
+    return true;
+  }
+
   fullNameInput?.addEventListener('blur', function() {
     if (!this.value.trim()) return;
-    if (!this.checkValidity()) {
-      this.setCustomValidity('Please enter your full legal name.');
+    if (!validateFullLegalName(this)) {
+      this.setCustomValidity('Please enter your full legal name including middle name.');
     } else {
       this.setCustomValidity('');
     }
   });
 
   fullNameInput?.addEventListener('input', function() {
-    if (this.checkValidity()) {
+    if (validateFullLegalName(this)) {
       this.setCustomValidity('');
     }
   });
