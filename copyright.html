@@ -1228,8 +1228,8 @@
 
             <div class="field-grid two-up">
               <div class="form-group">
-                <label for="fullname">Full Legal Name (include middle name) *</label>
-                <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" pattern="^\s*\S+\s+\S+\s+\S.*$" title="Please enter your full legal name including middle name.">
+                <label for="fullname">Full Legal Name *</label>
+                <input type="text" id="fullname" name="fullname" required placeholder="Your full legal name">
               </div>
               <div class="form-group">
                 <label for="artist-name">Artist/Performer Name *</label>
@@ -2048,7 +2048,7 @@
   fullNameInput?.addEventListener('blur', function() {
     if (!this.value.trim()) return;
     if (!this.checkValidity()) {
-      this.setCustomValidity('Please enter your full legal name including middle name.');
+      this.setCustomValidity('Please enter your full legal name.');
     } else {
       this.setCustomValidity('');
     }
