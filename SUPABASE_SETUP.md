@@ -23,6 +23,26 @@ For production, inject these values through your hosting platform:
 - `SUPABASE_ANON_KEY`
 - `AUTH_REDIRECT_URL`
 
+## Auth email delivery
+
+Forgot-password, signup confirmation, magic-link, and other Supabase Auth emails are not sent by the Edge Functions in `supabase/functions/`. They are sent by Supabase Auth itself.
+
+If you want recovery emails to arrive from `noreply@maxcren.com` in production, configure Supabase Dashboard -> Authentication -> SMTP Settings:
+
+- Enable custom SMTP.
+- Set the sender address to `noreply@maxcren.com` or another dedicated auth mailbox.
+- Use SMTP credentials from your email provider such as Resend, SES, Postmark, or SendGrid.
+- Verify SPF, DKIM, and DMARC for the sending domain.
+- Keep auth email content separate from marketing email content.
+
+Important: without custom SMTP, Supabase's default mailer is only for limited testing and will not reliably deliver password reset emails to general customer addresses.
+
+Also confirm Supabase Dashboard -> Authentication -> URL Configuration includes:
+
+- Site URL: `https://maxcren.com`
+- Redirect URL: `https://maxcren.com/auth.html`
+- Any preview/local URLs you use for testing
+
 ## Supabase secrets
 
 Server-side functions require private secrets that must stay out of the repo:

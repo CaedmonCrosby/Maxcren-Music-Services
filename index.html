@@ -107,8 +107,14 @@
     .logout { color:#ff6b6b !important; }
     .logout:hover { color:#ff8787 !important; }
 
-    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
-    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-btn {
+      background:none; border:none; color:var(--accent-green); font-weight:600; font-size:1rem; letter-spacing:0.01em;
+      cursor:pointer; padding:0.5rem 0.9rem; border-radius:8px; display:none; align-items:center; gap:0.35rem;
+    }
+    .more-btn:hover { background:rgba(255,255,255,0.05); }
+    .more-btn[aria-expanded="true"] { background:rgba(255,255,255,0.07); }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:180px; z-index:1000; display:none; }
+    .more-dropdown.open { display:block; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
@@ -888,7 +894,7 @@
       <a href="copyright" class="translate" data-key="nav_copyright">Copyright Registration</a>
     </div>
 
-    <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" type="button">More &#9660;</button>
+    <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" aria-controls="more-dropdown" type="button">More &#9660;</button>
     <div class="more-dropdown" id="more-dropdown"></div>
   </div>
 
@@ -1566,19 +1572,33 @@ const translations = window.translations = {
   const navLinksWrapper = navLinks ? navLinks.closest('.nav-links-wrapper') : null;
   const moreBtn = document.getElementById('more-btn');
   const moreDropdown = document.getElementById('more-dropdown');
-  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map(l => l.cloneNode(true)) : [];
+  let navOverflowFrame = 0;
 
   function closeMoreDropdown() {
     if (!moreBtn || !moreDropdown) return;
-    moreDropdown.style.display = 'none';
+    moreDropdown.classList.remove('open');
     moreBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function getCurrentNavLinks() {
+    if (!navLinks || !moreDropdown) return [];
+    return [
+      ...Array.from(navLinks.querySelectorAll('a')),
+      ...Array.from(moreDropdown.querySelectorAll('a')),
+    ].map((link) => link.cloneNode(true));
   }
 
   function restoreNavLinks() {
     if (!navLinks || !moreDropdown) return;
+    const currentNavLinks = getCurrentNavLinks();
     navLinks.innerHTML = '';
-    originalNavLinks.forEach(l => navLinks.appendChild(l.cloneNode(true)));
+    currentNavLinks.forEach((link) => navLinks.appendChild(link));
     moreDropdown.innerHTML = '';
+  }
+
+  function scheduleNavOverflow() {
+    window.cancelAnimationFrame(navOverflowFrame);
+    navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
   }
 
   function handleNavOverflow() {
@@ -1594,6 +1614,10 @@ const translations = window.translations = {
     }
 
     const availableWidth = navLinksWrapper.clientWidth;
+    if (availableWidth <= 0) {
+      return;
+    }
+
     const overflowBuffer = 24;
     const moved = [];
 
@@ -1613,9 +1637,8 @@ const translations = window.translations = {
 
   moreBtn?.addEventListener('click', function(event) {
     event.stopPropagation();
-    const isOpen = moreDropdown.style.display === 'block';
-    moreDropdown.style.display = isOpen ? 'none' : 'block';
-    moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    const isOpen = moreDropdown.classList.toggle('open');
+    moreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   });
 
   document.addEventListener('click', function(event) {
@@ -1632,10 +1655,15 @@ const translations = window.translations = {
     if (event.target.closest('a')) closeMoreDropdown();
   });
 
-  document.getElementById('lang-select')?.addEventListener('change', handleNavOverflow);
+  document.getElementById('lang-select')?.addEventListener('change', scheduleNavOverflow);
+  window.addEventListener('i18n:languagechange', scheduleNavOverflow);
 
-  window.addEventListener('load', handleNavOverflow);
-  window.addEventListener('resize', handleNavOverflow);
+  window.addEventListener('load', scheduleNavOverflow);
+  window.addEventListener('resize', scheduleNavOverflow);
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
+  }
 })();
 
 // Development Banner Close Functionality

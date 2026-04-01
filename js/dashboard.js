@@ -481,12 +481,14 @@ function renderStatusSummary(requests) {
 
   if (elements.overallProgressFill) {
     elements.overallProgressFill.style.width = `${progressPercent}%`;
+    elements.overallProgressFill.dataset.progressLabel = `${progressPercent}%`;
     elements.overallProgressFill.classList.toggle("is-empty", progressPercent === 0);
 
     const track = elements.overallProgressFill.parentElement;
     if (track) {
       track.setAttribute("aria-valuenow", String(progressPercent));
       track.classList.toggle("is-active", progressPercent > 0);
+      track.style.setProperty("--progress-percent", `${progressPercent}%`);
     }
   }
 

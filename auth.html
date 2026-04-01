@@ -77,7 +77,7 @@
         linear-gradient(180deg, #0b0f15 0%, #080a10 100%);
       display: flex;
       flex-direction: column;
-      padding: 2rem 1rem 1.5rem;
+      padding: clamp(1rem, 2.4vw, 2rem) clamp(0.9rem, 2.6vw, 1.5rem) 1.5rem;
     }
 
     .page-content {
@@ -85,6 +85,7 @@
       flex: 1;
       display: grid;
       place-items: center;
+      padding-block: 0.35rem 1rem;
     }
 
     .auth-shell {
@@ -128,6 +129,34 @@
       background: rgba(11, 15, 21, 0.85);
     }
 
+    .panel-utility {
+      display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.9rem;
+    }
+
+    .panel-home-link {
+      display: inline-flex;
+      align-items: center;
+        gap: 0.45rem;
+        min-height: 40px;
+        padding: 0.6rem 0.85rem;
+        border: 1px solid var(--border);
+      border-radius: 999px;
+      text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--muted);
+        background: rgba(255,255,255,0.02);
+        transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .panel-home-link:hover {
+        color: var(--text);
+        border-color: rgba(255,255,255,0.2);
+        background: rgba(255,255,255,0.05);
+    }
+
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -145,6 +174,7 @@
       background: transparent;
       color: var(--muted);
       font-weight: 600;
+      min-height: 44px;
       padding: 0.75rem 0.9rem;
       cursor: pointer;
     }
@@ -187,6 +217,7 @@
       width: 100%;
       border: 0;
       border-radius: 12px;
+      min-height: 48px;
       padding: 0.9rem 1rem;
       font-weight: 700;
       cursor: pointer;
@@ -259,24 +290,69 @@
     }
 
     .back-home {
-      display: inline-block;
-      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 44px;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .pitch-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
-      margin-top: 1rem;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
     }
 
-    .back-home:hover { color: var(--text); }
+    .back-home:hover {
+      color: var(--text);
+      border-color: rgba(38, 165, 255, 0.45);
+      background: rgba(38, 165, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .back-home i,
+    .panel-home-link i {
+      font-size: 0.95rem;
+    }
 
     @media (max-width: 900px) {
       .auth-shell { grid-template-columns: 1fr; }
       .pitch { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+
+    @media (max-width: 640px) {
+      .page-content {
+        place-items: stretch;
+      }
+
+      .auth-shell {
+        border-radius: 20px;
+      }
+
+      .pitch,
+      .panel {
+        padding: 1.35rem;
+      }
+
+      .panel-utility,
+      .pitch-links {
+        width: 100%;
+      }
+
+      .panel-home-link,
+      .back-home {
+        width: 100%;
+        justify-content: center;
+      }
     }
 
     .portal-footer {
@@ -304,13 +380,15 @@
         <li>Choose email updates or portal-only tracking</li>
         <li>Save customer details for faster repeat service</li>
       </ul>
-      <div class="pitch-links">
-        <a class="back-home" href="index">Back to homepage</a>
-        <a class="back-home" href="jobs">View open jobs</a>
-      </div>
       </section>
 
       <section class="panel" aria-label="Authentication panel">
+      <div class="panel-utility">
+        <a class="panel-home-link" href="index">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          <span>Back to homepage</span>
+        </a>
+      </div>
       <div class="tabs" role="tablist" aria-label="Authentication modes">
         <button type="button" class="tab active" data-auth-tab="login">Login</button>
         <button type="button" class="tab" data-auth-tab="signup">Sign up</button>

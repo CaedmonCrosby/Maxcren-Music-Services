@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <script src="js/theme-loader.js"></script>
   <style>
     :root {
@@ -379,33 +379,93 @@
 
     .progress-section {
       margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1.55rem 1.35rem 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 12% -10%, rgba(36, 166, 255, 0.2), transparent 34%),
+        radial-gradient(circle at 88% 120%, rgba(57, 211, 168, 0.16), transparent 28%),
+        linear-gradient(180deg, rgba(17, 26, 38, 0.94), rgba(10, 16, 24, 0.94));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 22px 44px rgba(0, 0, 0, 0.24);
     }
 
     .progress-section h3 {
-      margin: 0 0 0.4rem 0;
-      font-size: 1rem;
+      margin: 0 0 0.45rem 0;
+      font-size: 1.02rem;
+      letter-spacing: 0.01em;
       color: var(--text);
     }
 
     .progress-section > p {
-      margin: 0 0 0.7rem;
+      margin: 0 0 0.95rem;
       color: var(--muted);
       font-size: 0.85rem;
+      line-height: 1.55;
     }
 
     .overall-progress-track {
+      --progress-percent: 0%;
+      position: relative;
       width: 100%;
-      height: 14px;
+      height: 20px;
+      padding: 3px;
       border-radius: 999px;
-      background: rgba(156, 176, 202, 0.22);
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)),
+        rgba(8, 13, 20, 0.92);
+      overflow: visible;
+      border: 1px solid rgba(143, 166, 201, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 1px rgba(7, 11, 17, 0.85),
+        0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .overall-progress-track::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      background:
+        linear-gradient(
+          90deg,
+          transparent 0 calc(20% - 1px),
+          rgba(255, 255, 255, 0.08) calc(20% - 1px) 20%,
+          transparent 20% calc(40% - 1px),
+          rgba(255, 255, 255, 0.08) calc(40% - 1px) 40%,
+          transparent 40% calc(60% - 1px),
+          rgba(255, 255, 255, 0.08) calc(60% - 1px) 60%,
+          transparent 60% calc(80% - 1px),
+          rgba(255, 255, 255, 0.08) calc(80% - 1px) 80%,
+          transparent 80% 100%
+        );
+      opacity: 0.82;
+      pointer-events: none;
+    }
+
+    .overall-progress-track::after {
+      content: "";
+      position: absolute;
+      inset: -18px -12px;
+      border-radius: 999px;
+      background: radial-gradient(circle at var(--progress-percent) 50%, rgba(36, 166, 255, 0.24), transparent 18%);
+      filter: blur(18px);
+      opacity: 0;
+      transition: opacity 220ms ease;
+      pointer-events: none;
     }
 
     .overall-progress-track.is-active {
-      border-color: rgba(58, 214, 198, 0.7);
+      border-color: rgba(72, 198, 255, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 1px rgba(7, 11, 17, 0.85),
+        0 0 0 1px rgba(36, 166, 255, 0.08),
+        0 16px 34px rgba(0, 0, 0, 0.32);
+    }
+
+    .overall-progress-track.is-active::after {
+      opacity: 1;
     }
 
     .overall-progress-fill {
@@ -413,31 +473,74 @@
       width: 0%;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #1f9ff7 0%, #33c9b8 55%, #58f2dd 100%);
-      transition: width 280ms ease;
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.03) 24%, rgba(255, 255, 255, 0) 42%) 140% 0 / 220% 100% no-repeat,
+        linear-gradient(90deg, #1b8dff 0%, #21aef3 28%, #2edcc7 62%, #71ffdd 100%) 0 0 / 100% 100% no-repeat;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 20px rgba(36, 166, 255, 0.28), 0 0 34px rgba(57, 211, 168, 0.16);
+      transition: width 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background 220ms ease;
+      overflow: visible;
+      animation: progressSignal 2.8s linear infinite;
+    }
+
+    .overall-progress-fill::before {
+      content: attr(data-progress-label);
+      position: absolute;
+      top: -34px;
+      right: -10px;
+      min-width: 52px;
+      padding: 0.32rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(5, 13, 21, 0.96);
+      border: 1px solid rgba(89, 205, 255, 0.36);
+      color: #eff9ff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      letter-spacing: 0.03em;
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.32);
+      transform: translateX(50%);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .overall-progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #dff7ff 24%, #7ae6ff 44%, #35cab8 100%);
+      border: 2px solid rgba(5, 13, 21, 0.9);
+      box-shadow: 0 0 0 4px rgba(47, 201, 235, 0.16), 0 0 22px rgba(54, 211, 196, 0.48);
+      transform: translate(50%, -50%);
+      opacity: 0;
+      transition: opacity 220ms ease;
     }
 
     .overall-progress-fill.is-empty {
-      background: linear-gradient(90deg, #f0bf57 0%, #f6d37e 100%);
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 28%, rgba(255, 255, 255, 0) 44%) 140% 0 / 220% 100% no-repeat,
+        linear-gradient(90deg, #b88b30 0%, #f0bf57 100%) 0 0 / 100% 100% no-repeat;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 18px rgba(249, 191, 75, 0.18);
+      animation: none;
     }
 
+    .overall-progress-fill:not(.is-empty)::before,
     .overall-progress-fill:not(.is-empty)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        110deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.2) 45%,
-        rgba(255, 255, 255, 0) 70%
-      );
-      transform: translateX(-140%);
-      animation: progressShimmer 2.1s linear infinite;
+      opacity: 1;
     }
 
-    @keyframes progressShimmer {
+    @keyframes progressSignal {
+      from {
+        background-position: 140% 0, 0 0;
+      }
+
       to {
-        transform: translateX(140%);
+        background-position: -40% 0, 0 0;
       }
     }
 
@@ -445,81 +548,154 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.7rem;
-      margin-top: 0.5rem;
+      gap: 0.8rem;
+      margin-top: 0.9rem;
       font-size: 0.84rem;
     }
 
     .overall-progress-percent {
-      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(36, 166, 255, 0.24);
+      background: rgba(36, 166, 255, 0.12);
+      color: #eff9ff;
+      font-size: 0.78rem;
       font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
     .overall-progress-copy {
-      color: #d4e1f4;
+      color: #d7e8ff;
+      text-align: right;
     }
 
     .stage-tracker {
       display: flex;
       align-items: flex-start;
       overflow-x: auto;
-      padding: 0.95rem 0.35rem 0.25rem;
+      padding: 1.05rem 0.45rem 0.35rem;
       scrollbar-width: thin;
     }
 
     .stage-connector {
-      flex: 1 1 44px;
-      min-width: 38px;
-      height: 2px;
+      position: relative;
+      flex: 1 1 52px;
+      min-width: 44px;
+      height: 8px;
       align-self: flex-start;
-      margin-top: 19px;
+      margin-top: 18px;
       margin-left: -4px;
       margin-right: -4px;
-      background: rgba(140, 160, 187, 0.42);
+      background: linear-gradient(180deg, rgba(19, 30, 44, 0.92), rgba(10, 16, 24, 0.98));
       border-radius: 999px;
-      transition: background 250ms ease;
+      border: 1px solid rgba(139, 164, 198, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(5, 10, 16, 0.48);
+      overflow: hidden;
+      transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+    }
+
+    .stage-connector::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, transparent 0 49%, rgba(255, 255, 255, 0.08) 49% 51%, transparent 51% 100%);
+      opacity: 0.7;
     }
 
     .stage-connector.is-active {
-      background: linear-gradient(90deg, rgba(38, 176, 255, 0.8), rgba(57, 211, 168, 0.88));
+      border-color: rgba(66, 208, 244, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 18px rgba(36, 166, 255, 0.14), 0 0 26px rgba(57, 211, 168, 0.08);
+    }
+
+    .stage-connector.is-active::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 35%) 130% 0 / 200% 100% no-repeat,
+        linear-gradient(90deg, #1b8dff 0%, #2fc2f6 48%, #67ffd7 100%);
+      animation: progressSignal 2.8s linear infinite;
     }
   
     .stage-step {
+      position: relative;
       display: grid;
-      gap: 0.48rem;
+      gap: 0.58rem;
       justify-items: center;
       flex: 0 0 auto;
-      min-width: 126px;
+      min-width: 132px;
+    }
+
+    .stage-step::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 14px;
+      right: 14px;
+      height: 56px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, rgba(36, 166, 255, 0.14), transparent 68%);
+      opacity: 0;
+      filter: blur(14px);
+      transition: opacity 220ms ease;
+      pointer-events: none;
+    }
+
+    .stage-step.is-current::before,
+    .stage-step.is-completed::before {
+      opacity: 1;
+    }
+
+    .stage-step.is-completed::before {
+      background: radial-gradient(circle at center, rgba(57, 211, 168, 0.12), transparent 68%);
     }
 
     .stage-node {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: linear-gradient(180deg, #151e2a, #0f1621);
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, rgba(26, 38, 56, 0.96), rgba(11, 18, 28, 0.98));
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 14px rgba(0, 0, 0, 0.45);
-      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -10px 18px rgba(0, 0, 0, 0.22), 0 12px 20px rgba(0, 0, 0, 0.36);
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease, transform 180ms ease;
+      overflow: hidden;
+    }
+
+    .stage-node::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
+      pointer-events: none;
     }
 
     .stage-step.is-current .stage-node {
-      border-color: rgba(38, 176, 255, 0.8);
-      background: linear-gradient(180deg, #1a2e43, #122536);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px rgba(38, 176, 255, 0.22), 0 8px 14px rgba(0, 0, 0, 0.5);
+      transform: translateY(-1px);
+      border-color: rgba(56, 202, 255, 0.72);
+      background: linear-gradient(180deg, rgba(24, 63, 102, 0.96), rgba(11, 28, 43, 0.98));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -12px 18px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(56, 202, 255, 0.16), 0 0 0 6px rgba(36, 166, 255, 0.16), 0 14px 26px rgba(0, 0, 0, 0.4);
     }
 
     .stage-step.is-completed .stage-node {
-      border-color: rgba(57, 211, 168, 0.8);
-      background: linear-gradient(180deg, #143427, #0f2c21);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px rgba(57, 211, 168, 0.2), 0 8px 14px rgba(0, 0, 0, 0.5);
+      border-color: rgba(57, 211, 168, 0.72);
+      background: linear-gradient(180deg, rgba(18, 68, 54, 0.96), rgba(10, 39, 31, 0.98));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -12px 18px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(57, 211, 168, 0.14), 0 0 0 6px rgba(57, 211, 168, 0.14), 0 14px 26px rgba(0, 0, 0, 0.38);
     }
 
     .stage-node-icon {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       color: rgba(226, 235, 247, 0.9);
       flex-shrink: 0;
     }
@@ -528,35 +704,36 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 27px;
-      padding: 0.2rem 0.75rem;
+      min-height: 30px;
+      padding: 0.35rem 0.8rem;
       border-radius: 999px;
-      border: 1px solid rgba(146, 162, 184, 0.45);
-      background: rgba(29, 40, 57, 0.92);
-      color: #deebff;
-      font-size: 0.76rem;
-      font-weight: 600;
+      border: 1px solid rgba(146, 162, 184, 0.28);
+      background: rgba(14, 23, 34, 0.88);
+      color: #e6f1ff;
+      font-size: 0.75rem;
+      font-weight: 700;
       white-space: nowrap;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 20px rgba(0, 0, 0, 0.16);
     }
 
     .stage-step.is-current .stage-label {
-      border-color: rgba(36, 166, 255, 0.55);
-      background: rgba(20, 86, 154, 0.75);
-      color: #dff1ff;
+      border-color: rgba(36, 166, 255, 0.36);
+      background: linear-gradient(180deg, rgba(17, 58, 95, 0.88), rgba(10, 33, 53, 0.92));
+      color: #eff9ff;
     }
 
     .stage-step.is-completed .stage-label {
-      border-color: rgba(57, 211, 168, 0.56);
-      background: rgba(12, 125, 95, 0.72);
-      color: #deffef;
+      border-color: rgba(57, 211, 168, 0.36);
+      background: linear-gradient(180deg, rgba(12, 74, 59, 0.88), rgba(8, 42, 34, 0.92));
+      color: #e8fff5;
     }
 
     .stage-date {
       min-height: 16px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       line-height: 1;
-      color: rgba(156, 176, 202, 0.9);
+      color: rgba(188, 210, 238, 0.72);
       white-space: nowrap;
       text-align: center;
       letter-spacing: 0.01em;
@@ -1007,6 +1184,37 @@
 
       .request-item-header {
         flex-direction: column;
+      }
+
+      .overall-progress-meta {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .overall-progress-copy {
+        text-align: left;
+      }
+
+      .overall-progress-fill::before {
+        display: none;
+      }
+
+      .stage-step {
+        min-width: 114px;
+      }
+
+      .stage-node {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+      }
+
+      .stage-node::after {
+        border-radius: 12px;
+      }
+
+      .stage-connector {
+        min-width: 36px;
       }
 
       .stage-step {
@@ -1467,7 +1675,424 @@
       }
 
       .dev-banner-contact {
-        display: none; /* Hide contact on mobile to save space */
+        display: none;
+      }
+    }
+
+    :root {
+      --bg: #07111b;
+      --panel: rgba(12, 20, 31, 0.9);
+      --panel-soft: rgba(18, 28, 42, 0.94);
+      --text: #eef8ff;
+      --muted: #98adc5;
+      --border: rgba(130, 164, 197, 0.16);
+      --accent: #4bf0c6;
+      --accent-2: #24a6ff;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.36);
+      --panel-elevated: rgba(13, 22, 34, 0.98);
+      --bg-accent-1: rgba(75, 240, 198, 0.18);
+      --bg-accent-2: rgba(36, 166, 255, 0.16);
+      --topbar-bg: rgba(5, 10, 17, 0.78);
+      --stat-bg: rgba(255, 255, 255, 0.04);
+      --accent-soft: rgba(36, 166, 255, 0.16);
+      --accent-strong: #1087db;
+    }
+
+    :root[data-theme="graphite"] {
+      --panel-elevated: rgba(19, 17, 25, 0.98);
+      --bg-accent-1: rgba(255, 181, 107, 0.14);
+      --bg-accent-2: rgba(160, 169, 255, 0.12);
+      --topbar-bg: rgba(13, 10, 17, 0.82);
+      --stat-bg: rgba(255, 255, 255, 0.04);
+    }
+
+    :root[data-theme="aurora"] {
+      --panel-elevated: rgba(10, 24, 33, 0.98);
+      --bg-accent-1: rgba(77, 236, 198, 0.18);
+      --bg-accent-2: rgba(114, 111, 255, 0.14);
+      --topbar-bg: rgba(5, 16, 26, 0.82);
+      --stat-bg: rgba(255, 255, 255, 0.04);
+    }
+
+    :root[data-theme="light"] {
+      --panel-elevated: rgba(255, 255, 255, 0.98);
+      --bg-accent-1: rgba(15, 72, 204, 0.08);
+      --bg-accent-2: rgba(26, 92, 255, 0.07);
+      --topbar-bg: rgba(242, 247, 255, 0.86);
+      --stat-bg: rgba(26, 92, 255, 0.08);
+    }
+
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 14% 16%, var(--bg-accent-2), transparent 28%),
+        radial-gradient(circle at 84% 12%, var(--bg-accent-1), transparent 32%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%);
+    }
+
+    .brand h1,
+    .sidebar-panel h2,
+    .hero-copy h2,
+    .section-heading h2,
+    .card-head h2,
+    .card-head h3,
+    .status-card p,
+    .hero-stat strong,
+    .dev-banner-text strong {
+      font-family: 'Space Grotesk', 'Manrope', sans-serif;
+    }
+
+    .topbar {
+      gap: 1.2rem;
+      padding: 1rem 1.3rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--topbar-bg);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+    }
+
+    .eyebrow {
+      padding: 0.38rem 0.72rem;
+      border-color: rgba(36, 166, 255, 0.24);
+      background: rgba(36, 166, 255, 0.1);
+      color: #cbeeff;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 0.78rem 1.05rem;
+      border-radius: 999px;
+      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(10px);
+    }
+
+    .button.primary {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #03101a;
+      box-shadow: 0 16px 34px rgba(36, 166, 255, 0.18);
+    }
+
+    .button.ghost {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .button.danger {
+      background: rgba(255, 109, 121, 0.12);
+      border-color: rgba(255, 109, 121, 0.22);
+    }
+
+    .card,
+    .launch-card,
+    .request-item,
+    .tracker-item,
+    .note-item,
+    .status-card,
+    .hero-stat,
+    .sidebar-link,
+    .sidebar-action,
+    .table-wrap,
+    .empty-state,
+    .form-intro,
+    .prep-item {
+      border-color: var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    }
+
+    .card::before,
+    .launch-card::before {
+      content: "";
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      pointer-events: none;
+    }
+
+    .workspace-shell {
+      width: min(1480px, 100%);
+      gap: 1.2rem;
+      padding: 1.2rem 1rem 3rem;
+    }
+
+    .sidebar {
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at top left, rgba(36, 166, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 90% 10%, rgba(75, 240, 198, 0.14), transparent 28%),
+        linear-gradient(180deg, rgba(11, 18, 28, 0.96), rgba(7, 12, 19, 0.98));
+    }
+
+    .sidebar-link,
+    .sidebar-action {
+      padding: 0.92rem 1rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      box-shadow: none;
+    }
+
+    .sidebar-link.is-active {
+      border-color: rgba(75, 240, 198, 0.3);
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.14), rgba(75, 240, 198, 0.12));
+      box-shadow: inset 0 0 0 1px rgba(75, 240, 198, 0.08);
+    }
+
+    .sidebar-action-primary {
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.22), rgba(75, 240, 198, 0.16));
+      border-color: rgba(75, 240, 198, 0.28);
+    }
+
+    .workspace-hero {
+      background:
+        radial-gradient(circle at 12% 14%, rgba(36, 166, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(75, 240, 198, 0.16), transparent 26%),
+        linear-gradient(180deg, rgba(15, 24, 37, 0.96), rgba(8, 13, 20, 0.98));
+    }
+
+    .workspace-hero .hero-copy {
+      gap: 1.2rem;
+      padding: 1.35rem;
+    }
+
+    .hero-copy h2 {
+      font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+      line-height: 1.02;
+      max-width: 12ch;
+      letter-spacing: -0.05em;
+    }
+
+    .hero-copy p,
+    .section-heading p,
+    .card-head p,
+    .supporting-text,
+    .request-description,
+    .note-item p,
+    .prep-item p,
+    .form-intro p,
+    .field-hint,
+    .empty-state p,
+    .portal-footer p {
+      color: #a7bfd7;
+    }
+
+    .hero-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .hero-action-row .button {
+      flex: 0 0 auto;
+    }
+
+    .hero-stat,
+    .status-card,
+    .summary-panel,
+    .feedback-popdown,
+    .request-item,
+    .tracker-item,
+    .note-item,
+    .table-wrap {
+      background: rgba(9, 15, 24, 0.78);
+    }
+
+    .summary-panel {
+      padding: 1.35rem;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at top right, rgba(75, 240, 198, 0.14), transparent 32%),
+        linear-gradient(180deg, rgba(13, 22, 34, 0.96), rgba(8, 13, 20, 0.98));
+    }
+
+    .overall-progress-track {
+      background: rgba(156, 176, 202, 0.16);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .overall-progress-fill {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .stage-connector.is-active,
+    .sidebar-link.is-active,
+    .launch-card:nth-child(1)::after,
+    .launch-card:nth-child(2)::after,
+    .launch-card:nth-child(3)::after {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .launch-grid {
+      gap: 1.2rem;
+    }
+
+    .launch-card {
+      position: relative;
+      padding: 1.2rem;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(36, 166, 255, 0.14), transparent 32%),
+        linear-gradient(180deg, rgba(14, 22, 33, 0.96), rgba(8, 12, 20, 0.98));
+    }
+
+    .launch-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      border-radius: 24px 24px 0 0;
+      opacity: 0.9;
+    }
+
+    .launch-card h3 {
+      font-family: 'Space Grotesk', 'Manrope', sans-serif;
+      font-size: 1.12rem;
+    }
+
+    .launch-tag {
+      background: rgba(36, 166, 255, 0.12);
+      color: #d9f0ff;
+      border: 1px solid rgba(36, 166, 255, 0.2);
+    }
+
+    .status-pill.pending_approval {
+      background: rgba(249, 191, 75, 0.16);
+      border-color: rgba(249, 191, 75, 0.28);
+      color: #ffe29e;
+    }
+
+    .status-pill.active {
+      background: rgba(36, 166, 255, 0.16);
+      border-color: rgba(36, 166, 255, 0.3);
+      color: #b6e6ff;
+    }
+
+    .status-pill.completed {
+      background: rgba(75, 240, 198, 0.16);
+      border-color: rgba(75, 240, 198, 0.28);
+      color: #beffec;
+    }
+
+    .status-pill.cancelled {
+      background: rgba(255, 109, 121, 0.14);
+      border-color: rgba(255, 109, 121, 0.28);
+      color: #ffd2d8;
+    }
+
+    input,
+    select,
+    textarea,
+    .feedback-popdown textarea {
+      background: rgba(7, 12, 20, 0.92);
+      border-color: var(--border);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(36, 166, 255, 0.58);
+      box-shadow: 0 0 0 3px rgba(36, 166, 255, 0.16);
+    }
+
+    .text-button {
+      color: #9fe2ff;
+    }
+
+    .text-button:hover,
+    .text-button:focus-visible {
+      color: #d8f3ff;
+    }
+
+    .form-intro {
+      border-color: rgba(36, 166, 255, 0.24);
+      background: linear-gradient(180deg, rgba(36, 166, 255, 0.1), rgba(75, 240, 198, 0.05));
+    }
+
+    .form-intro strong,
+    .overall-progress-percent {
+      color: #cbeeff;
+    }
+
+    thead th {
+      background: rgba(7, 13, 21, 0.96);
+    }
+
+    .dev-banner {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      max-width: 340px;
+      padding: 0.85rem 1rem 0.85rem 1.1rem;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(8, 13, 21, 0.92);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+      overflow: hidden;
+    }
+
+    .dev-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+    }
+
+    .dev-banner-content {
+      gap: 0.9rem;
+    }
+
+    .dev-banner-text strong {
+      font-size: 0.9rem;
+    }
+
+    .dev-banner-text span {
+      color: #b6cde4;
+      opacity: 1;
+    }
+
+    .dev-contact-link {
+      background: rgba(36, 166, 255, 0.14);
+      border-color: rgba(36, 166, 255, 0.24);
+      border-radius: 999px;
+      padding: 0.45rem 0.8rem;
+    }
+
+    .dev-banner-close {
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .portal-footer {
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .hero-copy h2 {
+        max-width: none;
+      }
+
+      .hero-action-row {
+        flex-direction: column;
+      }
+
+      .hero-action-row .button {
+        width: 100%;
       }
     }
   </style>
@@ -1477,8 +2102,8 @@
   <div class="dev-banner" id="dev-banner">
     <div class="dev-banner-content">
       <div class="dev-banner-text">
-        <strong>🚧 Dashboard</strong>
-        <span>Under active development. Some features may be limited.</span>
+        <strong>Preview workspace</strong>
+        <span>Release tracking is live. A few dashboard tools are still being refined.</span>
       </div>
       <div class="dev-banner-contact">
         <a href="mailto:caedcros@gmail.com" class="dev-contact-link">Contact</a>
@@ -1489,8 +2114,8 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="eyebrow">Client Workspace</span>
-      <h1>Client Dashboard</h1>
+      <span class="eyebrow">Maxcren Workspace</span>
+      <h1>Artist Dashboard</h1>
       <p>Signed in as <strong id="dashboard-email">-</strong> · Username <strong id="dashboard-username">-</strong></p>
     </div>
 
@@ -1523,8 +2148,8 @@
       <div class="sidebar-panel">
         <div class="sidebar-section">
           <span class="eyebrow">Workspace Menu</span>
-          <h2>Manage your music services from one place.</h2>
-          <p>Move from mastering to copyright and support without losing track of files, approvals, or account settings.</p>
+          <h2>Manage your release pipeline from one place.</h2>
+          <p>Track mixes, copyright filings, revisions, and files without bouncing between inboxes or one-off forms.</p>
         </div>
 
         <div class="sidebar-section">
@@ -1555,10 +2180,14 @@
         <article class="card workspace-hero">
           <div class="hero-copy">
             <div>
-              <span class="eyebrow">Client Portal</span>
-              <h2>Manage mastering, copyright, and support from one command center.</h2>
+              <span class="eyebrow">Release Overview</span>
+              <h2>Your mastering, copyright, and support flow in one release-ready workspace.</h2>
             </div>
-            <p>This view now prioritizes the same things artists look for in a professional music services platform: a clear overview, direct service entry points, and a single place to manage active work.</p>
+            <p>Scan active work, launch a new intake, and see the next approval point without chasing email threads or scattered upload links.</p>
+            <div class="hero-action-row">
+              <a class="button primary" href="mixing-mastering">Start mastering brief</a>
+              <a class="button ghost" href="copyright">Open copyright brief</a>
+            </div>
             <div class="hero-meta kpi-strip">
               <div class="hero-stat">
                 <span>Requests on file</span>
@@ -1598,7 +2227,7 @@
               aria-valuemax="100"
               aria-valuenow="0"
             >
-              <div id="overall-progress-fill" class="overall-progress-fill is-empty"></div>
+              <div id="overall-progress-fill" class="overall-progress-fill is-empty" data-progress-label="0%"></div>
             </div>
             <div class="overall-progress-meta">
               <span id="overall-progress-percent" class="overall-progress-percent">0%</span>
@@ -1612,8 +2241,8 @@
         <div class="section-heading">
           <div>
             <span class="eyebrow">Launchpad</span>
-            <h2>Start the right service flow.</h2>
-            <p>Open the dedicated service pages for full intake, or prefill a quick dashboard request when you need the team to jump in fast.</p>
+            <h2>Choose your next release move.</h2>
+            <p>Open a full service intake when you need structure, or use the dashboard for fast project support and follow-up requests.</p>
           </div>
         </div>
 

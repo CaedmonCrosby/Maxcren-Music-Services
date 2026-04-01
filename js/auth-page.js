@@ -24,6 +24,29 @@ function setMessage(element, message) {
   element.style.display = message ? "block" : "none";
 }
 
+function getAuthEmailErrorMessage(error) {
+  const rawMessage = String(error?.message || "").trim();
+  const normalizedMessage = rawMessage.toLowerCase();
+
+  if (!normalizedMessage) {
+    return "Unable to send reset email right now. Please try again.";
+  }
+
+  if (normalizedMessage.includes("email address not authorized")) {
+    return "Password reset email is not configured for general delivery yet. Supabase Auth needs a custom SMTP sender before recovery emails can reach customer inboxes.";
+  }
+
+  if (normalizedMessage.includes("rate limit") || normalizedMessage.includes("too many requests")) {
+    return "Password reset email is temporarily rate-limited. Wait a few minutes, then try again.";
+  }
+
+  if (normalizedMessage.includes("smtp") || normalizedMessage.includes("mailer") || normalizedMessage.includes("email") || normalizedMessage.includes("send")) {
+    return `${rawMessage} Check Supabase Auth SMTP settings, sender domain verification, and spam filtering.`;
+  }
+
+  return rawMessage;
+}
+
 function sanitizeNextPath(value) {
   const fallbackPath = "dashboard.html";
   const nextPath = String(value || "").trim();
@@ -144,7 +167,7 @@ async function handleForgotPassword() {
     await resetPasswordForEmail(email);
     setMessage(loginSuccess, "If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");
   } catch (error) {
-    setMessage(loginError, error.message || "Unable to send reset email right now. Please try again.");
+    setMessage(loginError, getAuthEmailErrorMessage(error));
   }
 }
 

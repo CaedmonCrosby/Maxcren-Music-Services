@@ -66,5 +66,8 @@ Apply the SQL files in `supabase/` through the Supabase SQL editor or with your 
 
 - If you see `Missing Supabase configuration`, make sure `env.js` is loaded before `js/supabase-env.js`.
 - If login works but private pages redirect, confirm the redirect URL and session cookies are working on your local host.
+- If forgot-password or signup emails do not arrive, configure Supabase Dashboard -> Authentication -> SMTP Settings. Those auth emails are not sent by the Resend-based Edge Functions in this repo.
+- If you want auth emails to come from `noreply@maxcren.com`, verify the domain with your SMTP provider and publish SPF, DKIM, and DMARC records.
+- If Supabase returns `Email address not authorized`, you are still on the default test mailer and need custom SMTP for production recipients.
 - If notification emails do not send, verify `RESEND_API_KEY` and check the Supabase function logs.
 - If admin access fails, confirm the user has `role = 'admin'` in `public.app_roles`.
