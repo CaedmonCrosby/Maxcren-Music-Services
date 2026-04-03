@@ -6,6 +6,7 @@
   const TRACKED_ATTRS = ["placeholder", "value", "aria-label", "title"];
   const BUTTON_VALUE_TYPES = new Set(["button", "submit", "reset"]);
   const SELECT_SELECTOR = "#lang-select, [data-lang-select]";
+  const HIDE_SELECTOR_ATTR = "data-i18n-hide-selector";
   const FLOATING_STYLE_ID = "i18n-floating-style";
   const FLOATING_CONTAINER_ID = "i18n-floating-controls";
   const GOOGLE_TRANSLATE_ENDPOINT = "https://translate.googleapis.com/translate_a/single";
@@ -226,6 +227,10 @@
       return existing;
     }
 
+    if (shouldHideLanguageControl()) {
+      return [];
+    }
+
     injectFloatingLanguageStyles();
 
     const container = document.createElement("div");
@@ -261,6 +266,13 @@
     syncSelectElements([select], currentLang);
 
     return [select];
+  }
+
+  function shouldHideLanguageControl() {
+    return Boolean(
+      document.documentElement?.hasAttribute(HIDE_SELECTOR_ATTR) ||
+      document.body?.hasAttribute(HIDE_SELECTOR_ATTR)
+    );
   }
 
   function injectFloatingLanguageStyles() {
@@ -823,10 +835,9 @@
     const chunkSize = 20;
     for (let index = 0; index < uniqueEntries.length; index += chunkSize) {
       const chunk = uniqueEntries.slice(index, index + chunkSize);
-      const texts = chunk.map((entry) => entry.original);
 
       try {
-        const translated = await fetchTranslations(normalizedLang, texts);
+        const translated = await fetchTranslations(normalizedLang, chunk.map((entry) => entry.original));
         translated.forEach((value, translatedIndex) => {
           const entry = chunk[translatedIndex];
           const resolved = value || entry.original;
@@ -853,25 +864,27 @@
   }
 
   async function fetchTranslations(lang, texts) {
-    const params = new URLSearchParams({
-      client: "gtx",
-      sl: "en",
-      tl: lang,
-      dt: "t",
-    });
+    return Promise.all(
+      texts.map(async (text) => {
+        const params = new URLSearchParams({
+          client: "gtx",
+          sl: "en",
+          tl: lang,
+          dt: "t",
+          q: text,
+        });
 
-    texts.forEach((text) => params.append("q", text));
+        const response = await fetch(`${GOOGLE_TRANSLATE_ENDPOINT}?${params.toString()}`);
+        if (!response.ok) {
+          throw new Error(`Translation request failed with status ${response.status}`);
+        }
 
-    const response = await fetch(`${GOOGLE_TRANSLATE_ENDPOINT}?${params.toString()}`);
-    if (!response.ok) {
-      throw new Error(`Translation request failed with status ${response.status}`);
-    }
-
-    const payload = await response.json();
-    const rows = Array.isArray(payload) && Array.isArray(payload[0]) ? payload[0] : [];
-
-    return rows.map((row) => {
-      return Array.isArray(row) && row[0] ? row[0] : "";
-    });
+        const payload = await response.json();
+        const rows = Array.isArray(payload) && Array.isArray(payload[0]) ? payload[0] : [];
+        return rows
+          .map((row) => (Array.isArray(row) && row[0] ? row[0] : ""))
+          .join("") || text;
+      })
+    );
   }
 })();

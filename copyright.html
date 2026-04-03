@@ -369,6 +369,7 @@
     .bundle-toggle {
       display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
       border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+        cursor:pointer;
     }
     .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .bundle-toggle label { margin:0; font-weight:600; color:white; }
@@ -376,6 +377,7 @@
     .ownership-confirm, .terms-confirm {
       display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
       border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+        cursor:pointer;
     }
     .ownership-confirm input, .terms-confirm input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .ownership-confirm label, .terms-confirm label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
@@ -1704,7 +1706,7 @@
             </li>
             <li data-copyright-step-indicator="2">
               <strong>Review</strong>
-              <span>Confirm contact details, bundle options, and submission authority.</span>
+                <span>Confirm contact details and submission authority.</span>
             </li>
           </ol>
         </div>
@@ -1715,7 +1717,6 @@
           <div class="intake-summary-row"><span>Release</span><strong id="copyright-summary-release">No title yet</strong></div>
           <div class="intake-summary-row"><span>Rights path</span><strong id="copyright-summary-rights">Still deciding</strong></div>
           <div class="intake-summary-row"><span>Files</span><strong id="copyright-summary-files">0 uploaded</strong></div>
-          <div class="intake-summary-row"><span>Bundle</span><strong id="copyright-summary-bundle">Copyright only</strong></div>
         </div>
 
         <div class="intake-panel">
@@ -1877,7 +1878,7 @@
             <div class="step-panel-head">
               <span>Step 3</span>
               <h3>Review and send</h3>
-              <p>Confirm how we should contact you, whether this release should also route into mixing/mastering, and that you are authorized to submit the work.</p>
+              <p>Confirm how we should contact you and that you are authorized to submit the work.</p>
             </div>
 
             <div class="field-grid two-up">
@@ -1897,21 +1898,12 @@
             </div>
 
             <div class="stacked-checks">
-              <div class="bundle-toggle">
-                <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
-                <div>
-                  <label for="bundle-checkbox">Include Mixing/Mastering Bundle</label>
-                  <small>Get professional mixing and mastering for your tracks with a 20% discount when bundled with copyright registration.</small>
-                  <small id="bundle-discount-selected" style="display:none;color:var(--accent-green);font-weight:600;">Bundle selected: your mixing/mastering add-on quote includes a 20% discount.</small>
-                </div>
-              </div>
-
-              <div class="ownership-confirm">
+              <div class="ownership-confirm" data-checkbox-card data-checkbox-target="ownership-confirm">
                 <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
                 <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no undisclosed third-party ownership claims.</label>
               </div>
 
-              <div class="terms-confirm">
+              <div class="terms-confirm" data-checkbox-card data-checkbox-target="terms-confirm">
                 <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
                 <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
               </div>
@@ -1977,7 +1969,7 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
+        Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
       </p>
 
       <!-- Newsletter Subscription -->
@@ -2101,7 +2093,7 @@
       footer_contact: "Contact",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.",    },
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",    },
     fr: {
       hero_h1: "Maxcren Music Services",
       nav_home: "Accueil",
@@ -2294,20 +2286,18 @@
   const trackCountSelect = document.getElementById('track-count');
   const copyrightFilesInput = document.getElementById('file-upload');
   const fullNameInput = document.getElementById('fullname');
-  const bundleCheckbox = document.getElementById('bundle-checkbox');
-  const bundleDiscountSelected = document.getElementById('bundle-discount-selected');
   const registrationPathSelect = document.getElementById('registration-path');
   const publicationStatusSelect = document.getElementById('publication-status');
   const copyrightSummaryPlan = document.getElementById('copyright-summary-plan');
   const copyrightSummaryRelease = document.getElementById('copyright-summary-release');
   const copyrightSummaryRights = document.getElementById('copyright-summary-rights');
   const copyrightSummaryFiles = document.getElementById('copyright-summary-files');
-  const copyrightSummaryBundle = document.getElementById('copyright-summary-bundle');
   const copyrightProgressBar = document.getElementById('copyright-progress-bar');
   const copyrightStepCopy = document.getElementById('copyright-step-copy');
   const copyrightStepPanels = Array.from(document.querySelectorAll('[data-copyright-step]'));
   const copyrightStepIndicators = Array.from(document.querySelectorAll('[data-copyright-step-indicator]'));
   const copyrightStepTabs = Array.from(document.querySelectorAll('[data-copyright-step-tab]'));
+  const checkboxCards = Array.from(document.querySelectorAll('[data-checkbox-card]'));
   const copyrightForm = document.querySelector('form[name="copyright-registration"]');
   const copyrightStepLabels = [
     'Define the filing scope',
@@ -2315,12 +2305,6 @@
     'Review and send',
   ];
   let currentCopyrightStep = 0;
-
-  function updateBundleDiscountMessage() {
-    if (!bundleCheckbox || !bundleDiscountSelected) return;
-    bundleDiscountSelected.style.display = bundleCheckbox.checked ? 'block' : 'none';
-    updateCopyrightSummary();
-  }
 
   function getFileRule(trackType) {
     if (trackType === 'single') return { min: 1, max: 1, label: 'Single Track' };
@@ -2475,10 +2459,6 @@
       const fileCount = copyrightFilesInput?.files?.length || 0;
       copyrightSummaryFiles.textContent = fileCount === 1 ? '1 file uploaded' : `${fileCount} files uploaded`;
     }
-
-    if (copyrightSummaryBundle) {
-      copyrightSummaryBundle.textContent = bundleCheckbox?.checked ? 'Copyright + mixing bundle' : 'Copyright only';
-    }
   }
 
   function validatePlanSelection() {
@@ -2631,7 +2611,22 @@
     }
   });
 
-  bundleCheckbox?.addEventListener('change', updateBundleDiscountMessage);
+  checkboxCards.forEach((card) => {
+    card.addEventListener('click', function(event) {
+      if (event.target.closest('input, label, a, button')) {
+        return;
+      }
+
+      const targetId = this.dataset.checkboxTarget;
+      const checkbox = targetId ? document.getElementById(targetId) : this.querySelector('input[type="checkbox"]');
+      if (!checkbox) {
+        return;
+      }
+
+      checkbox.click();
+    });
+  });
+
   registrationPathSelect?.addEventListener('change', updateCopyrightSummary);
   publicationStatusSelect?.addEventListener('change', updateCopyrightSummary);
   document.getElementById('artist-name')?.addEventListener('input', updateCopyrightSummary);
@@ -2710,11 +2705,6 @@
       }
     }
 
-    if (queryParams.get('bundle') === '1' && bundleCheckbox) {
-      bundleCheckbox.checked = true;
-    }
-
-    updateBundleDiscountMessage();
     updateCopyrightSummary();
     setCopyrightStep(0);
   });
@@ -2834,7 +2824,6 @@ initPublicRequestSubmission({
     const claimantSetup = String(formData.get('claimant-setup') || '').trim();
     const cowriters = String(formData.get('co-writers') || '').trim();
     const reviewPriority = String(formData.get('review-priority') || '').trim();
-    const bundle = formData.get('bundle') ? 'Yes' : 'No';
     return [
       'Source form: Copyright registration page',
       `Contact email: ${email || 'Not provided'}`,
@@ -2845,7 +2834,6 @@ initPublicRequestSubmission({
       `Claimant setup: ${claimantSetup || 'Not provided'}`,
       `Co-writers / producers: ${cowriters || 'None'}`,
       `Review priority: ${reviewPriority || 'Standard review'}`,
-      `Bundle selected: ${bundle}`,
       notes ? `Notes: ${notes}` : 'Notes: None',
     ].join('\n');
   },
