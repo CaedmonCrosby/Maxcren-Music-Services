@@ -23,6 +23,7 @@
   
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="footer-fonts.css">
   <style>
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     :root {
@@ -109,10 +110,27 @@
 
     .more-btn {
       background:none; border:none; color:var(--accent-green); font-weight:600; font-size:1rem; letter-spacing:0.01em;
-      cursor:pointer; padding:0.5rem 0.9rem; border-radius:8px; display:none; align-items:center; gap:0.35rem;
+      cursor:pointer; padding:0.5rem 0.9rem; border-radius:8px; display:none; align-items:center; gap:0.35rem; position:relative;
     }
     .more-btn:hover { background:rgba(255,255,255,0.05); }
     .more-btn[aria-expanded="true"] { background:rgba(255,255,255,0.07); }
+    .more-btn::after {
+      content:'';
+      position:absolute;
+      bottom:-6px;
+      left:0.9rem;
+      width:calc(100% - 1.8rem);
+      height:2px;
+      background:linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      transform:scaleX(0);
+      transform-origin:left center;
+      transition:transform 0.4s ease;
+    }
+    .more-btn:hover::after,
+    .more-btn[aria-expanded="true"]::after,
+    .more-btn:focus-visible::after {
+      transform:scaleX(1);
+    }
     .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:180px; z-index:1000; display:none; }
     .more-dropdown.open { display:block; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
@@ -763,120 +781,139 @@
     }
 
     /* Development Banner Styles */
+    @keyframes devBannerSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .dev-banner {
-      background: linear-gradient(135deg, var(--accent-red), var(--accent-green));
-      color: white;
-      padding: 0.75rem 1rem;
+      --dev-banner-bg: rgba(17, 20, 27, 0.94);
+      --dev-banner-border: rgba(255, 255, 255, 0.12);
+      --dev-banner-copy: #f6f8fc;
+      --dev-banner-muted: rgba(220, 227, 238, 0.86);
+      --dev-banner-icon-bg: rgba(255, 255, 255, 0.08);
+      --dev-banner-icon-border: rgba(255, 255, 255, 0.14);
+      --dev-banner-icon-color: #f0c36b;
+      width: min(400px, calc(100vw - 24px));
       position: fixed;
-      top: 20px;
+      top: calc(var(--nav-height) + 12px);
       right: 20px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      z-index: 1000;
-      max-width: 320px;
-      font-size: 0.9rem;
-      backdrop-filter: blur(12px);
+      margin: 0;
+      z-index: 1050;
+      border-radius: 18px;
+      border: 1px solid var(--dev-banner-border);
+      background: var(--dev-banner-bg);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(18px);
+      animation: devBannerSlideIn 0.28s ease-out;
+    }
+
+    .dev-banner[hidden] {
+      display: none !important;
     }
 
     .dev-banner-content {
       display: flex;
-      align-items: center;
-      gap: 1rem;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.9rem 1rem;
     }
 
-    .dev-banner-text {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .dev-banner-text strong {
-      font-size: 0.95rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .dev-banner-text span {
-      font-size: 0.85rem;
-      opacity: 0.9;
-      line-height: 1.3;
-    }
-
-    .dev-banner-contact {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
+    .dev-banner-icon {
+      width: 2rem;
+      height: 2rem;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 1px solid var(--dev-banner-icon-border);
+      background: var(--dev-banner-icon-bg);
+      color: var(--dev-banner-icon-color);
     }
 
-    .dev-banner-contact span {
-      font-size: 0.8rem;
-      opacity: 0.8;
+    .dev-banner-icon svg {
+      width: 0.95rem;
+      height: 0.95rem;
     }
 
-    .dev-contact-link {
-      background: rgba(255, 255, 255, 0.15);
-      color: white;
-      padding: 0.4rem 0.8rem;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.8rem;
-      transition: all 0.2s ease;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+    .dev-banner-copy {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: 0.3rem;
     }
 
-    .dev-contact-link:hover {
-      background: rgba(255, 255, 255, 0.25);
-      transform: translateY(-1px);
+    .dev-banner-eyebrow,
+    .dev-banner-message {
+      margin: 0;
+    }
+
+    .dev-banner-eyebrow {
+      color: var(--dev-banner-copy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .dev-banner-message {
+      color: var(--dev-banner-muted);
+      font-size: 0.93rem;
+      line-height: 1.45;
     }
 
     .dev-banner-close {
-      position: absolute;
-      top: -8px;
-      right: -8px;
-      background: var(--bg);
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      color: var(--text);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: flex;
+      width: 2rem;
+      height: 2rem;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(245, 248, 252, 0.76);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1rem;
-      font-weight: bold;
-      transition: all 0.2s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      font-size: 1.15rem;
+      line-height: 1;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
 
     .dev-banner-close:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--accent-green);
-      color: var(--accent-green);
-      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .dev-banner-close:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.35);
+      outline-offset: 2px;
+      background: rgba(255, 255, 255, 0.08);
     }
 
     @media (max-width: 768px) {
       .dev-banner {
-        top: 10px;
-        right: 10px;
-        left: 10px;
-        max-width: none;
-        padding: 0.6rem 0.8rem;
+        width: calc(100vw - 16px);
+        top: calc(var(--nav-height) + 8px);
+        right: 8px;
+        border-radius: 16px;
       }
 
       .dev-banner-content {
+        padding: 0.8rem 0.85rem;
         gap: 0.75rem;
       }
 
-      .dev-banner-contact {
-        display: none; /* Hide contact on mobile to save space */
+      .dev-banner-message {
+        font-size: 0.88rem;
       }
     }
   </style>
@@ -918,17 +955,21 @@
 </nav>
 
 <!-- Development Banner -->
-<div class="dev-banner" id="dev-banner">
+<div class="dev-banner" id="dev-banner" data-banner-key="site-development" data-dismiss-days="7" role="status" aria-live="polite">
   <div class="dev-banner-content">
-    <div class="dev-banner-text">
-      <strong>🚧 Site</strong>
-      <span>Under active development. Some features may be limited.</span>
+    <span class="dev-banner-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3L21 19H3L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M12 9V13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="12" cy="16.5" r="1" fill="currentColor"/>
+      </svg>
+    </span>
+    <div class="dev-banner-copy">
+      <p class="dev-banner-eyebrow translate" data-key="banner.site.title">Development notice</p>
+      <p class="dev-banner-message translate" data-key="banner.site.body">This website is still being developed and is not intended for public use yet.</p>
     </div>
-    <div class="dev-banner-contact">
-      <a href="mailto:caedcros@gmail.com" class="dev-contact-link">Contact</a>
-    </div>
+    <button class="dev-banner-close" aria-label="Dismiss notice" title="Dismiss notice" type="button">&times;</button>
   </div>
-  <button class="dev-banner-close" aria-label="Close banner" type="button">×</button>
 </div>
 
 <main id="main">
@@ -936,18 +977,18 @@
 <section id="home" class="hero">
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
-    <p class="hero-subline">Mastering • Mixing • Copyright Filing</p>
+    <p class="hero-subline translate" data-key="hero_subline">Mastering • Mixing • Copyright Filing</p>
     <p class="translate" data-key="hero_p">Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied — unlimited revisions, zero upfront cost.</p>
     <div class="hero-buttons">
       <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Choose Your Service</a>
       <a href="about" class="btn btn-learn translate" data-key="btn_about">About us</a>
     </div>
     <div class="hero-highlights">
-      <span class="hero-highlight">&#10003; 95% Client Satisfaction Rate</span>
-      <span class="hero-highlight">&#10003; Human Mastering</span>
-      <span class="hero-highlight">&#10003; Free revisions included</span>
-      <span class="hero-highlight">&#10003; No upfront payment</span>
-      <span class="hero-highlight">&#10003; ~48 hr average turnaround</span>
+      <span class="hero-highlight translate" data-key="hero_highlight_satisfaction">&#10003; 95% Client Satisfaction Rate</span>
+      <span class="hero-highlight translate" data-key="hero_highlight_human">&#10003; Human Mastering</span>
+      <span class="hero-highlight translate" data-key="hero_highlight_revisions">&#10003; Unlimited revisions</span>
+      <span class="hero-highlight translate" data-key="hero_highlight_payment">&#10003; No upfront payment</span>
+      <span class="hero-highlight translate" data-key="hero_highlight_turnaround">&#10003; ~48 hr average turnaround</span>
     </div>
   </div>
 </section>
@@ -1290,7 +1331,7 @@
 
     <div class="support-footer-links">
       <div>
-        <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">HELP & SUPPORT</h4>
+        <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Help & Support</h4>
         <ul style="list-style:none; padding:0; margin:0;">
           <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
@@ -1299,7 +1340,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_legal" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">LEGAL</h4>
+        <h4 class="translate" data-key="footer_legal" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Legal</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="privacy-policy" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
           <li><a href="terms-of-service" class="footer-link">Terms of Service</a></li>
@@ -1307,7 +1348,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">COMPANY</h4>
+        <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Company</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
           <li><a href="jobs" class="footer-link">Jobs</a></li>
@@ -1315,7 +1356,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">SERVICES</h4>
+        <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Services</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="mixing-mastering" class="footer-link translate" data-key="footer_mixing">Audio Mixing & Mastering</a></li>
           <li><a href="copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
@@ -1394,7 +1435,13 @@
 const translations = window.translations = {
   en: {
     hero_h1: "Maxcren Music Services",
+    hero_subline: "Mastering • Mixing • Copyright Filing",
     hero_p: "Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied — unlimited revisions, zero upfront cost.",
+    hero_highlight_satisfaction: "✓ 95% Client Satisfaction Rate",
+    hero_highlight_human: "✓ Human Mastering",
+    hero_highlight_revisions: "✓ Unlimited revisions",
+    hero_highlight_payment: "✓ No upfront payment",
+    hero_highlight_turnaround: "✓ ~48 hr average turnaround",
     btn_submit: "Submit for Mastering",
     btn_about: "About us",
     account_btn: "Account",
@@ -1425,7 +1472,13 @@ const translations = window.translations = {
   },
   fr: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Services professionnels de mastering et production musicale par le pianiste/compositeur Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",
+    hero_subline: "Mastering • Mixage • Dépôt de droits d'auteur",
+    hero_p: "Envoyez votre morceau. Nous le masterisons jusqu'à ce qu'il corresponde exactement à votre vision. Vous ne payez que lorsque vous êtes entièrement satisfait : 1 révision gratuite sans abonnement, 3 avec abonnement, sans paiement à l'avance.",
+    hero_highlight_satisfaction: "✓ Taux de satisfaction client de 95 %",
+    hero_highlight_human: "✓ Mastering humain",
+    hero_highlight_revisions: "✓ 1 révision gratuite sans abonnement, 3 avec abonnement",
+    hero_highlight_payment: "✓ Aucun paiement à l'avance",
+    hero_highlight_turnaround: "✓ Délai moyen d'environ 48 h",
     btn_submit: "Soumettre pour Mastering",
     btn_about: "À propos de nous",
     account_btn: "Compte",
@@ -1452,11 +1505,17 @@ const translations = window.translations = {
     footer_mixing: "Mixage & Mastering Audio",
     footer_copyright_service: "Enregistrement de droits d'auteur",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance."
+    footer_tagline: "Mastering professionnel par Maxcren Music Services. 1 révision gratuite sans abonnement, 3 avec abonnement, aucun paiement à l'avance."
   },
   es: {
     hero_h1: "Maxcren Music Services",
+    hero_subline: "Mastering • Mezcla • Registro de derechos de autor",
     hero_p: "Servicios profesionales de mastering y producción musical por el pianista/compositor Maxcren Music Services. 1 revisión gratuita sin suscripción, 3 con suscripción, sin pago por adelantado.",
+    hero_highlight_satisfaction: "✓ 95 % de satisfacción del cliente",
+    hero_highlight_human: "✓ Mastering humano",
+    hero_highlight_revisions: "✓ 1 revisión gratuita sin suscripción, 3 con suscripción",
+    hero_highlight_payment: "✓ Sin pago por adelantado",
+    hero_highlight_turnaround: "✓ Tiempo medio de entrega de ~48 h",
     btn_submit: "Enviar para Mastering",
     btn_about: "Sobre nosotros",
     account_btn: "Cuenta",
@@ -1487,7 +1546,13 @@ const translations = window.translations = {
   },
   de: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Professionelles Musik-Mastering und Produktion von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",
+    hero_subline: "Mastering • Mixing • Urheberrechtseinreichung",
+    hero_p: "Sende deinen Track ein. Wir mastern ihn so lange, bis er genau deiner Vision entspricht. Du zahlst erst, wenn du vollständig zufrieden bist — 1 kostenlose Revision ohne Abo, 3 mit Abo, keine Vorauszahlung.",
+    hero_highlight_satisfaction: "✓ 95 % Kundenzufriedenheitsrate",
+    hero_highlight_human: "✓ Menschliches Mastering",
+    hero_highlight_revisions: "✓ 1 kostenlose Revision ohne Abo, 3 mit Abo",
+    hero_highlight_payment: "✓ Keine Vorauszahlung",
+    hero_highlight_turnaround: "✓ Durchschnittliche Bearbeitungszeit: ca. 48 Stunden",
     btn_submit: "Für Mastering einreichen",
     btn_about: "Über uns",
     account_btn: "Konto",
@@ -1514,11 +1579,17 @@ const translations = window.translations = {
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright-Registrierung",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Professionelles Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung."
+    footer_tagline: "Professionelles Mastering von Maxcren Music Services. 1 kostenlose Revision ohne Abo, 3 mit Abo, keine Vorauszahlung."
   },
   it: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Servizi professionali di mastering e produzione musicale del pianista/compositore Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",
+    hero_subline: "Mastering • Mixaggio • Deposito copyright",
+    hero_p: "Invia il tuo brano. Lo masterizziamo finché non corrisponde esattamente alla tua visione. Paghi solo quando sei completamente soddisfatto: 1 revisione gratuita senza abbonamento, 3 con abbonamento, nessun pagamento anticipato.",
+    hero_highlight_satisfaction: "✓ Tasso di soddisfazione clienti del 95%",
+    hero_highlight_human: "✓ Mastering umano",
+    hero_highlight_revisions: "✓ 1 revisione gratuita senza abbonamento, 3 con abbonamento",
+    hero_highlight_payment: "✓ Nessun pagamento anticipato",
+    hero_highlight_turnaround: "✓ Tempo medio di consegna di circa 48 ore",
     btn_submit: "Invia per Mastering",
     btn_about: "Chi siamo",
     account_btn: "Account",
@@ -1545,7 +1616,7 @@ const translations = window.translations = {
     footer_mixing: "Mixaggio & Mastering Audio",
     footer_copyright_service: "Registrazione del copyright",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato."
+    footer_tagline: "Mastering professionale di Maxcren Music Services. 1 revisione gratuita senza abbonamento, 3 con abbonamento, nessun pagamento anticipato."
   }
 };
 
@@ -1666,30 +1737,6 @@ const translations = window.translations = {
   }
 })();
 
-// Development Banner Close Functionality
-document.addEventListener('DOMContentLoaded', function() {
-  const devBanner = document.querySelector('.dev-banner');
-  const closeButton = document.querySelector('.dev-banner-close');
-
-  if (closeButton && devBanner) {
-    closeButton.addEventListener('click', function() {
-      devBanner.style.display = 'none';
-    });
-  }
-
-  // Check if banner was previously closed
-  if (localStorage.getItem('dev-banner-closed') === 'true') {
-    devBanner.style.display = 'none';
-  }
-
-  // Save banner closed state
-  if (closeButton && devBanner) {
-    closeButton.addEventListener('click', function() {
-      localStorage.setItem('dev-banner-closed', 'true');
-    });
-  }
-});
-
 document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
   e.preventDefault();
   document.getElementById('feedbackModal').classList.add('active');
@@ -1697,6 +1744,7 @@ document.getElementById('footer-feedback')?.addEventListener('click', function(e
 </script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/dev-banner.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
 <script type="module">

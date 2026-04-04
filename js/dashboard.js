@@ -1411,21 +1411,6 @@ function bindEvents() {
     }
   });
 
-  // Banner close functionality
-  const devBanner = document.getElementById("dev-banner");
-  const devBannerClose = document.querySelector(".dev-banner-close");
-  if (devBanner && devBannerClose) {
-    // Check if banner was previously dismissed
-    const bannerDismissed = localStorage.getItem("dev-banner-dismissed");
-    if (bannerDismissed) {
-      devBanner.style.display = "none";
-    } else {
-      devBannerClose.addEventListener("click", () => {
-        devBanner.style.display = "none";
-        localStorage.setItem("dev-banner-dismissed", "true");
-      });
-    }
-  }
 }
 
 async function init() {

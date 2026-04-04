@@ -86,7 +86,8 @@
         flex: 1 1 auto;
         width: auto !important;
         flex-wrap: nowrap !important;
-        overflow: hidden;
+        overflow-x: hidden;
+        overflow-y: visible;
       }
 
       nav[data-mobile-overflow-nav="true"] .nav-links a {

@@ -23,6 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="footer-fonts.css">
   <style>
     :root {
       --bg: #0f0f0f;
@@ -80,8 +81,11 @@
     .logout { color:#ff6b6b !important; }
     .logout:hover { color:#ff8787 !important; }
 
-    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
-    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; position:relative; }
+    .more-btn::after { content:''; position:absolute; bottom:-6px; left:1rem; width:calc(100% - 2rem); height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transform:scaleX(0); transform-origin:left center; transition:transform 0.4s ease; }
+    .more-btn:hover::after, .more-btn[aria-expanded="true"]::after, .more-btn:focus-visible::after { transform:scaleX(1); }
+    .more-dropdown a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
+    .more-dropdown a:hover::after { width: 100%; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
@@ -324,7 +328,7 @@
 
     <div class="support-footer-links">
       <div>
-        <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">HELP & SUPPORT</h4>
+        <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Help & Support</h4>
         <ul style="list-style:none; padding:0; margin:0;">
           <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
@@ -333,7 +337,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_legal" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">LEGAL</h4>
+        <h4 class="translate" data-key="footer_legal" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Legal</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="privacy-policy" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
           <li><a href="terms-of-service" class="footer-link">Terms of Service</a></li>
@@ -341,7 +345,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">COMPANY</h4>
+        <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Company</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
           <li><a href="jobs" class="footer-link">Jobs</a></li>
@@ -349,7 +353,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">SERVICES</h4>
+        <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Services</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="mixing-mastering" class="footer-link translate" data-key="footer_mixing">Audio Mixing & Mastering</a></li>
           <li><a href="copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
