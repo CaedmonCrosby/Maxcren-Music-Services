@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Learn about Maxcren Music Services: professional music mastering and production with unlimited revisions. No upfront payment, pay only when satisfied.">
+  <meta name="description" content="Learn about Maxcren Music Services: professional music mastering and production with 1 free revision without subscription, 3 with subscription. No upfront payment, pay only when satisfied.">
   <meta name="keywords" content="music mastering, professional mastering, audio mastering, music production, Maxcren Music Services">
   <meta property="og:title" content="About Maxcren Music Services | Professional Mastering and Production">
   <meta property="og:description" content="Learn how Maxcren Music Services handles mastering, production support, and client delivery.">
@@ -23,7 +23,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="footer-fonts.css">
   <style>
     :root {
       --bg: #0f0f0f;
@@ -81,11 +80,8 @@
     .logout { color:#ff6b6b !important; }
     .logout:hover { color:#ff8787 !important; }
 
-    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; position:relative; }
-    .more-btn::after { content:''; position:absolute; bottom:-6px; left:1rem; width:calc(100% - 2rem); height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transform:scaleX(0); transform-origin:left center; transition:transform 0.4s ease; }
-    .more-btn:hover::after, .more-btn[aria-expanded="true"]::after, .more-btn:focus-visible::after { transform:scaleX(1); }
-    .more-dropdown a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
-    .more-dropdown a:hover::after { width: 100%; }
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
@@ -178,13 +174,13 @@
 
 
 <nav id="nav" role="navigation">
-  <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
+  <a href="index" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
   <div class="nav-links-wrapper">
     <div class="nav-links" id="main-nav-links">
-      <a href="index.html" class="translate" data-key="nav_home">Home</a>
-      <a href="mixing-mastering.html" class="translate" data-key="nav_submit">Mixing/Mastering</a>
-      <a href="about.html" class="translate" data-key="nav_why">About us</a>
-      <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright</a>
+      <a href="index" class="translate" data-key="nav_home">Home</a>
+      <a href="mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
+      <a href="about" class="translate" data-key="nav_why">About us</a>
+      <a href="copyright" class="translate" data-key="nav_copyright">Copyright</a>
     </div>
     <button class="more-btn" id="more-btn" aria-label="More menu">More &#9660;</button>
     <div class="more-dropdown" id="more-dropdown"></div>
@@ -201,7 +197,7 @@
       <i class="fa-regular fa-circle-user"></i>
     </button>
     <div id="account-dropdown" class="account-dropdown">
-      <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Dashboard</a>
+      <a href="dashboard" id="manage-account-link" class="dropdown-item">Dashboard</a>
       <hr class="dropdown-divider">
       <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
     </div>
@@ -243,7 +239,7 @@
   <h2>Service Breakdown: Mastering</h2>
   <p>Mastering is the final technical filter between your mix and the world. It's not about making music "loud" — it's about making your mix transparent, translatable, and competitive. We ensure your track performs well on Spotify's loudness normalization, punches on big speakers, and feels intimate on headphones all at the same time.</p>
   <p>The process begins with a full critical listen of your mix in our treated monitoring environment. We identify where the mix sits tonally, check for phase issues, evaluate stereo width, and note any dynamic inconsistencies. From there, we apply surgical processing: EQ shaping, multiband compression, limiting, and metering calibration to loudness standards like LUFS targets for streaming.</p>
-  <p>You get multiple revision rounds at no extra cost. The goal is not our idea of perfect — it's your satisfaction. If the master doesn't feel right after your first listen, we adjust. Unlimited revisions mean we keep working until the outcome matches your vision.</p>
+  <p>You get multiple revision rounds at no extra cost. The goal is not our idea of perfect — it's your satisfaction. If the master doesn't feel right after your first listen, we adjust. 1 free revision without subscription, 3 with subscription means we keep working until the outcome matches your vision.</p>
   <p>Deliverables are prepared for every modern format: streaming masters, mastered for iTunes, vinyl-ready premaster files, and spatial audio versions when applicable. We provide metadata guidance so your release reaches distributors correctly and your work gets tagged properly across platforms.</p>
   <div style="margin:1.2rem 0 2.6rem;">
     <a href="mixing-mastering" class="btn btn-submit" style="text-decoration:none;">Open Mastering Packages</a>
@@ -253,7 +249,7 @@
   <p>Mixing plus mastering is the full journey: from raw stems to release-ready master in one cohesive workflow. We start by importing your stems, establishing gain structure, and building a clear foundation for every element. Vocals sit properly in the stereo field, low-end stays tight and controlled, and each instrument has space without clashing.</p>
   <p>The mixing phase includes critical element balance, compression and EQ for clarity and tone, panning and delay for depth, and automation for dynamic interest. We listen for frequency buildup, phase alignment, and dynamic consistency. The goal is not over-polishing — it's clarity, energy, and intent.</p>
   <p>Once you approve the mix, we transition to mastering without losing context. We already know the source material, the arrangement, and your aesthetic. This continuity means the master is built specifically for your mix, not applied generically afterward. The result is cohesion and confidence across every listening platform.</p>
-  <p>Like our mastering service, mixing plus mastering includes unlimited revisions until you are satisfied. You also get stem export options, DDP files, and format variations so you can adapt your release to different platforms without starting over.</p>
+  <p>Like our mastering service, mixing plus mastering includes 1 free revision without subscription, 3 with subscription until you are satisfied. You also get stem export options, DDP files, and format variations so you can adapt your release to different platforms without starting over.</p>
   <div style="margin:1.2rem 0 2.6rem;">
     <a href="mixing-mastering" class="btn btn-submit" style="text-decoration:none;">Compare Mixing + Mastering Plans</a>
   </div>
@@ -297,7 +293,7 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.
+        Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
       </p>
 
       <!-- Newsletter Subscription -->
@@ -306,7 +302,7 @@
         <p style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get the latest updates on our services and music production tips.
         </p>
-        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+        <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
           <input
             type="email"
             id="footer-newsletter-email"
@@ -328,7 +324,7 @@
 
     <div class="support-footer-links">
       <div>
-        <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Help & Support</h4>
+        <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">HELP & SUPPORT</h4>
         <ul style="list-style:none; padding:0; margin:0;">
           <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
@@ -337,7 +333,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_legal" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Legal</h4>
+        <h4 class="translate" data-key="footer_legal" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">LEGAL</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="privacy-policy" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
           <li><a href="terms-of-service" class="footer-link">Terms of Service</a></li>
@@ -345,7 +341,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Company</h4>
+        <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">COMPANY</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
           <li><a href="jobs" class="footer-link">Jobs</a></li>
@@ -353,7 +349,7 @@
       </div>
 
       <div>
-        <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Services</h4>
+        <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">SERVICES</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="mixing-mastering" class="footer-link translate" data-key="footer_mixing">Audio Mixing & Mastering</a></li>
           <li><a href="copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
@@ -436,7 +432,7 @@
       footer_contact: "Contact",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professional mastering by Maxcren Music Services. Unlimited revisions, no upfront payment.",      learn_h1: "Why Professional Mastering Matters",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.",      learn_h1: "Why Professional Mastering Matters",
       learn_p1: "In today\u2019s streaming-dominated music landscape, where millions of tracks compete for listener attention, the difference between a good recording and a truly impactful release often comes down to one critical step: professional mastering.",
       learn_p2: "Many artists invest significant time and resources in writing, performing, and mixing their music\u2014yet overlook mastering, assuming it\u2019s optional or that automated tools suffice. This is a costly mistake. Professional mastering is not a luxury; it\u2019s essential for achieving the polish, competitiveness, and emotional resonance that modern audiences expect.",
       learn_h2_1: "What Is Mixing and Mastering\u2014and Why the Distinction Matters",
@@ -463,7 +459,7 @@
       learn_li10: "Detailed critical listening by experienced engineers",
       learn_li11: "Precise analog and digital processing tailored to your music",
       learn_li12: "Multiple rounds of refinement and quality checks",
-      learn_li13: "Unlimited revisions until you\u2019re completely satisfied",
+      learn_li13: "1 free revision without subscription, 3 with subscription until you\u2019re completely satisfied",
       learn_li14: "Founded by Maxcren Music Services\u2014musical understanding built in",
       learn_p11: "We don\u2019t just make your track louder\u2014we make it better.",
       learn_h2_5: "Ready to Elevate Your Music?",
@@ -601,7 +597,7 @@
       footer_contact: "Kontakt",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright-Registrierung",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professionelles humanes Mastering von Maxcren Music Services. Unbegrenzte Revisionen, keine Vorauszahlung.",      learn_h1: "Warum professionelles Mastering wichtig ist",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professionelles humanes Mastering von Maxcren Music Services. 1 kostenlose Revision ohne Abonnement, 3 mit Abonnement, keine Vorauszahlung.",      learn_h1: "Warum professionelles Mastering wichtig ist",
       learn_p1: "In der heutigen Streaming-dominierten Musiklandschaft, in der Millionen von Tracks um die Aufmerksamkeit der Zuh\u00f6rer konkurrieren, macht der Unterschied zwischen einer guten Aufnahme und einer wirklich einflussreichen Ver\u00f6ffentlichung oft einen entscheidenden Schritt aus: professionelles Mastering.",
       learn_p2: "Viele K\u00fcnstler investieren erhebliche Zeit und Ressourcen in das Schreiben, Auff\u00fchren und Mischen ihrer Musik \u2014 \u00fcbersehen jedoch das Mastering, unter der Annahme, dass es optional ist oder automatisierte Tools ausreichen. Das ist ein kostspieliger Fehler. Professionelles Mastering ist kein Luxus; es ist essenziell, um den Glanz, die Wettbewerbsf\u00e4higkeit und die emotionale Resonanz zu erreichen, die moderne Zuh\u00f6rer erwarten.",
       learn_h2_1: "Was ist Mixing und Mastering \u2014 und warum die Unterscheidung wichtig ist",
@@ -656,7 +652,7 @@
       footer_contact: "Contatto",
       footer_mixing: "Mixaggio & Mastering Audio",
       footer_copyright_service: "Registrazione del copyright",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Mastering umano professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",      learn_h1: "Perch\u00e9 il mastering professionale \u00e8 importante",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Mastering umano professionale di Maxcren Music Services. 1 revisione gratuita senza abbonamento, 3 con abbonamento, nessun pagamento anticipato.",      learn_h1: "Perch\u00e9 il mastering professionale \u00e8 importante",
       learn_p1: "Nel paesaggio musicale dominato dallo streaming di oggi, dove milioni di tracce competono per l'attenzione degli ascoltatori, la differenza tra una buona registrazione e un'uscita veramente impattante spesso si riduce a un passo critico: il mastering professionale.",
       learn_p2: "Molti artisti investono tempo e risorse significative nello scrivere, eseguire e mixare la loro musica, ma trascurano il mastering, assumendo che sia opzionale o che gli strumenti automatizzati siano sufficienti. Questo \u00e8 un errore costoso. Il mastering professionale non \u00e8 un lusso; \u00e8 essenziale per raggiungere la lucidatura, la competitivit\u00e0 e la risonanza emotiva che il pubblico moderno si aspetta.",
       learn_h2_1: "Cos'\u00e8 il mixing e il mastering \u2014 e perch\u00e9 la distinzione \u00e8 importante",

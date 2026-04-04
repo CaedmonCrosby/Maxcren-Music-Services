@@ -79,38 +79,6 @@ const CHECKPOINT_STAGES = {
 
 const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
 
-function getDashboardLanguage() {
-  if (window.i18n?.getLanguage) {
-    return window.i18n.getLanguage();
-  }
-
-  return document.documentElement.lang || localStorage.getItem("lang") || "en";
-}
-
-async function getDashboardText(key, fallbackText, vars) {
-  if (window.i18n?.tAsync) {
-    return window.i18n.tAsync(`dashboard.${key}`, fallbackText, vars);
-  }
-
-  return String(fallbackText || "").replace(/\{(\w+)\}/g, (_, token) => {
-    return Object.prototype.hasOwnProperty.call(vars || {}, token) ? String(vars[token]) : `{${token}}`;
-  });
-}
-
-function resetManagedButtonLabels() {
-  [
-    elements.ticketForm?.querySelector('button[type="submit"]'),
-    elements.profileForm?.querySelector('button[type="submit"]'),
-    elements.notesSaveButton,
-    elements.notesClearButton,
-    elements.dashboardFeedbackSubmit,
-  ].forEach((button) => {
-    if (button) {
-      delete button.dataset.idleLabel;
-    }
-  });
-}
-
 const elements = {
   adminLink: document.getElementById("admin-link"),
   dashboardFeedbackFeedback: document.getElementById("dashboard-feedback-feedback"),
@@ -160,8 +128,6 @@ const state = {
   notesStorageMode: "cloud",
   newsletterToggleInFlight: false,
   lastNewsletterToggleAt: 0,
-  newsletterSubscription: undefined,
-  translationRefreshReady: false,
 };
 
 function setFeedback(element, message, isError = false) {
@@ -172,11 +138,11 @@ function setFeedback(element, message, isError = false) {
   element.classList.toggle("error", Boolean(message && isError));
 }
 
-function setButtonLoading(button, loading, loadingLabel = "Working...") {
+function setButtonLoading(button, loading, idleLabel, loadingLabel = "Working...") {
   if (!button) return;
 
   if (!button.dataset.idleLabel) {
-    button.dataset.idleLabel = button.textContent || "";
+    button.dataset.idleLabel = idleLabel || button.textContent || "";
   }
 
   button.disabled = Boolean(loading);
@@ -191,9 +157,9 @@ function setDashboardFeedback(message, isError = false) {
   element.classList.toggle("error", Boolean(message && isError));
 }
 
-async function showLogoutMessage() {
+function showLogoutMessage() {
   const message = document.createElement("div");
-  message.textContent = await getDashboardText("logout.success", "Logged out successfully");
+  message.textContent = "Logged out successfully";
   message.style.cssText = `
     position: fixed;
     top: 20px;
@@ -224,7 +190,7 @@ async function showLogoutMessage() {
 
 function formatDate(value, options) {
   if (!value) return "-";
-  return new Date(value).toLocaleString(getDashboardLanguage(), options);
+  return new Date(value).toLocaleString(undefined, options);
 }
 
 function formatCategory(value) {
@@ -933,7 +899,7 @@ async function handleTicketSubmit(event) {
   let attachmentPath = null;
 
   try {
-    setButtonLoading(submitButton, true, await getDashboardText("ticket.submitting", "Submitting..."));
+    setButtonLoading(submitButton, true, "Submit request", "Submitting...");
 
     if (file) {
       try {
@@ -971,7 +937,7 @@ async function handleTicketSubmit(event) {
   } catch (error) {
     setFeedback(elements.ticketFeedback, error.message || "Unable to submit request.", true);
   } finally {
-    setButtonLoading(submitButton, false);
+    setButtonLoading(submitButton, false, "Submit request");
   }
 }
 
@@ -988,7 +954,7 @@ async function handleProfileSave(event) {
   const allowedContacts = new Set(["email", "email_portal", "portal"]);
 
   try {
-    setButtonLoading(submitButton, true, await getDashboardText("profile.saving", "Saving..."));
+    setButtonLoading(submitButton, true, "Save profile", "Saving...");
 
     await upsertProfile(state.currentUser.id, {
       full_name: String(formData.get("full_name") || "").trim() || null,
@@ -1002,14 +968,12 @@ async function handleProfileSave(event) {
   } catch (error) {
     setFeedback(elements.profileFeedback, error.message || "Unable to save profile.", true);
   } finally {
-    setButtonLoading(submitButton, false);
+    setButtonLoading(submitButton, false, "Save profile");
   }
 }
 
 function renderNewsletterState(subscription) {
   if (!elements.newsletterStatus) return;
-
-  state.newsletterSubscription = subscription || null;
 
   if (!subscription) {
     elements.newsletterStatus.textContent = "Status: Not subscribed";
@@ -1079,7 +1043,7 @@ async function handleSaveNote() {
   }
 
   try {
-    setButtonLoading(elements.notesSaveButton, true, await getDashboardText("notes.saving", "Saving..."));
+    setButtonLoading(elements.notesSaveButton, true, "Save note", "Saving...");
 
     if (state.notesStorageMode === "cloud" && state.currentUser) {
       const createdNote = await createDashboardNote(state.currentUser.id, value);
@@ -1114,7 +1078,7 @@ async function handleSaveNote() {
       true
     );
   } finally {
-    setButtonLoading(elements.notesSaveButton, false);
+    setButtonLoading(elements.notesSaveButton, false, "Save note");
   }
 }
 
@@ -1153,7 +1117,7 @@ async function handleClearNotes() {
   }
 
   try {
-    setButtonLoading(elements.notesClearButton, true, await getDashboardText("notes.clearing", "Clearing..."));
+    setButtonLoading(elements.notesClearButton, true, "Clear all", "Clearing...");
 
     if (state.notesStorageMode === "cloud" && state.currentUser) {
       await clearDashboardNotes(state.currentUser.id);
@@ -1174,7 +1138,7 @@ async function handleClearNotes() {
       true
     );
   } finally {
-    setButtonLoading(elements.notesClearButton, false);
+    setButtonLoading(elements.notesClearButton, false, "Clear all");
   }
 }
 
@@ -1186,32 +1150,12 @@ function setActiveSidebarLink(sectionId) {
   });
 }
 
-async function applyRequestPreset(button) {
+function applyRequestPreset(button) {
   if (!button) return;
 
   const category = button.dataset.requestCategory || "";
-  let title = button.dataset.requestTitle || "";
-  let description = button.dataset.requestDescription || "";
-
-  if (category === "mixing") {
-    title = await getDashboardText("preset.mastering.title", "Mastering request");
-    description = await getDashboardText(
-      "preset.mastering.description",
-      "I need help with mastering. Here is the track status, reference direction, and delivery timeline."
-    );
-  } else if (category === "copyright") {
-    title = await getDashboardText("preset.copyright.title", "Copyright registration request");
-    description = await getDashboardText(
-      "preset.copyright.description",
-      "I need copyright registration support. Here are the songs, ownership details, and filing notes."
-    );
-  } else if (category === "technical") {
-    title = await getDashboardText("preset.support.title", "Project support request");
-    description = await getDashboardText(
-      "preset.support.description",
-      "I need help with an existing project or delivery. Here is the issue, what I have already checked, and the deadline."
-    );
-  }
+  const title = button.dataset.requestTitle || "";
+  const description = button.dataset.requestDescription || "";
 
   if (category && elements.ticketCategory) {
     elements.ticketCategory.value = category;
@@ -1282,21 +1226,9 @@ function bindEvents() {
   elements.profileForm?.addEventListener("submit", handleProfileSave);
   bindSectionNavigation();
 
-  window.addEventListener("i18n:languagechange", () => {
-    if (!state.translationRefreshReady) {
-      return;
-    }
-
-    resetManagedButtonLabels();
-    updateNotesSyncStatus();
-    renderRequests(state.requests);
-    renderNotes();
-    renderNewsletterState(state.newsletterSubscription);
-  });
-
   elements.requestPresetButtons.forEach((button) => {
-    button.addEventListener("click", async () => {
-      await applyRequestPreset(button);
+    button.addEventListener("click", () => {
+      applyRequestPreset(button);
     });
   });
 
@@ -1332,7 +1264,7 @@ function bindEvents() {
 
   elements.logoutButton?.addEventListener("click", async () => {
     await signOut();
-    await showLogoutMessage();
+    showLogoutMessage();
     setTimeout(() => {
       window.location.href = "index.html";
     }, 500);
@@ -1382,9 +1314,8 @@ function bindEvents() {
       return;
     }
 
-    const sendingText = await getDashboardText("feedback.sending", "Sending...");
-    setDashboardFeedback(sendingText);
-    setButtonLoading(elements.dashboardFeedbackSubmit, true, sendingText);
+    setDashboardFeedback("Sending...");
+    setButtonLoading(elements.dashboardFeedbackSubmit, true, "Send feedback", "Sending...");
 
     try {
       const formData = new FormData(elements.dashboardFeedbackForm);
@@ -1407,10 +1338,9 @@ function bindEvents() {
     } catch (error) {
       setDashboardFeedback(error.message || "Unable to send feedback right now.", true);
     } finally {
-      setButtonLoading(elements.dashboardFeedbackSubmit, false);
+      setButtonLoading(elements.dashboardFeedbackSubmit, false, "Send feedback");
     }
   });
-
 
   // Banner close functionality
   const devBanner = document.getElementById("dev-banner");
@@ -1420,8 +1350,9 @@ function bindEvents() {
       devBanner.style.display = "none";
     });
   }
+}
+
 async function init() {
-  resetManagedButtonLabels();
   bindEvents();
 
   const session = await requireAuth("auth.html");
@@ -1437,8 +1368,6 @@ async function init() {
   }
 
   const results = await Promise.allSettled([loadProfile(), loadRequests(), refreshNewsletterState(), loadNotes()]);
-
-  state.translationRefreshReady = true;
 
   if (results[0].status === "rejected") {
     setFeedback(elements.profileFeedback, results[0].reason?.message || "Unable to load profile.", true);
