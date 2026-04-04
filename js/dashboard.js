@@ -1411,8 +1411,15 @@ function bindEvents() {
     }
   });
 
-}
 
+  // Banner close functionality
+  const devBanner = document.getElementById("dev-banner");
+  const devBannerClose = document.querySelector(".dev-banner-close");
+  if (devBanner && devBannerClose) {
+    devBannerClose.addEventListener("click", () => {
+      devBanner.style.display = "none";
+    });
+  }
 async function init() {
   resetManagedButtonLabels();
   bindEvents();
