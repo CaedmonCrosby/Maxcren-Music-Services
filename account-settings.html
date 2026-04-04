@@ -959,9 +959,9 @@
 </head>
 <body>
   <header class="topbar">
-    <a href="index" class="brand brand-link" aria-label="Go to Maxcren Music Services home page">Maxcren Music Services</a>
+    <a href="index.html" class="brand brand-link" aria-label="Go to Maxcren Music Services home page">Maxcren Music Services</a>
     <div class="topbar-actions">
-      <a href="dashboard" class="button ghost">Back to Dashboard</a>
+      <a href="dashboard.html" class="button ghost">Back to Dashboard</a>
       <button id="sign-out-btn" class="button ghost" type="button">Sign out</button>
     </div>
   </header>
@@ -1265,7 +1265,7 @@
         <div class="card-head">
           <div>
             <h2>Refer and Earn</h2>
-            <p>Share Maxcren with artists in your network and unlock rewards.</p>
+            <p>Share Maxcren with artists in your network and earn 20% commission on their first service.</p>
           </div>
         </div>
 
@@ -1278,10 +1278,50 @@
             <label>Referral link</label>
             <input id="referral-link" type="text" readonly style="opacity: 0.75;">
           </div>
+          <div class="field">
+            <label>Total referrals</label>
+            <input id="referral-count" type="text" value="0" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Earned credits</label>
+            <input id="earned-credits" type="text" value="$0.00" readonly style="opacity: 0.75;">
+          </div>
         </div>
 
         <div class="actions">
           <button id="copy-referral-btn" class="button ghost" type="button">Copy Referral Link</button>
+          <button id="share-twitter-btn" class="button ghost" type="button">Share on Twitter</button>
+          <button id="share-facebook-btn" class="button ghost" type="button">Share on Facebook</button>
+        </div>
+
+        <div class="referral-history" style="margin-top: 2rem;">
+          <h3>Referral History</h3>
+          <div id="referral-history-table" class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Referred User</th>
+                  <th>Status</th>
+                  <th>Earned</th>
+                </tr>
+              </thead>
+              <tbody id="referral-history-body">
+                <tr>
+                  <td colspan="4" style="text-align: center; color: var(--text-soft);">No referrals yet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="leaderboard" style="margin-top: 2rem;">
+          <h3>Top Referrers</h3>
+          <div id="leaderboard-list">
+            <div class="leaderboard-item">
+              <span>Loading...</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1382,7 +1422,6 @@
 
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
-  <script src="js/translations.js"></script>
   <script type="module" src="js/account-settings.js"></script>
 </body>
 </html>

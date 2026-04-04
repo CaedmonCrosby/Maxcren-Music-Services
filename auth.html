@@ -476,6 +476,14 @@
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
   <script src="js/translations.js"></script>
+  <script>
+    // Handle referral parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const refCode = urlParams.get('ref');
+    if (refCode) {
+      localStorage.setItem('referralCode', refCode);
+    }
+  </script>
   <script type="module" src="js/auth-page.js"></script>
 </body>
 </html>

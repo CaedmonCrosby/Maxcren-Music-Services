@@ -187,8 +187,11 @@ async function handleSignup(event) {
     return;
   }
 
+  // Get referral code from localStorage
+  const referralCode = localStorage.getItem('referralCode');
+
   try {
-    const result = await signUpWithEmail({ email, password, username });
+    const result = await signUpWithEmail({ email, password, username, referralCode });
 
     if (result.session) {
       window.location.href = getNextPath();

@@ -448,12 +448,12 @@
       display: grid;
       gap: 0.8rem;
       padding: 0.85rem 0.95rem 0.95rem;
-      border: 1px solid rgba(133, 165, 204, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 22px;
       background:
-        radial-gradient(circle at 10% -20%, rgba(36, 166, 255, 0.2), transparent 35%),
+        radial-gradient(circle at 10% -20%, rgba(255, 45, 85, 0.18), transparent 35%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
-        rgba(7, 15, 24, 0.72);
+        rgba(17, 17, 17, 0.72);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 34px rgba(0, 0, 0, 0.22);
     }
     .intake-progress-bar {
@@ -466,8 +466,8 @@
       overflow: visible;
       background:
         linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.015)),
-        rgba(6, 12, 19, 0.92);
-      border: 1px solid rgba(139, 164, 198, 0.18);
+        rgba(12, 12, 12, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(7,11,17,0.88), 0 12px 28px rgba(0,0,0,0.28);
     }
     .intake-progress-bar::before {
@@ -492,7 +492,7 @@
       position: absolute;
       inset: -16px -10px;
       border-radius: 999px;
-      background: radial-gradient(circle at var(--intake-progress) 50%, rgba(36, 166, 255, 0.22), transparent 18%);
+      background: radial-gradient(circle at var(--intake-progress) 50%, rgba(255, 45, 85, 0.24), transparent 18%);
       filter: blur(18px);
       opacity: 0.86;
       pointer-events: none;
@@ -505,8 +505,8 @@
       border-radius: inherit;
       background:
         linear-gradient(115deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.03) 24%, rgba(255,255,255,0) 42%) 140% 0 / 220% 100% no-repeat,
-        linear-gradient(90deg, #1b8dff 0%, #24b2ff 35%, #39e4db 72%, #6effd7 100%) 0 0 / 100% 100% no-repeat;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 18px rgba(36,166,255,0.26), 0 0 28px rgba(57,211,168,0.18);
+        linear-gradient(90deg, var(--accent-red) 0%, #ff6a87 38%, var(--accent-green) 100%) 0 0 / 100% 100% no-repeat;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 18px rgba(255,45,85,0.24), 0 0 28px rgba(0,255,157,0.16);
       transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
       overflow: visible;
       animation: progressSignal 2.8s linear infinite;
@@ -520,9 +520,9 @@
       min-width: 44px;
       padding: 0.28rem 0.45rem;
       border-radius: 999px;
-      background: rgba(5, 12, 19, 0.96);
-      border: 1px solid rgba(87, 202, 255, 0.34);
-      color: #f1fbff;
+      background: rgba(12, 12, 12, 0.96);
+      border: 1px solid rgba(255, 45, 85, 0.28);
+      color: white;
       font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -539,14 +539,14 @@
       width: 14px;
       height: 14px;
       border-radius: 999px;
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #dff7ff 28%, #75e8ff 48%, #38d4bf 100%);
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ffdbe5 28%, #ff6a87 48%, var(--accent-green) 100%);
       border: 2px solid rgba(4, 10, 16, 0.9);
-      box-shadow: 0 0 0 4px rgba(65, 207, 242, 0.14), 0 0 20px rgba(78, 255, 216, 0.4);
+      box-shadow: 0 0 0 4px rgba(255, 45, 85, 0.14), 0 0 20px rgba(0, 255, 157, 0.3);
       transform: translate(50%, -50%);
     }
     .intake-progress p {
       margin: 0;
-      color: #dcecff;
+      color: var(--text-soft);
       font-size: 0.82rem;
       line-height: 1.45;
       letter-spacing: 0.01em;
@@ -835,33 +835,33 @@
     }
 
     :root {
-      --bg: #041018;
-      --text: #edf6ff;
-      --text-soft: #9bb2c9;
-      --accent-red: #24a6ff;
-      --accent-red-dark: #0f7fd4;
-      --accent-green: #4bf0c6;
-      --accent-green-dark: #1dc59a;
+      --bg: #0f0f0f;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
+      --accent-red: #ff2d55;
+      --accent-red-dark: #d91e48;
+      --accent-green: #00ff9d;
+      --accent-green-dark: #00cc7a;
       --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      --border: rgba(133, 165, 204, 0.18);
+      --border: rgba(255, 255, 255, 0.12);
     }
 
     body {
       font-family: 'Manrope', system-ui, sans-serif;
       background:
-        radial-gradient(circle at 14% 18%, rgba(36, 166, 255, 0.18), transparent 28%),
-        radial-gradient(circle at 82% 12%, rgba(75, 240, 198, 0.14), transparent 30%),
-        linear-gradient(180deg, #05101a 0%, #02060c 100%);
+        radial-gradient(circle at 14% 18%, rgba(255, 45, 85, 0.16), transparent 28%),
+        radial-gradient(circle at 82% 12%, rgba(0, 255, 157, 0.12), transparent 30%),
+        linear-gradient(180deg, #151515 0%, #0b0b0b 100%);
     }
 
     nav {
-      background: rgba(4, 10, 18, 0.78);
+      background: rgba(15, 15, 15, 0.86);
       border-bottom: 1px solid rgba(255,255,255,0.06);
       box-shadow: 0 18px 42px rgba(0,0,0,0.24);
     }
 
     nav.scrolled {
-      background: rgba(4, 10, 18, 0.92);
+      background: rgba(15, 15, 15, 0.96);
     }
 
     .logo,
@@ -887,14 +887,14 @@
     .more-dropdown,
     .account-dropdown,
     .feedback-modal-content {
-      background: rgba(8, 16, 27, 0.94);
+      background: rgba(18, 18, 18, 0.94);
       border: 1px solid rgba(255,255,255,0.08);
     }
 
     .left-tab,
     .feedback-btn,
     .help-button {
-      background: rgba(7, 14, 24, 0.84);
+      background: rgba(16, 16, 16, 0.86);
       border: 1px solid rgba(255,255,255,0.08);
       box-shadow: 0 18px 42px rgba(0,0,0,0.24);
     }
@@ -902,14 +902,14 @@
     .copyright-hero {
       padding: 150px 5% 108px;
       background:
-        radial-gradient(circle at 18% 20%, rgba(36, 166, 255, 0.22), transparent 34%),
-        radial-gradient(circle at 88% 14%, rgba(75, 240, 198, 0.18), transparent 30%),
-        linear-gradient(180deg, #081320 0%, #040a12 100%);
+        radial-gradient(circle at 18% 20%, rgba(255, 45, 85, 0.18), transparent 34%),
+        radial-gradient(circle at 88% 14%, rgba(0, 255, 157, 0.14), transparent 30%),
+        linear-gradient(180deg, #171717 0%, #0e0e0e 100%);
       text-align: left;
     }
 
     .copyright-hero::before {
-      background: radial-gradient(circle at top left, rgba(36, 166, 255, 0.18), transparent 32%);
+      background: radial-gradient(circle at top left, rgba(255, 45, 85, 0.14), transparent 32%);
     }
 
     .copyright-hero::after {
@@ -935,9 +935,9 @@
     .hero-kicker,
     .section-kicker,
     .hero-card-kicker {
-      background: rgba(36, 166, 255, 0.12);
-      border-color: rgba(36, 166, 255, 0.24);
-      color: #cfeeff;
+      background: rgba(255, 45, 85, 0.12);
+      border-color: rgba(255, 45, 85, 0.24);
+      color: #ffe6ec;
     }
 
     .copyright-hero h1 {
@@ -945,7 +945,7 @@
       margin-bottom: 0;
       letter-spacing: -0.05em;
       line-height: 1;
-      background: linear-gradient(90deg, #f6fbff 0%, #8be6ff 48%, #bfffe3 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #ff8da6 44%, #8dffd1 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -971,7 +971,7 @@
     .field-hint,
     .intake-note,
     .intake-panel p {
-      color: #a7bfd7;
+      color: var(--text-soft);
     }
 
     .copyright-hero .trust-bar {
@@ -984,7 +984,7 @@
     .copyright-hero .trust-bar span {
       padding: 0.8rem 0.95rem;
       border-radius: 16px;
-      background: rgba(7, 14, 24, 0.76);
+      background: rgba(17, 17, 17, 0.78);
       border: 1px solid var(--border);
     }
 
@@ -999,9 +999,9 @@
     .eligibility-link.primary,
     .form-submit,
     .step-action-btn.primary {
-      background: linear-gradient(90deg, var(--accent-red), #67c8ff 48%, var(--accent-green));
-      color: #03101a;
-      box-shadow: 0 16px 34px rgba(36, 166, 255, 0.18);
+      background: linear-gradient(90deg, var(--accent-red), #ff7d95 44%, var(--accent-green));
+      color: white;
+      box-shadow: 0 16px 34px rgba(255, 45, 85, 0.18);
     }
 
     .cta-secondary,
@@ -1037,16 +1037,16 @@
     .timeline-step h4,
     .intake-plan-price,
     .step-panel-head span {
-      color: #7ae8ff;
+      color: var(--accent-green);
     }
 
     .copyright-hero-panel {
       padding: 2rem;
       border-radius: 26px;
-      border: 1px solid rgba(104, 169, 255, 0.18);
+      border: 1px solid rgba(255, 45, 85, 0.16);
       background:
-        radial-gradient(circle at top right, rgba(36, 166, 255, 0.2), transparent 34%),
-        linear-gradient(180deg, rgba(11, 20, 31, 0.96), rgba(6, 11, 18, 0.96));
+        radial-gradient(circle at top right, rgba(255, 45, 85, 0.16), transparent 34%),
+        linear-gradient(180deg, rgba(20, 20, 20, 0.96), rgba(12, 12, 12, 0.96));
       box-shadow: 0 22px 60px rgba(0,0,0,0.28);
     }
 
@@ -1071,7 +1071,7 @@
     }
 
     .copyright-hero-panel p {
-      color: #a7bfd7;
+      color: var(--text-soft);
       margin-bottom: 1rem;
     }
 
@@ -1104,7 +1104,7 @@
     }
 
     .hero-lane-price {
-      color: #7ae8ff;
+      color: var(--accent-green);
       font-size: 1.25rem;
       font-weight: 800;
       white-space: nowrap;
@@ -1132,15 +1132,15 @@
 
     .support-fit-tag,
     .timeline-badge {
-      background: rgba(36, 166, 255, 0.12);
-      border-color: rgba(36, 166, 255, 0.24);
-      color: #cfeeff;
+      background: rgba(255, 45, 85, 0.12);
+      border-color: rgba(255, 45, 85, 0.24);
+      color: #ffe6ec;
     }
 
     .benefit-card i,
     .timeline-step .icon,
     .help-button i {
-      color: #7fe6ff;
+      color: var(--accent-green);
     }
 
     .benefit-card,
@@ -1161,7 +1161,7 @@
     .form-group select,
     .form-group textarea,
     .eligibility-question select {
-      background: rgba(7, 13, 21, 0.84);
+      background: rgba(18, 18, 18, 0.84);
       border-color: var(--border);
     }
 
@@ -1169,22 +1169,22 @@
     .support-fit-card:hover,
     .pricing-card:hover,
     .faq-item:hover {
-      border-color: rgba(75, 240, 198, 0.24);
+      border-color: rgba(0, 255, 157, 0.24);
       transform: translateY(-4px);
     }
 
     .pricing-card.featured {
-      border-color: rgba(75, 240, 198, 0.34);
-      box-shadow: 0 24px 55px rgba(36, 166, 255, 0.16);
+      border-color: rgba(0, 255, 157, 0.34);
+      box-shadow: 0 24px 55px rgba(0, 255, 157, 0.14);
     }
 
     .pricing-card.featured::before {
       background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
-      color: #03101a;
+      color: white;
     }
 
     .comparison-table thead th {
-      background: rgba(7, 13, 21, 0.96);
+      background: rgba(18, 18, 18, 0.96);
       border-bottom-color: var(--border);
     }
 
@@ -1195,7 +1195,7 @@
 
     .comparison-table td.highlight,
     .comparison-table th.highlight {
-      background: linear-gradient(180deg, rgba(36, 166, 255, 0.08), rgba(75, 240, 198, 0.08));
+      background: linear-gradient(180deg, rgba(255, 45, 85, 0.08), rgba(0, 255, 157, 0.08));
     }
 
     .timeline::before {
@@ -1203,8 +1203,8 @@
     }
 
     .timeline-step .icon {
-      background: linear-gradient(180deg, rgba(36, 166, 255, 0.14), rgba(75, 240, 198, 0.08));
-      border-color: rgba(75, 240, 198, 0.38);
+      background: linear-gradient(180deg, rgba(255, 45, 85, 0.12), rgba(0, 255, 157, 0.08));
+      border-color: rgba(0, 255, 157, 0.34);
     }
 
     .testimonial-card {
@@ -1212,24 +1212,24 @@
     }
 
     .selected-plan-banner {
-      background: linear-gradient(135deg, rgba(36, 166, 255, 0.16), rgba(75, 240, 198, 0.08));
+      background: linear-gradient(135deg, rgba(255, 45, 85, 0.12), rgba(0, 255, 157, 0.08));
       border-color: rgba(255,255,255,0.08);
     }
 
     .step-tab.is-active,
     .intake-step-list li.is-active,
     .intake-plan-card.selected {
-      border-color: rgba(36, 166, 255, 0.35);
-      background: linear-gradient(180deg, rgba(36, 166, 255, 0.09), rgba(75, 240, 198, 0.05));
-      box-shadow: inset 0 0 0 1px rgba(36, 166, 255, 0.1);
+      border-color: rgba(255, 45, 85, 0.28);
+      background: linear-gradient(180deg, rgba(255, 45, 85, 0.08), rgba(0, 255, 157, 0.05));
+      box-shadow: inset 0 0 0 1px rgba(255, 45, 85, 0.1);
     }
 
     .form-group input:focus,
     .form-group select:focus,
     .form-group textarea:focus,
     .eligibility-question select:focus {
-      border-color: rgba(36, 166, 255, 0.52);
-      box-shadow: 0 0 0 3px rgba(36, 166, 255, 0.16);
+      border-color: rgba(0, 255, 157, 0.46);
+      box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.14);
       outline: none;
     }
 
@@ -1260,13 +1260,13 @@
 
 
 <nav id="nav" role="navigation">
-  <a href="index" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
+  <a href="index.html" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
   <div class="nav-links-wrapper">
     <div class="nav-links" id="main-nav-links">
-      <a href="index" class="translate" data-key="nav_home">Home</a>
-      <a href="mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
-      <a href="about" class="translate" data-key="nav_why">About us</a>
-      <a href="copyright" class="translate" data-key="nav_copyright">Copyright Registration</a>
+      <a href="index.html" class="translate" data-key="nav_home">Home</a>
+      <a href="mixing-mastering.html" class="translate" data-key="nav_submit">Mixing/Mastering</a>
+      <a href="about.html" class="translate" data-key="nav_why">About us</a>
+      <a href="copyright.html" class="translate" data-key="nav_copyright">Copyright Registration</a>
     </div>
     <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" aria-controls="more-dropdown" type="button">More &#9660;</button>
     <div class="more-dropdown" id="more-dropdown"></div>
@@ -1283,7 +1283,7 @@
       <i class="fa-regular fa-circle-user"></i>
     </button>
     <div id="account-dropdown" class="account-dropdown">
-      <a href="dashboard" id="manage-account-link" class="dropdown-item">Dashboard</a>
+      <a href="dashboard.html" id="manage-account-link" class="dropdown-item">Dashboard</a>
       <hr class="dropdown-divider">
       <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
     </div>
@@ -2229,7 +2229,7 @@
 
   function closeMoreDropdown() {
     if (!moreBtn || !moreDropdown) return;
-    moreDropdown.classList.remove('open');
+    moreDropdown.style.display = 'none';
     moreBtn.setAttribute('aria-expanded', 'false');
   }
 
@@ -2270,8 +2270,9 @@
 
   moreBtn?.addEventListener('click', function(event) {
     event.stopPropagation();
-    const isOpen = moreDropdown.classList.toggle('open');
-    moreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    const isOpen = moreDropdown.style.display === 'block';
+    moreDropdown.style.display = isOpen ? 'none' : 'block';
+    moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
   });
 
   document.addEventListener('click', function(event) {

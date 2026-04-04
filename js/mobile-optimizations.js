@@ -17,6 +17,54 @@
       max-width: 100%;
     }
 
+    nav,
+    .nav-links-wrapper,
+    .nav-links {
+      overflow: visible !important;
+    }
+
+    .nav-links a {
+      position: relative;
+      display: inline-flex !important;
+      align-items: center;
+      min-height: 40px;
+      padding-bottom: 6px;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green)) !important;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.35s ease !important;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible,
+    .nav-links a:active {
+      color: white !important;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a:focus-visible::after,
+    .nav-links a:active::after {
+      transform: scaleX(1);
+    }
+
+    .more-btn::after,
+    .more-btn:hover::after,
+    .more-btn:focus-visible::after,
+    .more-btn[aria-expanded="true"]::after {
+      content: none !important;
+      display: none !important;
+      transform: none !important;
+    }
+
     @media (max-width: 1024px) {
       html {
         scroll-padding-top: calc(var(--mobile-nav-offset) + 20px);
@@ -86,18 +134,10 @@
         flex: 1 1 auto;
         width: auto !important;
         flex-wrap: nowrap !important;
-        overflow-x: hidden;
-        overflow-y: visible;
       }
 
       nav[data-mobile-overflow-nav="true"] .nav-links a {
         flex: 0 0 auto;
-      }
-
-      .nav-links a {
-        min-height: 40px;
-        display: inline-flex;
-        align-items: center;
       }
 
       .more-btn {
@@ -260,18 +300,46 @@
         gap: 24px;
       }
     }
+
+    nav {
+      isolation: isolate;
+    }
+
+    .nav-links-wrapper,
+    .nav-links,
+    .nav-links a,
+    .more-btn {
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-links a:focus-visible,
+    .nav-links a:active {
+      color: white !important;
+    }
+
+    .nav-links a:focus-visible::after,
+    .nav-links a:active::after {
+      transform: scaleX(1) !important;
+    }
   `;
 
   document.head.appendChild(style);
 
   const root = document.documentElement;
   const nav = document.getElementById("nav") || document.querySelector("nav");
-  const navLinksWrapper = nav?.querySelector(".nav-links-wrapper") || document.querySelector(".nav-links-wrapper");
-  const navLinks = document.querySelector(".nav-links");
-  const moreBtn = document.getElementById("more-btn") || document.querySelector(".more-btn");
+  const navLinks = document.getElementById("main-nav-links") || document.querySelector(".nav-links");
   const moreDropdown = document.getElementById("more-dropdown") || document.querySelector(".more-dropdown");
-  const hasOverflowNav = Boolean(nav && navLinksWrapper && navLinks && moreBtn && moreDropdown);
+  const hasOverflowNav = Boolean(
+    nav &&
+    (nav.querySelector(".nav-links-wrapper") || document.querySelector(".nav-links-wrapper")) &&
+    navLinks &&
+    (document.getElementById("more-btn") || document.querySelector(".more-btn")) &&
+    moreDropdown
+  );
   let frameId = 0;
+  let navLinkSyncFrame = 0;
+  let overflowSyncFrame = 0;
 
   if (nav) {
     if (hasOverflowNav) {
@@ -294,89 +362,136 @@
     root.style.setProperty("--mobile-nav-offset", `${offset}px`);
   }
 
-  function closeOverflowMenu() {
-    if (!moreBtn || !moreDropdown) return;
-
-    moreDropdown.style.display = "";
-    moreDropdown.classList.remove("open");
-    moreBtn.setAttribute("aria-expanded", "false");
-  }
-
-  function getCurrentOverflowLinks() {
-    if (!navLinks || !moreDropdown) return [];
-
-    return [
-      ...Array.from(navLinks.querySelectorAll("a")),
-      ...Array.from(moreDropdown.querySelectorAll("a")),
-    ].map((link) => link.cloneNode(true));
-  }
-
-  function restoreOverflowLinks() {
-    if (!navLinks || !moreDropdown) return;
-
-    const currentLinks = getCurrentOverflowLinks();
-    navLinks.innerHTML = "";
-    currentLinks.forEach((link) => navLinks.appendChild(link));
-    moreDropdown.innerHTML = "";
-  }
-
-  function syncOverflowNav() {
-    if (!hasOverflowNav || !navLinksWrapper) return;
-
-    closeOverflowMenu();
-    restoreOverflowLinks();
-    moreBtn.style.display = "none";
-
-    const containerWidth = navLinksWrapper.clientWidth;
-    const overflowBuffer = 24;
-    if (containerWidth <= 0 || navLinks.scrollWidth <= (containerWidth - overflowBuffer)) {
-      return;
-    }
-
-    moreBtn.style.display = "inline-flex";
-
-    const wrapperStyles = window.getComputedStyle(navLinksWrapper);
-    const wrapperGap = parseFloat(wrapperStyles.columnGap || wrapperStyles.gap || "0") || 0;
-    const buttonWidth = Math.ceil(moreBtn.getBoundingClientRect().width);
-    const availableLinkWidth = Math.max(containerWidth - buttonWidth - wrapperGap - overflowBuffer, 0);
-    const movedLinks = [];
-
-    while (navLinks.scrollWidth > availableLinkWidth && navLinks.children.length > 1) {
-      const lastLink = navLinks.lastElementChild;
-      movedLinks.unshift(lastLink.cloneNode(true));
-      lastLink.remove();
-    }
-
-    if (movedLinks.length === 0) {
-      moreBtn.style.display = "none";
-      return;
-    }
-
-    movedLinks.forEach((link) => moreDropdown.appendChild(link));
-  }
-
-  function syncMobileLayout() {
-    syncOverflowNav();
-    syncNavOffset();
-  }
-
   function scheduleSync() {
     window.cancelAnimationFrame(frameId);
-    frameId = window.requestAnimationFrame(syncMobileLayout);
+    frameId = window.requestAnimationFrame(syncNavOffset);
+  }
+
+  function normalizePageReference(reference) {
+    if (!reference) return "";
+
+    const strippedReference = reference.split("#")[0].split("?")[0].trim();
+    if (!strippedReference || strippedReference === "/") return "index.html";
+
+    const trimmedReference = strippedReference.endsWith("/")
+      ? strippedReference.slice(0, -1)
+      : strippedReference;
+    const lastSegment = trimmedReference.split("/").pop() || "index.html";
+
+    return lastSegment.includes(".") ? lastSegment.toLowerCase() : `${lastSegment.toLowerCase()}.html`;
+  }
+
+  function normalizeInternalHref(anchor) {
+    if (!anchor) return;
+
+    const rawHref = anchor.getAttribute("href");
+    if (!rawHref) return;
+
+    const trimmedHref = rawHref.trim();
+    if (
+      !trimmedHref ||
+      trimmedHref === "#" ||
+      trimmedHref.startsWith("#") ||
+      trimmedHref.startsWith("/") ||
+      /^[a-z][a-z0-9+.-]*:/i.test(trimmedHref)
+    ) {
+      return;
+    }
+
+    const [pathAndQuery, hashFragment] = trimmedHref.split("#");
+    const [pathOnly, queryString] = pathAndQuery.split("?");
+
+    if (!pathOnly || pathOnly.includes("/") || pathOnly.includes(".")) {
+      return;
+    }
+
+    let normalizedHref = `${pathOnly}.html`;
+    if (queryString) {
+      normalizedHref += `?${queryString}`;
+    }
+    if (hashFragment) {
+      normalizedHref += `#${hashFragment}`;
+    }
+
+    if (normalizedHref !== rawHref) {
+      anchor.setAttribute("href", normalizedHref);
+    }
+  }
+
+  function syncNavLinks() {
+    const currentPage = normalizePageReference(window.location.pathname);
+    const navAnchors = [
+      ...Array.from(document.querySelectorAll("nav a[href]")),
+      ...Array.from(document.querySelectorAll(".more-dropdown a[href]")),
+    ];
+
+    navAnchors.forEach((anchor) => {
+      normalizeInternalHref(anchor);
+
+      const normalizedHref = normalizePageReference(anchor.getAttribute("href"));
+      if (
+        anchor.closest("#nav") &&
+        anchor.matches(".logo, .nav-links a, .more-dropdown a") &&
+        normalizedHref === currentPage
+      ) {
+        anchor.setAttribute("aria-current", "page");
+      } else {
+        anchor.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function scheduleNavLinkSync() {
+    window.cancelAnimationFrame(navLinkSyncFrame);
+    navLinkSyncFrame = window.requestAnimationFrame(syncNavLinks);
+  }
+
+  function scheduleOverflowSync() {
+    if (!hasOverflowNav) return;
+
+    window.cancelAnimationFrame(overflowSyncFrame);
+    overflowSyncFrame = window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
   }
 
   scheduleSync();
+  scheduleNavLinkSync();
+  scheduleOverflowSync();
   window.addEventListener("load", scheduleSync);
+  window.addEventListener("load", scheduleNavLinkSync);
+  window.addEventListener("load", scheduleOverflowSync);
   window.addEventListener("resize", scheduleSync);
-  document.getElementById("lang-select")?.addEventListener("change", scheduleSync);
-  window.addEventListener("i18n:languagechange", scheduleSync);
+  window.addEventListener("resize", scheduleNavLinkSync);
+  window.addEventListener("i18n:languagechange", () => {
+    scheduleNavLinkSync();
+    scheduleOverflowSync();
+  });
+  document.getElementById("lang-select")?.addEventListener("change", () => {
+    scheduleNavLinkSync();
+    scheduleOverflowSync();
+  });
 
   if (nav && typeof ResizeObserver === "function") {
     const observer = new ResizeObserver(scheduleSync);
     observer.observe(nav);
   }
 
+  if (typeof MutationObserver === "function") {
+    const navObserver = new MutationObserver(scheduleNavLinkSync);
+    if (navLinks) {
+      navObserver.observe(navLinks, { childList: true, subtree: true });
+    }
+    if (moreDropdown) {
+      navObserver.observe(moreDropdown, { childList: true, subtree: true });
+    }
+  }
+
   if (document.fonts?.ready) {
-    document.fonts.ready.then(scheduleSync).catch(() => {});
+    document.fonts.ready.then(() => {
+      scheduleSync();
+      scheduleNavLinkSync();
+      scheduleOverflowSync();
+    }).catch(() => {});
   }
 })();

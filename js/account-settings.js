@@ -27,6 +27,8 @@ const historyTotalRequests = document.getElementById("history-total-requests");
 const referralStatus = document.getElementById("referral-status");
 const referralLink = document.getElementById("referral-link");
 const copyReferralBtn = document.getElementById("copy-referral-btn");
+const shareTwitterBtn = document.getElementById("share-twitter-btn");
+const shareFacebookBtn = document.getElementById("share-facebook-btn");
 const emailNotifications = document.getElementById("email-notifications");
 const marketingEmails = document.getElementById("marketing-emails");
 const newsletterSubscription = document.getElementById("newsletter-subscription");
@@ -472,13 +474,104 @@ async function loadHistorySnapshot(userId) {
   }
 }
 
-function loadReferralSnapshot(userId) {
-  if (referralStatus) {
-    referralStatus.value = "Ready to share";
+async function loadReferralStats(userId) {
+  try {
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('referral_count, earned_credits')
+      .eq('id', userId)
+      .single();
+
+    if (error) throw error;
+
+    const referralCountEl = document.getElementById('referral-count');
+    const earnedCreditsEl = document.getElementById('earned-credits');
+
+    if (referralCountEl) {
+      referralCountEl.value = profile.referral_count || 0;
+    }
+    if (earnedCreditsEl) {
+      earnedCreditsEl.value = `$${parseFloat(profile.earned_credits || 0).toFixed(2)}`;
+    }
+  } catch (error) {
+    console.error('Failed to load referral stats:', error);
   }
-  if (referralLink) {
-    referralLink.value = `${window.location.origin}/?ref=${userId.slice(0, 8)}`;
+}
+
+async function loadReferralHistory(userId) {
+  try {
+    const { data: history, error } = await supabase
+      .from('referral_uses')
+      .select(`
+        used_at,
+        status,
+        profiles!referral_uses_referred_user_id_fkey(username)
+      `)
+      .eq('referral_code_id', await getReferralCodeId(userId))
+      .order('used_at', { ascending: false });
+
+    if (error) throw error;
+
+    const tbody = document.getElementById('referral-history-body');
+    if (!tbody) return;
+
+    if (!history || history.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-soft);">No referrals yet</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = history.map(item => `
+      <tr>
+        <td>${new Date(item.used_at).toLocaleDateString()}</td>
+        <td>${item.profiles?.username || 'Unknown'}</td>
+        <td>${item.status}</td>
+        <td>${item.status === 'completed' ? '$X.XX' : '-'}</td>
+      </tr>
+    `).join('');
+  } catch (error) {
+    console.error('Failed to load referral history:', error);
   }
+}
+
+async function loadLeaderboard() {
+  try {
+    const { data: leaders, error } = await supabase
+      .from('profiles')
+      .select('username, referral_count')
+      .order('referral_count', { ascending: false })
+      .limit(10);
+
+    if (error) throw error;
+
+    const leaderboardEl = document.getElementById('leaderboard-list');
+    if (!leaderboardEl) return;
+
+    if (!leaders || leaders.length === 0) {
+      leaderboardEl.innerHTML = '<div class="leaderboard-item">No data available</div>';
+      return;
+    }
+
+    leaderboardEl.innerHTML = leaders.map((leader, index) => `
+      <div class="leaderboard-item">
+        <span class="rank">#${index + 1}</span>
+        <span class="name">${leader.username || 'Anonymous'}</span>
+        <span class="count">${leader.referral_count || 0} referrals</span>
+      </div>
+    `).join('');
+  } catch (error) {
+    console.error('Failed to load leaderboard:', error);
+  }
+}
+
+async function getReferralCodeId(userId) {
+  const { data: codeData, error } = await supabase
+    .from('referral_codes')
+    .select('id')
+    .eq('user_id', userId)
+    .single();
+
+  if (error) return null;
+  return codeData.id;
 }
 
 function initAppearanceStudio() {
@@ -800,6 +893,17 @@ async function init() {
         copyReferralBtn.textContent = originalText;
       }, 2000);
     }
+  });
+
+  shareTwitterBtn?.addEventListener("click", () => {
+    const url = encodeURIComponent(referralLink?.value || '');
+    const text = encodeURIComponent("Check out Maxcren Music Services for professional mastering! Use my referral link for great results.");
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+  });
+
+  shareFacebookBtn?.addEventListener("click", () => {
+    const url = encodeURIComponent(referralLink?.value || '');
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
   });
 
   deleteAccountBtn.addEventListener("click", showModal);
