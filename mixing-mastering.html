@@ -3045,5 +3045,16 @@ initPublicRequestSubmission({
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>
 <script src="js/footer-feedback.js"></script>
+<script>
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const focused = document.activeElement;
+    if (focused && focused.type === 'checkbox' && focused.checked) {
+      focused.checked = false;
+      e.preventDefault();
+    }
+  }
+});
+</script>
 </body>
 </html>

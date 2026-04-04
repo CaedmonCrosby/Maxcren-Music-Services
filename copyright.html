@@ -2868,5 +2868,16 @@ initPublicRequestSubmission({
   <input type="email" name="email">
   <textarea name="message"></textarea>
 </form>
+<script>
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const focused = document.activeElement;
+    if (focused && focused.type === 'checkbox' && focused.checked) {
+      focused.checked = false;
+      e.preventDefault();
+    }
+  }
+});
+</script>
 </body>
 </html>

@@ -2532,5 +2532,16 @@
   <script src="js/dev-banner.js"></script>
   <script src="js/translations.js"></script>
   <script type="module" src="js/dashboard.js"></script>
+<script>
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const focused = document.activeElement;
+    if (focused && focused.type === 'checkbox' && focused.checked) {
+      focused.checked = false;
+      e.preventDefault();
+    }
+  }
+});
+</script>
 </body>
 </html>

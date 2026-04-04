@@ -1423,5 +1423,16 @@
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
   <script type="module" src="js/account-settings.js"></script>
+<script>
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const focused = document.activeElement;
+    if (focused && focused.type === 'checkbox' && focused.checked) {
+      focused.checked = false;
+      e.preventDefault();
+    }
+  }
+});
+</script>
 </body>
 </html>
