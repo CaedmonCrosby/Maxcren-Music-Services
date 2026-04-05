@@ -2,8 +2,9 @@
  * theme-loader.js — Maxcren Music Services
  *
  * Runs synchronously in <head> before any paint so the correct theme tokens
- * are applied before the first frame. Include this script (non-module) in
- * every page's <head> to ensure a consistent theme across the whole site.
+ * are applied before the first frame. Only pages that opt in with
+ * data-allow-account-theme="true" on the <html> element will use the saved
+ * appearance settings.
  *
  * Storage key: "maxcren-account-theme-v1"
  * Format: { theme: "midnight"|"graphite"|"aurora"|"light"|"custom", custom?: { accent, glow, panel } }
@@ -11,13 +12,15 @@
 (function () {
   "use strict";
   try {
+    var root = document.documentElement;
+    if (!root || root.dataset.allowAccountTheme !== "true") return;
+
     var raw = localStorage.getItem("maxcren-account-theme-v1");
     if (!raw) return;
 
     var stored = JSON.parse(raw);
     if (!stored || typeof stored.theme !== "string") return;
 
-    var root = document.documentElement;
     root.dataset.theme = stored.theme;
 
     // Only need to set inline properties for the custom theme; all presets are
