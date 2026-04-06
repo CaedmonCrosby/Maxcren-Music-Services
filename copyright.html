@@ -2601,13 +2601,22 @@
       drawPageChrome();
     }
 
+    function wrapPdfText(text, maxWidth, options = {}) {
+      pdf.setFont('helvetica', options.bold ? 'bold' : 'normal');
+      pdf.setFontSize(options.fontSize ?? 11.2);
+      return pdf.splitTextToSize(String(text), maxWidth);
+    }
+
     function writeParagraph(text, options = {}) {
       const fontSize = options.fontSize ?? 11.2;
       const lineHeight = options.lineHeight ?? fontSize * 1.45;
       const after = options.after ?? 12;
       const indent = options.indent ?? 0;
-      const maxWidth = options.maxWidth ?? (contentWidth - indent);
-      const lines = pdf.splitTextToSize(String(text), maxWidth);
+      const maxWidth = options.maxWidth ?? (contentWidth - indent - 6);
+      const lines = wrapPdfText(text, maxWidth, {
+        bold: options.bold,
+        fontSize,
+      });
 
       ensureSpace((lines.length * lineHeight) + after);
       pdf.setFont('helvetica', options.bold ? 'bold' : 'normal');
@@ -2620,14 +2629,17 @@
     function writeBulletList(items) {
       for (const item of items) {
         const bulletIndent = 14;
-        const lines = pdf.splitTextToSize(String(item), contentWidth - 30);
+        const bulletFontSize = 11;
         const lineHeight = 15.8;
+        const lines = wrapPdfText(item, contentWidth - 30, {
+          fontSize: bulletFontSize,
+        });
         const blockHeight = (lines.length * lineHeight) + 8;
         ensureSpace(blockHeight);
         pdf.setFillColor(...colors.accent);
         pdf.circle(marginX + 6, currentY - 4, 2.2, 'F');
         pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(11);
+        pdf.setFontSize(bulletFontSize);
         pdf.setTextColor(...colors.ink);
         pdf.text(lines, marginX + bulletIndent, currentY);
         currentY += blockHeight;
@@ -2649,9 +2661,20 @@
     }
 
     function drawDetailCard(title, rows) {
+      const labelFontSize = 10.6;
+      const valueFontSize = 11.2;
+      const valueLineHeight = 14.2;
+      const labelToValueGap = 14;
+      const rowBottomPadding = 14;
       const rowHeights = rows.map((row) => {
-        const valueLines = pdf.splitTextToSize(String(row.value), contentWidth - 48);
-        return { row, valueLines, height: 20 + (valueLines.length * 14) };
+        const valueLines = wrapPdfText(row.value, contentWidth - 48, {
+          fontSize: valueFontSize,
+        });
+        return {
+          row,
+          valueLines,
+          height: labelToValueGap + (valueLines.length * valueLineHeight) + rowBottomPadding,
+        };
       });
       const totalHeight = 28 + rowHeights.reduce((sum, entry) => sum + entry.height, 0) + 12;
 
@@ -2667,18 +2690,18 @@
       let cardY = currentY + 14;
       rowHeights.forEach((entry, index) => {
         pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(10.6);
+        pdf.setFontSize(labelFontSize);
         pdf.setTextColor(...colors.muted);
         pdf.text(entry.row.label.toUpperCase(), marginX + 16, cardY);
         pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(11.2);
+        pdf.setFontSize(valueFontSize);
         pdf.setTextColor(...colors.ink);
-        pdf.text(entry.valueLines, marginX + 16, cardY + 14);
+        pdf.text(entry.valueLines, marginX + 16, cardY + labelToValueGap);
         cardY += entry.height;
 
         if (index < rowHeights.length - 1) {
           pdf.setDrawColor(...colors.border);
-          pdf.line(marginX + 16, cardY - 4, pageWidth - marginX - 16, cardY - 4);
+          pdf.line(marginX + 16, cardY - 8, pageWidth - marginX - 16, cardY - 8);
         }
       });
 
