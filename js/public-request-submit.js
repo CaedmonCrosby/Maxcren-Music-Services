@@ -511,7 +511,7 @@ export function initPublicRequestSubmission(config) {
       }
 
       // Success - redirect to dashboard
-      window.location.href = "/dashboard?success=submitted";
+      window.location.href = "/dashboard.html?success=submitted";
     } catch (error) {
       setSubmitState(form, false);
       window.alert(error.message || t("public_request.submit.error", "Unable to submit right now. Please try again."));
