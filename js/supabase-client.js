@@ -49,12 +49,20 @@ export async function getSession() {
   return session;
 }
 
-export async function requireAuth(redirectTo = "auth.html") {
+export async function requireAuth(redirectTo = "/auth") {
   const session = await getSession();
   if (!session) {
-    const currentPage = window.location.pathname.split("/").pop() || "dashboard.html";
-    const normalizedPage = currentPage.includes(".") ? currentPage : `${currentPage}.html`;
-    const next = encodeURIComponent(normalizedPage);
+    const pathname = window.location.pathname || "/dashboard";
+    let normalizedPath = pathname === "/"
+      ? "/"
+      : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
+    if (!normalizedPath || normalizedPath === "/index") {
+      normalizedPath = "/";
+    }
+
+    const next = encodeURIComponent(
+      `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`
+    );
     window.location.href = `${redirectTo}?next=${next}`;
     return null;
   }
@@ -92,7 +100,7 @@ export async function updateUserPassword(newPassword) {
 }
 
 export async function signUpWithEmail({ email, password, username, referralCode }) {
-  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth.html`;
+  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth`;
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -151,7 +159,7 @@ export async function signInWithEmail({ email, password }) {
 }
 
 export async function requestPasswordResetEmail(email) {
-  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth.html`;
+  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth`;
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: redirectUrl,
   });
@@ -403,7 +411,7 @@ export async function subscribeNewsletterAnonymous(email) {
 }
 
 export async function resetPasswordForEmail(email) {
-  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth.html`;
+  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth`;
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: redirectUrl,
   });

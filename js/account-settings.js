@@ -781,7 +781,7 @@ async function deleteAccount() {
     await signOut();
     setFeedback(deleteFeedback, "Account deleted successfully. Redirecting...", "success");
     setTimeout(() => {
-      window.location.href = "auth.html";
+      window.location.href = "/auth";
     }, 2000);
   } catch (error) {
     setFeedback(deleteFeedback, error.message || "Failed to delete account. Password may be incorrect.", "error");
@@ -794,7 +794,7 @@ async function deleteAccount() {
 async function init() {
   initAppearanceStudio();
 
-  const session = await requireAuth("auth.html");
+  const session = await requireAuth("/auth");
   if (!session) return;
 
   // Display and store user's email
@@ -864,7 +864,7 @@ async function init() {
   });
 
   orderHistoryBtn?.addEventListener("click", () => {
-    window.location.href = "dashboard.html#history-feedback";
+    window.location.href = "/dashboard#history-feedback";
   });
 
   referralCenterBtn?.addEventListener("click", () => {
@@ -911,7 +911,7 @@ async function init() {
   confirmDeleteBtn.addEventListener("click", deleteAccount);
   signOutBtn.addEventListener("click", async () => {
     await signOut();
-    window.location.href = "auth.html";
+    window.location.href = "/auth";
   });
 
   // Close modal when clicking outside

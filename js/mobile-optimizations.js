@@ -371,14 +371,14 @@
     if (!reference) return "";
 
     const strippedReference = reference.split("#")[0].split("?")[0].trim();
-    if (!strippedReference || strippedReference === "/") return "index.html";
+    if (!strippedReference || strippedReference === "/") return "index";
 
     const trimmedReference = strippedReference.endsWith("/")
       ? strippedReference.slice(0, -1)
       : strippedReference;
-    const lastSegment = trimmedReference.split("/").pop() || "index.html";
+    const lastSegment = trimmedReference.split("/").pop() || "index";
 
-    return lastSegment.includes(".") ? lastSegment.toLowerCase() : `${lastSegment.toLowerCase()}.html`;
+    return lastSegment.replace(/\.html$/i, "").toLowerCase() || "index";
   }
 
   function normalizeInternalHref(anchor) {
@@ -392,7 +392,6 @@
       !trimmedHref ||
       trimmedHref === "#" ||
       trimmedHref.startsWith("#") ||
-      trimmedHref.startsWith("/") ||
       /^[a-z][a-z0-9+.-]*:/i.test(trimmedHref)
     ) {
       return;
@@ -401,11 +400,22 @@
     const [pathAndQuery, hashFragment] = trimmedHref.split("#");
     const [pathOnly, queryString] = pathAndQuery.split("?");
 
-    if (!pathOnly || pathOnly.includes("/") || pathOnly.includes(".")) {
+    if (!pathOnly) {
       return;
     }
 
-    let normalizedHref = `${pathOnly}.html`;
+    if (pathOnly.includes(".") && !pathOnly.toLowerCase().endsWith(".html")) {
+      return;
+    }
+
+    let normalizedPath = pathOnly.replace(/\.html$/i, "");
+    if (!normalizedPath || normalizedPath === "index" || normalizedPath === "/index") {
+      normalizedPath = "/";
+    } else if (!normalizedPath.startsWith("/")) {
+      normalizedPath = `/${normalizedPath.replace(/^\/+/, "")}`;
+    }
+
+    let normalizedHref = normalizedPath;
     if (queryString) {
       normalizedHref += `?${queryString}`;
     }

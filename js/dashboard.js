@@ -1266,7 +1266,7 @@ function bindEvents() {
     await signOut();
     showLogoutMessage();
     setTimeout(() => {
-      window.location.href = "index.html";
+      window.location.href = "/";
     }, 500);
   });
 
@@ -1355,7 +1355,7 @@ function bindEvents() {
 async function init() {
   bindEvents();
 
-  const session = await requireAuth("auth.html");
+  const session = await requireAuth("/auth");
   if (!session) return;
 
   state.currentUser = session.user;

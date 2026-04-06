@@ -247,9 +247,16 @@ function matchesAcceptedFileRule(file, rule) {
 }
 
 function buildNextPath() {
-  const path = window.location.pathname.split("/").pop() || "index.html";
-  const hash = window.location.hash || "";
-  return `${path}${hash}`;
+  const pathname = window.location.pathname || "/";
+  let normalizedPath = pathname === "/"
+    ? "/"
+    : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
+
+  if (!normalizedPath || normalizedPath === "/index") {
+    normalizedPath = "/";
+  }
+
+  return `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`;
 }
 
 function setSubmitState(form, isSubmitting) {
@@ -449,7 +456,7 @@ export function initPublicRequestSubmission(config) {
       const session = await getSession();
       if (!session?.user?.id) {
         const next = encodeURIComponent(buildNextPath());
-        window.location.href = `auth.html?next=${next}`;
+        window.location.href = `/auth?next=${next}`;
         return;
       }
 
@@ -504,7 +511,7 @@ export function initPublicRequestSubmission(config) {
       }
 
       // Success - redirect to dashboard
-      window.location.href = "dashboard.html?success=submitted";
+      window.location.href = "/dashboard?success=submitted";
     } catch (error) {
       setSubmitState(form, false);
       window.alert(error.message || t("public_request.submit.error", "Unable to submit right now. Please try again."));

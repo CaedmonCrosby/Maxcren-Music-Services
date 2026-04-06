@@ -48,7 +48,7 @@ function getAuthEmailErrorMessage(error) {
 }
 
 function sanitizeNextPath(value) {
-  const fallbackPath = "dashboard.html";
+  const fallbackPath = "/dashboard";
   const nextPath = String(value || "").trim();
 
   if (!nextPath) {
@@ -59,13 +59,24 @@ function sanitizeNextPath(value) {
     return fallbackPath;
   }
 
-  const normalizedPath = nextPath.replace(/^\/+/, "");
+  const [pathAndQuery, hashFragment] = nextPath.split("#");
+  const [rawPath, queryString] = pathAndQuery.split("?");
 
-  if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.html(?:[?#].*)?$/i.test(normalizedPath)) {
+  let normalizedPath = rawPath.replace(/^\/+/, "").replace(/\/+$/, "");
+  if (normalizedPath.toLowerCase().endsWith(".html")) {
+    normalizedPath = normalizedPath.slice(0, -5);
+  }
+  if (normalizedPath.toLowerCase() === "index") {
+    normalizedPath = "";
+  }
+
+  const candidatePath = `/${normalizedPath}${queryString ? `?${queryString}` : ""}${hashFragment ? `#${hashFragment}` : ""}`;
+
+  if (!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(?:\?[^\s#]*)?(?:#[^\s]*)?$/i.test(candidatePath)) {
     return fallbackPath;
   }
 
-  return normalizedPath;
+  return candidatePath;
 }
 
 function getNextPath() {
@@ -144,7 +155,7 @@ async function handleResetPassword(event) {
     await updateUserPassword(newPassword);
     setMessage(resetSuccess, "Password updated successfully. Redirecting to login\u2026");
     resetPasswordForm.reset();
-    setTimeout(() => { window.location.href = "auth.html"; }, 1500);
+    setTimeout(() => { window.location.href = "/auth"; }, 1500);
   } catch (error) {
     setMessage(resetError, error.message || "Unable to update password. Please try again.");
   }

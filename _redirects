@@ -1,8 +1,24 @@
+/index / 301
+/index.html / 301
+/about.html /about 301
+/copyright.html /copyright 301
+/mixing-mastering.html /mixing-mastering 301
+/FAQ.html /FAQ 301
+/jobs.html /jobs 301
+/job-details.html /job-details 301
+/privacy-policy.html /privacy-policy 301
+/terms-of-service.html /terms-of-service 301
+/dashboard.html /dashboard 301
+/account-settings.html /account-settings 301
+/admin.html /admin 301
+/auth.html /auth 301
+
 /about /about.html 200
 /copyright /copyright.html 200
 /mixing-mastering /mixing-mastering.html 200
 /FAQ /FAQ.html 200
 /jobs /jobs.html 200
+/job-details /job-details.html 200
 /privacy-policy /privacy-policy.html 200
 /terms-of-service /terms-of-service.html 200
 /dashboard /dashboard.html 200

@@ -49,10 +49,10 @@ function setManageLink(session) {
 
   if (session) {
     manageLink.textContent = t("nav.manage.dashboard", "Dashboard");
-    manageLink.href = "dashboard.html";
+    manageLink.href = "/dashboard";
   } else {
     manageLink.textContent = t("nav.manage.auth", "Login/Signup");
-    manageLink.href = "auth.html";
+    manageLink.href = "/auth";
   }
 }
 
@@ -96,7 +96,7 @@ function wireOpenAccount(currentSessionRef) {
     event.stopPropagation();
 
     if (!dropdown) {
-      window.location.href = currentSessionRef.value ? "dashboard.html" : "auth.html";
+      window.location.href = currentSessionRef.value ? "/dashboard" : "/auth";
       return;
     }
 
@@ -125,7 +125,7 @@ function wireLogout(currentSessionRef) {
       event.stopImmediatePropagation();
 
       if (!currentSessionRef.value) {
-        window.location.href = "auth.html";
+        window.location.href = "/auth";
         return;
       }
 
@@ -133,7 +133,7 @@ function wireLogout(currentSessionRef) {
         await signOut();
         showLogoutMessage();
         setTimeout(() => {
-          window.location.href = "auth.html?logout=success";
+          window.location.href = "/auth?logout=success";
         }, 500);
       } catch (error) {
         // eslint-disable-next-line no-alert
@@ -157,7 +157,7 @@ function wireDirectLoginLinks() {
   loginLikeButtons.forEach((button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
-      window.location.href = "auth.html";
+      window.location.href = "/auth";
     });
   });
 }

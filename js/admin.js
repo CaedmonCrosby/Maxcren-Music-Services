@@ -514,12 +514,12 @@ async function loadRequestsAndNotifications() {
 }
 
 async function init() {
-  const session = await requireAuth("auth.html");
+  const session = await requireAuth("/auth");
   if (!session) return;
 
   const admin = await isAdmin();
   if (!admin) {
-    window.location.href = "dashboard.html";
+    window.location.href = "/dashboard";
     return;
   }
 

@@ -40,6 +40,28 @@ function send404(res) {
   });
 }
 
+function getCleanRedirectPath(requestUrl = '/') {
+  let parsedUrl;
+
+  try {
+    parsedUrl = new URL(requestUrl, 'http://localhost');
+  } catch {
+    return null;
+  }
+
+  const pathname = decodeURIComponent(parsedUrl.pathname);
+
+  if (pathname === '/index' || pathname === '/index.html') {
+    return `/${parsedUrl.search}`;
+  }
+
+  if (pathname !== '/' && pathname.toLowerCase().endsWith('.html')) {
+    return `${pathname.slice(0, -5)}${parsedUrl.search}`;
+  }
+
+  return null;
+}
+
 function resolveFilePath(requestUrl = '/') {
   let pathname;
 
@@ -74,6 +96,15 @@ const server = http.createServer((req, res) => {
 
   if (method !== 'GET' && method !== 'HEAD') {
     sendResponse(res, 405, { 'Content-Type': 'text/plain; charset=utf-8' }, 'Method not allowed');
+    return;
+  }
+
+  const redirectPath = getCleanRedirectPath(req.url);
+  if (redirectPath) {
+    sendResponse(res, 301, {
+      Location: redirectPath,
+      'Cache-Control': 'no-cache',
+    });
     return;
   }
 
