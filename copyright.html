@@ -1882,8 +1882,15 @@
 
             <div class="field-grid two-up">
               <div class="form-group">
-                <label for="client-address">Mailing Address *</label>
-                <input type="text" id="client-address" name="client-address" required placeholder="Street, city, state, ZIP">
+                <label>Mailing Address *</label>
+                <div class="address-fields" style="display: grid; gap: 0.5rem;">
+                  <input type="text" id="client-street" name="client-street" required placeholder="Street Address">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                    <input type="text" id="client-city" name="client-city" required placeholder="City">
+                    <input type="text" id="client-state" name="client-state" required placeholder="State">
+                    <input type="text" id="client-zip" name="client-zip" required placeholder="ZIP">
+                  </div>
+                </div>
               </div>
               <div class="form-group">
                 <label for="phone">Phone Number *</label>
@@ -2302,7 +2309,10 @@
   const fullNameInput = document.getElementById('fullname');
   const signatureInput = document.getElementById('signature');
   const claimantSetupSelect = document.getElementById('claimant-setup');
-  const clientAddressInput = document.getElementById('client-address');
+  const clientStreetInput = document.getElementById('client-street');
+  const clientCityInput = document.getElementById('client-city');
+  const clientStateInput = document.getElementById('client-state');
+  const clientZipInput = document.getElementById('client-zip');
   const phoneInput = document.getElementById('phone');
   const emailInput = document.getElementById('email');
   const bundleCheckbox = document.getElementById('bundle-checkbox');
@@ -2714,10 +2724,16 @@
     const publicationStatusLabel = publicationStatusSelect?.selectedOptions?.[0]?.textContent?.trim() || 'Not provided';
     const nationOfFirstPublication = nationOfFirstPublicationInput?.value.trim() || '';
 
+    const street = clientStreetInput?.value.trim() || '';
+    const city = clientCityInput?.value.trim() || '';
+    const state = clientStateInput?.value.trim() || '';
+    const zip = clientZipInput?.value.trim() || '';
+    const address = [street, city, state, zip].filter(Boolean).join(', ') || 'Not provided';
+
     return {
       agreementDate: formatAgreementDate(),
       fullName,
-      address: clientAddressInput?.value.trim() || 'Not provided',
+      address,
       email: emailInput?.value.trim() || 'Not provided',
       phone: phoneInput?.value.trim() || 'Not provided',
       title: title || 'Not provided',
@@ -3636,7 +3652,11 @@ initPublicRequestSubmission({
   },
   buildDescription(formData) {
     const notes = String(formData.get('message') || '').trim();
-    const address = String(formData.get('client-address') || '').trim();
+    const street = String(formData.get('client-street') || '').trim();
+    const city = String(formData.get('client-city') || '').trim();
+    const state = String(formData.get('client-state') || '').trim();
+    const zip = String(formData.get('client-zip') || '').trim();
+    const address = [street, city, state, zip].filter(Boolean).join(', ');
     const phone = String(formData.get('phone') || '').trim();
     const email = String(formData.get('email') || '').trim();
     const artistName = String(formData.get('artist-name') || '').trim();
