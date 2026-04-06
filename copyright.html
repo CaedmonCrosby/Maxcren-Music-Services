@@ -752,20 +752,6 @@
       transform: translateY(-2px);
     }
 
-    .help-button {
-      position:fixed; bottom:90px; right:24px;
-      background:rgba(15,15,15,0.9); backdrop-filter:blur(12px); color:white; padding:12px;
-      border-radius:50%; font-size:1.3rem; cursor:pointer;
-      border:1px solid rgba(255,255,255,0.1); box-shadow:0 8px 24px rgba(0,0,0,0.5);
-      z-index:9998; transition:var(--transition); text-decoration:none; display:flex;
-      align-items:center; justify-content:center; line-height:1;
-    }
-    .help-button:hover {
-      background:rgba(25,25,25,0.95); border-color:var(--accent-green); transform:translateY(-2px);
-      box-shadow:0 12px 32px rgba(0,255,157,0.3);
-    }
-    .help-button i { color:var(--accent-green); font-size:1.3rem; }
-
     .disclaimer-block { max-width:1000px; margin:60px auto; padding:2rem; background:#1a1a1a; border-left:4px solid var(--accent-red); border-radius:8px; }
     .disclaimer-block p { color:var(--text-soft); line-height:1.7; margin-bottom:1rem; font-size:0.95rem; }
     .disclaimer-block a { color:var(--accent-green); text-decoration:none; font-weight:600; }
@@ -789,13 +775,6 @@
       .left-tab a { width:38px; height:38px; }
       .left-tab i { font-size:18px; }
       .feedback-btn { bottom:15px; right:15px; padding:10px 16px; font-size:0.9rem; }
-      .help-button {
-        bottom:70px;
-        right:15px;
-        padding:10px;
-        font-size:1.1rem;
-      }
-      .help-button i { font-size:1.1rem; }
       .copyright-hero { padding:150px 5% 80px; }
       .hero-metrics { grid-template-columns:1fr; }
       .proof-strip { margin-top:-18px; }
@@ -875,8 +854,7 @@
     }
 
     .left-tab,
-    .feedback-btn,
-    .help-button {
+    .feedback-btn {
       background: rgba(22, 22, 22, 0.9);
       border: 1px solid var(--border);
       box-shadow: 0 18px 42px rgba(0,0,0,0.24);
@@ -1130,8 +1108,7 @@
     }
 
     .benefit-card i,
-    .timeline-step .icon,
-    .help-button i {
+    .timeline-step .icon {
       color: var(--accent-green);
     }
 
@@ -1979,28 +1956,6 @@
   </div>
 </main>
 
-<!-- Floating Support Button -->
-<button type="button" class="help-button" id="help-button" aria-label="Get support">
-  <i class="fa-solid fa-circle-question"></i>
-</button>
-
-<!-- Support Form Modal -->
-<div class="feedback-modal" id="supportModal">
-  <div class="feedback-modal-content">
-    <h3 style="font-size:1.5rem; margin-bottom:0.5rem; color:white; text-align:center;">Copyright Support</h3>
-    <p style="color:var(--text-soft); font-size:0.9rem; text-align:center; margin-bottom:1rem;">Describe your question or issue and we'll get back to you.</p>
-    <form id="support-form" name="copyright-support" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-      <input type="hidden" name="form-name" value="copyright-support">
-      <input type="hidden" name="page" value="copyright">
-      <div style="display:none;"><label>Leave empty<input name="bot-field" type="text" tabindex="-1" autocomplete="off"></label></div>
-      <input type="email" name="email" placeholder="Your email (optional)" style="width:100%; padding:0.8rem; border-radius:12px; background:#1a1a1a; color:var(--text); border:1px solid #333; margin-bottom:0.75rem; font-size:0.95rem;">
-      <textarea name="message" placeholder="How can we help you?" required style="width:100%; padding:1rem; border-radius:12px; background:#1a1a1a; color:var(--text); border:1px solid #333; min-height:130px; margin-bottom:0.75rem; font-size:0.95rem; resize:vertical;"></textarea>
-      <button type="submit" id="support-submit" style="width:100%; padding:1rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:12px; font-weight:700; cursor:pointer; font-size:1rem;">Send</button>
-      <p id="support-feedback" role="status" style="display:none; margin-top:0.75rem; text-align:center; font-size:0.9rem;"></p>
-    </form>
-  </div>
-</div>
-
 <div class="feedback-modal" id="feedbackModal">
   <div class="feedback-modal-content">
     <h3 class="translate" data-key="feedback_title">Submit Feedback</h3>
@@ -2358,6 +2313,7 @@
     'Upload files and ownership details',
     'Review and send',
   ];
+  const activeAgreementPdfUrls = new Set();
   let currentCopyrightStep = 0;
 
   function updateBundleDiscountMessage() {
@@ -2862,14 +2818,23 @@
     }
   }
 
-  function openAgreementPreviewWindow(pdfUrl, fileName) {
-    const previewWindow = window.open('', '_blank', 'width=1120,height=860');
+  function trackAgreementPdfUrl(fileLike) {
+    const objectUrl = URL.createObjectURL(fileLike);
+    activeAgreementPdfUrls.add(objectUrl);
+    return objectUrl;
+  }
+
+  function releaseAgreementPdfUrls() {
+    activeAgreementPdfUrls.forEach((objectUrl) => URL.revokeObjectURL(objectUrl));
+    activeAgreementPdfUrls.clear();
+  }
+
+  function openAgreementViewerWindow(fileName) {
+    const previewWindow = window.open('', '_blank');
     if (!previewWindow) {
-      throw new Error('Please allow pop-ups to preview the authorization agreement.');
+      return null;
     }
 
-    const serializedUrl = JSON.stringify(pdfUrl);
-    const serializedName = JSON.stringify(fileName);
     previewWindow.document.open();
     previewWindow.document.write(`<!DOCTYPE html>
 <html lang="en">
@@ -2880,84 +2845,103 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0f1520;
-      --panel: #131b28;
-      --panel-border: rgba(255, 255, 255, 0.08);
-      --copy: #e7edf5;
-      --muted: #a9b5c6;
+      --bg: #0d1118;
+      --panel: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.1);
+      --copy: #eef2f7;
+      --muted: #a7b2c4;
       --accent: #ff2d55;
-      --accent-secondary: #00cc7a;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top left, rgba(255, 45, 85, 0.16), transparent 28%), linear-gradient(180deg, #111722 0%, #0b1018 100%); color: var(--copy); font-family: Manrope, system-ui, sans-serif; display: grid; grid-template-rows: auto 1fr; }
-    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--panel-border); background: rgba(8, 12, 18, 0.9); backdrop-filter: blur(16px); }
-    .toolbar-copy { max-width: 620px; }
-    .toolbar-copy strong { display: block; font-size: 1rem; margin-bottom: 0.2rem; }
-    .toolbar-copy span { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
-    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    button, a { border: 0; border-radius: 999px; padding: 0.82rem 1.1rem; font: inherit; cursor: pointer; text-decoration: none; }
-    .primary { background: linear-gradient(90deg, var(--accent), #ff5e7e); color: #ffffff; }
-    .secondary { background: rgba(255, 255, 255, 0.06); color: var(--copy); border: 1px solid var(--panel-border); }
-    .viewer-shell { padding: 1rem; }
-    iframe { width: 100%; height: calc(100vh - 110px); border: 1px solid var(--panel-border); border-radius: 18px; background: #1c2431; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      background:
+        radial-gradient(circle at top left, rgba(255, 45, 85, 0.18), transparent 30%),
+        linear-gradient(180deg, #101722 0%, #0a0f17 100%);
+      color: var(--copy);
+      font-family: Manrope, system-ui, sans-serif;
+    }
+    .status-card {
+      width: min(520px, 100%);
+      padding: 1.5rem;
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    strong { font-size: 1.02rem; }
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.95rem;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
-  <div class="toolbar">
-    <div class="toolbar-copy">
-      <strong>Authorization agreement ready</strong>
-      <span>Use Save PDF to keep a local copy. Use Print / Save as PDF if you need the browser print dialog. The preview below opens the generated agreement directly in-browser.</span>
+  <div class="status-card">
+    <div class="status-row">
+      <div class="spinner" aria-hidden="true"></div>
+      <strong>Opening browser PDF viewer...</strong>
     </div>
-    <div class="toolbar-actions">
-      <button class="primary" id="save-pdf">Save PDF</button>
-      <button class="secondary" id="print-pdf">Print / Save as PDF</button>
-      <a class="secondary" id="open-native" target="_blank" rel="noopener noreferrer">Open native viewer</a>
-    </div>
+    <p>The authorization agreement is being prepared and will open in the browser’s native PDF viewer in this tab.</p>
   </div>
-  <div class="viewer-shell">
-    <iframe id="agreement-frame" title="Authorization agreement preview"></iframe>
-  </div>
-  <script>
-    const pdfUrl = ${serializedUrl};
-    const fileName = ${serializedName};
-    const frame = document.getElementById('agreement-frame');
-    const openNative = document.getElementById('open-native');
-    frame.src = pdfUrl + '#toolbar=1&navpanes=0&scrollbar=1';
-    openNative.href = pdfUrl;
-    document.getElementById('save-pdf').addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.href = pdfUrl;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    });
-    document.getElementById('print-pdf').addEventListener('click', () => {
-      try {
-        frame.contentWindow?.focus();
-        frame.contentWindow?.print();
-      } catch {
-        window.open(pdfUrl, '_blank', 'noopener,noreferrer');
-      }
-    });
-  <\/script>
 </body>
 </html>`);
     previewWindow.document.close();
-    previewWindow.focus();
+    return previewWindow;
+  }
+
+  function openAgreementInNativeViewer(previewWindow, pdfUrl) {
+    if (previewWindow && !previewWindow.closed) {
+      previewWindow.location.replace(pdfUrl);
+      previewWindow.focus();
+      return;
+    }
+
+    window.location.assign(pdfUrl);
   }
 
   async function downloadAgreementPdf() {
+    if (!validateCopyrightStep(0) || !validateCopyrightStep(1) || !validateCopyrightStep(2)) {
+      return;
+    }
+
+    const previewWindow = openAgreementViewerWindow('Authorization agreement PDF');
+
     try {
-      const artifact = await createAgreementPdfArtifact();
+      const artifact = await createAgreementPdfArtifact({ validate: false });
       if (!artifact) {
+        previewWindow?.close();
         return;
       }
 
-      const objectUrl = URL.createObjectURL(artifact.blob);
-      openAgreementPreviewWindow(objectUrl, artifact.fileName);
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
+      const objectUrl = trackAgreementPdfUrl(artifact.file instanceof Blob ? artifact.file : artifact.blob);
+      openAgreementInNativeViewer(previewWindow, objectUrl);
     } catch (error) {
+      previewWindow?.close();
       window.alert(error?.message || 'Unable to generate the authorization agreement PDF right now.');
     }
   }
@@ -3212,6 +3196,7 @@
   document.getElementById('artist-name')?.addEventListener('input', updateCopyrightSummary);
   document.getElementById('song-title')?.addEventListener('input', updateCopyrightSummary);
   previewAgreementButton?.addEventListener('click', downloadAgreementPdf);
+  window.addEventListener('beforeunload', releaseAgreementPdfUrls);
 
   document.querySelectorAll('.check-card[data-checkbox-target]').forEach((card) => {
     card.addEventListener('click', (event) => {
@@ -3349,54 +3334,6 @@
         answer.classList.add('active');
       }
     });
-  });
-
-  // Help button → open support form modal
-  const supportModal = document.getElementById('supportModal');
-  const supportForm = document.getElementById('support-form');
-  const supportFeedback = document.getElementById('support-feedback');
-  const supportSubmit = document.getElementById('support-submit');
-
-  document.getElementById('help-button')?.addEventListener('click', function() {
-    if (supportModal) supportModal.classList.add('active');
-  });
-
-  supportModal?.addEventListener('click', function(e) {
-    if (e.target === supportModal) supportModal.classList.remove('active');
-  });
-
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && supportModal?.classList.contains('active')) {
-      supportModal.classList.remove('active');
-    }
-  });
-
-  supportForm?.addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const msg = supportForm.querySelector('textarea[name="message"]');
-    if (!msg || !msg.value.trim()) return;
-    supportSubmit.disabled = true;
-    supportSubmit.textContent = 'Sending...';
-    try {
-      const formData = new FormData(supportForm);
-      await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(formData).toString(),
-      });
-      supportForm.reset();
-      supportFeedback.textContent = 'Message sent! We will get back to you soon.';
-      supportFeedback.style.display = 'block';
-      supportFeedback.style.color = 'var(--accent-green)';
-      setTimeout(() => { supportModal.classList.remove('active'); supportFeedback.style.display = 'none'; }, 1500);
-    } catch {
-      supportFeedback.textContent = 'Unable to send right now. Please try again.';
-      supportFeedback.style.display = 'block';
-      supportFeedback.style.color = '#ff6b6b';
-    } finally {
-      supportSubmit.disabled = false;
-      supportSubmit.textContent = 'Send';
-    }
   });
 
   // Smooth scroll for CTA buttons
