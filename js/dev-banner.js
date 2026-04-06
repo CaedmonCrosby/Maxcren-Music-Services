@@ -6,7 +6,8 @@
   window.__devBannerInitialized = true;
 
   const STORAGE_PREFIX = "dev-banner-dismissed-until:";
-  const DEFAULT_DISMISS_DAYS = 7;
+  const DEFAULT_DISMISS_HOURS = 1;
+  const MS_PER_HOUR = 60 * 60 * 1000;
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
   function getStorageKey(banner) {
@@ -15,9 +16,17 @@
   }
 
   function getDismissDuration(banner) {
-    const parsedDays = Number.parseInt(banner.dataset.dismissDays || `${DEFAULT_DISMISS_DAYS}`, 10);
-    const dismissDays = Number.isFinite(parsedDays) && parsedDays > 0 ? parsedDays : DEFAULT_DISMISS_DAYS;
-    return dismissDays * MS_PER_DAY;
+    const parsedHours = Number.parseFloat(banner.dataset.dismissHours || "");
+    if (Number.isFinite(parsedHours) && parsedHours > 0) {
+      return parsedHours * MS_PER_HOUR;
+    }
+
+    const parsedDays = Number.parseFloat(banner.dataset.dismissDays || "");
+    if (Number.isFinite(parsedDays) && parsedDays > 0) {
+      return parsedDays * MS_PER_DAY;
+    }
+
+    return DEFAULT_DISMISS_HOURS * MS_PER_HOUR;
   }
 
   function readDismissedUntil(storageKey) {

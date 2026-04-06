@@ -11,6 +11,11 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren-music-services.netlify.app").replace(/\/$/, "");
 const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
@@ -56,13 +61,20 @@ async function sendEmail(to: string, subject: string, html: string) {
 
 Deno.serve(async (request: Request) => {
   try {
+    if (request.method === "OPTIONS") {
+      return new Response("ok", { headers: corsHeaders });
+    }
+
     if (request.method !== "POST") {
-      return new Response("Method not allowed", { status: 405 });
+      return new Response("Method not allowed", { status: 405, headers: corsHeaders });
     }
 
     const payload = (await request.json()) as NewSubmissionPayload;
     if (!payload?.request_id) {
-      return new Response(JSON.stringify({ error: "Invalid payload" }), { status: 400 });
+      return new Response(JSON.stringify({ error: "Invalid payload" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const { data: requestRow, error: requestError } = await admin
@@ -74,6 +86,7 @@ Deno.serve(async (request: Request) => {
     if (requestError || !requestRow) {
       return new Response(JSON.stringify({ error: requestError?.message || "Request not found" }), {
         status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -84,18 +97,26 @@ Deno.serve(async (request: Request) => {
       .maybeSingle();
 
     const { data: user } = await admin.auth.admin.getUserById(requestRow.user_id);
+    const userEmail = user?.user?.email || "";
 
     const attachmentPaths = Array.isArray(requestRow.attachment_paths)
       ? requestRow.attachment_paths.filter(Boolean)
       : [requestRow.attachment_paths].filter(Boolean);
 
-    const notifyByEmail = Boolean(requestRow.notify_by_email && profile?.notify_by_email !== false);
+    const preferredContact = profile?.preferred_contact || "email";
+    const notifyByEmail = Boolean(
+      userEmail &&
+      preferredContact !== "portal" &&
+      requestRow.notify_by_email &&
+      profile?.notify_by_email !== false,
+    );
+    const dashboardUrl = `${siteUrl}/dashboard.html`;
+    const isCopyrightRequest = requestRow.category === "copyright";
 
     let channel: "email" | "portal" = notifyByEmail ? "email" : "portal";
     let deliveryStatus: "queued" | "sent" | "failed" = "queued";
-    let providerResponse: unknown = null;
+    const providerResponse: Record<string, unknown> = {};
 
-    // Send email notification to admin
     if (adminEmail) {
       const adminEmailSubject = `New Service Request: ${requestRow.title}`;
       const adminEmailHtml = `
@@ -123,8 +144,50 @@ Deno.serve(async (request: Request) => {
       `;
 
       const adminEmailResult = await sendEmail(adminEmail, adminEmailSubject, adminEmailHtml);
-      deliveryStatus = adminEmailResult.success ? "sent" : "failed";
-      providerResponse = adminEmailResult;
+      providerResponse.admin = adminEmailResult;
+    }
+
+    if (notifyByEmail) {
+      if (!resendApiKey || !userEmail) {
+        deliveryStatus = "queued";
+        providerResponse.client = {
+          success: false,
+          error: !userEmail ? "No user email available" : "No RESEND_API_KEY configured",
+        };
+      } else {
+        const displayName = profile?.full_name || profile?.username || "Client";
+        const clientSubject = `Submission received: ${requestRow.title}`;
+        const clientEmailHtml = `
+          <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;">
+            <div style="padding:20px 22px;border:1px solid rgba(255,255,255,0.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));">
+              <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Maxcren Music Services</p>
+              <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">Your submission has been received.</h1>
+              <p style="margin:0 0 16px;line-height:1.6;color:#dbe4ef;">Dear ${displayName},</p>
+              <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">This is a formal confirmation that your request titled <strong>${requestRow.title}</strong> has been recorded in the Maxcren Music Services portal and is awaiting review.</p>
+              ${isCopyrightRequest ? `
+                <div style="margin:18px 0;padding:16px 18px;border-radius:14px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.24);">
+                  <p style="margin:0 0 10px;line-height:1.65;color:#e7edf5;"><strong>Authorization agreement ready</strong></p>
+                  <p style="margin:0;line-height:1.65;color:#dbe4ef;">Your authorization agreement PDF has been generated and attached to your request. After signing in, open the attachment from your dashboard to review it directly in your browser, save a local copy, or print it from the integrated preview.</p>
+                </div>
+              ` : ""}
+              <div style="margin:18px 0;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+                <p style="margin:0 0 8px;"><strong>Request ID:</strong> ${requestRow.id}</p>
+                <p style="margin:0 0 8px;"><strong>Category:</strong> ${requestRow.category || "Not specified"}</p>
+                <p style="margin:0;"><strong>Current status:</strong> Pending approval</p>
+              </div>
+              <p style="margin:0 0 20px;line-height:1.65;color:#dbe4ef;">You may return to your dashboard at any time to review the request, open attached documents in-browser, and monitor status updates.</p>
+              <div style="margin:24px 0 12px;text-align:center;">
+                <a href="${dashboardUrl}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,#ff2d55,#ff5e7e);color:#ffffff;text-decoration:none;font-weight:700;">Open dashboard</a>
+              </div>
+              <p style="margin:18px 0 0;line-height:1.6;color:#94a3b8;font-size:13px;">This message was sent automatically from noreply@maxcren.com. Please do not reply to this email.</p>
+            </div>
+          </div>
+        `;
+
+        const clientEmailResult = await sendEmail(userEmail, clientSubject, clientEmailHtml);
+        deliveryStatus = clientEmailResult.success ? "sent" : "failed";
+        providerResponse.client = clientEmailResult;
+      }
     }
 
     const { error: eventError } = await admin.from("notification_events").insert({
@@ -142,9 +205,15 @@ Deno.serve(async (request: Request) => {
       console.error("Failed to log notification event:", eventError);
     }
 
-    return new Response(JSON.stringify({ success: true }), { status: 200 });
+    return new Response(JSON.stringify({ success: true, channel, delivery_status: deliveryStatus }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (error) {
     console.error("Error in notify-new-submission:", error);
-    return new Response(JSON.stringify({ error: "Internal server error" }), { status: 500 });
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

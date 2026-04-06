@@ -762,121 +762,126 @@
       }
     }
 
-    /* Development Banner Styles */
+    /* Private Preview Banner Styles */
     .dev-banner {
-      background: linear-gradient(135deg, var(--accent-red), var(--accent-green));
-      color: white;
-      padding: 0.75rem 1rem;
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      z-index: 1000;
-      max-width: 320px;
-      font-size: 0.9rem;
-      backdrop-filter: blur(12px);
+      --dev-banner-bg: rgba(12, 16, 24, 0.94);
+      --dev-banner-border: rgba(184, 196, 214, 0.22);
+      --dev-banner-copy: #f5f7fb;
+      --dev-banner-muted: #c5cfdd;
+      --dev-banner-icon-bg: rgba(255, 255, 255, 0.06);
+      --dev-banner-icon-border: rgba(255, 255, 255, 0.12);
+      --dev-banner-icon-color: #f5f7fb;
+      width: min(860px, calc(100vw - 24px));
+      margin: 96px auto 0;
+      position: sticky;
+      top: 96px;
+      z-index: 60;
+      border-radius: 18px;
+      border: 1px solid var(--dev-banner-border);
+      background: var(--dev-banner-bg);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
+      backdrop-filter: blur(18px);
+    }
+
+    .dev-banner[hidden] {
+      display: none !important;
     }
 
     .dev-banner-content {
       display: flex;
-      align-items: center;
-      gap: 1rem;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.95rem 1rem;
     }
 
-    .dev-banner-text {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .dev-banner-text strong {
-      font-size: 0.95rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .dev-banner-text span {
-      font-size: 0.85rem;
-      opacity: 0.9;
-      line-height: 1.3;
-    }
-
-    .dev-banner-contact {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
+    .dev-banner-icon {
+      width: 2rem;
+      height: 2rem;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 1px solid var(--dev-banner-icon-border);
+      background: var(--dev-banner-icon-bg);
+      color: var(--dev-banner-icon-color);
     }
 
-    .dev-banner-contact span {
-      font-size: 0.8rem;
-      opacity: 0.8;
+    .dev-banner-icon svg {
+      width: 0.95rem;
+      height: 0.95rem;
     }
 
-    .dev-contact-link {
-      background: rgba(255, 255, 255, 0.15);
-      color: white;
-      padding: 0.4rem 0.8rem;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.8rem;
-      transition: all 0.2s ease;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+    .dev-banner-copy {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: 0.3rem;
     }
 
-    .dev-contact-link:hover {
-      background: rgba(255, 255, 255, 0.25);
-      transform: translateY(-1px);
+    .dev-banner-eyebrow,
+    .dev-banner-message {
+      margin: 0;
+    }
+
+    .dev-banner-eyebrow {
+      color: var(--dev-banner-copy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .dev-banner-message {
+      color: var(--dev-banner-muted);
+      font-size: 0.94rem;
+      line-height: 1.48;
     }
 
     .dev-banner-close {
-      position: absolute;
-      top: -8px;
-      right: -8px;
-      background: var(--bg);
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      color: var(--text);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: flex;
+      width: 2rem;
+      height: 2rem;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(245, 247, 251, 0.76);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1rem;
-      font-weight: bold;
-      transition: all 0.2s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      font-size: 1.15rem;
+      line-height: 1;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
 
     .dev-banner-close:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--accent-green);
-      color: var(--accent-green);
-      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .dev-banner-close:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.35);
+      outline-offset: 2px;
+      background: rgba(255, 255, 255, 0.08);
     }
 
     @media (max-width: 768px) {
       .dev-banner {
-        top: 10px;
-        right: 10px;
-        left: 10px;
-        max-width: none;
-        padding: 0.6rem 0.8rem;
+        width: calc(100vw - 16px);
+        margin-top: 84px;
+        top: 84px;
+        border-radius: 16px;
       }
 
       .dev-banner-content {
+        padding: 0.84rem 0.88rem;
         gap: 0.75rem;
       }
 
-      .dev-banner-contact {
-        display: none; /* Hide contact on mobile to save space */
+      .dev-banner-message {
+        font-size: 0.89rem;
       }
     }
   </style>
@@ -917,18 +922,21 @@
   </div>
 </nav>
 
-<!-- Development Banner -->
-<div class="dev-banner" id="dev-banner">
+<!-- Private Preview Banner -->
+<div class="dev-banner" id="dev-banner" data-banner-key="homepage-private-preview" data-dismiss-hours="1" role="status" aria-live="polite">
   <div class="dev-banner-content">
-    <div class="dev-banner-text">
-      <strong>🚧 Site</strong>
-      <span>Under active development. Some features may be limited.</span>
-    </div>
-    <div class="dev-banner-contact">
-      <a href="mailto:caedcros@gmail.com" class="dev-contact-link">Contact</a>
+    <span class="dev-banner-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3L21 7V11C21 15.5 18.1 19.59 13.76 21L12 21.57L10.24 21C5.9 19.59 3 15.5 3 11V7L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M9.5 11.75L11.2 13.45L14.7 9.95" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div class="dev-banner-copy">
+      <p class="dev-banner-eyebrow" data-key="banner.site.title">Private Preview Notice</p>
+      <p class="dev-banner-message" data-key="banner.site.body">This website and its related services are currently available for internal evaluation only and are not intended for public use.</p>
     </div>
   </div>
-  <button class="dev-banner-close" aria-label="Close banner" type="button">×</button>
+  <button class="dev-banner-close" aria-label="Dismiss notice" title="Dismiss notice" type="button">&times;</button>
 </div>
 
 <main id="main">
@@ -1666,18 +1674,6 @@ const translations = window.translations = {
   }
 })();
 
-// Development Banner Close Functionality
-document.addEventListener('DOMContentLoaded', function() {
-  const devBanner = document.querySelector('.dev-banner');
-  const closeButton = document.querySelector('.dev-banner-close');
-
-  if (closeButton && devBanner) {
-    closeButton.addEventListener('click', function() {
-      devBanner.style.display = 'none';
-    });
-  }
-});
-
 document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
   e.preventDefault();
   document.getElementById('feedbackModal').classList.add('active');
@@ -1685,6 +1681,7 @@ document.getElementById('footer-feedback')?.addEventListener('click', function(e
 </script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/dev-banner.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
 <script type="module">
@@ -1745,37 +1742,37 @@ if (preview) {
     <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
       <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">File Format & Quality</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li><strong style="color:white;">Format:</strong> 24-bit WAV or AIFF (16-bit acceptable)</li>
-        <li><strong style="color:white;">Sample Rate:</strong> Match your session (44.1kHz–192kHz)</li>
-        <li><strong style="color:white;">No upsampling</strong> - use original sample rate</li>
+        <li>Format: 24-bit WAV or AIFF (16-bit acceptable)</li>
+        <li>Sample Rate: Match your session (44.1kHz–192kHz)</li>
+        <li>No upsampling - use original sample rate</li>
       </ul>
     </div>
     <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
       <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Mix Preparation</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li><strong style="color:white;">No limiting/compression</strong> on master bus</li>
-        <li><strong style="color:white;">Leave headroom</strong> - avoid "pre-mastered" loud mixes</li>
-        <li><strong style="color:white;">Balanced levels</strong> across frequency spectrum</li>
-        <li><strong style="color:white;">We are not responsible</strong> for music not owned by the submitter</li>
+        <li>No limiting/compression on master bus</li>
+        <li>Leave headroom - avoid "pre-mastered" loud mixes</li>
+        <li>Balanced levels across frequency spectrum</li>
+        <li>We are not responsible for music not owned by the submitter</li>
       </ul>
     </div>
     <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
       <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Content & Ownership Guidelines</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li><strong style="color:white;">Ownership:</strong> You must own or have explicit permission to use all elements in your submission (e.g., samples, vocals, lyrics)</li>
-        <li><strong style="color:white;">No illegal content:</strong> Submissions cannot contain copyrighted material without clearance, hate speech, or violate laws</li>
-        <li><strong style="color:white;">Confidentiality:</strong> Files are handled securely and deleted after project completion unless otherwise agreed</li>
-        <li><strong style="color:white;">File limits:</strong> Individual files under 500MB; contact us for larger projects</li>
+        <li>Ownership: You must own or have explicit permission to use all elements in your submission (e.g., samples, vocals, lyrics)</li>
+        <li>No illegal content: Submissions cannot contain copyrighted material without clearance, hate speech, or violate laws</li>
+        <li>Confidentiality: Files are handled securely and deleted after project completion unless otherwise agreed</li>
+        <li>File limits: Individual files under 500MB; contact us for larger projects</li>
       </ul>
     </div>
     <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px;">
       <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Project Terms</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li><strong style="color:white;">1 free revision without subscription, 3 with subscription</strong> until satisfied</li>
-        <li><strong style="color:white;">No upfront payment</strong> required</li>
-        <li><strong style="color:white;">Payment due</strong> only after final approval</li>
-        <li><strong style="color:white;">Average ~48-hour turnaround</strong> per revision</li>
-        <li><strong style="color:white;">Maxcren reserves the right</strong> to decline any project that does not meet our technical standards or guidelines</li>
+        <li>1 free revision without subscription, 3 with subscription until satisfied</li>
+        <li>No upfront payment required</li>
+        <li>Payment due only after final approval</li>
+        <li>Average ~48-hour turnaround per revision</li>
+        <li>Maxcren reserves the right to decline any project that does not meet our technical standards or guidelines</li>
       </ul>
     </div>
     <p style="color:var(--text-soft); font-size:0.9rem; text-align:center; margin-top:1.5rem; line-height:1.5;">

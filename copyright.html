@@ -369,17 +369,19 @@
     .bundle-toggle {
       display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
       border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+      cursor:pointer;
     }
     .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .bundle-toggle label { margin:0; font-weight:600; color:white; }
     .bundle-toggle small { display:block; color:var(--text-soft); margin-top:0.2rem; }
-    .ownership-confirm, .terms-confirm {
+    .ownership-confirm, .terms-confirm, .agent-authorize {
       display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
       border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
     }
-    .ownership-confirm input, .terms-confirm input { margin-top:0.28rem; accent-color:var(--accent-green); }
-    .ownership-confirm label, .terms-confirm label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
-    .ownership-confirm label a, .terms-confirm label a { color:var(--accent-green); text-decoration:underline; }
+    .check-card { cursor:pointer; }
+    .ownership-confirm input, .terms-confirm input, .agent-authorize input { margin-top:0.28rem; accent-color:var(--accent-green); }
+    .ownership-confirm label, .terms-confirm label, .agent-authorize label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
+    .ownership-confirm label a, .terms-confirm label a, .agent-authorize label a { color:var(--accent-green); text-decoration:underline; }
     .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
 
@@ -715,7 +717,8 @@
     }
     .bundle-toggle,
     .ownership-confirm,
-    .terms-confirm {
+    .terms-confirm,
+    .agent-authorize {
       margin-bottom: 0;
     }
     .step-actions {
@@ -1140,6 +1143,7 @@
     .bundle-note,
     .ownership-confirm,
     .terms-confirm,
+    .agent-authorize,
     .bundle-toggle,
     .intake-plan-card,
     .intake-note,
@@ -1284,7 +1288,6 @@
   <section class="copyright-hero">
     <div class="copyright-hero-inner">
       <div class="copyright-hero-copy">
-        <span class="hero-kicker"><i class="fas fa-copyright"></i> U.S. copyright filing support</span>
         <h1>Register your music without getting buried in the paperwork.</h1>
         <p class="subheadline">Maxcren prepares and submits U.S. Copyright Office filings for singles, albums, and combined sound recording plus composition releases when eligible.</p>
         <div class="trust-bar">
@@ -1851,11 +1854,11 @@
             <div class="field-grid two-up">
               <div class="form-group">
                 <label for="co-writers">Co-writers / producers / featured creators</label>
-                <input type="text" id="co-writers" name="co-writers" placeholder="List names or write none">
+                <input type="text" id="co-writers" name="co-writers" placeholder="List names">
               </div>
               <div class="form-group">
-                <label for="claimant-setup">Claimant / ownership setup</label>
-                <select id="claimant-setup" name="claimant-setup">
+                <label for="claimant-setup">Claimant / ownership setup *</label>
+                <select id="claimant-setup" name="claimant-setup" required>
                   <option value="">Select...</option>
                   <option value="sole-owner">Sole owner / one claimant</option>
                   <option value="split-owners">Split ownership / multiple claimants</option>
@@ -1891,6 +1894,17 @@
 
             <div class="field-grid two-up">
               <div class="form-group">
+                <label for="client-address">Mailing Address *</label>
+                <input type="text" id="client-address" name="client-address" required placeholder="Street, city, state, ZIP">
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input type="tel" id="phone" name="phone" required inputmode="numeric" maxlength="14" pattern="\(\d{3}\) \d{3}-\d{4}" placeholder="(555) 123-4567">
+              </div>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
                 <label for="email">Email Address *</label>
                 <input type="email" id="email" name="email" required>
               </div>
@@ -1906,28 +1920,42 @@
             </div>
 
             <div class="stacked-checks">
-              <div class="bundle-toggle">
+              <label class="bundle-toggle check-card" for="bundle-checkbox">
                 <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
                 <div>
-                  <label for="bundle-checkbox">Include Mixing/Mastering Bundle</label>
+                  <span style="display:block; margin:0; font-weight:600; color:white;">Include Mixing/Mastering Bundle</span>
                   <small>Get professional mixing and mastering for your tracks with a 20% discount when bundled with copyright registration.</small>
                   <small id="bundle-discount-selected" style="display:none;color:var(--accent-green);font-weight:600;">Bundle selected: your mixing/mastering add-on quote includes a 20% discount.</small>
                 </div>
-              </div>
+              </label>
 
-              <div class="ownership-confirm">
+              <div class="ownership-confirm check-card" data-checkbox-target="ownership-confirm">
                 <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
                 <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no undisclosed third-party ownership claims.</label>
               </div>
 
-              <div class="terms-confirm">
+              <div class="terms-confirm check-card" data-checkbox-target="terms-confirm">
                 <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
                 <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
               </div>
+
+              <div class="agent-authorize check-card" data-checkbox-target="agent-authorize">
+                <input type="checkbox" id="agent-authorize" name="agent-authorize" required>
+                <label for="agent-authorize">I agree to the terms above and authorize Maxcren Music Services as my agent.</label>
+              </div>
+            </div>
+
+            <div class="form-group signature-field">
+              <label for="signature">Type your full name to sign (include middle name) *</label>
+              <input type="text" id="signature" name="signature" required placeholder="First Middle Last" title="Please enter your full legal name including middle name.">
             </div>
 
             <div class="intake-note">
               <strong>Administrative note:</strong> Maxcren prepares and submits the filing as your authorized agent. This is administrative support, not legal advice, and you will see the approval/payment step in your dashboard once review is complete.
+            </div>
+
+            <div class="step-actions">
+              <button type="button" class="step-action-btn" id="preview-authorization-agreement">Open autofilled authorization agreement</button>
             </div>
 
             <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
@@ -2054,6 +2082,7 @@
   </div>
 </footer>
 
+<script src="js/vendor/jspdf.umd.min.js"></script>
 <script>
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
@@ -2303,6 +2332,11 @@
   const trackCountSelect = document.getElementById('track-count');
   const copyrightFilesInput = document.getElementById('file-upload');
   const fullNameInput = document.getElementById('fullname');
+  const signatureInput = document.getElementById('signature');
+  const claimantSetupSelect = document.getElementById('claimant-setup');
+  const clientAddressInput = document.getElementById('client-address');
+  const phoneInput = document.getElementById('phone');
+  const emailInput = document.getElementById('email');
   const bundleCheckbox = document.getElementById('bundle-checkbox');
   const bundleDiscountSelected = document.getElementById('bundle-discount-selected');
   const registrationPathSelect = document.getElementById('registration-path');
@@ -2318,6 +2352,7 @@
   const copyrightStepIndicators = Array.from(document.querySelectorAll('[data-copyright-step-indicator]'));
   const copyrightStepTabs = Array.from(document.querySelectorAll('[data-copyright-step-tab]'));
   const copyrightForm = document.querySelector('form[name="copyright-registration"]');
+  const previewAgreementButton = document.getElementById('preview-authorization-agreement');
   const copyrightStepLabels = [
     'Define the filing scope',
     'Upload files and ownership details',
@@ -2490,6 +2525,448 @@
     }
   }
 
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatAgreementDate() {
+    return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(new Date());
+  }
+
+  function getAgreementAuthorNames() {
+    const mainName = fullNameInput?.value.trim() || '';
+    const additionalAuthors = String(document.getElementById('co-writers')?.value || '')
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean);
+    const authors = [mainName, ...additionalAuthors].filter(Boolean);
+    return authors.length ? authors.join(', ') : 'Not provided';
+  }
+
+  function sanitizeAgreementFileName(value) {
+    const normalized = String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    return normalized || 'copyright-request';
+  }
+
+  function ensureAgreementPdfLibrary() {
+    const jsPDF = window.jspdf?.jsPDF;
+
+    if (typeof jsPDF !== 'function') {
+      throw new Error('Agreement PDF tools failed to load. Refresh the page and try again.');
+    }
+
+    return jsPDF;
+  }
+
+  function collectAgreementData() {
+    const title = String(document.getElementById('song-title')?.value || '').trim();
+    const fullName = fullNameInput?.value.trim() || 'Not provided';
+
+    return {
+      agreementDate: formatAgreementDate(),
+      fullName,
+      address: clientAddressInput?.value.trim() || 'Not provided',
+      email: emailInput?.value.trim() || 'Not provided',
+      phone: phoneInput?.value.trim() || 'Not provided',
+      title: title || 'Not provided',
+      authors: getAgreementAuthorNames(),
+      claimantSetup: claimantSetupSelect?.selectedOptions?.[0]?.textContent?.trim() || 'Not provided',
+      signature: signatureInput?.value.trim() || fullName,
+    };
+  }
+
+  function createAgreementPdfDocument(jsPDF, agreement) {
+    const pdf = new jsPDF({
+      compress: true,
+      format: 'letter',
+      orientation: 'portrait',
+      unit: 'pt',
+    });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const marginX = 54;
+    const marginBottom = 58;
+    const contentWidth = pageWidth - (marginX * 2);
+    const colors = {
+      ink: [29, 38, 52],
+      muted: [89, 102, 122],
+      brand: [18, 24, 36],
+      accent: [178, 32, 66],
+      accentSoft: [233, 240, 247],
+      border: [220, 227, 236],
+      success: [23, 124, 92],
+    };
+
+    let currentY = 0;
+    let pageCount = 0;
+
+    function drawPageChrome() {
+      pageCount += 1;
+      pdf.setFillColor(...colors.brand);
+      pdf.rect(0, 0, pageWidth, 92, 'F');
+      pdf.setFillColor(...colors.accent);
+      pdf.rect(0, 92, pageWidth, 4, 'F');
+      pdf.setFillColor(...colors.success);
+      pdf.circle(pageWidth - 62, 42, 14, 'F');
+
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(20);
+      pdf.text('MAXCREN MUSIC SERVICES', marginX, 40);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(10.5);
+      pdf.setTextColor(205, 214, 226);
+      pdf.text('Copyright Registration Authorization Agreement', marginX, 58);
+      pdf.text(`Prepared ${agreement.agreementDate}`, pageWidth - marginX, 58, { align: 'right' });
+
+      currentY = 128;
+    }
+
+    function ensureSpace(requiredHeight) {
+      if (currentY + requiredHeight <= pageHeight - marginBottom) {
+        return;
+      }
+
+      pdf.addPage('letter', 'portrait');
+      drawPageChrome();
+    }
+
+    function writeParagraph(text, options = {}) {
+      const fontSize = options.fontSize ?? 11.2;
+      const lineHeight = options.lineHeight ?? fontSize * 1.45;
+      const after = options.after ?? 12;
+      const indent = options.indent ?? 0;
+      const maxWidth = options.maxWidth ?? (contentWidth - indent);
+      const lines = pdf.splitTextToSize(String(text), maxWidth);
+
+      ensureSpace((lines.length * lineHeight) + after);
+      pdf.setFont('helvetica', options.bold ? 'bold' : 'normal');
+      pdf.setFontSize(fontSize);
+      pdf.setTextColor(...(options.color ?? colors.ink));
+      pdf.text(lines, marginX + indent, currentY);
+      currentY += (lines.length * lineHeight) + after;
+    }
+
+    function writeBulletList(items) {
+      for (const item of items) {
+        const bulletIndent = 14;
+        const lines = pdf.splitTextToSize(String(item), contentWidth - 30);
+        const lineHeight = 15.8;
+        const blockHeight = (lines.length * lineHeight) + 8;
+        ensureSpace(blockHeight);
+        pdf.setFillColor(...colors.accent);
+        pdf.circle(marginX + 6, currentY - 4, 2.2, 'F');
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(11);
+        pdf.setTextColor(...colors.ink);
+        pdf.text(lines, marginX + bulletIndent, currentY);
+        currentY += blockHeight;
+      }
+      currentY += 4;
+    }
+
+    function drawSectionHeading(title) {
+      ensureSpace(32);
+      pdf.setFillColor(...colors.accentSoft);
+      pdf.roundedRect(marginX, currentY - 18, contentWidth, 28, 10, 10, 'F');
+      pdf.setDrawColor(...colors.border);
+      pdf.roundedRect(marginX, currentY - 18, contentWidth, 28, 10, 10, 'S');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(12.5);
+      pdf.setTextColor(...colors.brand);
+      pdf.text(title, marginX + 14, currentY);
+      currentY += 24;
+    }
+
+    function drawDetailCard(title, rows) {
+      const rowHeights = rows.map((row) => {
+        const valueLines = pdf.splitTextToSize(String(row.value), contentWidth - 48);
+        return { row, valueLines, height: 20 + (valueLines.length * 14) };
+      });
+      const totalHeight = 28 + rowHeights.reduce((sum, entry) => sum + entry.height, 0) + 12;
+
+      ensureSpace(totalHeight + 12);
+      pdf.setFillColor(249, 251, 253);
+      pdf.setDrawColor(...colors.border);
+      pdf.roundedRect(marginX, currentY - 18, contentWidth, totalHeight, 14, 14, 'FD');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(12);
+      pdf.setTextColor(...colors.brand);
+      pdf.text(title, marginX + 16, currentY);
+
+      let cardY = currentY + 14;
+      rowHeights.forEach((entry, index) => {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10.6);
+        pdf.setTextColor(...colors.muted);
+        pdf.text(entry.row.label.toUpperCase(), marginX + 16, cardY);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(11.2);
+        pdf.setTextColor(...colors.ink);
+        pdf.text(entry.valueLines, marginX + 16, cardY + 14);
+        cardY += entry.height;
+
+        if (index < rowHeights.length - 1) {
+          pdf.setDrawColor(...colors.border);
+          pdf.line(marginX + 16, cardY - 4, pageWidth - marginX - 16, cardY - 4);
+        }
+      });
+
+      currentY += totalHeight + 14;
+    }
+
+    drawPageChrome();
+
+    writeParagraph(
+      `This Copyright Registration Authorization Agreement (the “Agreement”) is made and entered into as of ${agreement.agreementDate}, by and between the following parties:`,
+      { fontSize: 11.8, lineHeight: 17.2, after: 18, color: colors.ink }
+    );
+
+    drawDetailCard('Client', [
+      { label: 'Full name', value: agreement.fullName },
+      { label: 'Address', value: agreement.address },
+      { label: 'Email', value: agreement.email },
+      { label: 'Phone', value: agreement.phone },
+    ]);
+
+    drawDetailCard('Service Provider', [
+      { label: 'Business', value: 'Maxcren Music Services' },
+      { label: 'Role', value: 'Administrative filing agent for U.S. Copyright Office submissions' },
+    ]);
+
+    drawSectionHeading('Authorization');
+    writeParagraph('The Client owns or is the authorized claimant of the following work (the “Work”):', {
+      after: 12,
+      color: colors.ink,
+    });
+
+    drawDetailCard('Work Details', [
+      { label: 'Title of work', value: agreement.title },
+      { label: 'Author(s)', value: agreement.authors },
+      { label: 'Claimant / ownership setup', value: agreement.claimantSetup },
+    ]);
+
+    writeParagraph(
+      'The Client hereby authorizes Maxcren Music Services and any of its authorized representatives to act as the Client’s duly authorized agent to submit an application for copyright registration of the Work with the U.S. Copyright Office via the eCO system.',
+      { after: 14, color: colors.ink }
+    );
+    writeParagraph('The Agent is authorized to:', { bold: true, after: 8, color: colors.brand });
+    writeBulletList([
+      'Complete and submit the copyright registration application on the Client’s behalf.',
+      'Certify the application as the authorized agent.',
+      'Provide the required deposit copy of the Work.',
+      'Serve as the correspondent for all communications from the U.S. Copyright Office.',
+    ]);
+
+    drawSectionHeading('Client Representations and Warranties');
+    writeParagraph('The Client represents and warrants that:', { bold: true, after: 8, color: colors.brand });
+    writeBulletList([
+      'All information for the registration is accurate and complete.',
+      'The Client is the owner or authorized claimant of the copyright in the Work.',
+      'The Client has obtained all necessary permissions for any third-party material included in the Work.',
+    ]);
+
+    drawSectionHeading('Terms');
+    writeBulletList([
+      'This authorization is limited to the submission of this specific Work.',
+      'The service is administrative assistance only and does not constitute legal advice.',
+      'Maxcren Music Services makes no guarantee of registration approval.',
+      'The Client is responsible for reviewing all submitted information for accuracy.',
+      'Fees paid for the service are non-refundable upon submission to the Copyright Office.',
+    ]);
+
+    drawSectionHeading('Signature');
+    ensureSpace(120);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(11.2);
+    pdf.setTextColor(...colors.ink);
+    pdf.text('Client Signature', marginX, currentY);
+    pdf.text('Date', pageWidth - marginX - 160, currentY);
+    currentY += 10;
+
+    pdf.setDrawColor(...colors.brand);
+    pdf.line(marginX, currentY + 18, marginX + 330, currentY + 18);
+    pdf.line(pageWidth - marginX - 160, currentY + 18, pageWidth - marginX, currentY + 18);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(11.2);
+    pdf.setTextColor(...colors.ink);
+    pdf.text(agreement.signature, marginX + 2, currentY + 10);
+    pdf.text(agreement.agreementDate, pageWidth - marginX - 158, currentY + 10);
+    currentY += 46;
+
+    pdf.text('Printed name', marginX, currentY);
+    currentY += 10;
+    pdf.line(marginX, currentY + 18, pageWidth - marginX, currentY + 18);
+    pdf.text(agreement.fullName, marginX + 2, currentY + 10);
+
+    for (let page = 1; page <= pdf.getNumberOfPages(); page += 1) {
+      pdf.setPage(page);
+      pdf.setDrawColor(...colors.border);
+      pdf.line(marginX, pageHeight - 34, pageWidth - marginX, pageHeight - 34);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(...colors.muted);
+      pdf.text('Maxcren Music Services · Administrative filing support only · No legal advice', marginX, pageHeight - 18);
+      pdf.text(`Page ${page} of ${pdf.getNumberOfPages()}`, pageWidth - marginX, pageHeight - 18, { align: 'right' });
+    }
+
+    return pdf;
+  }
+
+  async function createAgreementPdfArtifact(options = {}) {
+    const { validate = true } = options;
+    if (validate && (!validateCopyrightStep(0) || !validateCopyrightStep(1) || !validateCopyrightStep(2))) {
+      return null;
+    }
+
+    const jsPDF = ensureAgreementPdfLibrary();
+    const agreement = collectAgreementData();
+    const pdf = createAgreementPdfDocument(jsPDF, agreement);
+    const blob = pdf.output('blob');
+    const fileStem = sanitizeAgreementFileName(
+      String(document.getElementById('song-title')?.value || '').trim() || agreement.fullName || 'copyright-request'
+    );
+    const fileName = `${fileStem}-authorization-agreement.pdf`;
+
+    try {
+      return {
+        blob,
+        fileName,
+        file: new File([blob], fileName, {
+          lastModified: Date.now(),
+          type: 'application/pdf',
+        }),
+      };
+    } catch {
+      blob.name = fileName;
+      blob.lastModified = Date.now();
+      return {
+        blob,
+        fileName,
+        file: blob,
+      };
+    }
+  }
+
+  function openAgreementPreviewWindow(pdfUrl, fileName) {
+    const previewWindow = window.open('', '_blank', 'width=1120,height=860');
+    if (!previewWindow) {
+      throw new Error('Please allow pop-ups to preview the authorization agreement.');
+    }
+
+    const serializedUrl = JSON.stringify(pdfUrl);
+    const serializedName = JSON.stringify(fileName);
+    previewWindow.document.open();
+    previewWindow.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(fileName)}</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1520;
+      --panel: #131b28;
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --copy: #e7edf5;
+      --muted: #a9b5c6;
+      --accent: #ff2d55;
+      --accent-secondary: #00cc7a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top left, rgba(255, 45, 85, 0.16), transparent 28%), linear-gradient(180deg, #111722 0%, #0b1018 100%); color: var(--copy); font-family: Manrope, system-ui, sans-serif; display: grid; grid-template-rows: auto 1fr; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--panel-border); background: rgba(8, 12, 18, 0.9); backdrop-filter: blur(16px); }
+    .toolbar-copy { max-width: 620px; }
+    .toolbar-copy strong { display: block; font-size: 1rem; margin-bottom: 0.2rem; }
+    .toolbar-copy span { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    button, a { border: 0; border-radius: 999px; padding: 0.82rem 1.1rem; font: inherit; cursor: pointer; text-decoration: none; }
+    .primary { background: linear-gradient(90deg, var(--accent), #ff5e7e); color: #ffffff; }
+    .secondary { background: rgba(255, 255, 255, 0.06); color: var(--copy); border: 1px solid var(--panel-border); }
+    .viewer-shell { padding: 1rem; }
+    iframe { width: 100%; height: calc(100vh - 110px); border: 1px solid var(--panel-border); border-radius: 18px; background: #1c2431; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-copy">
+      <strong>Authorization agreement ready</strong>
+      <span>Use Save PDF to keep a local copy. Use Print / Save as PDF if you need the browser print dialog. The preview below opens the generated agreement directly in-browser.</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="primary" id="save-pdf">Save PDF</button>
+      <button class="secondary" id="print-pdf">Print / Save as PDF</button>
+      <a class="secondary" id="open-native" target="_blank" rel="noopener noreferrer">Open native viewer</a>
+    </div>
+  </div>
+  <div class="viewer-shell">
+    <iframe id="agreement-frame" title="Authorization agreement preview"></iframe>
+  </div>
+  <script>
+    const pdfUrl = ${serializedUrl};
+    const fileName = ${serializedName};
+    const frame = document.getElementById('agreement-frame');
+    const openNative = document.getElementById('open-native');
+    frame.src = pdfUrl + '#toolbar=1&navpanes=0&scrollbar=1';
+    openNative.href = pdfUrl;
+    document.getElementById('save-pdf').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.href = pdfUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+    document.getElementById('print-pdf').addEventListener('click', () => {
+      try {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+      } catch {
+        window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+      }
+    });
+  <\/script>
+</body>
+</html>`);
+    previewWindow.document.close();
+    previewWindow.focus();
+  }
+
+  async function downloadAgreementPdf() {
+    try {
+      const artifact = await createAgreementPdfArtifact();
+      if (!artifact) {
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(artifact.blob);
+      openAgreementPreviewWindow(objectUrl, artifact.fileName);
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
+    } catch (error) {
+      window.alert(error?.message || 'Unable to generate the authorization agreement PDF right now.');
+    }
+  }
+
+  window.createCopyrightAgreementFile = async function createCopyrightAgreementFile(options = {}) {
+    const artifact = await createAgreementPdfArtifact(options);
+    return artifact?.file || null;
+  };
+
   function validatePlanSelection() {
     if (selectedPlanInput?.value) {
       return true;
@@ -2558,6 +3035,16 @@
       }
     }
 
+    if (stepIndex === 0 && fullNameInput && !validateFullLegalName(fullNameInput, { normalize: true })) {
+      fullNameInput.reportValidity();
+      return false;
+    }
+
+    if (stepIndex === 2 && signatureInput && !validateFullLegalName(signatureInput, { normalize: true })) {
+      signatureInput.reportValidity();
+      return false;
+    }
+
     return true;
   }
 
@@ -2605,18 +3092,17 @@
     updateCopyrightSummary();
   });
 
-  function validateFullLegalName(inputEl) {
+  function validateFullLegalName(inputEl, options = {}) {
     if (!inputEl) return true;
 
-    const start = inputEl.selectionStart;
-    const end = inputEl.selectionEnd;
-
+    const { normalize = false } = options;
     const normalizedValue = inputEl.value.trim().replace(/\s+/g, ' ');
-    inputEl.value = normalizedValue;
-    inputEl.setCustomValidity('');
 
-    // Restore cursor position
-    inputEl.setSelectionRange(start, end);
+    if (normalize) {
+      inputEl.value = normalizedValue;
+    }
+
+    inputEl.setCustomValidity('');
 
     if (!normalizedValue) {
       return false;
@@ -2631,26 +3117,119 @@
     return true;
   }
 
-  fullNameInput?.addEventListener('blur', function() {
-    if (!this.value.trim()) return;
-    if (!validateFullLegalName(this)) {
-      this.setCustomValidity('Please enter your full legal name including middle name.');
-    } else {
-      this.setCustomValidity('');
-    }
-  });
+  function bindFullLegalNameValidation(inputEl) {
+    if (!inputEl) return;
 
-  fullNameInput?.addEventListener('input', function() {
-    if (validateFullLegalName(this)) {
-      this.setCustomValidity('');
+    inputEl.addEventListener('blur', function() {
+      if (!this.value.trim()) return;
+      if (!validateFullLegalName(this, { normalize: true })) {
+        this.setCustomValidity('Please enter your full legal name including middle name.');
+      } else {
+        this.setCustomValidity('');
+      }
+    });
+
+    inputEl.addEventListener('input', function() {
+      if (!this.value.trim()) {
+        this.setCustomValidity('');
+        return;
+      }
+
+      if (validateFullLegalName(this)) {
+        this.setCustomValidity('');
+      }
+    });
+  }
+
+  function formatPhoneNumber(value) {
+    const digits = String(value || '').replace(/\D/g, '').slice(0, 10);
+
+    if (digits.length === 0) {
+      return '';
     }
-  });
+
+    if (digits.length < 4) {
+      return `(${digits}`;
+    }
+
+    if (digits.length < 7) {
+      return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    }
+
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+
+  function validatePhoneNumber(inputEl) {
+    if (!inputEl) {
+      return true;
+    }
+
+    const digits = inputEl.value.replace(/\D/g, '');
+    inputEl.setCustomValidity('');
+
+    if (!digits) {
+      return false;
+    }
+
+    if (digits.length !== 10) {
+      inputEl.setCustomValidity('Please enter a 10-digit phone number.');
+      return false;
+    }
+
+    return true;
+  }
+
+  function bindPhoneFormatting(inputEl) {
+    if (!inputEl) {
+      return;
+    }
+
+    inputEl.addEventListener('input', function() {
+      this.value = formatPhoneNumber(this.value);
+      if (validatePhoneNumber(this)) {
+        this.setCustomValidity('');
+      }
+    });
+
+    inputEl.addEventListener('blur', function() {
+      if (!this.value.trim()) {
+        this.setCustomValidity('');
+        return;
+      }
+
+      validatePhoneNumber(this);
+    });
+  }
+
+  bindFullLegalNameValidation(fullNameInput);
+  bindFullLegalNameValidation(signatureInput);
+  bindPhoneFormatting(phoneInput);
 
   bundleCheckbox?.addEventListener('change', updateBundleDiscountMessage);
   registrationPathSelect?.addEventListener('change', updateCopyrightSummary);
   publicationStatusSelect?.addEventListener('change', updateCopyrightSummary);
+  claimantSetupSelect?.addEventListener('change', updateCopyrightSummary);
   document.getElementById('artist-name')?.addEventListener('input', updateCopyrightSummary);
   document.getElementById('song-title')?.addEventListener('input', updateCopyrightSummary);
+  previewAgreementButton?.addEventListener('click', downloadAgreementPdf);
+
+  document.querySelectorAll('.check-card[data-checkbox-target]').forEach((card) => {
+    card.addEventListener('click', (event) => {
+      const interactiveTarget = event.target.closest('a, button, input, label, select, textarea');
+      if (interactiveTarget) {
+        return;
+      }
+
+      const checkboxId = card.getAttribute('data-checkbox-target');
+      const checkbox = checkboxId ? document.getElementById(checkboxId) : null;
+      if (!(checkbox instanceof HTMLInputElement) || checkbox.type !== 'checkbox') {
+        return;
+      }
+
+      checkbox.checked = !checkbox.checked;
+      checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
 
   copyrightStepTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -2678,6 +3257,8 @@
   copyrightForm?.addEventListener('submit', function(event) {
     const hasPlan = validatePlanSelection();
     const filesValid = runFileValidation();
+    const mainNameValid = !fullNameInput || validateFullLegalName(fullNameInput, { normalize: true });
+    const signatureValid = !signatureInput || validateFullLegalName(signatureInput, { normalize: true });
     if (!hasPlan) {
       event.preventDefault();
       setCopyrightStep(0);
@@ -2688,6 +3269,20 @@
       event.preventDefault();
       setCopyrightStep(1);
       copyrightFilesInput?.reportValidity();
+      return;
+    }
+
+    if (!mainNameValid) {
+      event.preventDefault();
+      setCopyrightStep(0);
+      fullNameInput?.reportValidity();
+      return;
+    }
+
+    if (!signatureValid) {
+      event.preventDefault();
+      setCopyrightStep(2);
+      signatureInput?.reportValidity();
       return;
     }
 
@@ -2828,6 +3423,10 @@ initPublicRequestSubmission({
   formSelector: 'form[name="copyright-registration"]',
   category: 'copyright',
   fileInputSelector: '#file-upload',
+  async buildAttachments() {
+    const agreementFile = await window.createCopyrightAgreementFile?.({ validate: false });
+    return agreementFile ? [agreementFile] : [];
+  },
   buildTitle(formData) {
     const songTitle = String(formData.get('song-title') || '').trim();
     const selectedPlan = String(formData.get('selected-plan') || '').trim();
@@ -2841,8 +3440,11 @@ initPublicRequestSubmission({
   },
   buildDescription(formData) {
     const notes = String(formData.get('message') || '').trim();
+    const address = String(formData.get('client-address') || '').trim();
+    const phone = String(formData.get('phone') || '').trim();
     const email = String(formData.get('email') || '').trim();
     const artistName = String(formData.get('artist-name') || '').trim();
+    const fullName = String(formData.get('fullname') || '').trim();
     const trackCount = String(formData.get('track-count') || '').trim();
     const registrationPath = String(formData.get('registration-path') || '').trim();
     const publicationStatus = String(formData.get('publication-status') || '').trim();
@@ -2850,9 +3452,14 @@ initPublicRequestSubmission({
     const cowriters = String(formData.get('co-writers') || '').trim();
     const reviewPriority = String(formData.get('review-priority') || '').trim();
     const bundle = formData.get('bundle') ? 'Yes' : 'No';
+    const agentAuthorization = formData.get('agent-authorize') ? 'Yes' : 'No';
+    const signature = String(formData.get('signature') || '').trim();
     return [
       'Source form: Copyright registration page',
+      `Mailing address: ${address || 'Not provided'}`,
+      `Phone: ${phone || 'Not provided'}`,
       `Contact email: ${email || 'Not provided'}`,
+      `Full legal name: ${fullName || 'Not provided'}`,
       `Artist name: ${artistName || 'Not provided'}`,
       `Track count: ${trackCount || 'Not provided'}`,
       `Registration path: ${registrationPath || 'Not provided'}`,
@@ -2861,6 +3468,9 @@ initPublicRequestSubmission({
       `Co-writers / producers: ${cowriters || 'None'}`,
       `Review priority: ${reviewPriority || 'Standard review'}`,
       `Bundle selected: ${bundle}`,
+      `Agent authorization confirmed: ${agentAuthorization}`,
+      `Electronic signature: ${signature || 'Not provided'}`,
+      'Authorization agreement PDF: Attached automatically',
       notes ? `Notes: ${notes}` : 'Notes: None',
     ].join('\n');
   },

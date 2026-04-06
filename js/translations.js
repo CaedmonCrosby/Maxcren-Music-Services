@@ -27,10 +27,10 @@
       "public_request.validation.fix_file_errors": "Please fix the file errors before submitting:",
       "public_request.create.error": "Unable to create your portal request.",
       "public_request.submit.error": "Unable to submit right now. Please try again.",
-      "banner.site.title": "Development notice",
-      "banner.site.body": "This website is still being developed and is not intended for public use yet.",
-      "banner.dashboard.title": "Dashboard notice",
-      "banner.dashboard.body": "This dashboard is still under development, is not fully functional yet, and is not intended for active use.",
+      "banner.site.title": "Private Preview Notice",
+      "banner.site.body": "This website and its related services are currently available for internal evaluation only and are not intended for public use.",
+      "banner.dashboard.title": "Private Preview Notice",
+      "banner.dashboard.body": "This dashboard and its related workflows are currently available for internal evaluation only and are not intended for public or production use.",
       "banner.dismiss_aria": "Dismiss notice"
     },
     fr: {
@@ -52,10 +52,10 @@
       "public_request.validation.fix_file_errors": "Veuillez corriger les erreurs de fichiers avant l'envoi :",
       "public_request.create.error": "Impossible de créer votre demande sur le portail.",
       "public_request.submit.error": "Impossible d'envoyer votre demande pour le moment. Réessayez.",
-      "banner.site.title": "Avis de développement",
-      "banner.site.body": "Ce site est encore en cours de développement et n'est pas encore prêt pour une utilisation publique.",
-      "banner.dashboard.title": "Avis du tableau de bord",
-      "banner.dashboard.body": "Ce tableau de bord est encore en cours de développement, n'est pas encore entièrement fonctionnel et n'est pas destiné à un usage actif pour le moment.",
+      "banner.site.title": "Avis de prévisualisation privée",
+      "banner.site.body": "Ce site web et les services associés sont actuellement réservés à une évaluation interne et ne sont pas destinés à un usage public.",
+      "banner.dashboard.title": "Avis de prévisualisation privée",
+      "banner.dashboard.body": "Ce tableau de bord et les flux de travail associés sont actuellement réservés à une évaluation interne et ne sont pas destinés à un usage public ou en production.",
       "banner.dismiss_aria": "Fermer l'avis"
     },
     es: {
@@ -77,10 +77,10 @@
       "public_request.validation.fix_file_errors": "Corrige los errores de archivos antes de enviar:",
       "public_request.create.error": "No se puede crear tu solicitud en el portal.",
       "public_request.submit.error": "No es posible enviar tu solicitud ahora mismo. Inténtalo de nuevo.",
-      "banner.site.title": "Aviso de desarrollo",
-      "banner.site.body": "Este sitio web todavía se está desarrollando y aún no está listo para su uso público.",
-      "banner.dashboard.title": "Aviso del panel",
-      "banner.dashboard.body": "Este panel todavía está en desarrollo, aún no es totalmente funcional y aún no está listo para un uso activo.",
+      "banner.site.title": "Aviso de vista previa privada",
+      "banner.site.body": "Este sitio web y sus servicios relacionados están disponibles actualmente solo para evaluación interna y no están destinados al uso público.",
+      "banner.dashboard.title": "Aviso de vista previa privada",
+      "banner.dashboard.body": "Este panel y sus flujos de trabajo relacionados están disponibles actualmente solo para evaluación interna y no están destinados al uso público ni de producción.",
       "banner.dismiss_aria": "Cerrar aviso"
     },
     de: {
@@ -102,10 +102,10 @@
       "public_request.validation.fix_file_errors": "Bitte beheben Sie die Dateifehler vor dem Absenden:",
       "public_request.create.error": "Ihre Portal-Anfrage konnte nicht erstellt werden.",
       "public_request.submit.error": "Ihre Anfrage kann derzeit nicht gesendet werden. Bitte versuchen Sie es erneut.",
-      "banner.site.title": "Entwicklungshinweis",
-      "banner.site.body": "Diese Website wird noch entwickelt und ist noch nicht für die öffentliche Nutzung vorgesehen.",
-      "banner.dashboard.title": "Dashboard-Hinweis",
-      "banner.dashboard.body": "Dieses Dashboard befindet sich noch in der Entwicklung, ist noch nicht vollständig funktionsfähig und noch nicht für die aktive Nutzung vorgesehen.",
+      "banner.site.title": "Hinweis zur privaten Vorschau",
+      "banner.site.body": "Diese Website und die zugehörigen Dienste stehen derzeit nur für interne Bewertungen zur Verfügung und sind nicht für die öffentliche Nutzung bestimmt.",
+      "banner.dashboard.title": "Hinweis zur privaten Vorschau",
+      "banner.dashboard.body": "Dieses Dashboard und die zugehörigen Abläufe stehen derzeit nur für interne Bewertungen zur Verfügung und sind nicht für die öffentliche oder produktive Nutzung bestimmt.",
       "banner.dismiss_aria": "Hinweis schließen"
     },
     it: {
@@ -127,10 +127,10 @@
       "public_request.validation.fix_file_errors": "Correggi gli errori dei file prima di inviare:",
       "public_request.create.error": "Impossibile creare la tua richiesta nel portale.",
       "public_request.submit.error": "Impossibile inviare la richiesta in questo momento. Riprova.",
-      "banner.site.title": "Avviso di sviluppo",
-      "banner.site.body": "Questo sito web è ancora in fase di sviluppo e non è ancora pronto per l'uso pubblico.",
-      "banner.dashboard.title": "Avviso dashboard",
-      "banner.dashboard.body": "Questa dashboard è ancora in fase di sviluppo, non è ancora completamente funzionale e non è pronta per un uso attivo.",
+      "banner.site.title": "Avviso di anteprima privata",
+      "banner.site.body": "Questo sito web e i servizi collegati sono attualmente disponibili solo per valutazione interna e non sono destinati all'uso pubblico.",
+      "banner.dashboard.title": "Avviso di anteprima privata",
+      "banner.dashboard.body": "Questa dashboard e i flussi di lavoro collegati sono attualmente disponibili solo per valutazione interna e non sono destinati all'uso pubblico o di produzione.",
       "banner.dismiss_aria": "Chiudi avviso"
     }
   };

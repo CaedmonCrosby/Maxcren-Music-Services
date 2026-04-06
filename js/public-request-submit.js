@@ -315,25 +315,30 @@ async function uploadAttachments(userId, files) {
   if (!files || files.length === 0) return [];
 
   const paths = [];
-  for (const file of files) {
-    if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
-      const maxSizeMb = (MAX_ATTACHMENT_SIZE_BYTES / (1024 * 1024)).toFixed(0);
-      throw new Error(`Attachment \"${file.name}\" exceeds ${maxSizeMb} MB.`);
+  try {
+    for (const file of files) {
+      if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
+        const maxSizeMb = (MAX_ATTACHMENT_SIZE_BYTES / (1024 * 1024)).toFixed(0);
+        throw new Error(`Attachment \"${file.name}\" exceeds ${maxSizeMb} MB.`);
+      }
+
+      const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")) : "";
+      const path = `${userId}/${crypto.randomUUID()}${extension}`;
+
+      const { error } = await supabase.storage.from("service-files").upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+      });
+
+      if (error) {
+        throw new Error(error.message || "Failed to upload attachment.");
+      }
+
+      paths.push(path);
     }
-
-    const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")) : "";
-    const path = `${userId}/${crypto.randomUUID()}${extension}`;
-
-    const { error } = await supabase.storage.from("service-files").upload(path, file, {
-      cacheControl: "3600",
-      upsert: false,
-    });
-
-    if (error) {
-      throw new Error(error.message || "Failed to upload attachment.");
-    }
-
-    paths.push(path);
+  } catch (error) {
+    await deleteAttachments(paths);
+    throw error;
   }
 
   return paths;
@@ -452,25 +457,50 @@ export function initPublicRequestSubmission(config) {
       const title = config.buildTitle(formData);
       const description = config.buildDescription(formData);
       const notifyByEmail = config.notifyByEmail !== false;
+      const generatedAttachments = typeof config.buildAttachments === "function"
+        ? await config.buildAttachments(formData, form)
+        : [];
 
       const fileInput = config.fileInputSelector
         ? form.querySelector(config.fileInputSelector)
         : null;
       const files = fileInput?.files ? Array.from(fileInput.files) : [];
-      const attachmentPaths = await uploadAttachments(session.user.id, files);
+      const extraFiles = Array.isArray(generatedAttachments)
+        ? generatedAttachments.filter(Boolean)
+        : [];
+      const attachmentPaths = await uploadAttachments(session.user.id, [...files, ...extraFiles]);
 
-      const { error } = await supabase.from("service_requests").insert({
-        user_id: session.user.id,
-        title,
-        category: config.category,
-        description,
-        status: "pending_approval",
-        notify_by_email: notifyByEmail,
-        attachment_paths: attachmentPaths,
-      });
+      const { data: createdRequest, error } = await supabase
+        .from("service_requests")
+        .insert({
+          user_id: session.user.id,
+          title,
+          category: config.category,
+          description,
+          status: "pending_approval",
+          notify_by_email: notifyByEmail,
+          attachment_paths: attachmentPaths,
+        })
+        .select("id")
+        .single();
 
       if (error) {
+        await deleteAttachments(attachmentPaths);
         throw new Error(error.message || t("public_request.create.error", "Unable to create your portal request."));
+      }
+
+      if (createdRequest?.id) {
+        try {
+          const { error: notifyError } = await supabase.functions.invoke("notify-new-submission", {
+            body: { request_id: createdRequest.id },
+          });
+
+          if (notifyError) {
+            console.warn("notify-new-submission failed:", notifyError);
+          }
+        } catch (notifyError) {
+          console.warn("notify-new-submission failed:", notifyError);
+        }
       }
 
       // Success - redirect to dashboard
