@@ -9,6 +9,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
+const copyrightNotificationEmail = "caedcros@gmail.com";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren-music-services.netlify.app").replace(/\/$/, "");
 const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
 const corsHeaders = {
@@ -145,6 +146,36 @@ Deno.serve(async (request: Request) => {
 
       const adminEmailResult = await sendEmail(adminEmail, adminEmailSubject, adminEmailHtml);
       providerResponse.admin = adminEmailResult;
+    }
+
+    if (isCopyrightRequest) {
+      const copyrightEmailSubject = `New Copyright Application: ${requestRow.title}`;
+      const copyrightEmailHtml = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #333;">New Copyright Application Submitted</h2>
+          <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p><strong>Request ID:</strong> ${requestRow.id}</p>
+            <p><strong>Title:</strong> ${requestRow.title}</p>
+            <p><strong>Description:</strong> ${requestRow.description}</p>
+            <p><strong>Attachment:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : "No"}</p>
+          </div>
+          <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p><strong>Name:</strong> ${profile?.full_name || profile?.username || "Not provided"}</p>
+            <p><strong>Email:</strong> ${user?.user?.email || "Not available"}</p>
+            <p><strong>User ID:</strong> ${requestRow.user_id}</p>
+          </div>
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${siteUrl}/admin" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
+          </div>
+        </div>
+      `;
+
+      const copyrightEmailResult = await sendEmail(
+        copyrightNotificationEmail,
+        copyrightEmailSubject,
+        copyrightEmailHtml,
+      );
+      providerResponse.copyright = copyrightEmailResult;
     }
 
     if (notifyByEmail) {

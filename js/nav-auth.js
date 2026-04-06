@@ -49,7 +49,7 @@ function setManageLink(session) {
 
   if (session) {
     manageLink.textContent = t("nav.manage.dashboard", "Dashboard");
-    manageLink.href = "/dashboard";
+    manageLink.href = "/dashboard.html";
   } else {
     manageLink.textContent = t("nav.manage.auth", "Login/Signup");
     manageLink.href = "/auth";
@@ -96,7 +96,7 @@ function wireOpenAccount(currentSessionRef) {
     event.stopPropagation();
 
     if (!dropdown) {
-      window.location.href = currentSessionRef.value ? "/dashboard" : "/auth";
+      window.location.href = currentSessionRef.value ? "/dashboard.html" : "/auth";
       return;
     }
 

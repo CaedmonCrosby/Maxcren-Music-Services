@@ -52,12 +52,16 @@ export async function getSession() {
 export async function requireAuth(redirectTo = "/auth") {
   const session = await getSession();
   if (!session) {
-    const pathname = window.location.pathname || "/dashboard";
+    const pathname = window.location.pathname || "/dashboard.html";
     let normalizedPath = pathname === "/"
       ? "/"
       : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
     if (!normalizedPath || normalizedPath === "/index") {
       normalizedPath = "/";
+    }
+
+    if (["/admin", "/dashboard", "/account-settings"].includes(normalizedPath)) {
+      normalizedPath = `${normalizedPath}.html`;
     }
 
     const next = encodeURIComponent(

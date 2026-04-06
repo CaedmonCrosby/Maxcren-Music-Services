@@ -48,7 +48,7 @@ function getAuthEmailErrorMessage(error) {
 }
 
 function sanitizeNextPath(value) {
-  const fallbackPath = "/dashboard";
+  const fallbackPath = "/dashboard.html";
   const nextPath = String(value || "").trim();
 
   if (!nextPath) {
@@ -63,14 +63,20 @@ function sanitizeNextPath(value) {
   const [rawPath, queryString] = pathAndQuery.split("?");
 
   let normalizedPath = rawPath.replace(/^\/+/, "").replace(/\/+$/, "");
-  if (normalizedPath.toLowerCase().endsWith(".html")) {
+  const hadHtmlSuffix = normalizedPath.toLowerCase().endsWith(".html");
+  if (hadHtmlSuffix) {
     normalizedPath = normalizedPath.slice(0, -5);
   }
   if (normalizedPath.toLowerCase() === "index") {
     normalizedPath = "";
   }
 
-  const candidatePath = `/${normalizedPath}${queryString ? `?${queryString}` : ""}${hashFragment ? `#${hashFragment}` : ""}`;
+  const protectedRoutes = new Set(["admin", "dashboard", "account-settings"]);
+  const finalPath = protectedRoutes.has(normalizedPath.toLowerCase())
+    ? `/${normalizedPath}.html`
+    : `/${normalizedPath}`;
+
+  const candidatePath = `${finalPath}${queryString ? `?${queryString}` : ""}${hashFragment ? `#${hashFragment}` : ""}`;
 
   if (!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(?:\?[^\s#]*)?(?:#[^\s]*)?$/i.test(candidatePath)) {
     return fallbackPath;

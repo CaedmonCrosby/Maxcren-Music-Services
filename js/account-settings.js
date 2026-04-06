@@ -864,7 +864,7 @@ async function init() {
   });
 
   orderHistoryBtn?.addEventListener("click", () => {
-    window.location.href = "/dashboard#history-feedback";
+    window.location.href = "/dashboard.html#history-feedback";
   });
 
   referralCenterBtn?.addEventListener("click", () => {

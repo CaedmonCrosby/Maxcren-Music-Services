@@ -510,7 +510,7 @@ export function initPublicRequestSubmission(config) {
         }
       }
 
-      // Success - redirect to dashboard
+      // Success - redirect to the protected dashboard entrypoint.
       window.location.href = "/dashboard.html?success=submitted";
     } catch (error) {
       setSubmitState(form, false);
