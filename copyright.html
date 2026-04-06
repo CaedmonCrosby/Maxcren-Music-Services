@@ -1728,7 +1728,7 @@
           <button type="button" id="back-to-pricing">Compare packages</button>
         </div>
 
-        <form name="copyright-registration" method="POST" novalidate>
+        <form name="copyright-registration" method="POST" data-netlify="true" enctype="multipart/form-data" novalidate>
           <input type="hidden" name="form-name" value="copyright-registration">
           <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
 
@@ -1799,11 +1799,23 @@
                 <label for="publication-status">Publication Status *</label>
                 <select id="publication-status" name="publication-status" required>
                   <option value="">Select...</option>
-                  <option value="unpublished">Unpublished</option>
+                  <option value="unpublished">Unpublished / not yet released</option>
                   <option value="published">Published / already released</option>
-                  <option value="scheduled">Scheduled for release soon</option>
-                  <option value="not-sure">Not sure</option>
                 </select>
+                <small>eCO treats a work as unpublished until the first public release actually happens.</small>
+              </div>
+            </div>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="year-of-creation">Year of creation / completion *</label>
+                <input type="text" id="year-of-creation" name="year-of-creation" required inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="2026">
+                <small>Matches the eCO year-of-completion field for the work you want us to review.</small>
+              </div>
+              <div class="form-group">
+                <label for="nation-of-first-publication">Nation of first publication</label>
+                <input type="text" id="nation-of-first-publication" name="nation-of-first-publication" autocomplete="country-name" placeholder="United States">
+                <small>Required only when the work has already been published.</small>
               </div>
             </div>
 
@@ -1823,8 +1835,8 @@
             <div class="field-grid">
               <div class="form-group">
                 <label for="file-upload">Upload Copyright Files *</label>
-                <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac,.pdf,.doc,.docx,.zip">
-                <small>Upload the audio plus any lyric sheets, metadata, or ownership documents you want us to review with the filing.</small>
+                <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.jpg,.jpeg,.png,.pdf">
+                <small>Upload MP3 files for sound recordings. Upload JPG, JPEG, PNG, or PDF files for composition materials that should match the eCO deposit.</small>
               </div>
             </div>
 
@@ -2286,6 +2298,8 @@
   const planCards = Array.from(document.querySelectorAll('[data-plan-card]'));
   const trackCountSelect = document.getElementById('track-count');
   const copyrightFilesInput = document.getElementById('file-upload');
+  const yearOfCreationInput = document.getElementById('year-of-creation');
+  const nationOfFirstPublicationInput = document.getElementById('nation-of-first-publication');
   const fullNameInput = document.getElementById('fullname');
   const signatureInput = document.getElementById('signature');
   const claimantSetupSelect = document.getElementById('claimant-setup');
@@ -2313,6 +2327,8 @@
     'Upload files and ownership details',
     'Review and send',
   ];
+  const copyrightAudioExtensions = new Set(['.mp3']);
+  const copyrightCompositionExtensions = new Set(['.jpg', '.jpeg', '.png', '.pdf']);
   const activeAgreementPdfUrls = new Set();
   let currentCopyrightStep = 0;
 
@@ -2329,9 +2345,105 @@
     return null;
   }
 
-  function validateTrackFiles(inputEl, trackType, fieldLabel, isRequired) {
+  function getFileExtension(fileName) {
+    const normalizedName = String(fileName || '').trim().toLowerCase();
+    const extensionIndex = normalizedName.lastIndexOf('.');
+    return extensionIndex >= 0 ? normalizedName.slice(extensionIndex) : '';
+  }
+
+  function categorizeCopyrightFiles(files) {
+    const categories = {
+      audioFiles: [],
+      compositionFiles: [],
+      invalidFiles: [],
+    };
+
+    files.forEach((file) => {
+      const extension = getFileExtension(file?.name);
+      if (copyrightAudioExtensions.has(extension)) {
+        categories.audioFiles.push(file);
+        return;
+      }
+
+      if (copyrightCompositionExtensions.has(extension)) {
+        categories.compositionFiles.push(file);
+        return;
+      }
+
+      categories.invalidFiles.push(file?.name || 'Unnamed file');
+    });
+
+    return categories;
+  }
+
+  function syncPublicationFieldState() {
+    if (!nationOfFirstPublicationInput) {
+      return;
+    }
+
+    const isPublished = publicationStatusSelect?.value === 'published';
+    nationOfFirstPublicationInput.required = isPublished;
+    nationOfFirstPublicationInput.disabled = !isPublished;
+    nationOfFirstPublicationInput.placeholder = isPublished ? 'United States' : 'Only used for published works';
+    nationOfFirstPublicationInput.setCustomValidity('');
+
+    if (!isPublished) {
+      nationOfFirstPublicationInput.value = '';
+    }
+  }
+
+  function validateYearOfCreation() {
+    if (!yearOfCreationInput) return true;
+
+    const value = yearOfCreationInput.value.trim();
+    const currentYear = new Date().getFullYear();
+
+    if (!value) {
+      yearOfCreationInput.setCustomValidity('Enter the 4-digit year the work was created or completed.');
+      return false;
+    }
+
+    if (!/^\d{4}$/.test(value)) {
+      yearOfCreationInput.setCustomValidity('Use a 4-digit year so it matches the eCO record.');
+      return false;
+    }
+
+    const parsedYear = Number(value);
+    if (parsedYear < 1000 || parsedYear > currentYear) {
+      yearOfCreationInput.setCustomValidity(`Enter a valid year between 1000 and ${currentYear}.`);
+      return false;
+    }
+
+    yearOfCreationInput.setCustomValidity('');
+    return true;
+  }
+
+  function validateNationOfFirstPublication() {
+    if (!nationOfFirstPublicationInput) return true;
+
+    if (nationOfFirstPublicationInput.disabled || !nationOfFirstPublicationInput.required) {
+      nationOfFirstPublicationInput.setCustomValidity('');
+      return true;
+    }
+
+    const value = nationOfFirstPublicationInput.value.trim();
+    if (!value) {
+      nationOfFirstPublicationInput.setCustomValidity('Enter the nation of first publication for the eCO record.');
+      return false;
+    }
+
+    if (value.length < 2) {
+      nationOfFirstPublicationInput.setCustomValidity('Enter the full nation name used for first publication.');
+      return false;
+    }
+
+    nationOfFirstPublicationInput.setCustomValidity('');
+    return true;
+  }
+
+  function validateTrackFiles(inputEl, trackType, fieldLabel, isRequired, overrideCount = null) {
     if (!inputEl) return true;
-    const filesCount = inputEl.files ? inputEl.files.length : 0;
+    const filesCount = overrideCount ?? (inputEl.files ? inputEl.files.length : 0);
     const rule = getFileRule(trackType);
 
     if (!rule) {
@@ -2366,8 +2478,61 @@
 
   function runFileValidation() {
     const trackType = trackCountSelect ? trackCountSelect.value : '';
-    const mainValid = validateTrackFiles(copyrightFilesInput, trackType, 'Copyright files', true);
-    return mainValid;
+    const registrationPath = registrationPathSelect?.value || '';
+    const files = Array.from(copyrightFilesInput?.files || []);
+
+    if (!copyrightFilesInput) {
+      return true;
+    }
+
+    if (files.length === 0) {
+      copyrightFilesInput.setCustomValidity('Copyright files are required.');
+      return false;
+    }
+
+    const categorizedFiles = categorizeCopyrightFiles(files);
+
+    if (categorizedFiles.invalidFiles.length > 0) {
+      copyrightFilesInput.setCustomValidity(
+        'Only MP3 audio and JPG, JPEG, PNG, or PDF composition files are accepted for eCO-ready review. Remove: ' + categorizedFiles.invalidFiles.join(', ')
+      );
+      return false;
+    }
+
+    if (!registrationPath) {
+      copyrightFilesInput.setCustomValidity('Choose the filing path before uploading deposit files.');
+      return false;
+    }
+
+    if (registrationPath === 'composition-only') {
+      if (categorizedFiles.compositionFiles.length === 0) {
+        copyrightFilesInput.setCustomValidity('Composition filings require at least one JPG, JPEG, PNG, or PDF file.');
+        return false;
+      }
+
+      copyrightFilesInput.setCustomValidity('');
+      return true;
+    }
+
+    if (registrationPath === 'not-sure') {
+      copyrightFilesInput.setCustomValidity('');
+      return true;
+    }
+
+    const audioValid = validateTrackFiles(
+      copyrightFilesInput,
+      trackType,
+      'MP3 audio files',
+      true,
+      categorizedFiles.audioFiles.length
+    );
+
+    if (!audioValid) {
+      return false;
+    }
+
+    copyrightFilesInput.setCustomValidity('');
+    return true;
   }
 
   function renderEligibilityResult(state) {
@@ -2466,14 +2631,30 @@
     if (copyrightSummaryRights) {
       const rightsLabel = registrationPathSelect?.selectedOptions?.[0]?.textContent || '';
       const publicationLabel = publicationStatusSelect?.selectedOptions?.[0]?.textContent || '';
+      const creationYear = yearOfCreationInput?.value.trim() || '';
+      const firstPublicationNation = nationOfFirstPublicationInput?.value.trim() || '';
       const normalizedRights = rightsLabel && rightsLabel !== 'Select...' ? rightsLabel : 'Still deciding';
       const normalizedPublication = publicationLabel && publicationLabel !== 'Select...' ? publicationLabel : 'Status not set';
-      copyrightSummaryRights.textContent = `${normalizedRights} · ${normalizedPublication}`;
+      const summaryParts = [normalizedRights, normalizedPublication];
+      if (creationYear) {
+        summaryParts.push(`Created ${creationYear}`);
+      }
+      if (publicationStatusSelect?.value === 'published' && firstPublicationNation) {
+        summaryParts.push(firstPublicationNation);
+      }
+      copyrightSummaryRights.textContent = summaryParts.join(' · ');
     }
 
     if (copyrightSummaryFiles) {
-      const fileCount = copyrightFilesInput?.files?.length || 0;
-      copyrightSummaryFiles.textContent = fileCount === 1 ? '1 file uploaded' : `${fileCount} files uploaded`;
+      const categorizedFiles = categorizeCopyrightFiles(Array.from(copyrightFilesInput?.files || []));
+      const summaryParts = [];
+      if (categorizedFiles.audioFiles.length > 0) {
+        summaryParts.push(`${categorizedFiles.audioFiles.length} MP3${categorizedFiles.audioFiles.length === 1 ? '' : 's'}`);
+      }
+      if (categorizedFiles.compositionFiles.length > 0) {
+        summaryParts.push(`${categorizedFiles.compositionFiles.length} composition file${categorizedFiles.compositionFiles.length === 1 ? '' : 's'}`);
+      }
+      copyrightSummaryFiles.textContent = summaryParts.length > 0 ? summaryParts.join(' · ') : 'No files uploaded';
     }
 
     if (copyrightSummaryBundle) {
@@ -2531,6 +2712,8 @@
   function collectAgreementData() {
     const title = String(document.getElementById('song-title')?.value || '').trim();
     const fullName = fullNameInput?.value.trim() || 'Not provided';
+    const publicationStatusLabel = publicationStatusSelect?.selectedOptions?.[0]?.textContent?.trim() || 'Not provided';
+    const nationOfFirstPublication = nationOfFirstPublicationInput?.value.trim() || '';
 
     return {
       agreementDate: formatAgreementDate(),
@@ -2540,6 +2723,11 @@
       phone: phoneInput?.value.trim() || 'Not provided',
       title: title || 'Not provided',
       authors: getAgreementAuthorNames(),
+      yearOfCreation: yearOfCreationInput?.value.trim() || 'Not provided',
+      publicationStatus: publicationStatusLabel,
+      nationOfFirstPublication: publicationStatusSelect?.value === 'published'
+        ? (nationOfFirstPublication || 'Not provided')
+        : 'Not applicable (unpublished)',
       claimantSetup: claimantSetupSelect?.selectedOptions?.[0]?.textContent?.trim() || 'Not provided',
       signature: signatureInput?.value.trim() || fullName,
     };
@@ -2564,7 +2752,6 @@
       accent: [178, 32, 66],
       accentSoft: [233, 240, 247],
       border: [220, 227, 236],
-      success: [23, 124, 92],
     };
 
     let currentY = 0;
@@ -2576,8 +2763,6 @@
       pdf.rect(0, 0, pageWidth, 92, 'F');
       pdf.setFillColor(...colors.accent);
       pdf.rect(0, 92, pageWidth, 4, 'F');
-      pdf.setFillColor(...colors.success);
-      pdf.circle(pageWidth - 62, 42, 14, 'F');
 
       pdf.setTextColor(255, 255, 255);
       pdf.setFont('helvetica', 'bold');
@@ -2664,8 +2849,10 @@
       const labelFontSize = 10.6;
       const valueFontSize = 11.2;
       const valueLineHeight = 14.2;
-      const labelToValueGap = 14;
-      const rowBottomPadding = 14;
+      const valueLineHeightFactor = valueLineHeight / valueFontSize;
+      const labelToValueGap = 15;
+      const rowBottomPadding = 20;
+      const dividerBottomInset = 10;
       const rowHeights = rows.map((row) => {
         const valueLines = wrapPdfText(row.value, contentWidth - 48, {
           fontSize: valueFontSize,
@@ -2696,12 +2883,14 @@
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(valueFontSize);
         pdf.setTextColor(...colors.ink);
-        pdf.text(entry.valueLines, marginX + 16, cardY + labelToValueGap);
+        pdf.text(entry.valueLines, marginX + 16, cardY + labelToValueGap, {
+          lineHeightFactor: valueLineHeightFactor,
+        });
         cardY += entry.height;
 
         if (index < rowHeights.length - 1) {
           pdf.setDrawColor(...colors.border);
-          pdf.line(marginX + 16, cardY - 8, pageWidth - marginX - 16, cardY - 8);
+          pdf.line(marginX + 16, cardY - dividerBottomInset, pageWidth - marginX - 16, cardY - dividerBottomInset);
         }
       });
 
@@ -2736,6 +2925,9 @@
     drawDetailCard('Work Details', [
       { label: 'Title of work', value: agreement.title },
       { label: 'Author(s)', value: agreement.authors },
+      { label: 'Year of creation / completion', value: agreement.yearOfCreation },
+      { label: 'Publication status', value: agreement.publicationStatus },
+      { label: 'Nation of first publication', value: agreement.nationOfFirstPublication },
       { label: 'Claimant / ownership setup', value: agreement.claimantSetup },
     ]);
 
@@ -3023,6 +3215,16 @@
       return false;
     }
 
+    if (stepIndex === 0 && !validateYearOfCreation()) {
+      yearOfCreationInput?.reportValidity();
+      return false;
+    }
+
+    if (stepIndex === 0 && !validateNationOfFirstPublication()) {
+      nationOfFirstPublicationInput?.reportValidity();
+      return false;
+    }
+
     const panel = copyrightStepPanels[stepIndex];
     if (!panel) return true;
 
@@ -3098,6 +3300,16 @@
     runFileValidation();
     updateCopyrightSummary();
   });
+  yearOfCreationInput?.addEventListener('input', () => {
+    validateYearOfCreation();
+    updateCopyrightSummary();
+  });
+  yearOfCreationInput?.addEventListener('blur', validateYearOfCreation);
+  nationOfFirstPublicationInput?.addEventListener('input', () => {
+    validateNationOfFirstPublication();
+    updateCopyrightSummary();
+  });
+  nationOfFirstPublicationInput?.addEventListener('blur', validateNationOfFirstPublication);
 
   function validateFullLegalName(inputEl, options = {}) {
     if (!inputEl) return true;
@@ -3211,10 +3423,18 @@
   bindFullLegalNameValidation(fullNameInput);
   bindFullLegalNameValidation(signatureInput);
   bindPhoneFormatting(phoneInput);
+  syncPublicationFieldState();
 
   bundleCheckbox?.addEventListener('change', updateBundleDiscountMessage);
-  registrationPathSelect?.addEventListener('change', updateCopyrightSummary);
-  publicationStatusSelect?.addEventListener('change', updateCopyrightSummary);
+  registrationPathSelect?.addEventListener('change', () => {
+    runFileValidation();
+    updateCopyrightSummary();
+  });
+  publicationStatusSelect?.addEventListener('change', () => {
+    syncPublicationFieldState();
+    validateNationOfFirstPublication();
+    updateCopyrightSummary();
+  });
   claimantSetupSelect?.addEventListener('change', updateCopyrightSummary);
   document.getElementById('artist-name')?.addEventListener('input', updateCopyrightSummary);
   document.getElementById('song-title')?.addEventListener('input', updateCopyrightSummary);
@@ -3265,6 +3485,8 @@
   copyrightForm?.addEventListener('submit', function(event) {
     const hasPlan = validatePlanSelection();
     const filesValid = runFileValidation();
+    const creationYearValid = !yearOfCreationInput || validateYearOfCreation();
+    const nationValid = !nationOfFirstPublicationInput || validateNationOfFirstPublication();
     const mainNameValid = !fullNameInput || validateFullLegalName(fullNameInput, { normalize: true });
     const signatureValid = !signatureInput || validateFullLegalName(signatureInput, { normalize: true });
     if (!hasPlan) {
@@ -3277,6 +3499,20 @@
       event.preventDefault();
       setCopyrightStep(1);
       copyrightFilesInput?.reportValidity();
+      return;
+    }
+
+    if (!creationYearValid) {
+      event.preventDefault();
+      setCopyrightStep(0);
+      yearOfCreationInput?.reportValidity();
+      return;
+    }
+
+    if (!nationValid) {
+      event.preventDefault();
+      setCopyrightStep(0);
+      nationOfFirstPublicationInput?.reportValidity();
       return;
     }
 
@@ -3332,6 +3568,7 @@
       bundleCheckbox.checked = true;
     }
 
+    syncPublicationFieldState();
     updateBundleDiscountMessage();
     updateCopyrightSummary();
     setCopyrightStep(0);
@@ -3408,6 +3645,8 @@ initPublicRequestSubmission({
     const trackCount = String(formData.get('track-count') || '').trim();
     const registrationPath = String(formData.get('registration-path') || '').trim();
     const publicationStatus = String(formData.get('publication-status') || '').trim();
+    const yearOfCreation = String(formData.get('year-of-creation') || '').trim();
+    const nationOfFirstPublication = String(formData.get('nation-of-first-publication') || '').trim();
     const claimantSetup = String(formData.get('claimant-setup') || '').trim();
     const cowriters = String(formData.get('co-writers') || '').trim();
     const reviewPriority = String(formData.get('review-priority') || '').trim();
@@ -3424,6 +3663,8 @@ initPublicRequestSubmission({
       `Track count: ${trackCount || 'Not provided'}`,
       `Registration path: ${registrationPath || 'Not provided'}`,
       `Publication status: ${publicationStatus || 'Not provided'}`,
+      `Year of creation / completion: ${yearOfCreation || 'Not provided'}`,
+      `Nation of first publication: ${publicationStatus === 'published' ? (nationOfFirstPublication || 'Not provided') : 'Not applicable (unpublished)'}`,
       `Claimant setup: ${claimantSetup || 'Not provided'}`,
       `Co-writers / producers: ${cowriters || 'None'}`,
       `Review priority: ${reviewPriority || 'Standard review'}`,
