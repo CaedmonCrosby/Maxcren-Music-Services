@@ -367,6 +367,22 @@
       margin: 0;
       color: var(--muted);
     }
+
+    .portal-footer #donate-btn {
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      margin-left: 10px;
+      padding: 0;
+      transition: color 0.3s ease;
+    }
+
+    .portal-footer #donate-btn:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -470,7 +486,7 @@
   </main>
 
   <footer class="portal-footer">
-    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" class="footer-link" style="margin-left: 15px;">Donate</button></p>
+    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button">Donate</button></p>
   </footer>
 
   <script src="env.js"></script>
@@ -520,36 +536,59 @@
     <p style="color: #ccc; line-height: 1.6; margin-bottom: 20px; font-style: italic;">
       "Maxcren Music Services aims to make it easier for every artist to be who they are: an artist. Your support will help independent musicians focus on creation while we handle the technical heavy lifting."
     </p>
-    <div class="gfm-embed" data-url="https://www.gofundme.com/f/9e854971f"></div>
+    <p style="margin: 0 0 20px; text-align: center;">
+      <a href="https://gofund.me/9e854971f" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 12px 18px; border-radius: 999px; background: #ff2d55; color: #fff; text-decoration: none; font-weight: 600;">Open the fundraiser directly</a>
+    </p>
+    <div class="gfm-embed" data-url="https://gofund.me/9e854971f" style="min-height: 320px;"></div>
   </div>
 </div>
-
-<script defer src="https://www.gofundme.com/static/js/embed.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const donateBtn = document.getElementById('donate-btn');
   const modal = document.getElementById('donate-modal');
   const closeBtn = modal.querySelector('.close');
+  const widget = modal.querySelector('.gfm-embed');
+
+  function ensureDonateWidget() {
+    if (!widget || widget.dataset.loaded === 'true') {
+      return;
+    }
+
+    const existingScript = document.getElementById('gofundme-embed-script');
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.id = 'gofundme-embed-script';
+      script.src = 'https://www.gofundme.com/static/js/embed.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+
+    widget.dataset.loaded = 'true';
+  }
+
+  function closeDonateModal() {
+    modal.style.display = 'none';
+  }
 
   donateBtn.addEventListener('click', function() {
     modal.style.display = 'block';
+    ensureDonateWidget();
   });
 
   closeBtn.addEventListener('click', function() {
-    modal.style.display = 'none';
+    closeDonateModal();
   });
 
   window.addEventListener('click', function(event) {
     if (event.target === modal) {
-      modal.style.display = 'none';
+      closeDonateModal();
     }
   });
 
-  // Close modal on Escape key press
   document.addEventListener('keydown', function(event) {
     if (event.key === 'Escape' && modal.style.display === 'block') {
-      modal.style.display = 'none';
+      closeDonateModal();
     }
   });
 });

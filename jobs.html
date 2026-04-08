@@ -553,6 +553,7 @@
     .footer-column a:hover { color: white; text-shadow: 0 0 8px rgba(255,255,255,0.6); }
     footer a { text-decoration: none; }
     .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
+    button.footer-link { background: none; border: 0; cursor: pointer; font: inherit; text-align: left; width: 100%; }
     .footer-link:hover { color: white; }
     .footer-social a::after, .footer-social a:hover::after { display: none !important; width: 0 !important; }
     .footer-social a:hover { background: rgba(255, 255, 255, 0.05); }
@@ -929,7 +930,7 @@
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
             <li><a href="jobs" class="footer-link">Jobs</a></li>
-            <li><button id="donate-btn" class="footer-link">Donate</button></li>
+            <li><button id="donate-btn" class="footer-link" type="button">Donate</button></li>
           </ul>
         </div>
         <div>
@@ -1118,36 +1119,59 @@
     <p style="color: #ccc; line-height: 1.6; margin-bottom: 20px; font-style: italic;">
       "Maxcren Music Services aims to make it easier for every artist to be who they are: an artist. Your support will help independent musicians focus on creation while we handle the technical heavy lifting."
     </p>
-    <div class="gfm-embed" data-url="https://www.gofundme.com/f/9e854971f"></div>
+    <p style="margin: 0 0 20px; text-align: center;">
+      <a href="https://gofund.me/9e854971f" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 12px 18px; border-radius: 999px; background: #ff2d55; color: #fff; text-decoration: none; font-weight: 600;">Open the fundraiser directly</a>
+    </p>
+    <div class="gfm-embed" data-url="https://gofund.me/9e854971f" style="min-height: 320px;"></div>
   </div>
 </div>
-
-<script defer src="https://www.gofundme.com/static/js/embed.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const donateBtn = document.getElementById('donate-btn');
   const modal = document.getElementById('donate-modal');
   const closeBtn = modal.querySelector('.close');
+  const widget = modal.querySelector('.gfm-embed');
+
+  function ensureDonateWidget() {
+    if (!widget || widget.dataset.loaded === 'true') {
+      return;
+    }
+
+    const existingScript = document.getElementById('gofundme-embed-script');
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.id = 'gofundme-embed-script';
+      script.src = 'https://www.gofundme.com/static/js/embed.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+
+    widget.dataset.loaded = 'true';
+  }
+
+  function closeDonateModal() {
+    modal.style.display = 'none';
+  }
 
   donateBtn.addEventListener('click', function() {
     modal.style.display = 'block';
+    ensureDonateWidget();
   });
 
   closeBtn.addEventListener('click', function() {
-    modal.style.display = 'none';
+    closeDonateModal();
   });
 
   window.addEventListener('click', function(event) {
     if (event.target === modal) {
-      modal.style.display = 'none';
+      closeDonateModal();
     }
   });
 
-  // Close modal on Escape key press
   document.addEventListener('keydown', function(event) {
     if (event.key === 'Escape' && modal.style.display === 'block') {
-      modal.style.display = 'none';
+      closeDonateModal();
     }
   });
 });
