@@ -498,6 +498,7 @@
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
             <li><a href="jobs" class="footer-link">Jobs</a></li>
+            <li><button id="donate-btn" class="footer-link" style="background:none; border:none; color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s ease; cursor:pointer;">Donate</button></li>
           </ul>
         </div>
         <div>
@@ -615,5 +616,48 @@
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>
 <script src="js/footer-feedback.js"></script>
+
+<!-- Donate Modal -->
+<div id="donate-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+  <div class="modal-content" style="background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 8px; position: relative;">
+    <span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+    <h2 style="color: #333; margin-top: 0;">Support Maxcren Music Services</h2>
+    <p>Your donation helps us continue providing high-quality music production services to artists worldwide.</p>
+    <div id="gofundme-embed" style="width: 100%; height: 400px;"></div>
+    <script src="https://www.gofundme.com/static/js/embed.js"></script>
+    <script>
+      GoFundMe_Embed_Init = function() {
+        var gfme = document.createElement('script');
+        gfme.src = ('https:' == document.location.protocol ? 'https://' : 'http://') + 'www.gofundme.com/static/js/embed.js';
+        gfme.async = true;
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(gfme);
+      };
+      if (window.GoFundMe_Embed_Init) window.GoFundMe_Embed_Init();
+      else GoFundMe_Embed_Init();
+    </script>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var modal = document.getElementById('donate-modal');
+  var btn = document.getElementById('donate-btn');
+  var span = document.getElementsByClassName('close')[0];
+
+  btn.onclick = function() {
+    modal.style.display = 'block';
+  }
+
+  span.onclick = function() {
+    modal.style.display = 'none';
+  }
+
+  window.onclick = function(event) {
+    if (event.target == modal) {
+      modal.style.display = 'none';
+    }
+  }
+});
+</script>
 </body>
 </html>
