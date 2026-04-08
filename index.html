@@ -689,20 +689,6 @@
       border: 1px solid var(--accent-red);
     }
     .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
-    button.footer-link {
-      appearance: none;
-      background: none;
-      border: 0;
-      cursor: pointer;
-      color: inherit;
-      font: inherit;
-      line-height: inherit;
-      margin: 0;
-      min-height: 0;
-      padding: 6px 0;
-      text-align: inherit;
-      width: auto;
-    }
     .footer-link:hover { color: white; }
 
     /* Testimonials Section */
@@ -1330,7 +1316,7 @@
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
           <li><a href="jobs" class="footer-link">Jobs</a></li>
-          <li><button id="donate-btn" class="footer-link" type="button">Donate</button></li>
+          <li><a href="#" id="donate-btn" class="footer-link" role="button">Donate</a></li>
         </ul>
       </div>
 
@@ -1874,7 +1860,8 @@ document.addEventListener('DOMContentLoaded', function() {
     modal.style.display = 'none';
   }
 
-  donateBtn.addEventListener('click', function() {
+  donateBtn.addEventListener('click', function(event) {
+    event.preventDefault();
     modal.style.display = 'block';
     ensureDonateWidget();
   });
