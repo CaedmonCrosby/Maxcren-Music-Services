@@ -3,6 +3,26 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const config = window.__SUPABASE_CONFIG__ || {};
 const authRedirectUrl = window.__AUTH_REDIRECT_URL__ || window.AUTH_REDIRECT_URL || null;
 
+function getSecureCookieSuffix() {
+  return window.location.protocol === "https:" ? "; Secure" : "";
+}
+
+function syncAccessTokenCookie(session) {
+  if (session?.access_token) {
+    const maxAge = session.expires_in ?? 3600;
+    document.cookie =
+      `sb-access-token=${encodeURIComponent(session.access_token)}` +
+      `; path=/; max-age=${maxAge}; SameSite=Lax${getSecureCookieSuffix()}`;
+    return;
+  }
+
+  document.cookie = `sb-access-token=; path=/; max-age=0; SameSite=Lax${getSecureCookieSuffix()}`;
+}
+
+function getAuthRedirectUrl() {
+  return authRedirectUrl || `${window.location.origin}/auth`;
+}
+
 if (!config.url || !config.anonKey) {
   throw new Error("Missing Supabase configuration. Ensure js/supabase-env.js loads first.");
 }
@@ -20,17 +40,7 @@ export const supabase = createClient(config.url, config.anonKey, {
 // verify auth before the page is even served.
 (function syncAuthCookie() {
   supabase.auth.onAuthStateChange((_event, session) => {
-    if (session?.access_token) {
-      const maxAge = session.expires_in ?? 3600;
-      const secure = window.location.protocol === "https:" ? "; Secure" : "";
-      document.cookie =
-        `sb-access-token=${encodeURIComponent(session.access_token)}` +
-        `; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
-    } else {
-      // Clear the cookie on sign-out or session expiry
-      document.cookie =
-        "sb-access-token=; path=/; max-age=0; SameSite=Lax";
-    }
+    syncAccessTokenCookie(session);
   });
 })();
 
@@ -38,21 +48,14 @@ export async function getSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   const session = data.session;
-  // Set cookie immediately so the edge function sees it before any redirect.
-  if (session?.access_token) {
-    const maxAge = session.expires_in ?? 3600;
-    const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie =
-      `sb-access-token=${encodeURIComponent(session.access_token)}` +
-      `; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
-  }
+  syncAccessTokenCookie(session);
   return session;
 }
 
 export async function requireAuth(redirectTo = "/auth") {
   const session = await getSession();
   if (!session) {
-    const pathname = window.location.pathname || "/dashboard.html";
+    const pathname = window.location.pathname || "/dashboard";
     let normalizedPath = pathname === "/"
       ? "/"
       : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
@@ -60,14 +63,10 @@ export async function requireAuth(redirectTo = "/auth") {
       normalizedPath = "/";
     }
 
-    if (["/admin", "/dashboard", "/account-settings"].includes(normalizedPath)) {
-      normalizedPath = `${normalizedPath}.html`;
-    }
-
     const next = encodeURIComponent(
       `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`
     );
-    window.location.href = `${redirectTo}?next=${next}`;
+    window.location.replace(`${redirectTo}?next=${next}`);
     return null;
   }
 
@@ -104,7 +103,7 @@ export async function updateUserPassword(newPassword) {
 }
 
 export async function signUpWithEmail({ email, password, username, referralCode }) {
-  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth`;
+  const redirectUrl = getAuthRedirectUrl();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -150,6 +149,10 @@ export async function signUpWithEmail({ email, password, username, referralCode 
   // Profile creation is now handled by the database trigger
   // No need to manually upsert here
 
+  if (data?.session) {
+    syncAccessTokenCookie(data.session);
+  }
+
   return {
     ...data,
     verificationEmailSent,
@@ -159,11 +162,12 @@ export async function signUpWithEmail({ email, password, username, referralCode 
 export async function signInWithEmail({ email, password }) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
+  syncAccessTokenCookie(data?.session || null);
   return data;
 }
 
 export async function requestPasswordResetEmail(email) {
-  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth`;
+  const redirectUrl = getAuthRedirectUrl();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: redirectUrl,
   });
@@ -173,6 +177,7 @@ export async function requestPasswordResetEmail(email) {
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
+  syncAccessTokenCookie(null);
 }
 
 export async function upsertProfile(userId, payload = {}) {
@@ -415,7 +420,7 @@ export async function subscribeNewsletterAnonymous(email) {
 }
 
 export async function resetPasswordForEmail(email) {
-  const redirectUrl = authRedirectUrl || `${window.location.origin}/auth`;
+  const redirectUrl = getAuthRedirectUrl();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: redirectUrl,
   });

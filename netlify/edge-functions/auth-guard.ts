@@ -77,11 +77,11 @@ export default async function handler(
   const token = getCookie(cookies, "sb-access-token");
 
   if (!token || !(await isTokenValid(token))) {
-    // Preserve the page name so auth.html can redirect back after login
-    const rawPage = url.pathname.replace(/^\//, "") || "dashboard.html";
-    const page = rawPage.includes(".") ? rawPage : `${rawPage}.html`;
-    const redirectUrl =
-      `${url.origin}/auth.html?next=${encodeURIComponent(page)}`;
+    const normalizedPath = url.pathname
+      .replace(/\/+$/, "")
+      .replace(/\.html$/i, "") || "/dashboard";
+    const nextPath = normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`;
+    const redirectUrl = `${url.origin}/auth?next=${encodeURIComponent(nextPath)}`;
     return Response.redirect(redirectUrl, 302);
   }
 
@@ -90,4 +90,4 @@ export default async function handler(
 }
 
 // Apply this guard to both protected pages (with and without .html for Netlify Pretty URLs)
-export const config = { path: ["/admin.html", "/dashboard.html", "/admin", "/dashboard"] };
+export const config = { path: ["/admin.html", "/dashboard.html", "/account-settings.html", "/admin", "/dashboard", "/account-settings"] };

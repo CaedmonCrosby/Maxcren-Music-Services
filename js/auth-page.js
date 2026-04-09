@@ -1,4 +1,4 @@
-import { getSession, onAuthStateChange, onAuthEvent, resetPasswordForEmail, signInWithEmail, signUpWithEmail, updateUserPassword } from "./supabase-client.js";
+import { getSession, onAuthEvent, resetPasswordForEmail, signInWithEmail, signUpWithEmail, updateUserPassword } from "./supabase-client.js";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -17,6 +17,7 @@ const resetSuccess = document.getElementById("reset-success");
 const tabsContainer = document.querySelector(".tabs");
 
 let isRecoveryFlow = false;
+let redirectInProgress = false;
 
 function setMessage(element, message) {
   if (!element) return;
@@ -48,7 +49,7 @@ function getAuthEmailErrorMessage(error) {
 }
 
 function sanitizeNextPath(value) {
-  const fallbackPath = "/dashboard.html";
+  const fallbackPath = "/dashboard";
   const nextPath = String(value || "").trim();
 
   if (!nextPath) {
@@ -71,10 +72,7 @@ function sanitizeNextPath(value) {
     normalizedPath = "";
   }
 
-  const protectedRoutes = new Set(["admin", "dashboard", "account-settings"]);
-  const finalPath = protectedRoutes.has(normalizedPath.toLowerCase())
-    ? `/${normalizedPath}.html`
-    : `/${normalizedPath}`;
+  const finalPath = normalizedPath ? `/${normalizedPath}` : "/";
 
   const candidatePath = `${finalPath}${queryString ? `?${queryString}` : ""}${hashFragment ? `#${hashFragment}` : ""}`;
 
@@ -88,6 +86,15 @@ function sanitizeNextPath(value) {
 function getNextPath() {
   const params = new URLSearchParams(window.location.search);
   return sanitizeNextPath(params.get("next"));
+}
+
+function redirectToNextPath() {
+  if (isRecoveryFlow || redirectInProgress) {
+    return;
+  }
+
+  redirectInProgress = true;
+  window.location.replace(getNextPath());
 }
 
 function showResetPanel() {
@@ -122,7 +129,7 @@ function wireTabs() {
 async function redirectIfLoggedIn() {
   const session = await getSession();
   if (session) {
-    window.location.href = getNextPath();
+    redirectToNextPath();
   }
 }
 
@@ -137,7 +144,7 @@ async function handleLogin(event) {
 
   try {
     await signInWithEmail({ email, password });
-    window.location.href = getNextPath();
+    redirectToNextPath();
   } catch (error) {
     setMessage(loginError, error.message || "Login failed. Please try again.");
   }
@@ -211,7 +218,7 @@ async function handleSignup(event) {
     const result = await signUpWithEmail({ email, password, username, referralCode });
 
     if (result.session) {
-      window.location.href = getNextPath();
+      redirectToNextPath();
       return;
     }
 
@@ -265,7 +272,7 @@ function init() {
     if (event === "PASSWORD_RECOVERY") {
       showResetPanel();
     } else if (session && !isRecoveryFlow) {
-      window.location.href = getNextPath();
+      redirectToNextPath();
     }
   });
 

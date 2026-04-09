@@ -519,7 +519,7 @@ async function init() {
 
   const admin = await isAdmin();
   if (!admin) {
-    window.location.href = "/dashboard.html";
+    window.location.href = "/dashboard";
     return;
   }
 
