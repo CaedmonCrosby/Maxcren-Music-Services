@@ -247,7 +247,7 @@ function renderRequests(items) {
     select.className = "status-select";
     select.dataset.requestId = String(item.id);
 
-    ["pending_approval", "active", "completed", "cancelled"].forEach((statusValue) => {
+    ["pending_payment", "pending_approval", "active", "completed", "cancelled"].forEach((statusValue) => {
       const option = document.createElement("option");
       option.value = statusValue;
       option.textContent = statusValue;

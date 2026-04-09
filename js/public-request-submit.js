@@ -273,6 +273,20 @@ function setSubmitState(form, isSubmitting) {
     : submitButton.dataset.originalText;
 }
 
+async function createPortalRequest(payload) {
+  const { data, error } = await supabase
+    .from("service_requests")
+    .insert(payload)
+    .select("id")
+    .single();
+
+  if (error) {
+    throw new Error(error.message || t("public_request.create.error", "Unable to create your portal request."));
+  }
+
+  return data;
+}
+
 function validateFiles(files, acceptValue = "") {
   if (!files || files.length === 0) {
     return { valid: true, warnings: [], errors: [] };
@@ -382,6 +396,8 @@ export function initPublicRequestSubmission(config) {
   const form = document.querySelector(config.formSelector);
   if (!form) return;
 
+  form.dataset.portalSubmitReady = "1";
+
   // Add file validation on change
   const fileInput = config.fileInputSelector ? form.querySelector(config.fileInputSelector) : null;
   if (fileInput) {
@@ -477,9 +493,32 @@ export function initPublicRequestSubmission(config) {
         : [];
       const attachmentPaths = await uploadAttachments(session.user.id, [...files, ...extraFiles]);
 
-      const { data: createdRequest, error } = await supabase
-        .from("service_requests")
-        .insert({
+      if (typeof config.onSubmit === "function") {
+        const result = await config.onSubmit({
+          form,
+          formData,
+          session,
+          title,
+          description,
+          notifyByEmail,
+          attachmentPaths,
+          createPortalRequest,
+          deleteAttachments,
+          t,
+        });
+
+        if (result?.redirectTo) {
+          window.location.href = result.redirectTo;
+          return;
+        }
+
+        setSubmitState(form, false);
+        return;
+      }
+
+      let createdRequest;
+      try {
+        createdRequest = await createPortalRequest({
           user_id: session.user.id,
           title,
           category: config.category,
@@ -487,13 +526,10 @@ export function initPublicRequestSubmission(config) {
           status: "pending_approval",
           notify_by_email: notifyByEmail,
           attachment_paths: attachmentPaths,
-        })
-        .select("id")
-        .single();
-
-      if (error) {
+        });
+      } catch (error) {
         await deleteAttachments(attachmentPaths);
-        throw new Error(error.message || t("public_request.create.error", "Unable to create your portal request."));
+        throw error;
       }
 
       if (createdRequest?.id) {

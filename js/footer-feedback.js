@@ -186,7 +186,7 @@
 
   textarea.addEventListener("input", setSubmitState);
   textarea.addEventListener("keydown", function (event) {
-    if (event.ctrlKey && event.key === "Enter") {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
       form.requestSubmit();
     }

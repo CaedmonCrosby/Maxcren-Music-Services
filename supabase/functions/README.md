@@ -36,3 +36,28 @@ Required secrets:
 Deploy:
 1. supabase functions deploy create-subscription-intent
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
+
+## create-copyright-checkout
+Purpose: Creates a Stripe Checkout session for an authenticated copyright request draft that is waiting for payment.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- STRIPE_SECRET_KEY
+- SITE_URL
+
+Deploy:
+1. supabase functions deploy create-copyright-checkout
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=... SITE_URL=https://your-site.example
+
+## submit-copyright
+Purpose: Verifies a successful Stripe Checkout session, finalizes a pending copyright draft, and triggers the admin notification.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- STRIPE_SECRET_KEY
+
+Deploy:
+1. supabase functions deploy submit-copyright
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...

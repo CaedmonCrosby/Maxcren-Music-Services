@@ -13,9 +13,10 @@ import {
   upsertProfile,
 } from "./supabase-client.js";
 
-const STATUS_ORDER = ["active", "pending_approval", "completed", "cancelled"];
+const STATUS_ORDER = ["pending_payment", "active", "pending_approval", "completed", "cancelled"];
 
 const STATUS_META = {
+  pending_payment: { label: "Awaiting payment" },
   pending_approval: { label: "Pending approval" },
   active: { label: "Active" },
   completed: { label: "Completed" },

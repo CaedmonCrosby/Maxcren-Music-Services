@@ -7,16 +7,16 @@
   <meta name="keywords" content="music copyright, copyright registration, US Copyright Office, song registration, sound recording copyright, legal filing, Maxcren Music Services">
   <meta property="og:title" content="Music Copyright Registration | Maxcren Music Services">
   <meta property="og:description" content="Administrative copyright filing support for songs, sound recordings, and albums.">
-  <meta property="og:image" content="https://maxcren-music-services.netlify.app/og-image.svg">
-  <meta property="og:url" content="https://maxcren-music-services.netlify.app/copyright">
+  <meta property="og:image" content="https://maxcren.com/og-image.svg">
+  <meta property="og:url" content="https://maxcren.com/copyright">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Maxcren Music Services">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Music Copyright Registration | Maxcren Music Services">
   <meta name="twitter:description" content="Administrative copyright filing support for artists, songs, sound recordings, and albums.">
-  <meta name="twitter:image" content="https://maxcren-music-services.netlify.app/og-image.svg">
+  <meta name="twitter:image" content="https://maxcren.com/og-image.svg">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://maxcren-music-services.netlify.app/copyright">
+  <link rel="canonical" href="https://maxcren.com/copyright">
   <title>Music Copyright Registration | US Copyright Office Filing by Maxcren</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1729,7 +1729,7 @@
           <button type="button" id="back-to-pricing">Compare packages</button>
         </div>
 
-          <form name="copyright-registration" method="POST" enctype="multipart/form-data" novalidate>
+          <form id="copyright-registration-form" name="copyright-registration" method="POST" enctype="multipart/form-data" novalidate>
           <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
 
           <div class="step-tabs" role="tablist" aria-label="Copyright intake steps">
@@ -3500,6 +3500,12 @@
   });
 
   copyrightForm?.addEventListener('submit', function(event) {
+    if (this.dataset.portalSubmitReady !== '1') {
+      event.preventDefault();
+      window.alert('The submission service is still loading. Please wait a moment and try again. If this keeps happening, refresh the page.');
+      return;
+    }
+
     const hasPlan = validatePlanSelection();
     const filesValid = runFileValidation();
     const creationYearValid = !yearOfCreationInput || validateYearOfCreation();
@@ -3632,6 +3638,64 @@
 <script src="js/mobile-optimizations.js"></script>
 <script type="module">
 import { initPublicRequestSubmission } from "./js/public-request-submit.js";
+import { getSession, supabase } from "./js/supabase-client.js";
+
+async function finalizeReturnedCheckout() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('checkout') !== 'success') {
+    if (params.get('checkout') === 'cancelled') {
+      window.alert('Payment was cancelled. Your copyright request draft was not submitted. You can fill the form again to restart checkout.');
+      window.history.replaceState({}, '', '/copyright');
+    }
+    return;
+  }
+
+  const requestId = Number(params.get('request_id') || '0');
+  const sessionId = String(params.get('session_id') || '').trim();
+  if (!requestId || !sessionId) {
+    return;
+  }
+
+  const finalizeKey = `copyright-checkout-${requestId}-${sessionId}`;
+  if (sessionStorage.getItem(finalizeKey) === 'done') {
+    return;
+  }
+
+  const session = await getSession();
+  if (!session?.user?.id) {
+    const next = encodeURIComponent(`/copyright${window.location.search}`);
+    window.location.href = `/auth?next=${next}`;
+    return;
+  }
+
+  sessionStorage.setItem(finalizeKey, 'pending');
+
+  try {
+    const { data, error } = await supabase.functions.invoke('submit-copyright', {
+      body: {
+        request_id: requestId,
+        session_id: sessionId,
+      },
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Unable to finalize your paid copyright request.');
+    }
+
+    if (!data?.ok) {
+      throw new Error('Your payment was received, but the request could not be finalized.');
+    }
+
+    sessionStorage.setItem(finalizeKey, 'done');
+    window.history.replaceState({}, '', '/copyright');
+    window.location.href = '/dashboard?success=copyright-submitted';
+  } catch (error) {
+    sessionStorage.removeItem(finalizeKey);
+    window.alert(error.message || 'Your payment returned successfully, but the submission could not be finalized. Please contact support with your Stripe receipt.');
+  }
+}
+
+finalizeReturnedCheckout();
 
 initPublicRequestSubmission({
   formSelector: 'form[name="copyright-registration"]',
@@ -3695,6 +3759,67 @@ initPublicRequestSubmission({
       'Authorization agreement PDF: Attached automatically',
       notes ? `Notes: ${notes}` : 'Notes: None',
     ].join('\n');
+  },
+  async onSubmit({ session, formData, title, description, notifyByEmail, attachmentPaths, createPortalRequest, deleteAttachments }) {
+    const selectedPlan = String(formData.get('selected-plan') || '').trim();
+
+    if (!selectedPlan) {
+      await deleteAttachments(attachmentPaths);
+      throw new Error('Select a package before continuing to payment.');
+    }
+
+    let draftRequestId = null;
+
+    try {
+      const createdRequest = await createPortalRequest({
+        user_id: session.user.id,
+        title,
+        category: 'copyright',
+        description,
+        status: 'pending_payment',
+        notify_by_email: notifyByEmail,
+        attachment_paths: attachmentPaths,
+      });
+
+      draftRequestId = createdRequest?.id || null;
+
+      if (!draftRequestId) {
+        throw new Error('Unable to create your copyright payment draft.');
+      }
+
+      const { data, error } = await supabase.functions.invoke('create-copyright-checkout', {
+        body: {
+          request_id: draftRequestId,
+          plan: selectedPlan,
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Unable to start Stripe checkout.');
+      }
+
+      const redirectTo = String(data?.url || '').trim();
+      if (!redirectTo) {
+        throw new Error('Stripe checkout URL was not returned.');
+      }
+
+      return { redirectTo };
+    } catch (error) {
+      if (draftRequestId) {
+        await supabase
+          .from('service_requests')
+          .delete()
+          .eq('id', draftRequestId)
+          .eq('user_id', session.user.id)
+          .eq('status', 'pending_payment');
+      }
+
+      if (attachmentPaths.length > 0) {
+        await deleteAttachments(attachmentPaths);
+      }
+
+      throw error;
+    }
   },
 });
 </script>

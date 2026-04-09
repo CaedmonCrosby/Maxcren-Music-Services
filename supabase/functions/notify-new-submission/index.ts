@@ -10,7 +10,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const copyrightNotificationEmail = "caedcros@gmail.com";
-const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren-music-services.netlify.app").replace(/\/$/, "");
+const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
