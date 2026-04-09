@@ -11,7 +11,7 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const copyrightNotificationEmail = "caedcros@gmail.com";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
-const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
+const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -58,6 +58,31 @@ async function sendEmail(to: string, subject: string, html: string) {
     console.error("Email send failed:", error);
     return { success: false, error: error.message };
   }
+}
+
+function getClientDeliveryErrorMessage(channel: "email" | "portal", deliveryStatus: "queued" | "sent" | "failed", userEmail: string, providerResponse: Record<string, unknown>) {
+  if (channel !== "email" || deliveryStatus === "sent") {
+    return null;
+  }
+
+  if (!userEmail) {
+    return "The account does not have an email address available for delivery.";
+  }
+
+  const clientResponse = providerResponse.client;
+  if (deliveryStatus === "queued") {
+    if (!resendApiKey) {
+      return "Email delivery is not configured. Set RESEND_API_KEY and redeploy the function.";
+    }
+
+    return "The email notification was queued but not delivered.";
+  }
+
+  if (clientResponse && typeof clientResponse === "object" && "error" in clientResponse && typeof clientResponse.error === "string") {
+    return clientResponse.error;
+  }
+
+  return "The email notification failed to send.";
 }
 
 Deno.serve(async (request: Request) => {
@@ -236,7 +261,19 @@ Deno.serve(async (request: Request) => {
       console.error("Failed to log notification event:", eventError);
     }
 
-    return new Response(JSON.stringify({ success: true, channel, delivery_status: deliveryStatus }), {
+    const clientDeliveryError = getClientDeliveryErrorMessage(channel, deliveryStatus, userEmail, providerResponse);
+    const emailRequested = channel === "email";
+    const emailDelivered = !emailRequested || deliveryStatus === "sent";
+
+    return new Response(JSON.stringify({
+      success: true,
+      ok: emailDelivered,
+      channel,
+      email_requested: emailRequested,
+      email_delivered: emailDelivered,
+      delivery_status: deliveryStatus,
+      error: clientDeliveryError,
+    }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

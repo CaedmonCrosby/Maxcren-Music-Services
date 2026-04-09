@@ -2136,7 +2136,7 @@
             </div>
 
             <div class="intake-note">
-              <strong>How quoting works:</strong> submit your files for review first. We check the scope, confirm whether the package still fits, and only then send the quote into your dashboard for approval.
+              <strong>How checkout works:</strong> fixed-price single-song plans go straight to secure payment after upload. Project Bundle requests still come through as custom quotes after review.
             </div>
 
             <div class="step-actions">
@@ -2185,11 +2185,11 @@
               <strong>Storage &amp; files:</strong> files are stored securely and automatically cleaned up after 30 days for completed or cancelled requests. Maximum 500 MB per file. Contact us for larger projects.
             </div>
 
-            <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
+            <button type="submit" class="form-submit">Continue to secure checkout</button>
 
             <div class="step-actions">
               <button type="button" class="step-action-btn" data-mixing-step-prev>Back</button>
-              <p class="step-hint">No upfront payment. You will see the approved scope and payment action in your dashboard before work starts.</p>
+              <p class="step-hint" id="mix-payment-hint">Master Only and Mix and Master go straight to payment. Project Bundle stays quote-based.</p>
             </div>
           </section>
         </form>
@@ -2550,12 +2550,19 @@
     const mixingStepIndicators = Array.from(document.querySelectorAll('[data-mixing-step-indicator]'));
     const mixingStepTabs = Array.from(document.querySelectorAll('[data-mixing-step-tab]'));
     const mixingForm = document.querySelector('form[name="mixing-mastering-submission"]');
+    const mixingSubmitButton = mixingForm?.querySelector('button[type="submit"]');
+    const mixPaymentHint = document.getElementById('mix-payment-hint');
     const mixingStepLabels = [
       'Scope your release',
       'Upload files and notes',
       'Review and send',
     ];
     let currentMixingStep = 0;
+
+    const fixedPlanPricing = {
+      'Master Only': '$79',
+      'Mix and Master': '$199',
+    };
 
     function getPlanCardKey(planName) {
       if (planName === 'Master Only') return 'master-only';
@@ -2724,6 +2731,25 @@
 
       if (mixSummaryBundle) {
         mixSummaryBundle.textContent = bundleCheckbox?.checked ? 'Copyright bundle added' : 'Mixing only';
+      }
+
+      updateMixingSubmitCopy();
+    }
+
+    function updateMixingSubmitCopy() {
+      const selectedPlan = selectedPlanInput?.value || '';
+      const priceLabel = fixedPlanPricing[selectedPlan];
+
+      if (mixingSubmitButton) {
+        mixingSubmitButton.textContent = priceLabel
+          ? `Continue to secure checkout · ${priceLabel}`
+          : 'Send project for custom quote';
+      }
+
+      if (mixPaymentHint) {
+        mixPaymentHint.textContent = priceLabel
+          ? `${selectedPlan} is a fixed-price plan. You will upload your files first, then continue to secure checkout for ${priceLabel}.`
+          : 'Project Bundle stays quote-based. We will review the scope and send the next step in your dashboard.';
       }
     }
 
@@ -2995,6 +3021,62 @@
 <script src="js/mobile-optimizations.js"></script>
 <script type="module">
 import { initPublicRequestSubmission } from "./js/public-request-submit.js";
+import { supabase } from "./js/supabase-client.js";
+
+const PAID_MIXING_PLANS = {
+  'Master Only': 7900,
+  'Mix and Master': 19900,
+};
+
+function getMixingPagePath() {
+  const pathname = window.location.pathname || '/mixing-mastering';
+  const normalized = pathname === '/' ? '/mixing-mastering' : pathname.replace(/\.html$/i, '');
+  return normalized || '/mixing-mastering';
+}
+
+async function finalizeReturnedMixingCheckout() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('checkout') !== 'success') {
+    return;
+  }
+
+  const requestId = Number(params.get('request_id'));
+  const sessionId = String(params.get('session_id') || '').trim();
+  if (!requestId || !sessionId) {
+    return;
+  }
+
+  const finalizeKey = `mixing-checkout-finalized:${requestId}:${sessionId}`;
+  if (sessionStorage.getItem(finalizeKey) === 'done') {
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('submit-mixing', {
+      body: {
+        request_id: requestId,
+        session_id: sessionId,
+      },
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Unable to finalize your paid mixing request.');
+    }
+
+    if (!data?.ok) {
+      throw new Error('Your payment was received, but the mixing request could not be finalized.');
+    }
+
+    sessionStorage.setItem(finalizeKey, 'done');
+    window.history.replaceState({}, '', getMixingPagePath());
+    window.location.href = '/dashboard?success=mixing-submitted';
+  } catch (error) {
+    sessionStorage.removeItem(finalizeKey);
+    window.alert(error.message || 'Your payment returned successfully, but the submission could not be finalized. Please contact support with your Stripe receipt.');
+  }
+}
+
+finalizeReturnedMixingCheckout();
 
 initPublicRequestSubmission({
   formSelector: 'form[name="mixing-mastering-submission"]',
@@ -3015,6 +3097,7 @@ initPublicRequestSubmission({
     const notes = String(formData.get('message') || '').trim();
     const email = String(formData.get('email') || '').trim();
     const artistName = String(formData.get('artist-name') || '').trim();
+    const selectedPlan = String(formData.get('selected-plan') || '').trim();
     const trackCount = String(formData.get('track-count') || '').trim();
     const trackCountLabel = trackCount === '6plus'
       ? '6+ files'
@@ -3028,6 +3111,7 @@ initPublicRequestSubmission({
     const bundle = formData.get('bundle') ? 'Yes' : 'No';
     return [
       'Source form: Mixing/mastering page',
+      `Selected plan: ${selectedPlan || 'Not provided'}`,
       `Contact email: ${email || 'Not provided'}`,
       `Artist name: ${artistName || 'Not provided'}`,
       `File count: ${trackCountLabel || 'Not provided'}`,
@@ -3040,6 +3124,82 @@ initPublicRequestSubmission({
       `Bundle selected: ${bundle}`,
       notes ? `Notes: ${notes}` : 'Notes: None',
     ].join('\n');
+  },
+  async onSubmit({ session, formData, title, description, notifyByEmail, attachmentPaths, createPortalRequest, deleteAttachments }) {
+    const selectedPlan = String(formData.get('selected-plan') || '').trim();
+    const bundleSelected = formData.get('bundle') != null;
+    const isPaidPlan = Object.prototype.hasOwnProperty.call(PAID_MIXING_PLANS, selectedPlan);
+
+    if (!selectedPlan) {
+      await deleteAttachments(attachmentPaths);
+      throw new Error('Select a package before continuing.');
+    }
+
+    let draftRequestId = null;
+
+    try {
+      const createdRequest = await createPortalRequest({
+        user_id: session.user.id,
+        title,
+        category: 'mixing',
+        description,
+        status: isPaidPlan ? 'pending_payment' : 'pending_approval',
+        notify_by_email: notifyByEmail,
+        attachment_paths: attachmentPaths,
+      });
+
+      draftRequestId = createdRequest?.id || null;
+
+      if (!draftRequestId) {
+        throw new Error('Unable to create your mixing request.');
+      }
+
+      if (!isPaidPlan) {
+        const { error: notifyError } = await supabase.functions.invoke('notify-new-submission', {
+          body: { request_id: draftRequestId },
+        });
+
+        if (notifyError) {
+          console.warn('notify-new-submission failed:', notifyError);
+        }
+
+        return { redirectTo: '/dashboard?success=submitted' };
+      }
+
+      const { data, error } = await supabase.functions.invoke('create-mixing-checkout', {
+        body: {
+          request_id: draftRequestId,
+          plan: selectedPlan,
+          bundle: bundleSelected,
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Unable to start Stripe checkout.');
+      }
+
+      const redirectTo = String(data?.url || '').trim();
+      if (!redirectTo) {
+        throw new Error('Stripe checkout URL was not returned.');
+      }
+
+      return { redirectTo };
+    } catch (error) {
+      if (draftRequestId) {
+        await supabase
+          .from('service_requests')
+          .delete()
+          .eq('id', draftRequestId)
+          .eq('user_id', session.user.id)
+          .eq('status', isPaidPlan ? 'pending_payment' : 'pending_approval');
+      }
+
+      if (attachmentPaths.length > 0) {
+        await deleteAttachments(attachmentPaths);
+      }
+
+      throw error;
+    }
   },
 });
 </script>

@@ -12,7 +12,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
-const fromEmail = Deno.env.get("FROM_EMAIL") || "noreply@maxcren.com";
+const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
 const corsHeaders = {
@@ -84,6 +84,30 @@ async function recordNotificationEvent(requestRow: { user_id: string; id: number
     console.error("Unexpected notification event failure:", error);
     return error instanceof Error ? error.message : "Unexpected notification event failure";
   }
+}
+
+function getDeliveryErrorMessage(channel: "email" | "portal", deliveryStatus: "queued" | "sent" | "failed", providerResponse: unknown, userEmail: string | null) {
+  if (channel !== "email" || deliveryStatus === "sent") {
+    return null;
+  }
+
+  if (!userEmail) {
+    return "The account does not have an email address available for delivery.";
+  }
+
+  if (deliveryStatus === "queued") {
+    if (!notifyWebhookUrl && !resendApiKey) {
+      return "Email delivery is not configured. Set RESEND_API_KEY or NOTIFY_WEBHOOK_URL and redeploy the function.";
+    }
+
+    return "The email notification was queued but not delivered.";
+  }
+
+  if (typeof providerResponse === "string" && providerResponse.trim()) {
+    return providerResponse;
+  }
+
+  return "The email notification failed to send.";
 }
 
 Deno.serve(async (request: Request) => {
@@ -286,11 +310,18 @@ Deno.serve(async (request: Request) => {
       providerResponse,
     );
 
+    const deliveryError = getDeliveryErrorMessage(channel, deliveryStatus, providerResponse, userEmail);
+    const emailRequested = channel === "email";
+    const emailDelivered = !emailRequested || deliveryStatus === "sent";
+
     return new Response(
       JSON.stringify({
-        ok: true,
+        ok: emailDelivered,
         channel,
+        email_requested: emailRequested,
+        email_delivered: emailDelivered,
         delivery_status: deliveryStatus,
+        error: deliveryError,
         notification_event_error: notificationEventError,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

@@ -1,0 +1,149 @@
+// @ts-nocheck
+import Stripe from "npm:stripe@16.12.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+interface SubmitPayload {
+  request_id: number;
+  session_id: string;
+}
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
+
+const admin = createClient(supabaseUrl, serviceRoleKey);
+const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
+
+async function triggerNotification(requestId: number) {
+  const response = await fetch(`${supabaseUrl}/functions/v1/notify-new-submission`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${serviceRoleKey}`,
+    },
+    body: JSON.stringify({ request_id: requestId }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || "Unable to trigger submission notification.");
+  }
+}
+
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405, headers: corsHeaders });
+  }
+
+  try {
+    if (!supabaseUrl || !serviceRoleKey || !stripe) {
+      return new Response(JSON.stringify({ error: "Missing Supabase or Stripe secrets." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const authHeader = request.headers.get("Authorization") || "";
+    const jwt = authHeader.replace("Bearer ", "").trim();
+
+    if (!jwt) {
+      return new Response(JSON.stringify({ error: "Missing bearer token." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { data: userData, error: userError } = await admin.auth.getUser(jwt);
+    if (userError || !userData?.user) {
+      return new Response(JSON.stringify({ error: "Invalid token." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const payload = (await request.json()) as SubmitPayload;
+    if (!payload?.request_id || !payload?.session_id) {
+      return new Response(JSON.stringify({ error: "request_id and session_id are required." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const stripeSession = await stripe.checkout.sessions.retrieve(payload.session_id);
+    if (stripeSession.payment_status !== "paid") {
+      return new Response(JSON.stringify({ error: "Stripe payment has not completed." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { data: requestRow, error: requestError } = await admin
+      .from("service_requests")
+      .select("id, user_id, status, description, category")
+      .eq("id", payload.request_id)
+      .eq("user_id", userData.user.id)
+      .single();
+
+    if (requestError || !requestRow || requestRow.category !== "mixing") {
+      return new Response(JSON.stringify({ error: "Mixing payment draft not found." }), {
+        status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (requestRow.status !== "pending_payment") {
+      return new Response(JSON.stringify({ error: "Request is not awaiting payment." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const paymentNote = [
+      requestRow.description || "",
+      `Stripe payment status: ${stripeSession.payment_status}`,
+      `Stripe session id: ${stripeSession.id}`,
+      `Stripe amount total: ${stripeSession.amount_total || 0}`,
+    ].filter(Boolean).join("\n");
+
+    const { error: updateError } = await admin
+      .from("service_requests")
+      .update({
+        status: "pending_approval",
+        description: paymentNote,
+      })
+      .eq("id", requestRow.id)
+      .eq("user_id", userData.user.id);
+
+    if (updateError) {
+      return new Response(JSON.stringify({ error: updateError.message || "Unable to finalize the request." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    await triggerNotification(requestRow.id);
+
+    return new Response(JSON.stringify({ ok: true, request_id: requestRow.id }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Unexpected error" }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
+  }
+});

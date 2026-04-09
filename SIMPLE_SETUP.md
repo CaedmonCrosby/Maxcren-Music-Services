@@ -44,6 +44,7 @@ With the Supabase CLI:
 ```bash
 supabase secrets set RESEND_API_KEY=your-resend-api-key
 supabase secrets set ADMIN_EMAIL=you@example.com
+supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
@@ -56,6 +57,8 @@ If you do not use the CLI, add the same values in the Supabase dashboard under E
 supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
 supabase functions deploy create-subscription-intent
+supabase functions deploy create-mixing-checkout
+supabase functions deploy submit-mixing
 ```
 
 ## 6. Run the database changes
@@ -69,5 +72,5 @@ Apply the SQL files in `supabase/` through the Supabase SQL editor or with your 
 - If forgot-password or signup emails do not arrive, configure Supabase Dashboard -> Authentication -> SMTP Settings. Those auth emails are not sent by the Resend-based Edge Functions in this repo.
 - If you want auth emails to come from `noreply@maxcren.com`, verify the domain with your SMTP provider and publish SPF, DKIM, and DMARC records.
 - If Supabase returns `Email address not authorized`, you are still on the default test mailer and need custom SMTP for production recipients.
-- If notification emails do not send, verify `RESEND_API_KEY` and check the Supabase function logs.
+- If notification emails do not send, verify `RESEND_API_KEY`, `FROM_EMAIL`, and that the sender domain for `noreply@maxcren.com` is verified with your email provider. Then redeploy `notify-new-submission` and `notify-service-update` and check the Supabase function logs.
 - If admin access fails, confirm the user has `role = 'admin'` in `public.app_roles`.

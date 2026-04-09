@@ -52,6 +52,7 @@ supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 supabase secrets set RESEND_API_KEY=your-resend-api-key
 supabase secrets set ADMIN_EMAIL=you@example.com
+supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 ```
 
 ## Function deployment
@@ -60,8 +61,12 @@ supabase secrets set ADMIN_EMAIL=you@example.com
 supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
 supabase functions deploy create-subscription-intent
+supabase functions deploy create-mixing-checkout
+supabase functions deploy submit-mixing
 supabase functions deploy cleanup-old-files
 ```
+
+For account email preferences specifically, `notify-new-submission` handles the submission receipt and `notify-service-update` handles later status/progress emails. After changing `FROM_EMAIL` or `RESEND_API_KEY`, redeploy both so delivery uses `noreply@maxcren.com`.
 
 ## Database setup
 

@@ -138,6 +138,15 @@ async function sendProgressUpdate(requestId, message) {
       };
     }
 
+    if (data?.ok === false) {
+      return {
+        ok: false,
+        error: data.error || "Progress update was saved, but the email notification was not delivered.",
+        channel: data.channel,
+        delivery_status: data.delivery_status,
+      };
+    }
+
     return data || { ok: true };
   } catch (error) {
     return {
@@ -162,6 +171,15 @@ async function sendStatusUpdate(requestId, status, message = "") {
       return {
         ok: false,
         error: error.message || "Unable to send status update.",
+      };
+    }
+
+    if (data?.ok === false) {
+      return {
+        ok: false,
+        error: data.error || "Status was updated, but the email notification was not delivered.",
+        channel: data.channel,
+        delivery_status: data.delivery_status,
       };
     }
 
@@ -325,7 +343,11 @@ function renderRequests(items) {
           select.value,
           select.value === "completed" ? undefined : `Your request status is now ${select.value}.`
         );
-        setFeedback("Status updated successfully.");
+        setFeedback(
+          updateResult?.ok === false
+            ? updateResult.error || "Status updated, but the email notification was not delivered."
+            : "Status updated successfully."
+        );
         await loadRequestsAndNotifications();
       } catch (error) {
         setFeedback(error.message || "Unable to update status.");
@@ -359,9 +381,17 @@ function renderRequests(items) {
         }
 
         if (result.completed) {
-          setFeedback("Checkpoint advanced and request automatically marked completed.");
+          setFeedback(
+            notificationResult?.ok === false
+              ? notificationResult.error || "Checkpoint advanced, but the completion email was not delivered."
+              : "Checkpoint advanced and request automatically marked completed."
+          );
         } else {
-          setFeedback("Checkpoint advanced successfully.");
+          setFeedback(
+            notificationResult?.ok === false
+              ? notificationResult.error || "Checkpoint advanced, but the progress email was not delivered."
+              : "Checkpoint advanced successfully."
+          );
         }
 
         await loadRequestsAndNotifications();
@@ -389,7 +419,7 @@ function renderRequests(items) {
             const result = await window.sendProgressUpdate(requestId, message.trim());
             setFeedback(
               result?.ok === false
-                ? "Progress update could not be delivered automatically."
+                ? result.error || "Progress update could not be delivered automatically."
                 : "Progress update sent to client."
             );
           } catch (error) {
