@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 interface SubmitPayload {
   request_id: number;
-  session_id: string;
+  payment_intent_id: string;
 }
 
 const corsHeaders = {
@@ -15,7 +15,7 @@ const corsHeaders = {
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
+const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("STRIPE_SECRET-KEY") || "";
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
@@ -72,16 +72,27 @@ Deno.serve(async (request: Request) => {
     }
 
     const payload = (await request.json()) as SubmitPayload;
-    if (!payload?.request_id || !payload?.session_id) {
-      return new Response(JSON.stringify({ error: "request_id and session_id are required." }), {
+    if (!payload?.request_id || !payload?.payment_intent_id) {
+      return new Response(JSON.stringify({ error: "request_id and payment_intent_id are required." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const stripeSession = await stripe.checkout.sessions.retrieve(payload.session_id);
-    if (stripeSession.payment_status !== "paid") {
+    const paymentIntent = await stripe.paymentIntents.retrieve(payload.payment_intent_id);
+    if (paymentIntent.status !== "succeeded") {
       return new Response(JSON.stringify({ error: "Stripe payment has not completed." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (
+      paymentIntent.metadata?.request_id !== String(payload.request_id) ||
+      paymentIntent.metadata?.user_id !== userData.user.id ||
+      paymentIntent.metadata?.category !== "copyright"
+    ) {
+      return new Response(JSON.stringify({ error: "Stripe payment metadata does not match this copyright request." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -110,8 +121,9 @@ Deno.serve(async (request: Request) => {
 
     const paymentNote = [
       requestRow.description || "",
-      `Stripe payment status: ${stripeSession.payment_status}`,
-      `Stripe session id: ${stripeSession.id}`,
+      `Stripe payment status: ${paymentIntent.status}`,
+      `Stripe payment intent id: ${paymentIntent.id}`,
+      `Stripe amount received: ${paymentIntent.amount_received || paymentIntent.amount || 0}`,
     ].filter(Boolean).join("\n");
 
     const { error: updateError } = await admin

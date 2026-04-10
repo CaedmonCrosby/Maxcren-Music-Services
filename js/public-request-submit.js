@@ -209,6 +209,22 @@ function renderValidationMessage(form, fileInput, validation) {
   fileInput.parentNode?.appendChild(msgDiv);
 }
 
+function mergeCustomFileValidation(fileInput, validation) {
+  const mergedValidation = {
+    valid: Boolean(validation?.valid),
+    warnings: Array.isArray(validation?.warnings) ? [...validation.warnings] : [],
+    errors: Array.isArray(validation?.errors) ? [...validation.errors] : [],
+  };
+
+  const customMessage = String(fileInput?.validationMessage || "").trim();
+  if (customMessage && !mergedValidation.errors.includes(customMessage)) {
+    mergedValidation.errors.unshift(customMessage);
+  }
+
+  mergedValidation.valid = mergedValidation.errors.length === 0;
+  return mergedValidation;
+}
+
 function getAcceptedFileRules(acceptValue = "") {
   return String(acceptValue)
     .split(",")
@@ -313,7 +329,7 @@ function validateFiles(files, acceptValue = "") {
       acceptedFileRules.length > 0 &&
       !acceptedFileRules.some((rule) => matchesAcceptedFileRule(file, rule))
     ) {
-      warnings.push(
+      errors.push(
         `File "${file.name}" does not match the expected file types (${acceptedFileLabel}).`
       );
     }
@@ -401,16 +417,24 @@ export function initPublicRequestSubmission(config) {
   // Add file validation on change
   const fileInput = config.fileInputSelector ? form.querySelector(config.fileInputSelector) : null;
   if (fileInput) {
-    const supportsFileAccumulation = fileInput.multiple && syncInputFiles(fileInput, Array.from(fileInput.files || []));
+    const supportsFileSync = syncInputFiles(fileInput, Array.from(fileInput.files || []));
     let selectedFiles = Array.from(fileInput.files || []);
     let isSyncingSelection = false;
+
+    const renderCurrentFileValidation = () => {
+      renderValidationMessage(
+        form,
+        fileInput,
+        mergeCustomFileValidation(fileInput, validateFiles(selectedFiles, fileInput.accept))
+      );
+    };
 
     const updateSelectedFilesUi = () => {
       renderSelectedFiles(fileInput, selectedFiles, () => {
         selectedFiles = [];
         syncInputFiles(fileInput, selectedFiles);
         renderSelectedFiles(fileInput, selectedFiles, updateSelectedFilesUi);
-        renderValidationMessage(form, fileInput, validateFiles(selectedFiles, fileInput.accept));
+        renderCurrentFileValidation();
         isSyncingSelection = true;
         fileInput.dispatchEvent(new Event("change", { bubbles: true }));
       });
@@ -422,14 +446,15 @@ export function initPublicRequestSubmission(config) {
       if (isSyncingSelection) {
         isSyncingSelection = false;
         updateSelectedFilesUi();
-        renderValidationMessage(form, fileInput, validateFiles(selectedFiles, fileInput.accept));
+        renderCurrentFileValidation();
         return;
       }
 
       const nextFiles = Array.from(event.target.files || []);
       const previousFileCount = selectedFiles.length;
+      const canAccumulateFiles = supportsFileSync && fileInput.multiple;
 
-      if (supportsFileAccumulation && nextFiles.length > 0) {
+      if (canAccumulateFiles && nextFiles.length > 0) {
         selectedFiles = mergeFiles(selectedFiles, nextFiles);
         syncInputFiles(fileInput, selectedFiles);
       } else {
@@ -437,9 +462,9 @@ export function initPublicRequestSubmission(config) {
       }
 
       updateSelectedFilesUi();
-      renderValidationMessage(form, fileInput, validateFiles(selectedFiles, fileInput.accept));
+      renderCurrentFileValidation();
 
-      if (supportsFileAccumulation && selectedFiles.length > nextFiles.length && previousFileCount > 0) {
+      if (canAccumulateFiles && selectedFiles.length > nextFiles.length && previousFileCount > 0) {
         isSyncingSelection = true;
         fileInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
@@ -460,7 +485,9 @@ export function initPublicRequestSubmission(config) {
 
     // Validate files before submission
     const files = fileInput ? Array.from(fileInput.files) : [];
-    const validation = validateFiles(files, fileInput?.accept || "");
+    const validation = fileInput
+      ? mergeCustomFileValidation(fileInput, validateFiles(files, fileInput.accept || ""))
+      : validateFiles(files, "");
     if (!validation.valid) {
       alert(`${t("public_request.validation.fix_file_errors", "Please fix the file errors before submitting:")}\n${validation.errors.join("\n")}`);
       return;

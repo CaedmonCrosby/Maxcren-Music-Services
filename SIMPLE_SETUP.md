@@ -19,6 +19,7 @@ Create `env.js` in the project root if you want local defaults during developmen
 window.SUPABASE_URL = "https://your-project-ref.supabase.co";
 window.SUPABASE_ANON_KEY = "your-public-anon-key";
 window.AUTH_REDIRECT_URL = "http://localhost:3000/auth.html";
+window.STRIPE_PUBLISHABLE_KEY = "pk_test_your_publishable_key";
 ```
 
 Then load it before `js/supabase-env.js` on pages that use Supabase:
@@ -47,6 +48,8 @@ supabase secrets set ADMIN_EMAIL=you@example.com
 supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+supabase secrets set STRIPE_SECRET_KEY=sk_test_your_secret_key
+supabase secrets set SITE_URL=https://maxcren.com
 ```
 
 If you do not use the CLI, add the same values in the Supabase dashboard under Edge Functions -> Environment variables.
@@ -57,6 +60,10 @@ If you do not use the CLI, add the same values in the Supabase dashboard under E
 supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
 supabase functions deploy create-subscription-intent
+supabase functions deploy get-subscription-status
+supabase functions deploy create-billing-portal-session
+supabase functions deploy create-copyright-checkout
+supabase functions deploy submit-copyright
 supabase functions deploy create-mixing-checkout
 supabase functions deploy submit-mixing
 ```
@@ -69,6 +76,7 @@ Apply the SQL files in `supabase/` through the Supabase SQL editor or with your 
 
 - If you see `Missing Supabase configuration`, make sure `env.js` is loaded before `js/supabase-env.js`.
 - If login works but private pages redirect, confirm the redirect URL and session cookies are working on your local host.
+- If the payment form does not appear, confirm `STRIPE_PUBLISHABLE_KEY` exists in `env.js` or your host runtime config and that `js.stripe.com` is allowed by your deployed CSP.
 - If forgot-password or signup emails do not arrive, configure Supabase Dashboard -> Authentication -> SMTP Settings. Those auth emails are not sent by the Resend-based Edge Functions in this repo.
 - If you want auth emails to come from `noreply@maxcren.com`, verify the domain with your SMTP provider and publish SPF, DKIM, and DMARC records.
 - If Supabase returns `Email address not authorized`, you are still on the default test mailer and need custom SMTP for production recipients.

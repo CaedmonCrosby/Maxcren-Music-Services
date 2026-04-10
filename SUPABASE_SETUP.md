@@ -8,6 +8,7 @@ For local development, create `env.js` in the repository root with your project 
 window.SUPABASE_URL = "https://your-project-ref.supabase.co";
 window.SUPABASE_ANON_KEY = "your-public-anon-key";
 window.AUTH_REDIRECT_URL = "http://localhost:3000/auth.html";
+window.STRIPE_PUBLISHABLE_KEY = "pk_test_your_publishable_key";
 ```
 
 Load it before `js/supabase-env.js` on pages that need Supabase:
@@ -22,6 +23,7 @@ For production, inject these values through your hosting platform:
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `AUTH_REDIRECT_URL`
+- `STRIPE_PUBLISHABLE_KEY`
 
 ## Auth email delivery
 
@@ -53,6 +55,8 @@ supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 supabase secrets set RESEND_API_KEY=your-resend-api-key
 supabase secrets set ADMIN_EMAIL=you@example.com
 supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
+supabase secrets set STRIPE_SECRET_KEY=sk_test_or_sk_live_your_secret_key
+supabase secrets set SITE_URL=https://maxcren.com
 ```
 
 ## Function deployment
@@ -61,6 +65,10 @@ supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
 supabase functions deploy create-subscription-intent
+supabase functions deploy get-subscription-status
+supabase functions deploy create-billing-portal-session
+supabase functions deploy create-copyright-checkout
+supabase functions deploy submit-copyright
 supabase functions deploy create-mixing-checkout
 supabase functions deploy submit-mixing
 supabase functions deploy cleanup-old-files

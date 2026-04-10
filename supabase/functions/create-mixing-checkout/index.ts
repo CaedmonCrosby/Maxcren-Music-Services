@@ -15,14 +15,13 @@ const corsHeaders = {
 };
 
 const PLAN_PRICES: Record<string, number> = {
-  "Master Only": 7900,
-  "Mix and Master": 19900,
+  "Master Only": 27900,
+  "Mix and Master": 39900,
 };
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
-const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("STRIPE_SECRET-KEY") || "";
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
@@ -94,24 +93,12 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      customer_email: userData.user.email || undefined,
-      line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: "usd",
-            unit_amount: amount,
-            product_data: {
-              name: normalizedPlan,
-              description: requestRow.title || "Mixing and mastering request",
-            },
-          },
-        },
-      ],
-      success_url: `${siteUrl}/mixing-mastering?checkout=success&request_id=${requestRow.id}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/mixing-mastering?checkout=cancelled&request_id=${requestRow.id}`,
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount,
+      currency: "usd",
+      payment_method_types: ["card"],
+      receipt_email: userData.user.email || undefined,
+      description: requestRow.title || "Mixing and mastering request",
       metadata: {
         request_id: String(requestRow.id),
         user_id: userData.user.id,
@@ -121,7 +108,19 @@ Deno.serve(async (request: Request) => {
       },
     });
 
-    return new Response(JSON.stringify({ url: session.url }), {
+    if (!paymentIntent.client_secret) {
+      return new Response(JSON.stringify({ error: "Stripe payment intent did not return a client secret." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(JSON.stringify({
+      client_secret: paymentIntent.client_secret,
+      payment_intent_id: paymentIntent.id,
+      amount: paymentIntent.amount,
+      currency: paymentIntent.currency,
+    }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

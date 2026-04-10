@@ -31,9 +31,10 @@ Static marketing site and customer portal for Maxcren Music Services.
 ## Deployment notes
 
 - Netlify publishes the repository root. Routing and response headers are configured in `netlify.toml`.
-- Browser runtime config should expose `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `AUTH_REDIRECT_URL`.
+- Browser runtime config should expose `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_REDIRECT_URL`, and `STRIPE_PUBLISHABLE_KEY` for the custom payment form.
 - Server-side functions and admin actions also require private values such as `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `ADMIN_EMAIL`, and `FROM_EMAIL=Maxcren Music Services <noreply@maxcren.com>`.
-- Stripe checkout flows for copyright and fixed-price mixing plans also require `STRIPE_SECRET_KEY` and `SITE_URL` in Supabase Edge Function secrets.
+- Stripe payment flows for copyright, fixed-price mixing plans, and account-settings subscription/billing actions require `STRIPE_SECRET_KEY` in Supabase Edge Function secrets.
+- `SITE_URL` is optional but recommended in Supabase Edge Function secrets so hosted subscription checkout and Stripe Billing Portal always return to the correct domain.
 - Supabase Auth emails such as forgot-password and signup confirmation require separate SMTP configuration in Supabase Authentication settings if they should deliver to real users from `noreply@maxcren.com`.
 - Public anon keys can live in client-side runtime config. Private service-role keys and third-party API keys must never be committed.
 

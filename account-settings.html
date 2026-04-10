@@ -1016,7 +1016,7 @@
             <article class="quick-card">
               <div>
                 <h3>Payment Method</h3>
-                <p>Add and review your default billing method.</p>
+                <p>Open your Stripe billing portal to update cards, receipts, and subscription billing.</p>
               </div>
               <button id="payment-method-btn" type="button" class="button ghost">Manage</button>
             </article>
@@ -1166,7 +1166,7 @@
               <li>7–10 business day turnaround</li>
               <li>Community support</li>
             </ul>
-            <span class="plan-tier-label">Active now</span>
+            <span id="free-plan-status" class="plan-tier-label">Active now</span>
           </div>
 
           <div class="plan-tier plan-tier--pro">
@@ -1183,7 +1183,19 @@
               <li>10% discount on all projects</li>
               <li>Monthly strategy consultation</li>
             </ul>
+            <span id="pro-plan-status" class="plan-tier-label" style="display:none;">Available</span>
             <button id="manage-subscription-btn" class="button primary" type="button" style="margin-top: auto;">Upgrade to Pro</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 1.35rem;">
+          <div class="field">
+            <label>Current status</label>
+            <input id="subscription-status-field" type="text" value="Free plan" readonly style="opacity: 0.75;">
+          </div>
+          <div class="field">
+            <label>Next billing date</label>
+            <input id="subscription-next-billing-field" type="text" value="Not scheduled" readonly style="opacity: 0.75;">
           </div>
         </div>
 
@@ -1194,14 +1206,14 @@
         <div class="card-head">
           <div>
             <h2>Payment Method</h2>
-            <p>Manage how future services and subscriptions are billed.</p>
+            <p>Open your Stripe billing portal to update cards, receipts, and subscription billing details.</p>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
             <label>Primary method</label>
-            <input type="text" value="No payment method on file" readonly style="opacity: 0.75;">
+            <input type="text" id="billing-primary-method" value="No payment method on file" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
             <label>Billing contact</label>
@@ -1215,7 +1227,9 @@
 
         <div class="actions">
           <button id="billing-open-btn" type="button" class="button primary">Update Payment Method</button>
+          <button id="billing-refresh-btn" type="button" class="button ghost">Refresh Billing Status</button>
         </div>
+        <p id="billing-feedback" class="feedback" role="status" style="display:none;"></p>
       </section>
 
       <section id="communications" class="card" style="--delay: 140ms;">
@@ -1391,7 +1405,7 @@
     <div class="modal">
       <h2>Upgrade to Pro</h2>
       <p>Pro subscribers get priority queue placement, unlimited revisions on every project, a dedicated track manager, and a 10% discount on all services — for $29 per month.</p>
-      <p>To get started, contact our team and we'll set up your Pro plan directly.</p>
+      <p>Secure checkout opens through Stripe. After checkout, you can manage payment methods and cancellations from this same account page.</p>
       <ul class="plan-feature-list" style="margin: 0.5rem 0 1rem; padding: 0;">
         <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Priority processing queue</li>
         <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Unlimited project revisions</li>
@@ -1401,7 +1415,7 @@
       </ul>
       <div class="modal-actions">
         <button id="cancel-subscription-btn" class="button ghost" type="button">Maybe later</button>
-        <a href="mailto:support@maxcren.com?subject=Pro%20Subscription%20Inquiry" target="_blank" class="button primary">Contact to Subscribe</a>
+        <button id="start-subscription-btn" class="button primary" type="button">Start secure checkout</button>
       </div>
     </div>
   </div>

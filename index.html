@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Professional audio mastering, mixing, and copyright filing by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment. Elevate your music today.">
+  <meta name="description" content="Professional audio mastering, fixed-price mixing, and copyright filing by Maxcren Music Services. Clear pricing, revision support, and release-ready service for independent artists.">
   <meta name="keywords" content="music mastering, audio mixing, copyright filing, professional mastering, music production, Maxcren Music Services">
   <meta property="og:title" content="Maxcren Music Services - Professional Music Mastering">
-  <meta property="og:description" content="Professional audio production and copyright support with flexible revisions and no upfront payment.">
+  <meta property="og:description" content="Professional audio mastering, fixed-price mixing, and copyright filing with clear pricing and revision support.">
   <meta property="og:image" content="https://maxcren.com/og-image.svg">
   <meta property="og:url" content="https://maxcren.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Maxcren Music Services">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Maxcren Music Services - Professional Mastering">
-  <meta name="twitter:description" content="Mastering, mixing, and copyright filing with flexible revisions and no upfront payment.">
+  <meta name="twitter:description" content="Mastering, fixed-price mixing, and copyright filing with clear pricing and revision support.">
   <meta name="twitter:image" content="https://maxcren.com/og-image.svg">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://maxcren.com/">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="google-site-verification" content="4qD-TI803F5v3H3EvqUpHoXhzbaowJTdh-LKJq1nR4E">
   <title>Audio Production & Copyright Filing | Mastering, Mixing by Maxcren Music Services</title>
   
   
@@ -363,6 +364,45 @@
       height: 6px;
       border-radius: 50%;
       background: var(--accent-green);
+    }
+    .service-card-featured {
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255, 45, 85, 0.16) 0%, transparent 36%),
+        radial-gradient(circle at 88% 88%, rgba(0, 255, 157, 0.16) 0%, transparent 34%),
+        linear-gradient(160deg, rgba(14, 17, 17, 0.98), rgba(18, 18, 18, 0.98));
+      border-color: rgba(0, 255, 157, 0.24);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    }
+    .service-card-featured .service-pill {
+      background: linear-gradient(90deg, var(--accent-green), #7af5c4);
+      color: #07120d;
+    }
+    .service-card-lead {
+      color: #f2f2f2;
+      font-size: 0.96rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+    .service-price-stack {
+      display: grid;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .service-price-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+    .service-price-line strong {
+      color: #fff;
+      font-size: 1rem;
     }
     .service-actions {
       margin-top: auto;
@@ -928,7 +968,7 @@
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
     <p class="hero-subline">Mastering • Mixing • Copyright Filing</p>
-    <p class="translate" data-key="hero_p">Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied — 1 free revision without subscription, 3 with subscription, zero upfront cost.</p>
+    <p class="translate" data-key="hero_p">Choose mastering, fixed-price mixing, or copyright filing with clear pricing, revision support, and release-ready service built for independent artists.</p>
     <div class="hero-buttons">
       <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Choose Your Service</a>
       <a href="about" class="btn btn-learn translate" data-key="btn_about">About us</a>
@@ -937,7 +977,7 @@
       <span class="hero-highlight">&#10003; 95% Client Satisfaction Rate</span>
       <span class="hero-highlight">&#10003; Human Mastering</span>
       <span class="hero-highlight">&#10003; Free revisions included</span>
-      <span class="hero-highlight">&#10003; No upfront payment</span>
+      <span class="hero-highlight">&#10003; Transparent pricing</span>
       <span class="hero-highlight">&#10003; ~48 hr average turnaround</span>
     </div>
   </div>
@@ -991,7 +1031,7 @@
       <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop" alt="Mastering Studio" class="service-image">
       <span class="service-pill">Mastering</span>
       <h3>Mastering</h3>
-      <div class="price">Starting at $79 / track</div>
+      <div class="price">Starting at $279 / song</div>
       <p>Polished loudness, tonal balance, and release-ready masters with 1 free revision without subscription, 3 with subscription.</p>
       <ul>
         <li>Fast turnaround with revision rounds</li>
@@ -1002,26 +1042,36 @@
         <a href="#submit" class="service-link">Start mastering request</a>
       </div>
     </article>
-    <article class="service-card">
+    <article class="service-card service-card-featured">
       <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=200&fit=crop" alt="Mixing Console" class="service-image">
       <span class="service-pill">Mixing</span>
       <h3>Mixing + Mastering</h3>
-      <div class="price">Starting at $199 / song</div>
-      <p>Full mix sessions plus final master for artists who want a single end-to-end process.</p>
+      <p class="service-card-lead">Bring the release-lane structure from the dedicated mixing page straight into your shortlist: one fixed-price path for finishing a strong mix, another for full mix and master delivery.</p>
+      <div class="service-price-stack" aria-label="Mixing and mastering price options">
+        <div class="service-price-line">
+          <span>Master Only</span>
+          <strong>$279 / song</strong>
+        </div>
+        <div class="service-price-line">
+          <span>Mix and Master</span>
+          <strong>$399 / song</strong>
+        </div>
+      </div>
       <ul>
-        <li>Detailed mix notes and creative direction</li>
-        <li>Vocal polish and instrument balance</li>
-        <li>Ideal for commercial-ready releases</li>
+        <li>Reference-ready direction and detailed session prep</li>
+        <li>Vocal polish, balance moves, and release-focused finishing</li>
+        <li>Designed for singles that need a fast, clear path to delivery</li>
       </ul>
       <div class="service-actions">
-        <a href="mixing-mastering" class="service-link">See full mixing packages</a>
+        <a href="mixing-mastering" class="service-link">Open mixing page</a>
+        <a href="mixing-mastering#packages" class="service-link">Compare plans</a>
       </div>
     </article>
     <article class="service-card">
       <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=200&fit=crop" alt="Legal documents and copyright registration papers" class="service-image">
       <span class="service-pill">Copyright</span>
       <h3>Copyright Filing</h3>
-      <div class="price">Starting at $199 (fees included)</div>
+      <div class="price">Starting at $99 (fees included)</div>
       <p>Administrative U.S. copyright filing support with ownership checks and status tracking.</p>
       <ul>
         <li>Single and group filing options</li>
@@ -1033,7 +1083,7 @@
       </div>
     </article>
   </div>
-  <p class="pricing-note-inline">Final quote depends on track count, revisions, and release complexity. No surprise fees.</p>
+  <p class="pricing-note-inline">Fixed-price mixing and copyright plans are billed online. Larger mastering scopes are confirmed before billing.</p>
   </div>
 </section>
 
@@ -1153,7 +1203,7 @@
       <div class="form-column">
         <div>
           <h3 class="form-column-title">Audio Mastering</h3>
-          <p class="form-column-desc">Final polish for mixed tracks. Tonal balance, loudness optimization, platform translation. Start at $79.</p>
+          <p class="form-column-desc">Final polish for mixed tracks. Tonal balance, loudness optimization, platform translation. Starts at $279 for single-song mastering.</p>
         </div>
         <form name="mastering-submission" method="POST" enctype="multipart/form-data">
           <div class="form-group">
@@ -1200,12 +1250,12 @@
           <p class="form-column-desc">Protect your music with official U.S. Copyright Office registration. We handle the paperwork.</p>
           
           <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:12px; border-left:3px solid var(--accent-green);">
-            <p style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $199</p>
+            <p style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $99</p>
             <p style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
           </div>
 
           <p style="color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin:1.5rem 0;">
-            <strong style="color:#fff;">No upfront payment required.</strong> Submit your files, we review and quote you. Pay only after we approve your files and are ready to submit to eCO.
+            <strong style="color:#fff;">Fixed-price filing support.</strong> Choose your plan on the copyright page, upload your materials, and complete secure checkout before submission to eCO.
           </p>
 
           <ul style="list-style:none; padding:0; margin:1.5rem 0; color:var(--text-soft); font-size:0.95rem;">
@@ -1246,7 +1296,7 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
+        Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.
       </p>
 
       <!-- Newsletter Subscription -->
@@ -1382,7 +1432,7 @@
 const translations = window.translations = {
   en: {
     hero_h1: "Maxcren Music Services",
-    hero_p: "Send your track. We master it until it's exactly what you envisioned. You only pay when you're completely satisfied — 1 free revision without subscription, 3 with subscription, zero upfront cost.",
+    hero_p: "Choose mastering, fixed-price mixing, or copyright filing with clear pricing, revision support, and release-ready service built for independent artists.",
     btn_submit: "Submit for Mastering",
     btn_about: "About us",
     account_btn: "Account",
@@ -1409,7 +1459,7 @@ const translations = window.translations = {
     footer_mixing: "Audio Mixing & Mastering",
     footer_copyright_service: "Copyright Registration",
     footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment."
+    footer_tagline: "Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility."
   },
   fr: {
     hero_h1: "Maxcren Music Services",
@@ -1748,8 +1798,8 @@ if (preview) {
       <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Project Terms</h4>
       <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
         <li>1 free revision without subscription, 3 with subscription until satisfied</li>
-        <li>No upfront payment required</li>
-        <li>Payment due only after final approval</li>
+        <li>Fixed-price singles are billed securely online</li>
+        <li>Larger or custom mastering scopes are confirmed before billing</li>
         <li>Average ~48-hour turnaround per revision</li>
         <li>Maxcren reserves the right to decline any project that does not meet our technical standards or guidelines</li>
       </ul>

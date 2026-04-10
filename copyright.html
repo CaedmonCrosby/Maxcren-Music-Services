@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Fast, professional music copyright registration with the U.S. Copyright Office. We file as your agent for songs, sound recordings, and albums. Starting at $199 + fees.">
+  <meta name="description" content="Fast, professional music copyright registration with the U.S. Copyright Office. We file as your agent for songs, sound recordings, and albums. Starting at $99 with government filing fees included.">
   <meta name="keywords" content="music copyright, copyright registration, US Copyright Office, song registration, sound recording copyright, legal filing, Maxcren Music Services">
   <meta property="og:title" content="Music Copyright Registration | Maxcren Music Services">
   <meta property="og:description" content="Administrative copyright filing support for songs, sound recordings, and albums.">
@@ -653,6 +653,17 @@
     .field-grid.two-up {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .field-grid.two-up .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .field-grid.two-up .form-group label {
+      min-height: 2.8rem;
+    }
+    .field-grid.two-up .form-group input,
+    .field-grid.two-up .form-group select {
+      min-height: 56px;
+    }
     .form-group small {
       display: block;
       color: var(--text-soft);
@@ -1212,6 +1223,10 @@
       .copyright-hero h1 {
         max-width: none;
       }
+
+      .field-grid.two-up .form-group label {
+        min-height: 0;
+      }
     }
 
     @media (max-width:768px) {
@@ -1278,7 +1293,7 @@
           <a href="#registration-form" class="cta-primary">Start your filing brief</a>
           <a href="#pricing" class="cta-secondary">Compare packages</a>
         </div>
-        <p class="note">Starting at $199 with government filing fees already included in the package quote.</p>
+        <p class="note">Starting at $99 with government filing fees already included in the package quote.</p>
         <div class="hero-metrics">
           <div class="hero-metric">
             <strong>48 hrs</strong>
@@ -1289,8 +1304,8 @@
             <span>Supported in the standard filing path for larger releases and combined reviews.</span>
           </div>
           <div class="hero-metric">
-            <strong>Bundle ready</strong>
-            <span>Easy to pair with mixing and mastering when you want one release workflow.</span>
+            <strong>Dashboard tracked</strong>
+            <span>Every filing request stays visible in your customer dashboard after submission.</span>
           </div>
         </div>
       </div>
@@ -1304,21 +1319,21 @@
               <strong>Basic</strong>
               <span>Best for one song with one clean filing path.</span>
             </div>
-            <div class="hero-lane-price">$199</div>
+            <div class="hero-lane-price">$99</div>
           </div>
           <div class="hero-lane">
             <div>
               <strong>Standard</strong>
               <span>Built for combined review or releases up to 10 tracks.</span>
             </div>
-            <div class="hero-lane-price">$299</div>
+            <div class="hero-lane-price">$149</div>
           </div>
           <div class="hero-lane">
             <div>
               <strong>Premium</strong>
               <span>Higher-touch support for ownership questions and amendments.</span>
             </div>
-            <div class="hero-lane-price">$449</div>
+            <div class="hero-lane-price">$199</div>
           </div>
         </div>
         <p class="hero-panel-note">Government fee coverage is already included in the package quote range, so there is no surprise filing charge later.</p>
@@ -1514,7 +1529,7 @@
     <div class="pricing-table">
       <div class="pricing-card" data-plan-card="basic">
         <h3>Basic</h3>
-        <div class="price">$199<span></span></div>
+        <div class="price">$99<span></span></div>
         <p class="plan-description">Best for a single song when you only need one registration path handled.</p>
         <ul>
           <li>One single song (composition or recording)</li>
@@ -1526,7 +1541,7 @@
       </div>
       <div class="pricing-card featured" data-plan-card="standard">
         <h3>Standard</h3>
-        <div class="price">$299<span></span></div>
+        <div class="price">$149<span></span></div>
         <p class="plan-description">Built for combined song + recording coverage or multi-track releases up to 10 tracks.</p>
         <ul>
           <li>Song + recording together OR full album (up to 10 tracks)</li>
@@ -1539,7 +1554,7 @@
       </div>
       <div class="pricing-card" data-plan-card="premium">
         <h3>Premium</h3>
-        <div class="price">$449<span></span></div>
+        <div class="price">$199<span></span></div>
         <p class="plan-description">For higher-touch support, ownership questions, and follow-up admin work after filing.</p>
         <ul>
           <li>Everything in Standard</li>
@@ -1595,16 +1610,10 @@
               <td>1 year included</td>
             </tr>
             <tr>
-              <th>Bundle coordination</th>
-              <td>Available</td>
-              <td class="highlight">Recommended</td>
-              <td>Available</td>
-            </tr>
-            <tr>
               <th>Price</th>
+              <td>$99</td>
+              <td class="highlight">$149</td>
               <td>$199</td>
-              <td class="highlight">$299</td>
-              <td>$449</td>
             </tr>
           </tbody>
         </table>
@@ -1694,7 +1703,7 @@
             </li>
             <li data-copyright-step-indicator="2">
               <strong>Review</strong>
-              <span>Confirm contact details, bundle options, and submission authority.</span>
+              <span>Confirm contact details and submission authority.</span>
             </li>
           </ol>
         </div>
@@ -1705,7 +1714,6 @@
           <div class="intake-summary-row"><span>Release</span><strong id="copyright-summary-release">No title yet</strong></div>
           <div class="intake-summary-row"><span>Rights path</span><strong id="copyright-summary-rights">Still deciding</strong></div>
           <div class="intake-summary-row"><span>Files</span><strong id="copyright-summary-files">0 uploaded</strong></div>
-          <div class="intake-summary-row"><span>Bundle</span><strong id="copyright-summary-bundle">Copyright only</strong></div>
         </div>
 
         <div class="intake-panel">
@@ -1719,7 +1727,7 @@
       </aside>
 
       <div class="form-container intake-form-panel">
-        <h2>Get Started - Free Quote Within 24 Hours</h2>
+        <h2>Get Started - Upload First, Then Pay Securely</h2>
 
         <div class="selected-plan-banner" id="selected-plan-banner">
           <div>
@@ -1731,6 +1739,8 @@
 
           <form id="copyright-registration-form" name="copyright-registration" method="POST" enctype="multipart/form-data" novalidate>
           <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
+          <input type="hidden" id="bundle-preload-input" name="bundle-preload" value="">
+          <input type="hidden" id="bundle-source-request-id" name="bundle-source-request-id" value="">
 
           <div class="step-tabs" role="tablist" aria-label="Copyright intake steps">
             <button type="button" class="step-tab is-active" data-copyright-step-tab="0">1. Scope</button>
@@ -1748,17 +1758,17 @@
             <div class="intake-plan-grid">
               <button type="button" class="intake-plan-card plan-select" data-plan="Basic" data-track="single" data-plan-card="basic">
                 <strong>Basic</strong>
-                <div class="intake-plan-price">$199</div>
+                <div class="intake-plan-price">$99</div>
                 <span>Best for a single song when you only need one registration path handled.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Standard" data-track="album" data-plan-card="standard">
                 <strong>Standard</strong>
-                <div class="intake-plan-price">$299</div>
+                <div class="intake-plan-price">$149</div>
                 <span>Best for combined song plus recording coverage or multi-track releases up to 10 songs.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Premium" data-track="album" data-plan-card="premium">
                 <strong>Premium</strong>
-                <div class="intake-plan-price">$449</div>
+                <div class="intake-plan-price">$199</div>
                 <span>Best when ownership, amendments, or support needs are more involved.</span>
               </button>
             </div>
@@ -1878,7 +1888,11 @@
             <div class="step-panel-head">
               <span>Step 3</span>
               <h3>Review and send</h3>
-              <p>Confirm how we should contact you, whether this release should also route into mixing/mastering, and that you are authorized to submit the work.</p>
+              <p>Confirm how we should contact you and that you are authorized to submit the work.</p>
+            </div>
+
+            <div class="intake-note" id="bundle-preload-note" hidden>
+              Bundle pricing from your saved mixing/mastering request will be verified and applied to the Standard package at secure payment.
             </div>
 
             <div class="field-grid two-up">
@@ -1916,15 +1930,6 @@
             </div>
 
             <div class="stacked-checks">
-              <label class="bundle-toggle check-card" for="bundle-checkbox">
-                <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
-                <div>
-                  <span style="display:block; margin:0; font-weight:600; color:white;">Include Mixing/Mastering Bundle</span>
-                  <small>Get professional mixing and mastering for your tracks with a 20% discount when bundled with copyright registration.</small>
-                  <small id="bundle-discount-selected" style="display:none;color:var(--accent-green);font-weight:600;">Bundle selected: your mixing/mastering add-on quote includes a 20% discount.</small>
-                </div>
-              </label>
-
               <div class="ownership-confirm check-card" data-checkbox-target="ownership-confirm">
                 <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
                 <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no undisclosed third-party ownership claims.</label>
@@ -1947,18 +1952,18 @@
             </div>
 
             <div class="intake-note">
-              <strong>Administrative note:</strong> Maxcren prepares and submits the filing as your authorized agent. This is administrative support, not legal advice, and you will see the approval/payment step in your dashboard once review is complete.
+              <strong>Administrative note:</strong> Maxcren prepares and submits the filing as your authorized agent. This is administrative support, not legal advice. Upload your files first, then complete payment on this page to submit the request.
             </div>
 
             <div class="step-actions">
               <button type="button" class="step-action-btn" id="preview-authorization-agreement">Open autofilled authorization agreement</button>
             </div>
 
-            <button type="submit" class="form-submit">Send My Files – We'll Review & Quote Within 24 Hours</button>
+            <button type="submit" class="form-submit">Continue to secure payment</button>
 
             <div class="step-actions">
               <button type="button" class="step-action-btn" data-copyright-step-prev>Back</button>
-              <p class="step-hint">Government filing fees are included in the package quote once we confirm the correct registration path.</p>
+              <p class="step-hint">Package pricing is collected on submission. If the filing path needs to change, we will contact you before moving ahead.</p>
             </div>
           </section>
         </form>
@@ -1988,7 +1993,7 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
+        Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.
       </p>
 
       <!-- Newsletter Subscription -->
@@ -2114,7 +2119,7 @@
       footer_contact: "Contact",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.",    },
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.",    },
     fr: {
       hero_h1: "Maxcren Music Services",
       nav_home: "Accueil",
@@ -2317,15 +2322,15 @@
   const clientZipInput = document.getElementById('client-zip');
   const phoneInput = document.getElementById('phone');
   const emailInput = document.getElementById('email');
-  const bundleCheckbox = document.getElementById('bundle-checkbox');
-  const bundleDiscountSelected = document.getElementById('bundle-discount-selected');
+  const bundlePreloadInput = document.getElementById('bundle-preload-input');
+  const bundleSourceRequestInput = document.getElementById('bundle-source-request-id');
+  const bundlePreloadNote = document.getElementById('bundle-preload-note');
   const registrationPathSelect = document.getElementById('registration-path');
   const publicationStatusSelect = document.getElementById('publication-status');
   const copyrightSummaryPlan = document.getElementById('copyright-summary-plan');
   const copyrightSummaryRelease = document.getElementById('copyright-summary-release');
   const copyrightSummaryRights = document.getElementById('copyright-summary-rights');
   const copyrightSummaryFiles = document.getElementById('copyright-summary-files');
-  const copyrightSummaryBundle = document.getElementById('copyright-summary-bundle');
   const copyrightProgressBar = document.getElementById('copyright-progress-bar');
   const copyrightStepCopy = document.getElementById('copyright-step-copy');
   const copyrightStepPanels = Array.from(document.querySelectorAll('[data-copyright-step]'));
@@ -2343,10 +2348,26 @@
   const activeAgreementPdfUrls = new Set();
   let currentCopyrightStep = 0;
 
-  function updateBundleDiscountMessage() {
-    if (!bundleCheckbox || !bundleDiscountSelected) return;
-    bundleDiscountSelected.style.display = bundleCheckbox.checked ? 'block' : 'none';
-    updateCopyrightSummary();
+  function isBundlePreloaded() {
+    return String(bundlePreloadInput?.value || '') === '1'
+      && Number(bundleSourceRequestInput?.value || '0') > 0;
+  }
+
+  function updateBundlePreloadNote() {
+    if (!bundlePreloadNote) {
+      return;
+    }
+
+    if (!isBundlePreloaded()) {
+      bundlePreloadNote.hidden = true;
+      return;
+    }
+
+    const selectedPlan = String(selectedPlanInput?.value || '').trim();
+    bundlePreloadNote.hidden = false;
+    bundlePreloadNote.textContent = selectedPlan === 'Standard'
+      ? 'Bundle pricing from your saved mixing/mastering request will be verified and applied to this Standard package at secure payment.'
+      : 'Bundle pricing only applies to the Standard package. Switching plans removes the discounted bundle checkout.';
   }
 
   function getFileRule(trackType) {
@@ -2668,9 +2689,7 @@
       copyrightSummaryFiles.textContent = summaryParts.length > 0 ? summaryParts.join(' · ') : 'No files uploaded';
     }
 
-    if (copyrightSummaryBundle) {
-      copyrightSummaryBundle.textContent = bundleCheckbox?.checked ? 'Copyright + mixing bundle' : 'Copyright only';
-    }
+    updateBundlePreloadNote();
   }
 
   function escapeHtml(value) {
@@ -3277,7 +3296,7 @@
   function selectPlan(planName, trackValue) {
     selectedPlanInput.value = planName;
     selectedPlanLabel.textContent = planName + ' package selected';
-    selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so we can quote and review against the right scope.';
+    selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so you can upload files and complete payment on this page.';
     selectedPlanCopy.style.color = '';
 
     if (trackCountSelect && trackValue) {
@@ -3442,7 +3461,6 @@
   bindPhoneFormatting(phoneInput);
   syncPublicationFieldState();
 
-  bundleCheckbox?.addEventListener('change', updateBundleDiscountMessage);
   registrationPathSelect?.addEventListener('change', () => {
     runFileValidation();
     updateCopyrightSummary();
@@ -3579,6 +3597,7 @@
   window.addEventListener('load', function() {
     const queryParams = new URLSearchParams(window.location.search);
     const queryPlan = queryParams.get('plan');
+    const bundleSourceRequestId = Number(queryParams.get('source_request_id') || '0');
     if (queryPlan) {
       const normalizedPlan = queryPlan.charAt(0).toUpperCase() + queryPlan.slice(1).toLowerCase();
       const trackMap = { Basic: 'single', Standard: 'album', Premium: 'album' };
@@ -3587,12 +3606,17 @@
       }
     }
 
-    if (queryParams.get('bundle') === '1' && bundleCheckbox) {
-      bundleCheckbox.checked = true;
+    if (queryParams.get('bundle') === '1' && bundleSourceRequestId > 0) {
+      if (bundlePreloadInput) {
+        bundlePreloadInput.value = '1';
+      }
+      if (bundleSourceRequestInput) {
+        bundleSourceRequestInput.value = String(bundleSourceRequestId);
+      }
     }
 
     syncPublicationFieldState();
-    updateBundleDiscountMessage();
+    updateBundlePreloadNote();
     updateCopyrightSummary();
     setCopyrightStep(0);
   });
@@ -3633,37 +3657,54 @@
     });
   });
 </script>
+<script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
 <script type="module">
 import { initPublicRequestSubmission } from "./js/public-request-submit.js";
+import { openStripePaymentModal } from "./js/stripe-payment-modal.js";
 import { getSession, supabase } from "./js/supabase-client.js";
 
-async function finalizeReturnedCheckout() {
+function getCopyrightPagePath() {
+  const pathname = window.location.pathname || '/copyright';
+  const normalized = pathname === '/' ? '/copyright' : pathname.replace(/\.html$/i, '');
+  return normalized || '/copyright';
+}
+
+function getCopyrightPaymentReturnUrl(requestId) {
+  return `${window.location.origin}/copyright.html?payment=success&request_id=${requestId}`;
+}
+
+async function finalizeReturnedPayment() {
   const params = new URLSearchParams(window.location.search);
-  if (params.get('checkout') !== 'success') {
-    if (params.get('checkout') === 'cancelled') {
-      window.alert('Payment was cancelled. Your copyright request draft was not submitted. You can fill the form again to restart checkout.');
-      window.history.replaceState({}, '', '/copyright');
-    }
+  if (params.get('payment') !== 'success') {
     return;
   }
 
   const requestId = Number(params.get('request_id') || '0');
-  const sessionId = String(params.get('session_id') || '').trim();
-  if (!requestId || !sessionId) {
+  const paymentIntentId = String(params.get('payment_intent') || '').trim();
+  const redirectStatus = String(params.get('redirect_status') || '').trim();
+
+  if (redirectStatus && redirectStatus !== 'succeeded') {
+    window.history.replaceState({}, '', getCopyrightPagePath());
+    window.alert('Payment authentication was not completed. Please try again when you are ready.');
     return;
   }
 
-  const finalizeKey = `copyright-checkout-${requestId}-${sessionId}`;
+  if (!requestId || !paymentIntentId) {
+    return;
+  }
+
+  const finalizeKey = `copyright-payment-${requestId}-${paymentIntentId}`;
   if (sessionStorage.getItem(finalizeKey) === 'done') {
     return;
   }
 
   const session = await getSession();
   if (!session?.user?.id) {
-    const next = encodeURIComponent(`/copyright${window.location.search}`);
+    const next = encodeURIComponent(`${getCopyrightPagePath()}${window.location.search}`);
     window.location.href = `/auth?next=${next}`;
     return;
   }
@@ -3674,7 +3715,7 @@ async function finalizeReturnedCheckout() {
     const { data, error } = await supabase.functions.invoke('submit-copyright', {
       body: {
         request_id: requestId,
-        session_id: sessionId,
+        payment_intent_id: paymentIntentId,
       },
     });
 
@@ -3687,7 +3728,7 @@ async function finalizeReturnedCheckout() {
     }
 
     sessionStorage.setItem(finalizeKey, 'done');
-    window.history.replaceState({}, '', '/copyright');
+    window.history.replaceState({}, '', getCopyrightPagePath());
     window.location.href = '/dashboard?success=copyright-submitted';
   } catch (error) {
     sessionStorage.removeItem(finalizeKey);
@@ -3695,7 +3736,7 @@ async function finalizeReturnedCheckout() {
   }
 }
 
-finalizeReturnedCheckout();
+finalizeReturnedPayment();
 
 initPublicRequestSubmission({
   formSelector: 'form[name="copyright-registration"]',
@@ -3735,7 +3776,10 @@ initPublicRequestSubmission({
     const claimantSetup = String(formData.get('claimant-setup') || '').trim();
     const cowriters = String(formData.get('co-writers') || '').trim();
     const reviewPriority = String(formData.get('review-priority') || '').trim();
-    const bundle = formData.get('bundle') ? 'Yes' : 'No';
+    const bundleSourceRequestId = Number(formData.get('bundle-source-request-id') || '0');
+    const bundleRequested = String(formData.get('bundle-preload') || '') === '1'
+      && String(formData.get('selected-plan') || '').trim() === 'Standard'
+      && bundleSourceRequestId > 0;
     const agentAuthorization = formData.get('agent-authorize') ? 'Yes' : 'No';
     const signature = String(formData.get('signature') || '').trim();
     return [
@@ -3753,7 +3797,8 @@ initPublicRequestSubmission({
       `Claimant setup: ${claimantSetup || 'Not provided'}`,
       `Co-writers / producers: ${cowriters || 'None'}`,
       `Review priority: ${reviewPriority || 'Standard review'}`,
-      `Bundle selected: ${bundle}`,
+      `Bundle pricing requested: ${bundleRequested ? 'Yes' : 'No'}`,
+      `Bundle source mixing request id: ${bundleSourceRequestId || 'None'}`,
       `Agent authorization confirmed: ${agentAuthorization}`,
       `Electronic signature: ${signature || 'Not provided'}`,
       'Authorization agreement PDF: Attached automatically',
@@ -3762,6 +3807,12 @@ initPublicRequestSubmission({
   },
   async onSubmit({ session, formData, title, description, notifyByEmail, attachmentPaths, createPortalRequest, deleteAttachments }) {
     const selectedPlan = String(formData.get('selected-plan') || '').trim();
+    const fullName = String(formData.get('fullname') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const bundleSourceRequestId = Number(formData.get('bundle-source-request-id') || '0');
+    const bundleRequested = String(formData.get('bundle-preload') || '') === '1'
+      && selectedPlan === 'Standard'
+      && bundleSourceRequestId > 0;
 
     if (!selectedPlan) {
       await deleteAttachments(attachmentPaths);
@@ -3769,6 +3820,22 @@ initPublicRequestSubmission({
     }
 
     let draftRequestId = null;
+    const cleanupDraft = async () => {
+      if (draftRequestId) {
+        await supabase
+          .from('service_requests')
+          .delete()
+          .eq('id', draftRequestId)
+          .eq('user_id', session.user.id)
+          .eq('status', 'pending_payment');
+      }
+
+      if (attachmentPaths.length > 0) {
+        await deleteAttachments(attachmentPaths);
+      }
+
+      draftRequestId = null;
+    };
 
     try {
       const createdRequest = await createPortalRequest({
@@ -3791,33 +3858,41 @@ initPublicRequestSubmission({
         body: {
           request_id: draftRequestId,
           plan: selectedPlan,
+          bundle: bundleRequested,
+          bundle_source_request_id: bundleRequested ? bundleSourceRequestId : null,
         },
       });
 
       if (error) {
-        throw new Error(error.message || 'Unable to start Stripe checkout.');
+        throw new Error(error.message || 'Unable to prepare the Stripe payment form.');
       }
 
-      const redirectTo = String(data?.url || '').trim();
-      if (!redirectTo) {
-        throw new Error('Stripe checkout URL was not returned.');
+      const clientSecret = String(data?.client_secret || '').trim();
+      if (!clientSecret) {
+        throw new Error('Stripe payment details were not returned.');
       }
 
-      return { redirectTo };
+      const returnUrl = getCopyrightPaymentReturnUrl(draftRequestId);
+
+      openStripePaymentModal({
+        clientSecret,
+        amount: Number(data?.amount || 0),
+        currency: String(data?.currency || 'usd'),
+        title: `${selectedPlan} copyright payment`,
+        description: 'Your files are uploaded. Enter payment details to submit this copyright request.',
+        confirmLabel: 'Submit payment',
+        billingDetails: {
+          name: fullName || undefined,
+          email: email || undefined,
+        },
+        returnUrl,
+        successUrlBuilder(paymentIntentId) {
+          return `${returnUrl}&payment_intent=${encodeURIComponent(paymentIntentId)}&redirect_status=succeeded`;
+        },
+        onCancel: cleanupDraft,
+      });
     } catch (error) {
-      if (draftRequestId) {
-        await supabase
-          .from('service_requests')
-          .delete()
-          .eq('id', draftRequestId)
-          .eq('user_id', session.user.id)
-          .eq('status', 'pending_payment');
-      }
-
-      if (attachmentPaths.length > 0) {
-        await deleteAttachments(attachmentPaths);
-      }
-
+      await cleanupDraft();
       throw error;
     }
   },

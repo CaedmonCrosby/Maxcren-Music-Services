@@ -29,31 +29,59 @@ Deploy:
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 
 ## create-subscription-intent
-Purpose: Creates a pending subscription record for authenticated users. This is the endpoint scaffold for Stripe or other providers.
-
-Required secrets:
-- SUPABASE_URL
-- SUPABASE_SERVICE_ROLE_KEY
-
-Deploy:
-1. supabase functions deploy create-subscription-intent
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
-
-## create-copyright-checkout
-Purpose: Creates a Stripe Checkout session for an authenticated copyright request draft that is waiting for payment.
+Purpose: Creates a Stripe Checkout Session for authenticated subscription sign-up and returns the hosted checkout URL.
 
 Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
 - STRIPE_SECRET_KEY
+
+Deploy:
+1. supabase functions deploy create-subscription-intent
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
+
+## get-subscription-status
+Purpose: Reads the authenticated user's current Stripe subscription and payment-method snapshot for the account settings page.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- STRIPE_SECRET_KEY
+
+Deploy:
+1. supabase functions deploy get-subscription-status
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
+
+## create-billing-portal-session
+Purpose: Creates a Stripe Billing Portal session for the authenticated user so they can manage subscription status and payment methods.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- STRIPE_SECRET_KEY
+
+Optional secrets:
 - SITE_URL
+- STRIPE_BILLING_PORTAL_CONFIGURATION_ID
+
+Deploy:
+1. supabase functions deploy create-billing-portal-session
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
+
+## create-copyright-checkout
+Purpose: Creates a Stripe PaymentIntent for an authenticated copyright request draft that is waiting for payment in the on-page payment form.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- STRIPE_SECRET_KEY
 
 Deploy:
 1. supabase functions deploy create-copyright-checkout
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=... SITE_URL=https://your-site.example
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
 
 ## submit-copyright
-Purpose: Verifies a successful Stripe Checkout session, finalizes a pending copyright draft, and triggers the admin notification.
+Purpose: Verifies a successful Stripe PaymentIntent, finalizes a pending copyright draft, and triggers the admin notification.
 
 Required secrets:
 - SUPABASE_URL
@@ -65,20 +93,19 @@ Deploy:
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
 
 ## create-mixing-checkout
-Purpose: Creates a Stripe Checkout session for a fixed-price mixing/mastering request draft that is waiting for payment.
+Purpose: Creates a Stripe PaymentIntent for a fixed-price mixing/mastering request draft that is waiting for payment in the on-page payment form.
 
 Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
 - STRIPE_SECRET_KEY
-- SITE_URL
 
 Deploy:
 1. supabase functions deploy create-mixing-checkout
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=... SITE_URL=https://your-site.example
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
 
 ## submit-mixing
-Purpose: Verifies a successful Stripe Checkout session, finalizes a pending paid mixing/mastering draft, and triggers the admin notification.
+Purpose: Verifies a successful Stripe PaymentIntent, finalizes a pending paid mixing/mastering draft, and triggers the admin notification.
 
 Required secrets:
 - SUPABASE_URL

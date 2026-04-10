@@ -13,12 +13,18 @@ import {
 
 const emailDisplay = document.getElementById("email-display");
 const billingEmail = document.getElementById("billing-email");
+const billingPrimaryMethod = document.getElementById("billing-primary-method");
 const accountCreated = document.getElementById("account-created");
 const lastLogin = document.getElementById("last-login");
 const accountStatus = document.getElementById("account-status");
+const planBadge = document.getElementById("plan-badge");
+const freePlanStatus = document.getElementById("free-plan-status");
+const proPlanStatus = document.getElementById("pro-plan-status");
 const manageSubscriptionBtn = document.getElementById("manage-subscription-btn");
 const paymentMethodBtn = document.getElementById("payment-method-btn");
 const billingOpenBtn = document.getElementById("billing-open-btn");
+const billingRefreshBtn = document.getElementById("billing-refresh-btn");
+const billingFeedback = document.getElementById("billing-feedback");
 const orderHistoryBtn = document.getElementById("order-history-btn");
 const referralCenterBtn = document.getElementById("referral-center-btn");
 const appearanceCenterBtn = document.getElementById("appearance-center-btn");
@@ -40,8 +46,11 @@ const updatePasswordBtn = document.getElementById("update-password-btn");
 const exportDataBtn = document.getElementById("export-data-btn");
 const settingsFeedback = document.getElementById("settings-feedback");
 const subscriptionFeedback = document.getElementById("subscription-feedback");
+const subscriptionStatusField = document.getElementById("subscription-status-field");
+const subscriptionNextBillingField = document.getElementById("subscription-next-billing-field");
 const subscriptionModal = document.getElementById("subscription-modal");
 const cancelSubscriptionBtn = document.getElementById("cancel-subscription-btn");
+const startSubscriptionBtn = document.getElementById("start-subscription-btn");
 const themeStatus = document.getElementById("theme-status");
 const themeAccentInput = document.getElementById("theme-accent");
 const themeGlowInput = document.getElementById("theme-glow");
@@ -64,6 +73,17 @@ const themeOptionButtons = Array.from(document.querySelectorAll("[data-theme-opt
 let currentUserEmail = "";
 const THEME_STORAGE_KEY = "maxcren-account-theme-v1";
 const LOCAL_PREFS_KEY_PREFIX = "maxcren-account-local-prefs";
+const DEFAULT_SUBSCRIPTION_SNAPSHOT = {
+  active: false,
+  status: "free",
+  planCode: "",
+  planName: "Free",
+  monthlyAmountCents: 0,
+  nextBillingAt: null,
+  cancelAtPeriodEnd: false,
+  customerExists: false,
+  paymentMethodLabel: "No payment method on file",
+};
 
 const THEME_LABELS = {
   midnight: "Midnight",
@@ -103,6 +123,7 @@ const THEME_PRESETS = {
 
 let selectedTheme = "midnight";
 let navProgressFrame = 0;
+let currentSubscriptionSnapshot = { ...DEFAULT_SUBSCRIPTION_SNAPSHOT };
 
 function setFeedback(element, message, type = "success") {
   if (!element) return;
@@ -114,6 +135,320 @@ function setFeedback(element, message, type = "success") {
 function formatDate(dateString) {
   if (!dateString) return "Never";
   return new Date(dateString).toLocaleDateString();
+}
+
+function getActionErrorMessage(error, fallbackMessage) {
+  const message = String(error?.message || "").trim();
+  const normalized = message.toLowerCase();
+
+  if (!message) {
+    return fallbackMessage;
+  }
+
+  if (
+    normalized.includes("failed to send a request to the edge function")
+    || normalized.includes("edge function returned a non-2xx status code")
+  ) {
+    return fallbackMessage;
+  }
+
+  return message;
+}
+
+function normalizeSubscriptionSnapshot(snapshot = {}) {
+  const active = Boolean(snapshot.active);
+  return {
+    active,
+    status: String(snapshot.status || (active ? "active" : "free")),
+    planCode: String(snapshot.plan_code || ""),
+    planName: String(snapshot.plan_name || (active ? "Paid plan" : "Free")),
+    monthlyAmountCents: Number(snapshot.monthly_amount_cents || 0),
+    nextBillingAt: snapshot.next_billing_at || null,
+    cancelAtPeriodEnd: Boolean(snapshot.cancel_at_period_end),
+    customerExists: Boolean(snapshot.customer_exists),
+    paymentMethodLabel: String(snapshot.payment_method_label || "No payment method on file"),
+  };
+}
+
+function openSubscriptionModal() {
+  subscriptionModal?.classList.add("active");
+  subscriptionModal?.setAttribute("aria-hidden", "false");
+}
+
+function closeSubscriptionModal() {
+  subscriptionModal?.classList.remove("active");
+  subscriptionModal?.setAttribute("aria-hidden", "true");
+}
+
+function getSubscriptionStatusLabel(snapshot = currentSubscriptionSnapshot) {
+  if (!snapshot.active) {
+    return snapshot.customerExists ? "No active subscription" : "Free plan";
+  }
+
+  if (snapshot.cancelAtPeriodEnd && snapshot.nextBillingAt) {
+    return `Cancels on ${formatDate(snapshot.nextBillingAt)}`;
+  }
+
+  switch (snapshot.status) {
+    case "trialing":
+      return "Trialing";
+    case "past_due":
+      return "Past due";
+    case "unpaid":
+      return "Payment needed";
+    case "incomplete":
+      return "Payment confirmation required";
+    default:
+      return "Active";
+  }
+}
+
+function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
+  if (planBadge) {
+    planBadge.textContent = snapshot.active ? (snapshot.planName || "Paid") : "Free";
+  }
+
+  if (freePlanStatus) {
+    freePlanStatus.textContent = snapshot.active ? "Available" : "Active now";
+  }
+
+  if (proPlanStatus) {
+    const nextLabel = snapshot.active
+      ? (snapshot.cancelAtPeriodEnd && snapshot.nextBillingAt
+        ? `Ends ${formatDate(snapshot.nextBillingAt)}`
+        : "Active plan")
+      : "Available";
+    proPlanStatus.textContent = nextLabel;
+    proPlanStatus.style.display = snapshot.active ? "inline-flex" : "none";
+  }
+
+  if (subscriptionStatusField) {
+    subscriptionStatusField.value = getSubscriptionStatusLabel(snapshot);
+  }
+
+  if (subscriptionNextBillingField) {
+    subscriptionNextBillingField.value = snapshot.nextBillingAt
+      ? formatDate(snapshot.nextBillingAt)
+      : "Not scheduled";
+  }
+
+  if (billingPrimaryMethod) {
+    billingPrimaryMethod.value = snapshot.paymentMethodLabel || "No payment method on file";
+  }
+
+  if (manageSubscriptionBtn) {
+    manageSubscriptionBtn.textContent = snapshot.active
+      ? "Manage Pro Plan"
+      : (snapshot.customerExists ? "Restart Pro" : "Upgrade to Pro");
+  }
+
+  if (billingOpenBtn) {
+    billingOpenBtn.textContent = snapshot.customerExists
+      ? "Open Billing Portal"
+      : "Update Payment Method";
+  }
+
+  if (paymentMethodBtn) {
+    paymentMethodBtn.textContent = snapshot.customerExists ? "Open Portal" : "Set Up";
+  }
+
+  if (startSubscriptionBtn) {
+    startSubscriptionBtn.textContent = snapshot.customerExists
+      ? "Resume secure checkout"
+      : "Start secure checkout";
+  }
+}
+
+async function runButtonAction(button, busyLabel, action) {
+  const originalText = button?.textContent || "";
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = busyLabel;
+  }
+
+  try {
+    return await action();
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  }
+}
+
+async function loadSubscriptionStatus({ sessionId = "" } = {}) {
+  try {
+    const payload = sessionId ? { session_id: sessionId } : {};
+    const { data, error } = await supabase.functions.invoke("get-subscription-status", {
+      body: payload,
+    });
+
+    if (error) {
+      throw new Error(error.message || "Unable to load subscription status.");
+    }
+
+    currentSubscriptionSnapshot = normalizeSubscriptionSnapshot(data?.subscription || {});
+    updateSubscriptionUi(currentSubscriptionSnapshot);
+    if (!sessionId) {
+      setFeedback(subscriptionFeedback, "", "success");
+    }
+    return {
+      ok: true,
+      snapshot: currentSubscriptionSnapshot,
+      errorMessage: "",
+    };
+  } catch (error) {
+    console.error("Error loading subscription status:", error);
+    currentSubscriptionSnapshot = { ...DEFAULT_SUBSCRIPTION_SNAPSHOT };
+    updateSubscriptionUi(currentSubscriptionSnapshot);
+    const errorMessage = getActionErrorMessage(
+      error,
+      "Subscription tools are unavailable right now. Deploy the Stripe subscription Edge Functions and refresh this page.",
+    );
+    setFeedback(
+      subscriptionFeedback,
+      errorMessage,
+      "error",
+    );
+    return {
+      ok: false,
+      snapshot: currentSubscriptionSnapshot,
+      errorMessage,
+    };
+  }
+}
+
+async function openBillingPortal(button = billingOpenBtn) {
+  if (!currentSubscriptionSnapshot.customerExists) {
+    openSubscriptionModal();
+    setFeedback(billingFeedback, "Start a subscription first to add a saved payment method.", "error");
+    return;
+  }
+
+  setFeedback(billingFeedback, "", "success");
+
+  try {
+    await runButtonAction(button, "Opening billing portal...", async () => {
+      const { data, error } = await supabase.functions.invoke("create-billing-portal-session", {
+        body: {},
+      });
+
+      if (error) {
+        throw new Error(error.message || "Unable to open the Stripe billing portal.");
+      }
+
+      const portalUrl = String(data?.url || "").trim();
+      if (!portalUrl) {
+        throw new Error("Stripe billing portal did not return a URL.");
+      }
+
+      window.location.href = portalUrl;
+    });
+  } catch (error) {
+    setFeedback(
+      billingFeedback,
+      getActionErrorMessage(
+        error,
+        "Billing tools are unavailable right now. Deploy create-billing-portal-session and refresh this page.",
+      ),
+      "error",
+    );
+  }
+}
+
+async function startSubscriptionCheckout(button = startSubscriptionBtn, planCode = "pro") {
+  if (currentSubscriptionSnapshot.active) {
+    closeSubscriptionModal();
+    await openBillingPortal(manageSubscriptionBtn || billingOpenBtn || button);
+    return;
+  }
+
+  setFeedback(subscriptionFeedback, "", "success");
+
+  try {
+    await runButtonAction(button, "Opening secure checkout...", async () => {
+      const { data, error } = await supabase.functions.invoke("create-subscription-intent", {
+        body: {
+          plan_code: planCode,
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message || "Unable to start secure checkout.");
+      }
+
+      const checkoutUrl = String(data?.checkout_url || "").trim();
+      if (!checkoutUrl) {
+        throw new Error("Stripe Checkout did not return a URL.");
+      }
+
+      window.location.href = checkoutUrl;
+    });
+  } catch (error) {
+    setFeedback(
+      subscriptionFeedback,
+      getActionErrorMessage(
+        error,
+        "Subscription checkout is unavailable right now. Deploy create-subscription-intent and refresh this page.",
+      ),
+      "error",
+    );
+  }
+}
+
+async function refreshBillingStatus(button = billingRefreshBtn) {
+  try {
+    await runButtonAction(button, "Refreshing...", async () => {
+      const result = await loadSubscriptionStatus();
+      if (!result?.ok) {
+        throw new Error(result?.errorMessage || "Unable to refresh billing details right now.");
+      }
+    });
+
+    setFeedback(subscriptionFeedback, "", "success");
+    setFeedback(billingFeedback, "Billing details refreshed.", "success");
+  } catch (error) {
+    setFeedback(
+      billingFeedback,
+      getActionErrorMessage(error, "Unable to refresh billing details right now."),
+      "error",
+    );
+  }
+}
+
+function handleAccountReturnState() {
+  const params = new URLSearchParams(window.location.search);
+  const subscriptionState = String(params.get("subscription") || "").trim();
+  const billingState = String(params.get("billing") || "").trim();
+
+  if (subscriptionState === "success") {
+    setFeedback(
+      subscriptionFeedback,
+      currentSubscriptionSnapshot.active
+        ? `${currentSubscriptionSnapshot.planName} subscription is active.`
+        : "Checkout completed. Your subscription status is still syncing. Refresh once if it does not update.",
+      "success",
+    );
+  } else if (subscriptionState === "cancelled") {
+    setFeedback(subscriptionFeedback, "Subscription checkout was canceled before activation.", "error");
+  }
+
+  if (billingState === "updated") {
+    setFeedback(billingFeedback, "Billing details updated.", "success");
+  }
+
+  if (!params.has("subscription") && !params.has("billing") && !params.has("session_id")) {
+    return;
+  }
+
+  params.delete("subscription");
+  params.delete("billing");
+  params.delete("session_id");
+
+  const search = params.toString();
+  const nextUrl = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash || ""}`;
+  window.history.replaceState({}, "", nextUrl);
 }
 
 function getUserLocalPrefs(userId) {
@@ -393,11 +728,6 @@ async function loadAccountOverview(session) {
   }
 }
 
-function loadSubscriptionStatus() {
-  // Subscription system is forthcoming. The UI shows a plan comparison
-  // grid already; no DOM fields to populate right now.
-}
-
 async function loadCommunicationPreferences(userId) {
   try {
     // Load newsletter subscription status
@@ -474,6 +804,89 @@ async function loadHistorySnapshot(userId) {
   }
 }
 
+function getReferralSignupUrl(code) {
+  if (!code) {
+    return "";
+  }
+
+  const url = new URL("/auth", window.location.origin);
+  url.searchParams.set("mode", "signup");
+  url.searchParams.set("ref", code);
+  return url.toString();
+}
+
+function createFallbackReferralCode(userId) {
+  const normalizedUserId = String(userId || "").replace(/[^a-z0-9]/gi, "").toUpperCase();
+  const prefix = (normalizedUserId.slice(0, 4) || "MAXC").padEnd(4, "X");
+  const randomPart = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "X");
+  return `${prefix}${randomPart}`.slice(0, 8);
+}
+
+function isMissingReferralTable(error) {
+  const message = String(error?.message || "").toLowerCase();
+  return message.includes("referral_codes") || message.includes("referral_uses") || message.includes("could not find the table");
+}
+
+async function ensureReferralCode(userId) {
+  const { data: existingCode, error: lookupError } = await supabase
+    .from("referral_codes")
+    .select("id, code")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (lookupError && !isMissingReferralTable(lookupError)) {
+    throw lookupError;
+  }
+
+  if (existingCode?.code) {
+    return existingCode;
+  }
+
+  if (lookupError && isMissingReferralTable(lookupError)) {
+    return null;
+  }
+
+  let code = "";
+
+  try {
+    const { data: generatedCode, error: rpcError } = await supabase.rpc("generate_referral_code");
+    if (!rpcError && generatedCode) {
+      code = String(generatedCode).trim().toUpperCase();
+    }
+  } catch {
+    code = "";
+  }
+
+  if (!code) {
+    code = createFallbackReferralCode(userId);
+  }
+
+  const { data: insertedCode, error: insertError } = await supabase
+    .from("referral_codes")
+    .insert({
+      user_id: userId,
+      code,
+    })
+    .select("id, code")
+    .single();
+
+  if (!insertError && insertedCode?.code) {
+    return insertedCode;
+  }
+
+  const { data: retryCode, error: retryError } = await supabase
+    .from("referral_codes")
+    .select("id, code")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (retryError && !isMissingReferralTable(retryError)) {
+    throw insertError || retryError;
+  }
+
+  return retryCode || null;
+}
+
 async function loadReferralStats(userId) {
   try {
     const { data: profile, error } = await supabase
@@ -500,19 +913,24 @@ async function loadReferralStats(userId) {
 
 async function loadReferralHistory(userId) {
   try {
+    const referralCodeId = await getReferralCodeId(userId);
+    const tbody = document.getElementById('referral-history-body');
+
+    if (!referralCodeId) {
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-soft);">No referrals yet</td></tr>';
+      }
+      return;
+    }
+
     const { data: history, error } = await supabase
       .from('referral_uses')
-      .select(`
-        used_at,
-        status,
-        profiles!referral_uses_referred_user_id_fkey(username)
-      `)
-      .eq('referral_code_id', await getReferralCodeId(userId))
+      .select('used_at, status, referred_user_id')
+      .eq('referral_code_id', referralCodeId)
       .order('used_at', { ascending: false });
 
     if (error) throw error;
 
-    const tbody = document.getElementById('referral-history-body');
     if (!tbody) return;
 
     if (!history || history.length === 0) {
@@ -520,10 +938,27 @@ async function loadReferralHistory(userId) {
       return;
     }
 
+    const referredUserIds = history
+      .map((item) => item.referred_user_id)
+      .filter(Boolean);
+
+    let usernameById = new Map();
+
+    if (referredUserIds.length > 0) {
+      const { data: profiles, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, username')
+        .in('id', referredUserIds);
+
+      if (profileError) throw profileError;
+
+      usernameById = new Map((profiles || []).map((profile) => [profile.id, profile.username]));
+    }
+
     tbody.innerHTML = history.map(item => `
       <tr>
         <td>${new Date(item.used_at).toLocaleDateString()}</td>
-        <td>${item.profiles?.username || 'Unknown'}</td>
+        <td>${usernameById.get(item.referred_user_id) || 'Unknown'}</td>
         <td>${item.status}</td>
         <td>${item.status === 'completed' ? '$X.XX' : '-'}</td>
       </tr>
@@ -563,15 +998,44 @@ async function loadLeaderboard() {
   }
 }
 
+async function loadReferralSnapshot(userId) {
+  try {
+    const referralCode = await ensureReferralCode(userId);
+    const signupUrl = getReferralSignupUrl(referralCode?.code || "");
+
+    if (referralStatus) {
+      referralStatus.value = referralCode?.code ? "Program active" : "Program available";
+    }
+
+    if (referralLink) {
+      referralLink.value = signupUrl;
+    }
+  } catch (error) {
+    console.error("Failed to prepare referral link:", error);
+    if (referralStatus) {
+      referralStatus.value = "Program setup needed";
+    }
+    if (referralLink) {
+      referralLink.value = "";
+    }
+  }
+
+  await Promise.allSettled([
+    loadReferralStats(userId),
+    loadReferralHistory(userId),
+    loadLeaderboard(),
+  ]);
+}
+
 async function getReferralCodeId(userId) {
   const { data: codeData, error } = await supabase
     .from('referral_codes')
     .select('id')
     .eq('user_id', userId)
-    .single();
+    .maybeSingle();
 
   if (error) return null;
-  return codeData.id;
+  return codeData?.id || null;
 }
 
 function initAppearanceStudio() {
@@ -644,9 +1108,11 @@ async function exportUserData(userId) {
       profile: profile,
       requests: requests || [],
       subscription: {
-        plan: "Free Plan",
-        status: "Active (Free)",
-        nextBilling: "N/A",
+        plan: currentSubscriptionSnapshot.planName || "Free",
+        status: getSubscriptionStatusLabel(currentSubscriptionSnapshot),
+        nextBilling: currentSubscriptionSnapshot.nextBillingAt
+          ? formatDate(currentSubscriptionSnapshot.nextBillingAt)
+          : "N/A",
       }
     };
 
@@ -809,13 +1275,18 @@ async function init() {
     return;
   }
 
+  const returnParams = new URLSearchParams(window.location.search);
+  const returnedSessionId = String(returnParams.get("session_id") || "").trim();
+
   // Load all account data
   await Promise.allSettled([
     loadAccountOverview(session),
-    loadSubscriptionStatus(),
+    loadSubscriptionStatus({ sessionId: returnedSessionId }),
     loadCommunicationPreferences(userId),
     loadHistorySnapshot(userId),
   ]);
+
+  handleAccountReturnState();
 
   loadReferralSnapshot(userId);
   initSectionNav();
@@ -832,26 +1303,39 @@ async function init() {
   updatePreferencesBtn.addEventListener("click", () => updateCommunicationPreferences(userId));
   exportDataBtn.addEventListener("click", () => exportUserData(userId));
 
-  manageSubscriptionBtn?.addEventListener("click", () => {
-    subscriptionModal?.classList.add("active");
-    subscriptionModal?.setAttribute("aria-hidden", "false");
+  manageSubscriptionBtn?.addEventListener("click", async () => {
+    if (currentSubscriptionSnapshot.active) {
+      await openBillingPortal(manageSubscriptionBtn);
+      return;
+    }
+
+    openSubscriptionModal();
   });
 
   cancelSubscriptionBtn?.addEventListener("click", () => {
-    subscriptionModal?.classList.remove("active");
-    subscriptionModal?.setAttribute("aria-hidden", "true");
+    closeSubscriptionModal();
+  });
+
+  startSubscriptionBtn?.addEventListener("click", async () => {
+    await startSubscriptionCheckout(startSubscriptionBtn, "pro");
   });
 
   subscriptionModal?.addEventListener("click", (e) => {
     if (e.target === subscriptionModal) {
-      subscriptionModal.classList.remove("active");
-      subscriptionModal.setAttribute("aria-hidden", "true");
+      closeSubscriptionModal();
     }
   });
 
-  paymentMethodBtn?.addEventListener("click", () => {
-    document.querySelector("#billing")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setActiveNavLink("billing");
+  paymentMethodBtn?.addEventListener("click", async () => {
+    if (currentSubscriptionSnapshot.customerExists) {
+      await openBillingPortal(paymentMethodBtn);
+      return;
+    }
+
+    document.querySelector("#subscription")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("subscription");
+    openSubscriptionModal();
+    setFeedback(billingFeedback, "Start secure checkout to add a saved payment method.", "error");
   });
 
   appearanceCenterBtn?.addEventListener("click", () => {
@@ -859,8 +1343,12 @@ async function init() {
     setActiveNavLink("appearance");
   });
 
-  billingOpenBtn?.addEventListener("click", () => {
-    setFeedback(settingsFeedback, "Secure billing vault is coming next. We can add card tokenization next.", "success");
+  billingOpenBtn?.addEventListener("click", async () => {
+    await openBillingPortal(billingOpenBtn);
+  });
+
+  billingRefreshBtn?.addEventListener("click", async () => {
+    await refreshBillingStatus(billingRefreshBtn);
   });
 
   orderHistoryBtn?.addEventListener("click", () => {
