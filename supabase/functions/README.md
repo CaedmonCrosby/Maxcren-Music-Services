@@ -28,6 +28,22 @@ Deploy:
 1. supabase functions deploy notify-service-update
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 
+## send-password-reset-email
+Purpose: Generates a Supabase recovery link server-side and delivers the password reset email through Resend instead of relying on Supabase Auth SMTP.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- RESEND_API_KEY
+- FROM_EMAIL (recommended: Maxcren Music Services <noreply@maxcren.com>)
+
+Optional secrets:
+- SITE_URL
+
+Deploy:
+1. supabase functions deploy send-password-reset-email
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>' SITE_URL=https://maxcren.com
+
 ## create-subscription-intent
 Purpose: Creates a Stripe Checkout Session for authenticated subscription sign-up and returns the hosted checkout URL.
 

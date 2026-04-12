@@ -90,6 +90,11 @@
   status = 200
 
 [[redirects]]
+  from = "/careers"
+  to = "/jobs"
+  status = 301
+
+[[redirects]]
   from = "/mixing-mastering"
   to = "/mixing-mastering.html"
   status = 200

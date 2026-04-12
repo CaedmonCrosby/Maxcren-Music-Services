@@ -18,7 +18,7 @@ Create `env.js` in the project root if you want local defaults during developmen
 ```javascript
 window.SUPABASE_URL = "https://your-project-ref.supabase.co";
 window.SUPABASE_ANON_KEY = "your-public-anon-key";
-window.AUTH_REDIRECT_URL = "http://localhost:3000/auth.html";
+window.AUTH_REDIRECT_URL = "http://localhost:3000/auth";
 window.STRIPE_PUBLISHABLE_KEY = "pk_test_your_publishable_key";
 ```
 
@@ -78,6 +78,7 @@ Apply the SQL files in `supabase/` through the Supabase SQL editor or with your 
 - If login works but private pages redirect, confirm the redirect URL and session cookies are working on your local host.
 - If the payment form does not appear, confirm `STRIPE_PUBLISHABLE_KEY` exists in `env.js` or your host runtime config and that `js.stripe.com` is allowed by your deployed CSP.
 - If forgot-password or signup emails do not arrive, configure Supabase Dashboard -> Authentication -> SMTP Settings. Those auth emails are not sent by the Resend-based Edge Functions in this repo.
+- If you want forgot-password to use the repo-controlled email path instead, deploy `send-password-reset-email` and set `RESEND_API_KEY`, `FROM_EMAIL`, and `SITE_URL` in Supabase Edge Function secrets.
 - If you want auth emails to come from `noreply@maxcren.com`, verify the domain with your SMTP provider and publish SPF, DKIM, and DMARC records.
 - If Supabase returns `Email address not authorized`, you are still on the default test mailer and need custom SMTP for production recipients.
 - If notification emails do not send, verify `RESEND_API_KEY`, `FROM_EMAIL`, and that the sender domain for `noreply@maxcren.com` is verified with your email provider. Then redeploy `notify-new-submission` and `notify-service-update` and check the Supabase function logs.

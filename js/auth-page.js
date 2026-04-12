@@ -18,6 +18,78 @@ const tabsContainer = document.querySelector(".tabs");
 
 let isRecoveryFlow = false;
 let redirectInProgress = false;
+const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token=";
+const RECENT_REDIRECT_KEY = "auth:recent-redirect";
+const RECENT_REDIRECT_WINDOW_MS = 8000;
+
+function getNormalizedPathname(pathname = window.location.pathname || "/auth") {
+  let normalizedPath = String(pathname || "/auth").trim() || "/auth";
+  normalizedPath = normalizedPath === "/"
+    ? "/"
+    : normalizedPath.replace(/\/+$|\.html$/gi, "");
+
+  if (!normalizedPath || normalizedPath === "/index") {
+    return "/";
+  }
+
+  return normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`;
+}
+
+function clearRecentRedirectTarget() {
+  try {
+    sessionStorage.removeItem(RECENT_REDIRECT_KEY);
+  } catch {
+    // Ignore sessionStorage access failures.
+  }
+}
+
+function markRecentRedirectTarget(targetPath) {
+  try {
+    sessionStorage.setItem(RECENT_REDIRECT_KEY, JSON.stringify({
+      targetPath,
+      at: Date.now(),
+    }));
+  } catch {
+    // Ignore sessionStorage access failures.
+  }
+}
+
+function hasRecentRedirectTarget(targetPath) {
+  try {
+    const rawValue = sessionStorage.getItem(RECENT_REDIRECT_KEY);
+    if (!rawValue) {
+      return false;
+    }
+
+    const parsed = JSON.parse(rawValue);
+    if (!parsed?.targetPath || typeof parsed.at !== "number") {
+      clearRecentRedirectTarget();
+      return false;
+    }
+
+    if (Date.now() - parsed.at > RECENT_REDIRECT_WINDOW_MS) {
+      clearRecentRedirectTarget();
+      return false;
+    }
+
+    return parsed.targetPath === targetPath;
+  } catch {
+    clearRecentRedirectTarget();
+    return false;
+  }
+}
+
+async function waitForAccessTokenCookie(timeoutMs = 1800) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    if (document.cookie.includes(ACCESS_TOKEN_COOKIE_NAME)) {
+      return true;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 50));
+  }
+
+  return document.cookie.includes(ACCESS_TOKEN_COOKIE_NAME);
+}
 
 function setMessage(element, message) {
   if (!element) return;
@@ -33,16 +105,24 @@ function getAuthEmailErrorMessage(error) {
     return "Unable to send reset email right now. Please try again.";
   }
 
+  if (normalizedMessage.includes("not configured")) {
+    return `${rawMessage} Configure the send-password-reset-email function and its delivery secrets before retrying.`;
+  }
+
   if (normalizedMessage.includes("email address not authorized")) {
-    return "Password reset email is not configured for general delivery yet. Supabase Auth needs a custom SMTP sender before recovery emails can reach customer inboxes.";
+    return "Password reset email delivery is not configured for general delivery yet. Configure custom delivery before recovery emails can reach customer inboxes.";
   }
 
   if (normalizedMessage.includes("rate limit") || normalizedMessage.includes("too many requests")) {
     return "Password reset email is temporarily rate-limited. Wait a few minutes, then try again.";
   }
 
+  if (normalizedMessage.includes("edge function") || normalizedMessage.includes("resend")) {
+    return rawMessage;
+  }
+
   if (normalizedMessage.includes("smtp") || normalizedMessage.includes("mailer") || normalizedMessage.includes("email") || normalizedMessage.includes("send")) {
-    return `${rawMessage} Check Supabase Auth SMTP settings, sender domain verification, and spam filtering.`;
+    return `${rawMessage} Check the custom reset-email function deployment, sender-domain verification, and spam filtering.`;
   }
 
   return rawMessage;
@@ -88,13 +168,27 @@ function getNextPath() {
   return sanitizeNextPath(params.get("next"));
 }
 
-function redirectToNextPath() {
+async function redirectToNextPath() {
   if (isRecoveryFlow || redirectInProgress) {
     return;
   }
 
+  const nextPath = getNextPath();
+  if (getNormalizedPathname(nextPath) === getNormalizedPathname()) {
+    return;
+  }
+
   redirectInProgress = true;
-  window.location.replace(getNextPath());
+  const cookieReady = await waitForAccessTokenCookie();
+  if (!cookieReady) {
+    redirectInProgress = false;
+    clearRecentRedirectTarget();
+    setMessage(loginError, "Sign-in succeeded, but access to your account is still syncing. Wait a moment and try again.");
+    return;
+  }
+
+  markRecentRedirectTarget(nextPath);
+  window.location.replace(nextPath);
 }
 
 function showResetPanel() {
@@ -129,8 +223,20 @@ function wireTabs() {
 async function redirectIfLoggedIn() {
   const session = await getSession();
   if (session) {
-    redirectToNextPath();
+    const nextPath = getNextPath();
+    if (hasRecentRedirectTarget(nextPath)) {
+      redirectInProgress = false;
+      clearRecentRedirectTarget();
+      setMessage(loginError, "Your session is active, but access to the next page is still syncing. Wait a few seconds, then try again.");
+      return;
+    }
+
+    await redirectToNextPath();
+    return;
   }
+
+  redirectInProgress = false;
+  clearRecentRedirectTarget();
 }
 
 async function handleLogin(event) {
@@ -143,8 +249,10 @@ async function handleLogin(event) {
   const password = String(formData.get("password") || "");
 
   try {
+    clearRecentRedirectTarget();
     await signInWithEmail({ email, password });
-    redirectToNextPath();
+    setMessage(loginSuccess, "Login successful. Redirecting...");
+    await redirectToNextPath();
   } catch (error) {
     setMessage(loginError, error.message || "Login failed. Please try again.");
   }
@@ -241,6 +349,7 @@ function init() {
   }
 
   if (params.get("logout") === "success") {
+    clearRecentRedirectTarget();
     setMessage(logoutSuccess, "You have been logged out successfully.");
   }
 
@@ -271,8 +380,13 @@ function init() {
   onAuthEvent((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
       showResetPanel();
-    } else if (session && !isRecoveryFlow) {
-      redirectToNextPath();
+    } else if (event === "SIGNED_OUT") {
+      redirectInProgress = false;
+      clearRecentRedirectTarget();
+    } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress) {
+      redirectToNextPath().catch((error) => {
+        setMessage(loginError, error.message || "Unable to finish sign-in.");
+      });
     }
   });
 

@@ -1543,8 +1543,8 @@
       <div class="nav-links" id="main-nav-links">
         <a href="/" class="translate" data-key="nav_home">Home</a>
         <a href="/#submit" class="translate" data-key="nav_submit">Mixing/Mastering</a>
-        <a href="about" class="translate" data-key="nav_why">About us</a>
         <a href="copyright" class="translate" data-key="nav_copyright">Copyright</a>
+        <a href="about" class="translate" data-key="nav_why">About us</a>
       </div>
       <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" type="button">More &#9660;</button>
       <div class="more-dropdown" id="more-dropdown"></div>
@@ -1969,7 +1969,7 @@
           <h3>Request snapshot</h3>
           <div class="intake-summary-row"><span>Package</span><strong id="mix-summary-plan">Not selected</strong></div>
           <div class="intake-summary-row"><span>Release</span><strong id="mix-summary-release">No title yet</strong></div>
-          <div class="intake-summary-row"><span>Scope</span><strong id="mix-summary-scope">Choose file count</strong></div>
+          <div class="intake-summary-row"><span>Scope</span><strong id="mix-summary-scope">Choose song count</strong></div>
           <div class="intake-summary-row"><span>Files</span><strong id="mix-summary-files">0 uploaded</strong></div>
           <div class="intake-summary-row"><span>Bundle</span><strong id="mix-summary-bundle">Mixing only</strong></div>
         </div>
@@ -2038,17 +2038,17 @@
                 <input type="text" id="song-title" name="song-title" required>
               </div>
               <div class="form-group">
-                <label for="track-count">Number of Files *</label>
+                <label for="track-count">Number of Songs / Tracks *</label>
                 <select id="track-count" name="track-count" required>
                   <option value="">Select...</option>
-                  <option value="1">1 file</option>
-                  <option value="2">2 files</option>
-                  <option value="3">3 files</option>
-                  <option value="4">4 files</option>
-                  <option value="5">5 files</option>
-                  <option value="6plus">6+ files</option>
+                  <option value="1">1 song</option>
+                  <option value="2">2 songs</option>
+                  <option value="3">3 songs</option>
+                  <option value="4">4 songs</option>
+                  <option value="5">5 songs</option>
+                  <option value="6plus">6+ songs</option>
                 </select>
-                <small id="track-package-guidance">Choose your exact file count. Single-song requests can use single-file packages, and 2 or more files route into Project Bundle.</small>
+                <small id="track-package-guidance">Choose how many songs are in the release. Single-song requests can use Master Only or Mix and Master, and 2 or more songs route into Project Bundle.</small>
               </div>
               <div class="form-group">
                 <label for="project-stage">Project Stage *</label>
@@ -2091,8 +2091,19 @@
               <div class="form-group">
                 <label for="file-upload">Upload Audio Files *</label>
                 <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac">
-                <small id="file-upload-guidance">Select multiple audio files at once or reopen the picker to add more. Upload the exact number of files you selected in Step 1, or at least 6 files for larger album projects.</small>
+                <small id="file-upload-guidance">Select multiple audio files at once or reopen the picker to add more. Single-song mix requests can include separate stems, and larger releases can include all files for every song.</small>
               </div>
+            </div>
+
+            <div class="intake-note">
+              <strong>Submission policy:</strong>
+              <ul class="intake-aside-list" style="margin-top:0.85rem;">
+                <li>Upload original 24-bit WAV or AIFF files when possible, and keep the original session sample rate.</li>
+                <li>Leave headroom on finished mixes and avoid heavy master-bus limiting when you want mastering only.</li>
+                <li>Reference tracks and detailed notes help us match the tone, width, impact, and vocal feel you want.</li>
+                <li>You must own the files or have explicit permission to submit every element in the project.</li>
+                <li>Fixed-price single-song plans are billed after upload; larger project bundles are reviewed and quoted by scope before billing.</li>
+              </ul>
             </div>
 
             <div class="field-grid two-up">
@@ -2211,16 +2222,16 @@
       <div class="support-footer-brand">
         <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
         <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-          Professional audio finishing by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, and secure payment for fixed-price singles.
+          Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.
         </p>
 
         <!-- Newsletter Subscription -->
         <div style="margin-top:2.5rem;">
           <h4 style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
-          <p style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
+          <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
             Get the latest updates on our services and music production tips.
           </p>
-          <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+          <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
             <input
               type="email"
               id="footer-newsletter-email"
@@ -2336,7 +2347,7 @@
         footer_mixing: 'Audio Mixing and Mastering',
         footer_copyright_service: 'Copyright Registration',
         footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
-        footer_tagline: 'Professional audio finishing by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, and secure payment for fixed-price singles.'
+        footer_tagline: 'Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.'
       },
       fr: {
         hero_h1: 'Maxcren Music Services',
@@ -2589,28 +2600,31 @@
 
     function getPlanGuidance(trackValue) {
       if (trackValue === '1') {
-        return '1-file requests can use Master Only or Mix and Master.';
+        return 'Single-song requests can use Master Only or Mix and Master.';
       }
       if (/^[2-5]$/.test(trackValue)) {
-        return trackValue + '-file requests use Project Bundle so we can quote the whole release correctly.';
+        return trackValue + '-song releases use Project Bundle so we can quote the whole release correctly.';
       }
       if (trackValue === '6plus') {
-        return '6+ file requests use Project Bundle so we can scope the full project together.';
+        return '6+ song releases use Project Bundle so we can scope the full project together.';
       }
-      return 'Select a package below to continue with your mixing/mastering request.';
+      return 'Choose how many songs are in this release, then select the matching package below.';
     }
 
-    function getFileUploadGuidance(trackValue) {
-      if (trackValue === '1') {
-        return 'Upload exactly 1 audio file in Step 2.';
+    function getFileUploadGuidance(trackValue, planName) {
+      if (trackValue === '1' && planName === 'Master Only') {
+        return 'Upload 1 final stereo mix or pre-master in Step 2 for mastering.';
+      }
+      if (trackValue === '1' && planName === 'Mix and Master') {
+        return 'Upload the full stem set or production files for the song in Step 2. You can select multiple files or reopen the picker to add more.';
       }
       if (/^[2-5]$/.test(trackValue)) {
-        return 'Upload exactly ' + trackValue + ' audio files in Step 2.';
+        return 'Upload the full set of files for the release in Step 2. Include all stems or mixes needed for each song.';
       }
       if (trackValue === '6plus') {
-        return 'Upload at least 6 audio files in Step 2 for larger album projects.';
+        return 'Upload the full set of files for the release in Step 2. Include all stems or mixes needed across the project.';
       }
-      return 'Upload the exact number of audio files you selected in Step 1. Choose 6 or more files for larger album projects.';
+      return 'Upload the files needed for the release. Single-song mix requests can include multiple stems, and larger releases can include all files for every song.';
     }
 
     function syncMixingFileSelectionMode() {
@@ -2618,7 +2632,9 @@
         return;
       }
 
-      audioFilesInput.multiple = (trackCountSelect?.value || '') !== '1';
+      const trackValue = trackCountSelect?.value || '';
+      const selectedPlan = selectedPlanInput?.value || '';
+      audioFilesInput.multiple = !(trackValue === '1' && selectedPlan === 'Master Only');
     }
 
     function focusFirstAvailablePlanButton() {
@@ -2661,7 +2677,7 @@
         trackPackageGuidance.textContent = guidance;
       }
       if (fileUploadGuidance) {
-        fileUploadGuidance.textContent = getFileUploadGuidance(trackValue);
+        fileUploadGuidance.textContent = getFileUploadGuidance(trackValue, selectedPlanInput?.value || '');
       }
 
       if (selectedPlanInput?.value && !isPlanAllowedForTrack(selectedPlanInput.value, trackValue)) {
@@ -2713,7 +2729,7 @@
 
     function getTrackCountLabel() {
       const label = trackCountSelect?.selectedOptions?.[0]?.textContent || '';
-      return label && label !== 'Select...' ? label : 'Choose track count';
+      return label && label !== 'Select...' ? label : 'Choose song count';
     }
 
     function updateMixingSummary() {
@@ -2801,22 +2817,30 @@
       return false;
     }
 
-    function getFileRule(trackType) {
+    function getFileRule(trackType, planName) {
       if (/^[1-5]$/.test(trackType)) {
         const count = Number(trackType);
-        return { min: count, max: count, label: count + ' file' + (count === 1 ? '' : 's') };
+        if (count === 1 && planName === 'Master Only') {
+          return { min: 1, max: 1, label: 'single-song mastering request' };
+        }
+
+        return {
+          min: count,
+          max: Number.POSITIVE_INFINITY,
+          label: count + '-song release',
+        };
       }
-      if (trackType === '6plus') return { min: 6, max: Number.POSITIVE_INFINITY, label: '6+ files' };
+      if (trackType === '6plus') return { min: 6, max: Number.POSITIVE_INFINITY, label: '6+ song release' };
       return null;
     }
 
-    function validateTrackFiles(inputEl, trackType, fieldLabel, isRequired) {
+    function validateTrackFiles(inputEl, trackType, planName, fieldLabel, isRequired) {
       if (!inputEl) return true;
       const filesCount = inputEl.files ? inputEl.files.length : 0;
-      const rule = getFileRule(trackType);
+      const rule = getFileRule(trackType, planName);
 
       if (!rule) {
-        inputEl.setCustomValidity('Please choose the number of files before uploading audio files.');
+        inputEl.setCustomValidity('Please choose the number of songs before uploading audio files.');
         return false;
       }
 
@@ -2832,11 +2856,11 @@
 
       if (filesCount < rule.min || filesCount > rule.max) {
         if (rule.max === Number.POSITIVE_INFINITY) {
-          inputEl.setCustomValidity(fieldLabel + ' must include at least ' + rule.min + ' files for an ' + rule.label + '.');
+          inputEl.setCustomValidity(fieldLabel + ' must include at least ' + rule.min + ' file' + (rule.min === 1 ? '' : 's') + ' for this ' + rule.label + '.');
         } else if (rule.min === rule.max) {
-          inputEl.setCustomValidity(fieldLabel + ' must include exactly ' + rule.min + ' file for a ' + rule.label + '.');
+          inputEl.setCustomValidity(fieldLabel + ' must include exactly ' + rule.min + ' file for this ' + rule.label + '.');
         } else {
-          inputEl.setCustomValidity(fieldLabel + ' must include ' + rule.min + '-' + rule.max + ' files for an ' + rule.label + '.');
+          inputEl.setCustomValidity(fieldLabel + ' must include ' + rule.min + '-' + rule.max + ' files for this ' + rule.label + '.');
         }
         return false;
       }
@@ -2847,7 +2871,8 @@
 
     function runFileValidation() {
       const trackType = trackCountSelect ? trackCountSelect.value : '';
-      const mainValid = validateTrackFiles(audioFilesInput, trackType, 'Audio files', true);
+      const selectedPlan = selectedPlanInput?.value || '';
+      const mainValid = validateTrackFiles(audioFilesInput, trackType, selectedPlan, 'Audio files', true);
       return mainValid;
     }
 
@@ -3054,11 +3079,11 @@ function getMixingPagePath() {
 }
 
 function getCopyrightBundleUrl(sourceRequestId) {
-  return `/copyright.html?plan=standard&bundle=1&source_request_id=${encodeURIComponent(sourceRequestId)}#registration-form`;
+  return `/copyright?plan=standard&bundle=1&source_request_id=${encodeURIComponent(sourceRequestId)}#registration-form`;
 }
 
 function getMixingPaymentReturnUrl(requestId, bundleSelected = false) {
-  const baseUrl = `${window.location.origin}/mixing-mastering.html?payment=success&request_id=${requestId}`;
+  const baseUrl = `${window.location.origin}/mixing-mastering?payment=success&request_id=${requestId}`;
   return bundleSelected ? `${baseUrl}&bundle=1` : baseUrl;
 }
 
@@ -3146,8 +3171,8 @@ initPublicRequestSubmission({
     const selectedPlan = String(formData.get('selected-plan') || '').trim();
     const trackCount = String(formData.get('track-count') || '').trim();
     const trackCountLabel = trackCount === '6plus'
-      ? '6+ files'
-      : (/^\d+$/.test(trackCount) ? `${trackCount} file${trackCount === '1' ? '' : 's'}` : trackCount);
+      ? '6+ songs'
+      : (/^\d+$/.test(trackCount) ? `${trackCount} song${trackCount === '1' ? '' : 's'}` : trackCount);
     const projectStage = String(formData.get('project-stage') || '').trim();
     const turnaroundGoal = String(formData.get('turnaround-goal') || '').trim();
     const mixStatus = String(formData.get('mix-status') || '').trim();
@@ -3160,7 +3185,7 @@ initPublicRequestSubmission({
       `Selected plan: ${selectedPlan || 'Not provided'}`,
       `Contact email: ${email || 'Not provided'}`,
       `Artist name: ${artistName || 'Not provided'}`,
-      `File count: ${trackCountLabel || 'Not provided'}`,
+      `Song count: ${trackCountLabel || 'Not provided'}`,
       `Project stage: ${projectStage || 'Not provided'}`,
       `Turnaround goal: ${turnaroundGoal || 'Not provided'}`,
       `Priority need: ${mixStatus || 'Not provided'}`,

@@ -154,6 +154,7 @@
       animation:gradient-shift 6s ease-in-out infinite;
     }
     @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+    @keyframes gradient-flow { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
     .hero-subline {
       font-size:clamp(0.95rem,2.2vw,1.25rem);
       color:rgba(255,255,255,0.45);
@@ -934,8 +935,8 @@
     <div class="nav-links" id="main-nav-links">
       <a href="/" class="translate" data-key="nav_home">Home</a>
       <a href="mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
-      <a href="about" class="translate" data-key="nav_why">About us</a>
       <a href="copyright" class="translate" data-key="nav_copyright">Copyright Registration</a>
+      <a href="about" class="translate" data-key="nav_why">About us</a>
     </div>
 
     <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" aria-controls="more-dropdown" type="button">More &#9660;</button>
@@ -1038,7 +1039,7 @@
         <li>Perfect for singles and EPs</li>
       </ul>
       <div class="service-actions">
-        <a href="#submit" class="service-link">Start mastering request</a>
+        <a href="mixing-mastering#submission-form" class="service-link">Start mastering request</a>
       </div>
     </article>
     <article class="service-card service-card-featured">
@@ -1078,11 +1079,11 @@
         <li>Bundle discount with mastering</li>
       </ul>
       <div class="service-actions">
-        <a href="copyright" class="service-link">Start copyright filing</a>
+        <a href="copyright#registration-form" class="service-link">Start copyright filing</a>
       </div>
     </article>
   </div>
-  <p class="pricing-note-inline">Fixed-price mixing and copyright plans are billed online. Larger mastering scopes are confirmed before billing.</p>
+  <p class="pricing-note-inline">Single-song audio work uses a guided online payment flow. Larger release bundles and filing reviews are confirmed after scope review.</p>
   </div>
 </section>
 
@@ -1160,8 +1161,8 @@
       <p>Use one flow for audio production and another for legal protection. You can start with either and bundle later.</p>
     </div>
     <div class="split-cta-actions">
-      <a href="#submit" class="btn btn-submit">Submit Track</a>
-      <a href="copyright" class="btn btn-learn">Start Copyright Filing</a>
+      <a href="mixing-mastering#submission-form" class="btn btn-submit">Submit Track</a>
+      <a href="copyright#registration-form" class="btn btn-learn">Start Copyright Filing</a>
     </div>
   </div>
   </div>
@@ -1194,91 +1195,93 @@
 </section>
 
 <section class="section" id="submit">
-  <h2 class="translate" data-key="upload_h2">Upload Your Track</h2>
-  <button id="policyBtn" type="button" class="btn btn-learn translate" data-key="policy_btn" style="margin: 1.5rem auto; display:block;" onclick="return openPolicyModal(event)">View Submission Policy</button>
-  <div class="form-section">
-    <div class="form-container">
-      <!-- Mastering Form Column -->
-      <div class="form-column">
-        <div>
-          <h3 class="form-column-title">Audio Mastering</h3>
-          <p class="form-column-desc">Final polish for mixed tracks. Tonal balance, loudness optimization, platform translation. Starts at $279 for single-song mastering.</p>
+  <div class="section-shell">
+    <div style="text-align:center;">
+      <span class="section-kicker">Before You Book</span>
+    </div>
+    <h2>Choose the right audio path before you upload</h2>
+    <p class="section-intro">The dedicated mixing/mastering page handles the actual submission flow. Use this overview to decide whether you need mastering, full mix support, or a larger release rollout.</p>
+    <div class="form-section">
+      <div class="form-container">
+        <div class="form-column">
+          <div>
+            <h3 class="form-column-title">Audio Finishing Overview</h3>
+            <p class="form-column-desc">Mastering is the final technical filter between your mix and the world. Mixing plus mastering is the full-service path when the song still needs balance, depth, and impact work before release.</p>
+          </div>
+
+          <div class="form-column-box" style="margin-top:1.4rem;">
+            <h4 style="color:#fff; margin:0 0 0.7rem;">Mastering</h4>
+            <p style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when your mix is already finished and you need tonal balance, loudness translation, and release-ready polish.</p>
+            <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
+              <li style="margin-bottom:0.6rem;">✓ Stereo mastering for finished mixes</li>
+              <li style="margin-bottom:0.6rem;">✓ Revision rounds built into the workflow</li>
+              <li>✓ Release-ready WAV delivery with practical notes</li>
+            </ul>
+          </div>
+
+          <div class="form-column-box" style="margin-top:1rem;">
+            <h4 style="color:#fff; margin:0 0 0.7rem;">Mixing + Mastering</h4>
+            <p style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when the record still needs vocal placement, low-end control, balance, depth, and then final mastering in one coordinated pass.</p>
+            <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
+              <li style="margin-bottom:0.6rem;">✓ Reference-led mix direction and full finishing support</li>
+              <li style="margin-bottom:0.6rem;">✓ One workflow from stems to final release master</li>
+              <li>✓ Fixed-price single-song plans plus scope review for larger releases</li>
+            </ul>
+          </div>
+
+          <div class="form-column-box" style="margin-top:1rem;">
+            <h4 style="color:#fff; margin:0 0 0.7rem;">What to prepare before booking</h4>
+            <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
+              <li style="margin-bottom:0.6rem;">✓ Highest-quality exports you have, ideally 24-bit WAV files</li>
+              <li style="margin-bottom:0.6rem;">✓ Reference songs and notes on tone, punch, and vocal feel</li>
+              <li style="margin-bottom:0.6rem;">✓ Clear direction on whether the mix is finished or still needs work</li>
+              <li>✓ Ownership rights for every file and element you submit</li>
+            </ul>
+          </div>
+
+          <div class="cta-link-group" style="margin-top:1.5rem;">
+            <a href="mixing-mastering#packages" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;">Compare Audio Plans</a>
+            <a href="mixing-mastering#submission-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;">Start on Mixing/Mastering Page</a>
+          </div>
         </div>
-        <form name="mastering-submission" method="POST" enctype="multipart/form-data">
-          <div class="form-group">
-            <label for="email">Email Address *</label>
-            <input type="email" id="email" name="email" required>
-          </div>
-          <div class="form-group">
-            <label for="track-title">Track Title(s) *</label>
-            <input type="text" id="track-title" name="track-title" required>
-          </div>
-          <div class="form-group">
-            <label for="file-upload">Upload Your Track Files *</label>
-            <input type="file" id="file-upload" name="file-upload" multiple required accept=".wav,.aiff,.flac,.mp3,.zip,.rar,.7z">
-          </div>
-          <div class="form-group">
-            <label for="message">Additional Notes</label>
-            <textarea id="message" name="message" placeholder="Any special instructions or notes..."></textarea>
-          </div>
-          <div class="form-group">
-            <label for="reference-track-links">Reference Track Links</label>
-            <textarea id="reference-track-links" name="reference-track-links" placeholder="Paste links to songs on Spotify, YouTube, SoundCloud, etc. that match the sound you're looking for. One link per line."></textarea>
-            <small>Help us understand your vision by sharing tracks with similar production, mixing, or mastering styles.</small>
-          </div>
-          <div class="form-group">
-            <label for="artist-name">Artist/Performer Name *</label>
-            <input type="text" id="artist-name" name="artist-name" required placeholder="The name that will appear on the copyright" data-orig-placeholder="The name that will appear on the copyright">
-          </div>
-          <div class="ownership-confirm">
-            <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
-            <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no third-party ownership claims.</label>
-          </div>
-          <div class="terms-confirm">
-            <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
-            <label for="terms-confirm">I agree to the <a href="terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
-          </div>
-          <button type="submit" class="btn btn-submit">Submit for Mastering</button>
-        </form>
-      </div>
 
-      <!-- Copyright Registration Column -->
-      <div class="form-column">
-        <div class="form-column-box form-column-highlight">
-          <h3 class="form-column-title">Copyright Registration</h3>
-          <p class="form-column-desc">Protect your music with official U.S. Copyright Office registration. We handle the paperwork.</p>
-          
-          <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:12px; border-left:3px solid var(--accent-green);">
-            <p style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $99</p>
-            <p style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
-          </div>
+        <div class="form-column">
+          <div class="form-column-box form-column-highlight">
+            <h3 class="form-column-title">Copyright Registration</h3>
+            <p class="form-column-desc">Protect your music with official U.S. Copyright Office filing support and a guided intake that keeps ownership, files, and release details organized.</p>
 
-          <p style="color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin:1.5rem 0;">
-            <strong style="color:#fff;">Fixed-price filing support.</strong> Choose your plan on the copyright page, upload your materials, and complete secure checkout before submission to eCO.
-          </p>
+            <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:12px; border-left:3px solid var(--accent-green);">
+              <p style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $99</p>
+              <p style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
+            </div>
 
-          <ul style="list-style:none; padding:0; margin:1.5rem 0; color:var(--text-soft); font-size:0.95rem;">
-            <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
-              Sound Recording & Composition registrations
-            </li>
-            <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
-              Group registrations for albums
-            </li>
-            <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
-              Fast processing & certificate tracking
-            </li>
-            <li style="padding-left:1.5rem; position:relative;">
-              <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
-              20% bundle discount with mastering
-            </li>
-          </ul>
+            <p style="color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin:1.5rem 0;">
+              <strong style="color:#fff;">Guided filing workflow.</strong> Start on the copyright page, choose the package that fits your release, and continue through the filing brief and review flow there.
+            </p>
 
-          <div class="cta-link-group">
-            <a href="copyright" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;">Get Started</a>
-            <a href="copyright" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;">Learn More</a>
+            <ul style="list-style:none; padding:0; margin:1.5rem 0; color:var(--text-soft); font-size:0.95rem;">
+              <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
+                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
+                Sound Recording and Composition registration support
+              </li>
+              <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
+                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
+                Group filing guidance for EPs and albums
+              </li>
+              <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
+                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
+                Eligibility review before the final filing step
+              </li>
+              <li style="padding-left:1.5rem; position:relative;">
+                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;">✓</span>
+                20% bundle savings when paired with audio work
+              </li>
+            </ul>
+
+            <div class="cta-link-group">
+              <a href="copyright#registration-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;">Get Started</a>
+              <a href="copyright#pricing" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;">Learn More</a>
+            </div>
           </div>
         </div>
       </div>
@@ -1301,10 +1304,10 @@
       <!-- Newsletter Subscription -->
       <div style="margin-top:2.5rem;">
         <h4 style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
-        <p style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
+        <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get the latest updates on our services and music production tips.
         </p>
-        <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
           <input
             type="email"
             id="footer-newsletter-email"
@@ -1381,30 +1384,9 @@
 
 <script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
 <script>
-  function openPolicyModal(event) {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    document.getElementById('policyModal')?.classList.add('active');
-    document.body.classList.add('modal-open');
-    return false;
-  }
-
-  function closePolicyModal(event) {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    document.getElementById('policyModal')?.classList.remove('active');
-    document.body.classList.remove('modal-open');
-    return false;
-  }
-
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       document.getElementById('feedbackModal')?.classList.remove('active');
-      document.getElementById('policyModal')?.classList.remove('active');
       document.body.classList.remove('modal-open');
     }
   });
@@ -1414,11 +1396,6 @@
     const feedbackModal = document.getElementById('feedbackModal');
     if (feedbackModal && feedbackModal.classList.contains('active') && event.target === feedbackModal) {
       feedbackModal.classList.remove('active');
-      document.body.classList.remove('modal-open');
-    }
-    const policyModal = document.getElementById('policyModal');
-    if (policyModal && policyModal.classList.contains('active') && event.target === policyModal) {
-      policyModal.classList.remove('active');
       document.body.classList.remove('modal-open');
     }
   });
@@ -1713,29 +1690,6 @@ document.getElementById('footer-feedback')?.addEventListener('click', function(e
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
 <script type="module">
-import { initPublicRequestSubmission } from "./js/public-request-submit.js";
-
-initPublicRequestSubmission({
-  formSelector: 'form[name="mastering-submission"]',
-  category: 'mixing',
-  fileInputSelector: '#file-upload',
-  buildTitle(formData) {
-    const trackTitle = String(formData.get('track-title') || '').trim();
-    return trackTitle ? `Mastering request: ${trackTitle}` : 'Mastering request';
-  },
-  buildDescription(formData) {
-    const notes = String(formData.get('message') || '').trim();
-    const email = String(formData.get('email') || '').trim();
-    const parts = [
-      'Source form: Homepage mastering submission',
-      `Contact email: ${email || 'Not provided'}`,
-      notes ? `Notes: ${notes}` : 'Notes: None',
-    ];
-    return parts.join('\n');
-  },
-});
-</script>
-<script type="module">
 import { getSession } from "./js/supabase-client.js";
 
 const preview = document.getElementById("dashboard-preview");
@@ -1761,53 +1715,6 @@ if (preview) {
   <input type="text" name="page">
   <textarea name="message"></textarea>
 </form>
-
-<!-- Policy Modal - isolated at end of body for guaranteed top z-index -->
-<div id="policyModal" class="feedback-modal" style="z-index:10001 !important;">
-  <div class="feedback-modal-content" style="max-width:600px; max-height:70vh; overflow-y:auto; padding:2rem;">
-    <span class="close" onclick="return closePolicyModal(event)" style="float:right; font-size:2rem; cursor:pointer; color:var(--text-soft);">&times;</span>
-    <h3 style="color:white; margin-bottom:1.5rem; text-align:center; font-size:1.6rem;">Submission Policy</h3>
-    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
-      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">File Format & Quality</h4>
-      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li>Format: 24-bit WAV or AIFF (16-bit acceptable)</li>
-        <li>Sample Rate: Match your session (44.1kHz–192kHz)</li>
-        <li>No upsampling - use original sample rate</li>
-      </ul>
-    </div>
-    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
-      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Mix Preparation</h4>
-      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li>No limiting/compression on master bus</li>
-        <li>Leave headroom - avoid "pre-mastered" loud mixes</li>
-        <li>Balanced levels across frequency spectrum</li>
-        <li>We are not responsible for music not owned by the submitter</li>
-      </ul>
-    </div>
-    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px; margin-bottom:1rem;">
-      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Content & Ownership Guidelines</h4>
-      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li>Ownership: You must own or have explicit permission to use all elements in your submission (e.g., samples, vocals, lyrics)</li>
-        <li>No illegal content: Submissions cannot contain copyrighted material without clearance, hate speech, or violate laws</li>
-        <li>Confidentiality: Files are handled securely and deleted after project completion unless otherwise agreed</li>
-        <li>File limits: Individual files under 500MB; contact us for larger projects</li>
-      </ul>
-    </div>
-    <div style="background:#1a1a1a; padding:1.5rem; border-radius:12px;">
-      <h4 style="color:var(--accent-green); margin-bottom:1rem; font-size:1.1rem;">Project Terms</h4>
-      <ul style="color:var(--text-soft); line-height:1.6; margin:0; padding-left:1.2rem;">
-        <li>1 free revision without subscription, 3 with subscription until satisfied</li>
-        <li>Fixed-price singles are billed securely online</li>
-        <li>Larger or custom mastering scopes are confirmed before billing</li>
-        <li>Average ~48-hour turnaround per revision</li>
-        <li>Maxcren reserves the right to decline any project that does not meet our technical standards or guidelines</li>
-      </ul>
-    </div>
-    <p style="color:var(--text-soft); font-size:0.9rem; text-align:center; margin-top:1.5rem; line-height:1.5;">
-      By submitting, you agree to our <a href="/privacy-policy" style="color:var(--accent-green);">Privacy Policy</a> and our <a href="/terms-of-service" style="color:var(--accent-green);">Terms of Service</a>. Contact us with questions before upload.
-    </p>
-  </div>
-</div>
 
 <script>
 document.addEventListener('keydown', function(e) {

@@ -1,0 +1,157 @@
+// @ts-nocheck
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
+const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
+const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+const admin = createClient(supabaseUrl, serviceRoleKey);
+const allowedOrigins = new Set([
+  siteUrl,
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+]);
+
+function jsonResponse(payload: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: corsHeaders,
+  });
+}
+
+function resolveRedirectUrl(value: unknown) {
+  const fallback = `${siteUrl}/auth`;
+  const rawValue = String(value || "").trim();
+  if (!rawValue) {
+    return fallback;
+  }
+
+  try {
+    const parsed = new URL(rawValue);
+    if (!allowedOrigins.has(parsed.origin)) {
+      return fallback;
+    }
+
+    return `${parsed.origin}${parsed.pathname}${parsed.search}${parsed.hash}`.replace(/\.html(?=($|[?#]))/i, "");
+  } catch {
+    return fallback;
+  }
+}
+
+function escapeHtml(value: unknown) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function isMissingUserError(error: unknown) {
+  const message = String((error as Error)?.message || "").toLowerCase();
+  return message.includes("user not found") || message.includes("email not found") || message.includes("no user");
+}
+
+async function sendEmail(to: string, subject: string, html: string) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: [to],
+      subject,
+      html,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || "Unable to send password reset email.");
+  }
+
+  return response.json().catch(() => null);
+}
+
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed." }, 405);
+  }
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return jsonResponse({ error: "Password reset delivery is not configured. Missing Supabase service credentials." }, 500);
+  }
+
+  if (!resendApiKey) {
+    return jsonResponse({ error: "Password reset email delivery is not configured. Missing RESEND_API_KEY." }, 500);
+  }
+
+  try {
+    const body = await request.json().catch(() => ({}));
+    const email = String(body?.email || "").trim().toLowerCase();
+    const redirectTo = resolveRedirectUrl(body?.redirectTo);
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: "A valid email address is required." }, 400);
+    }
+
+    const { data, error } = await admin.auth.admin.generateLink({
+      type: "recovery",
+      email,
+      options: {
+        redirectTo,
+      },
+    });
+
+    if (error) {
+      if (isMissingUserError(error)) {
+        return jsonResponse({ ok: true });
+      }
+
+      return jsonResponse({ error: error.message || "Unable to generate password reset link." }, 500);
+    }
+
+    const actionLink = data?.properties?.action_link;
+    if (!actionLink) {
+      return jsonResponse({ error: "Unable to generate password reset link." }, 500);
+    }
+
+    await sendEmail(
+      email,
+      "Reset your Maxcren Music Services password",
+      `
+        <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;">
+          <div style="padding:24px;border:1px solid rgba(255,255,255,0.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));">
+            <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Maxcren Music Services</p>
+            <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">Reset your password</h1>
+            <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">We received a request to reset the password for <strong>${escapeHtml(email)}</strong>.</p>
+            <p style="margin:0 0 18px;line-height:1.65;color:#dbe4ef;">Use the button below to open the secure reset page. If you did not request this change, you can ignore this email.</p>
+            <div style="margin:24px 0 12px;text-align:center;">
+              <a href="${escapeHtml(actionLink)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,#ff2d55,#ff5e7e);color:#ffffff;text-decoration:none;font-weight:700;">Reset password</a>
+            </div>
+            <p style="margin:18px 0 0;line-height:1.6;color:#94a3b8;font-size:13px;">If the button does not open correctly, copy and paste this link into your browser:</p>
+            <p style="margin:8px 0 0;line-height:1.6;color:#dbe4ef;font-size:13px;word-break:break-all;">${escapeHtml(actionLink)}</p>
+          </div>
+        </div>
+      `,
+    );
+
+    return jsonResponse({ ok: true });
+  } catch (error) {
+    return jsonResponse({ error: error instanceof Error ? error.message : "Unexpected error." }, 500);
+  }
+});

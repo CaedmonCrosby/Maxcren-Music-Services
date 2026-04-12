@@ -113,8 +113,8 @@ Deno.serve(async (request: Request) => {
       allow_promotion_codes: true,
       billing_address_collection: "auto",
       submit_type: "subscribe",
-      success_url: `${siteUrl}/account-settings.html?subscription=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/account-settings.html?subscription=cancelled`,
+      success_url: `${siteUrl}/account-settings?subscription=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteUrl}/account-settings?subscription=cancelled`,
       line_items: [
         {
           quantity: 1,

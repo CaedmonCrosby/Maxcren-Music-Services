@@ -7,7 +7,7 @@ For local development, create `env.js` in the repository root with your project 
 ```javascript
 window.SUPABASE_URL = "https://your-project-ref.supabase.co";
 window.SUPABASE_ANON_KEY = "your-public-anon-key";
-window.AUTH_REDIRECT_URL = "http://localhost:3000/auth.html";
+window.AUTH_REDIRECT_URL = "http://localhost:3000/auth";
 window.STRIPE_PUBLISHABLE_KEY = "pk_test_your_publishable_key";
 ```
 
@@ -39,10 +39,21 @@ If you want recovery emails to arrive from `noreply@maxcren.com` in production, 
 
 Important: without custom SMTP, Supabase's default mailer is only for limited testing and will not reliably deliver password reset emails to general customer addresses.
 
+If you want the site to send reset emails through the repo-controlled Resend path instead, deploy the dedicated function and secrets:
+
+```bash
+supabase functions deploy send-password-reset-email
+supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
+supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+supabase secrets set RESEND_API_KEY=your-resend-api-key
+supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
+supabase secrets set SITE_URL=https://maxcren.com
+```
+
 Also confirm Supabase Dashboard -> Authentication -> URL Configuration includes:
 
 - Site URL: `https://maxcren.com`
-- Redirect URL: `https://maxcren.com/auth.html`
+- Redirect URL: `https://maxcren.com/auth`
 - Any preview/local URLs you use for testing
 
 ## Supabase secrets
@@ -64,6 +75,7 @@ supabase secrets set SITE_URL=https://maxcren.com
 ```bash
 supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
+supabase functions deploy send-password-reset-email
 supabase functions deploy create-subscription-intent
 supabase functions deploy get-subscription-status
 supabase functions deploy create-billing-portal-session

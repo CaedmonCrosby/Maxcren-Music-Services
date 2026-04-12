@@ -264,7 +264,7 @@
 
     .hero {
       position: relative;
-      min-height: 80vh;
+      min-height: 100svh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -272,7 +272,7 @@
       background-size: cover;
       color: white;
       text-align: center;
-      padding: 2rem 5%;
+      padding: calc(var(--mobile-nav-offset, 112px) + clamp(1.25rem, 4vh, 2.5rem)) 5% clamp(2.5rem, 6vh, 4rem);
       overflow: hidden;
     }
 
@@ -699,8 +699,8 @@
       <div class="nav-links" id="main-nav-links">
         <a href="/" class="translate" data-key="nav_home">Home</a>
         <a href="mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
-        <a href="about" class="translate" data-key="nav_why">About us</a>
         <a href="copyright" class="translate" data-key="nav_copyright">Copyright Registration</a>
+        <a href="about" class="translate" data-key="nav_why">About us</a>
       </div>
       <button class="more-btn" id="more-btn" aria-label="More menu">More &#9660;</button>
       <div class="more-dropdown" id="more-dropdown"></div>
@@ -882,15 +882,15 @@
       <div class="support-footer-brand">
         <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
         <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-          Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
+          Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.
         </p>
 
         <div style="margin-top:2.5rem;">
           <h4 style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
-          <p style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
+          <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
             Get the latest updates on our services and music production tips.
           </p>
-          <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+          <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
             <input
               type="email"
               id="footer-newsletter-email"

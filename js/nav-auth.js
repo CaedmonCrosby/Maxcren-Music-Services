@@ -47,13 +47,8 @@ function setManageLink(session) {
   const manageLink = byId("manage-account-link");
   if (!manageLink) return;
 
-  if (session) {
-    manageLink.textContent = t("nav.manage.dashboard", "Dashboard");
-    manageLink.href = "/dashboard";
-  } else {
-    manageLink.textContent = t("nav.manage.auth", "Login/Signup");
-    manageLink.href = "/auth";
-  }
+  manageLink.textContent = t("nav.manage.dashboard", "Dashboard");
+  manageLink.href = "/dashboard";
 }
 
 function setLogoutVisibility(session) {
@@ -72,9 +67,9 @@ function setAccountTooltip(session) {
     trigger.setAttribute("title", t("nav.account.signed_in_title", "Signed in as {email}", { email: session.user.email }));
     trigger.setAttribute("aria-label", t("nav.account.default_aria", "Account"));
   } else {
-    const loginTitle = t("nav.account.login_title", "Login or create account");
-    trigger.setAttribute("title", loginTitle);
-    trigger.setAttribute("aria-label", loginTitle);
+    const guestTitle = t("nav.manage.dashboard", "Dashboard");
+    trigger.setAttribute("title", guestTitle);
+    trigger.setAttribute("aria-label", guestTitle);
   }
 }
 

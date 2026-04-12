@@ -416,7 +416,7 @@
 
       <div class="auth-panel" data-auth-panel="login">
         <h2>Sign in to your account</h2>
-        <form id="login-form" method="post" action="">
+        <form id="login-form" method="post" action="" onsubmit="return false;">
           <div class="field">
             <label for="login-email">Email</label>
             <input id="login-email" name="email" type="email" autocomplete="username" required>
@@ -437,7 +437,7 @@
 
       <div class="auth-panel" data-auth-panel="signup" style="display:none;">
         <h2>Create your account</h2>
-        <form id="signup-form" method="post" action="">
+        <form id="signup-form" method="post" action="" onsubmit="return false;">
           <div class="field">
             <label for="signup-username">Username (optional)</label>
             <input id="signup-username" name="username" type="text" maxlength="50" autocomplete="nickname">
@@ -468,7 +468,7 @@
 
       <div id="reset-password-panel" style="display:none;">
         <h2>Set new password</h2>
-        <form id="reset-password-form" method="post" action="">
+        <form id="reset-password-form" method="post" action="" onsubmit="return false;">
           <div class="field">
             <label for="reset-new-password">New password</label>
             <input id="reset-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>

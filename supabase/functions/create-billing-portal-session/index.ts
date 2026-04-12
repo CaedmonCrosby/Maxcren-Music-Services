@@ -55,7 +55,7 @@ Deno.serve(async (request: Request) => {
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: customer.id,
       configuration: configurationId || undefined,
-      return_url: `${siteUrl}/account-settings.html?billing=updated`,
+      return_url: `${siteUrl}/account-settings?billing=updated`,
     });
 
     if (!portalSession.url) {

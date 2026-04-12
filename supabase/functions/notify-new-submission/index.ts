@@ -136,7 +136,7 @@ Deno.serve(async (request: Request) => {
       requestRow.notify_by_email &&
       profile?.notify_by_email !== false,
     );
-    const dashboardUrl = `${siteUrl}/dashboard.html`;
+    const dashboardUrl = `${siteUrl}/dashboard`;
     const isCopyrightRequest = requestRow.category === "copyright";
 
     let channel: "email" | "portal" = notifyByEmail ? "email" : "portal";

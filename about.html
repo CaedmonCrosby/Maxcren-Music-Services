@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Learn about Maxcren Music Services: professional music mastering and production with 1 free revision without subscription, 3 with subscription. No upfront payment, pay only when satisfied.">
+  <meta name="description" content="Learn about Maxcren Music Services: professional mastering, fixed-price mixing, and copyright support with clear revision policy, guided intake, and practical delivery.">
   <meta name="keywords" content="music mastering, professional mastering, audio mastering, music production, Maxcren Music Services">
   <meta property="og:title" content="About Maxcren Music Services | Professional Mastering and Production">
   <meta property="og:description" content="Learn how Maxcren Music Services handles mastering, production support, and client delivery.">
@@ -104,6 +104,25 @@
     .content p { color:var(--text-soft); font-size:1.05rem; line-height:1.7; margin-bottom:1.2rem; }
     .content ul { list-style:disc; padding-left:1.5rem; margin-bottom:1.2rem; }
     .content li { color:var(--text-soft); font-size:1.05rem; line-height:1.7; margin-bottom:0.5rem; }
+    .content .btn {
+      color:var(--accent-green);
+      font-weight:600;
+      transition:color 0.3s ease, text-shadow 0.3s ease;
+    }
+    .content .btn:hover {
+      color:white;
+      text-shadow:0 0 8px rgba(0,255,157,0.45);
+    }
+    .about-intro {
+      min-height:calc(100svh - var(--mobile-nav-offset, 112px) - 16px);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      margin-bottom:3rem;
+    }
+    .section-action { margin:1.2rem 0 2.6rem; text-align:center; }
 
     .feedback-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center; }
     .feedback-modal.active { display:flex; }
@@ -151,6 +170,19 @@
     .footer-link { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s ease; }
     button.footer-link { background:none; border:0; cursor:pointer; font:inherit; text-align:left; width:100%; }
     .footer-link:hover { color:white; }
+    .footer-support-email,
+    .footer-support-email:link,
+    .footer-support-email:visited {
+      color:var(--accent-green) !important;
+      text-decoration:underline !important;
+      text-decoration-color:var(--accent-green) !important;
+      text-underline-offset:0.18em;
+    }
+    .footer-support-email:hover,
+    .footer-support-email:focus-visible {
+      color:white;
+      text-decoration-color:var(--accent-green);
+    }
     .footer-social a::after, .footer-social a:hover::after { display:none !important; width:0 !important; }
     .footer-social a:hover { background:rgba(255,255,255,0.05); }
 
@@ -180,8 +212,8 @@
     <div class="nav-links" id="main-nav-links">
       <a href="/" class="translate" data-key="nav_home">Home</a>
       <a href="mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
-      <a href="about" class="translate" data-key="nav_why">About us</a>
       <a href="copyright" class="translate" data-key="nav_copyright">Copyright</a>
+      <a href="about" class="translate" data-key="nav_why">About us</a>
     </div>
     <button class="more-btn" id="more-btn" aria-label="More menu">More &#9660;</button>
     <div class="more-dropdown" id="more-dropdown"></div>
@@ -206,10 +238,10 @@
 </nav>
 
 <main id="main" class="content">
-  <div style="text-align:center; margin-bottom:3rem;">
+  <div class="about-intro">
     <span style="display:inline-block; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-green); border:1px solid rgba(0,255,157,0.25); border-radius:999px; padding:0.32rem 0.8rem; margin-bottom:1.2rem;">Who We Are</span>
     <h1>Built by creators.<br>For creators.</h1>
-    <p style="font-size:1.08rem; max-width:740px; margin:0 auto; color:var(--text-soft); line-height:1.75;">Maxcren Music Services was built to solve a specific problem: independent artists often choose between expensive studios and mediocre online mastering. Neither feels right. We created a third path — professional, ethical, and artist-centered. We focus on three connected pillars with equal depth: audio mastering, mixing plus mastering, and copyright filing support. The mission is straightforward: help artists ship records that compete sonically with professionally released music, while protecting their legal rights, without the upfront cost, time pressure, or algorithmic shortcuts.</p>
+    <p style="font-size:1.08rem; max-width:740px; margin:0 auto; color:var(--text-soft); line-height:1.75;">Maxcren Music Services was started to solve a specific problem: independent artists often choose between expensive studios and mediocre online mastering. Neither feels right. We created a third path — professional, ethical, and artist-centered. We focus on three connected pillars with equal depth: audio mastering, mixing and mastering combined, and copyright filing. The mission is straightforward: help artists ship records that compete sonically with professionally released music, while protecting their legal rights, without the upfront cost, time pressure, or algorithmic shortcuts.</p>
   </div>
 
   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1.2rem; margin:2.1rem 0 3.2rem;">
@@ -235,14 +267,14 @@
 
   <h2>How We Work</h2>
   <p>Every project starts with context: genre, goals, references, and release plans. Instead of dropping your music into a rigid template, we tailor the process to your intent and distribution strategy. We keep communication direct, revisions open, and decisions transparent so you always know why a change is being made.</p>
-  <p>Across all services, the standards stay the same: no upfront payment, clear deliverables, and practical guidance before and after final delivery. Whether you need one final master, a full mix and master package, or filing support, the workflow is designed to feel professional without becoming complicated.</p>
+  <p>Across all services, the standards stay the same: clear deliverables, practical guidance, and a defined billing path. Fixed-price single-song audio work moves into secure payment after upload, while larger bundles or filing reviews are confirmed by scope before the final billing step.</p>
 
   <h2>Service Breakdown: Mastering</h2>
   <p>Mastering is the final technical filter between your mix and the world. It's not about making music "loud" — it's about making your mix transparent, translatable, and competitive. We ensure your track performs well on Spotify's loudness normalization, punches on big speakers, and feels intimate on headphones all at the same time.</p>
   <p>The process begins with a full critical listen of your mix in our treated monitoring environment. We identify where the mix sits tonally, check for phase issues, evaluate stereo width, and note any dynamic inconsistencies. From there, we apply surgical processing: EQ shaping, multiband compression, limiting, and metering calibration to loudness standards like LUFS targets for streaming.</p>
   <p>You get multiple revision rounds at no extra cost. The goal is not our idea of perfect — it's your satisfaction. If the master doesn't feel right after your first listen, we adjust. 1 free revision without subscription, 3 with subscription means we keep working until the outcome matches your vision.</p>
-  <p>Deliverables are prepared for every modern format: streaming masters, mastered for iTunes, vinyl-ready premaster files, and spatial audio versions when applicable. We provide metadata guidance so your release reaches distributors correctly and your work gets tagged properly across platforms.</p>
-  <div style="margin:1.2rem 0 2.6rem;">
+  <p>Deliverables focus on what the site currently supports in the working flow: release-ready WAV files, technical notes when your mix needs changes, and revision feedback that keeps the release process organized instead of vague.</p>
+  <div class="section-action">
     <a href="mixing-mastering" class="btn btn-submit" style="text-decoration:none;">Open Mastering Packages</a>
   </div>
 
@@ -250,8 +282,8 @@
   <p>Mixing plus mastering is the full journey: from raw stems to release-ready master in one cohesive workflow. We start by importing your stems, establishing gain structure, and building a clear foundation for every element. Vocals sit properly in the stereo field, low-end stays tight and controlled, and each instrument has space without clashing.</p>
   <p>The mixing phase includes critical element balance, compression and EQ for clarity and tone, panning and delay for depth, and automation for dynamic interest. We listen for frequency buildup, phase alignment, and dynamic consistency. The goal is not over-polishing — it's clarity, energy, and intent.</p>
   <p>Once you approve the mix, we transition to mastering without losing context. We already know the source material, the arrangement, and your aesthetic. This continuity means the master is built specifically for your mix, not applied generically afterward. The result is cohesion and confidence across every listening platform.</p>
-  <p>Like our mastering service, mixing plus mastering includes 1 free revision without subscription, 3 with subscription until you are satisfied. You also get stem export options, DDP files, and format variations so you can adapt your release to different platforms without starting over.</p>
-  <div style="margin:1.2rem 0 2.6rem;">
+  <p>Like our mastering service, mixing plus mastering includes 1 free revision without subscription, 3 with subscription until you are satisfied. The working product focuses on refined mixes, final release masters, and a structured revision flow rather than extra format promises that are not part of the current booking flow.</p>
+  <div class="section-action">
     <a href="mixing-mastering" class="btn btn-submit" style="text-decoration:none;">Compare Mixing + Mastering Plans</a>
   </div>
 
@@ -260,14 +292,14 @@
   <p>We handle the administrative foundation. We review your song metadata, clarify ownership for any co-writers or producers, identify the correct filing category (sound recording vs. composition vs. both), and guide the entire eCO submission process. If you have group registrations or compilations, we know the strategies that save money and time.</p>
   <p>The result is a registered certificate from the U.S. Copyright Office that protects your work and establishes a clear ownership record. This matters when licensing, sampling negotiations, or dispute resolution comes up later. Your music deserves the same legal foundation as any major label release.</p>
   <p>Filing can also bundle with audio work: if you use Maxcren for both mixing/mastering and copyright filing, you get a 20% discount on the filing fee. It's a natural pairing — your release sounds right and is legally protected.</p>
-  <div style="margin:1.2rem 0 2.6rem;">
+  <div class="section-action">
     <a href="copyright" class="btn btn-submit" style="text-decoration:none;">Start Copyright Filing</a>
   </div>
 
   <h2>Why Artists Stay With Us</h2>
   <p>Artists stay because the experience is professional without feeling corporate. Every project gets individual attention. You are not a ticket number in a queue or a Spotify stream statistic. We remember your last release, your mixing preferences, your genre conventions, and your deadlines. Continuity matters.</p>
   <p>We also stay honest about limitations. If a track doesn't translate well, we will tell you before mastering instead of mastering over a problem. If a mix needs a different approach, we suggest it. Some tracks need more healing; others need surgical restraint. We adapt instead of applying a formula.</p>
-  <p>Pricing is transparent. No surprise fees, no hidden revision caps, no "upgrades" pushed at the last minute. What we quote is what you pay. If your project needs more time than expected, we absorb it instead of billing overages.</p>
+  <p>Pricing is transparent. No surprise fees, no hidden revision caps, and no package changes slipped in at the last minute. Fixed-price single-song work stays clear up front, and larger bundles or more involved filing cases are quoted by scope before billing.</p>
   <p>Our role is not just to process audio or handle paperwork. It is to help you ship releases that compete sonically with professional records, protect your rights legally, and build confidence in your release process release after release.</p>
 
   <div style="background:linear-gradient(135deg, rgba(255,45,85,0.07) 0%, rgba(0,255,157,0.07) 100%); border:1px solid #2a2a2a; border-radius:16px; padding:2.4rem; text-align:center; margin-top:2.2rem;">
@@ -294,16 +326,16 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.
+        Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.
       </p>
 
       <!-- Newsletter Subscription -->
       <div style="margin-top:2.5rem;">
         <h4 style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
-        <p style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
+        <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get the latest updates on our services and music production tips.
         </p>
-        <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
           <input
             type="email"
             id="footer-newsletter-email"
@@ -327,7 +359,7 @@
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">HELP & SUPPORT</h4>
         <ul style="list-style:none; padding:0; margin:0;">
-          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link footer-support-email">support@maxcren.com</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
           <li><a href="FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
         </ul>
@@ -434,7 +466,7 @@
       footer_contact: "Contact",
       footer_mixing: "Audio Mixing & Mastering",
       footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professional mastering by Maxcren Music Services. 1 free revision without subscription, 3 with subscription, no upfront payment.",      learn_h1: "Why Professional Mastering Matters",
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",      footer_tagline: "Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.",      learn_h1: "Why Professional Mastering Matters",
       learn_p1: "In today\u2019s streaming-dominated music landscape, where millions of tracks compete for listener attention, the difference between a good recording and a truly impactful release often comes down to one critical step: professional mastering.",
       learn_p2: "Many artists invest significant time and resources in writing, performing, and mixing their music\u2014yet overlook mastering, assuming it\u2019s optional or that automated tools suffice. This is a costly mistake. Professional mastering is not a luxury; it\u2019s essential for achieving the polish, competitiveness, and emotional resonance that modern audiences expect.",
       learn_h2_1: "What Is Mixing and Mastering\u2014and Why the Distinction Matters",

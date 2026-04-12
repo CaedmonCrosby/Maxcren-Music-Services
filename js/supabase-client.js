@@ -23,6 +23,34 @@ function getAuthRedirectUrl() {
   return authRedirectUrl || `${window.location.origin}/auth`;
 }
 
+function shouldFallbackToSupabaseAuthReset(error) {
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    message.includes("failed to send a request to the edge function") ||
+    message.includes("failed to fetch") ||
+    message.includes("functionsfetcherror")
+  );
+}
+
+async function invokeCustomPasswordReset(email, redirectUrl) {
+  const { data, error } = await supabase.functions.invoke("send-password-reset-email", {
+    body: {
+      email,
+      redirectTo: redirectUrl,
+    },
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data || { ok: true };
+}
+
 if (!config.url || !config.anonKey) {
   throw new Error("Missing Supabase configuration. Ensure js/supabase-env.js loads first.");
 }
@@ -167,11 +195,7 @@ export async function signInWithEmail({ email, password }) {
 }
 
 export async function requestPasswordResetEmail(email) {
-  const redirectUrl = getAuthRedirectUrl();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: redirectUrl,
-  });
-  if (error) throw error;
+  return resetPasswordForEmail(email);
 }
 
 export async function signOut() {
@@ -420,8 +444,23 @@ export async function subscribeNewsletterAnonymous(email) {
 }
 
 export async function resetPasswordForEmail(email) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!normalizedEmail) {
+    throw new Error("Email is required.");
+  }
+
   const redirectUrl = getAuthRedirectUrl();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+
+  try {
+    await invokeCustomPasswordReset(normalizedEmail, redirectUrl);
+    return true;
+  } catch (error) {
+    if (!shouldFallbackToSupabaseAuthReset(error)) {
+      throw error;
+    }
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
     redirectTo: redirectUrl,
   });
   if (error) throw error;

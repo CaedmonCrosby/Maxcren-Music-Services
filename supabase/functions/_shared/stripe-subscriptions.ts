@@ -321,14 +321,14 @@ export async function resolvePortalConfigurationId(stripe: Stripe, siteUrl: stri
 
     const createdConfiguration = await stripe.billingPortal.configurations.create({
       name: "Maxcren Account Settings",
-      default_return_url: `${siteUrl}/account-settings.html`,
+      default_return_url: `${siteUrl}/account-settings`,
       metadata: {
         integration: "maxcren-account-settings",
       },
       business_profile: {
         headline: "Manage your Maxcren subscription and billing details.",
-        privacy_policy_url: `${siteUrl}/privacy-policy.html`,
-        terms_of_service_url: `${siteUrl}/terms-of-service.html`,
+        privacy_policy_url: `${siteUrl}/privacy-policy`,
+        terms_of_service_url: `${siteUrl}/terms-of-service`,
       },
       features: {
         customer_update: {
