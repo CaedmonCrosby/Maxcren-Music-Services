@@ -3061,16 +3061,16 @@
 <script src="js/supabase-env.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
-<script src="https://js.stripe.com/v3/"></script>
 <script type="module">
 import { initPublicRequestSubmission } from "./js/public-request-submit.js";
-import { assertStripePaymentReady, openStripePaymentModal } from "./js/stripe-payment-modal.js";
 import { getSession, supabase } from "./js/supabase-client.js";
 
 const PAID_MIXING_PLANS = {
   'Master Only': 27900,
   'Mix and Master': 39900,
 };
+
+const PAYMENT_DRAFT_HOLD_MS = 24 * 60 * 60 * 1000;
 
 function getMixingPagePath() {
   const pathname = window.location.pathname || '/mixing-mastering';
@@ -3153,12 +3153,6 @@ initPublicRequestSubmission({
   formSelector: 'form[name="mixing-mastering-submission"]',
   category: 'mixing',
   fileInputSelector: '#file-upload',
-  beforeUpload({ formData }) {
-    const selectedPlan = String(formData.get('selected-plan') || '').trim();
-    if (Object.prototype.hasOwnProperty.call(PAID_MIXING_PLANS, selectedPlan)) {
-      assertStripePaymentReady();
-    }
-  },
   buildTitle(formData) {
     const songTitle = String(formData.get('song-title') || '').trim();
     const selectedPlan = String(formData.get('selected-plan') || '').trim();
@@ -3206,31 +3200,11 @@ initPublicRequestSubmission({
     const selectedPlan = String(formData.get('selected-plan') || '').trim();
     const bundleSelected = formData.get('bundle') != null;
     const isPaidPlan = Object.prototype.hasOwnProperty.call(PAID_MIXING_PLANS, selectedPlan);
-    const fullName = String(formData.get('fullname') || '').trim();
-    const email = String(formData.get('email') || '').trim();
 
     if (!selectedPlan) {
       await deleteAttachments(attachmentPaths);
       throw new Error('Select a package before continuing.');
     }
-
-    let draftRequestId = null;
-    const cleanupDraft = async () => {
-      if (draftRequestId) {
-        await supabase
-          .from('service_requests')
-          .delete()
-          .eq('id', draftRequestId)
-          .eq('user_id', session.user.id)
-          .eq('status', isPaidPlan ? 'pending_payment' : 'pending_approval');
-      }
-
-      if (attachmentPaths.length > 0) {
-        await deleteAttachments(attachmentPaths);
-      }
-
-      draftRequestId = null;
-    };
 
     try {
       const createdRequest = await createPortalRequest({
@@ -3241,9 +3215,14 @@ initPublicRequestSubmission({
         status: isPaidPlan ? 'pending_payment' : 'pending_approval',
         notify_by_email: notifyByEmail,
         attachment_paths: attachmentPaths,
+        payment_plan_code: selectedPlan,
+        payment_bundle_requested: bundleSelected,
+        payment_amount_cents: isPaidPlan ? PAID_MIXING_PLANS[selectedPlan] : null,
+        payment_currency: 'usd',
+        payment_expires_at: isPaidPlan ? new Date(Date.now() + PAYMENT_DRAFT_HOLD_MS).toISOString() : null,
       });
 
-      draftRequestId = createdRequest?.id || null;
+      const draftRequestId = createdRequest?.id || null;
 
       if (!draftRequestId) {
         throw new Error('Unable to create your mixing request.');
@@ -3265,44 +3244,13 @@ initPublicRequestSubmission({
           };
       }
 
-      const { data, error } = await supabase.functions.invoke('create-mixing-checkout', {
-        body: {
-          request_id: draftRequestId,
-          plan: selectedPlan,
-          bundle: bundleSelected,
-        },
-      });
-
-      if (error) {
-        throw new Error(error.message || 'Unable to prepare the Stripe payment form.');
-      }
-
-      const clientSecret = String(data?.client_secret || '').trim();
-      if (!clientSecret) {
-        throw new Error('Stripe payment details were not returned.');
-      }
-
-      const returnUrl = getMixingPaymentReturnUrl(draftRequestId, bundleSelected);
-
-      openStripePaymentModal({
-        clientSecret,
-        amount: Number(data?.amount || 0),
-        currency: String(data?.currency || 'usd'),
-        title: `${selectedPlan} payment`,
-        description: 'Your files are uploaded. Enter payment details to submit this mixing/mastering request.',
-        confirmLabel: 'Submit payment',
-        billingDetails: {
-          name: fullName || undefined,
-          email: email || undefined,
-        },
-        returnUrl,
-        successUrlBuilder(paymentIntentId) {
-          return `${returnUrl}&payment_intent=${encodeURIComponent(paymentIntentId)}&redirect_status=succeeded`;
-        },
-        onCancel: cleanupDraft,
-      });
+      return {
+        redirectTo: `/payment?request_id=${encodeURIComponent(draftRequestId)}`,
+      };
     } catch (error) {
-      await cleanupDraft();
+      if (attachmentPaths.length > 0) {
+        await deleteAttachments(attachmentPaths);
+      }
       throw error;
     }
   },

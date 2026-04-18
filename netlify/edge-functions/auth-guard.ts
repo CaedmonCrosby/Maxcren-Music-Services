@@ -89,5 +89,5 @@ export default async function handler(
   return context.next();
 }
 
-// Apply this guard to both protected pages (with and without .html for Netlify Pretty URLs)
-export const config = { path: ["/admin.html", "/dashboard.html", "/account-settings.html", "/admin", "/dashboard", "/account-settings"] };
+// Apply this guard to all protected customer portal pages (with and without .html for Netlify Pretty URLs)
+export const config = { path: ["/admin.html", "/dashboard.html", "/account-settings.html", "/payment.html", "/admin", "/dashboard", "/account-settings", "/payment"] };

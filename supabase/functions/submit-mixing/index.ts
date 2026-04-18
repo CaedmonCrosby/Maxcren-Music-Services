@@ -100,7 +100,7 @@ Deno.serve(async (request: Request) => {
 
     const { data: requestRow, error: requestError } = await admin
       .from("service_requests")
-      .select("id, user_id, status, description, category")
+      .select("id, user_id, status, description, category, payment_intent_id")
       .eq("id", payload.request_id)
       .eq("user_id", userData.user.id)
       .single();
@@ -113,6 +113,17 @@ Deno.serve(async (request: Request) => {
     }
 
     if (requestRow.status !== "pending_payment") {
+      const existingPaymentIntentId = String(requestRow.payment_intent_id || "").trim();
+      if (
+        existingPaymentIntentId === payload.payment_intent_id
+        && ["pending_approval", "active", "completed"].includes(String(requestRow.status || ""))
+      ) {
+        return new Response(JSON.stringify({ ok: true, request_id: requestRow.id, already_finalized: true }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       return new Response(JSON.stringify({ error: "Request is not awaiting payment." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -126,14 +137,23 @@ Deno.serve(async (request: Request) => {
       `Stripe amount received: ${paymentIntent.amount_received || paymentIntent.amount || 0}`,
     ].filter(Boolean).join("\n");
 
-    const { error: updateError } = await admin
+    const { data: updatedRequest, error: updateError } = await admin
       .from("service_requests")
       .update({
         status: "pending_approval",
         description: paymentNote,
+        payment_intent_id: paymentIntent.id,
+        payment_amount_cents: paymentIntent.amount_received || paymentIntent.amount || null,
+        payment_currency: paymentIntent.currency || "usd",
+        payment_last_error: null,
+        payment_expires_at: null,
+        payment_finalized_at: new Date().toISOString(),
       })
       .eq("id", requestRow.id)
-      .eq("user_id", userData.user.id);
+      .eq("user_id", userData.user.id)
+      .eq("status", "pending_payment")
+      .select("id")
+      .maybeSingle();
 
     if (updateError) {
       return new Response(JSON.stringify({ error: updateError.message || "Unable to finalize the request." }), {
@@ -142,7 +162,36 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    await triggerNotification(requestRow.id);
+    if (!updatedRequest?.id) {
+      const { data: latestRequest } = await admin
+        .from("service_requests")
+        .select("id, status, payment_intent_id")
+        .eq("id", requestRow.id)
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+
+      if (
+        latestRequest?.id
+        && String(latestRequest.payment_intent_id || "").trim() === paymentIntent.id
+        && ["pending_approval", "active", "completed"].includes(String(latestRequest.status || ""))
+      ) {
+        return new Response(JSON.stringify({ ok: true, request_id: latestRequest.id, already_finalized: true }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      return new Response(JSON.stringify({ error: "Unable to finalize the request." }), {
+        status: 409,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    try {
+      await triggerNotification(requestRow.id);
+    } catch (notificationError) {
+      console.warn("notify-new-submission failed after mixing payment finalization.", notificationError);
+    }
 
     return new Response(JSON.stringify({ ok: true, request_id: requestRow.id }), {
       status: 200,

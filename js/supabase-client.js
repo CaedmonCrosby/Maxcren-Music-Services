@@ -81,7 +81,7 @@ export async function getSession() {
 }
 
 export async function requireAuth(redirectTo = "/auth") {
-  const session = await getSession();
+  let session = await getSession();
   if (!session) {
     const pathname = window.location.pathname || "/dashboard";
     let normalizedPath = pathname === "/"
@@ -98,14 +98,18 @@ export async function requireAuth(redirectTo = "/auth") {
     return null;
   }
 
-  // Refresh the session to ensure it's valid
+  // Refresh so every downstream consumer (and the sb-access-token cookie)
+  // works with a non-expired access token.
   try {
-    await supabase.auth.refreshSession({
+    const { data } = await supabase.auth.refreshSession({
       refresh_token: session.refresh_token,
     });
+    if (data?.session) {
+      session = data.session;
+      syncAccessTokenCookie(session);
+    }
   } catch (refreshError) {
     console.warn("Session refresh failed in requireAuth:", refreshError.message);
-    // If refresh fails, proceed with current session
   }
 
   return session;

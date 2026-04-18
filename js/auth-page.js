@@ -1,4 +1,4 @@
-import { getSession, onAuthEvent, resetPasswordForEmail, signInWithEmail, signUpWithEmail, updateUserPassword } from "./supabase-client.js";
+import { getSession, onAuthEvent, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -19,7 +19,8 @@ const tabsContainer = document.querySelector(".tabs");
 let isRecoveryFlow = false;
 let redirectInProgress = false;
 let autoRedirectSuppressed = false;
-const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token=";
+let authSubmissionInProgress = false;
+const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token";
 const RECENT_REDIRECT_KEY = "auth:recent-redirect";
 const RECENT_REDIRECT_WINDOW_MS = 8000;
 
@@ -80,16 +81,34 @@ function hasRecentRedirectTarget(targetPath) {
   }
 }
 
-async function waitForAccessTokenCookie(timeoutMs = 1800) {
+function getAccessTokenCookieValue() {
+  const prefix = `${ACCESS_TOKEN_COOKIE_NAME}=`;
+  const cookies = document.cookie ? document.cookie.split(";") : [];
+
+  for (const rawCookie of cookies) {
+    const cookie = rawCookie.trim();
+    if (cookie.startsWith(prefix)) {
+      return decodeURIComponent(cookie.slice(prefix.length));
+    }
+  }
+
+  return "";
+}
+
+async function waitForAccessTokenCookie(accessToken, timeoutMs = 1800) {
+  if (!accessToken) {
+    return false;
+  }
+
   const startedAt = Date.now();
   while (Date.now() - startedAt < timeoutMs) {
-    if (document.cookie.includes(ACCESS_TOKEN_COOKIE_NAME)) {
+    if (getAccessTokenCookieValue() === accessToken) {
       return true;
     }
     await new Promise((resolve) => window.setTimeout(resolve, 50));
   }
 
-  return document.cookie.includes(ACCESS_TOKEN_COOKIE_NAME);
+  return getAccessTokenCookieValue() === accessToken;
 }
 
 function setMessage(element, message) {
@@ -169,7 +188,7 @@ function getNextPath() {
   return sanitizeNextPath(params.get("next"));
 }
 
-async function redirectToNextPath() {
+async function redirectToNextPath(sessionOverride = null) {
   if (isRecoveryFlow || redirectInProgress || autoRedirectSuppressed) {
     return;
   }
@@ -179,12 +198,34 @@ async function redirectToNextPath() {
     return;
   }
 
+  let session = sessionOverride || await getSession();
+  if (!session?.access_token) {
+    suppressAutoRedirect("Sign-in succeeded, but your session was not ready for redirect. Try again in a moment.");
+    return;
+  }
+
+  // Refresh the session so the access-token cookie carries a non-expired JWT.
+  // Without this the edge-function auth guard sees the stale cookie, redirects
+  // back here, and the page enters an infinite reload loop.
+  try {
+    const { data, error } = await supabase.auth.refreshSession({
+      refresh_token: session.refresh_token,
+    });
+    if (error || !data?.session) {
+      // Refresh token is dead — user must re-authenticate.
+      suppressAutoRedirect("Your session has expired. Please sign in again.");
+      return;
+    }
+    session = data.session;
+  } catch {
+    suppressAutoRedirect("Your session has expired. Please sign in again.");
+    return;
+  }
+
   redirectInProgress = true;
-  const cookieReady = await waitForAccessTokenCookie();
+  const cookieReady = await waitForAccessTokenCookie(session.access_token);
   if (!cookieReady) {
-    redirectInProgress = false;
-    clearRecentRedirectTarget();
-    setMessage(loginError, "Sign-in succeeded, but access to your account is still syncing. Wait a moment and try again.");
+    suppressAutoRedirect("Sign-in succeeded, but access to your account is still syncing. Wait a moment and try again.");
     return;
   }
 
@@ -241,7 +282,7 @@ async function redirectIfLoggedIn() {
       return;
     }
 
-    await redirectToNextPath();
+    await redirectToNextPath(session);
     return;
   }
 
@@ -260,13 +301,16 @@ async function handleLogin(event) {
   const password = String(formData.get("password") || "");
 
   try {
+    authSubmissionInProgress = true;
     clearRecentRedirectTarget();
     autoRedirectSuppressed = false;
-    await signInWithEmail({ email, password });
+    const result = await signInWithEmail({ email, password });
     setMessage(loginSuccess, "Login successful. Redirecting...");
-    await redirectToNextPath();
+    await redirectToNextPath(result?.session || null);
   } catch (error) {
     setMessage(loginError, error.message || "Login failed. Please try again.");
+  } finally {
+    authSubmissionInProgress = false;
   }
 }
 
@@ -335,11 +379,12 @@ async function handleSignup(event) {
   const referralCode = localStorage.getItem('referralCode');
 
   try {
+    authSubmissionInProgress = true;
     autoRedirectSuppressed = false;
     const result = await signUpWithEmail({ email, password, username, referralCode });
 
     if (result.session) {
-      redirectToNextPath();
+      await redirectToNextPath(result.session);
       return;
     }
 
@@ -350,6 +395,8 @@ async function handleSignup(event) {
     signupForm.reset();
   } catch (error) {
     setMessage(signupError, error.message || "Signup failed. Please try again.");
+  } finally {
+    authSubmissionInProgress = false;
   }
 }
 
@@ -394,11 +441,12 @@ function init() {
     if (event === "PASSWORD_RECOVERY") {
       showResetPanel();
     } else if (event === "SIGNED_OUT") {
+      authSubmissionInProgress = false;
       redirectInProgress = false;
       autoRedirectSuppressed = false;
       clearRecentRedirectTarget();
-    } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress) {
-      redirectToNextPath().catch((error) => {
+    } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
+      redirectToNextPath(session).catch((error) => {
         setMessage(loginError, error.message || "Unable to finish sign-in.");
       });
     }

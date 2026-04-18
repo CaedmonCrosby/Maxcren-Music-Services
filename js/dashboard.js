@@ -402,6 +402,18 @@ function createAttachmentControls(requestOrValue) {
   return wrapper;
 }
 
+function createResumePaymentLink(request) {
+  if (!request?.id || request.status !== "pending_payment") {
+    return null;
+  }
+
+  const link = document.createElement("a");
+  link.className = "text-button request-payment-link";
+  link.href = `/payment?request_id=${encodeURIComponent(request.id)}`;
+  link.textContent = "Resume payment";
+  return link;
+}
+
 function createCopyrightRecordUploadControls(request) {
   if (!canUploadCopyrightRecord(request)) {
     return null;
@@ -431,6 +443,11 @@ function createRequestAttachmentControls(request) {
   const wrapper = document.createElement("div");
   wrapper.className = "request-attachment-stack";
   wrapper.appendChild(createAttachmentControls(request));
+
+  const resumePaymentLink = createResumePaymentLink(request);
+  if (resumePaymentLink) {
+    wrapper.appendChild(resumePaymentLink);
+  }
 
   const uploadControls = createCopyrightRecordUploadControls(request);
   if (uploadControls) {
@@ -533,6 +550,7 @@ function renderStatusSummary(requests) {
   if (!elements.statusCounts) return;
 
   const counts = {
+    pending_payment: 0,
     active: 0,
     pending_approval: 0,
     completed: 0,

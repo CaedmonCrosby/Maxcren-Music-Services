@@ -1,0 +1,483 @@
+// @ts-nocheck
+import Stripe from "npm:stripe@16.12.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders, jsonResponse } from "../_shared/stripe-subscriptions.ts";
+import {
+  archiveAndDeletePaymentDraft,
+  descriptionFieldIsYes,
+  extractKnownPlanFromTitle,
+  getDescriptionFieldValue,
+  getDraftExpiryIso,
+  isDraftExpired,
+} from "../_shared/service-payment-drafts.ts";
+
+interface SessionPayload {
+  request_id: number;
+}
+
+const MIXING_PLAN_PRICES: Record<string, number> = {
+  "Master Only": 27900,
+  "Mix and Master": 39900,
+};
+
+const COPYRIGHT_PLAN_PRICES: Record<string, number> = {
+  Basic: 9900,
+  Standard: 14900,
+  Premium: 19900,
+};
+
+const BUNDLE_ELIGIBLE_PLAN = "Standard";
+const BUNDLE_DISCOUNT_RATE = 0.2;
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("STRIPE_SECRET-KEY") || "";
+
+const admin = createClient(supabaseUrl, serviceRoleKey);
+const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
+
+function getCategoryLabel(category: string) {
+  if (category === "mixing") {
+    return "Mixing / Mastering";
+  }
+
+  if (category === "copyright") {
+    return "Copyright Registration";
+  }
+
+  return "Service Payment";
+}
+
+function getOriginRedirectUrl(category: string) {
+  if (category === "mixing") {
+    return "/mixing-mastering";
+  }
+
+  if (category === "copyright") {
+    return "/copyright";
+  }
+
+  return "/dashboard";
+}
+
+function getFinalizeFunctionName(category: string) {
+  if (category === "mixing") {
+    return "submit-mixing";
+  }
+
+  return "submit-copyright";
+}
+
+function getSuccessRedirectUrl(requestId: number, category: string, bundleRequested: boolean) {
+  if (category === "mixing") {
+    return bundleRequested
+      ? `/copyright?plan=standard&bundle=1&source_request_id=${encodeURIComponent(requestId)}#registration-form`
+      : "/dashboard?success=mixing-submitted";
+  }
+
+  return "/dashboard?success=copyright-submitted";
+}
+
+function canReusePaymentIntent(paymentIntent: Stripe.PaymentIntent | null, requestRow: Record<string, unknown>, userId: string, sessionData: Record<string, unknown>) {
+  if (!paymentIntent) {
+    return false;
+  }
+
+  const metadata = paymentIntent.metadata || {};
+  if (
+    String(metadata.request_id || "") !== String(requestRow.id) ||
+    String(metadata.user_id || "") !== userId ||
+    String(metadata.category || "") !== String(requestRow.category || "") ||
+    String(metadata.plan || "") !== String(sessionData.plan_code || "") ||
+    String(metadata.bundle || "0") !== (sessionData.bundle_requested ? "1" : "0") ||
+    String(metadata.bundle_source_request_id || "") !== String(sessionData.bundle_source_request_id || "")
+  ) {
+    return false;
+  }
+
+  if (Number(paymentIntent.amount || 0) !== Number(sessionData.amount_cents || 0)) {
+    return false;
+  }
+
+  if (String(paymentIntent.currency || "").toLowerCase() !== String(sessionData.currency || "usd").toLowerCase()) {
+    return false;
+  }
+
+  return [
+    "requires_payment_method",
+    "requires_confirmation",
+    "requires_action",
+    "processing",
+    "succeeded",
+  ].includes(String(paymentIntent.status || ""));
+}
+
+async function cancelPaymentIntentIfPossible(paymentIntentId: string) {
+  if (!stripe || !paymentIntentId) {
+    return;
+  }
+
+  try {
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    if (["requires_payment_method", "requires_confirmation", "requires_action", "processing"].includes(String(paymentIntent.status || ""))) {
+      await stripe.paymentIntents.cancel(paymentIntentId);
+    }
+  } catch (error) {
+    console.warn("Unable to cancel previous payment intent.", error);
+  }
+}
+
+async function loadBundleSourceRequest(userId: string, bundleSourceRequestId: number) {
+  const { data, error } = await admin
+    .from("service_requests")
+    .select("id, user_id, category, status, description, payment_bundle_requested")
+    .eq("id", bundleSourceRequestId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message || "Unable to verify the linked mixing request for bundle pricing.");
+  }
+
+  return data;
+}
+
+async function resolveCopyrightBundle(requestRow: Record<string, unknown>, userId: string, normalizedPlan: string) {
+  const bundleRequested = Boolean(requestRow.payment_bundle_requested)
+    || descriptionFieldIsYes(requestRow.description, "Bundle pricing requested");
+  const bundleSourceRequestId = Number(requestRow.bundle_source_request_id || getDescriptionFieldValue(requestRow.description, "Bundle source mixing request id") || 0);
+
+  if (!bundleRequested) {
+    return {
+      bundle_requested: false,
+      bundle_applied: false,
+      bundle_source_request_id: null,
+    };
+  }
+
+  if (normalizedPlan !== BUNDLE_ELIGIBLE_PLAN) {
+    throw new Error("Bundle pricing only applies to the Standard copyright package.");
+  }
+
+  if (!bundleSourceRequestId) {
+    throw new Error("Bundle pricing requires the linked mixing/mastering request.");
+  }
+
+  const bundleSourceRequest = await loadBundleSourceRequest(userId, bundleSourceRequestId);
+  if (!bundleSourceRequest || bundleSourceRequest.category !== "mixing") {
+    throw new Error("The linked mixing/mastering request could not be verified for bundle pricing.");
+  }
+
+  if (["pending_payment", "cancelled"].includes(String(bundleSourceRequest.status || ""))) {
+    throw new Error("Bundle pricing becomes available after the linked mixing/mastering request is fully saved.");
+  }
+
+  const sourceBundleSelected = Boolean(bundleSourceRequest.payment_bundle_requested)
+    || descriptionFieldIsYes(bundleSourceRequest.description, "Bundle selected");
+  if (!sourceBundleSelected) {
+    throw new Error("The linked mixing/mastering request was not submitted with bundle pricing enabled.");
+  }
+
+  const { data: priorBundleRequest, error: priorBundleError } = await admin
+    .from("service_requests")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("category", "copyright")
+    .eq("payment_bundle_requested", true)
+    .eq("bundle_source_request_id", bundleSourceRequestId)
+    .neq("id", requestRow.id)
+    .not("status", "eq", "cancelled")
+    .limit(1)
+    .maybeSingle();
+
+  if (priorBundleError) {
+    throw new Error(priorBundleError.message || "Unable to verify existing bundle redemptions.");
+  }
+
+  if (priorBundleRequest?.id) {
+    throw new Error("This mixing/mastering bundle has already been used for a copyright checkout.");
+  }
+
+  return {
+    bundle_requested: true,
+    bundle_applied: true,
+    bundle_source_request_id: bundleSourceRequestId,
+  };
+}
+
+async function resolveSessionData(requestRow: Record<string, unknown>, userId: string) {
+  const category = String(requestRow.category || "").trim().toLowerCase();
+  const currency = String(requestRow.payment_currency || "usd").trim().toLowerCase() || "usd";
+
+  if (category === "mixing") {
+    const knownPlans = Object.keys(MIXING_PLAN_PRICES);
+    const planCode = String(requestRow.payment_plan_code || "").trim()
+      || extractKnownPlanFromTitle(requestRow.title, knownPlans)
+      || getDescriptionFieldValue(requestRow.description, "Selected plan");
+
+    if (!MIXING_PLAN_PRICES[planCode]) {
+      throw new Error("This mixing request does not have a valid fixed-price plan saved for checkout.");
+    }
+
+    const bundleRequested = Boolean(requestRow.payment_bundle_requested)
+      || descriptionFieldIsYes(requestRow.description, "Bundle selected");
+    const amountCents = Number(requestRow.payment_amount_cents || MIXING_PLAN_PRICES[planCode]);
+
+    return {
+      category,
+      category_label: getCategoryLabel(category),
+      plan_code: planCode,
+      amount_cents: amountCents,
+      currency,
+      bundle_requested: bundleRequested,
+      bundle_applied: false,
+      bundle_source_request_id: null,
+      finalize_function: getFinalizeFunctionName(category),
+      success_redirect_url: getSuccessRedirectUrl(Number(requestRow.id || 0), category, bundleRequested),
+      cancel_redirect_url: getOriginRedirectUrl(category),
+    };
+  }
+
+  if (category === "copyright") {
+    const knownPlans = Object.keys(COPYRIGHT_PLAN_PRICES);
+    const planCode = String(requestRow.payment_plan_code || "").trim()
+      || extractKnownPlanFromTitle(requestRow.title, knownPlans);
+
+    if (!COPYRIGHT_PLAN_PRICES[planCode]) {
+      throw new Error("This copyright request does not have a valid pricing plan saved for checkout.");
+    }
+
+    const bundleState = await resolveCopyrightBundle(requestRow, userId, planCode);
+    const baseAmount = COPYRIGHT_PLAN_PRICES[planCode];
+    const fallbackAmount = bundleState.bundle_applied
+      ? Math.round(baseAmount * (1 - BUNDLE_DISCOUNT_RATE))
+      : baseAmount;
+    const amountCents = Number(requestRow.payment_amount_cents || fallbackAmount);
+
+    return {
+      category,
+      category_label: getCategoryLabel(category),
+      plan_code: planCode,
+      amount_cents: amountCents,
+      currency,
+      bundle_requested: bundleState.bundle_requested,
+      bundle_applied: bundleState.bundle_applied,
+      bundle_source_request_id: bundleState.bundle_source_request_id,
+      finalize_function: getFinalizeFunctionName(category),
+      success_redirect_url: getSuccessRedirectUrl(Number(requestRow.id || 0), category, false),
+      cancel_redirect_url: getOriginRedirectUrl(category),
+    };
+  }
+
+  throw new Error("Only mixing and copyright payment drafts are supported by the internal payment page right now.");
+}
+
+async function createPaymentIntent(requestRow: Record<string, unknown>, userData: Record<string, unknown>, sessionData: Record<string, unknown>, expiresAt: string) {
+  const paymentIntent = await stripe.paymentIntents.create({
+    amount: Number(sessionData.amount_cents || 0),
+    currency: String(sessionData.currency || "usd"),
+    payment_method_types: ["card"],
+    receipt_email: String(userData.email || "").trim() || undefined,
+    description: String(requestRow.title || `${sessionData.category_label} request`).trim(),
+    metadata: {
+      request_id: String(requestRow.id),
+      user_id: String(userData.id || ""),
+      category: String(sessionData.category || ""),
+      plan: String(sessionData.plan_code || ""),
+      bundle: sessionData.bundle_requested ? "1" : "0",
+      bundle_source_request_id: String(sessionData.bundle_source_request_id || ""),
+    },
+  });
+
+  if (!paymentIntent.client_secret) {
+    throw new Error("Stripe payment intent did not return a client secret.");
+  }
+
+  const { error: updateError } = await admin
+    .from("service_requests")
+    .update({
+      payment_plan_code: sessionData.plan_code,
+      payment_bundle_requested: sessionData.bundle_requested,
+      bundle_source_request_id: sessionData.bundle_source_request_id,
+      payment_amount_cents: sessionData.amount_cents,
+      payment_currency: sessionData.currency,
+      payment_intent_id: paymentIntent.id,
+      payment_attempt_count: Number(requestRow.payment_attempt_count || 0) + 1,
+      payment_last_error: null,
+      payment_expires_at: expiresAt,
+    })
+    .eq("id", requestRow.id)
+    .eq("user_id", requestRow.user_id);
+
+  if (updateError) {
+    throw new Error(updateError.message || "Unable to save the payment session details.");
+  }
+
+  return paymentIntent;
+}
+
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405, headers: corsHeaders });
+  }
+
+  try {
+    if (!supabaseUrl || !serviceRoleKey || !stripe) {
+      return jsonResponse({ error: "Missing Supabase or Stripe secrets." }, 500);
+    }
+
+    const authHeader = request.headers.get("Authorization") || "";
+    const jwt = authHeader.replace("Bearer ", "").trim();
+    if (!jwt) {
+      return jsonResponse({ error: "Missing bearer token." }, 401);
+    }
+
+    const { data: userData, error: userError } = await admin.auth.getUser(jwt);
+    if (userError || !userData?.user) {
+      return jsonResponse({ error: "Invalid token." }, 401);
+    }
+
+    const payload = (await request.json().catch(() => ({}))) as SessionPayload;
+    const requestId = Number(payload?.request_id || 0);
+    if (!requestId) {
+      return jsonResponse({ error: "request_id is required." }, 400);
+    }
+
+    const { data: requestRow, error: requestError } = await admin
+      .from("service_requests")
+      .select("id, user_id, title, category, description, status, attachment_paths, created_at, updated_at, payment_plan_code, payment_bundle_requested, bundle_source_request_id, payment_amount_cents, payment_currency, payment_intent_id, payment_attempt_count, payment_last_error, payment_expires_at, payment_finalized_at")
+      .eq("id", requestId)
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+
+    if (requestError) {
+      return jsonResponse({ error: requestError.message || "Unable to load this payment draft." }, 500);
+    }
+
+    if (!requestRow) {
+      return jsonResponse({ error: "Payment draft not found.", redirect_url: "/dashboard" }, 404);
+    }
+
+    if (String(requestRow.status || "") !== "pending_payment") {
+      return jsonResponse({
+        error: "This request is no longer awaiting payment.",
+        redirect_url: getSuccessRedirectUrl(Number(requestRow.id || 0), String(requestRow.category || ""), false),
+      }, 409);
+    }
+
+    const sessionData = await resolveSessionData(requestRow, userData.user.id);
+    const expiresAt = getDraftExpiryIso(requestRow);
+
+    let existingPaymentIntent = null;
+    if (requestRow.payment_intent_id) {
+      try {
+        existingPaymentIntent = await stripe.paymentIntents.retrieve(String(requestRow.payment_intent_id));
+      } catch (error) {
+        console.warn("Unable to retrieve stored payment intent.", error);
+      }
+    }
+
+    if (isDraftExpired({ ...requestRow, payment_expires_at: expiresAt })) {
+      if (existingPaymentIntent?.status === "succeeded") {
+        return jsonResponse({
+          ok: true,
+          payment_session: {
+            request_id: requestRow.id,
+            title: requestRow.title,
+            category: sessionData.category,
+            category_label: sessionData.category_label,
+            plan_code: sessionData.plan_code,
+            amount_cents: sessionData.amount_cents,
+            currency: sessionData.currency,
+            payment_intent_id: existingPaymentIntent.id,
+            payment_status: existingPaymentIntent.status,
+            client_secret: existingPaymentIntent.client_secret || null,
+            expires_at: expiresAt,
+            bundle_requested: sessionData.bundle_requested,
+            bundle_applied: sessionData.bundle_applied,
+            bundle_source_request_id: sessionData.bundle_source_request_id,
+            finalize_function: sessionData.finalize_function,
+            success_redirect_url: sessionData.success_redirect_url,
+            cancel_redirect_url: sessionData.cancel_redirect_url,
+          },
+        });
+      }
+
+      await cancelPaymentIntentIfPossible(String(requestRow.payment_intent_id || ""));
+      await archiveAndDeletePaymentDraft(admin, requestRow, "expired_after_hold_window");
+      return jsonResponse({
+        error: "This payment draft expired after 24 hours. Start a new request when you are ready.",
+        redirect_url: sessionData.cancel_redirect_url,
+        expired: true,
+      }, 410);
+    }
+
+    if (!requestRow.payment_expires_at) {
+      await admin
+        .from("service_requests")
+        .update({ payment_expires_at: expiresAt })
+        .eq("id", requestRow.id)
+        .eq("user_id", requestRow.user_id);
+    }
+
+    let paymentIntent = null;
+    if (canReusePaymentIntent(existingPaymentIntent, requestRow, userData.user.id, sessionData)) {
+      paymentIntent = existingPaymentIntent;
+
+      const nextLastError = existingPaymentIntent?.last_payment_error?.message || null;
+      if (
+        nextLastError !== requestRow.payment_last_error
+        || Number(requestRow.payment_amount_cents || 0) !== Number(sessionData.amount_cents || 0)
+      ) {
+        await admin
+          .from("service_requests")
+          .update({
+            payment_plan_code: sessionData.plan_code,
+            payment_bundle_requested: sessionData.bundle_requested,
+            bundle_source_request_id: sessionData.bundle_source_request_id,
+            payment_amount_cents: sessionData.amount_cents,
+            payment_currency: sessionData.currency,
+            payment_last_error: nextLastError,
+            payment_expires_at: expiresAt,
+          })
+          .eq("id", requestRow.id)
+          .eq("user_id", requestRow.user_id);
+      }
+    } else {
+      await cancelPaymentIntentIfPossible(String(requestRow.payment_intent_id || ""));
+      paymentIntent = await createPaymentIntent(requestRow, userData.user, sessionData, expiresAt);
+    }
+
+    return jsonResponse({
+      ok: true,
+      payment_session: {
+        request_id: requestRow.id,
+        title: requestRow.title,
+        category: sessionData.category,
+        category_label: sessionData.category_label,
+        plan_code: sessionData.plan_code,
+        amount_cents: sessionData.amount_cents,
+        currency: sessionData.currency,
+        payment_intent_id: paymentIntent?.id || requestRow.payment_intent_id || null,
+        payment_status: paymentIntent?.status || null,
+        client_secret: paymentIntent?.client_secret || null,
+        expires_at: expiresAt,
+        bundle_requested: sessionData.bundle_requested,
+        bundle_applied: sessionData.bundle_applied,
+        bundle_source_request_id: sessionData.bundle_source_request_id,
+        finalize_function: sessionData.finalize_function,
+        success_redirect_url: sessionData.success_redirect_url,
+        cancel_redirect_url: sessionData.cancel_redirect_url,
+        payment_last_error: paymentIntent?.last_payment_error?.message || requestRow.payment_last_error || null,
+      },
+    });
+  } catch (error) {
+    return jsonResponse({
+      error: error instanceof Error ? error.message : "Unexpected error",
+    }, 500);
+  }
+});

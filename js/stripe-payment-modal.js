@@ -4,6 +4,19 @@ let stripeClient = null;
 let modalRefs = null;
 let activePaymentModal = null;
 
+function canDismissActivePaymentModal() {
+  return Boolean(activePaymentModal) && !activePaymentModal.busy;
+}
+
+function showDismissBlockedMessage() {
+  if (!activePaymentModal?.busy || !modalRefs) {
+    return;
+  }
+
+  modalRefs.status.hidden = false;
+  modalRefs.status.textContent = "Payment is processing. Closing is disabled until Stripe responds.";
+}
+
 function ensureStyles() {
   if (document.getElementById(STYLE_ID)) {
     return;
@@ -106,10 +119,23 @@ function ensureStyles() {
     }
 
     .stripe-payment-element-shell {
+      position: relative;
+      min-height: 76px;
       padding: 1rem;
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stripe-payment-status {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .stripe-payment-status[hidden] {
+      display: none;
     }
 
     .stripe-payment-error {
@@ -220,6 +246,7 @@ function ensureModal() {
           <strong id="stripe-payment-amount">$0.00</strong>
         </div>
         <div class="stripe-payment-element-shell">
+          <p class="stripe-payment-status" id="stripe-payment-status">Loading secure payment form...</p>
           <div id="stripe-payment-element"></div>
         </div>
         <div class="stripe-payment-error" id="stripe-payment-error" hidden></div>
@@ -241,6 +268,7 @@ function ensureModal() {
     copy: overlay.querySelector("#stripe-payment-copy"),
     amount: overlay.querySelector("#stripe-payment-amount"),
     mount: overlay.querySelector("#stripe-payment-element"),
+    status: overlay.querySelector("#stripe-payment-status"),
     error: overlay.querySelector("#stripe-payment-error"),
     testNote: overlay.querySelector("#stripe-payment-test-note"),
     closeButton: overlay.querySelector(".stripe-payment-close"),
@@ -249,7 +277,7 @@ function ensureModal() {
   };
 
   const runCancel = async () => {
-    if (!activePaymentModal || activePaymentModal.busy) {
+    if (!canDismissActivePaymentModal()) {
       return;
     }
 
@@ -267,12 +295,48 @@ function ensureModal() {
 
   modalRefs.closeButton.addEventListener("click", runCancel);
   modalRefs.cancelButton.addEventListener("click", runCancel);
+  modalRefs.overlay.addEventListener("click", (event) => {
+    if (event.target !== modalRefs.overlay) {
+      return;
+    }
+
+    if (!canDismissActivePaymentModal()) {
+      showDismissBlockedMessage();
+      return;
+    }
+
+    void runCancel();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !activePaymentModal) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (!canDismissActivePaymentModal()) {
+      showDismissBlockedMessage();
+      return;
+    }
+
+    void runCancel();
+  });
+
   modalRefs.confirmButton.addEventListener("click", async () => {
     if (!activePaymentModal || activePaymentModal.busy) {
       return;
     }
 
     const state = activePaymentModal;
+
+    if (!state.elementReady || state.loadError) {
+      modalRefs.error.hidden = false;
+      modalRefs.error.textContent = state.loadError
+        || "The secure payment form is still loading. Wait a moment and try again.";
+      return;
+    }
+
     state.busy = true;
 
     modalRefs.error.hidden = true;
@@ -281,8 +345,15 @@ function ensureModal() {
     modalRefs.cancelButton.disabled = true;
     modalRefs.confirmButton.disabled = true;
     modalRefs.confirmButton.textContent = "Processing payment...";
+    modalRefs.status.hidden = false;
+    modalRefs.status.textContent = "Payment is processing. Closing is disabled until Stripe responds.";
 
     try {
+      const submitResult = await state.elements.submit();
+      if (submitResult?.error) {
+        throw submitResult.error;
+      }
+
       const { error, paymentIntent } = await state.stripe.confirmPayment({
         elements: state.elements,
         confirmParams: {
@@ -312,8 +383,12 @@ function ensureModal() {
         : "Unable to process payment right now. Please try again.";
       modalRefs.closeButton.disabled = false;
       modalRefs.cancelButton.disabled = false;
-      modalRefs.confirmButton.disabled = false;
+      modalRefs.confirmButton.disabled = !state.elementReady || Boolean(state.loadError);
       modalRefs.confirmButton.textContent = state.confirmLabel;
+      modalRefs.status.hidden = !state.loadError;
+      modalRefs.status.textContent = state.loadError
+        ? "Secure payment fields could not be loaded."
+        : "Loading secure payment form...";
     }
   });
 
@@ -392,6 +467,8 @@ function closeStripePaymentModal() {
   }
 
   modalRefs.mount.replaceChildren();
+  modalRefs.status.hidden = true;
+  modalRefs.status.textContent = "Loading secure payment form...";
   modalRefs.error.hidden = true;
   modalRefs.error.textContent = "";
   modalRefs.overlay.hidden = true;
@@ -434,8 +511,11 @@ export function openStripePaymentModal(options) {
   refs.testNote.hidden = !getPublishableKey().startsWith("pk_test_");
   refs.error.hidden = true;
   refs.error.textContent = "";
+  refs.status.hidden = false;
+  refs.status.textContent = "Loading secure payment form...";
   refs.confirmButton.textContent = options.confirmLabel || `Pay ${refs.amount.textContent}`;
   refs.cancelButton.textContent = options.cancelLabel || "Cancel";
+  refs.confirmButton.disabled = true;
   refs.mount.replaceChildren();
   refs.overlay.hidden = false;
   refs.overlay.setAttribute("aria-hidden", "false");
@@ -460,8 +540,6 @@ export function openStripePaymentModal(options) {
     layout: "tabs",
   });
 
-  paymentElement.mount(refs.mount);
-
   activePaymentModal = {
     stripe,
     elements,
@@ -471,6 +549,52 @@ export function openStripePaymentModal(options) {
     successUrlBuilder: options.successUrlBuilder,
     onCancel: options.onCancel,
     confirmLabel: refs.confirmButton.textContent,
+    elementReady: false,
+    loadError: "",
     busy: false,
   };
+
+  paymentElement.on("loaderstart", () => {
+    if (activePaymentModal?.paymentElement !== paymentElement) {
+      return;
+    }
+
+    refs.status.hidden = false;
+    refs.status.textContent = "Loading secure payment form...";
+    refs.confirmButton.disabled = true;
+  });
+
+  paymentElement.on("ready", () => {
+    if (activePaymentModal?.paymentElement !== paymentElement) {
+      return;
+    }
+
+    activePaymentModal.elementReady = true;
+    activePaymentModal.loadError = "";
+    refs.status.hidden = true;
+    refs.error.hidden = true;
+    refs.error.textContent = "";
+    refs.confirmButton.disabled = false;
+    refs.confirmButton.textContent = activePaymentModal.confirmLabel;
+  });
+
+  paymentElement.on("loaderror", (event) => {
+    if (activePaymentModal?.paymentElement !== paymentElement) {
+      return;
+    }
+
+    const message = event?.error?.message
+      || "Unable to load the secure payment fields right now. Refresh the page and try again.";
+
+    activePaymentModal.elementReady = false;
+    activePaymentModal.loadError = message;
+    refs.status.hidden = false;
+    refs.status.textContent = "Secure payment fields could not be loaded.";
+    refs.error.hidden = false;
+    refs.error.textContent = message;
+    refs.confirmButton.disabled = true;
+    refs.confirmButton.textContent = activePaymentModal.confirmLabel;
+  });
+
+  paymentElement.mount(refs.mount);
 }
