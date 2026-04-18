@@ -201,7 +201,7 @@ async function redirectToNextPath(sessionOverride = null) {
 
   let session = sessionOverride || await getSession();
   if (!session) {
-    suppressAutoRedirect("No active session. Please sign in.");
+    await resetInvalidSessionState("Your saved sign-in is not available on this site. Sign in again to continue.");
     return;
   }
 
@@ -211,12 +211,12 @@ async function redirectToNextPath(sessionOverride = null) {
       refresh_token: session.refresh_token,
     });
     if (error || !data?.session) {
-      suppressAutoRedirect("Your session has expired. Please sign in again.");
+      await resetInvalidSessionState("Your saved sign-in is no longer valid here. If you switched domains or the session expired, sign in again on this site.");
       return;
     }
     session = data.session;
   } catch {
-    suppressAutoRedirect("Your session has expired. Please sign in again.");
+    await resetInvalidSessionState("Your saved sign-in is no longer valid here. If you switched domains or the session expired, sign in again on this site.");
     return;
   }
 
@@ -248,6 +248,28 @@ function suppressAutoRedirect(message) {
   if (message) {
     setMessage(loginError, message);
   }
+}
+
+async function resetInvalidSessionState(message) {
+  try {
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    // Ignore local cleanup failures and continue resetting page state.
+  }
+
+  authSubmissionInProgress = false;
+  redirectInProgress = false;
+  autoRedirectSuppressed = false;
+  clearRecentRedirectTarget();
+
+  try {
+    sessionStorage.removeItem(REDIRECT_RETRY_KEY);
+  } catch {
+    // Ignore sessionStorage access failures.
+  }
+
+  setMessage(loginSuccess, "");
+  setMessage(loginError, message);
 }
 
 function switchPanel(panelName) {
@@ -285,12 +307,7 @@ async function redirectIfLoggedIn() {
       try { alreadyRetried = sessionStorage.getItem(REDIRECT_RETRY_KEY) === "1"; } catch { /* ignore */ }
 
       if (alreadyRetried) {
-        try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
-        clearRecentRedirectTarget();
-        try { await supabase.auth.signOut(); } catch { /* ignore */ }
-        redirectInProgress = false;
-        autoRedirectSuppressed = false;
-        setMessage(loginError, "Unable to access the dashboard. Please sign in again.");
+        await resetInvalidSessionState("This saved sign-in does not match the current site anymore. Sign in again on this domain to continue.");
         return;
       }
 
