@@ -79,6 +79,8 @@ const CHECKPOINT_STAGES = {
 };
 
 const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
+const COPYRIGHT_RECORD_ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp";
+const COPYRIGHT_RECORD_EXTENSIONS = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp"]);
 
 const elements = {
   adminLink: document.getElementById("admin-link"),
@@ -86,6 +88,7 @@ const elements = {
   serviceTrackerList: document.getElementById("service-tracker-list"),
   dashboardFeedbackForm: document.getElementById("dashboard-feedback-popdown"),
   dashboardFeedbackMessage: document.getElementById("dashboard-feedback-message"),
+  dashboardFeedbackShortcut: document.getElementById("dashboard-feedback-shortcut"),
   dashboardFeedbackSubmit: document.getElementById("dashboard-feedback-submit"),
   dashboardFeedbackToggle: document.getElementById("dashboard-feedback-toggle"),
   email: document.getElementById("dashboard-email"),
@@ -131,6 +134,16 @@ const state = {
   lastNewsletterToggleAt: 0,
 };
 
+function isApplePlatform() {
+  const platform = navigator.userAgentData?.platform || navigator.platform || "";
+  const userAgent = navigator.userAgent || "";
+  return /mac|iphone|ipad|ipod/i.test(`${platform} ${userAgent}`);
+}
+
+function getSubmitShortcutCopy() {
+  return isApplePlatform() ? "Press ⌘ + Return to send" : "Press Ctrl + Enter to send";
+}
+
 function setFeedback(element, message, isError = false) {
   if (!element) return;
 
@@ -156,6 +169,12 @@ function setDashboardFeedback(message, isError = false) {
   element.textContent = message || "";
   element.style.display = message ? "block" : "none";
   element.classList.toggle("error", Boolean(message && isError));
+}
+
+function syncShortcutHints() {
+  if (elements.dashboardFeedbackShortcut) {
+    elements.dashboardFeedbackShortcut.textContent = getSubmitShortcutCopy();
+  }
 }
 
 function showLogoutMessage() {
@@ -295,6 +314,48 @@ function getAttachmentPaths(requestOrValue) {
   return [];
 }
 
+function getFileExtension(fileName) {
+  const normalizedName = String(fileName || "").trim().toLowerCase();
+  const extensionIndex = normalizedName.lastIndexOf(".");
+  return extensionIndex >= 0 ? normalizedName.slice(extensionIndex) : "";
+}
+
+function sanitizeStorageFileName(fileName) {
+  const extension = getFileExtension(fileName);
+  const baseName = String(fileName || "record")
+    .trim()
+    .slice(0, extension ? -extension.length : undefined)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return `${baseName || "record"}${extension}`;
+}
+
+function isCopyrightRequest(request) {
+  return String(request?.category || "").trim().toLowerCase() === "copyright";
+}
+
+function canUploadCopyrightRecord(request) {
+  return Boolean(request?.id) && isCopyrightRequest(request) && request.status !== "cancelled";
+}
+
+function validateCopyrightRecordFile(file) {
+  if (!file) {
+    throw new Error("Choose a filing receipt or confirmation file before uploading.");
+  }
+
+  if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
+    throw new Error("Filing record must be 50 MB or smaller.");
+  }
+
+  const extension = getFileExtension(file.name);
+  if (!COPYRIGHT_RECORD_EXTENSIONS.has(extension)) {
+    throw new Error("Upload a PDF, PNG, JPG, JPEG, or WEBP file for the filing record.");
+  }
+}
+
 function createStatusPill(status) {
   const pill = document.createElement("span");
   pill.className = `status-pill ${status || "pending_approval"}`;
@@ -337,6 +398,44 @@ function createAttachmentControls(requestOrValue) {
     button.textContent = `File ${index + 1}`;
     wrapper.appendChild(button);
   });
+
+  return wrapper;
+}
+
+function createCopyrightRecordUploadControls(request) {
+  if (!canUploadCopyrightRecord(request)) {
+    return null;
+  }
+
+  const wrapper = document.createElement("span");
+  wrapper.className = "request-attachment-stack";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "text-button request-record-upload-btn";
+  button.dataset.requestId = String(request.id);
+  button.textContent = "Add receipt / confirmation";
+
+  const input = document.createElement("input");
+  input.type = "file";
+  input.className = "request-record-input";
+  input.dataset.requestId = String(request.id);
+  input.accept = COPYRIGHT_RECORD_ACCEPT;
+  input.hidden = true;
+
+  wrapper.append(button, input);
+  return wrapper;
+}
+
+function createRequestAttachmentControls(request) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "request-attachment-stack";
+  wrapper.appendChild(createAttachmentControls(request));
+
+  const uploadControls = createCopyrightRecordUploadControls(request);
+  if (uploadControls) {
+    wrapper.appendChild(uploadControls);
+  }
 
   return wrapper;
 }
@@ -565,7 +664,7 @@ function renderRequestList(requests) {
     notification.className = "muted";
     notification.textContent = request.notify_by_email ? "Email updates on" : "Portal updates only";
 
-    actions.append(historyLink, createAttachmentControls(request), notification);
+    actions.append(historyLink, createRequestAttachmentControls(request), notification);
     item.append(header, description, actions);
     elements.requestList.appendChild(item);
   });
@@ -618,7 +717,7 @@ function renderRequestHistory(requests) {
     notifyCell.textContent = request.notify_by_email ? "Enabled" : "Portal only";
 
     const attachmentCell = document.createElement("td");
-    attachmentCell.appendChild(createAttachmentControls(request));
+    attachmentCell.appendChild(createRequestAttachmentControls(request));
 
     row.append(idCell, requestCell, statusCell, createdCell, updatedCell, notifyCell, attachmentCell);
     elements.requestsBody.appendChild(row);
@@ -823,7 +922,7 @@ async function loadRequests() {
   renderRequests(data || []);
 }
 
-async function uploadAttachment(file) {
+async function uploadAttachment(file, options = {}) {
   if (!file || !state.currentUser) return null;
 
   if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
@@ -831,7 +930,12 @@ async function uploadAttachment(file) {
   }
 
   const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")) : "";
-  const path = `${state.currentUser.id}/${crypto.randomUUID()}${extension}`;
+  const subdirectory = String(options.subdirectory || "").trim().replace(/^\/+|\/+$/g, "");
+  const preserveFileName = options.preserveFileName === true;
+  const fileName = preserveFileName
+    ? `${Date.now()}-${sanitizeStorageFileName(file.name)}`
+    : `${crypto.randomUUID()}${extension}`;
+  const path = [state.currentUser.id, subdirectory, fileName].filter(Boolean).join("/");
 
   const { error } = await supabase.storage.from("service-files").upload(path, file, {
     cacheControl: "3600",
@@ -864,6 +968,87 @@ async function openAttachment(path, button) {
       button.disabled = false;
       button.textContent = idleLabel;
     }
+  }
+}
+
+function setRequestRecordUploadButtonsLoading(requestId, loading) {
+  const buttons = document.querySelectorAll(`.request-record-upload-btn[data-request-id="${requestId}"]`);
+  buttons.forEach((button) => {
+    if (!(button instanceof HTMLButtonElement)) return;
+    if (!button.dataset.idleLabel) {
+      button.dataset.idleLabel = button.textContent || "Add receipt / confirmation";
+    }
+    button.disabled = loading;
+    button.textContent = loading ? "Uploading..." : button.dataset.idleLabel;
+  });
+}
+
+function syncRequestAttachments(requestId, attachmentPaths, updatedAt) {
+  state.requests = state.requests.map((request) => {
+    if (Number(request.id) !== Number(requestId)) {
+      return request;
+    }
+
+    return {
+      ...request,
+      attachment_paths: attachmentPaths,
+      updated_at: updatedAt || new Date().toISOString(),
+    };
+  });
+
+  renderRequests(state.requests);
+}
+
+async function handleCopyrightRecordUpload(input) {
+  if (!(input instanceof HTMLInputElement) || !state.currentUser) {
+    return;
+  }
+
+  const requestId = Number(input.dataset.requestId || "0");
+  const file = input.files?.[0] || null;
+  const request = state.requests.find((item) => Number(item.id) === requestId);
+
+  if (!requestId || !request || !file) {
+    input.value = "";
+    return;
+  }
+
+  setFeedback(elements.historyFeedback, "");
+
+  try {
+    if (!canUploadCopyrightRecord(request)) {
+      throw new Error("Only non-cancelled copyright requests can accept filing records.");
+    }
+
+    validateCopyrightRecordFile(file);
+    setRequestRecordUploadButtonsLoading(requestId, true);
+
+    const attachmentPath = await uploadAttachment(file, {
+      subdirectory: `copyright-records/${requestId}`,
+      preserveFileName: true,
+    });
+
+    const nextAttachmentPaths = [...getAttachmentPaths(request), attachmentPath];
+    const { data, error } = await supabase
+      .from("service_requests")
+      .update({ attachment_paths: nextAttachmentPaths })
+      .eq("id", requestId)
+      .eq("user_id", state.currentUser.id)
+      .select("id, attachment_paths, updated_at")
+      .maybeSingle();
+
+    if (error) {
+      await supabase.storage.from("service-files").remove([attachmentPath]);
+      throw error;
+    }
+
+    syncRequestAttachments(requestId, data?.attachment_paths || nextAttachmentPaths, data?.updated_at);
+    setFeedback(elements.historyFeedback, `Added filing record \"${file.name}\" to request #${requestId}.`);
+  } catch (error) {
+    setFeedback(elements.historyFeedback, error?.message || "Unable to upload the filing record.", true);
+  } finally {
+    setRequestRecordUploadButtonsLoading(requestId, false);
+    input.value = "";
   }
 }
 
@@ -1263,6 +1448,21 @@ function bindEvents() {
     openAttachment(button.dataset.attachmentPath, button);
   });
 
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".request-record-upload-btn");
+    if (!(button instanceof HTMLButtonElement)) return;
+    const input = button.parentElement?.querySelector(".request-record-input");
+    if (input instanceof HTMLInputElement) {
+      input.click();
+    }
+  });
+
+  document.addEventListener("change", (event) => {
+    const input = event.target instanceof Element ? event.target.closest(".request-record-input") : null;
+    if (!(input instanceof HTMLInputElement)) return;
+    handleCopyrightRecordUpload(input);
+  });
+
   elements.logoutButton?.addEventListener("click", async () => {
     await signOut();
     showLogoutMessage();
@@ -1354,6 +1554,7 @@ function bindEvents() {
 }
 
 async function init() {
+  syncShortcutHints();
   bindEvents();
 
   const session = await requireAuth("/auth");

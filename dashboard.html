@@ -825,6 +825,13 @@
       align-items: center;
     }
 
+    .request-attachment-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -2113,7 +2120,7 @@
           </div>
           <textarea id="dashboard-feedback-message" name="message" placeholder="Have an idea to improve this page or improve Maxcren? Tell the Maxcren team" required></textarea>
           <div class="feedback-popdown-footer">
-            <span class="feedback-popdown-shortcut">Press Ctrl + Enter to send</span>
+            <span class="feedback-popdown-shortcut" id="dashboard-feedback-shortcut">Press Ctrl + Enter to send</span>
             <button id="dashboard-feedback-submit" class="button primary" type="submit">Send feedback</button>
           </div>
           <p id="dashboard-feedback-feedback" class="feedback-popdown-feedback" role="status"></p>

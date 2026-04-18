@@ -483,6 +483,13 @@ export function initPublicRequestSubmission(config) {
       return;
     }
 
+    const session = await getSession();
+    if (!session?.user?.id) {
+      const next = encodeURIComponent(buildNextPath());
+      window.location.href = `/auth?next=${next}`;
+      return;
+    }
+
     // Validate files before submission
     const files = fileInput ? Array.from(fileInput.files) : [];
     const validation = fileInput
@@ -496,25 +503,32 @@ export function initPublicRequestSubmission(config) {
     try {
       setSubmitState(form, true);
 
-      const session = await getSession();
-      if (!session?.user?.id) {
-        const next = encodeURIComponent(buildNextPath());
-        window.location.href = `/auth?next=${next}`;
-        return;
-      }
-
       const formData = new FormData(form);
       const title = config.buildTitle(formData);
       const description = config.buildDescription(formData);
       const notifyByEmail = config.notifyByEmail !== false;
-      const generatedAttachments = typeof config.buildAttachments === "function"
-        ? await config.buildAttachments(formData, form)
-        : [];
 
       const fileInput = config.fileInputSelector
         ? form.querySelector(config.fileInputSelector)
         : null;
       const files = fileInput?.files ? Array.from(fileInput.files) : [];
+
+      if (typeof config.beforeUpload === "function") {
+        await config.beforeUpload({
+          form,
+          formData,
+          session,
+          title,
+          description,
+          notifyByEmail,
+          files,
+          t,
+        });
+      }
+
+      const generatedAttachments = typeof config.buildAttachments === "function"
+        ? await config.buildAttachments(formData, form)
+        : [];
       const extraFiles = Array.isArray(generatedAttachments)
         ? generatedAttachments.filter(Boolean)
         : [];

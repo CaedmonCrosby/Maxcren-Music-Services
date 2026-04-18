@@ -122,6 +122,18 @@
     .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
+    .support-legal-email,
+    .support-legal-email:link,
+    .support-legal-email:visited {
+      color: var(--accent-green);
+      text-decoration: underline;
+      text-decoration-color: var(--accent-green);
+      text-underline-offset: 0.18em;
+    }
+    .support-legal-email:hover,
+    .support-legal-email:focus-visible {
+      color: #ffffff;
+    }
 
     .content {
       max-width: 980px;
@@ -286,7 +298,7 @@
         <li><strong>Service</strong> refers to the Website.</li>
         <li><strong>Terms and Conditions</strong> (also referred as "Terms") mean these Terms and Conditions that form the entire agreement between You and the Company regarding the use of the Service.</li>
         <li><strong>Third-party Social Media Service</strong> means any services or content (including data, information, products or services) provided by a third-party that may be displayed, included or made available by the Service.</li>
-        <li><strong>Website</strong> refers to Maxcren Music Services, accessible from <a href="/" rel="external nofollow noopener" target="_blank">this domain</a>.</li>
+        <li><strong>Website</strong> refers to Maxcren Music Services, accessible from <a href="https://maxcren.com" rel="external nofollow noopener" target="_blank">maxcren.com</a>.</li>
         <li><strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.</li>
       </ul>
     </section>
@@ -358,6 +370,9 @@
     <section class="section" id="customer-content">
       <h2>8. Customer Content and Rights</h2>
       <p>You retain ownership of Your original content. You grant us a non-exclusive, worldwide, royalty-free, limited license to host, reproduce, modify, and process submitted content solely to perform the requested Services, quality control, security checks, and backups.</p>
+      <p>For mixing and mastering services, we retain uploaded project files, working materials, and delivered masters for 24 months after delivery or final project closure so we can support revisions, re-download requests, and follow-up service. After that retention period, we may delete those files from active systems.</p>
+      <p>For copyright-registration services, we may retain filing records tied to the request indefinitely for audit, dispute, compliance, and client-support purposes. Those records can include authorization forms and any submission confirmations or eCO receipt records that You upload to the portal or that we store with Your request.</p>
+      <p>You remain responsible for keeping Your own archival copies. Storage through our infrastructure providers may include redundancy or disaster-recovery safeguards, but it is not a guaranteed personal backup or long-term archival service for You.</p>
       <p>You represent and warrant that:</p>
       <ul>
         <li>You own or control all rights necessary to submit and authorize processing of the content.</li>
@@ -439,7 +454,7 @@
       <h2>20. Contact Information</h2>
       <p>For legal notices or Terms questions:</p>
       <ul>
-        <li>Email: <a href="mailto:support@maxcren.com?subject=Terms%20of%20Service%20Inquiry" target="_blank">support@maxcren.com</a></li>
+        <li>Email: <a href="mailto:support@maxcren.com?subject=Terms%20of%20Service%20Inquiry" target="_blank" class="support-legal-email">support@maxcren.com</a></li>
       </ul>
       <p>When contacting us, include sufficient details (name, service, date, and issue summary) so we can respond accurately.</p>
     </section>
@@ -459,7 +474,7 @@
           <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
             Get the latest updates on our services and music production tips.
           </p>
-          <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+          <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
             <input
               type="email"
               id="footer-newsletter-email"
@@ -482,7 +497,7 @@
         <div>
           <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
           <ul style="list-style:none;padding:0;margin:0;">
-            <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+            <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="footer_support_button">Support</a></li>
             <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
             <li><a href="FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
           </ul>

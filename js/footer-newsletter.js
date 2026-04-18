@@ -7,21 +7,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!newsletterForm || !emailInput || !submitBtn || !messageDiv) return;
 
+  messageDiv.setAttribute("role", "status");
+  messageDiv.setAttribute("aria-live", "polite");
+  messageDiv.setAttribute("aria-atomic", "true");
+  messageDiv.hidden = true;
+
   let inFlight = false;
   let messageTimeoutId = null;
 
-  function showMessage(text, type) {
+  function applyMessageStyles(type) {
+    const isSuccess = type === "success";
+    messageDiv.style.padding = "0.85rem 0.95rem";
+    messageDiv.style.borderRadius = "10px";
+    messageDiv.style.lineHeight = "1.45";
+    messageDiv.style.border = isSuccess
+      ? "1px solid rgba(44, 212, 166, 0.45)"
+      : "1px solid rgba(255, 109, 121, 0.45)";
+    messageDiv.style.background = isSuccess
+      ? "rgba(44, 212, 166, 0.12)"
+      : "rgba(255, 109, 121, 0.12)";
+    messageDiv.style.color = isSuccess ? "#cbffef" : "#ffd6db";
+  }
+
+  function showMessage(text, type, { autoHideMs = type === "error" ? 8000 : 0 } = {}) {
     if (messageTimeoutId) {
       window.clearTimeout(messageTimeoutId);
     }
 
     messageDiv.textContent = text;
     messageDiv.className = `newsletter-message ${type}`;
+    applyMessageStyles(type);
     messageDiv.style.display = "block";
-    messageTimeoutId = window.setTimeout(() => {
-      messageDiv.style.display = "none";
-      messageTimeoutId = null;
-    }, 5500);
+    messageDiv.hidden = false;
+
+    if (autoHideMs > 0) {
+      messageTimeoutId = window.setTimeout(() => {
+        hideMessage();
+      }, autoHideMs);
+    }
   }
 
   function hideMessage() {
@@ -31,6 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     messageDiv.style.display = "none";
+    messageDiv.hidden = true;
   }
 
   function setEmailValidity(message) {

@@ -1752,7 +1752,7 @@
             <div class="step-panel-head">
               <span>Step 1</span>
               <h3>Define the filing scope</h3>
-              <p>Pick the support level and tell us whether this request is for the composition, the master recording, or both together.</p>
+              <p>Pick the support level, then choose the exact eCO route this release appears to match. If the release falls outside those route rules, choose manual review so we can confirm the filing path before submission.</p>
             </div>
 
             <div class="intake-plan-grid">
@@ -1761,12 +1761,12 @@
                 <div class="intake-plan-price">$99</div>
                 <span>Best for a single song when you only need one registration path handled.</span>
               </button>
-              <button type="button" class="intake-plan-card plan-select" data-plan="Standard" data-track="album" data-plan-card="standard">
+              <button type="button" class="intake-plan-card plan-select" data-plan="Standard" data-track="custom-review" data-plan-card="standard">
                 <strong>Standard</strong>
                 <div class="intake-plan-price">$149</div>
-                <span>Best for combined song plus recording coverage or multi-track releases up to 10 songs.</span>
+                <span>Best for straightforward combined song-plus-recording coverage or group-route reviews that still need a quick eligibility check.</span>
               </button>
-              <button type="button" class="intake-plan-card plan-select" data-plan="Premium" data-track="album" data-plan-card="premium">
+              <button type="button" class="intake-plan-card plan-select" data-plan="Premium" data-track="custom-review" data-plan-card="premium">
                 <strong>Premium</strong>
                 <div class="intake-plan-price">$199</div>
                 <span>Best when ownership, amendments, or support needs are more involved.</span>
@@ -1783,17 +1783,20 @@
                 <input type="text" id="artist-name" name="artist-name" required placeholder="The name that will appear on the copyright">
               </div>
               <div class="form-group">
-                <label for="song-title">Song/Album Title(s) *</label>
-                <input type="text" id="song-title" name="song-title" required>
+                <label for="song-title">Work Title(s) *</label>
+                <input type="text" id="song-title" name="song-title" required placeholder="Use exact eCO titles; separate multiple titles with semicolons">
+                <small>For any group filing, list every title exactly as it should appear in eCO and separate each title with a semicolon.</small>
               </div>
               <div class="form-group">
-                <label for="track-count">Number of Tracks *</label>
+                <label for="track-count">Filing Scope to Review *</label>
                 <select id="track-count" name="track-count" required>
                   <option value="">Select...</option>
-                  <option value="single">Single Track</option>
-                  <option value="ep">EP (2-5 tracks)</option>
-                  <option value="album">Album (6+ tracks)</option>
+                  <option value="single">Single work / one title</option>
+                  <option value="gruw">Group of unpublished works (2-10 titles)</option>
+                  <option value="album-group">Same-album release review (2+ titles published together)</option>
+                  <option value="custom-review">Manual route review / not sure</option>
                 </select>
+                <small>Choose GRUW only when every title is unpublished and the authorship/claimant setup matches across the group. Choose the same-album option only when the titles were first published together on the same album or release.</small>
               </div>
               <div class="form-group">
                 <label for="registration-path">What rights need coverage? *</label>
@@ -1823,6 +1826,11 @@
                 <small>Matches the eCO year-of-completion field for the work you want us to review.</small>
               </div>
               <div class="form-group">
+                <label for="first-publication-date">First publication date</label>
+                <input type="date" id="first-publication-date" name="first-publication-date">
+                <small>Required only when the work has already been published.</small>
+              </div>
+              <div class="form-group">
                 <label for="nation-of-first-publication">Nation of first publication</label>
                 <input type="text" id="nation-of-first-publication" name="nation-of-first-publication" autocomplete="country-name" placeholder="United States">
                 <small>Required only when the work has already been published.</small>
@@ -1846,7 +1854,7 @@
               <div class="form-group">
                 <label for="file-upload">Upload Copyright Files *</label>
                 <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.jpg,.jpeg,.png,.pdf">
-                <small>Upload MP3 files for sound recordings. Upload JPG, JPEG, PNG, or PDF files for composition materials that should match the eCO deposit.</small>
+                <small>Upload MP3 files for sound recordings. Upload JPG, JPEG, PNG, or PDF files for composition materials that should match the eCO deposit. For GRUW, upload a separate file for each work/title.</small>
               </div>
             </div>
 
@@ -2002,7 +2010,7 @@
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get the latest updates on our services and music production tips.
         </p>
-        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
           <input
             type="email"
             id="footer-newsletter-email"
@@ -2025,7 +2033,7 @@
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
         <ul style="list-style:none;padding:0;margin:0;">
-          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="footer_support_button">Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
           <li><a href="FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
         </ul>
@@ -2312,6 +2320,7 @@
   const trackCountSelect = document.getElementById('track-count');
   const copyrightFilesInput = document.getElementById('file-upload');
   const yearOfCreationInput = document.getElementById('year-of-creation');
+  const firstPublicationDateInput = document.getElementById('first-publication-date');
   const nationOfFirstPublicationInput = document.getElementById('nation-of-first-publication');
   const fullNameInput = document.getElementById('fullname');
   const signatureInput = document.getElementById('signature');
@@ -2371,9 +2380,10 @@
   }
 
   function getFileRule(trackType) {
-    if (trackType === 'single') return { min: 1, max: 1, label: 'Single Track' };
-    if (trackType === 'ep') return { min: 2, max: 5, label: 'EP' };
-    if (trackType === 'album') return { min: 6, max: Number.POSITIVE_INFINITY, label: 'Album' };
+    if (trackType === 'single') return { min: 1, max: 1, label: 'single work', summaryLabel: 'Single work / one title' };
+    if (trackType === 'gruw') return { min: 2, max: 10, label: 'group of unpublished works', summaryLabel: 'Group of unpublished works (2-10 titles)' };
+    if (trackType === 'album-group') return { min: 2, max: Number.POSITIVE_INFINITY, label: 'same-album release review', summaryLabel: 'Same-album release review (2+ titles)' };
+    if (trackType === 'custom-review') return { min: 1, max: Number.POSITIVE_INFINITY, label: 'manual route review', summaryLabel: 'Manual route review' };
     return null;
   }
 
@@ -2409,18 +2419,30 @@
   }
 
   function syncPublicationFieldState() {
-    if (!nationOfFirstPublicationInput) {
+    if (!nationOfFirstPublicationInput && !firstPublicationDateInput) {
       return;
     }
 
     const isPublished = publicationStatusSelect?.value === 'published';
-    nationOfFirstPublicationInput.required = isPublished;
-    nationOfFirstPublicationInput.disabled = !isPublished;
-    nationOfFirstPublicationInput.placeholder = isPublished ? 'United States' : 'Only used for published works';
-    nationOfFirstPublicationInput.setCustomValidity('');
+    if (firstPublicationDateInput) {
+      firstPublicationDateInput.required = isPublished;
+      firstPublicationDateInput.disabled = !isPublished;
+      firstPublicationDateInput.setCustomValidity('');
 
-    if (!isPublished) {
-      nationOfFirstPublicationInput.value = '';
+      if (!isPublished) {
+        firstPublicationDateInput.value = '';
+      }
+    }
+
+    if (nationOfFirstPublicationInput) {
+      nationOfFirstPublicationInput.required = isPublished;
+      nationOfFirstPublicationInput.disabled = !isPublished;
+      nationOfFirstPublicationInput.placeholder = isPublished ? 'United States' : 'Only used for published works';
+      nationOfFirstPublicationInput.setCustomValidity('');
+
+      if (!isPublished) {
+        nationOfFirstPublicationInput.value = '';
+      }
     }
   }
 
@@ -2471,6 +2493,84 @@
 
     nationOfFirstPublicationInput.setCustomValidity('');
     return true;
+  }
+
+  function validateFirstPublicationDate() {
+    if (!firstPublicationDateInput) return true;
+
+    if (firstPublicationDateInput.disabled || !firstPublicationDateInput.required) {
+      firstPublicationDateInput.setCustomValidity('');
+      return true;
+    }
+
+    const value = firstPublicationDateInput.value;
+    if (!value) {
+      firstPublicationDateInput.setCustomValidity('Enter the first publication date used in the eCO record.');
+      return false;
+    }
+
+    const publicationDate = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(publicationDate.getTime())) {
+      firstPublicationDateInput.setCustomValidity('Enter a valid first publication date.');
+      return false;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (publicationDate > today) {
+      firstPublicationDateInput.setCustomValidity('First publication date cannot be in the future.');
+      return false;
+    }
+
+    const creationYear = Number(yearOfCreationInput?.value.trim() || '0');
+    if (creationYear && publicationDate.getFullYear() < creationYear) {
+      firstPublicationDateInput.setCustomValidity('First publication date cannot be earlier than the work year of creation / completion.');
+      return false;
+    }
+
+    firstPublicationDateInput.setCustomValidity('');
+    return true;
+  }
+
+  function validateFilingScopeEligibility() {
+    if (!trackCountSelect) return true;
+
+    const trackType = trackCountSelect.value;
+    const publicationStatus = publicationStatusSelect?.value || '';
+    trackCountSelect.setCustomValidity('');
+
+    if (!trackType || !publicationStatus) {
+      return true;
+    }
+
+    if (trackType === 'gruw' && publicationStatus !== 'unpublished') {
+      trackCountSelect.setCustomValidity('Group of unpublished works is only available when every title in the request is unpublished. Switch the publication status or choose another filing scope.');
+      return false;
+    }
+
+    if (trackType === 'album-group' && publicationStatus !== 'published') {
+      trackCountSelect.setCustomValidity('Same-album release review is only for titles first published together on the same album or release. Choose Published or select another filing scope.');
+      return false;
+    }
+
+    return true;
+  }
+
+  function formatPublicationDateValue(value) {
+    if (!value) {
+      return '';
+    }
+
+    const parsed = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(parsed.getTime())) {
+      return value;
+    }
+
+    return parsed.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
   }
 
   function validateTrackFiles(inputEl, trackType, fieldLabel, isRequired, overrideCount = null) {
@@ -2537,8 +2637,15 @@
     }
 
     if (registrationPath === 'composition-only') {
-      if (categorizedFiles.compositionFiles.length === 0) {
-        copyrightFilesInput.setCustomValidity('Composition filings require at least one JPG, JPEG, PNG, or PDF file.');
+      const compositionValid = validateTrackFiles(
+        copyrightFilesInput,
+        trackType,
+        'Composition deposit files',
+        true,
+        categorizedFiles.compositionFiles.length
+      );
+
+      if (!compositionValid) {
         return false;
       }
 
@@ -2661,15 +2768,21 @@
     }
 
     if (copyrightSummaryRights) {
+      const filingScopeLabel = trackCountSelect?.selectedOptions?.[0]?.textContent || '';
       const rightsLabel = registrationPathSelect?.selectedOptions?.[0]?.textContent || '';
       const publicationLabel = publicationStatusSelect?.selectedOptions?.[0]?.textContent || '';
       const creationYear = yearOfCreationInput?.value.trim() || '';
+      const firstPublicationDate = firstPublicationDateInput?.value || '';
       const firstPublicationNation = nationOfFirstPublicationInput?.value.trim() || '';
+      const normalizedScope = filingScopeLabel && filingScopeLabel !== 'Select...' ? filingScopeLabel : 'Filing scope not set';
       const normalizedRights = rightsLabel && rightsLabel !== 'Select...' ? rightsLabel : 'Still deciding';
       const normalizedPublication = publicationLabel && publicationLabel !== 'Select...' ? publicationLabel : 'Status not set';
-      const summaryParts = [normalizedRights, normalizedPublication];
+      const summaryParts = [normalizedScope, normalizedRights, normalizedPublication];
       if (creationYear) {
         summaryParts.push(`Created ${creationYear}`);
+      }
+      if (publicationStatusSelect?.value === 'published' && firstPublicationDate) {
+        summaryParts.push(`First published ${formatPublicationDateValue(firstPublicationDate)}`);
       }
       if (publicationStatusSelect?.value === 'published' && firstPublicationNation) {
         summaryParts.push(firstPublicationNation);
@@ -2742,7 +2855,9 @@
   function collectAgreementData() {
     const title = String(document.getElementById('song-title')?.value || '').trim();
     const fullName = fullNameInput?.value.trim() || 'Not provided';
+    const filingScopeLabel = trackCountSelect?.selectedOptions?.[0]?.textContent?.trim() || 'Not provided';
     const publicationStatusLabel = publicationStatusSelect?.selectedOptions?.[0]?.textContent?.trim() || 'Not provided';
+    const firstPublicationDate = firstPublicationDateInput?.value || '';
     const nationOfFirstPublication = nationOfFirstPublicationInput?.value.trim() || '';
 
     const street = clientStreetInput?.value.trim() || '';
@@ -2759,8 +2874,12 @@
       phone: phoneInput?.value.trim() || 'Not provided',
       title: title || 'Not provided',
       authors: getAgreementAuthorNames(),
+      filingScope: filingScopeLabel,
       yearOfCreation: yearOfCreationInput?.value.trim() || 'Not provided',
       publicationStatus: publicationStatusLabel,
+      firstPublicationDate: publicationStatusSelect?.value === 'published'
+        ? (formatPublicationDateValue(firstPublicationDate) || 'Not provided')
+        : 'Not applicable (unpublished)',
       nationOfFirstPublication: publicationStatusSelect?.value === 'published'
         ? (nationOfFirstPublication || 'Not provided')
         : 'Not applicable (unpublished)',
@@ -2961,8 +3080,10 @@
     drawDetailCard('Work Details', [
       { label: 'Title of work', value: agreement.title },
       { label: 'Author(s)', value: agreement.authors },
+      { label: 'Filing scope reviewed', value: agreement.filingScope },
       { label: 'Year of creation / completion', value: agreement.yearOfCreation },
       { label: 'Publication status', value: agreement.publicationStatus },
+      { label: 'First publication date', value: agreement.firstPublicationDate },
       { label: 'Nation of first publication', value: agreement.nationOfFirstPublication },
       { label: 'Claimant / ownership setup', value: agreement.claimantSetup },
     ]);
@@ -3251,8 +3372,18 @@
       return false;
     }
 
+    if (stepIndex === 0 && !validateFilingScopeEligibility()) {
+      trackCountSelect?.reportValidity();
+      return false;
+    }
+
     if (stepIndex === 0 && !validateYearOfCreation()) {
       yearOfCreationInput?.reportValidity();
+      return false;
+    }
+
+    if (stepIndex === 0 && !validateFirstPublicationDate()) {
+      firstPublicationDateInput?.reportValidity();
       return false;
     }
 
@@ -3329,6 +3460,7 @@
   });
 
   trackCountSelect?.addEventListener('change', () => {
+    validateFilingScopeEligibility();
     runFileValidation();
     updateCopyrightSummary();
   });
@@ -3338,9 +3470,15 @@
   });
   yearOfCreationInput?.addEventListener('input', () => {
     validateYearOfCreation();
+    validateFirstPublicationDate();
     updateCopyrightSummary();
   });
   yearOfCreationInput?.addEventListener('blur', validateYearOfCreation);
+  firstPublicationDateInput?.addEventListener('input', () => {
+    validateFirstPublicationDate();
+    updateCopyrightSummary();
+  });
+  firstPublicationDateInput?.addEventListener('blur', validateFirstPublicationDate);
   nationOfFirstPublicationInput?.addEventListener('input', () => {
     validateNationOfFirstPublication();
     updateCopyrightSummary();
@@ -3467,6 +3605,8 @@
   });
   publicationStatusSelect?.addEventListener('change', () => {
     syncPublicationFieldState();
+    validateFilingScopeEligibility();
+    validateFirstPublicationDate();
     validateNationOfFirstPublication();
     updateCopyrightSummary();
   });
@@ -3526,7 +3666,9 @@
 
     const hasPlan = validatePlanSelection();
     const filesValid = runFileValidation();
+    const filingScopeValid = !trackCountSelect || validateFilingScopeEligibility();
     const creationYearValid = !yearOfCreationInput || validateYearOfCreation();
+    const firstPublicationDateValid = !firstPublicationDateInput || validateFirstPublicationDate();
     const nationValid = !nationOfFirstPublicationInput || validateNationOfFirstPublication();
     const mainNameValid = !fullNameInput || validateFullLegalName(fullNameInput, { normalize: true });
     const signatureValid = !signatureInput || validateFullLegalName(signatureInput, { normalize: true });
@@ -3543,10 +3685,24 @@
       return;
     }
 
+    if (!filingScopeValid) {
+      event.preventDefault();
+      setCopyrightStep(0);
+      trackCountSelect?.reportValidity();
+      return;
+    }
+
     if (!creationYearValid) {
       event.preventDefault();
       setCopyrightStep(0);
       yearOfCreationInput?.reportValidity();
+      return;
+    }
+
+    if (!firstPublicationDateValid) {
+      event.preventDefault();
+      setCopyrightStep(0);
+      firstPublicationDateInput?.reportValidity();
       return;
     }
 
@@ -3588,7 +3744,7 @@
   eligibilityPrimaryLink?.addEventListener('click', function(event) {
     event.preventDefault();
     const recommendedPlan = this.dataset.recommendedPlan || 'Standard';
-    const suggestedTrack = recommendedPlan === 'Basic' ? 'single' : 'album';
+    const suggestedTrack = recommendedPlan === 'Basic' ? 'single' : 'custom-review';
     selectPlan(recommendedPlan, suggestedTrack);
     document.getElementById('registration-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setCopyrightStep(0);
@@ -3600,7 +3756,7 @@
     const bundleSourceRequestId = Number(queryParams.get('source_request_id') || '0');
     if (queryPlan) {
       const normalizedPlan = queryPlan.charAt(0).toUpperCase() + queryPlan.slice(1).toLowerCase();
-      const trackMap = { Basic: 'single', Standard: 'album', Premium: 'album' };
+      const trackMap = { Basic: 'single', Standard: 'custom-review', Premium: 'custom-review' };
       if (trackMap[normalizedPlan]) {
         selectPlan(normalizedPlan, trackMap[normalizedPlan]);
       }
@@ -3664,7 +3820,7 @@
 <script src="https://js.stripe.com/v3/"></script>
 <script type="module">
 import { initPublicRequestSubmission } from "./js/public-request-submit.js";
-import { openStripePaymentModal } from "./js/stripe-payment-modal.js";
+import { assertStripePaymentReady, openStripePaymentModal } from "./js/stripe-payment-modal.js";
 import { getSession, supabase } from "./js/supabase-client.js";
 
 function getCopyrightPagePath() {
@@ -3742,6 +3898,12 @@ initPublicRequestSubmission({
   formSelector: 'form[name="copyright-registration"]',
   category: 'copyright',
   fileInputSelector: '#file-upload',
+  beforeUpload({ formData }) {
+    const selectedPlan = String(formData.get('selected-plan') || '').trim();
+    if (selectedPlan) {
+      assertStripePaymentReady();
+    }
+  },
   async buildAttachments() {
     const agreementFile = await window.createCopyrightAgreementFile?.({ validate: false });
     return agreementFile ? [agreementFile] : [];
@@ -3772,6 +3934,7 @@ initPublicRequestSubmission({
     const registrationPath = String(formData.get('registration-path') || '').trim();
     const publicationStatus = String(formData.get('publication-status') || '').trim();
     const yearOfCreation = String(formData.get('year-of-creation') || '').trim();
+    const firstPublicationDate = String(formData.get('first-publication-date') || '').trim();
     const nationOfFirstPublication = String(formData.get('nation-of-first-publication') || '').trim();
     const claimantSetup = String(formData.get('claimant-setup') || '').trim();
     const cowriters = String(formData.get('co-writers') || '').trim();
@@ -3789,10 +3952,11 @@ initPublicRequestSubmission({
       `Contact email: ${email || 'Not provided'}`,
       `Full legal name: ${fullName || 'Not provided'}`,
       `Artist name: ${artistName || 'Not provided'}`,
-      `Track count: ${trackCount || 'Not provided'}`,
+      `Filing scope: ${getFileRule(trackCount)?.summaryLabel || trackCount || 'Not provided'}`,
       `Registration path: ${registrationPath || 'Not provided'}`,
       `Publication status: ${publicationStatus || 'Not provided'}`,
       `Year of creation / completion: ${yearOfCreation || 'Not provided'}`,
+      `First publication date: ${publicationStatus === 'published' ? (formatPublicationDateValue(firstPublicationDate) || 'Not provided') : 'Not applicable (unpublished)'}`,
       `Nation of first publication: ${publicationStatus === 'published' ? (nationOfFirstPublication || 'Not provided') : 'Not applicable (unpublished)'}`,
       `Claimant setup: ${claimantSetup || 'Not provided'}`,
       `Co-writers / producers: ${cowriters || 'None'}`,

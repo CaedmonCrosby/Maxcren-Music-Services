@@ -294,6 +294,12 @@
     <li>Account Information
       <ul><li>User Accounts: retained for the duration of your account relationship plus up to 24 months after account closure to handle any post-termination issues or resolve disputes.</li></ul>
     </li>
+    <li>Service Request Records and Files
+      <ul>
+        <li>Mixing and mastering request records, uploaded project files, and delivered masters: retained for 24 months after delivery or final project closure so We can support revisions, re-download requests, and service follow-up.</li>
+        <li>Copyright service request records, including authorization forms and any submission confirmations or receipt records that You upload or that We store with Your request: may be retained indefinitely to support audits, disputes, legal inquiries, and client support.</li>
+      </ul>
+    </li>
     <li>Customer Support Data
       <ul>
         <li>Support tickets and correspondence: up to 24 months from the date of ticket closure to resolve follow-up inquiries, track service quality, and defend against potential legal claims</li>
@@ -316,10 +322,11 @@
     <li>Technical limitations: Data exists in backup systems that are scheduled for routine deletion.</li>
   </ul>
   <p>You may request information about how long We will retain Your Personal Data by contacting Us.</p>
+  <p>Service request files are stored in Supabase-backed infrastructure as part of the normal portal workflow. Separate backup or disaster-recovery copies may be maintained by Our infrastructure providers, but those copies are not offered as a customer-facing archival service and may not be restorable on demand.</p>
   <p>When retention periods expire, We securely delete or anonymize Personal Data according to the following procedures:</p>
   <ul>
     <li>Deletion: Personal Data is removed from Our systems and no longer actively processed.</li>
-    <li>Backup retention: Residual copies may remain in encrypted backups for a limited period consistent with our backup retention schedule and are not restored except where necessary for security, disaster recovery, or legal compliance.</li>
+    <li>Infrastructure backup retention: Where encrypted backup or disaster-recovery copies exist through our service providers, residual copies may remain for a limited period and are not restored except where necessary for security, disaster recovery, or legal compliance.</li>
     <li>Anonymization: In some cases, We convert Personal Data into anonymous statistical data that cannot be linked back to You. This anonymized data may be retained indefinitely for research and analytics.</li>
   </ul>
 
@@ -394,7 +401,7 @@
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get the latest updates on our services and music production tips.
         </p>
-        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap;">
+        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
           <input
             type="email"
             id="footer-newsletter-email"
@@ -417,7 +424,7 @@
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">HELP &amp; SUPPORT</h4>
         <ul style="list-style:none;padding:0;margin:0;">
-          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" class="footer-link translate" data-key="contact_support">Contact Support</a></li>
+          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" class="footer-link translate" data-key="footer_support_button">Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
           <li><a href="FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
         </ul>
@@ -668,6 +675,7 @@
     document.getElementById('feedbackModal').classList.add('active');
   });
 </script>
+<script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>

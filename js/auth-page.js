@@ -18,6 +18,7 @@ const tabsContainer = document.querySelector(".tabs");
 
 let isRecoveryFlow = false;
 let redirectInProgress = false;
+let autoRedirectSuppressed = false;
 const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token=";
 const RECENT_REDIRECT_KEY = "auth:recent-redirect";
 const RECENT_REDIRECT_WINDOW_MS = 8000;
@@ -169,7 +170,7 @@ function getNextPath() {
 }
 
 async function redirectToNextPath() {
-  if (isRecoveryFlow || redirectInProgress) {
+  if (isRecoveryFlow || redirectInProgress || autoRedirectSuppressed) {
     return;
   }
 
@@ -193,9 +194,20 @@ async function redirectToNextPath() {
 
 function showResetPanel() {
   isRecoveryFlow = true;
+  autoRedirectSuppressed = true;
   if (tabsContainer) tabsContainer.style.display = "none";
   panels.forEach((p) => { p.style.display = "none"; });
   if (resetPasswordPanel) resetPasswordPanel.style.display = "block";
+}
+
+function suppressAutoRedirect(message) {
+  redirectInProgress = false;
+  autoRedirectSuppressed = true;
+  clearRecentRedirectTarget();
+
+  if (message) {
+    setMessage(loginError, message);
+  }
 }
 
 function switchPanel(panelName) {
@@ -225,9 +237,7 @@ async function redirectIfLoggedIn() {
   if (session) {
     const nextPath = getNextPath();
     if (hasRecentRedirectTarget(nextPath)) {
-      redirectInProgress = false;
-      clearRecentRedirectTarget();
-      setMessage(loginError, "Your session is active, but access to the next page is still syncing. Wait a few seconds, then try again.");
+      suppressAutoRedirect("Your session is active, but access to the next page is still syncing. Wait a few seconds, then try again.");
       return;
     }
 
@@ -236,6 +246,7 @@ async function redirectIfLoggedIn() {
   }
 
   redirectInProgress = false;
+  autoRedirectSuppressed = false;
   clearRecentRedirectTarget();
 }
 
@@ -250,6 +261,7 @@ async function handleLogin(event) {
 
   try {
     clearRecentRedirectTarget();
+    autoRedirectSuppressed = false;
     await signInWithEmail({ email, password });
     setMessage(loginSuccess, "Login successful. Redirecting...");
     await redirectToNextPath();
@@ -323,6 +335,7 @@ async function handleSignup(event) {
   const referralCode = localStorage.getItem('referralCode');
 
   try {
+    autoRedirectSuppressed = false;
     const result = await signUpWithEmail({ email, password, username, referralCode });
 
     if (result.session) {
@@ -382,6 +395,7 @@ function init() {
       showResetPanel();
     } else if (event === "SIGNED_OUT") {
       redirectInProgress = false;
+      autoRedirectSuppressed = false;
       clearRecentRedirectTarget();
     } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress) {
       redirectToNextPath().catch((error) => {

@@ -324,20 +324,34 @@ function getPublishableKey() {
   return String(window.STRIPE_PUBLISHABLE_KEY || "").trim();
 }
 
+export function getStripePaymentReadinessError() {
+  const publishableKey = getPublishableKey();
+  if (!publishableKey) {
+    return "Missing STRIPE_PUBLISHABLE_KEY. Add it to env.js or your host runtime config before opening the payment form.";
+  }
+
+  if (typeof window.Stripe !== "function") {
+    return "Stripe.js failed to load. Confirm https://js.stripe.com/v3 is allowed and available.";
+  }
+
+  return "";
+}
+
+export function assertStripePaymentReady() {
+  const readinessError = getStripePaymentReadinessError();
+  if (readinessError) {
+    throw new Error(readinessError);
+  }
+}
+
 function getStripeClient() {
   if (stripeClient) {
     return stripeClient;
   }
 
+  assertStripePaymentReady();
+
   const publishableKey = getPublishableKey();
-  if (!publishableKey) {
-    throw new Error("Missing STRIPE_PUBLISHABLE_KEY. Add it to env.js or your host runtime config before opening the payment form.");
-  }
-
-  if (typeof window.Stripe !== "function") {
-    throw new Error("Stripe.js failed to load. Confirm https://js.stripe.com/v3 is allowed and available.");
-  }
-
   stripeClient = window.Stripe(publishableKey);
   return stripeClient;
 }

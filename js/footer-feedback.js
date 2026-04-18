@@ -6,6 +6,14 @@
   );
   if (!feedbackTriggers.length) return;
 
+  function isApplePlatform() {
+    const platform = navigator.userAgentData?.platform || navigator.platform || "";
+    const userAgent = navigator.userAgent || "";
+    return /mac|iphone|ipad|ipod/i.test(`${platform} ${userAgent}`);
+  }
+
+  const submitShortcutLabel = isApplePlatform() ? "⌘ + Return" : "Ctrl + Enter";
+
   const styleId = "footer-feedback-style";
   if (!document.getElementById(styleId)) {
     const style = document.createElement("style");
@@ -142,7 +150,7 @@
         <div class="footer-feedback-hint">Need help? <a href="mailto:support@maxcren.com?subject=Support%20Inquiry">Contact us</a> or <a href="FAQ">see docs</a>.</div>
         <button type="submit" class="footer-feedback-submit">
           <span class="translate" data-key="feedback_send">Send</span>
-          <span class="footer-feedback-keys">Ctrl + Enter</span>
+          <span class="footer-feedback-keys">${submitShortcutLabel}</span>
         </button>
       </div>
     </form>
