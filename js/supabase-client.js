@@ -7,8 +7,25 @@ function getSecureCookieSuffix() {
   return window.location.protocol === "https:" ? "; Secure" : "";
 }
 
+function isAccessTokenExpired(token) {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    // Treat as expired if fewer than 30 s of life remain so the edge
+    // function never receives an about-to-expire JWT.
+    return typeof payload.exp !== "number" || payload.exp < Math.floor(Date.now() / 1000) + 30;
+  } catch {
+    return true;
+  }
+}
+
 function syncAccessTokenCookie(session) {
-  if (session?.access_token) {
+  // Never write an expired JWT — the edge-function auth-guard would reject
+  // it and redirect back to /auth, starting an infinite reload loop.
+  if (session?.access_token && !isAccessTokenExpired(session.access_token)) {
     const maxAge = session.expires_in ?? 3600;
     document.cookie =
       `sb-access-token=${encodeURIComponent(session.access_token)}` +

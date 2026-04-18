@@ -23,6 +23,7 @@ let authSubmissionInProgress = false;
 const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token";
 const RECENT_REDIRECT_KEY = "auth:recent-redirect";
 const RECENT_REDIRECT_WINDOW_MS = 8000;
+const REDIRECT_RETRY_KEY = "auth:redirect-retried";
 
 function getNormalizedPathname(pathname = window.location.pathname || "/auth") {
   let normalizedPath = String(pathname || "/auth").trim() || "/auth";
@@ -199,20 +200,17 @@ async function redirectToNextPath(sessionOverride = null) {
   }
 
   let session = sessionOverride || await getSession();
-  if (!session?.access_token) {
-    suppressAutoRedirect("Sign-in succeeded, but your session was not ready for redirect. Try again in a moment.");
+  if (!session) {
+    suppressAutoRedirect("No active session. Please sign in.");
     return;
   }
 
-  // Refresh the session so the access-token cookie carries a non-expired JWT.
-  // Without this the edge-function auth guard sees the stale cookie, redirects
-  // back here, and the page enters an infinite reload loop.
+  // Force-refresh so the access-token cookie carries a non-expired JWT.
   try {
     const { data, error } = await supabase.auth.refreshSession({
       refresh_token: session.refresh_token,
     });
     if (error || !data?.session) {
-      // Refresh token is dead — user must re-authenticate.
       suppressAutoRedirect("Your session has expired. Please sign in again.");
       return;
     }
@@ -222,13 +220,14 @@ async function redirectToNextPath(sessionOverride = null) {
     return;
   }
 
-  redirectInProgress = true;
-  const cookieReady = await waitForAccessTokenCookie(session.access_token);
-  if (!cookieReady) {
-    suppressAutoRedirect("Sign-in succeeded, but access to your account is still syncing. Wait a moment and try again.");
-    return;
-  }
+  // Write the cookie synchronously — don't rely on onAuthStateChange timing.
+  // This guarantees the edge-function auth-guard sees the fresh JWT.
+  const secureSuffix = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie =
+    `sb-access-token=${encodeURIComponent(session.access_token)}` +
+    `; path=/; max-age=${session.expires_in || 3600}; SameSite=Lax${secureSuffix}`;
 
+  redirectInProgress = true;
   markRecentRedirectTarget(nextPath);
   window.location.replace(nextPath);
 }
@@ -278,8 +277,29 @@ async function redirectIfLoggedIn() {
   if (session) {
     const nextPath = getNextPath();
     if (hasRecentRedirectTarget(nextPath)) {
-      suppressAutoRedirect("Your session is active, but access to the next page is still syncing. Wait a few seconds, then try again.");
-      return;
+      // A redirect we just attempted bounced back (edge-function rejected
+      // the cookie).  Retry once with a forced refresh.  If the second
+      // attempt also bounces, sign out so the user can re-authenticate
+      // cleanly instead of being stuck in a loop.
+      let alreadyRetried = false;
+      try { alreadyRetried = sessionStorage.getItem(REDIRECT_RETRY_KEY) === "1"; } catch { /* ignore */ }
+
+      if (alreadyRetried) {
+        try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
+        clearRecentRedirectTarget();
+        try { await supabase.auth.signOut(); } catch { /* ignore */ }
+        redirectInProgress = false;
+        autoRedirectSuppressed = false;
+        setMessage(loginError, "Unable to access the dashboard. Please sign in again.");
+        return;
+      }
+
+      try { sessionStorage.setItem(REDIRECT_RETRY_KEY, "1"); } catch { /* ignore */ }
+      clearRecentRedirectTarget();
+      // Fall through to redirectToNextPath which will refresh + sync + redirect
+    } else {
+      // Normal path — clear any stale retry state
+      try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     }
 
     await redirectToNextPath(session);
@@ -289,6 +309,7 @@ async function redirectIfLoggedIn() {
   redirectInProgress = false;
   autoRedirectSuppressed = false;
   clearRecentRedirectTarget();
+  try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
 }
 
 async function handleLogin(event) {
@@ -303,6 +324,7 @@ async function handleLogin(event) {
   try {
     authSubmissionInProgress = true;
     clearRecentRedirectTarget();
+    try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     autoRedirectSuppressed = false;
     const result = await signInWithEmail({ email, password });
     setMessage(loginSuccess, "Login successful. Redirecting...");
@@ -445,6 +467,7 @@ function init() {
       redirectInProgress = false;
       autoRedirectSuppressed = false;
       clearRecentRedirectTarget();
+      try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
       redirectToNextPath(session).catch((error) => {
         setMessage(loginError, error.message || "Unable to finish sign-in.");
