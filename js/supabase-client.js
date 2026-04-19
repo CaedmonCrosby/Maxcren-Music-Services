@@ -22,6 +22,25 @@ function isAccessTokenExpired(token) {
   }
 }
 
+function getCookieValue(name) {
+  const prefix = `${name}=`;
+  const cookies = document.cookie ? document.cookie.split(";") : [];
+
+  for (const rawCookie of cookies) {
+    const cookie = rawCookie.trim();
+    if (cookie.startsWith(prefix)) {
+      return decodeURIComponent(cookie.slice(prefix.length));
+    }
+  }
+
+  return "";
+}
+
+function hasFreshAccessTokenCookie() {
+  const token = getCookieValue("sb-access-token");
+  return Boolean(token) && !isAccessTokenExpired(token);
+}
+
 function syncAccessTokenCookie(session) {
   // Never write an expired JWT — the edge-function auth-guard would reject
   // it and redirect back to /auth, starting an infinite reload loop.
@@ -97,8 +116,38 @@ export async function getSession() {
   return session;
 }
 
+async function waitForSessionBootstrap(timeoutMs = 2000) {
+  const startedAt = Date.now();
+
+  while (Date.now() - startedAt < timeoutMs) {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+
+    if (data.session) {
+      syncAccessTokenCookie(data.session);
+      return data.session;
+    }
+
+    if (!hasFreshAccessTokenCookie()) {
+      return null;
+    }
+
+    await new Promise((resolve) => window.setTimeout(resolve, 100));
+  }
+
+  return null;
+}
+
 export async function requireAuth(redirectTo = "/auth") {
   let session = await getSession();
+  if (!session && hasFreshAccessTokenCookie()) {
+    try {
+      session = await waitForSessionBootstrap();
+    } catch (bootstrapError) {
+      console.warn("Session bootstrap wait failed in requireAuth:", bootstrapError.message);
+    }
+  }
+
   if (!session) {
     const pathname = window.location.pathname || "/dashboard";
     let normalizedPath = pathname === "/"

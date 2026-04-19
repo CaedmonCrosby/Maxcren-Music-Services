@@ -64,7 +64,10 @@ async function isTokenValid(token: string): Promise<boolean> {
 
     return response.ok;
   } catch {
-    return false;
+    // This guard is a UX layer only. If the token shape/expiry looks valid but
+    // the validation request itself fails, allow the page and let the client
+    // auth flow decide instead of bouncing the user into a redirect loop.
+    return true;
   }
 }
 
