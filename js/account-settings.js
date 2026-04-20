@@ -137,6 +137,17 @@ function formatDate(dateString) {
   return new Date(dateString).toLocaleDateString();
 }
 
+function formatDateTime(dateString) {
+  if (!dateString) return "Not available";
+  return new Date(dateString).toLocaleString([], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 function getActionErrorMessage(error, fallbackMessage) {
   const message = String(error?.message || "").trim();
   const normalized = message.toLowerCase();
@@ -712,9 +723,11 @@ async function loadAccountOverview(session) {
       accountCreated.value = formatDate(session.user.created_at);
     }
 
-    // Last login (we'll use the session creation time as approximation)
-    if (lastLogin && session.created_at) {
-      lastLogin.value = formatDate(session.created_at);
+    // Supabase exposes the actual last sign-in timestamp on the user record.
+    if (lastLogin) {
+      lastLogin.value = formatDateTime(
+        session.user?.last_sign_in_at || session.user?.confirmed_at || session.user?.created_at || null
+      );
     }
 
     if (billingEmail && currentUserEmail) {
