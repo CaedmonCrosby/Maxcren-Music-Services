@@ -195,6 +195,50 @@
       cursor: default;
     }
 
+    .benefit-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      max-width: 240px;
+    }
+
+    .benefit-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    .benefit-pill.plan {
+      border-color: rgba(44, 157, 255, 0.24);
+      background: rgba(44, 157, 255, 0.12);
+    }
+
+    .benefit-pill.discount,
+    .benefit-pill.manager {
+      border-color: rgba(47, 213, 169, 0.28);
+      background: rgba(47, 213, 169, 0.12);
+    }
+
+    .benefit-pill.priority,
+    .benefit-pill.strategy {
+      border-color: rgba(255, 209, 102, 0.26);
+      background: rgba(255, 209, 102, 0.12);
+    }
+
+    .benefit-pill.pending {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
     @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .kpis { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
@@ -275,11 +319,12 @@
             <th>Request</th>
             <th>Channel</th>
             <th>Status</th>
+            <th>Message</th>
             <th>Sent At</th>
           </tr>
         </thead>
         <tbody id="notifications-body">
-          <tr><td colspan="4" class="muted">Loading...</td></tr>
+          <tr><td colspan="5" class="muted">Loading...</td></tr>
         </tbody>
       </table>
     </section>
@@ -294,13 +339,14 @@
             <th>Title</th>
             <th>Category</th>
             <th>Status</th>
+            <th>Benefits</th>
             <th>Progress</th>
             <th>Email Alerts</th>
             <th>Created</th>
           </tr>
         </thead>
         <tbody id="admin-requests-body">
-          <tr><td colspan="8" class="muted">Loading...</td></tr>
+          <tr><td colspan="9" class="muted">Loading...</td></tr>
         </tbody>
       </table>
       <p id="admin-feedback" class="warn"></p>

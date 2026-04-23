@@ -1,10 +1,12 @@
 import {
   clearDashboardNotes,
+  createServiceRequest,
   createDashboardNote,
   deleteDashboardNote as deleteDashboardNoteRecord,
   getAppRole,
   getNewsletterSubscription,
   getProfile,
+  getSubscriptionStatusSnapshot,
   listDashboardNotes,
   requireAuth,
   setNewsletterSubscription,
@@ -12,6 +14,7 @@ import {
   supabase,
   upsertProfile,
 } from "./supabase-client.js";
+import { parseRequestBenefitSnapshot, stripRequestInternalFields } from "./request-benefits.js";
 
 const STATUS_ORDER = ["pending_payment", "active", "pending_approval", "completed", "cancelled"];
 
@@ -26,6 +29,7 @@ const STATUS_META = {
 const CATEGORY_LABELS = {
   copyright: "Copyright registration",
   mixing: "Mixing / mastering",
+  strategy: "Strategy consultation",
   technical: "Technical support",
   distribution: "Distribution support",
   other: "Other",
@@ -59,6 +63,11 @@ const CHECKPOINT_STAGES = {
     { label: "Quality Check", icon: "gear" },
     { label: "Finished", icon: "check" },
   ],
+  strategy: [
+    { label: "Requested", icon: "globe" },
+    { label: "Scheduled", icon: "file" },
+    { label: "Consultation Delivered", icon: "check" },
+  ],
   technical: [
     { label: "Received", icon: "globe" },
     { label: "Investigating", icon: "search" },
@@ -81,6 +90,14 @@ const CHECKPOINT_STAGES = {
 const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
 const COPYRIGHT_RECORD_ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp";
 const COPYRIGHT_RECORD_EXTENSIONS = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp"]);
+const ACCOUNT_THEME_STORAGE_KEY = "maxcren-account-theme-v1";
+const ACCOUNT_THEME_PRESETS = {
+  midnight: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
+  graphite: { accent: "#ffb56b", glow: "#7b82ff", panel: "#241f29" },
+  aurora: { accent: "#4decc6", glow: "#726fff", panel: "#102d39" },
+  light: { accent: "#1a5cff", glow: "#8ac7ff", panel: "#f6f9ff" },
+  custom: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
+};
 
 const elements = {
   adminLink: document.getElementById("admin-link"),
@@ -116,11 +133,14 @@ const elements = {
   overallProgressCopy: document.getElementById("overall-progress-copy"),
   sidebarLinks: Array.from(document.querySelectorAll(".sidebar-link")),
   statusCounts: document.getElementById("status-counts"),
+  strategyCategoryOption: document.getElementById("strategy-category-option"),
+  strategyLaunchCard: document.getElementById("strategy-launch-card"),
   ticketAttachment: document.getElementById("ticket-attachment"),
   ticketCategory: document.getElementById("ticket-category"),
   ticketDescription: document.getElementById("ticket-description"),
   ticketFeedback: document.getElementById("ticket-feedback"),
   ticketForm: document.getElementById("ticket-form"),
+  ticketNotifyByEmail: document.getElementById("ticket-notify-by-email"),
   ticketTitle: document.getElementById("ticket-title"),
   username: document.getElementById("dashboard-username"),
 };
@@ -132,6 +152,8 @@ const state = {
   notesStorageMode: "cloud",
   newsletterToggleInFlight: false,
   lastNewsletterToggleAt: 0,
+  subscriptionSnapshot: null,
+  requestNotifyByEmailDefault: true,
 };
 
 function isApplePlatform() {
@@ -169,6 +191,123 @@ function setDashboardFeedback(message, isError = false) {
   element.textContent = message || "";
   element.style.display = message ? "block" : "none";
   element.classList.toggle("error", Boolean(message && isError));
+}
+
+function normalizeAppearanceTheme(themePreference) {
+  if (!themePreference || typeof themePreference !== "object") {
+    return null;
+  }
+
+  const themeKey = Object.prototype.hasOwnProperty.call(ACCOUNT_THEME_PRESETS, themePreference.theme)
+    ? themePreference.theme
+    : null;
+
+  if (!themeKey) {
+    return null;
+  }
+
+  const custom = themePreference.custom && typeof themePreference.custom === "object"
+    ? {
+        accent: themePreference.custom.accent || ACCOUNT_THEME_PRESETS.custom.accent,
+        glow: themePreference.custom.glow || ACCOUNT_THEME_PRESETS.custom.glow,
+        panel: themePreference.custom.panel || ACCOUNT_THEME_PRESETS.custom.panel,
+      }
+    : null;
+
+  return {
+    theme: themeKey,
+    custom: themeKey === "custom" ? custom || { ...ACCOUNT_THEME_PRESETS.custom } : null,
+  };
+}
+
+function writeStoredAppearanceTheme(themePreference) {
+  const normalizedTheme = normalizeAppearanceTheme(themePreference);
+  if (!normalizedTheme) {
+    return;
+  }
+
+  try {
+    localStorage.setItem(ACCOUNT_THEME_STORAGE_KEY, JSON.stringify(normalizedTheme));
+  } catch {
+    // Ignore storage failures and keep the applied theme for the current session.
+  }
+}
+
+function hexToRgb(hex) {
+  const sanitized = String(hex || "").replace("#", "").trim();
+  if (sanitized.length !== 6) return null;
+
+  const value = Number.parseInt(sanitized, 16);
+  if (Number.isNaN(value)) return null;
+
+  return {
+    r: (value >> 16) & 255,
+    g: (value >> 8) & 255,
+    b: value & 255,
+  };
+}
+
+function rgbaFromHex(hex, alpha) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return `rgba(88, 208, 255, ${alpha})`;
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+}
+
+function shadeHex(hex, multiplier = 1) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+
+  const clamp = (value) => Math.max(0, Math.min(255, Math.round(value * multiplier)));
+  return `#${[rgb.r, rgb.g, rgb.b]
+    .map((value) => clamp(value).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+function clearCustomThemeProperties() {
+  const root = document.documentElement;
+  [
+    "--accent",
+    "--accent-strong",
+    "--accent-soft",
+    "--border",
+    "--panel",
+    "--panel-soft",
+    "--panel-elevated",
+    "--bg-accent-1",
+    "--bg-accent-2",
+    "--topbar-bg",
+    "--stat-bg",
+  ].forEach((property) => root.style.removeProperty(property));
+}
+
+function applyAccountTheme(themePreference) {
+  const normalizedTheme = normalizeAppearanceTheme(themePreference);
+  if (!normalizedTheme) {
+    return;
+  }
+
+  const root = document.documentElement;
+  root.dataset.theme = normalizedTheme.theme;
+
+  if (normalizedTheme.theme !== "custom") {
+    clearCustomThemeProperties();
+    writeStoredAppearanceTheme(normalizedTheme);
+    return;
+  }
+
+  const colors = normalizedTheme.custom || ACCOUNT_THEME_PRESETS.custom;
+  root.style.setProperty("--accent", colors.accent);
+  root.style.setProperty("--accent-strong", shadeHex(colors.accent, 0.88));
+  root.style.setProperty("--accent-soft", rgbaFromHex(colors.accent, 0.16));
+  root.style.setProperty("--border", rgbaFromHex(colors.accent, 0.18));
+  root.style.setProperty("--panel", rgbaFromHex(colors.panel, 0.9));
+  root.style.setProperty("--panel-soft", rgbaFromHex(colors.panel, 0.94));
+  root.style.setProperty("--panel-elevated", rgbaFromHex(colors.panel, 0.98));
+  root.style.setProperty("--bg-accent-1", rgbaFromHex(colors.glow, 0.22));
+  root.style.setProperty("--bg-accent-2", rgbaFromHex(colors.accent, 0.16));
+  root.style.setProperty("--topbar-bg", rgbaFromHex(colors.panel, 0.82));
+  root.style.setProperty("--stat-bg", rgbaFromHex(colors.accent, 0.08));
+  writeStoredAppearanceTheme(normalizedTheme);
 }
 
 function syncShortcutHints() {
@@ -216,6 +355,127 @@ function formatDate(value, options) {
 function formatCategory(value) {
   if (!value) return "Uncategorized";
   return CATEGORY_LABELS[value] || value.replace(/_/g, " ");
+}
+
+function isStrategyConsultationAvailable(snapshot = state.subscriptionSnapshot) {
+  const benefits = snapshot?.benefits || {};
+  return Boolean(snapshot?.active && (benefits.monthly_strategy_consultation || benefits.monthlyStrategyConsultation));
+}
+
+function applySubscriptionAccess(snapshot = state.subscriptionSnapshot) {
+  const canRequestStrategy = isStrategyConsultationAvailable(snapshot);
+
+  if (elements.strategyLaunchCard) {
+    elements.strategyLaunchCard.hidden = !canRequestStrategy;
+  }
+
+  if (elements.strategyCategoryOption) {
+    elements.strategyCategoryOption.hidden = !canRequestStrategy;
+    elements.strategyCategoryOption.disabled = !canRequestStrategy;
+  }
+
+  if (!canRequestStrategy && elements.ticketCategory?.value === "strategy") {
+    elements.ticketCategory.value = "";
+  }
+}
+
+async function loadSubscriptionSnapshot() {
+  const snapshot = await getSubscriptionStatusSnapshot().catch(() => null);
+  state.subscriptionSnapshot = snapshot;
+  applySubscriptionAccess(snapshot);
+  return snapshot;
+}
+
+function consumeDashboardRequestPreset() {
+  const params = new URLSearchParams(window.location.search);
+  const requestedPreset = String(params.get("request") || "").trim().toLowerCase();
+
+  if (!requestedPreset) {
+    return "";
+  }
+
+  params.delete("request");
+  const nextUrl = `${window.location.pathname}${params.toString() ? `?${params}` : ""}${window.location.hash || ""}`;
+  window.history.replaceState({}, "", nextUrl);
+  return requestedPreset;
+}
+
+function maybeApplyPresetFromUrl() {
+  const requestedPreset = consumeDashboardRequestPreset();
+  if (!requestedPreset) {
+    return;
+  }
+
+  if (requestedPreset === "strategy" && !isStrategyConsultationAvailable()) {
+    setFeedback(
+      elements.ticketFeedback,
+      "Monthly strategy consultations are available once your Pro subscription is active.",
+      true,
+    );
+    return;
+  }
+
+  const presetButton = elements.requestPresetButtons.find(
+    (button) => String(button.dataset.requestCategory || "").trim().toLowerCase() === requestedPreset,
+  );
+
+  if (presetButton) {
+    applyRequestPreset(presetButton);
+  }
+}
+
+function getDisplayRequestDescription(request) {
+  const cleanedDescription = stripRequestInternalFields(request.description).trim();
+  return cleanedDescription || "No request notes were saved for this item.";
+}
+
+function buildRequestBenefitPills(request) {
+  const benefitSnapshot = parseRequestBenefitSnapshot(request.description);
+  const pills = [];
+
+  if (benefitSnapshot.subscriptionPlan) {
+    pills.push(benefitSnapshot.subscriptionPlan);
+  }
+
+  if (benefitSnapshot.discountPercent > 0) {
+    pills.push(`${benefitSnapshot.discountPercent}% off`);
+  }
+
+  if (benefitSnapshot.priorityQueue) {
+    pills.push("Priority queue");
+  }
+
+  if (benefitSnapshot.dedicatedTrackManager) {
+    pills.push(
+      benefitSnapshot.assignedTrackManager
+        ? `Track manager: ${benefitSnapshot.assignedTrackManager}`
+        : "Track manager pending"
+    );
+  }
+
+  if (benefitSnapshot.monthlyStrategyConsultation && request.category === "strategy") {
+    pills.push("Strategy consultation");
+  }
+
+  if (benefitSnapshot.guaranteedTurnaround) {
+    pills.push(benefitSnapshot.guaranteedTurnaround);
+  }
+
+  if (!pills.length) {
+    return null;
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "request-benefits";
+
+  pills.forEach((label) => {
+    const chip = document.createElement("span");
+    chip.className = "benefit-chip";
+    chip.textContent = label;
+    wrapper.appendChild(chip);
+  });
+
+  return wrapper;
 }
 
 function getStatusLabel(status) {
@@ -666,9 +926,10 @@ function renderRequestList(requests) {
     titleGroup.append(title, meta);
     header.append(titleGroup, createStatusPill(request.status));
 
+    const benefitPills = buildRequestBenefitPills(request);
     const description = document.createElement("p");
     description.className = "request-description";
-    description.textContent = request.description;
+    description.textContent = getDisplayRequestDescription(request);
 
     const actions = document.createElement("div");
     actions.className = "request-actions";
@@ -683,7 +944,13 @@ function renderRequestList(requests) {
     notification.textContent = request.notify_by_email ? "Email updates on" : "Portal updates only";
 
     actions.append(historyLink, createRequestAttachmentControls(request), notification);
-    item.append(header, description, actions);
+
+    if (benefitPills) {
+      item.append(header, benefitPills, description, actions);
+    } else {
+      item.append(header, description, actions);
+    }
+
     elements.requestList.appendChild(item);
   });
 }
@@ -892,6 +1159,10 @@ async function loadProfile() {
 
   const profile = await getProfile(state.currentUser.id);
 
+  if (profile?.appearance_theme) {
+    applyAccountTheme(profile.appearance_theme);
+  }
+
   if (elements.username) {
     elements.username.textContent = profile?.username || fallbackUsername;
   }
@@ -901,6 +1172,11 @@ async function loadProfile() {
     elements.profileForm.username.value = profile?.username || "";
     elements.profileForm.preferred_contact.value = profile?.preferred_contact || "email";
     elements.profileForm.notify_by_email.checked = profile?.notify_by_email !== false;
+  }
+
+  state.requestNotifyByEmailDefault = profile?.notify_by_email !== false;
+  if (elements.ticketNotifyByEmail) {
+    elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
   }
 }
 
@@ -1090,6 +1366,15 @@ async function handleTicketSubmit(event) {
     return;
   }
 
+  if (category === "strategy" && !isStrategyConsultationAvailable()) {
+    setFeedback(
+      elements.ticketFeedback,
+      "Monthly strategy consultations require an active Pro subscription.",
+      true,
+    );
+    return;
+  }
+
   if (file && file.size > MAX_ATTACHMENT_SIZE_BYTES) {
     const sizeInMb = (MAX_ATTACHMENT_SIZE_BYTES / (1024 * 1024)).toFixed(0);
     setFeedback(
@@ -1114,17 +1399,16 @@ async function handleTicketSubmit(event) {
       }
     }
 
-    const { error } = await supabase.from("service_requests").insert({
-      user_id: state.currentUser.id,
-      title,
-      category,
-      description,
-      status: "pending_approval",
-      notify_by_email: notifyByEmail,
-      attachment_paths: attachmentPath ? [attachmentPath] : null,
-    });
-
-    if (error) {
+    try {
+      await createServiceRequest({
+        title,
+        category,
+        description,
+        status: "pending_approval",
+        notify_by_email: notifyByEmail,
+        attachment_paths: attachmentPath ? [attachmentPath] : [],
+      });
+    } catch (error) {
       if (attachmentPath) {
         try {
           await supabase.storage.from("service-files").remove([attachmentPath]);
@@ -1132,10 +1416,13 @@ async function handleTicketSubmit(event) {
           console.warn("Attachment cleanup failed after request insert error.", cleanupError);
         }
       }
-      throw new Error(`Unable to create request record: ${error.message || "Unknown database error."}`);
+      throw new Error(error.message || "Unable to create request record.");
     }
 
     elements.ticketForm.reset();
+    if (elements.ticketNotifyByEmail) {
+      elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
+    }
     setFeedback(elements.ticketFeedback, "Request submitted. Your history and status summary have been updated.");
     await loadRequests();
   } catch (error) {
@@ -1587,27 +1874,43 @@ async function init() {
     elements.adminLink.style.display = "inline-flex";
   }
 
-  const results = await Promise.allSettled([loadProfile(), loadRequests(), refreshNewsletterState(), loadNotes()]);
+  const results = await Promise.allSettled([
+    loadProfile(),
+    loadSubscriptionSnapshot(),
+    loadRequests(),
+    refreshNewsletterState(),
+    loadNotes(),
+  ]);
 
   if (results[0].status === "rejected") {
     setFeedback(elements.profileFeedback, results[0].reason?.message || "Unable to load profile.", true);
   }
 
   if (results[1].status === "rejected") {
-    setFeedback(elements.historyFeedback, results[1].reason?.message || "Unable to load requests.", true);
+    setFeedback(
+      elements.ticketFeedback,
+      results[1].reason?.message || "Unable to verify subscription benefits right now.",
+      true,
+    );
   }
 
   if (results[2].status === "rejected") {
+    setFeedback(elements.historyFeedback, results[2].reason?.message || "Unable to load requests.", true);
+  }
+
+  if (results[3].status === "rejected") {
     setFeedback(
       elements.newsletterFeedback,
-      results[2].reason?.message || "Unable to load newsletter status.",
+      results[3].reason?.message || "Unable to load newsletter status.",
       true
     );
   }
 
-  if (results[3].status === "rejected") {
-    setFeedback(elements.notesFeedback, results[3].reason?.message || "Unable to load notes.", true);
+  if (results[4].status === "rejected") {
+    setFeedback(elements.notesFeedback, results[4].reason?.message || "Unable to load notes.", true);
   }
+
+  maybeApplyPresetFromUrl();
 }
 
 init().catch((error) => {

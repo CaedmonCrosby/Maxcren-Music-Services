@@ -811,6 +811,25 @@
       font-size: 0.93rem;
     }
 
+    .request-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .benefit-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 240, 198, 0.24);
+      background: rgba(75, 240, 198, 0.08);
+      color: #dffaf1;
+      font-size: 0.79rem;
+      letter-spacing: 0.01em;
+    }
+
     .request-actions {
       display: flex;
       flex-wrap: wrap;
@@ -2281,6 +2300,22 @@
               <a class="button ghost" href="mailto:support@maxcren.com?subject=Dashboard%20Support">Email support</a>
             </div>
           </article>
+
+          <article class="launch-card" id="strategy-launch-card" hidden>
+            <span class="launch-tag">Pro Benefit</span>
+            <h3>Monthly strategy consultation</h3>
+            <p>Use your Pro plan consultation slot for release planning, rollout timing, revision strategy, or project direction without starting a full intake again.</p>
+            <div class="launch-actions">
+              <button
+                type="button"
+                class="button primary request-preset-btn"
+                data-request-category="strategy"
+                data-request-title="Monthly strategy consultation"
+                data-request-description="I want to use my monthly strategy consultation to plan release timing, scope upcoming work, and align the next project steps."
+              >Book strategy request</button>
+              <a class="button ghost" href="account-settings#subscription">Manage subscription</a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -2329,6 +2364,7 @@
                     <option value="">Select a category</option>
                     <option value="copyright">Copyright registration</option>
                     <option value="mixing">Mixing / mastering</option>
+                    <option value="strategy" id="strategy-category-option" hidden disabled>Strategy consultation</option>
                     <option value="technical">Technical support</option>
                     <option value="distribution">Distribution support</option>
                     <option value="other">Other</option>

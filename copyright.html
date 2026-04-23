@@ -367,6 +367,7 @@
     .form-group input, .form-group select, .form-group textarea { width:100%; padding:1rem; border-radius:8px; background:#1a1a1a; border:1px solid #333; color:var(--text); font-size:1rem; transition:border-color 0.3s; }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent-green); }
     .form-group textarea { min-height:120px; resize:vertical; font-family:inherit; }
+    .titles-textarea { min-height:88px; }
     .bundle-toggle {
       display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
       border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
@@ -623,6 +624,7 @@
     .step-panel {
       display: none;
       gap: 1rem;
+      scroll-margin-top: 112px;
     }
     .step-panel.is-active {
       display: grid;
@@ -1784,7 +1786,7 @@
               </div>
               <div class="form-group">
                 <label for="song-title">Work Title(s) *</label>
-                <input type="text" id="song-title" name="song-title" required placeholder="Use exact eCO titles; separate multiple titles with semicolons">
+                <textarea id="song-title" name="song-title" class="titles-textarea" required placeholder="Use exact eCO titles; separate multiple titles with semicolons"></textarea>
                 <small>For any group filing, list every title exactly as it should appear in eCO and separate each title with a semicolon.</small>
               </div>
               <div class="form-group">
@@ -1921,19 +1923,10 @@
               </div>
             </div>
 
-            <div class="field-grid two-up">
+            <div class="field-grid">
               <div class="form-group">
                 <label for="email">Email Address *</label>
                 <input type="email" id="email" name="email" required>
-              </div>
-              <div class="form-group">
-                <label for="review-priority">Priority</label>
-                <select id="review-priority" name="review-priority">
-                  <option value="">Standard review</option>
-                  <option value="rush">Rush review requested</option>
-                  <option value="deadline-week">Deadline within 7 days</option>
-                  <option value="deadline-month">Release deadline later this month</option>
-                </select>
               </div>
             </div>
 
@@ -2241,7 +2234,8 @@
   const navLinksWrapper = document.querySelector('.nav-links-wrapper');
   const moreBtn = document.getElementById('more-btn');
   const moreDropdown = document.getElementById('more-dropdown');
-  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
+  let navOverflowFrame = 0;
 
   function closeMoreDropdown() {
     if (!moreBtn || !moreDropdown) return;
@@ -2252,8 +2246,13 @@
   function restoreNavLinks() {
     if (!navLinks || !moreDropdown) return;
     navLinks.innerHTML = '';
-    originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+    originalNavLinks.forEach((link) => navLinks.appendChild(link));
     moreDropdown.innerHTML = '';
+  }
+
+  function scheduleNavOverflow() {
+    window.cancelAnimationFrame(navOverflowFrame);
+    navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
   }
 
   function handleNavOverflow() {
@@ -2272,7 +2271,7 @@
 
     while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
       const lastLink = navLinks.lastElementChild;
-      moved.unshift(lastLink.cloneNode(true));
+      moved.unshift(lastLink);
       lastLink.remove();
       moreBtn.style.display = 'inline-flex';
     }
@@ -2303,8 +2302,14 @@
     }
   });
 
-  window.addEventListener('load', handleNavOverflow);
-  window.addEventListener('resize', handleNavOverflow);
+  document.getElementById('lang-select')?.addEventListener('change', scheduleNavOverflow);
+  window.addEventListener('i18n:languagechange', scheduleNavOverflow);
+  window.addEventListener('load', scheduleNavOverflow);
+  window.addEventListener('resize', scheduleNavOverflow);
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
+  }
 
   const eligibilityQuestions = Array.from(document.querySelectorAll('[data-eligibility-question]'));
   const eligibilityStatus = document.getElementById('eligibility-status');
@@ -3362,9 +3367,25 @@
     }
   }
 
-  function setCopyrightStep(stepIndex) {
+  function scrollCopyrightStepIntoView() {
+    const activePanel = copyrightStepPanels[currentCopyrightStep];
+    const anchor = activePanel?.querySelector('.step-panel-head') || activePanel;
+    if (!anchor) {
+      return;
+    }
+
+    const top = anchor.getBoundingClientRect().top + window.scrollY - 112;
+    window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+  }
+
+  function setCopyrightStep(stepIndex, options = {}) {
+    const { scroll = false } = options;
     currentCopyrightStep = Math.min(Math.max(stepIndex, 0), copyrightStepPanels.length - 1);
     syncCopyrightStepUi();
+
+    if (scroll) {
+      window.requestAnimationFrame(scrollCopyrightStepIntoView);
+    }
   }
 
   function validateCopyrightStep(stepIndex) {
@@ -3638,7 +3659,7 @@
     tab.addEventListener('click', () => {
       const nextStep = Number(tab.dataset.copyrightStepTab || '0');
       if (nextStep <= currentCopyrightStep || validateCopyrightStep(currentCopyrightStep)) {
-        setCopyrightStep(nextStep);
+        setCopyrightStep(nextStep, { scroll: nextStep !== currentCopyrightStep });
       }
     });
   });
@@ -3646,14 +3667,14 @@
   document.querySelectorAll('[data-copyright-step-next]').forEach((button) => {
     button.addEventListener('click', () => {
       if (validateCopyrightStep(currentCopyrightStep)) {
-        setCopyrightStep(currentCopyrightStep + 1);
+        setCopyrightStep(currentCopyrightStep + 1, { scroll: true });
       }
     });
   });
 
   document.querySelectorAll('[data-copyright-step-prev]').forEach((button) => {
     button.addEventListener('click', () => {
-      setCopyrightStep(currentCopyrightStep - 1);
+      setCopyrightStep(currentCopyrightStep - 1, { scroll: true });
     });
   });
 
@@ -3674,55 +3695,55 @@
     const signatureValid = !signatureInput || validateFullLegalName(signatureInput, { normalize: true });
     if (!hasPlan) {
       event.preventDefault();
-      setCopyrightStep(0);
+      setCopyrightStep(0, { scroll: true });
       return;
     }
 
     if (!filesValid) {
       event.preventDefault();
-      setCopyrightStep(1);
+      setCopyrightStep(1, { scroll: true });
       copyrightFilesInput?.reportValidity();
       return;
     }
 
     if (!filingScopeValid) {
       event.preventDefault();
-      setCopyrightStep(0);
+      setCopyrightStep(0, { scroll: true });
       trackCountSelect?.reportValidity();
       return;
     }
 
     if (!creationYearValid) {
       event.preventDefault();
-      setCopyrightStep(0);
+      setCopyrightStep(0, { scroll: true });
       yearOfCreationInput?.reportValidity();
       return;
     }
 
     if (!firstPublicationDateValid) {
       event.preventDefault();
-      setCopyrightStep(0);
+      setCopyrightStep(0, { scroll: true });
       firstPublicationDateInput?.reportValidity();
       return;
     }
 
     if (!nationValid) {
       event.preventDefault();
-      setCopyrightStep(0);
+      setCopyrightStep(0, { scroll: true });
       nationOfFirstPublicationInput?.reportValidity();
       return;
     }
 
     if (!mainNameValid) {
       event.preventDefault();
-      setCopyrightStep(0);
+      setCopyrightStep(0, { scroll: true });
       fullNameInput?.reportValidity();
       return;
     }
 
     if (!signatureValid) {
       event.preventDefault();
-      setCopyrightStep(2);
+      setCopyrightStep(2, { scroll: true });
       signatureInput?.reportValidity();
       return;
     }
@@ -3736,7 +3757,7 @@
       );
 
       if (firstInvalidPanel >= 0) {
-        setCopyrightStep(firstInvalidPanel);
+        setCopyrightStep(firstInvalidPanel, { scroll: true });
       }
     }
   });
@@ -3938,7 +3959,6 @@ initPublicRequestSubmission({
     const nationOfFirstPublication = String(formData.get('nation-of-first-publication') || '').trim();
     const claimantSetup = String(formData.get('claimant-setup') || '').trim();
     const cowriters = String(formData.get('co-writers') || '').trim();
-    const reviewPriority = String(formData.get('review-priority') || '').trim();
     const bundleSourceRequestId = Number(formData.get('bundle-source-request-id') || '0');
     const bundleRequested = String(formData.get('bundle-preload') || '') === '1'
       && String(formData.get('selected-plan') || '').trim() === 'Standard'
@@ -3960,7 +3980,6 @@ initPublicRequestSubmission({
       `Nation of first publication: ${publicationStatus === 'published' ? (nationOfFirstPublication || 'Not provided') : 'Not applicable (unpublished)'}`,
       `Claimant setup: ${claimantSetup || 'Not provided'}`,
       `Co-writers / producers: ${cowriters || 'None'}`,
-      `Review priority: ${reviewPriority || 'Standard review'}`,
       `Bundle pricing requested: ${bundleRequested ? 'Yes' : 'No'}`,
       `Bundle source mixing request id: ${bundleSourceRequestId || 'None'}`,
       `Agent authorization confirmed: ${agentAuthorization}`,

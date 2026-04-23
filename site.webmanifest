@@ -1,0 +1,17 @@
+{
+  "name": "Maxcren Music Services",
+  "short_name": "Maxcren",
+  "description": "Professional mastering, mixing, and copyright filing for independent artists.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f0f0f",
+  "theme_color": "#0f0f0f",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48 32x32 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { getSession, supabase } from "./supabase-client.js";
+import { createServiceRequest, getSession, supabase } from "./supabase-client.js";
 
 const MAX_ATTACHMENT_SIZE_BYTES = 500 * 1024 * 1024;
 const WARN_SIZE_BYTES = 100 * 1024 * 1024; // Warn at 100MB
@@ -290,17 +290,7 @@ function setSubmitState(form, isSubmitting) {
 }
 
 async function createPortalRequest(payload) {
-  const { data, error } = await supabase
-    .from("service_requests")
-    .insert(payload)
-    .select("id")
-    .single();
-
-  if (error) {
-    throw new Error(error.message || t("public_request.create.error", "Unable to create your portal request."));
-  }
-
-  return data;
+  return await createServiceRequest(payload);
 }
 
 function validateFiles(files, acceptValue = "") {
@@ -345,6 +335,380 @@ function validateFiles(files, acceptValue = "") {
     valid: errors.length === 0,
     warnings,
     errors
+  };
+}
+
+function mergeValidationResults(...validations) {
+  const warnings = [];
+  const errors = [];
+
+  for (const validation of validations) {
+    for (const warning of validation?.warnings || []) {
+      if (!warnings.includes(warning)) {
+        warnings.push(warning);
+      }
+    }
+
+    for (const error of validation?.errors || []) {
+      if (!errors.includes(error)) {
+        errors.push(error);
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    warnings,
+    errors,
+  };
+}
+
+const MIXING_ALLOWED_EXTENSIONS = new Set([".wav", ".aiff", ".aif", ".aifc"]);
+const MIXING_HEADER_READ_BYTES = 256 * 1024;
+const MIXING_PEAK_WINDOW_BYTES = 256 * 1024;
+const MIXING_PEAK_WINDOW_COUNT = 6;
+const MIXING_MIN_SAMPLE_RATE = 44100;
+const MIXING_HEADROOM_WARNING_AMPLITUDE = Math.pow(10, -1 / 20);
+
+function getFileExtension(fileName = "") {
+  const normalizedName = String(fileName || "").toLowerCase();
+  const lastDotIndex = normalizedName.lastIndexOf(".");
+  return lastDotIndex >= 0 ? normalizedName.slice(lastDotIndex) : "";
+}
+
+function readAscii(view, offset, length) {
+  let result = "";
+  for (let index = 0; index < length; index += 1) {
+    result += String.fromCharCode(view.getUint8(offset + index));
+  }
+  return result;
+}
+
+function alignDown(value, step) {
+  if (!Number.isFinite(value) || value <= 0 || !Number.isFinite(step) || step <= 0) {
+    return 0;
+  }
+  return value - (value % step);
+}
+
+function readExtendedFloat80(view, offset) {
+  const exponentWithSign = view.getUint16(offset, false);
+  const sign = (exponentWithSign & 0x8000) !== 0 ? -1 : 1;
+  const exponent = exponentWithSign & 0x7fff;
+  const hiMantissa = view.getUint32(offset + 2, false);
+  const loMantissa = view.getUint32(offset + 6, false);
+
+  if (exponent === 0 && hiMantissa === 0 && loMantissa === 0) {
+    return 0;
+  }
+
+  const mantissa = Number((BigInt(hiMantissa) << 32n) | BigInt(loMantissa));
+  return sign * mantissa * 2 ** (exponent - 16383 - 63);
+}
+
+function parseWavHeader(view, fileSize) {
+  if (view.byteLength < 12 || readAscii(view, 0, 4) !== "RIFF" || readAscii(view, 8, 4) !== "WAVE") {
+    return null;
+  }
+
+  let formatCode = null;
+  let bitsPerSample = null;
+  let channels = null;
+  let sampleRate = null;
+  let blockAlign = null;
+  let dataOffset = null;
+  let dataSize = null;
+
+  let offset = 12;
+  while (offset + 8 <= view.byteLength) {
+    const chunkId = readAscii(view, offset, 4);
+    const chunkSize = view.getUint32(offset + 4, true);
+    const chunkDataOffset = offset + 8;
+
+    if (chunkId === "fmt " && chunkDataOffset + chunkSize <= view.byteLength) {
+      formatCode = view.getUint16(chunkDataOffset, true);
+      channels = view.getUint16(chunkDataOffset + 2, true);
+      sampleRate = view.getUint32(chunkDataOffset + 4, true);
+      blockAlign = view.getUint16(chunkDataOffset + 12, true);
+      bitsPerSample = view.getUint16(chunkDataOffset + 14, true);
+
+      if (formatCode === 0xfffe && chunkSize >= 40) {
+        formatCode = view.getUint16(chunkDataOffset + 24, true);
+      }
+    }
+
+    if (chunkId === "data") {
+      dataOffset = chunkDataOffset;
+      dataSize = Math.min(chunkSize, Math.max(0, fileSize - chunkDataOffset));
+      break;
+    }
+
+    offset = chunkDataOffset + chunkSize + (chunkSize % 2);
+  }
+
+  if (!formatCode || !bitsPerSample || !channels || !sampleRate || !blockAlign || dataOffset == null || dataSize == null) {
+    return null;
+  }
+
+  const isFloat = formatCode === 3;
+  return {
+    container: "WAV",
+    channels,
+    sampleRate,
+    bitsPerSample,
+    blockAlign,
+    dataOffset,
+    dataSize,
+    littleEndian: true,
+    isFloat,
+  };
+}
+
+function parseAiffHeader(view, fileSize) {
+  if (view.byteLength < 12 || readAscii(view, 0, 4) !== "FORM") {
+    return null;
+  }
+
+  const formType = readAscii(view, 8, 4);
+  if (formType !== "AIFF" && formType !== "AIFC") {
+    return null;
+  }
+
+  let channels = null;
+  let sampleRate = null;
+  let bitsPerSample = null;
+  let compressionType = formType === "AIFC" ? null : "NONE";
+  let dataOffset = null;
+  let dataSize = null;
+
+  let offset = 12;
+  while (offset + 8 <= view.byteLength) {
+    const chunkId = readAscii(view, offset, 4);
+    const chunkSize = view.getUint32(offset + 4, false);
+    const chunkDataOffset = offset + 8;
+
+    if (chunkId === "COMM" && chunkDataOffset + Math.min(chunkSize, 22) <= view.byteLength) {
+      channels = view.getUint16(chunkDataOffset, false);
+      bitsPerSample = view.getUint16(chunkDataOffset + 6, false);
+      sampleRate = Math.round(readExtendedFloat80(view, chunkDataOffset + 8));
+
+      if (formType === "AIFC" && chunkSize >= 22 && chunkDataOffset + 22 <= view.byteLength) {
+        compressionType = readAscii(view, chunkDataOffset + 18, 4);
+      }
+    }
+
+    if (chunkId === "SSND" && chunkDataOffset + 8 <= view.byteLength) {
+      const soundDataOffset = view.getUint32(chunkDataOffset, false);
+      const payloadOffset = chunkDataOffset + 8 + soundDataOffset;
+      dataOffset = payloadOffset;
+      dataSize = Math.max(0, Math.min(fileSize, offset + 8 + chunkSize) - payloadOffset);
+      break;
+    }
+
+    offset = chunkDataOffset + chunkSize + (chunkSize % 2);
+  }
+
+  if (!channels || !sampleRate || !bitsPerSample || dataOffset == null || dataSize == null) {
+    return null;
+  }
+
+  const normalizedCompression = String(compressionType || "NONE").trim();
+  const isFloat = /^(fl32|FL32)$/i.test(normalizedCompression);
+  return {
+    container: formType === "AIFC" ? "AIFC" : "AIFF",
+    channels,
+    sampleRate,
+    bitsPerSample,
+    blockAlign: channels * Math.max(1, Math.ceil(bitsPerSample / 8)),
+    dataOffset,
+    dataSize,
+    littleEndian: false,
+    isFloat,
+    compressionType: normalizedCompression,
+  };
+}
+
+async function parseMixingAudioMetadata(file) {
+  const headerBuffer = await file.slice(0, Math.min(file.size, MIXING_HEADER_READ_BYTES)).arrayBuffer();
+  const view = new DataView(headerBuffer);
+
+  return parseWavHeader(view, file.size) || parseAiffHeader(view, file.size);
+}
+
+function buildPeakWindows(metadata) {
+  const windowSize = Math.max(metadata.blockAlign, alignDown(MIXING_PEAK_WINDOW_BYTES, metadata.blockAlign));
+  const usableDataSize = alignDown(metadata.dataSize, metadata.blockAlign);
+
+  if (usableDataSize <= 0) {
+    return [];
+  }
+
+  if (usableDataSize <= windowSize) {
+    return [{ offset: metadata.dataOffset, size: usableDataSize }];
+  }
+
+  const starts = new Set();
+  for (let index = 0; index < MIXING_PEAK_WINDOW_COUNT; index += 1) {
+    const ratio = MIXING_PEAK_WINDOW_COUNT === 1 ? 0 : index / (MIXING_PEAK_WINDOW_COUNT - 1);
+    const startWithinData = alignDown(Math.floor((usableDataSize - windowSize) * ratio), metadata.blockAlign);
+    starts.add(metadata.dataOffset + startWithinData);
+  }
+
+  return Array.from(starts)
+    .sort((left, right) => left - right)
+    .map((start) => ({ offset: start, size: windowSize }));
+}
+
+function readInt24Sample(view, offset, littleEndian) {
+  let value;
+
+  if (littleEndian) {
+    value = view.getUint8(offset) | (view.getUint8(offset + 1) << 8) | (view.getUint8(offset + 2) << 16);
+  } else {
+    value = (view.getUint8(offset) << 16) | (view.getUint8(offset + 1) << 8) | view.getUint8(offset + 2);
+  }
+
+  if (value & 0x800000) {
+    value -= 0x1000000;
+  }
+
+  return Math.abs(value / 8388608);
+}
+
+function readFloat32Sample(view, offset, littleEndian) {
+  return Math.abs(view.getFloat32(offset, littleEndian));
+}
+
+async function estimateMixingPeakAmplitude(file, metadata) {
+  const bytesPerSample = metadata.isFloat ? 4 : 3;
+  let maxAmplitude = 0;
+
+  for (const window of buildPeakWindows(metadata)) {
+    const slice = await file.slice(window.offset, window.offset + window.size).arrayBuffer();
+    const view = new DataView(slice);
+
+    for (let frameOffset = 0; frameOffset + metadata.blockAlign <= view.byteLength; frameOffset += metadata.blockAlign) {
+      for (let channelIndex = 0; channelIndex < metadata.channels; channelIndex += 1) {
+        const sampleOffset = frameOffset + channelIndex * bytesPerSample;
+        const amplitude = metadata.isFloat
+          ? readFloat32Sample(view, sampleOffset, metadata.littleEndian)
+          : readInt24Sample(view, sampleOffset, metadata.littleEndian);
+
+        if (!Number.isFinite(amplitude)) {
+          return Number.POSITIVE_INFINITY;
+        }
+
+        if (amplitude > maxAmplitude) {
+          maxAmplitude = amplitude;
+        }
+      }
+    }
+  }
+
+  return maxAmplitude;
+}
+
+async function analyzeMixingAudioFile(file) {
+  const errors = [];
+  const warnings = [];
+  const extension = getFileExtension(file.name);
+
+  if (!MIXING_ALLOWED_EXTENSIONS.has(extension)) {
+    errors.push(`File "${file.name}" must be uploaded as WAV or AIFF.`);
+    return { errors, warnings, sampleRate: null };
+  }
+
+  const metadata = await parseMixingAudioMetadata(file);
+  if (!metadata) {
+    errors.push(`File "${file.name}" could not be read as a valid WAV or AIFF file.`);
+    return { errors, warnings, sampleRate: null };
+  }
+
+  const isValidPcm24 = metadata.bitsPerSample === 24 && !metadata.isFloat;
+  const isValidFloat32 = metadata.bitsPerSample === 32 && metadata.isFloat;
+
+  if (!isValidPcm24 && !isValidFloat32) {
+    errors.push(`File "${file.name}" must be 24-bit PCM or 32-bit float.`);
+  }
+
+  if (metadata.sampleRate < MIXING_MIN_SAMPLE_RATE) {
+    errors.push(`File "${file.name}" is ${metadata.sampleRate} Hz. Upload files at 44.1 kHz or higher.`);
+  }
+
+  if (metadata.container === "AIFC" && metadata.isFloat !== true) {
+    errors.push(`File "${file.name}" uses unsupported AIFF-C compression. Export uncompressed 24-bit AIFF or 32-bit float AIFF-C.`);
+  }
+
+  if (errors.length > 0) {
+    return {
+      errors,
+      warnings,
+      sampleRate: metadata.sampleRate,
+    };
+  }
+
+  const peakAmplitude = await estimateMixingPeakAmplitude(file, metadata);
+  if (!Number.isFinite(peakAmplitude)) {
+    errors.push(`File "${file.name}" contains invalid sample data. Please re-export it before uploading.`);
+  } else if (!metadata.isFloat && peakAmplitude >= 1) {
+    errors.push(`File "${file.name}" reaches 0 dBFS and appears clipped. Re-export it with headroom before uploading.`);
+  } else {
+    if (metadata.isFloat) {
+      warnings.push(`File "${file.name}" is 32-bit float and will be manually reviewed for recoverable overs and true peak.`);
+      if (peakAmplitude >= 1) {
+        warnings.push(`File "${file.name}" exceeds 0 dBFS sample peak. Float overs can be recoverable, but they still require manual review.`);
+      }
+    } else if (peakAmplitude >= MIXING_HEADROOM_WARNING_AMPLITUDE) {
+      warnings.push(`File "${file.name}" is very close to full scale. Leave around 1 dB of headroom when possible.`);
+    }
+  }
+
+  return {
+    errors,
+    warnings,
+    sampleRate: metadata.sampleRate,
+  };
+}
+
+async function validateMixingAudioFiles(files) {
+  if (!files || files.length === 0) {
+    return { valid: true, warnings: [], errors: [] };
+  }
+
+  const warnings = [];
+  const errors = [];
+  const sampleRates = new Set();
+
+  for (const file of files) {
+    const result = await analyzeMixingAudioFile(file);
+
+    for (const warning of result.warnings) {
+      if (!warnings.includes(warning)) {
+        warnings.push(warning);
+      }
+    }
+
+    for (const error of result.errors) {
+      if (!errors.includes(error)) {
+        errors.push(error);
+      }
+    }
+
+    if (Number.isFinite(result.sampleRate)) {
+      sampleRates.add(result.sampleRate);
+    }
+  }
+
+  if (sampleRates.size > 1) {
+    errors.push(
+      `All files in one mixing upload must use the same sample rate. Found ${Array.from(sampleRates).sort((left, right) => left - right).join(", ")} Hz.`
+    );
+  }
+
+  return {
+    valid: errors.length === 0,
+    warnings,
+    errors,
   };
 }
 
@@ -416,17 +780,41 @@ export function initPublicRequestSubmission(config) {
 
   // Add file validation on change
   const fileInput = config.fileInputSelector ? form.querySelector(config.fileInputSelector) : null;
+  let runCurrentFileValidation = null;
   if (fileInput) {
     const supportsFileSync = syncInputFiles(fileInput, Array.from(fileInput.files || []));
     let selectedFiles = Array.from(fileInput.files || []);
     let isSyncingSelection = false;
+    let validationToken = 0;
+
+    runCurrentFileValidation = async () => {
+      const nextToken = ++validationToken;
+      const baseValidation = mergeCustomFileValidation(
+        fileInput,
+        validateFiles(selectedFiles, fileInput.accept)
+      );
+
+      if (!baseValidation.valid || config.category !== "mixing" || selectedFiles.length === 0) {
+        renderValidationMessage(form, fileInput, baseValidation);
+        return baseValidation;
+      }
+
+      const audioValidation = await validateMixingAudioFiles(selectedFiles);
+      const mergedValidation = mergeCustomFileValidation(
+        fileInput,
+        mergeValidationResults(baseValidation, audioValidation)
+      );
+
+      if (nextToken !== validationToken) {
+        return mergedValidation;
+      }
+
+      renderValidationMessage(form, fileInput, mergedValidation);
+      return mergedValidation;
+    };
 
     const renderCurrentFileValidation = () => {
-      renderValidationMessage(
-        form,
-        fileInput,
-        mergeCustomFileValidation(fileInput, validateFiles(selectedFiles, fileInput.accept))
-      );
+      void runCurrentFileValidation();
     };
 
     const updateSelectedFilesUi = () => {
@@ -493,7 +881,7 @@ export function initPublicRequestSubmission(config) {
     // Validate files before submission
     const files = fileInput ? Array.from(fileInput.files) : [];
     const validation = fileInput
-      ? mergeCustomFileValidation(fileInput, validateFiles(files, fileInput.accept || ""))
+      ? await runCurrentFileValidation()
       : validateFiles(files, "");
     if (!validation.valid) {
       alert(`${t("public_request.validation.fix_file_errors", "Please fix the file errors before submitting:")}\n${validation.errors.join("\n")}`);

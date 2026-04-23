@@ -5,6 +5,8 @@ import {
   corsHeaders,
   DEFAULT_SUBSCRIPTION_PLANS,
   findStripeCustomer,
+  getPlanBenefits,
+  isPaidSubscriptionStatus,
   jsonResponse,
   resolvePaymentMethodLabel,
   resolvePlanCode,
@@ -138,9 +140,10 @@ Deno.serve(async (request: Request) => {
     }
 
     const subscriptionStatus = String(subscription?.status || "free");
-    const hasPaidPlan = Boolean(subscription && !["canceled", "incomplete_expired"].includes(subscriptionStatus));
+    const hasPaidPlan = isPaidSubscriptionStatus(subscriptionStatus);
     const planCode = resolvePlanCode(subscription, planRows);
     const plan = planRows.find((row) => row.code === planCode) || null;
+    const benefits = getPlanBenefits(planCode, hasPaidPlan);
     const monthlyAmount = Number(
       plan?.monthly_amount_cents
       || subscription?.items?.data?.[0]?.price?.unit_amount
@@ -166,6 +169,7 @@ Deno.serve(async (request: Request) => {
         provider_customer_id: customer?.id || null,
         provider_subscription_id: subscription?.id || null,
         payment_method_label: paymentMethodLabel,
+        benefits,
       },
     });
   } catch (error) {

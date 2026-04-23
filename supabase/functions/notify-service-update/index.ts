@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 interface NotifyPayload {
   request_id: number;
-  status?: "active" | "pending_approval" | "completed" | "cancelled";
+  status?: "pending_payment" | "active" | "pending_approval" | "completed" | "cancelled";
   progress_update?: string;
   type?: "status_update" | "progress_update";
 }
@@ -69,7 +69,9 @@ async function recordNotificationEvent(requestRow: { user_id: string; id: number
       channel,
       delivery_status: deliveryStatus,
       payload: {
+        type: payload.type || (payload.progress_update ? "progress_update" : "status_update"),
         status: payload.status,
+        progress_update: payload.progress_update,
         provider_response: providerResponse,
       },
     });
@@ -123,8 +125,12 @@ Deno.serve(async (request: Request) => {
     const payload = (await request.json()) as NotifyPayload;
     if (!payload?.request_id || (!payload?.status && !payload?.progress_update)) {
       return new Response(
-        JSON.stringify({ error: "Invalid payload - must include request_id and either status or progress_update" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({
+          ok: false,
+          fatal: true,
+          error: "Invalid payload - must include request_id and either status or progress_update",
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -135,8 +141,12 @@ Deno.serve(async (request: Request) => {
       .single();
 
     if (requestError || !requestRow) {
-      return new Response(JSON.stringify({ error: requestError?.message || "Request not found" }), {
-        status: 404,
+      return new Response(JSON.stringify({
+        ok: false,
+        fatal: true,
+        error: requestError?.message || "Request not found",
+      }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

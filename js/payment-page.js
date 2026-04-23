@@ -4,6 +4,7 @@ const refs = {
   pageHeading: document.getElementById("payment-page-heading"),
   pageCopy: document.getElementById("payment-page-copy"),
   summaryAmount: document.getElementById("summary-amount"),
+  summaryAmountMeta: document.getElementById("summary-amount-meta"),
   summaryService: document.getElementById("summary-service"),
   summaryPlan: document.getElementById("summary-plan"),
   summaryExpiry: document.getElementById("summary-expiry"),
@@ -197,6 +198,11 @@ function getReturnUrl() {
 }
 
 function applyCheckoutCopy(checkout) {
+  const baseAmountCents = Number(checkout.base_amount_cents || checkout.amount_cents || 0);
+  const amountCents = Number(checkout.amount_cents || 0);
+  const discountAmountCents = Number(checkout.discount_amount_cents || 0);
+  const hasSubscriberDiscount = discountAmountCents > 0 && baseAmountCents > amountCents;
+
   refs.pageHeading.textContent = checkout.category === "copyright"
     ? "Copyright payment"
     : "Mixing payment";
@@ -205,18 +211,31 @@ function applyCheckoutCopy(checkout) {
     ? "Pay for this mixing request here. Once it finalizes, we will send you straight into the linked discounted copyright flow."
     : "Your request draft is saved. Pay now, or leave this page and resume payment from your dashboard before the 24-hour hold expires.";
 
-  refs.summaryAmount.textContent = formatAmount(checkout.amount_cents, checkout.currency);
+  refs.summaryAmount.textContent = formatAmount(amountCents, checkout.currency);
+  if (refs.summaryAmountMeta) {
+    if (hasSubscriberDiscount) {
+      refs.summaryAmountMeta.hidden = false;
+      refs.summaryAmountMeta.textContent = `${checkout.subscription_plan_name || "Subscriber"} discount applied: saved ${formatAmount(discountAmountCents, checkout.currency)} from ${formatAmount(baseAmountCents, checkout.currency)}.`;
+    } else {
+      refs.summaryAmountMeta.hidden = true;
+      refs.summaryAmountMeta.textContent = "";
+    }
+  }
   refs.summaryService.textContent = checkout.category_label || "Service payment";
   refs.summaryPlan.textContent = checkout.plan_code || "Custom";
   refs.summaryExpiry.textContent = formatExpiry(checkout.expires_at);
   refs.summaryNote.textContent = checkout.bundle_requested && checkout.category === "mixing"
     ? "Leaving this page keeps the draft alive until it expires. When payment succeeds, the saved bundle choice will carry you into the next discounted copyright step automatically."
-    : "Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires.";
+    : hasSubscriberDiscount
+      ? "Your active subscription discount is already applied here. Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires."
+      : "Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires.";
 
   refs.cardTitle.textContent = `${checkout.category_label} payment details`;
   refs.cardCopy.textContent = checkout.payment_status === "processing"
     ? "Stripe is still processing the most recent payment attempt. Refresh the status in a moment if this does not change automatically."
-    : "Card entry stays on this page. You can leave and come back later without losing the draft unless you explicitly cancel it.";
+    : hasSubscriberDiscount
+      ? "Card entry stays on this page. Your subscriber discount has already been applied, so the amount below is the final discounted total unless the project scope changes."
+      : "Card entry stays on this page. You can leave and come back later without losing the draft unless you explicitly cancel it.";
 
   refs.leaveForLaterLink.href = "/dashboard";
 }

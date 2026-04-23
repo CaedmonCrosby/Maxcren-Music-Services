@@ -997,7 +997,8 @@
     const navLinksWrapper = document.querySelector('.nav-links-wrapper');
     const moreBtn = document.getElementById('more-btn');
     const moreDropdown = document.getElementById('more-dropdown');
-    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
+    let navOverflowFrame = 0;
 
     function closeMoreDropdown() {
       if (!moreBtn || !moreDropdown) return;
@@ -1008,8 +1009,13 @@
     function restoreNavLinks() {
       if (!navLinks || !moreDropdown) return;
       navLinks.innerHTML = '';
-      originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+      originalNavLinks.forEach((link) => navLinks.appendChild(link));
       moreDropdown.innerHTML = '';
+    }
+
+    function scheduleNavOverflow() {
+      window.cancelAnimationFrame(navOverflowFrame);
+      navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
     }
 
     function handleNavOverflow() {
@@ -1025,7 +1031,7 @@
 
       while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
         const lastLink = navLinks.lastElementChild;
-        moved.unshift(lastLink.cloneNode(true));
+        moved.unshift(lastLink);
         lastLink.remove();
         moreBtn.style.display = 'inline-flex';
       }
@@ -1057,16 +1063,21 @@
 
     document.getElementById('lang-select')?.addEventListener('change', function() {
       setLanguage(this.value);
-      handleNavOverflow();
+      scheduleNavOverflow();
     });
 
     window.addEventListener('load', () => {
       const savedLang = localStorage.getItem('lang') || 'en';
       setLanguage(savedLang);
-      handleNavOverflow();
+      scheduleNavOverflow();
     });
 
-    window.addEventListener('resize', handleNavOverflow);
+    window.addEventListener('i18n:languagechange', scheduleNavOverflow);
+    window.addEventListener('resize', scheduleNavOverflow);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
+    }
 
     document.getElementById('feedbackModal')?.addEventListener('click', function(event) {
       if (event.target === this) this.classList.remove('active');

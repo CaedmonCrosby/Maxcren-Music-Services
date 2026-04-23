@@ -1,14 +1,27 @@
 // @ts-nocheck
 import Stripe from "npm:stripe@16.12.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders, jsonResponse } from "../_shared/stripe-subscriptions.ts";
+import {
+  applyPercentageDiscount,
+  corsHeaders,
+  DEFAULT_SUBSCRIPTION_PLANS,
+  findStripeCustomer,
+  getPlanBenefits,
+  isPaidSubscriptionStatus,
+  jsonResponse,
+  resolvePlanCode,
+  selectPrimarySubscription,
+} from "../_shared/stripe-subscriptions.ts";
 import {
   archiveAndDeletePaymentDraft,
   descriptionFieldIsYes,
   extractKnownPlanFromTitle,
   getDescriptionFieldValue,
   getDraftExpiryIso,
+  getStoredPaymentIntentId,
+  isLegacyServiceRequestsSchemaError,
   isDraftExpired,
+  upsertDescriptionFields,
 } from "../_shared/service-payment-drafts.ts";
 
 interface SessionPayload {
@@ -35,6 +48,166 @@ const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("STRIP
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
+
+const SERVICE_REQUEST_SELECT = "id, user_id, title, category, description, status, attachment_paths, created_at, updated_at, payment_plan_code, payment_bundle_requested, bundle_source_request_id, payment_amount_cents, payment_currency, payment_intent_id, payment_attempt_count, payment_last_error, payment_expires_at, payment_finalized_at";
+const LEGACY_SERVICE_REQUEST_SELECT = "id, user_id, title, category, description, status, attachment_paths, created_at, updated_at";
+const BUNDLE_SOURCE_SELECT = "id, user_id, category, status, description, payment_bundle_requested";
+const LEGACY_BUNDLE_SOURCE_SELECT = "id, user_id, category, status, description";
+
+function isMissingPlansTable(error: unknown) {
+  const message = String((error as Error)?.message || "").toLowerCase();
+  return message.includes("subscription_plans") || message.includes("could not find the table");
+}
+
+async function loadPlanRows() {
+  const { data, error } = await admin
+    .from("subscription_plans")
+    .select("code, name, description, monthly_amount_cents, active");
+
+  if (error) {
+    if (isMissingPlansTable(error)) {
+      return DEFAULT_SUBSCRIPTION_PLANS;
+    }
+    throw error;
+  }
+
+  return Array.isArray(data) && data.length > 0 ? data : DEFAULT_SUBSCRIPTION_PLANS;
+}
+
+async function loadSubscriptionContext(user: { id: string; email?: string | null }) {
+  try {
+    const planRows = await loadPlanRows();
+    const customer = await findStripeCustomer(stripe, user);
+    let subscription = null;
+
+    if (customer?.id) {
+      const subscriptions = await stripe.subscriptions.list({
+        customer: customer.id,
+        status: "all",
+        limit: 10,
+      });
+      subscription = selectPrimarySubscription(subscriptions.data);
+    }
+
+    const status = String(subscription?.status || "free");
+    const active = isPaidSubscriptionStatus(status);
+    const planCode = resolvePlanCode(subscription, planRows);
+    const matchedPlan = planRows.find((plan) => plan.code === planCode) || null;
+    const benefits = getPlanBenefits(planCode, active);
+
+    return {
+      active,
+      status,
+      plan_code: planCode,
+      plan_name: matchedPlan?.name || benefits.plan_name || (active ? "Paid" : "Free"),
+      benefits,
+    };
+  } catch (error) {
+    console.warn("Unable to load subscription context for payment session.", error);
+    return {
+      active: false,
+      status: "free",
+      plan_code: null,
+      plan_name: "Free",
+      benefits: getPlanBenefits(null, false),
+    };
+  }
+}
+
+function isLegacyRequestRow(requestRow: Record<string, unknown>) {
+  return Boolean(requestRow?.__legacy_payment_schema);
+}
+
+function getStoredDraftAmountCents(requestRow: Record<string, unknown>, fallbackAmount: number) {
+  const candidate = Number(
+    requestRow?.payment_amount_cents
+      || getDescriptionFieldValue(requestRow?.description, "Draft payment amount cents")
+      || fallbackAmount,
+  );
+  return Number.isFinite(candidate) && candidate > 0 ? candidate : fallbackAmount;
+}
+
+function resolveDraftAmountCents(
+  requestRow: Record<string, unknown>,
+  computedAmount: number,
+  legacyAcceptedAmounts: number[] = [],
+) {
+  const storedAmount = Number(
+    requestRow?.payment_amount_cents
+      || getDescriptionFieldValue(requestRow?.description, "Draft payment amount cents")
+      || 0,
+  );
+
+  if (!Number.isFinite(storedAmount) || storedAmount <= 0) {
+    return computedAmount;
+  }
+
+  const acceptedAmounts = new Set(
+    [computedAmount, ...legacyAcceptedAmounts]
+      .map((value) => Number(value || 0))
+      .filter((value) => Number.isFinite(value) && value > 0),
+  );
+
+  return acceptedAmounts.has(storedAmount) ? computedAmount : storedAmount;
+}
+
+function getStoredDraftCurrency(requestRow: Record<string, unknown>, fallbackCurrency = "usd") {
+  return String(
+    requestRow?.payment_currency
+      || getDescriptionFieldValue(requestRow?.description, "Draft payment currency")
+      || fallbackCurrency,
+  ).trim().toLowerCase() || fallbackCurrency;
+}
+
+function getStoredDraftLastError(requestRow: Record<string, unknown>) {
+  return String(
+    requestRow?.payment_last_error
+      || getDescriptionFieldValue(requestRow?.description, "Draft payment last error")
+      || "",
+  ).trim() || null;
+}
+
+function getStoredDraftAttemptCount(requestRow: Record<string, unknown>) {
+  const candidate = Number(
+    requestRow?.payment_attempt_count
+      || getDescriptionFieldValue(requestRow?.description, "Draft payment attempt count")
+      || 0,
+  );
+  return Number.isFinite(candidate) && candidate >= 0 ? candidate : 0;
+}
+
+async function loadRequestRow(userId: string, requestId: number) {
+  const primaryQuery = await admin
+    .from("service_requests")
+    .select(SERVICE_REQUEST_SELECT)
+    .eq("id", requestId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (!primaryQuery.error) {
+    return { data: primaryQuery.data, legacySchema: false };
+  }
+
+  if (!isLegacyServiceRequestsSchemaError(primaryQuery.error)) {
+    return { data: null, error: primaryQuery.error, legacySchema: false };
+  }
+
+  const legacyQuery = await admin
+    .from("service_requests")
+    .select(LEGACY_SERVICE_REQUEST_SELECT)
+    .eq("id", requestId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (legacyQuery.error) {
+    return { data: null, error: legacyQuery.error, legacySchema: true };
+  }
+
+  return {
+    data: legacyQuery.data ? { ...legacyQuery.data, __legacy_payment_schema: true } : null,
+    legacySchema: true,
+  };
+}
 
 function getCategoryLabel(category: string) {
   if (category === "mixing") {
@@ -128,18 +301,74 @@ async function cancelPaymentIntentIfPossible(paymentIntentId: string) {
 }
 
 async function loadBundleSourceRequest(userId: string, bundleSourceRequestId: number) {
-  const { data, error } = await admin
+  const primaryQuery = await admin
     .from("service_requests")
-    .select("id, user_id, category, status, description, payment_bundle_requested")
+    .select(BUNDLE_SOURCE_SELECT)
     .eq("id", bundleSourceRequestId)
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (error) {
-    throw new Error(error.message || "Unable to verify the linked mixing request for bundle pricing.");
+  if (!primaryQuery.error) {
+    return primaryQuery.data;
   }
 
-  return data;
+  if (!isLegacyServiceRequestsSchemaError(primaryQuery.error)) {
+    throw new Error(primaryQuery.error.message || "Unable to verify the linked mixing request for bundle pricing.");
+  }
+
+  const legacyQuery = await admin
+    .from("service_requests")
+    .select(LEGACY_BUNDLE_SOURCE_SELECT)
+    .eq("id", bundleSourceRequestId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (legacyQuery.error) {
+    throw new Error(legacyQuery.error.message || "Unable to verify the linked mixing request for bundle pricing.");
+  }
+
+  return legacyQuery.data ? { ...legacyQuery.data, __legacy_payment_schema: true } : null;
+}
+
+async function loadPriorBundleRedemption(requestRow: Record<string, unknown>, userId: string, bundleSourceRequestId: number) {
+  if (!isLegacyRequestRow(requestRow)) {
+    const primaryQuery = await admin
+      .from("service_requests")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("category", "copyright")
+      .eq("payment_bundle_requested", true)
+      .eq("bundle_source_request_id", bundleSourceRequestId)
+      .neq("id", requestRow.id)
+      .not("status", "eq", "cancelled")
+      .limit(1)
+      .maybeSingle();
+
+    if (!primaryQuery.error) {
+      return primaryQuery.data;
+    }
+
+    if (!isLegacyServiceRequestsSchemaError(primaryQuery.error)) {
+      throw new Error(primaryQuery.error.message || "Unable to verify existing bundle redemptions.");
+    }
+  }
+
+  const legacyQuery = await admin
+    .from("service_requests")
+    .select("id, status, description")
+    .eq("user_id", userId)
+    .eq("category", "copyright")
+    .neq("id", requestRow.id)
+    .not("status", "eq", "cancelled");
+
+  if (legacyQuery.error) {
+    throw new Error(legacyQuery.error.message || "Unable to verify existing bundle redemptions.");
+  }
+
+  return (legacyQuery.data || []).find((row) =>
+    descriptionFieldIsYes(row.description, "Bundle pricing requested")
+      && Number(getDescriptionFieldValue(row.description, "Bundle source mixing request id") || 0) === bundleSourceRequestId,
+  ) || null;
 }
 
 async function resolveCopyrightBundle(requestRow: Record<string, unknown>, userId: string, normalizedPlan: string) {
@@ -178,21 +407,7 @@ async function resolveCopyrightBundle(requestRow: Record<string, unknown>, userI
     throw new Error("The linked mixing/mastering request was not submitted with bundle pricing enabled.");
   }
 
-  const { data: priorBundleRequest, error: priorBundleError } = await admin
-    .from("service_requests")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("category", "copyright")
-    .eq("payment_bundle_requested", true)
-    .eq("bundle_source_request_id", bundleSourceRequestId)
-    .neq("id", requestRow.id)
-    .not("status", "eq", "cancelled")
-    .limit(1)
-    .maybeSingle();
-
-  if (priorBundleError) {
-    throw new Error(priorBundleError.message || "Unable to verify existing bundle redemptions.");
-  }
+  const priorBundleRequest = await loadPriorBundleRedemption(requestRow, userId, bundleSourceRequestId);
 
   if (priorBundleRequest?.id) {
     throw new Error("This mixing/mastering bundle has already been used for a copyright checkout.");
@@ -205,9 +420,11 @@ async function resolveCopyrightBundle(requestRow: Record<string, unknown>, userI
   };
 }
 
-async function resolveSessionData(requestRow: Record<string, unknown>, userId: string) {
+async function resolveSessionData(requestRow: Record<string, unknown>, user: { id: string; email?: string | null }) {
   const category = String(requestRow.category || "").trim().toLowerCase();
-  const currency = String(requestRow.payment_currency || "usd").trim().toLowerCase() || "usd";
+  const currency = getStoredDraftCurrency(requestRow, "usd");
+  const subscription = await loadSubscriptionContext(user);
+  const discountPercent = Number(subscription?.benefits?.discount_percent || 0);
 
   if (category === "mixing") {
     const knownPlans = Object.keys(MIXING_PLAN_PRICES);
@@ -221,17 +438,27 @@ async function resolveSessionData(requestRow: Record<string, unknown>, userId: s
 
     const bundleRequested = Boolean(requestRow.payment_bundle_requested)
       || descriptionFieldIsYes(requestRow.description, "Bundle selected");
-    const amountCents = Number(requestRow.payment_amount_cents || MIXING_PLAN_PRICES[planCode]);
+    const baseAmountCents = MIXING_PLAN_PRICES[planCode];
+    const discountedAmountCents = subscription.active
+      ? applyPercentageDiscount(baseAmountCents, discountPercent)
+      : baseAmountCents;
+    const amountCents = resolveDraftAmountCents(requestRow, discountedAmountCents, [baseAmountCents]);
 
     return {
       category,
       category_label: getCategoryLabel(category),
       plan_code: planCode,
+      base_amount_cents: baseAmountCents,
       amount_cents: amountCents,
+      discount_amount_cents: Math.max(baseAmountCents - amountCents, 0),
       currency,
       bundle_requested: bundleRequested,
       bundle_applied: false,
       bundle_source_request_id: null,
+      subscriber_discount_percent: discountPercent,
+      subscription_plan_code: subscription.plan_code,
+      subscription_plan_name: subscription.plan_name,
+      subscriber_benefits: subscription.benefits,
       finalize_function: getFinalizeFunctionName(category),
       success_redirect_url: getSuccessRedirectUrl(Number(requestRow.id || 0), category, bundleRequested),
       cancel_redirect_url: getOriginRedirectUrl(category),
@@ -248,21 +475,30 @@ async function resolveSessionData(requestRow: Record<string, unknown>, userId: s
     }
 
     const bundleState = await resolveCopyrightBundle(requestRow, userId, planCode);
-    const baseAmount = COPYRIGHT_PLAN_PRICES[planCode];
-    const fallbackAmount = bundleState.bundle_applied
-      ? Math.round(baseAmount * (1 - BUNDLE_DISCOUNT_RATE))
-      : baseAmount;
-    const amountCents = Number(requestRow.payment_amount_cents || fallbackAmount);
+    const listAmountCents = COPYRIGHT_PLAN_PRICES[planCode];
+    const baseAmountCents = bundleState.bundle_applied
+      ? Math.round(listAmountCents * (1 - BUNDLE_DISCOUNT_RATE))
+      : listAmountCents;
+    const discountedAmountCents = subscription.active
+      ? applyPercentageDiscount(baseAmountCents, discountPercent)
+      : baseAmountCents;
+    const amountCents = resolveDraftAmountCents(requestRow, discountedAmountCents, [listAmountCents, baseAmountCents]);
 
     return {
       category,
       category_label: getCategoryLabel(category),
       plan_code: planCode,
+      base_amount_cents: baseAmountCents,
       amount_cents: amountCents,
+      discount_amount_cents: Math.max(baseAmountCents - amountCents, 0),
       currency,
       bundle_requested: bundleState.bundle_requested,
       bundle_applied: bundleState.bundle_applied,
       bundle_source_request_id: bundleState.bundle_source_request_id,
+      subscriber_discount_percent: discountPercent,
+      subscription_plan_code: subscription.plan_code,
+      subscription_plan_name: subscription.plan_name,
+      subscriber_benefits: subscription.benefits,
       finalize_function: getFinalizeFunctionName(category),
       success_redirect_url: getSuccessRedirectUrl(Number(requestRow.id || 0), category, false),
       cancel_redirect_url: getOriginRedirectUrl(category),
@@ -286,6 +522,8 @@ async function createPaymentIntent(requestRow: Record<string, unknown>, userData
       plan: String(sessionData.plan_code || ""),
       bundle: sessionData.bundle_requested ? "1" : "0",
       bundle_source_request_id: String(sessionData.bundle_source_request_id || ""),
+      subscription_plan_code: String(sessionData.subscription_plan_code || ""),
+      subscription_discount_percent: String(sessionData.subscriber_discount_percent || 0),
     },
   });
 
@@ -293,19 +531,32 @@ async function createPaymentIntent(requestRow: Record<string, unknown>, userData
     throw new Error("Stripe payment intent did not return a client secret.");
   }
 
+  const updatePayload = isLegacyRequestRow(requestRow)
+    ? {
+        description: upsertDescriptionFields(requestRow.description, {
+          "Draft payment intent id": paymentIntent.id,
+          "Draft payment amount cents": sessionData.amount_cents,
+          "Draft payment currency": sessionData.currency,
+          "Draft payment attempt count": getStoredDraftAttemptCount(requestRow) + 1,
+          "Draft payment last error": "",
+          "Draft payment expires at": expiresAt,
+        }),
+      }
+    : {
+        payment_plan_code: sessionData.plan_code,
+        payment_bundle_requested: sessionData.bundle_requested,
+        bundle_source_request_id: sessionData.bundle_source_request_id,
+        payment_amount_cents: sessionData.amount_cents,
+        payment_currency: sessionData.currency,
+        payment_intent_id: paymentIntent.id,
+        payment_attempt_count: getStoredDraftAttemptCount(requestRow) + 1,
+        payment_last_error: null,
+        payment_expires_at: expiresAt,
+      };
+
   const { error: updateError } = await admin
     .from("service_requests")
-    .update({
-      payment_plan_code: sessionData.plan_code,
-      payment_bundle_requested: sessionData.bundle_requested,
-      bundle_source_request_id: sessionData.bundle_source_request_id,
-      payment_amount_cents: sessionData.amount_cents,
-      payment_currency: sessionData.currency,
-      payment_intent_id: paymentIntent.id,
-      payment_attempt_count: Number(requestRow.payment_attempt_count || 0) + 1,
-      payment_last_error: null,
-      payment_expires_at: expiresAt,
-    })
+    .update(updatePayload)
     .eq("id", requestRow.id)
     .eq("user_id", requestRow.user_id);
 
@@ -347,12 +598,7 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "request_id is required." }, 400);
     }
 
-    const { data: requestRow, error: requestError } = await admin
-      .from("service_requests")
-      .select("id, user_id, title, category, description, status, attachment_paths, created_at, updated_at, payment_plan_code, payment_bundle_requested, bundle_source_request_id, payment_amount_cents, payment_currency, payment_intent_id, payment_attempt_count, payment_last_error, payment_expires_at, payment_finalized_at")
-      .eq("id", requestId)
-      .eq("user_id", userData.user.id)
-      .maybeSingle();
+    const { data: requestRow, error: requestError } = await loadRequestRow(userData.user.id, requestId);
 
     if (requestError) {
       return jsonResponse({ error: requestError.message || "Unable to load this payment draft." }, 500);
@@ -369,13 +615,15 @@ Deno.serve(async (request: Request) => {
       }, 409);
     }
 
-    const sessionData = await resolveSessionData(requestRow, userData.user.id);
+    const sessionData = await resolveSessionData(requestRow, userData.user);
     const expiresAt = getDraftExpiryIso(requestRow);
 
+    const storedPaymentIntentId = getStoredPaymentIntentId(requestRow);
+
     let existingPaymentIntent = null;
-    if (requestRow.payment_intent_id) {
+    if (storedPaymentIntentId) {
       try {
-        existingPaymentIntent = await stripe.paymentIntents.retrieve(String(requestRow.payment_intent_id));
+        existingPaymentIntent = await stripe.paymentIntents.retrieve(storedPaymentIntentId);
       } catch (error) {
         console.warn("Unable to retrieve stored payment intent.", error);
       }
@@ -391,7 +639,9 @@ Deno.serve(async (request: Request) => {
             category: sessionData.category,
             category_label: sessionData.category_label,
             plan_code: sessionData.plan_code,
+            base_amount_cents: sessionData.base_amount_cents,
             amount_cents: sessionData.amount_cents,
+            discount_amount_cents: sessionData.discount_amount_cents,
             currency: sessionData.currency,
             payment_intent_id: existingPaymentIntent.id,
             payment_status: existingPaymentIntent.status,
@@ -400,6 +650,9 @@ Deno.serve(async (request: Request) => {
             bundle_requested: sessionData.bundle_requested,
             bundle_applied: sessionData.bundle_applied,
             bundle_source_request_id: sessionData.bundle_source_request_id,
+            subscriber_discount_percent: sessionData.subscriber_discount_percent,
+            subscription_plan_code: sessionData.subscription_plan_code,
+            subscription_plan_name: sessionData.subscription_plan_name,
             finalize_function: sessionData.finalize_function,
             success_redirect_url: sessionData.success_redirect_url,
             cancel_redirect_url: sessionData.cancel_redirect_url,
@@ -407,7 +660,7 @@ Deno.serve(async (request: Request) => {
         });
       }
 
-      await cancelPaymentIntentIfPossible(String(requestRow.payment_intent_id || ""));
+      await cancelPaymentIntentIfPossible(storedPaymentIntentId);
       await archiveAndDeletePaymentDraft(admin, requestRow, "expired_after_hold_window");
       return jsonResponse({
         error: "This payment draft expired after 24 hours. Start a new request when you are ready.",
@@ -416,7 +669,7 @@ Deno.serve(async (request: Request) => {
       }, 410);
     }
 
-    if (!requestRow.payment_expires_at) {
+    if (!requestRow.payment_expires_at && !isLegacyRequestRow(requestRow)) {
       await admin
         .from("service_requests")
         .update({ payment_expires_at: expiresAt })
@@ -430,25 +683,37 @@ Deno.serve(async (request: Request) => {
 
       const nextLastError = existingPaymentIntent?.last_payment_error?.message || null;
       if (
-        nextLastError !== requestRow.payment_last_error
-        || Number(requestRow.payment_amount_cents || 0) !== Number(sessionData.amount_cents || 0)
+        nextLastError !== getStoredDraftLastError(requestRow)
+        || getStoredDraftAmountCents(requestRow, 0) !== Number(sessionData.amount_cents || 0)
       ) {
+        const updatePayload = isLegacyRequestRow(requestRow)
+          ? {
+              description: upsertDescriptionFields(requestRow.description, {
+                "Draft payment intent id": paymentIntent.id,
+                "Draft payment amount cents": sessionData.amount_cents,
+                "Draft payment currency": sessionData.currency,
+                "Draft payment last error": nextLastError || "",
+                "Draft payment expires at": expiresAt,
+              }),
+            }
+          : {
+              payment_plan_code: sessionData.plan_code,
+              payment_bundle_requested: sessionData.bundle_requested,
+              bundle_source_request_id: sessionData.bundle_source_request_id,
+              payment_amount_cents: sessionData.amount_cents,
+              payment_currency: sessionData.currency,
+              payment_last_error: nextLastError,
+              payment_expires_at: expiresAt,
+            };
+
         await admin
           .from("service_requests")
-          .update({
-            payment_plan_code: sessionData.plan_code,
-            payment_bundle_requested: sessionData.bundle_requested,
-            bundle_source_request_id: sessionData.bundle_source_request_id,
-            payment_amount_cents: sessionData.amount_cents,
-            payment_currency: sessionData.currency,
-            payment_last_error: nextLastError,
-            payment_expires_at: expiresAt,
-          })
+          .update(updatePayload)
           .eq("id", requestRow.id)
           .eq("user_id", requestRow.user_id);
       }
     } else {
-      await cancelPaymentIntentIfPossible(String(requestRow.payment_intent_id || ""));
+      await cancelPaymentIntentIfPossible(storedPaymentIntentId);
       paymentIntent = await createPaymentIntent(requestRow, userData.user, sessionData, expiresAt);
     }
 
@@ -460,19 +725,24 @@ Deno.serve(async (request: Request) => {
         category: sessionData.category,
         category_label: sessionData.category_label,
         plan_code: sessionData.plan_code,
+        base_amount_cents: sessionData.base_amount_cents,
         amount_cents: sessionData.amount_cents,
+        discount_amount_cents: sessionData.discount_amount_cents,
         currency: sessionData.currency,
-        payment_intent_id: paymentIntent?.id || requestRow.payment_intent_id || null,
+        payment_intent_id: paymentIntent?.id || storedPaymentIntentId || null,
         payment_status: paymentIntent?.status || null,
         client_secret: paymentIntent?.client_secret || null,
         expires_at: expiresAt,
         bundle_requested: sessionData.bundle_requested,
         bundle_applied: sessionData.bundle_applied,
         bundle_source_request_id: sessionData.bundle_source_request_id,
+        subscriber_discount_percent: sessionData.subscriber_discount_percent,
+        subscription_plan_code: sessionData.subscription_plan_code,
+        subscription_plan_name: sessionData.subscription_plan_name,
         finalize_function: sessionData.finalize_function,
         success_redirect_url: sessionData.success_redirect_url,
         cancel_redirect_url: sessionData.cancel_redirect_url,
-        payment_last_error: paymentIntent?.last_payment_error?.message || requestRow.payment_last_error || null,
+        payment_last_error: paymentIntent?.last_payment_error?.message || getStoredDraftLastError(requestRow),
       },
     });
   } catch (error) {

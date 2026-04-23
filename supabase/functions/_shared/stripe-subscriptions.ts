@@ -31,6 +31,52 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
   },
 ];
 
+export const ACTIVE_SUBSCRIPTION_STATUSES = new Set([
+  "trialing",
+  "active",
+  "past_due",
+  "unpaid",
+  "paused",
+  "incomplete",
+]);
+
+const FREE_BENEFITS = {
+  active: false,
+  discount_percent: 0,
+  priority_queue: false,
+  dedicated_track_manager: false,
+  monthly_strategy_consultation: false,
+  guaranteed_turnaround_label: "7-10 business days",
+  revision_policy_label: "Standard revisions",
+};
+
+const STARTER_BENEFITS = {
+  active: true,
+  discount_percent: 0,
+  priority_queue: false,
+  dedicated_track_manager: false,
+  monthly_strategy_consultation: false,
+  guaranteed_turnaround_label: "7-10 business days",
+  revision_policy_label: "Standard revisions",
+};
+
+const PRO_BENEFITS = {
+  active: true,
+  discount_percent: 10,
+  priority_queue: true,
+  dedicated_track_manager: true,
+  monthly_strategy_consultation: true,
+  guaranteed_turnaround_label: "3-5 business days",
+  revision_policy_label: "Unlimited revisions",
+};
+
+const SUBSCRIPTION_BENEFITS_BY_PLAN: Record<string, Record<string, unknown>> = {
+  free: FREE_BENEFITS,
+  starter: STARTER_BENEFITS,
+  pro: PRO_BENEFITS,
+  business: PRO_BENEFITS,
+};
+
 const FALLBACK_SITE_URL = "https://maxcren.com";
 const ALLOWED_LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
@@ -363,4 +409,44 @@ export async function resolvePortalConfigurationId(stripe: Stripe, siteUrl: stri
     console.warn("Unable to prepare a dedicated Stripe Billing Portal configuration:", error);
     return null;
   }
+}
+
+export function isPaidSubscriptionStatus(status: unknown) {
+  return ACTIVE_SUBSCRIPTION_STATUSES.has(String(status || "").trim().toLowerCase());
+}
+
+export function getPlanBenefits(planCode: unknown, active = false) {
+  if (!active) {
+    return {
+      ...FREE_BENEFITS,
+      plan_code: null,
+      plan_name: "Free",
+    };
+  }
+
+  const normalizedPlanCode = String(planCode || "").trim().toLowerCase();
+  const matchedBenefits = SUBSCRIPTION_BENEFITS_BY_PLAN[normalizedPlanCode] || STARTER_BENEFITS;
+
+  return {
+    ...matchedBenefits,
+    plan_code: normalizedPlanCode || null,
+    plan_name: normalizedPlanCode
+      ? normalizedPlanCode.charAt(0).toUpperCase() + normalizedPlanCode.slice(1)
+      : "Paid",
+  };
+}
+
+export function applyPercentageDiscount(amountCents: unknown, discountPercent: unknown) {
+  const normalizedAmount = Number(amountCents || 0);
+  const normalizedPercent = Number(discountPercent || 0);
+
+  if (!Number.isFinite(normalizedAmount) || normalizedAmount <= 0) {
+    return 0;
+  }
+
+  if (!Number.isFinite(normalizedPercent) || normalizedPercent <= 0) {
+    return Math.round(normalizedAmount);
+  }
+
+  return Math.round(normalizedAmount * (1 - (normalizedPercent / 100)));
 }

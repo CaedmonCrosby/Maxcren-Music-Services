@@ -7,31 +7,48 @@
   <meta name="keywords" content="music mastering, audio mixing, copyright filing, professional mastering, music production, Maxcren Music Services">
   <meta name="application-name" content="Maxcren Music Services">
   <meta name="apple-mobile-web-app-title" content="Maxcren Music Services">
-  <meta property="og:title" content="Maxcren Music Services | Audio Production, Mixing, Mastering & Copyright Filing">
+  <meta property="og:title" content="Maxcren Music Services | Professional Mastering, Mixing & Copyright Filing">
   <meta property="og:description" content="Professional audio mastering, fixed-price mixing, and copyright filing with clear pricing and revision support.">
   <meta property="og:image" content="https://maxcren.com/og-image.svg">
   <meta property="og:url" content="https://maxcren.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Maxcren Music Services">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Maxcren Music Services | Audio Production, Mixing, Mastering & Copyright Filing">
+  <meta name="twitter:title" content="Maxcren Music Services | Professional Mastering, Mixing & Copyright Filing">
   <meta name="twitter:description" content="Mastering, fixed-price mixing, and copyright filing with clear pricing and revision support.">
   <meta name="twitter:image" content="https://maxcren.com/og-image.svg">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://maxcren.com/">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <title>Maxcren Music Services | Audio Production, Mixing, Mastering & Copyright Filing</title>
+  <title>Maxcren Music Services | Professional Mastering, Mixing & Copyright Filing</title>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Maxcren Music Services",
-      "url": "https://maxcren.com/",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Maxcren Music Services",
-        "url": "https://maxcren.com/"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://maxcren.com/#organization",
+          "name": "Maxcren Music Services",
+          "alternateName": "Maxcren",
+          "url": "https://maxcren.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://maxcren.com/og-image.svg"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://maxcren.com/#website",
+          "url": "https://maxcren.com/",
+          "name": "Maxcren Music Services",
+          "alternateName": "Maxcren",
+          "inLanguage": "en-US",
+          "publisher": {
+            "@id": "https://maxcren.com/#organization"
+          }
+        }
+      ]
     }
   </script>
   
@@ -1601,6 +1618,7 @@ const translations = window.translations = {
   const navLinksWrapper = navLinks ? navLinks.closest('.nav-links-wrapper') : null;
   const moreBtn = document.getElementById('more-btn');
   const moreDropdown = document.getElementById('more-dropdown');
+  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
   let navOverflowFrame = 0;
 
   function closeMoreDropdown() {
@@ -1609,19 +1627,10 @@ const translations = window.translations = {
     moreBtn.setAttribute('aria-expanded', 'false');
   }
 
-  function getCurrentNavLinks() {
-    if (!navLinks || !moreDropdown) return [];
-    return [
-      ...Array.from(navLinks.querySelectorAll('a')),
-      ...Array.from(moreDropdown.querySelectorAll('a')),
-    ].map((link) => link.cloneNode(true));
-  }
-
   function restoreNavLinks() {
     if (!navLinks || !moreDropdown) return;
-    const currentNavLinks = getCurrentNavLinks();
     navLinks.innerHTML = '';
-    currentNavLinks.forEach((link) => navLinks.appendChild(link));
+    originalNavLinks.forEach((link) => navLinks.appendChild(link));
     moreDropdown.innerHTML = '';
   }
 
@@ -1652,7 +1661,7 @@ const translations = window.translations = {
 
     while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
       const lastLink = navLinks.lastElementChild;
-      moved.unshift(lastLink.cloneNode(true));
+      moved.unshift(lastLink);
       lastLink.remove();
       moreBtn.style.display = 'inline-flex';
     }

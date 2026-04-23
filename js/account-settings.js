@@ -1,4 +1,5 @@
 import { 
+  getSubscriptionStatusSnapshot,
   getSession, 
   requireAuth, 
   updateUserPassword,
@@ -46,8 +47,10 @@ const updatePasswordBtn = document.getElementById("update-password-btn");
 const exportDataBtn = document.getElementById("export-data-btn");
 const settingsFeedback = document.getElementById("settings-feedback");
 const subscriptionFeedback = document.getElementById("subscription-feedback");
+const subscriptionBenefitsNote = document.getElementById("subscription-benefits-note");
 const subscriptionStatusField = document.getElementById("subscription-status-field");
 const subscriptionNextBillingField = document.getElementById("subscription-next-billing-field");
+const strategyConsultationBtn = document.getElementById("strategy-consultation-btn");
 const subscriptionModal = document.getElementById("subscription-modal");
 const cancelSubscriptionBtn = document.getElementById("cancel-subscription-btn");
 const startSubscriptionBtn = document.getElementById("start-subscription-btn");
@@ -71,6 +74,7 @@ const navLinks = Array.from(document.querySelectorAll(".nav-link"));
 const themeOptionButtons = Array.from(document.querySelectorAll("[data-theme-option]"));
 
 let currentUserEmail = "";
+let currentUserId = "";
 const THEME_STORAGE_KEY = "maxcren-account-theme-v1";
 const LOCAL_PREFS_KEY_PREFIX = "maxcren-account-local-prefs";
 const DEFAULT_SUBSCRIPTION_SNAPSHOT = {
@@ -83,6 +87,7 @@ const DEFAULT_SUBSCRIPTION_SNAPSHOT = {
   cancelAtPeriodEnd: false,
   customerExists: false,
   paymentMethodLabel: "No payment method on file",
+  benefits: null,
 };
 
 const THEME_LABELS = {
@@ -178,6 +183,7 @@ function normalizeSubscriptionSnapshot(snapshot = {}) {
     cancelAtPeriodEnd: Boolean(snapshot.cancel_at_period_end),
     customerExists: Boolean(snapshot.customer_exists),
     paymentMethodLabel: String(snapshot.payment_method_label || "No payment method on file"),
+    benefits: snapshot.benefits || null,
   };
 }
 
@@ -215,6 +221,10 @@ function getSubscriptionStatusLabel(snapshot = currentSubscriptionSnapshot) {
 }
 
 function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
+  const benefits = snapshot?.benefits || {};
+  const hasStrategyConsultation = Boolean(snapshot.active && (benefits.monthly_strategy_consultation || benefits.monthlyStrategyConsultation));
+  const discountPercent = Number(benefits.discount_percent || benefits.discountPercent || 0);
+
   if (planBadge) {
     planBadge.textContent = snapshot.active ? (snapshot.planName || "Paid") : "Free";
   }
@@ -268,6 +278,30 @@ function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
       ? "Resume secure checkout"
       : "Start secure checkout";
   }
+
+  if (subscriptionBenefitsNote) {
+    if (snapshot.active) {
+      const noteParts = [];
+      if (discountPercent > 0) {
+        noteParts.push(`${discountPercent}% service discounts now apply automatically at checkout.`);
+      }
+      if (benefits.priority_queue) {
+        noteParts.push("New requests are tagged into the priority queue.");
+      }
+      if (benefits.dedicated_track_manager) {
+        noteParts.push("Dedicated track manager assignment is now attached to new requests.");
+      }
+      subscriptionBenefitsNote.textContent = noteParts.join(" ") || `${snapshot.planName || "Paid"} benefits are active.`;
+      subscriptionBenefitsNote.style.display = "block";
+    } else {
+      subscriptionBenefitsNote.style.display = "none";
+      subscriptionBenefitsNote.textContent = "";
+    }
+  }
+
+  if (strategyConsultationBtn) {
+    strategyConsultationBtn.hidden = !hasStrategyConsultation;
+  }
 }
 
 async function runButtonAction(button, busyLabel, action) {
@@ -290,16 +324,9 @@ async function runButtonAction(button, busyLabel, action) {
 
 async function loadSubscriptionStatus({ sessionId = "" } = {}) {
   try {
-    const payload = sessionId ? { session_id: sessionId } : {};
-    const { data, error } = await supabase.functions.invoke("get-subscription-status", {
-      body: payload,
-    });
-
-    if (error) {
-      throw new Error(error.message || "Unable to load subscription status.");
-    }
-
-    currentSubscriptionSnapshot = normalizeSubscriptionSnapshot(data?.subscription || {});
+    currentSubscriptionSnapshot = normalizeSubscriptionSnapshot(
+      await getSubscriptionStatusSnapshot({ sessionId }) || {}
+    );
     updateSubscriptionUi(currentSubscriptionSnapshot);
     if (!sessionId) {
       setFeedback(subscriptionFeedback, "", "success");
@@ -540,6 +567,30 @@ function writeStoredTheme(theme, custom) {
   }
 }
 
+function normalizeAppearanceTheme(themePreference) {
+  if (!themePreference || typeof themePreference !== "object") {
+    return null;
+  }
+
+  const themeKey = THEME_LABELS[themePreference.theme] ? themePreference.theme : null;
+  if (!themeKey) {
+    return null;
+  }
+
+  const custom = themePreference.custom && typeof themePreference.custom === "object"
+    ? {
+        accent: themePreference.custom.accent || THEME_PRESETS.custom.accent,
+        glow: themePreference.custom.glow || THEME_PRESETS.custom.glow,
+        panel: themePreference.custom.panel || THEME_PRESETS.custom.panel,
+      }
+    : null;
+
+  return {
+    theme: themeKey,
+    custom: themeKey === "custom" ? custom || { ...THEME_PRESETS.custom } : null,
+  };
+}
+
 function setThemeInputs(colors = THEME_PRESETS.midnight) {
   if (themeAccentInput) themeAccentInput.value = colors.accent;
   if (themeGlowInput) themeGlowInput.value = colors.glow;
@@ -551,6 +602,16 @@ function readThemeInputs() {
     accent: themeAccentInput?.value || THEME_PRESETS.midnight.accent,
     glow: themeGlowInput?.value || THEME_PRESETS.midnight.glow,
     panel: themePanelInput?.value || THEME_PRESETS.midnight.panel,
+  };
+}
+
+function buildAppearanceTheme(themeKey = selectedTheme, customColors = readThemeInputs()) {
+  return normalizeAppearanceTheme({
+    theme: THEME_LABELS[themeKey] ? themeKey : "midnight",
+    custom: themeKey === "custom" ? customColors : null,
+  }) || {
+    theme: "midnight",
+    custom: null,
   };
 }
 
@@ -618,23 +679,63 @@ function applyTheme(themeKey, { customColors = null } = {}) {
   setActiveThemeButton(nextTheme);
 }
 
-function loadAppearancePreferences() {
-  const stored = readStoredTheme();
-  if (stored?.custom) {
+function applyAppearanceTheme(themePreference, { persistLocally = true } = {}) {
+  const normalizedTheme = normalizeAppearanceTheme(themePreference);
+  const nextTheme = normalizedTheme?.theme || "midnight";
+  const nextCustomColors = normalizedTheme?.custom || { ...THEME_PRESETS.custom };
+
+  if (nextTheme === "custom") {
     setThemeInputs({
       ...THEME_PRESETS.custom,
-      ...stored.custom,
+      ...nextCustomColors,
     });
   } else {
-    setThemeInputs(THEME_PRESETS.midnight);
+    setThemeInputs(THEME_PRESETS[nextTheme] || THEME_PRESETS.midnight);
   }
 
-  if (stored?.theme && THEME_LABELS[stored.theme]) {
-    applyTheme(stored.theme, { customColors: stored.custom || readThemeInputs() });
+  applyTheme(nextTheme, { customColors: nextCustomColors });
+
+  if (persistLocally) {
+    writeStoredTheme(nextTheme, nextTheme === "custom" ? nextCustomColors : null);
+  }
+
+  return buildAppearanceTheme(nextTheme, nextCustomColors);
+}
+
+function getAppearanceSyncFallbackMessage() {
+  return "Appearance saved on this device. Run the appearance theme migration to sync it across devices.";
+}
+
+async function saveAppearanceTheme(themeKey, customColors, successMessage) {
+  const appearanceTheme = applyAppearanceTheme(buildAppearanceTheme(themeKey, customColors));
+
+  if (!currentUserId) {
+    setFeedback(appearanceFeedback, "Appearance saved for this device.", "success");
     return;
   }
 
-  applyTheme("midnight");
+  try {
+    const result = await upsertProfile(currentUserId, {
+      appearance_theme: appearanceTheme,
+    });
+
+    if (result?.ignoredColumns?.includes("appearance_theme")) {
+      setFeedback(appearanceFeedback, getAppearanceSyncFallbackMessage(), "error");
+      return;
+    }
+
+    setFeedback(appearanceFeedback, successMessage, "success");
+  } catch (error) {
+    setFeedback(
+      appearanceFeedback,
+      getActionErrorMessage(error, getAppearanceSyncFallbackMessage()),
+      "error"
+    );
+  }
+}
+
+function loadAppearancePreferences() {
+  applyAppearanceTheme(readStoredTheme(), { persistLocally: false });
 }
 
 function scheduleNavProgressUpdate() {
@@ -753,6 +854,10 @@ async function loadCommunicationPreferences(userId) {
     const profile = await getProfile(userId);
     if (emailNotifications) {
       emailNotifications.checked = profile?.notify_by_email ?? true;
+    }
+
+    if (profile?.appearance_theme) {
+      applyAppearanceTheme(profile.appearance_theme);
     }
 
     // Load marketing email preferences from profile
@@ -1055,22 +1160,22 @@ function initAppearanceStudio() {
   loadAppearancePreferences();
 
   themeOptionButtons.forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       const themeKey = button.dataset.themeOption;
       if (!themeKey) return;
 
       if (themeKey === "custom") {
         const customColors = readThemeInputs();
-        applyTheme("custom", { customColors });
-        writeStoredTheme("custom", customColors);
-        setFeedback(appearanceFeedback, "Custom studio theme saved.", "success");
+        await saveAppearanceTheme("custom", customColors, "Custom studio theme synced to your account.");
         return;
       }
 
       setThemeInputs(THEME_PRESETS[themeKey] || THEME_PRESETS.midnight);
-      applyTheme(themeKey);
-      writeStoredTheme(themeKey, readThemeInputs());
-      setFeedback(appearanceFeedback, `${THEME_LABELS[themeKey]} theme applied.`, "success");
+      await saveAppearanceTheme(
+        themeKey,
+        readThemeInputs(),
+        `${THEME_LABELS[themeKey]} theme applied across your account.`
+      );
     });
   });
 
@@ -1081,18 +1186,14 @@ function initAppearanceStudio() {
     });
   });
 
-  saveThemeBtn?.addEventListener("click", () => {
+  saveThemeBtn?.addEventListener("click", async () => {
     const customColors = readThemeInputs();
-    applyTheme("custom", { customColors });
-    writeStoredTheme("custom", customColors);
-    setFeedback(appearanceFeedback, "Custom studio theme saved for future visits.", "success");
+    await saveAppearanceTheme("custom", customColors, "Custom studio theme synced to your account.");
   });
 
-  resetThemeBtn?.addEventListener("click", () => {
+  resetThemeBtn?.addEventListener("click", async () => {
     setThemeInputs(THEME_PRESETS.midnight);
-    applyTheme("midnight");
-    writeStoredTheme("midnight", THEME_PRESETS.custom);
-    setFeedback(appearanceFeedback, "Appearance reset to Midnight.", "success");
+    await saveAppearanceTheme("midnight", THEME_PRESETS.midnight, "Appearance reset to Midnight across your account.");
   });
 }
 
@@ -1133,7 +1234,7 @@ async function exportUserData(userId) {
     const dataStr = JSON.stringify(exportData, null, 2);
     const dataBlob = new Blob([dataStr], { type: "application/json" });
     const url = URL.createObjectURL(dataBlob);
-    
+
     const link = document.createElement("a");
     link.href = url;
     link.download = `maxcren-account-data-${new Date().toISOString().split('T')[0]}.json`;
@@ -1288,6 +1389,8 @@ async function init() {
     return;
   }
 
+  currentUserId = userId;
+
   const returnParams = new URLSearchParams(window.location.search);
   const returnedSessionId = String(returnParams.get("session_id") || "").trim();
 
@@ -1331,6 +1434,10 @@ async function init() {
 
   startSubscriptionBtn?.addEventListener("click", async () => {
     await startSubscriptionCheckout(startSubscriptionBtn, "pro");
+  });
+
+  strategyConsultationBtn?.addEventListener("click", () => {
+    window.location.href = "/dashboard?request=strategy";
   });
 
   subscriptionModal?.addEventListener("click", (e) => {

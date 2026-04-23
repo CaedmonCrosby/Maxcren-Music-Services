@@ -274,29 +274,65 @@ export async function signOut() {
   syncAccessTokenCookie(null);
 }
 
-export async function upsertProfile(userId, payload = {}) {
-  const { error } = await supabase.from("profiles").upsert(
-    {
-      id: userId,
-      ...payload,
-    },
-    { onConflict: "id" }
+function isMissingProfileColumnError(error, columnName) {
+  const message = String(error?.message || "").toLowerCase();
+  const normalizedColumn = String(columnName || "").toLowerCase();
+
+  return (
+    message.includes(normalizedColumn) &&
+    (
+      message.includes("column") ||
+      message.includes("schema cache") ||
+      message.includes("could not find")
+    )
   );
+}
+
+export async function upsertProfile(userId, payload = {}) {
+  const profilePayload = {
+    id: userId,
+    ...payload,
+  };
+
+  const ignoredColumns = [];
+
+  let { error } = await supabase.from("profiles").upsert(profilePayload, { onConflict: "id" });
+
+  if (error && "appearance_theme" in payload && isMissingProfileColumnError(error, "appearance_theme")) {
+    const { appearance_theme, ...fallbackPayload } = profilePayload;
+    ignoredColumns.push("appearance_theme");
+    ({ error } = await supabase.from("profiles").upsert(fallbackPayload, { onConflict: "id" }));
+  }
 
   if (error) throw error;
+
+  return { ignoredColumns };
 }
 
 export async function getProfile(userId) {
-  const { data, error } = await supabase
+  const baseProfileSelect = "id, created_at, username, full_name, preferred_contact, notify_by_email, marketing_emails";
+
+  let { data, error } = await supabase
     .from("profiles")
-    .select("id, created_at, username, full_name, preferred_contact, notify_by_email, marketing_emails")
+    .select(`${baseProfileSelect}, appearance_theme`)
     .eq("id", userId)
     .maybeSingle();
+
+  if (error && isMissingProfileColumnError(error, "appearance_theme")) {
+    ({ data, error } = await supabase
+      .from("profiles")
+      .select(baseProfileSelect)
+      .eq("id", userId)
+      .maybeSingle());
+  }
 
   if (error) throw error;
 
   if (data) {
-    return data;
+    return {
+      ...data,
+      appearance_theme: data.appearance_theme ?? null,
+    };
   }
 
   const fallbackProfile = {
@@ -304,6 +340,8 @@ export async function getProfile(userId) {
     full_name: null,
     preferred_contact: "email",
     notify_by_email: true,
+    marketing_emails: false,
+    appearance_theme: null,
   };
 
   await upsertProfile(userId, fallbackProfile);
@@ -425,6 +463,138 @@ export async function isAdmin() {
 export async function getAdminAnalytics() {
   const { data, error } = await supabase.rpc("get_admin_analytics");
   if (error) throw error;
+  return data;
+}
+
+async function getEdgeFunctionErrorMessage(error, fallbackMessage) {
+  const directMessage = String(error?.message || "").trim();
+
+  if (error?.context) {
+    try {
+      const cloned = typeof error.context.clone === "function"
+        ? error.context.clone()
+        : error.context;
+      const payload = await cloned.json();
+      const detailedMessage = String(payload?.error || payload?.message || "").trim();
+      if (detailedMessage) {
+        return detailedMessage;
+      }
+    } catch {
+      // Fall back to the generic message below.
+    }
+  }
+
+  return directMessage || fallbackMessage;
+}
+
+function shouldFallbackToDirectRequestInsert(error) {
+  const message = String(error?.message || "").toLowerCase();
+  const statusCode = Number(error?.context?.status || 0);
+  return message.includes("failed to send a request to the edge function")
+    || message.includes("functionsfetcherror")
+    || message.includes("failed to fetch")
+    || statusCode === 404;
+}
+
+const LEGACY_PAYMENT_DRAFT_COLUMNS = [
+  "payment_plan_code",
+  "payment_bundle_requested",
+  "bundle_source_request_id",
+  "payment_amount_cents",
+  "payment_currency",
+  "payment_expires_at",
+];
+
+function isLegacyServiceRequestColumnError(error) {
+  const message = String(error?.message || "").toLowerCase();
+  return message.includes("service_requests")
+    && (message.includes("schema cache") || message.includes("column"));
+}
+
+export async function getSubscriptionStatusSnapshot({ sessionId = "" } = {}) {
+  const payload = sessionId ? { session_id: sessionId } : {};
+  const { data, error } = await supabase.functions.invoke("get-subscription-status", {
+    body: payload,
+  });
+
+  if (error) {
+    throw new Error(await getEdgeFunctionErrorMessage(error, "Unable to load subscription status."));
+  }
+
+  return data?.subscription || null;
+}
+
+export async function createServiceRequest(payload = {}) {
+  const normalizedPayload = Object.fromEntries(
+    Object.entries(payload || {}).filter(([, value]) => value !== undefined)
+  );
+
+  const functionResult = await supabase.functions.invoke("create-service-request", {
+    body: normalizedPayload,
+  });
+
+  if (!functionResult.error && functionResult.data?.request) {
+    return functionResult.data.request;
+  }
+
+  const functionErrorMessage = functionResult.data?.error
+    || await getEdgeFunctionErrorMessage(functionResult.error, "Unable to create your request.");
+
+  if (!shouldFallbackToDirectRequestInsert(functionResult.error)) {
+    throw new Error(functionErrorMessage || "Unable to create your request.");
+  }
+
+  const category = String(normalizedPayload.category || "").trim().toLowerCase();
+  if (category === "strategy") {
+    throw new Error(
+      "Strategy consultation requests require the create-service-request Edge Function to be deployed."
+    );
+  }
+
+  const fallbackPayload = { ...normalizedPayload };
+  if (!fallbackPayload.user_id) {
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) {
+      throw userError;
+    }
+
+    if (!user?.id) {
+      throw new Error("You must be signed in before submitting a request.");
+    }
+
+    fallbackPayload.user_id = user.id;
+  }
+
+  let { data, error } = await supabase
+    .from("service_requests")
+    .insert(fallbackPayload)
+    .select("id, title, category, description, status, notify_by_email, attachment_paths, created_at, updated_at")
+    .single();
+
+  if (error && isLegacyServiceRequestColumnError(error)) {
+    const legacyPayload = { ...fallbackPayload };
+    for (const columnName of LEGACY_PAYMENT_DRAFT_COLUMNS) {
+      delete legacyPayload[columnName];
+    }
+
+    const retry = await supabase
+      .from("service_requests")
+      .insert(legacyPayload)
+      .select("id, title, category, description, status, notify_by_email, attachment_paths, created_at, updated_at")
+      .single();
+
+    data = retry.data;
+    error = retry.error;
+  }
+
+  if (error) {
+    throw error;
+  }
+
   return data;
 }
 

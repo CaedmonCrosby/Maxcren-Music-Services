@@ -1,6 +1,11 @@
 // @ts-nocheck
 import Stripe from "npm:stripe@16.12.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  getStoredPaymentIntentId,
+  isLegacyServiceRequestsSchemaError,
+  upsertDescriptionFields,
+} from "../_shared/service-payment-drafts.ts";
 
 interface SubmitPayload {
   request_id: number;
@@ -19,6 +24,52 @@ const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("STRIP
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
+
+async function loadRequestRow(userId: string, requestId: number) {
+  const primaryQuery = await admin
+    .from("service_requests")
+    .select("id, user_id, status, description, category, payment_intent_id")
+    .eq("id", requestId)
+    .eq("user_id", userId)
+    .single();
+
+  if (!primaryQuery.error) {
+    return { data: primaryQuery.data, legacySchema: false };
+  }
+
+  if (!isLegacyServiceRequestsSchemaError(primaryQuery.error)) {
+    return { data: null, error: primaryQuery.error, legacySchema: false };
+  }
+
+  const legacyQuery = await admin
+    .from("service_requests")
+    .select("id, user_id, status, description, category")
+    .eq("id", requestId)
+    .eq("user_id", userId)
+    .single();
+
+  if (legacyQuery.error) {
+    return { data: null, error: legacyQuery.error, legacySchema: true };
+  }
+
+  return {
+    data: legacyQuery.data ? { ...legacyQuery.data, __legacy_payment_schema: true } : null,
+    legacySchema: true,
+  };
+}
+
+async function loadLatestRequest(userId: string, requestId: number, legacySchema: boolean) {
+  const query = legacySchema
+    ? admin.from("service_requests").select("id, status, description")
+    : admin.from("service_requests").select("id, status, description, payment_intent_id");
+
+  const { data } = await query
+    .eq("id", requestId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  return data ? { ...data, __legacy_payment_schema: legacySchema } : null;
+}
 
 async function triggerNotification(requestId: number) {
   const response = await fetch(`${supabaseUrl}/functions/v1/notify-new-submission`, {
@@ -98,12 +149,7 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    const { data: requestRow, error: requestError } = await admin
-      .from("service_requests")
-      .select("id, user_id, status, description, category, payment_intent_id")
-      .eq("id", payload.request_id)
-      .eq("user_id", userData.user.id)
-      .single();
+    const { data: requestRow, error: requestError, legacySchema } = await loadRequestRow(userData.user.id, payload.request_id);
 
     if (requestError || !requestRow || requestRow.category !== "mixing") {
       return new Response(JSON.stringify({ error: "Mixing payment draft not found." }), {
@@ -113,7 +159,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (requestRow.status !== "pending_payment") {
-      const existingPaymentIntentId = String(requestRow.payment_intent_id || "").trim();
+      const existingPaymentIntentId = getStoredPaymentIntentId(requestRow);
       if (
         existingPaymentIntentId === payload.payment_intent_id
         && ["pending_approval", "active", "completed"].includes(String(requestRow.status || ""))
@@ -131,24 +177,34 @@ Deno.serve(async (request: Request) => {
     }
 
     const paymentNote = [
-      requestRow.description || "",
-      `Stripe payment status: ${paymentIntent.status}`,
-      `Stripe payment intent id: ${paymentIntent.id}`,
-      `Stripe amount received: ${paymentIntent.amount_received || paymentIntent.amount || 0}`,
+      upsertDescriptionFields(requestRow.description, {
+        "Stripe payment status": paymentIntent.status,
+        "Stripe payment intent id": paymentIntent.id,
+        "Stripe amount received": paymentIntent.amount_received || paymentIntent.amount || 0,
+        "Stripe payment currency": paymentIntent.currency || "usd",
+        "Payment finalized at": new Date().toISOString(),
+      }),
     ].filter(Boolean).join("\n");
+
+    const updatePayload = legacySchema
+      ? {
+          status: "pending_approval",
+          description: paymentNote,
+        }
+      : {
+          status: "pending_approval",
+          description: paymentNote,
+          payment_intent_id: paymentIntent.id,
+          payment_amount_cents: paymentIntent.amount_received || paymentIntent.amount || null,
+          payment_currency: paymentIntent.currency || "usd",
+          payment_last_error: null,
+          payment_expires_at: null,
+          payment_finalized_at: new Date().toISOString(),
+        };
 
     const { data: updatedRequest, error: updateError } = await admin
       .from("service_requests")
-      .update({
-        status: "pending_approval",
-        description: paymentNote,
-        payment_intent_id: paymentIntent.id,
-        payment_amount_cents: paymentIntent.amount_received || paymentIntent.amount || null,
-        payment_currency: paymentIntent.currency || "usd",
-        payment_last_error: null,
-        payment_expires_at: null,
-        payment_finalized_at: new Date().toISOString(),
-      })
+      .update(updatePayload)
       .eq("id", requestRow.id)
       .eq("user_id", userData.user.id)
       .eq("status", "pending_payment")
@@ -163,16 +219,11 @@ Deno.serve(async (request: Request) => {
     }
 
     if (!updatedRequest?.id) {
-      const { data: latestRequest } = await admin
-        .from("service_requests")
-        .select("id, status, payment_intent_id")
-        .eq("id", requestRow.id)
-        .eq("user_id", userData.user.id)
-        .maybeSingle();
+      const latestRequest = await loadLatestRequest(userData.user.id, requestRow.id, legacySchema);
 
       if (
         latestRequest?.id
-        && String(latestRequest.payment_intent_id || "").trim() === paymentIntent.id
+        && getStoredPaymentIntentId(latestRequest) === paymentIntent.id
         && ["pending_approval", "active", "completed"].includes(String(latestRequest.status || ""))
       ) {
         return new Response(JSON.stringify({ ok: true, request_id: latestRequest.id, already_finalized: true }), {

@@ -966,6 +966,7 @@
     .step-panel {
       display: none;
       gap: 1rem;
+      scroll-margin-top: 112px;
     }
     .step-panel.is-active {
       display: grid;
@@ -2090,16 +2091,17 @@
             <div class="field-grid">
               <div class="form-group">
                 <label for="file-upload">Upload Audio Files *</label>
-                <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.aiff,.flac">
-                <small id="file-upload-guidance">Select multiple audio files at once or reopen the picker to add more. Single-song mix requests can include separate stems, and larger releases can include all files for every song.</small>
+                <input type="file" id="file-upload" name="file-upload" multiple required accept=".wav,.aiff,.aif,.aifc">
+                <small id="file-upload-guidance">Upload WAV or AIFF exports only. Files must be 24-bit PCM or 32-bit float at 44.1 kHz or higher, and you can reopen the picker to add more files as needed.</small>
               </div>
             </div>
 
             <div class="intake-note">
               <strong>Submission policy:</strong>
               <ul class="intake-aside-list" style="margin-top:0.85rem;">
-                <li>Upload original 24-bit WAV or AIFF files when possible, and keep the original session sample rate.</li>
-                <li>Leave headroom on finished mixes and avoid heavy master-bus limiting when you want mastering only.</li>
+                <li>Upload WAV or AIFF files only, keep the original session sample rate, and use 24-bit PCM or 32-bit float exports at 44.1 kHz or higher.</li>
+                <li>Name every file clearly by song, stem, and version so the review can stay organized from the first pass.</li>
+                <li>Leave at least 1 dB of headroom when possible, avoid clipping or heavy master-bus limiting, and expect true-peak/manual review on intake.</li>
                 <li>Reference tracks and detailed notes help us match the tone, width, impact, and vocal feel you want.</li>
                 <li>You must own the files or have explicit permission to submit every element in the project.</li>
                 <li>Fixed-price single-song plans are billed after upload; larger project bundles are reviewed and quoted by scope before billing.</li>
@@ -2199,7 +2201,7 @@
 
             <div class="step-actions">
               <button type="button" class="step-action-btn" data-mixing-step-prev>Back</button>
-              <p class="step-hint" id="mix-payment-hint">Master Only and Mix and Master open the secure payment form after upload. Project Bundle stays quote-based.</p>
+              <p class="step-hint" id="mix-payment-hint">Master Only and Mix and Master are collected on submission. If the scope changes after file review, we will contact you before moving ahead. Project Bundle stays quote-based.</p>
             </div>
           </section>
         </form>
@@ -2468,7 +2470,8 @@
     const navLinksWrapper = document.querySelector('.nav-links-wrapper');
     const moreBtn = document.getElementById('more-btn');
     const moreDropdown = document.getElementById('more-dropdown');
-    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
+    let navOverflowFrame = 0;
 
     function closeMoreDropdown() {
       if (!moreBtn || !moreDropdown) return;
@@ -2479,8 +2482,13 @@
     function restoreNavLinks() {
       if (!navLinks || !moreDropdown) return;
       navLinks.innerHTML = '';
-      originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+      originalNavLinks.forEach((link) => navLinks.appendChild(link));
       moreDropdown.innerHTML = '';
+    }
+
+    function scheduleNavOverflow() {
+      window.cancelAnimationFrame(navOverflowFrame);
+      navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
     }
 
     function handleNavOverflow() {
@@ -2496,7 +2504,7 @@
 
       while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
         const lastLink = navLinks.lastElementChild;
-        moved.unshift(lastLink.cloneNode(true));
+        moved.unshift(lastLink);
         lastLink.remove();
         moreBtn.style.display = 'inline-flex';
       }
@@ -2529,11 +2537,16 @@
     });
 
     document.getElementById('lang-select')?.addEventListener('change', function() {
-      handleNavOverflow();
+      scheduleNavOverflow();
     });
 
-    window.addEventListener('load', handleNavOverflow);
-    window.addEventListener('resize', handleNavOverflow);
+    window.addEventListener('i18n:languagechange', scheduleNavOverflow);
+    window.addEventListener('load', scheduleNavOverflow);
+    window.addEventListener('resize', scheduleNavOverflow);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
+    }
 
     const selectedPlanInput = document.getElementById('selected-plan-input');
     const selectedPlanLabel = document.getElementById('selected-plan-label');
@@ -2901,9 +2914,25 @@
       }
     }
 
-    function setMixingStep(stepIndex) {
+    function scrollMixingStepIntoView() {
+      const activePanel = mixingStepPanels[currentMixingStep];
+      const anchor = activePanel?.querySelector('.step-panel-head') || activePanel;
+      if (!anchor) {
+        return;
+      }
+
+      const top = anchor.getBoundingClientRect().top + window.scrollY - 112;
+      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+    }
+
+    function setMixingStep(stepIndex, options = {}) {
+      const { scroll = false } = options;
       currentMixingStep = Math.min(Math.max(stepIndex, 0), mixingStepPanels.length - 1);
       syncMixingStepUi();
+
+      if (scroll) {
+        window.requestAnimationFrame(scrollMixingStepIntoView);
+      }
     }
 
     function validateMixingStep(stepIndex) {
@@ -2987,7 +3016,7 @@
       tab.addEventListener('click', () => {
         const nextStep = Number(tab.dataset.mixingStepTab || '0');
         if (nextStep <= currentMixingStep || validateMixingStep(currentMixingStep)) {
-          setMixingStep(nextStep);
+          setMixingStep(nextStep, { scroll: nextStep !== currentMixingStep });
         }
       });
     });
@@ -2995,14 +3024,14 @@
     document.querySelectorAll('[data-mixing-step-next]').forEach((button) => {
       button.addEventListener('click', () => {
         if (validateMixingStep(currentMixingStep)) {
-          setMixingStep(currentMixingStep + 1);
+          setMixingStep(currentMixingStep + 1, { scroll: true });
         }
       });
     });
 
     document.querySelectorAll('[data-mixing-step-prev]').forEach((button) => {
       button.addEventListener('click', () => {
-        setMixingStep(currentMixingStep - 1);
+        setMixingStep(currentMixingStep - 1, { scroll: true });
       });
     });
 
@@ -3032,13 +3061,13 @@
       const filesValid = runFileValidation();
       if (!hasPlan) {
         event.preventDefault();
-        setMixingStep(0);
+        setMixingStep(0, { scroll: true });
         return;
       }
 
       if (!filesValid) {
         event.preventDefault();
-        setMixingStep(1);
+        setMixingStep(1, { scroll: true });
         audioFilesInput?.reportValidity();
         return;
       }
@@ -3052,7 +3081,7 @@
         );
 
         if (firstInvalidPanel >= 0) {
-          setMixingStep(firstInvalidPanel);
+          setMixingStep(firstInvalidPanel, { scroll: true });
         }
       }
     });

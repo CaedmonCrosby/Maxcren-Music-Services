@@ -47,6 +47,66 @@ export function descriptionFieldIsYes(description: unknown, label: string) {
   return getDescriptionFieldValue(description, label).toLowerCase() === "yes";
 }
 
+export function upsertDescriptionField(description: unknown, label: string, value: unknown) {
+  const normalizedLabel = String(label || "").trim();
+  const normalizedValue = value == null ? "" : String(value).trim();
+  const prefix = `${normalizedLabel}:`;
+  const nextLines: string[] = [];
+  let replaced = false;
+
+  for (const rawLine of String(description || "").split(/\r?\n/)) {
+    const line = String(rawLine || "");
+    if (line.startsWith(prefix)) {
+      if (!replaced && normalizedValue) {
+        nextLines.push(`${prefix} ${normalizedValue}`);
+      }
+      replaced = true;
+      continue;
+    }
+
+    if (line.trim()) {
+      nextLines.push(line);
+    }
+  }
+
+  if (!replaced && normalizedValue) {
+    nextLines.push(`${prefix} ${normalizedValue}`);
+  }
+
+  return nextLines.join("\n");
+}
+
+export function upsertDescriptionFields(description: unknown, fields: Record<string, unknown>) {
+  return Object.entries(fields || {}).reduce(
+    (nextDescription, [label, value]) => upsertDescriptionField(nextDescription, label, value),
+    String(description || ""),
+  );
+}
+
+export function isLegacyServiceRequestsSchemaError(error: unknown) {
+  const message = String((error as { message?: string })?.message || "").toLowerCase();
+  return message.includes("service_requests")
+    && (message.includes("schema cache") || message.includes("column"));
+}
+
+export function isMissingRelationError(error: unknown, relationName: string) {
+  const message = String((error as { message?: string })?.message || "").toLowerCase();
+  const normalizedRelation = String(relationName || "").toLowerCase();
+  return message.includes(`relation \"${normalizedRelation}\" does not exist`)
+    || message.includes(`table \"${normalizedRelation}\" does not exist`)
+    || message.includes(`could not find the table '${normalizedRelation}'`)
+    || message.includes(`could not find the relation '${normalizedRelation}'`);
+}
+
+export function getStoredPaymentIntentId(requestRow: Record<string, unknown>) {
+  return String(
+    requestRow?.payment_intent_id
+      || getDescriptionFieldValue(requestRow?.description, "Draft payment intent id")
+      || getDescriptionFieldValue(requestRow?.description, "Stripe payment intent id")
+      || "",
+  ).trim();
+}
+
 export function extractKnownPlanFromTitle(title: unknown, knownPlans: string[]) {
   const normalizedTitle = String(title || "").trim();
   if (!normalizedTitle || !Array.isArray(knownPlans) || !knownPlans.length) {
@@ -94,7 +154,7 @@ export async function archiveAndDeletePaymentDraft(admin: any, requestRow: Recor
       snapshot: requestRow,
     });
 
-  if (cleanupEventError) {
+  if (cleanupEventError && !isMissingRelationError(cleanupEventError, "payment_draft_cleanup_events")) {
     throw new Error(cleanupEventError.message || "Unable to record payment draft cleanup.");
   }
 

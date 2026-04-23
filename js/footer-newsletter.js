@@ -14,6 +14,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let inFlight = false;
   let messageTimeoutId = null;
+  const SUBSCRIBED_EMAILS_STORAGE_KEY = "maxcren:newsletter-known-subscribers";
+
+  function getKnownSubscribedEmails() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SUBSCRIBED_EMAILS_STORAGE_KEY) || "[]");
+      return Array.isArray(parsed)
+        ? parsed.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean)
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function rememberSubscribedEmail(email) {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    if (!normalizedEmail) {
+      return;
+    }
+
+    const knownEmails = new Set(getKnownSubscribedEmails());
+    knownEmails.add(normalizedEmail);
+
+    try {
+      localStorage.setItem(SUBSCRIBED_EMAILS_STORAGE_KEY, JSON.stringify(Array.from(knownEmails)));
+    } catch {
+      // Ignore localStorage failures.
+    }
+  }
+
+  function isKnownSubscribedEmail(email) {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    return normalizedEmail ? getKnownSubscribedEmails().includes(normalizedEmail) : false;
+  }
 
   function applyMessageStyles(type) {
     const isSuccess = type === "success";
@@ -126,14 +159,38 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const {
         getSession,
+        getNewsletterSubscription,
         setNewsletterSubscription,
         subscribeNewsletterAnonymous,
       } = await import("./supabase-client.js");
 
+      const session = await getSession().catch(() => null);
+      if (session?.user?.id && session.user.email?.toLowerCase() === email) {
+        const subscriptionRecord = await getNewsletterSubscription(session.user.id).catch(() => null);
+        if (subscriptionRecord?.subscribed) {
+          rememberSubscribedEmail(email);
+          newsletterForm.reset();
+          showMessage(
+            t("newsletter.status.already_subscribed", "You are already subscribed to newsletter updates with this email."),
+            "success"
+          );
+          return;
+        }
+      }
+
+      if (isKnownSubscribedEmail(email)) {
+        newsletterForm.reset();
+        showMessage(
+          t("newsletter.status.already_subscribed", "You are already subscribed to newsletter updates with this email."),
+          "success"
+        );
+        return;
+      }
+
       await subscribeNewsletterAnonymous(email);
+      rememberSubscribedEmail(email);
 
       try {
-        const session = await getSession();
         if (session?.user && session.user.email && session.user.email.toLowerCase() === email) {
           await setNewsletterSubscription(true);
         }

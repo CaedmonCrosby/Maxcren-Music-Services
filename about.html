@@ -359,7 +359,7 @@
       <div>
         <h4 class="translate" data-key="footer_help" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">HELP & SUPPORT</h4>
         <ul style="list-style:none; padding:0; margin:0;">
-          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link footer-support-email translate" data-key="footer_support_button">Support</a></li>
+          <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="footer_support_button">Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
           <li><a href="FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
         </ul>
@@ -743,7 +743,8 @@
   const navLinksWrapper = document.querySelector('.nav-links-wrapper');
   const moreBtn = document.getElementById('more-btn');
   const moreDropdown = document.getElementById('more-dropdown');
-  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')).map((link) => link.cloneNode(true)) : [];
+  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
+  let navOverflowFrame = 0;
 
   function closeMoreDropdown() {
     if (!moreBtn || !moreDropdown) return;
@@ -754,8 +755,13 @@
   function restoreNavLinks() {
     if (!navLinks || !moreDropdown) return;
     navLinks.innerHTML = '';
-    originalNavLinks.forEach((link) => navLinks.appendChild(link.cloneNode(true)));
+    originalNavLinks.forEach((link) => navLinks.appendChild(link));
     moreDropdown.innerHTML = '';
+  }
+
+  function scheduleNavOverflow() {
+    window.cancelAnimationFrame(navOverflowFrame);
+    navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
   }
 
   function handleNavOverflow() {
@@ -771,7 +777,7 @@
 
     while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
       const lastLink = navLinks.lastElementChild;
-      moved.unshift(lastLink.cloneNode(true));
+      moved.unshift(lastLink);
       lastLink.remove();
       moreBtn.style.display = 'inline-flex';
     }
@@ -804,11 +810,16 @@
   });
 
   document.getElementById('lang-select')?.addEventListener('change', function() {
-    handleNavOverflow();
+    scheduleNavOverflow();
   });
 
-  window.addEventListener('load', handleNavOverflow);
-  window.addEventListener('resize', handleNavOverflow);
+  window.addEventListener('i18n:languagechange', scheduleNavOverflow);
+  window.addEventListener('load', scheduleNavOverflow);
+  window.addEventListener('resize', scheduleNavOverflow);
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
+  }
 </script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
