@@ -14,6 +14,7 @@ import {
   supabase,
   upsertProfile,
 } from "./supabase-client.js";
+import { renderFeedbackMessage } from "./error-reporting.js";
 import { parseRequestBenefitSnapshot, stripRequestInternalFields } from "./request-benefits.js";
 
 const STATUS_ORDER = ["pending_payment", "active", "pending_approval", "completed", "cancelled"];
@@ -169,7 +170,10 @@ function getSubmitShortcutCopy() {
 function setFeedback(element, message, isError = false) {
   if (!element) return;
 
-  element.textContent = message || "";
+  renderFeedbackMessage(element, message, {
+    isError,
+    source: "Dashboard",
+  });
   element.style.display = message ? "block" : "none";
   element.classList.toggle("error", Boolean(message && isError));
 }
@@ -188,7 +192,10 @@ function setButtonLoading(button, loading, idleLabel, loadingLabel = "Working...
 function setDashboardFeedback(message, isError = false) {
   const element = elements.dashboardFeedbackFeedback;
   if (!element) return;
-  element.textContent = message || "";
+  renderFeedbackMessage(element, message, {
+    isError,
+    source: "Dashboard feedback",
+  });
   element.style.display = message ? "block" : "none";
   element.classList.toggle("error", Boolean(message && isError));
 }

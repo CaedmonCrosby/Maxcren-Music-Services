@@ -11,6 +11,7 @@ import {
   setNewsletterSubscription,
   upsertProfile
 } from "./supabase-client.js";
+import { renderFeedbackMessage } from "./error-reporting.js";
 
 const emailDisplay = document.getElementById("email-display");
 const billingEmail = document.getElementById("billing-email");
@@ -132,7 +133,10 @@ let currentSubscriptionSnapshot = { ...DEFAULT_SUBSCRIPTION_SNAPSHOT };
 
 function setFeedback(element, message, type = "success") {
   if (!element) return;
-  element.textContent = message || "";
+  renderFeedbackMessage(element, message, {
+    isError: type === "error",
+    source: "Account settings",
+  });
   element.style.display = message ? "block" : "none";
   element.className = `feedback ${type}`;
 }

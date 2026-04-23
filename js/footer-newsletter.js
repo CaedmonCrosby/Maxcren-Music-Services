@@ -1,3 +1,5 @@
+import { renderFeedbackMessage } from "./error-reporting.js";
+
 document.addEventListener("DOMContentLoaded", () => {
   const t = (key, fallback, vars) => window.i18n?.t(key, fallback, vars) || fallback;
   const newsletterForm = document.getElementById("footer-newsletter-form");
@@ -62,14 +64,18 @@ document.addEventListener("DOMContentLoaded", () => {
     messageDiv.style.color = isSuccess ? "#cbffef" : "#ffd6db";
   }
 
-  function showMessage(text, type, { autoHideMs = type === "error" ? 8000 : 0 } = {}) {
+  function showMessage(text, type, { autoHideMs = type === "error" ? 8000 : 0, reportable = "auto" } = {}) {
     if (messageTimeoutId) {
       window.clearTimeout(messageTimeoutId);
     }
 
-    messageDiv.textContent = text;
     messageDiv.className = `newsletter-message ${type}`;
     applyMessageStyles(type);
+    renderFeedbackMessage(messageDiv, text, {
+      isError: type === "error",
+      reportable,
+      source: "Footer newsletter",
+    });
     messageDiv.style.display = "block";
     messageDiv.hidden = false;
 
@@ -103,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const emptyEmailMessage = t("newsletter.validation.enter_email", "Enter an email address to subscribe.");
       setEmailValidity(emptyEmailMessage);
       if (showFeedback) {
-        showMessage(emptyEmailMessage, "error");
+        showMessage(emptyEmailMessage, "error", { reportable: false });
       }
       return false;
     }
@@ -113,7 +119,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!emailInput.checkValidity()) {
       setEmailValidity(t("newsletter.validation.invalid_email", "Enter a valid email address."));
       if (showFeedback) {
-        showMessage(t("newsletter.validation.invalid_email_feedback", "Enter a valid email address before subscribing."), "error");
+        showMessage(
+          t("newsletter.validation.invalid_email_feedback", "Enter a valid email address before subscribing."),
+          "error",
+          { reportable: false }
+        );
       }
       return false;
     }
@@ -201,7 +211,11 @@ document.addEventListener("DOMContentLoaded", () => {
       newsletterForm.reset();
       showMessage(t("newsletter.status.subscribed", "Subscribed. Your email has been added to newsletter updates."), "success");
     } catch (error) {
-      showMessage(error.message || t("newsletter.status.error", "Unable to subscribe right now. Please try again."), "error");
+      showMessage(
+        error.message || t("newsletter.status.error", "Unable to subscribe right now. Please try again."),
+        "error",
+        { reportable: true }
+      );
     } finally {
       inFlight = false;
       submitBtn.disabled = false;

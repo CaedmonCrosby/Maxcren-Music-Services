@@ -1,4 +1,5 @@
 import { getAdminAnalytics, isAdmin, requireAuth, supabase } from "./supabase-client.js";
+import { renderFeedbackMessage } from "./error-reporting.js";
 import {
   parseRequestBenefitSnapshot,
   upsertDescriptionField,
@@ -59,7 +60,9 @@ let currentRequests = [];
 
 function setFeedback(message) {
   if (!feedback) return;
-  feedback.textContent = message || "";
+  renderFeedbackMessage(feedback, message, {
+    source: "Admin dashboard",
+  });
 }
 
 function formatDate(value) {

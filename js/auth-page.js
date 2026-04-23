@@ -1,3 +1,4 @@
+import { renderFeedbackMessage } from "./error-reporting.js";
 import { getSession, onAuthEvent, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js";
 
 const loginForm = document.getElementById("login-form");
@@ -114,7 +115,10 @@ async function waitForAccessTokenCookie(accessToken, timeoutMs = 1800) {
 
 function setMessage(element, message) {
   if (!element) return;
-  element.textContent = message || "";
+  renderFeedbackMessage(element, message, {
+    isError: /error/i.test(element.id || ""),
+    source: "Authentication",
+  });
   element.style.display = message ? "block" : "none";
 }
 

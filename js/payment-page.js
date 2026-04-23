@@ -1,3 +1,4 @@
+import { renderFeedbackMessage } from "./error-reporting.js";
 import { requireAuth, supabase } from "./supabase-client.js";
 
 const refs = {
@@ -96,13 +97,16 @@ function setBanner(message, tone = "info") {
 
   if (!message) {
     refs.banner.hidden = true;
-    refs.banner.textContent = "";
+    refs.banner.replaceChildren();
     refs.banner.className = "banner info";
     return;
   }
 
   refs.banner.hidden = false;
-  refs.banner.textContent = message;
+  renderFeedbackMessage(refs.banner, message, {
+    isError: tone === "error",
+    source: "Payment page",
+  });
   refs.banner.className = `banner ${tone}`;
 }
 
