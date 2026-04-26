@@ -426,6 +426,12 @@ async function handleSignup(event) {
     autoRedirectSuppressed = false;
     const result = await signUpWithEmail({ email, password, username, referralCode });
 
+    try {
+      localStorage.removeItem("referralCode");
+    } catch {
+      // Ignore localStorage cleanup failures.
+    }
+
     if (result.session) {
       await redirectToNextPath(result.session);
       return;

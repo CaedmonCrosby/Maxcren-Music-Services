@@ -271,6 +271,11 @@ export async function requestPasswordResetEmail(email) {
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
+  try {
+    localStorage.removeItem("maxcren-account-theme-v1");
+  } catch {
+    // Ignore storage cleanup failures during sign-out.
+  }
   syncAccessTokenCookie(null);
 }
 

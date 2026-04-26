@@ -6,6 +6,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+const brandedImageUrl = `${siteUrl}/og-image.png`;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -53,6 +54,17 @@ function escapeHtml(value: unknown) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function buildBrandedEmail(contentHtml: string) {
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;">
+      <div style="padding:24px;border:1px solid rgba(255,255,255,0.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));overflow:hidden;">
+        <img src="${escapeHtml(brandedImageUrl)}" alt="Maxcren Music Services" style="display:block;width:100%;max-width:592px;height:auto;border-radius:14px;margin:0 auto 18px;" />
+        ${contentHtml}
+      </div>
+    </div>
+  `;
 }
 
 function isMissingUserError(error: unknown) {
@@ -133,10 +145,7 @@ Deno.serve(async (request: Request) => {
     await sendEmail(
       email,
       "Reset your Maxcren Music Services password",
-      `
-        <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;">
-          <div style="padding:24px;border:1px solid rgba(255,255,255,0.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));">
-            <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Maxcren Music Services</p>
+      buildBrandedEmail(`
             <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">Reset your password</h1>
             <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">We received a request to reset the password for <strong>${escapeHtml(email)}</strong>.</p>
             <p style="margin:0 0 18px;line-height:1.65;color:#dbe4ef;">Use the button below to open the secure reset page. If you did not request this change, you can ignore this email.</p>
@@ -145,9 +154,7 @@ Deno.serve(async (request: Request) => {
             </div>
             <p style="margin:18px 0 0;line-height:1.6;color:#94a3b8;font-size:13px;">If the button does not open correctly, copy and paste this link into your browser:</p>
             <p style="margin:8px 0 0;line-height:1.6;color:#dbe4ef;font-size:13px;word-break:break-all;">${escapeHtml(actionLink)}</p>
-          </div>
-        </div>
-      `,
+      `),
     );
 
     return jsonResponse({ ok: true });

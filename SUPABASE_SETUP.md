@@ -50,6 +50,8 @@ supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 supabase secrets set SITE_URL=https://maxcren.com
 ```
 
+For the branded HTML emails in this repo, also keep `og-image.png` in the repository root so the templates can load `https://maxcren.com/og-image.png`.
+
 Also confirm Supabase Dashboard -> Authentication -> URL Configuration includes:
 
 - Site URL: `https://maxcren.com`
@@ -76,6 +78,9 @@ supabase secrets set SITE_URL=https://maxcren.com
 supabase functions deploy notify-new-submission
 supabase functions deploy notify-service-update
 supabase functions deploy send-password-reset-email
+supabase functions deploy get-service-payment-session
+supabase functions deploy cancel-service-payment-draft
+supabase functions deploy cleanup-payment-drafts
 supabase functions deploy create-subscription-intent
 supabase functions deploy get-subscription-status
 supabase functions deploy create-billing-portal-session
@@ -86,11 +91,27 @@ supabase functions deploy submit-mixing
 supabase functions deploy cleanup-old-files
 ```
 
-For account email preferences specifically, `notify-new-submission` handles the submission receipt and `notify-service-update` handles later status/progress emails. After changing `FROM_EMAIL` or `RESEND_API_KEY`, redeploy both so delivery uses `noreply@maxcren.com`.
+For account email preferences specifically, `notify-new-submission` handles the submission receipt and `notify-service-update` handles later status emails. Progress updates are now portal-only by design. After changing `FROM_EMAIL`, `RESEND_API_KEY`, `SITE_URL`, or the root `og-image.png` asset, redeploy the branded email functions so delivery uses `noreply@maxcren.com` with the current template.
 
 ## Database setup
 
 Apply the SQL files in `supabase/` using the Supabase SQL editor or your migration workflow.
+
+For referrals and redeemable credits, run these SQL files:
+
+- `supabase/add_referral_migration.sql`
+- `supabase/complete_referral_system_migration.sql`
+
+The second migration adds the missing signup RPC, commission completion, and credit reservation/restore helpers used by the payment-session flow.
+
+## Sender branding
+
+The branded email image at the top of outgoing emails is repo-controlled. The sender avatar shown by mailbox providers next to `noreply@maxcren.com` is not. To improve avatar/logo display in inboxes:
+
+- verify the sending domain with your provider
+- publish aligned SPF, DKIM, and DMARC records
+- configure BIMI or the provider’s sender-branding feature if available
+- keep `FROM_EMAIL` aligned with the verified domain
 
 ## Example notification payload
 

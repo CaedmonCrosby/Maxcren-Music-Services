@@ -128,6 +128,7 @@ const THEME_PRESETS = {
 };
 
 let selectedTheme = "midnight";
+let syncedAppearanceTheme = null;
 let navProgressFrame = 0;
 let currentSubscriptionSnapshot = { ...DEFAULT_SUBSCRIPTION_SNAPSHOT };
 
@@ -571,6 +572,14 @@ function writeStoredTheme(theme, custom) {
   }
 }
 
+function clearStoredTheme() {
+  try {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures and fall back to the in-memory theme state.
+  }
+}
+
 function normalizeAppearanceTheme(themePreference) {
   if (!themePreference || typeof themePreference !== "object") {
     return null;
@@ -617,6 +626,23 @@ function buildAppearanceTheme(themeKey = selectedTheme, customColors = readTheme
     theme: "midnight",
     custom: null,
   };
+}
+
+function rememberSyncedAppearanceTheme(themePreference) {
+  syncedAppearanceTheme = normalizeAppearanceTheme(themePreference);
+  return syncedAppearanceTheme;
+}
+
+function getLastSyncedAppearanceTheme() {
+  return syncedAppearanceTheme || normalizeAppearanceTheme(readStoredTheme()) || buildAppearanceTheme("midnight", THEME_PRESETS.midnight);
+}
+
+function resetAppearanceThemeToAccountDefault() {
+  const defaultTheme = buildAppearanceTheme("midnight", THEME_PRESETS.midnight);
+  rememberSyncedAppearanceTheme(defaultTheme);
+  clearStoredTheme();
+  applyAppearanceTheme(defaultTheme, { persistLocally: false });
+  return defaultTheme;
 }
 
 function clearCustomThemeProperties() {
@@ -707,14 +733,18 @@ function applyAppearanceTheme(themePreference, { persistLocally = true } = {}) {
 }
 
 function getAppearanceSyncFallbackMessage() {
-  return "Appearance saved on this device. Run the appearance theme migration to sync it across devices.";
+  return "Appearance could not be synced to your account, so it was not saved.";
 }
 
 async function saveAppearanceTheme(themeKey, customColors, successMessage) {
-  const appearanceTheme = applyAppearanceTheme(buildAppearanceTheme(themeKey, customColors));
+  const appearanceTheme = buildAppearanceTheme(themeKey, customColors);
+  const lastSyncedTheme = getLastSyncedAppearanceTheme();
+
+  applyAppearanceTheme(appearanceTheme, { persistLocally: false });
 
   if (!currentUserId) {
-    setFeedback(appearanceFeedback, "Appearance saved for this device.", "success");
+    applyAppearanceTheme(lastSyncedTheme);
+    setFeedback(appearanceFeedback, "Sign in to save an appearance theme to your account.", "error");
     return;
   }
 
@@ -724,12 +754,19 @@ async function saveAppearanceTheme(themeKey, customColors, successMessage) {
     });
 
     if (result?.ignoredColumns?.includes("appearance_theme")) {
+      applyAppearanceTheme(lastSyncedTheme);
       setFeedback(appearanceFeedback, getAppearanceSyncFallbackMessage(), "error");
       return;
     }
 
+    rememberSyncedAppearanceTheme(appearanceTheme);
+    writeStoredTheme(
+      appearanceTheme.theme,
+      appearanceTheme.theme === "custom" ? appearanceTheme.custom : null
+    );
     setFeedback(appearanceFeedback, successMessage, "success");
   } catch (error) {
+    applyAppearanceTheme(lastSyncedTheme);
     setFeedback(
       appearanceFeedback,
       getActionErrorMessage(error, getAppearanceSyncFallbackMessage()),
@@ -861,7 +898,10 @@ async function loadCommunicationPreferences(userId) {
     }
 
     if (profile?.appearance_theme) {
+      rememberSyncedAppearanceTheme(profile.appearance_theme);
       applyAppearanceTheme(profile.appearance_theme);
+    } else {
+      resetAppearanceThemeToAccountDefault();
     }
 
     // Load marketing email preferences from profile
@@ -942,6 +982,20 @@ function createFallbackReferralCode(userId) {
   const prefix = (normalizedUserId.slice(0, 4) || "MAXC").padEnd(4, "X");
   const randomPart = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "X");
   return `${prefix}${randomPart}`.slice(0, 8);
+}
+
+function formatReferralStatus(status) {
+  const normalizedStatus = String(status || "pending").trim().toLowerCase();
+  if (!normalizedStatus) {
+    return "Pending";
+  }
+
+  return normalizedStatus.replace(/_/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function isMissingReferralHistoryColumn(error, columnName) {
+  const message = String(error?.message || "").toLowerCase();
+  return message.includes(String(columnName || "").toLowerCase()) && message.includes("column");
 }
 
 function isMissingReferralTable(error) {
@@ -1045,11 +1099,21 @@ async function loadReferralHistory(userId) {
       return;
     }
 
-    const { data: history, error } = await supabase
+    let historyQuery = await supabase
       .from('referral_uses')
-      .select('used_at, status, referred_user_id')
+      .select('used_at, status, referred_user_id, commission_amount')
       .eq('referral_code_id', referralCodeId)
       .order('used_at', { ascending: false });
+
+    if (historyQuery.error && isMissingReferralHistoryColumn(historyQuery.error, 'commission_amount')) {
+      historyQuery = await supabase
+        .from('referral_uses')
+        .select('used_at, status, referred_user_id')
+        .eq('referral_code_id', referralCodeId)
+        .order('used_at', { ascending: false });
+    }
+
+    const { data: history, error } = historyQuery;
 
     if (error) throw error;
 
@@ -1081,8 +1145,8 @@ async function loadReferralHistory(userId) {
       <tr>
         <td>${new Date(item.used_at).toLocaleDateString()}</td>
         <td>${usernameById.get(item.referred_user_id) || 'Unknown'}</td>
-        <td>${item.status}</td>
-        <td>${item.status === 'completed' ? '$X.XX' : '-'}</td>
+        <td>${formatReferralStatus(item.status)}</td>
+        <td>${item.status === 'completed' ? `$${Number(item.commission_amount || 0).toFixed(2)}` : '-'}</td>
       </tr>
     `).join('');
   } catch (error) {
@@ -1509,7 +1573,7 @@ async function init() {
 
   shareTwitterBtn?.addEventListener("click", () => {
     const url = encodeURIComponent(referralLink?.value || '');
-    const text = encodeURIComponent("Check out Maxcren Music Services for professional mastering! Use my referral link for great results.");
+    const text = encodeURIComponent("Join me on Maxcren Music Services. Use my referral link to get started, and I can earn referral credits when you book your first service.");
     window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
   });
 

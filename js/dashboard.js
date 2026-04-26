@@ -15,7 +15,12 @@ import {
   upsertProfile,
 } from "./supabase-client.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { parseRequestBenefitSnapshot, stripRequestInternalFields } from "./request-benefits.js";
+import {
+  parseRequestBenefitSnapshot,
+  resolveAudioRequestCategoryLabel,
+  resolveRequestWorkflowKey,
+  stripRequestInternalFields,
+} from "./request-benefits.js";
 
 const STATUS_ORDER = ["pending_payment", "active", "pending_approval", "completed", "cancelled"];
 
@@ -57,12 +62,25 @@ const CHECKPOINT_STAGES = {
     { label: "Submitted to USCO", icon: "send" },
     { label: "Certificate Issued", icon: "check" },
   ],
+  mastering: [
+    { label: "Received", icon: "globe" },
+    { label: "Mastering", icon: "volume" },
+    { label: "Quality Check", icon: "gear" },
+    { label: "Finished", icon: "check" },
+  ],
   mixing: [
     { label: "Received", icon: "globe" },
     { label: "Mixing", icon: "sliders" },
     { label: "Mastering", icon: "volume" },
     { label: "Quality Check", icon: "gear" },
     { label: "Finished", icon: "check" },
+  ],
+  project_bundle: [
+    { label: "Received", icon: "globe" },
+    { label: "Project Review", icon: "search" },
+    { label: "Production", icon: "sliders" },
+    { label: "Mastering", icon: "volume" },
+    { label: "Delivery", icon: "check" },
   ],
   strategy: [
     { label: "Requested", icon: "globe" },
@@ -240,6 +258,14 @@ function writeStoredAppearanceTheme(themePreference) {
   }
 }
 
+function clearStoredAppearanceTheme() {
+  try {
+    localStorage.removeItem(ACCOUNT_THEME_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures and leave the live theme state alone.
+  }
+}
+
 function hexToRgb(hex) {
   const sanitized = String(hex || "").replace("#", "").trim();
   if (sanitized.length !== 6) return null;
@@ -287,7 +313,7 @@ function clearCustomThemeProperties() {
   ].forEach((property) => root.style.removeProperty(property));
 }
 
-function applyAccountTheme(themePreference) {
+function applyAccountTheme(themePreference, { persistLocally = true } = {}) {
   const normalizedTheme = normalizeAppearanceTheme(themePreference);
   if (!normalizedTheme) {
     return;
@@ -298,7 +324,9 @@ function applyAccountTheme(themePreference) {
 
   if (normalizedTheme.theme !== "custom") {
     clearCustomThemeProperties();
-    writeStoredAppearanceTheme(normalizedTheme);
+    if (persistLocally) {
+      writeStoredAppearanceTheme(normalizedTheme);
+    }
     return;
   }
 
@@ -314,7 +342,14 @@ function applyAccountTheme(themePreference) {
   root.style.setProperty("--bg-accent-2", rgbaFromHex(colors.accent, 0.16));
   root.style.setProperty("--topbar-bg", rgbaFromHex(colors.panel, 0.82));
   root.style.setProperty("--stat-bg", rgbaFromHex(colors.accent, 0.08));
-  writeStoredAppearanceTheme(normalizedTheme);
+  if (persistLocally) {
+    writeStoredAppearanceTheme(normalizedTheme);
+  }
+}
+
+function resetAccountThemeToDefault() {
+  clearStoredAppearanceTheme();
+  applyAccountTheme({ theme: "midnight", custom: null }, { persistLocally: false });
 }
 
 function syncShortcutHints() {
@@ -362,6 +397,10 @@ function formatDate(value, options) {
 function formatCategory(value) {
   if (!value) return "Uncategorized";
   return CATEGORY_LABELS[value] || value.replace(/_/g, " ");
+}
+
+function getDisplayCategory(request) {
+  return resolveAudioRequestCategoryLabel(request) || formatCategory(request?.category);
 }
 
 function isStrategyConsultationAvailable(snapshot = state.subscriptionSnapshot) {
@@ -742,8 +781,8 @@ function renderEmptyState(container, titleText, descriptionText) {
 }
 
 function buildStageTracker(request) {
-  const category = request.category || "other";
-  const stages = CHECKPOINT_STAGES[category] || CHECKPOINT_STAGES.other;
+  const workflowKey = resolveRequestWorkflowKey(request);
+  const stages = CHECKPOINT_STAGES[workflowKey] || CHECKPOINT_STAGES.other;
   const rawCheckpoint = Number.isFinite(request.current_checkpoint)
     ? request.current_checkpoint
     : Number.parseInt(request.current_checkpoint ?? "0", 10) || 0;
@@ -920,7 +959,7 @@ function renderRequestList(requests) {
     idMeta.textContent = `#${request.id}`;
 
     const categoryMeta = document.createElement("span");
-    categoryMeta.textContent = formatCategory(request.category);
+    categoryMeta.textContent = getDisplayCategory(request);
 
     const createdMeta = document.createElement("span");
     createdMeta.textContent = `Created ${formatDate(request.created_at)}`;
@@ -991,7 +1030,7 @@ function renderRequestHistory(requests) {
     title.textContent = request.title;
 
     const category = document.createElement("span");
-    category.textContent = formatCategory(request.category);
+    category.textContent = getDisplayCategory(request);
 
     requestTitle.append(title, category);
     requestCell.appendChild(requestTitle);
@@ -1049,7 +1088,7 @@ function renderServiceTrackerSection(requests) {
 
     const category = document.createElement("span");
     category.className = "tracker-item-category";
-    category.textContent = formatCategory(request.category);
+    category.textContent = getDisplayCategory(request);
 
     titleGroup.append(title, category);
     header.append(titleGroup, createStatusPill(request.status));
@@ -1168,6 +1207,8 @@ async function loadProfile() {
 
   if (profile?.appearance_theme) {
     applyAccountTheme(profile.appearance_theme);
+  } else {
+    resetAccountThemeToDefault();
   }
 
   if (elements.username) {

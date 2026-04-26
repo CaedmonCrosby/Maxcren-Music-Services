@@ -70,7 +70,27 @@ function getReportSubject(source) {
   return `Maxcren error report: ${subjectSource}`;
 }
 
-function getReportBody(message, source) {
+function getReportContextLines(reportContext) {
+  if (!reportContext) {
+    return [];
+  }
+
+  if (typeof reportContext === "string") {
+    const normalizedContext = reportContext.trim();
+    return normalizedContext ? [normalizedContext] : [];
+  }
+
+  if (typeof reportContext !== "object") {
+    return [];
+  }
+
+  return Object.entries(reportContext)
+    .filter(([, value]) => value !== undefined && value !== null && String(value).trim())
+    .map(([key, value]) => `${key}: ${String(value).trim()}`);
+}
+
+function getReportBody(message, source, reportContext) {
+  const contextLines = getReportContextLines(reportContext);
   const lines = [
     "Hi,",
     "",
@@ -81,6 +101,7 @@ function getReportBody(message, source) {
     `Source: ${String(source || document.title || "").trim() || "Not provided"}`,
     `Time: ${new Date().toISOString()}`,
     `Browser: ${navigator.userAgent}`,
+    ...(contextLines.length ? ["", "Additional context:", ...contextLines] : []),
     "",
     "What I was doing:",
     "",
@@ -115,7 +136,7 @@ export function shouldOfferErrorReport(message, { isError, reportable = "auto" }
   return isReportableErrorMessage(normalizedMessage);
 }
 
-export function renderFeedbackMessage(element, message, { isError, reportable = "auto", source = "" } = {}) {
+export function renderFeedbackMessage(element, message, { isError, reportable = "auto", source = "", reportContext = null } = {}) {
   if (!element) {
     return;
   }
@@ -139,7 +160,7 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
   element.appendChild(document.createElement("br"));
 
   const reportLink = document.createElement("a");
-  reportLink.href = `mailto:${ERROR_REPORT_EMAIL}?subject=${encodeURIComponent(getReportSubject(source))}&body=${encodeURIComponent(getReportBody(normalizedMessage, source))}`;
+  reportLink.href = `mailto:${ERROR_REPORT_EMAIL}?subject=${encodeURIComponent(getReportSubject(source))}&body=${encodeURIComponent(getReportBody(normalizedMessage, source, reportContext))}`;
   reportLink.textContent = "Report error";
   reportLink.setAttribute("aria-label", "Report this error by email");
   reportLink.style.display = "inline-flex";

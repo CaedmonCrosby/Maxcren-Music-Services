@@ -90,6 +90,37 @@ function formatExpiry(value) {
   });
 }
 
+function getAudioCheckoutLabel(checkout) {
+  if (checkout?.category !== "mixing") {
+    return checkout?.category_label || "Service";
+  }
+
+  const planCode = String(checkout?.plan_code || "").trim().toLowerCase();
+  if (planCode === "master only") {
+    return "Mastering";
+  }
+
+  if (planCode === "project bundle") {
+    return "Project bundle";
+  }
+
+  return checkout?.category_label || "Mixing / mastering";
+}
+
+function getAudioRequestNoun(checkout) {
+  const checkoutLabel = getAudioCheckoutLabel(checkout);
+
+  if (checkoutLabel === "Mastering") {
+    return "mastering request";
+  }
+
+  if (checkoutLabel === "Project bundle") {
+    return "project bundle request";
+  }
+
+  return "mixing / mastering request";
+}
+
 function setBanner(message, tone = "info") {
   if (!refs.banner) {
     return;
@@ -203,40 +234,64 @@ function getReturnUrl() {
 
 function applyCheckoutCopy(checkout) {
   const baseAmountCents = Number(checkout.base_amount_cents || checkout.amount_cents || 0);
+  const amountBeforeCreditsCents = Number(checkout.amount_before_referral_credits_cents || checkout.amount_cents || 0);
   const amountCents = Number(checkout.amount_cents || 0);
   const discountAmountCents = Number(checkout.discount_amount_cents || 0);
-  const hasSubscriberDiscount = discountAmountCents > 0 && baseAmountCents > amountCents;
+  const subscriberDiscountAmountCents = Number(checkout.subscriber_discount_amount_cents || 0);
+  const referralCreditAppliedCents = Number(checkout.referral_credit_applied_cents || 0);
+  const hasSubscriberDiscount = subscriberDiscountAmountCents > 0 && baseAmountCents > amountBeforeCreditsCents;
+  const hasReferralCredits = referralCreditAppliedCents > 0;
+  const checkoutLabel = getAudioCheckoutLabel(checkout);
+  const requestNoun = getAudioRequestNoun(checkout);
 
   refs.pageHeading.textContent = checkout.category === "copyright"
     ? "Copyright payment"
-    : "Mixing payment";
+    : `${checkoutLabel} payment`;
 
   refs.pageCopy.textContent = checkout.bundle_requested && checkout.category === "mixing"
-    ? "Pay for this mixing request here. Once it finalizes, we will send you straight into the linked discounted copyright flow."
+    ? `Pay for this ${requestNoun} here. Once it finalizes, we will send you straight into the linked discounted copyright flow.`
     : "Your request draft is saved. Pay now, or leave this page and resume payment from your dashboard before the 24-hour hold expires.";
 
   refs.summaryAmount.textContent = formatAmount(amountCents, checkout.currency);
   if (refs.summaryAmountMeta) {
+    const discountNotes = [];
+
     if (hasSubscriberDiscount) {
+      discountNotes.push(`${checkout.subscription_plan_name || "Subscriber"} discount applied: saved ${formatAmount(subscriberDiscountAmountCents, checkout.currency)} from ${formatAmount(baseAmountCents, checkout.currency)}.`);
+    }
+
+    if (hasReferralCredits) {
+      discountNotes.push(`Referral credits applied: saved ${formatAmount(referralCreditAppliedCents, checkout.currency)} from ${formatAmount(amountBeforeCreditsCents, checkout.currency)}.`);
+    }
+
+    if (discountNotes.length > 0) {
       refs.summaryAmountMeta.hidden = false;
-      refs.summaryAmountMeta.textContent = `${checkout.subscription_plan_name || "Subscriber"} discount applied: saved ${formatAmount(discountAmountCents, checkout.currency)} from ${formatAmount(baseAmountCents, checkout.currency)}.`;
+      refs.summaryAmountMeta.textContent = discountNotes.join(' ');
     } else {
       refs.summaryAmountMeta.hidden = true;
       refs.summaryAmountMeta.textContent = "";
     }
   }
-  refs.summaryService.textContent = checkout.category_label || "Service payment";
+  refs.summaryService.textContent = checkout.category === "copyright"
+    ? (checkout.category_label || "Copyright Registration")
+    : checkoutLabel;
   refs.summaryPlan.textContent = checkout.plan_code || "Custom";
   refs.summaryExpiry.textContent = formatExpiry(checkout.expires_at);
   refs.summaryNote.textContent = checkout.bundle_requested && checkout.category === "mixing"
     ? "Leaving this page keeps the draft alive until it expires. When payment succeeds, the saved bundle choice will carry you into the next discounted copyright step automatically."
+    : hasReferralCredits
+      ? "Referral credits are already applied here. Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft, refunds the reserved referral credits, and removes uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires."
     : hasSubscriberDiscount
       ? "Your active subscription discount is already applied here. Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires."
       : "Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires.";
 
-  refs.cardTitle.textContent = `${checkout.category_label} payment details`;
+  refs.cardTitle.textContent = `${refs.summaryService.textContent} payment details`;
   refs.cardCopy.textContent = checkout.payment_status === "processing"
     ? "Stripe is still processing the most recent payment attempt. Refresh the status in a moment if this does not change automatically."
+    : hasReferralCredits && hasSubscriberDiscount
+      ? "Card entry stays on this page. Your subscriber discount and referral credits have already been applied, so the amount below is the final total unless the project scope changes."
+    : hasReferralCredits
+      ? "Card entry stays on this page. Your referral credits are already applied, so the amount below is the remaining balance unless the project scope changes."
     : hasSubscriberDiscount
       ? "Card entry stays on this page. Your subscriber discount has already been applied, so the amount below is the final discounted total unless the project scope changes."
       : "Card entry stays on this page. You can leave and come back later without losing the draft unless you explicitly cancel it.";
@@ -374,7 +429,7 @@ function deriveFallbackLinks(checkout) {
   const secondaryHref = checkout?.cancel_redirect_url || "/mixing-mastering";
   const secondaryLabel = checkout?.category === "copyright"
     ? "Back to copyright page"
-    : "Back to mixing page";
+    : "Back to audio services page";
 
   return {
     primaryHref: "/dashboard",

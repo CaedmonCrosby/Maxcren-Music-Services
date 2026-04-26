@@ -18,6 +18,7 @@ import {
   extractKnownPlanFromTitle,
   getDescriptionFieldValue,
   getDraftExpiryIso,
+  getStoredReferralCreditAppliedCents,
   getStoredPaymentIntentId,
   isLegacyServiceRequestsSchemaError,
   isDraftExpired,
@@ -41,6 +42,7 @@ const COPYRIGHT_PLAN_PRICES: Record<string, number> = {
 
 const BUNDLE_ELIGIBLE_PLAN = "Standard";
 const BUNDLE_DISCOUNT_RATE = 0.2;
+const MIN_STRIPE_PAYMENT_AMOUNT_CENTS = 50;
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -221,6 +223,11 @@ function getCategoryLabel(category: string) {
   return "Service Payment";
 }
 
+function getMaxApplicableReferralCreditCents(amountCents: number) {
+  const normalizedAmount = Number(amountCents || 0);
+  return Math.max(normalizedAmount - MIN_STRIPE_PAYMENT_AMOUNT_CENTS, 0);
+}
+
 function getOriginRedirectUrl(category: string) {
   if (category === "mixing") {
     return "/mixing-mastering";
@@ -263,7 +270,8 @@ function canReusePaymentIntent(paymentIntent: Stripe.PaymentIntent | null, reque
     String(metadata.category || "") !== String(requestRow.category || "") ||
     String(metadata.plan || "") !== String(sessionData.plan_code || "") ||
     String(metadata.bundle || "0") !== (sessionData.bundle_requested ? "1" : "0") ||
-    String(metadata.bundle_source_request_id || "") !== String(sessionData.bundle_source_request_id || "")
+    String(metadata.bundle_source_request_id || "") !== String(sessionData.bundle_source_request_id || "") ||
+    String(metadata.referral_credit_applied_cents || "0") !== String(sessionData.referral_credit_applied_cents || 0)
   ) {
     return false;
   }
@@ -371,6 +379,31 @@ async function loadPriorBundleRedemption(requestRow: Record<string, unknown>, us
   ) || null;
 }
 
+async function reserveReferralCredits(userId: string, requestedAmountCents: number) {
+  const normalizedAmount = Math.max(0, Math.round(Number(requestedAmountCents || 0)));
+  if (!userId || normalizedAmount <= 0) {
+    return 0;
+  }
+
+  try {
+    const { data, error } = await admin.rpc("reserve_referral_credits", {
+      target_user_id: userId,
+      requested_amount_cents: normalizedAmount,
+    });
+
+    if (error) {
+      console.warn("Unable to reserve referral credits for payment session.", error);
+      return 0;
+    }
+
+    const reservedCents = Number(data || 0);
+    return Number.isFinite(reservedCents) && reservedCents > 0 ? Math.round(reservedCents) : 0;
+  } catch (error) {
+    console.warn("Unexpected referral credit reservation failure.", error);
+    return 0;
+  }
+}
+
 async function resolveCopyrightBundle(requestRow: Record<string, unknown>, userId: string, normalizedPlan: string) {
   const bundleRequested = Boolean(requestRow.payment_bundle_requested)
     || descriptionFieldIsYes(requestRow.description, "Bundle pricing requested");
@@ -442,15 +475,27 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
     const discountedAmountCents = subscription.active
       ? applyPercentageDiscount(baseAmountCents, discountPercent)
       : baseAmountCents;
-    const amountCents = resolveDraftAmountCents(requestRow, discountedAmountCents, [baseAmountCents]);
+    const subscriberDiscountAmountCents = Math.max(baseAmountCents - discountedAmountCents, 0);
+    const storedReferralCreditAppliedCents = Math.min(
+      getStoredReferralCreditAppliedCents(requestRow),
+      getMaxApplicableReferralCreditCents(discountedAmountCents),
+    );
+    const amountCents = resolveDraftAmountCents(
+      requestRow,
+      Math.max(discountedAmountCents - storedReferralCreditAppliedCents, MIN_STRIPE_PAYMENT_AMOUNT_CENTS),
+      [baseAmountCents, discountedAmountCents],
+    );
 
     return {
       category,
       category_label: getCategoryLabel(category),
       plan_code: planCode,
       base_amount_cents: baseAmountCents,
+      amount_before_referral_credits_cents: discountedAmountCents,
       amount_cents: amountCents,
-      discount_amount_cents: Math.max(baseAmountCents - amountCents, 0),
+      subscriber_discount_amount_cents: subscriberDiscountAmountCents,
+      referral_credit_applied_cents: storedReferralCreditAppliedCents,
+      discount_amount_cents: subscriberDiscountAmountCents + storedReferralCreditAppliedCents,
       currency,
       bundle_requested: bundleRequested,
       bundle_applied: false,
@@ -482,15 +527,27 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
     const discountedAmountCents = subscription.active
       ? applyPercentageDiscount(baseAmountCents, discountPercent)
       : baseAmountCents;
-    const amountCents = resolveDraftAmountCents(requestRow, discountedAmountCents, [listAmountCents, baseAmountCents]);
+    const subscriberDiscountAmountCents = Math.max(baseAmountCents - discountedAmountCents, 0);
+    const storedReferralCreditAppliedCents = Math.min(
+      getStoredReferralCreditAppliedCents(requestRow),
+      getMaxApplicableReferralCreditCents(discountedAmountCents),
+    );
+    const amountCents = resolveDraftAmountCents(
+      requestRow,
+      Math.max(discountedAmountCents - storedReferralCreditAppliedCents, MIN_STRIPE_PAYMENT_AMOUNT_CENTS),
+      [listAmountCents, baseAmountCents, discountedAmountCents],
+    );
 
     return {
       category,
       category_label: getCategoryLabel(category),
       plan_code: planCode,
       base_amount_cents: baseAmountCents,
+      amount_before_referral_credits_cents: discountedAmountCents,
       amount_cents: amountCents,
-      discount_amount_cents: Math.max(baseAmountCents - amountCents, 0),
+      subscriber_discount_amount_cents: subscriberDiscountAmountCents,
+      referral_credit_applied_cents: storedReferralCreditAppliedCents,
+      discount_amount_cents: subscriberDiscountAmountCents + storedReferralCreditAppliedCents,
       currency,
       bundle_requested: bundleState.bundle_requested,
       bundle_applied: bundleState.bundle_applied,
@@ -506,6 +563,45 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
   }
 
   throw new Error("Only mixing and copyright payment drafts are supported by the internal payment page right now.");
+}
+
+async function applyReservedReferralCredits(requestRow: Record<string, unknown>, userId: string, sessionData: Record<string, unknown>) {
+  const amountBeforeCreditsCents = Number(sessionData.amount_before_referral_credits_cents || sessionData.amount_cents || 0);
+  const maxApplicableCreditsCents = getMaxApplicableReferralCreditCents(amountBeforeCreditsCents);
+  const storedAppliedCreditsCents = Math.min(
+    Number(sessionData.referral_credit_applied_cents || 0),
+    maxApplicableCreditsCents,
+  );
+
+  if (storedAppliedCreditsCents > 0) {
+    sessionData.referral_credit_applied_cents = storedAppliedCreditsCents;
+    sessionData.amount_cents = resolveDraftAmountCents(
+      requestRow,
+      Math.max(amountBeforeCreditsCents - storedAppliedCreditsCents, MIN_STRIPE_PAYMENT_AMOUNT_CENTS),
+      [amountBeforeCreditsCents, Number(sessionData.base_amount_cents || 0)],
+    );
+    sessionData.discount_amount_cents = Number(sessionData.subscriber_discount_amount_cents || 0) + storedAppliedCreditsCents;
+    return;
+  }
+
+  if (maxApplicableCreditsCents <= 0) {
+    sessionData.referral_credit_applied_cents = 0;
+    sessionData.amount_cents = amountBeforeCreditsCents;
+    sessionData.discount_amount_cents = Number(sessionData.subscriber_discount_amount_cents || 0);
+    return;
+  }
+
+  const reservedCreditsCents = await reserveReferralCredits(userId, maxApplicableCreditsCents);
+  sessionData.referral_credit_applied_cents = reservedCreditsCents;
+  sessionData.amount_cents = Math.max(amountBeforeCreditsCents - reservedCreditsCents, MIN_STRIPE_PAYMENT_AMOUNT_CENTS);
+  sessionData.discount_amount_cents = Number(sessionData.subscriber_discount_amount_cents || 0) + reservedCreditsCents;
+
+  if (reservedCreditsCents > 0) {
+    requestRow.description = upsertDescriptionFields(requestRow.description, {
+      "Referral credit applied cents": reservedCreditsCents,
+      "Referral credit reserved at": new Date().toISOString(),
+    });
+  }
 }
 
 async function createPaymentIntent(requestRow: Record<string, unknown>, userData: Record<string, unknown>, sessionData: Record<string, unknown>, expiresAt: string) {
@@ -524,6 +620,7 @@ async function createPaymentIntent(requestRow: Record<string, unknown>, userData
       bundle_source_request_id: String(sessionData.bundle_source_request_id || ""),
       subscription_plan_code: String(sessionData.subscription_plan_code || ""),
       subscription_discount_percent: String(sessionData.subscriber_discount_percent || 0),
+      referral_credit_applied_cents: String(sessionData.referral_credit_applied_cents || 0),
     },
   });
 
@@ -531,18 +628,23 @@ async function createPaymentIntent(requestRow: Record<string, unknown>, userData
     throw new Error("Stripe payment intent did not return a client secret.");
   }
 
+  const nextDescription = upsertDescriptionFields(requestRow.description, {
+    "Draft payment intent id": paymentIntent.id,
+    "Draft payment amount cents": sessionData.amount_cents,
+    "Draft payment currency": sessionData.currency,
+    "Draft payment attempt count": getStoredDraftAttemptCount(requestRow) + 1,
+    "Draft payment last error": "",
+    "Draft payment expires at": expiresAt,
+    "Referral credit applied cents": sessionData.referral_credit_applied_cents || "",
+    "Referral credit reserved at": sessionData.referral_credit_applied_cents ? new Date().toISOString() : "",
+  });
+
   const updatePayload = isLegacyRequestRow(requestRow)
     ? {
-        description: upsertDescriptionFields(requestRow.description, {
-          "Draft payment intent id": paymentIntent.id,
-          "Draft payment amount cents": sessionData.amount_cents,
-          "Draft payment currency": sessionData.currency,
-          "Draft payment attempt count": getStoredDraftAttemptCount(requestRow) + 1,
-          "Draft payment last error": "",
-          "Draft payment expires at": expiresAt,
-        }),
+        description: nextDescription,
       }
     : {
+        description: nextDescription,
         payment_plan_code: sessionData.plan_code,
         payment_bundle_requested: sessionData.bundle_requested,
         bundle_source_request_id: sessionData.bundle_source_request_id,
@@ -616,6 +718,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const sessionData = await resolveSessionData(requestRow, userData.user);
+    await applyReservedReferralCredits(requestRow, userData.user.id, sessionData);
     const expiresAt = getDraftExpiryIso(requestRow);
 
     const storedPaymentIntentId = getStoredPaymentIntentId(requestRow);
@@ -640,8 +743,11 @@ Deno.serve(async (request: Request) => {
             category_label: sessionData.category_label,
             plan_code: sessionData.plan_code,
             base_amount_cents: sessionData.base_amount_cents,
+            amount_before_referral_credits_cents: sessionData.amount_before_referral_credits_cents,
             amount_cents: sessionData.amount_cents,
             discount_amount_cents: sessionData.discount_amount_cents,
+            subscriber_discount_amount_cents: sessionData.subscriber_discount_amount_cents,
+            referral_credit_applied_cents: sessionData.referral_credit_applied_cents,
             currency: sessionData.currency,
             payment_intent_id: existingPaymentIntent.id,
             payment_status: existingPaymentIntent.status,
@@ -694,9 +800,13 @@ Deno.serve(async (request: Request) => {
                 "Draft payment currency": sessionData.currency,
                 "Draft payment last error": nextLastError || "",
                 "Draft payment expires at": expiresAt,
+                "Referral credit applied cents": sessionData.referral_credit_applied_cents || "",
               }),
             }
           : {
+              description: upsertDescriptionFields(requestRow.description, {
+                "Referral credit applied cents": sessionData.referral_credit_applied_cents || "",
+              }),
               payment_plan_code: sessionData.plan_code,
               payment_bundle_requested: sessionData.bundle_requested,
               bundle_source_request_id: sessionData.bundle_source_request_id,
@@ -726,8 +836,11 @@ Deno.serve(async (request: Request) => {
         category_label: sessionData.category_label,
         plan_code: sessionData.plan_code,
         base_amount_cents: sessionData.base_amount_cents,
+        amount_before_referral_credits_cents: sessionData.amount_before_referral_credits_cents,
         amount_cents: sessionData.amount_cents,
         discount_amount_cents: sessionData.discount_amount_cents,
+        subscriber_discount_amount_cents: sessionData.subscriber_discount_amount_cents,
+        referral_credit_applied_cents: sessionData.referral_credit_applied_cents,
         currency: sessionData.currency,
         payment_intent_id: paymentIntent?.id || storedPaymentIntentId || null,
         payment_status: paymentIntent?.status || null,

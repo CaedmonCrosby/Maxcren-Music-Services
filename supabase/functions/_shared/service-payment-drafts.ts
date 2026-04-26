@@ -107,6 +107,16 @@ export function getStoredPaymentIntentId(requestRow: Record<string, unknown>) {
   ).trim();
 }
 
+export function getStoredReferralCreditAppliedCents(requestRow: Record<string, unknown>) {
+  const candidate = Number(
+    requestRow?.referral_credit_applied_cents
+      || getDescriptionFieldValue(requestRow?.description, "Referral credit applied cents")
+      || 0,
+  );
+
+  return Number.isFinite(candidate) && candidate > 0 ? Math.round(candidate) : 0;
+}
+
 export function extractKnownPlanFromTitle(title: unknown, knownPlans: string[]) {
   const normalizedTitle = String(title || "").trim();
   if (!normalizedTitle || !Array.isArray(knownPlans) || !knownPlans.length) {
@@ -131,6 +141,7 @@ export function extractKnownPlanFromTitle(title: unknown, knownPlans: string[]) 
 
 export async function archiveAndDeletePaymentDraft(admin: any, requestRow: Record<string, unknown>, reason: string) {
   const attachmentPaths = getAttachmentPaths(requestRow?.attachment_paths);
+  const reservedReferralCreditCents = getStoredReferralCreditAppliedCents(requestRow);
 
   if (attachmentPaths.length > 0) {
     const { error: storageError } = await admin.storage
@@ -156,6 +167,28 @@ export async function archiveAndDeletePaymentDraft(admin: any, requestRow: Recor
 
   if (cleanupEventError && !isMissingRelationError(cleanupEventError, "payment_draft_cleanup_events")) {
     throw new Error(cleanupEventError.message || "Unable to record payment draft cleanup.");
+  }
+
+  if (reservedReferralCreditCents > 0 && requestRow?.user_id) {
+    const { data: profileRow, error: profileError } = await admin
+      .from("profiles")
+      .select("earned_credits")
+      .eq("id", requestRow.user_id)
+      .maybeSingle();
+
+    if (profileError) {
+      throw new Error(profileError.message || "Unable to restore reserved referral credits.");
+    }
+
+    const nextCredits = Number(Number(profileRow?.earned_credits || 0) + (reservedReferralCreditCents / 100)).toFixed(2);
+    const { error: restoreError } = await admin
+      .from("profiles")
+      .update({ earned_credits: Number(nextCredits) })
+      .eq("id", requestRow.user_id);
+
+    if (restoreError) {
+      throw new Error(restoreError.message || "Unable to restore reserved referral credits.");
+    }
   }
 
   const { error: deleteError } = await admin

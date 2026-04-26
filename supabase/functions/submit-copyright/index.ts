@@ -87,6 +87,26 @@ async function triggerNotification(requestId: number) {
   }
 }
 
+async function awardReferralCommission(userId: string, amountReceivedCents: number) {
+  const serviceAmount = Number(amountReceivedCents || 0) / 100;
+  if (!userId || serviceAmount <= 0) {
+    return;
+  }
+
+  try {
+    const { error } = await admin.rpc("process_referral_commission", {
+      referred_user_id: userId,
+      service_amount: serviceAmount,
+    });
+
+    if (error) {
+      console.warn("Unable to award referral commission after copyright finalization.", error);
+    }
+  } catch (error) {
+    console.warn("Unexpected referral commission failure after copyright finalization.", error);
+  }
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -237,6 +257,8 @@ Deno.serve(async (request: Request) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+      await awardReferralCommission(userData.user.id, paymentIntent.amount_received || paymentIntent.amount || 0);
 
     try {
       await triggerNotification(requestRow.id);

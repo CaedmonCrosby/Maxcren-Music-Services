@@ -13,7 +13,26 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
+const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+const brandedImageUrl = `${siteUrl}/og-image.png`;
 const WEBHOOK_TIMEOUT_MS = 10_000;
+
+const STATUS_LABELS: Record<string, string> = {
+  pending_payment: "Pending payment",
+  pending_approval: "Pending approval",
+  active: "Active",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  copyright: "Copyright registration",
+  mixing: "Mixing & mastering",
+  strategy: "Strategy consultation",
+  technical: "Technical support",
+  distribution: "Distribution support",
+  other: "Other",
+};
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +45,121 @@ if (!supabaseUrl || !serviceRoleKey) {
 }
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
+
+function escapeHtml(value: unknown) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatStatusLabel(status?: string | null) {
+  const normalizedStatus = String(status || "").trim();
+  if (!normalizedStatus) {
+    return "";
+  }
+
+  return STATUS_LABELS[normalizedStatus]
+    || normalizedStatus.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function formatCategoryLabel(category?: string | null) {
+  const normalizedCategory = String(category || "other").trim() || "other";
+  return CATEGORY_LABELS[normalizedCategory]
+    || normalizedCategory.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function getDashboardUrl() {
+  return `${siteUrl}/dashboard#request-feed`;
+}
+
+function buildBrandedEmail(contentHtml: string) {
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;padding:20px;background:#0f172a;color:#e2e8f0;">
+      <div style="padding:20px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.08);overflow:hidden;">
+        <img src="${escapeHtml(brandedImageUrl)}" alt="Maxcren Music Services" style="display:block;width:100%;max-width:580px;height:auto;border-radius:14px;margin:0 auto 18px;" />
+        ${contentHtml}
+      </div>
+    </div>
+  `;
+}
+
+function buildCompletionContent(category: string, dashboardUrl: string) {
+  switch (category) {
+    case "copyright":
+      return `
+        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+          <h3 style="margin:0 0 10px;color:#ffffff;">Copyright Registration Complete</h3>
+          <p style="margin:0 0 8px;color:#ffffff;">Your copyright application has been successfully filed with the U.S. Copyright Office.</p>
+          <p style="margin:0 0 8px;color:#ffffff;">You will receive your official certificate via mail within 6-8 weeks.</p>
+          <p style="margin:0;color:#ffffff;">A digital copy of your filing confirmation is available in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
+        </div>
+      `;
+    case "mixing":
+      return `
+        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+          <h3 style="margin:0 0 10px;color:#ffffff;">Mixing &amp; Mastering Complete</h3>
+          <p style="margin:0 0 8px;color:#ffffff;">Your tracks have been professionally mixed and mastered to industry standards.</p>
+          <p style="margin:0 0 8px;color:#ffffff;">All final files are ready for download in multiple formats.</p>
+          <p style="margin:0;color:#ffffff;">Access your completed project files from your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
+        </div>
+      `;
+    case "technical":
+      return `
+        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+          <h3 style="margin:0 0 10px;color:#ffffff;">Technical Support Complete</h3>
+          <p style="margin:0 0 8px;color:#ffffff;">Your technical issue has been resolved and all systems are functioning properly.</p>
+          <p style="margin:0 0 8px;color:#ffffff;">If you encounter any further issues, please do not hesitate to reach out.</p>
+          <p style="margin:0;color:#ffffff;">View the complete resolution details in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
+        </div>
+      `;
+    case "distribution":
+      return `
+        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+          <h3 style="margin:0 0 10px;color:#ffffff;">Distribution Complete</h3>
+          <p style="margin:0 0 8px;color:#ffffff;">Your music has been successfully distributed to all selected platforms.</p>
+          <p style="margin:0 0 8px;color:#ffffff;">Track your performance and streaming data from your dashboard.</p>
+          <p style="margin:0;color:#ffffff;">Distribution reports and analytics are now available in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
+        </div>
+      `;
+    default:
+      return `
+        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+          <h3 style="margin:0 0 10px;color:#ffffff;">Service Complete</h3>
+          <p style="margin:0 0 8px;color:#ffffff;">Your service request has been completed successfully.</p>
+          <p style="margin:0;color:#ffffff;">All deliverables and documentation are available in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
+        </div>
+      `;
+  }
+}
+
+function getResultMessage(payload: NotifyPayload, channel: "email" | "portal", deliveryStatus: "queued" | "sent" | "failed") {
+  const isProgressUpdate = payload.type === "progress_update";
+
+  if (isProgressUpdate) {
+    return channel === "portal"
+      ? "Progress update saved to the client portal. No email was sent."
+      : deliveryStatus === "sent"
+        ? "Progress update sent to the client."
+        : "Progress update was saved, but email delivery was not confirmed.";
+  }
+
+  if (channel === "portal") {
+    return "Status updated and saved to the client portal.";
+  }
+
+  if (deliveryStatus === "sent") {
+    return "Status updated and email notification sent.";
+  }
+
+  if (deliveryStatus === "queued") {
+    return "Status updated. Email delivery is queued or not fully configured.";
+  }
+
+  return "Status updated, but email delivery could not be confirmed.";
+}
 
 async function resolveUserEmail(userId: string) {
   try {
@@ -157,13 +291,17 @@ Deno.serve(async (request: Request) => {
     const preferredContact = profile?.preferred_contact || "email";
     const requestWantsEmail = Boolean(requestRow.notify_by_email);
     const profileAllowsEmail = profile?.notify_by_email !== false;
+    const isProgressUpdate = payload.type === "progress_update";
+    const dashboardUrl = getDashboardUrl();
+    const statusLabel = formatStatusLabel(payload.status);
+    const categoryLabel = formatCategoryLabel(requestRow.category);
 
     // Respect the preferred_contact setting from the user's profile
     let channel: "email" | "portal" = "portal";
-    if (preferredContact !== "portal" && requestWantsEmail && profileAllowsEmail) {
+    if (!isProgressUpdate && preferredContact !== "portal" && requestWantsEmail && profileAllowsEmail) {
       channel = "email";
     }
-    let deliveryStatus: "queued" | "sent" | "failed" = "queued";
+    let deliveryStatus: "queued" | "sent" | "failed" = channel === "portal" ? "sent" : "queued";
     let providerResponse: unknown = null;
 
     if (channel === "email" && notifyWebhookUrl) {
@@ -185,8 +323,12 @@ Deno.serve(async (request: Request) => {
             request_id: requestRow.id,
             title: requestRow.title,
             category: requestRow.category,
+            category_label: categoryLabel,
             status: payload.status,
+            status_label: statusLabel,
             progress_update: payload.progress_update,
+            dashboard_url: dashboardUrl,
+            image_url: brandedImageUrl,
           }),
         });
 
@@ -205,7 +347,7 @@ Deno.serve(async (request: Request) => {
         let subject = `Service update: ${requestRow.title}`;
         let heading = "Your service request was updated";
         let statusLine = payload.status
-          ? `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> ${payload.status}</p>`
+          ? `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> ${escapeHtml(statusLabel)}</p>`
           : "";
         let customContent = "";
 
@@ -213,64 +355,12 @@ Deno.serve(async (request: Request) => {
         if (payload.status === "completed") {
           subject = `Service completed: ${requestRow.title}`;
           heading = "Your service request is now complete!";
-
-          const category = requestRow.category || "other";
-          switch (category) {
-            case "copyright":
-              customContent = `
-                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
-                  <h3 style="margin:0 0 10px;color:#ffffff;">Copyright Registration Complete</h3>
-                  <p style="margin:0 0 8px;color:#ffffff;">Your copyright application has been successfully filed with the U.S. Copyright Office.</p>
-                  <p style="margin:0 0 8px;color:#ffffff;">You will receive your official certificate via mail within 6-8 weeks.</p>
-                  <p style="margin:0;color:#ffffff;">A digital copy of your filing confirmation is available in your dashboard.</p>
-                </div>
-              `;
-              break;
-            case "mixing":
-              customContent = `
-                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
-                  <h3 style="margin:0 0 10px;color:#ffffff;">Mixing & Mastering Complete</h3>
-                  <p style="margin:0 0 8px;color:#ffffff;">Your tracks have been professionally mixed and mastered to industry standards.</p>
-                  <p style="margin:0 0 8px;color:#ffffff;">All final files are ready for download in multiple formats (WAV, MP3, etc.).</p>
-                  <p style="margin:0;color:#ffffff;">Access your completed project files from your dashboard.</p>
-                </div>
-              `;
-              break;
-            case "technical":
-              customContent = `
-                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
-                  <h3 style="margin:0 0 10px;color:#ffffff;">Technical Support Complete</h3>
-                  <p style="margin:0 0 8px;color:#ffffff;">Your technical issue has been resolved and all systems are functioning properly.</p>
-                  <p style="margin:0 0 8px;color:#ffffff;">If you encounter any further issues, please don't hesitate to reach out.</p>
-                  <p style="margin:0;color:#ffffff;">View the complete resolution details in your dashboard.</p>
-                </div>
-              `;
-              break;
-            case "distribution":
-              customContent = `
-                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
-                  <h3 style="margin:0 0 10px;color:#ffffff;">Distribution Complete</h3>
-                  <p style="margin:0 0 8px;color:#ffffff;">Your music has been successfully distributed to all selected platforms.</p>
-                  <p style="margin:0 0 8px;color:#ffffff;">Track your performance and streaming data from your dashboard.</p>
-                  <p style="margin:0;color:#ffffff;">Distribution reports and analytics are now available.</p>
-                </div>
-              `;
-              break;
-            default:
-              customContent = `
-                <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
-                  <h3 style="margin:0 0 10px;color:#ffffff;">Service Complete</h3>
-                  <p style="margin:0 0 8px;color:#ffffff;">Your service request has been completed successfully.</p>
-                  <p style="margin:0;color:#ffffff;">All deliverables and documentation are available in your dashboard.</p>
-                </div>
-              `;
-          }
-
+          customContent = buildCompletionContent(requestRow.category || "other", dashboardUrl);
           statusLine = `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> <span style=\"color:#10b981;\">Completed</span></p>`;
         }
 
         const updateLine = payload.progress_update
-          ? `<p style=\"margin:0 0 10px;\"><strong>Update:</strong> ${payload.progress_update}</p>`
+          ? `<p style=\"margin:0 0 10px;\"><strong>Update:</strong> ${escapeHtml(payload.progress_update)}</p>`
           : "";
 
         const resendResponse = await fetch("https://api.resend.com/emails", {
@@ -283,17 +373,15 @@ Deno.serve(async (request: Request) => {
             from: fromEmail,
             to: [userEmail],
             subject,
-            html: `
-              <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;padding:20px;background:#0f172a;color:#e2e8f0;">
-                <h2 style="margin:0 0 12px;color:#ffffff;">${heading}</h2>
-                <p style="margin:0 0 10px;"><strong>Request:</strong> ${requestRow.title}</p>
-                <p style="margin:0 0 10px;"><strong>Category:</strong> ${requestRow.category || "other"}</p>
-                ${statusLine}
-                ${updateLine}
-                ${customContent}
-                <p style="margin:16px 0 0;color:#94a3b8;">Log in to your dashboard for full details and to download your files.</p>
-              </div>
-            `,
+            html: buildBrandedEmail(`
+              <h2 style="margin:0 0 12px;color:#ffffff;">${escapeHtml(heading)}</h2>
+              <p style="margin:0 0 10px;"><strong>Request:</strong> ${escapeHtml(requestRow.title)}</p>
+              <p style="margin:0 0 10px;"><strong>Category:</strong> ${escapeHtml(categoryLabel)}</p>
+              ${statusLine}
+              ${updateLine}
+              ${customContent}
+              <p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> for full details and to download your files.</p>
+            `),
           }),
         });
 
@@ -323,6 +411,7 @@ Deno.serve(async (request: Request) => {
     const deliveryError = getDeliveryErrorMessage(channel, deliveryStatus, providerResponse, userEmail);
     const emailRequested = channel === "email";
     const emailDelivered = !emailRequested || deliveryStatus === "sent";
+    const message = getResultMessage(payload, channel, deliveryStatus);
 
     return new Response(
       JSON.stringify({
@@ -331,6 +420,7 @@ Deno.serve(async (request: Request) => {
         email_requested: emailRequested,
         email_delivered: emailDelivered,
         delivery_status: deliveryStatus,
+        message,
         error: deliveryError,
         notification_event_error: notificationEventError,
       }),

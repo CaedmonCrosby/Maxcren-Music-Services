@@ -12,6 +12,7 @@ const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const copyrightNotificationEmail = "caedcros@gmail.com";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
+const brandedImageUrl = `${siteUrl}/og-image.png`;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -23,6 +24,41 @@ if (!supabaseUrl || !serviceRoleKey) {
 }
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
+
+const CATEGORY_LABELS: Record<string, string> = {
+  copyright: "Copyright registration",
+  mixing: "Mixing & mastering",
+  strategy: "Strategy consultation",
+  technical: "Technical support",
+  distribution: "Distribution support",
+  other: "Other",
+};
+
+function escapeHtml(value: unknown) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatCategoryLabel(category?: string | null) {
+  const normalizedCategory = String(category || "other").trim() || "other";
+  return CATEGORY_LABELS[normalizedCategory]
+    || normalizedCategory.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function buildBrandedEmail(contentHtml: string) {
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;">
+      <div style="padding:20px 22px;border:1px solid rgba(255,255,255,0.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));overflow:hidden;">
+        <img src="${escapeHtml(brandedImageUrl)}" alt="Maxcren Music Services" style="display:block;width:100%;max-width:596px;height:auto;border-radius:14px;margin:0 auto 18px;" />
+        ${contentHtml}
+      </div>
+    </div>
+  `;
+}
 
 // Custom email sending function using Resend
 async function sendEmail(to: string, subject: string, html: string) {
@@ -130,13 +166,14 @@ Deno.serve(async (request: Request) => {
       : [requestRow.attachment_paths].filter(Boolean);
 
     const preferredContact = profile?.preferred_contact || "email";
+    const categoryLabel = formatCategoryLabel(requestRow.category);
     const notifyByEmail = Boolean(
       userEmail &&
       preferredContact !== "portal" &&
       requestRow.notify_by_email &&
       profile?.notify_by_email !== false,
     );
-    const dashboardUrl = `${siteUrl}/dashboard`;
+    const dashboardUrl = `${siteUrl}/dashboard#request-feed`;
     const isCopyrightRequest = requestRow.category === "copyright";
 
     let channel: "email" | "portal" = notifyByEmail ? "email" : "portal";
@@ -145,29 +182,27 @@ Deno.serve(async (request: Request) => {
 
     if (adminEmail) {
       const adminEmailSubject = `New Service Request: ${requestRow.title}`;
-      const adminEmailHtml = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      const adminEmailHtml = buildBrandedEmail(`
           <h2 style="color: #333;">New Service Request Submitted</h2>
           <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0; color: #2c5aa0;">Request Details</h3>
             <p><strong>Request ID:</strong> ${requestRow.id}</p>
-            <p><strong>Title:</strong> ${requestRow.title}</p>
-            <p><strong>Category:</strong> ${requestRow.category || 'Not specified'}</p>
-            <p><strong>Description:</strong> ${requestRow.description}</p>
+            <p><strong>Title:</strong> ${escapeHtml(requestRow.title)}</p>
+            <p><strong>Category:</strong> ${escapeHtml(categoryLabel)}</p>
+            <p><strong>Description:</strong> ${escapeHtml(requestRow.description)}</p>
             <p><strong>Attachment:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : 'No'}</p>
           </div>
           <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0; color: #2c5aa0;">Client Information</h3>
-            <p><strong>Name:</strong> ${profile?.full_name || profile?.username || 'Not provided'}</p>
-            <p><strong>Email:</strong> ${user?.user?.email || 'Not available'}</p>
-            <p><strong>User ID:</strong> ${requestRow.user_id}</p>
+            <p><strong>Name:</strong> ${escapeHtml(profile?.full_name || profile?.username || 'Not provided')}</p>
+            <p><strong>Email:</strong> ${escapeHtml(user?.user?.email || 'Not available')}</p>
+            <p><strong>User ID:</strong> ${escapeHtml(requestRow.user_id)}</p>
           </div>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${siteUrl}/admin" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
+            <a href="${escapeHtml(`${siteUrl}/admin`)}" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
           </div>
           <p style="color: #666; font-size: 12px;">This is an automated notification from Maxcren Music Services.</p>
-        </div>
-      `;
+      `);
 
       const adminEmailResult = await sendEmail(adminEmail, adminEmailSubject, adminEmailHtml);
       providerResponse.admin = adminEmailResult;
@@ -175,25 +210,23 @@ Deno.serve(async (request: Request) => {
 
     if (isCopyrightRequest) {
       const copyrightEmailSubject = `New Copyright Application: ${requestRow.title}`;
-      const copyrightEmailHtml = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      const copyrightEmailHtml = buildBrandedEmail(`
           <h2 style="color: #333;">New Copyright Application Submitted</h2>
           <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <p><strong>Request ID:</strong> ${requestRow.id}</p>
-            <p><strong>Title:</strong> ${requestRow.title}</p>
-            <p><strong>Description:</strong> ${requestRow.description}</p>
+            <p><strong>Title:</strong> ${escapeHtml(requestRow.title)}</p>
+            <p><strong>Description:</strong> ${escapeHtml(requestRow.description)}</p>
             <p><strong>Attachment:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : "No"}</p>
           </div>
           <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Name:</strong> ${profile?.full_name || profile?.username || "Not provided"}</p>
-            <p><strong>Email:</strong> ${user?.user?.email || "Not available"}</p>
-            <p><strong>User ID:</strong> ${requestRow.user_id}</p>
+            <p><strong>Name:</strong> ${escapeHtml(profile?.full_name || profile?.username || "Not provided")}</p>
+            <p><strong>Email:</strong> ${escapeHtml(user?.user?.email || "Not available")}</p>
+            <p><strong>User ID:</strong> ${escapeHtml(requestRow.user_id)}</p>
           </div>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${siteUrl}/admin" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
+            <a href="${escapeHtml(`${siteUrl}/admin`)}" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
           </div>
-        </div>
-      `;
+      `);
 
       const copyrightEmailResult = await sendEmail(
         copyrightNotificationEmail,
@@ -213,32 +246,27 @@ Deno.serve(async (request: Request) => {
       } else {
         const displayName = profile?.full_name || profile?.username || "Client";
         const clientSubject = `Submission received: ${requestRow.title}`;
-        const clientEmailHtml = `
-          <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;">
-            <div style="padding:20px 22px;border:1px solid rgba(255,255,255,0.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));">
-              <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Maxcren Music Services</p>
+        const clientEmailHtml = buildBrandedEmail(`
               <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">Your submission has been received.</h1>
-              <p style="margin:0 0 16px;line-height:1.6;color:#dbe4ef;">Dear ${displayName},</p>
-              <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">This is a formal confirmation that your request titled <strong>${requestRow.title}</strong> has been recorded in the Maxcren Music Services portal and is awaiting review.</p>
+              <p style="margin:0 0 16px;line-height:1.6;color:#dbe4ef;">Dear ${escapeHtml(displayName)},</p>
+              <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">This is a formal confirmation that your request titled <strong>${escapeHtml(requestRow.title)}</strong> has been recorded in the Maxcren Music Services portal and is awaiting review.</p>
               ${isCopyrightRequest ? `
                 <div style="margin:18px 0;padding:16px 18px;border-radius:14px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.24);">
                   <p style="margin:0 0 10px;line-height:1.65;color:#e7edf5;"><strong>Authorization agreement ready</strong></p>
-                  <p style="margin:0;line-height:1.65;color:#dbe4ef;">Your authorization agreement PDF has been generated and attached to your request. After signing in, open the attachment from your dashboard to review it directly in your browser, save a local copy, or print it from the integrated preview.</p>
+                  <p style="margin:0;line-height:1.65;color:#dbe4ef;">Your authorization agreement PDF has been generated and attached to your request. After signing in, open the attachment from your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a> to review it directly in your browser, save a local copy, or print it from the integrated preview.</p>
                 </div>
               ` : ""}
               <div style="margin:18px 0;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
                 <p style="margin:0 0 8px;"><strong>Request ID:</strong> ${requestRow.id}</p>
-                <p style="margin:0 0 8px;"><strong>Category:</strong> ${requestRow.category || "Not specified"}</p>
+                <p style="margin:0 0 8px;"><strong>Category:</strong> ${escapeHtml(categoryLabel)}</p>
                 <p style="margin:0;"><strong>Current status:</strong> Pending approval</p>
               </div>
               <p style="margin:0 0 20px;line-height:1.65;color:#dbe4ef;">You may return to your dashboard at any time to review the request, open attached documents in-browser, and monitor status updates.</p>
               <div style="margin:24px 0 12px;text-align:center;">
-                <a href="${dashboardUrl}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,#ff2d55,#ff5e7e);color:#ffffff;text-decoration:none;font-weight:700;">Open dashboard</a>
+                <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,#ff2d55,#ff5e7e);color:#ffffff;text-decoration:none;font-weight:700;">Open dashboard</a>
               </div>
               <p style="margin:18px 0 0;line-height:1.6;color:#94a3b8;font-size:13px;">This message was sent automatically from noreply@maxcren.com. Please do not reply to this email.</p>
-            </div>
-          </div>
-        `;
+        `);
 
         const clientEmailResult = await sendEmail(userEmail, clientSubject, clientEmailHtml);
         deliveryStatus = clientEmailResult.success ? "sent" : "failed";

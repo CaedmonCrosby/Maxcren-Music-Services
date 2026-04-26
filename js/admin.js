@@ -2,6 +2,8 @@ import { getAdminAnalytics, isAdmin, requireAuth, supabase } from "./supabase-cl
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
   parseRequestBenefitSnapshot,
+  resolveAudioRequestCategoryLabel,
+  resolveRequestWorkflowKey,
   upsertDescriptionField,
 } from "./request-benefits.js";
 
@@ -17,12 +19,25 @@ const CHECKPOINT_STAGES = {
     { label: "Submitted to USCO" },
     { label: "Certificate Issued" },
   ],
+  mastering: [
+    { label: "Received" },
+    { label: "Mastering" },
+    { label: "Quality Check" },
+    { label: "Finished" },
+  ],
   mixing: [
     { label: "Received" },
     { label: "Mixing" },
     { label: "Mastering" },
     { label: "Quality Check" },
     { label: "Finished" },
+  ],
+  project_bundle: [
+    { label: "Received" },
+    { label: "Project Review" },
+    { label: "Production" },
+    { label: "Mastering" },
+    { label: "Delivery" },
   ],
   strategy: [
     { label: "Requested" },
@@ -58,10 +73,13 @@ const requestsBody = document.getElementById("admin-requests-body");
 const feedback = document.getElementById("admin-feedback");
 let currentRequests = [];
 
-function setFeedback(message) {
+function setFeedback(message, options = {}) {
   if (!feedback) return;
   renderFeedbackMessage(feedback, message, {
+    isError: Boolean(options.isError),
+    reportable: options.reportable ?? "auto",
     source: "Admin dashboard",
+    reportContext: options.reportContext || null,
   });
 }
 
@@ -213,6 +231,20 @@ async function getRequestContext(requestId) {
   return data;
 }
 
+function buildNotificationReportContext(payload = {}, details = {}) {
+  return {
+    "Request ID": payload.request_id,
+    "Notification type": payload.type || "status_update",
+    "Target status": payload.status || "",
+    "Progress update": payload.progress_update || "",
+    Channel: details.channel || "",
+    "Delivery status": details.delivery_status || "",
+    Fallback: details.fallback ? "yes" : "no",
+    Warning: details.warning ? "yes" : "no",
+    Error: details.error || "",
+  };
+}
+
 async function persistNotificationFallback(requestId, payload, failureMessage) {
   try {
     const requestItem = await getRequestContext(requestId);
@@ -221,6 +253,7 @@ async function persistNotificationFallback(requestId, payload, failureMessage) {
       return {
         ok: false,
         error: failureMessage || "Unable to save the notification fallback entry.",
+        reportContext: buildNotificationReportContext(payload, { error: failureMessage }),
       };
     }
 
@@ -243,6 +276,11 @@ async function persistNotificationFallback(requestId, payload, failureMessage) {
         error: failureMessage
           ? `${failureMessage} A fallback log entry could not be saved: ${error.message}`
           : error.message,
+        reportContext: buildNotificationReportContext(payload, {
+          channel: "portal",
+          delivery_status: "failed",
+          error: error.message || failureMessage,
+        }),
       };
     }
 
@@ -250,14 +288,28 @@ async function persistNotificationFallback(requestId, payload, failureMessage) {
     return {
       ok: true,
       fallback: true,
+      warning: true,
       channel: "portal",
       delivery_status: "sent",
-      message: `${actionLabel} saved in the admin notification log. Outbound delivery is unavailable right now.`,
+      message: payload.type === "progress_update"
+        ? `${actionLabel} saved to the client portal after the direct function call failed.`
+        : `${actionLabel} saved to the client portal, but the direct delivery path could not be confirmed.`,
+      reportContext: buildNotificationReportContext(payload, {
+        channel: "portal",
+        delivery_status: "sent",
+        fallback: true,
+        error: failureMessage,
+      }),
     };
   } catch (error) {
     return {
       ok: false,
       error: failureMessage || error?.message || "Unable to save the notification fallback entry.",
+      reportContext: buildNotificationReportContext(payload, {
+        channel: "portal",
+        delivery_status: "failed",
+        error: failureMessage || error?.message || "Unable to save the notification fallback entry.",
+      }),
     };
   }
 }
@@ -274,15 +326,21 @@ async function invokeServiceUpdate(payload, fallbackMessage) {
     }
 
     if (data?.ok === false) {
-      const detailedMessage = data.error || fallbackMessage;
+      const detailedMessage = data.message || data.error || fallbackMessage;
 
-      if (!data.fatal && !data.notification_event_error) {
+      if (!data.fatal) {
         return {
           ok: true,
           warning: true,
           channel: data.channel,
           delivery_status: data.delivery_status,
           message: detailedMessage,
+          reportContext: buildNotificationReportContext(payload, {
+            channel: data.channel,
+            delivery_status: data.delivery_status,
+            warning: true,
+            error: data.error || data.notification_event_error || "",
+          }),
         };
       }
 
@@ -291,12 +349,21 @@ async function invokeServiceUpdate(payload, fallbackMessage) {
         error: detailedMessage,
         channel: data.channel,
         delivery_status: data.delivery_status,
+        reportContext: buildNotificationReportContext(payload, {
+          channel: data.channel,
+          delivery_status: data.delivery_status,
+          error: data.error || data.notification_event_error || detailedMessage,
+        }),
       };
     }
 
     return {
       ok: true,
       ...(data || {}),
+      reportContext: buildNotificationReportContext(payload, {
+        channel: data?.channel,
+        delivery_status: data?.delivery_status,
+      }),
     };
   } catch (error) {
     const detailedMessage = await getEdgeFunctionErrorMessage(error, fallbackMessage);
@@ -356,8 +423,9 @@ window.advanceCheckpoint = advanceCheckpoint;
 window.sendProgressUpdate = sendProgressUpdate;
 window.sendStatusUpdate = sendStatusUpdate;
 
-function getStagesForCategory(category) {
-  return CHECKPOINT_STAGES[category] || CHECKPOINT_STAGES.other;
+function getStagesForRequest(request) {
+  const workflowKey = resolveRequestWorkflowKey(request);
+  return CHECKPOINT_STAGES[workflowKey] || CHECKPOINT_STAGES.other;
 }
 
 function renderRequests(items) {
@@ -389,7 +457,7 @@ function renderRequests(items) {
     titleCell.textContent = item.title || "-";
 
     const categoryCell = document.createElement("td");
-    categoryCell.textContent = item.category || "-";
+    categoryCell.textContent = resolveAudioRequestCategoryLabel(item) || item.category || "-";
 
     const statusCell = document.createElement("td");
     const actionsDiv = document.createElement("div");
@@ -475,7 +543,7 @@ function renderRequests(items) {
 
     // Checkpoint / Progress column
     const checkpointCell = document.createElement("td");
-    const stages = getStagesForCategory(item.category);
+    const stages = getStagesForRequest(item);
     const checkpoint = item.current_checkpoint ?? 0;
     const maxStage = stages.length - 1;
 
@@ -541,11 +609,20 @@ function renderRequests(items) {
         setFeedback(
           updateResult?.ok === false
             ? updateResult.error || "Status updated, but the notification could not be delivered."
-            : updateResult?.message || "Status updated successfully."
+            : updateResult?.message || "Status updated successfully.",
+          {
+            isError: updateResult?.ok === false,
+            reportContext: updateResult?.reportContext,
+          }
         );
         await loadRequestsAndNotifications();
       } catch (error) {
-        setFeedback(error.message || "Unable to update status.");
+        setFeedback(error.message || "Unable to update status.", {
+          isError: true,
+          reportContext: buildNotificationReportContext({ request_id: requestId, status: select.value, type: "status_update" }, {
+            error: error.message || "Unable to update status.",
+          }),
+        });
       }
     });
   });
@@ -579,19 +656,30 @@ function renderRequests(items) {
           setFeedback(
             notificationResult?.ok === false
               ? notificationResult.error || "Checkpoint advanced, but the completion notification was not delivered."
-              : notificationResult?.message || "Checkpoint advanced and request automatically marked completed."
+              : notificationResult?.message || "Checkpoint advanced and request automatically marked completed.",
+            {
+              isError: notificationResult?.ok === false,
+              reportContext: notificationResult?.reportContext,
+            }
           );
         } else {
           setFeedback(
             notificationResult?.ok === false
               ? notificationResult.error || "Checkpoint advanced, but the progress notification was not delivered."
-              : notificationResult?.message || "Checkpoint advanced successfully."
+              : notificationResult?.message || "Checkpoint advanced successfully.",
+            {
+              isError: notificationResult?.ok === false,
+              reportContext: notificationResult?.reportContext,
+            }
           );
         }
 
         await loadRequestsAndNotifications();
       } catch (error) {
-        setFeedback(error.message || "Unable to advance checkpoint.");
+        setFeedback(error.message || "Unable to advance checkpoint.", {
+          isError: true,
+          reportContext: { Error: error.message || "Unable to advance checkpoint." },
+        });
       }
     });
   });
@@ -613,12 +701,21 @@ function renderRequests(items) {
         setFeedback(
           notificationResult?.ok === false
             ? notificationResult.error || "Request activated, but the status notification was not delivered."
-            : notificationResult?.message || "Request activated successfully."
+            : notificationResult?.message || "Request activated successfully.",
+          {
+            isError: notificationResult?.ok === false,
+            reportContext: notificationResult?.reportContext,
+          }
         );
 
         await loadRequestsAndNotifications();
       } catch (error) {
-        setFeedback(error.message || "Unable to activate this request.");
+        setFeedback(error.message || "Unable to activate this request.", {
+          isError: true,
+          reportContext: buildNotificationReportContext({ request_id: requestId, status: "active", type: "status_update" }, {
+            error: error.message || "Unable to activate this request.",
+          }),
+        });
       }
     });
   });
@@ -635,11 +732,20 @@ function renderRequests(items) {
             setFeedback(
               result?.ok === false
                 ? result.error || "Progress update could not be delivered automatically."
-                : result?.message || "Progress update sent to client."
+                : result?.message || "Progress update sent to client.",
+              {
+                isError: result?.ok === false,
+                reportContext: result?.reportContext,
+              }
             );
             await loadRequestsAndNotifications();
           } catch (error) {
-            setFeedback(error.message || "Unable to send progress update.");
+            setFeedback(error.message || "Unable to send progress update.", {
+              isError: true,
+              reportContext: buildNotificationReportContext({ request_id: requestId, progress_update: message.trim(), type: "progress_update" }, {
+                error: error.message || "Unable to send progress update.",
+              }),
+            });
           }
         }
       });
