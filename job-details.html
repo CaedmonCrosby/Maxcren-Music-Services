@@ -309,6 +309,7 @@
   </footer>
 
   <script>
+    const SITE_URL = "https://maxcren.com";
     const JOBS = {
       "audio-engineer": {
         department: "Audio Production",
@@ -461,6 +462,126 @@
     const roleKey = params.get("role") || "";
     const role = JOBS[roleKey];
 
+    function setMetaContent(selector, content) {
+      const element = document.querySelector(selector);
+      if (element && content) {
+        element.setAttribute("content", content);
+      }
+    }
+
+    function setCanonicalHref(href) {
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical && href) {
+        canonical.setAttribute("href", href);
+      }
+    }
+
+    function setStructuredData(schema) {
+      const existing = document.getElementById("job-structured-data");
+      if (existing) {
+        existing.remove();
+      }
+
+      if (!schema) {
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.id = "job-structured-data";
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(schema);
+      document.head.appendChild(script);
+    }
+
+    function getCanonicalRoleUrl(nextRoleKey) {
+      return `${SITE_URL}/job-details?role=${encodeURIComponent(nextRoleKey)}`;
+    }
+
+    function buildRoleDescription(nextRole) {
+      return `${nextRole.title} at Maxcren Music Services. ${nextRole.overview}`;
+    }
+
+    function buildJobStructuredData(nextRoleKey, nextRole) {
+      const canonicalUrl = getCanonicalRoleUrl(nextRoleKey);
+      return {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "JobPosting",
+            "title": nextRole.title,
+            "description": `${nextRole.overview}\n\nResponsibilities: ${nextRole.responsibilities.join(" ")}\n\nRequirements: ${nextRole.requirements.join(" ")}\n\nPreferred qualifications: ${nextRole.preferred.join(" ")}`,
+            "employmentType": nextRole.type,
+            "hiringOrganization": {
+              "@type": "Organization",
+              "name": "Maxcren Music Services",
+              "sameAs": `${SITE_URL}/`,
+              "logo": `${SITE_URL}/og-image.svg`
+            },
+            "jobLocationType": "TELECOMMUTE",
+            "applicantLocationRequirements": {
+              "@type": "Country",
+              "name": "Worldwide"
+            },
+            "industry": "Music services",
+            "occupationalCategory": nextRole.department,
+            "url": canonicalUrl,
+            "directApply": false
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": `${SITE_URL}/`
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Jobs",
+                "item": `${SITE_URL}/jobs`
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": nextRole.title,
+                "item": canonicalUrl
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function applyFallbackSeo() {
+      document.title = "Job Details | Maxcren Music Services";
+      setMetaContent('meta[name="description"]', "Role overview and application information for careers at Maxcren Music Services.");
+      setMetaContent('meta[property="og:title"]', "Job Details | Maxcren Music Services");
+      setMetaContent('meta[property="og:description"]', "Role overview, requirements, and application instructions for careers at Maxcren Music Services.");
+      setMetaContent('meta[property="og:url"]', `${SITE_URL}/job-details`);
+      setMetaContent('meta[name="twitter:title"]', "Job Details | Maxcren Music Services");
+      setMetaContent('meta[name="twitter:description"]', "Role overview, requirements, and application instructions for Maxcren careers.");
+      setMetaContent('meta[name="robots"]', "noindex, follow");
+      setCanonicalHref(`${SITE_URL}/job-details`);
+      setStructuredData(null);
+    }
+
+    function applyRoleSeo(nextRoleKey, nextRole) {
+      const canonicalUrl = getCanonicalRoleUrl(nextRoleKey);
+      const description = buildRoleDescription(nextRole);
+      document.title = `${nextRole.title} | Maxcren Careers`;
+      setMetaContent('meta[name="description"]', description);
+      setMetaContent('meta[property="og:title"]', `${nextRole.title} | Maxcren Careers`);
+      setMetaContent('meta[property="og:description"]', description);
+      setMetaContent('meta[property="og:url"]', canonicalUrl);
+      setMetaContent('meta[name="twitter:title"]', `${nextRole.title} | Maxcren Careers`);
+      setMetaContent('meta[name="twitter:description"]', description);
+      setMetaContent('meta[name="robots"]', "index, follow");
+      setCanonicalHref(canonicalUrl);
+      setStructuredData(buildJobStructuredData(nextRoleKey, nextRole));
+    }
+
     function listHtml(items) {
       return `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
     }
@@ -468,7 +589,7 @@
     const mount = document.getElementById("job-content");
 
     if (!role) {
-      document.title = "Job Details | Maxcren Music Services";
+      applyFallbackSeo();
       mount.innerHTML = `
         <section class="hero">
           <p class="meta-kicker"><i class="fa-solid fa-circle-exclamation"></i> Role not found</p>
@@ -482,7 +603,7 @@
     } else {
       const encodedSubject = encodeURIComponent(role.applySubject);
       const applyMailto = `mailto:careers@maxcren.com?subject=${encodedSubject}`;
-      document.title = `${role.title} | Maxcren Careers`;
+      applyRoleSeo(roleKey, role);
 
       mount.innerHTML = `
         <section class="hero">

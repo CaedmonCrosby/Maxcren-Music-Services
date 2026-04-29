@@ -32,9 +32,17 @@
           "name": "Maxcren Music Services",
           "alternateName": "Maxcren",
           "url": "https://maxcren.com/",
+          "description": "Maxcren Music Services provides online mixing, mastering, and copyright registration support for independent artists.",
+          "email": "support@maxcren.com",
           "logo": {
             "@type": "ImageObject",
             "url": "https://maxcren.com/og-image.svg"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "support@maxcren.com",
+            "url": "https://maxcren.com/FAQ"
           }
         },
         {
@@ -46,6 +54,69 @@
           "inLanguage": "en-US",
           "publisher": {
             "@id": "https://maxcren.com/#organization"
+          }
+        },
+        {
+          "@type": "ItemList",
+          "@id": "https://maxcren.com/#services",
+          "name": "Maxcren Music Services offerings",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Mixing and mastering",
+              "url": "https://maxcren.com/mixing-mastering"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Copyright registration",
+              "url": "https://maxcren.com/copyright"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Service FAQ",
+              "url": "https://maxcren.com/FAQ"
+            }
+          ]
+        },
+        {
+          "@type": "Service",
+          "@id": "https://maxcren.com/mixing-mastering#service",
+          "name": "Online mixing and mastering services",
+          "serviceType": "Music mixing and mastering",
+          "provider": {
+            "@id": "https://maxcren.com/#organization"
+          },
+          "url": "https://maxcren.com/mixing-mastering",
+          "description": "Fixed-price online mixing and mastering for independent artists with revision support and release-ready delivery.",
+          "audience": {
+            "@type": "Audience",
+            "audienceType": "Independent artists"
+          },
+          "areaServed": {
+            "@type": "Place",
+            "name": "Worldwide"
+          }
+        },
+        {
+          "@type": "Service",
+          "@id": "https://maxcren.com/copyright#service",
+          "name": "Music copyright registration support",
+          "serviceType": "Music copyright filing support",
+          "provider": {
+            "@id": "https://maxcren.com/#organization"
+          },
+          "url": "https://maxcren.com/copyright",
+          "description": "Administrative copyright registration support for songs, sound recordings, and album releases.",
+          "audience": {
+            "@type": "Audience",
+            "audienceType": "Independent artists"
+          },
+          "areaServed": {
+            "@type": "Place",
+            "name": "United States"
           }
         }
       ]

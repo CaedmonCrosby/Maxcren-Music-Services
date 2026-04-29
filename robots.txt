@@ -3,7 +3,13 @@ Allow: /
 
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /auth
+Disallow: /account-settings
+Disallow: /payment
 Disallow: /admin.html
 Disallow: /dashboard.html
+Disallow: /auth.html
+Disallow: /account-settings.html
+Disallow: /payment.html
 
-Sitemap: /sitemap.xml
+Sitemap: https://maxcren.com/sitemap.xml
