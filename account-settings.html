@@ -122,6 +122,10 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: smooth;
     }
@@ -552,6 +556,7 @@
     input[type="text"],
     input[type="email"],
     input[type="password"],
+    textarea,
     select {
       padding: 0.66rem 0.78rem;
       border: 1px solid var(--border);
@@ -565,10 +570,18 @@
     }
 
     input:focus,
+    textarea:focus,
     select:focus {
       outline: none;
       border-color: rgba(138, 169, 255, 0.7);
       background: var(--panel-elevated);
+    }
+
+    textarea {
+      min-height: 128px;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 0.95rem;
     }
 
     .stat-grid {
@@ -600,6 +613,112 @@
       display: flex;
       gap: 0.65rem;
       flex-wrap: wrap;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.95rem;
+      align-items: start;
+    }
+
+    .profile-aside {
+      padding: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .profile-aside strong {
+      font-size: 0.95rem;
+    }
+
+    .profile-aside p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.88rem;
+    }
+
+    .notes-panel {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .notes-list {
+      display: grid;
+      gap: 0.7rem;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 0.15rem;
+    }
+
+    .note-item {
+      display: grid;
+      gap: 0.55rem;
+      padding: 0.9rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .note-item p {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+    }
+
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .note-delete-btn {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .note-delete-btn:hover,
+    .note-delete-btn:focus-visible {
+      color: var(--accent-strong);
+      text-decoration: underline;
+      outline: none;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      gap: 0.35rem;
+      min-height: 180px;
+      padding: 1.15rem;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      text-align: center;
+    }
+
+    .empty-state strong {
+      font-size: 0.96rem;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 34ch;
     }
 
     .checkbox-row {
@@ -1002,10 +1121,12 @@
       <p class="nav-title">Settings</p>
       <nav class="nav-list">
         <a href="#overview" class="nav-link active">Account Overview</a>
+        <a href="#profile" class="nav-link">Profile</a>
         <a href="#appearance" class="nav-link">Appearance</a>
         <a href="#subscription" class="nav-link">Subscription</a>
         <a href="#billing" class="nav-link">Payment Method</a>
         <a href="#communications" class="nav-link">Communications</a>
+        <a href="#notes" class="nav-link">Workspace Notes</a>
         <a href="#history" class="nav-link">Order History</a>
         <a href="#referrals" class="nav-link">Refer and Earn</a>
         <a href="#security" class="nav-link">Security</a>
@@ -1017,9 +1138,17 @@
       <article class="page-head">
         <div>
           <h1>My Account Settings</h1>
-          <p>Manage appearance, billing, communication preferences, security controls, and account lifecycle actions from one place.</p>
+          <p>Manage profile details, notes, appearance, billing, communication preferences, and account lifecycle actions from one place.</p>
 
           <div class="quick-grid">
+            <article class="quick-card">
+              <div>
+                <h3>Profile</h3>
+                <p>Update your display name, username, and preferred contact routing.</p>
+              </div>
+              <button id="profile-center-btn" type="button" class="button ghost">Edit</button>
+            </article>
+
             <article class="quick-card">
               <div>
                 <h3>Appearance Studio</h3>
@@ -1042,6 +1171,14 @@
                 <p>Open your complete request and delivery timeline.</p>
               </div>
               <button id="order-history-btn" type="button" class="button ghost">Open</button>
+            </article>
+
+            <article class="quick-card">
+              <div>
+                <h3>Workspace Notes</h3>
+                <p>Keep reminders, revision checklists, and delivery notes synced to your account.</p>
+              </div>
+              <button id="notes-center-btn" type="button" class="button ghost">Open</button>
             </article>
 
             <article class="quick-card">
@@ -1083,6 +1220,51 @@
             <span>Status</span>
             <input type="text" id="account-status" value="Active" readonly style="opacity: 0.8;">
           </div>
+        </div>
+      </section>
+
+      <section id="profile" class="card" style="--delay: 50ms;">
+        <div class="card-head">
+          <div>
+            <h2>Profile</h2>
+            <p>Set the identity and contact defaults the team sees first when working your requests.</p>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <form id="profile-form" class="form-grid" novalidate>
+            <div class="field">
+              <label for="profile-full-name">Full name</label>
+              <input id="profile-full-name" name="full_name" type="text" autocomplete="name">
+            </div>
+
+            <div class="field">
+              <label for="profile-username">Username</label>
+              <input id="profile-username" name="username" type="text" autocomplete="nickname">
+            </div>
+
+            <div class="field">
+              <label for="profile-contact">Preferred contact method</label>
+              <select id="profile-contact" name="preferred_contact">
+                <option value="email">Email</option>
+                <option value="email_portal">Email + Portal</option>
+                <option value="portal">Portal only</option>
+              </select>
+            </div>
+
+            <div class="actions">
+              <button id="profile-save-btn" class="button primary" type="submit">Save Profile</button>
+              <a href="/dashboard#account-hub" class="button ghost">View dashboard summary</a>
+            </div>
+
+            <p id="profile-feedback" class="feedback" role="status" style="display:none;"></p>
+          </form>
+
+          <aside class="profile-aside">
+            <strong>Why this lives here now</strong>
+            <p>The dashboard stays focused on active work. Profile edits, communication defaults, and account preferences now live in the dedicated account center.</p>
+            <p>Request alert preferences are managed in Communications so the profile form stays limited to identity and routing details.</p>
+          </aside>
         </div>
       </section>
 
@@ -1286,6 +1468,38 @@
         <p id="communications-feedback" class="feedback" role="status" style="display:none;"></p>
       </section>
 
+      <section id="notes" class="card" style="--delay: 180ms;">
+        <div class="card-head">
+          <div>
+            <h2>Workspace Notes</h2>
+            <p>Save reminders, revision checklists, and delivery notes to your account so they stay available on any signed-in device.</p>
+          </div>
+        </div>
+
+        <div class="notes-panel">
+          <p id="notes-sync-status" class="supporting-text">Synced to your portal account and available on any signed-in device.</p>
+
+          <div class="field">
+            <label for="notes-input">New note</label>
+            <textarea id="notes-input" placeholder="Write a reminder, revision checklist, or delivery note."></textarea>
+          </div>
+
+          <div class="actions">
+            <button id="save-notes-btn" class="button primary" type="button">Save Note</button>
+            <button id="clear-notes-btn" class="button ghost" type="button">Clear All</button>
+          </div>
+
+          <p id="notes-feedback" class="feedback" role="status" style="display:none;"></p>
+
+          <div id="notes-list" class="notes-list">
+            <div class="empty-state">
+              <strong>No notes yet</strong>
+              <p>Saved notes will appear here for quick reference across your signed-in devices.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="history" class="card" style="--delay: 220ms;">
         <div class="card-head">
           <div>
@@ -1306,7 +1520,7 @@
         </div>
 
         <div class="actions">
-          <a href="/dashboard#history-feedback" class="button ghost">Open Full Dashboard History</a>
+          <a href="/dashboard#request-history" class="button ghost">Open Full Dashboard History</a>
         </div>
       </section>
 

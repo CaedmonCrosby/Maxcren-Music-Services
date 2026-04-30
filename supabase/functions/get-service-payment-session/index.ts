@@ -30,8 +30,8 @@ interface SessionPayload {
 }
 
 const MIXING_PLAN_PRICES: Record<string, number> = {
-  "Master Only": 27900,
-  "Mix and Master": 39900,
+  "Master Only": 4900,
+  "Mix and Master": 9900,
 };
 
 const COPYRIGHT_PLAN_PRICES: Record<string, number> = {

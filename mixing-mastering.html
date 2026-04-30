@@ -1127,6 +1127,57 @@
     .intake-note strong {
       color: white;
     }
+    .support-help-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.1rem;
+      border-radius: 18px;
+      border: 1px solid rgba(0,255,157,0.2);
+      background: linear-gradient(135deg, rgba(0,255,157,0.08), rgba(255,255,255,0.03));
+    }
+    .support-help-copy {
+      max-width: 620px;
+    }
+    .support-help-copy strong {
+      display: block;
+      color: white;
+      margin-bottom: 0.28rem;
+    }
+    .support-help-copy p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+    .support-help-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .support-help-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.15rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+    .support-help-link.primary {
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-green-dark));
+      color: #0f0f0f;
+    }
+    .support-help-link.secondary {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: transparent;
+      color: white;
+    }
+    .support-help-link:hover {
+      transform: translateY(-2px);
+    }
     .stacked-checks {
       display: grid;
       gap: 0.9rem;
@@ -1145,6 +1196,14 @@
       color: var(--text-soft);
       font-size: 0.9rem;
       line-height: 1.55;
+    }
+    .step-hint a {
+      color: var(--accent-green);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .step-hint a:hover {
+      text-decoration: underline;
     }
     .step-action-btn {
       border: 1px solid rgba(255,255,255,0.12);
@@ -1628,28 +1687,28 @@
       <div class="hero-inner">
         <div class="hero-copy">
           <h1>Mixing and mastering that keeps the <span>emotion</span> in the record.</h1>
-          <p>Work directly with Maxcren Music Services for detailed, musical finishing on singles, EPs, and albums. No template chain. No generic AI polish. 1 free revision without subscription, 3 with subscription, and secure payment built into fixed-price single-song requests.</p>
+          <p>Work directly with Maxcren Music Services for human mix and mastering on singles, EPs, and albums. Fixed-price singles stay simple at $49 and $99, reference-led notes stay inside the brief, and copyright support can fold into the same release workflow.</p>
           <div class="hero-actions">
             <a href="#submission-form" class="cta-primary">Build Your Project Brief</a>
             <a href="/mixing-mastering?bundle=1#submission-form" class="cta-secondary">Bundle with Copyright and Save 20%</a>
           </div>
           <div class="hero-points">
-            <span><i class="fas fa-check-circle"></i> 1 free revision without subscription, 3 with subscription</span>
-            <span><i class="fas fa-check-circle"></i> Secure payment for fixed-price singles</span>
-            <span><i class="fas fa-check-circle"></i> Typical turnaround in 48 hours</span>
+            <span><i class="fas fa-check-circle"></i> Human finishing, no generic AI chain</span>
+            <span><i class="fas fa-check-circle"></i> Reference-led notes with revision rounds</span>
+            <span><i class="fas fa-check-circle"></i> Fixed-price singles from $49 / $99</span>
           </div>
           <div class="hero-metrics-grid" aria-label="Mixing and mastering workflow highlights">
             <article class="hero-metric-card">
               <span>Creative direction</span>
-              <strong>Reference-led notes that protect the feel of the song.</strong>
+              <strong>Reference-led notes and mix-readiness guidance keep you out of the wrong lane.</strong>
             </article>
             <article class="hero-metric-card">
               <span>Payment flow</span>
-              <strong>Upload first, then complete secure payment inside the intake for fixed-price singles.</strong>
+              <strong>Fixed-price singles stay simple inside one brief, while larger projects stay quote-based.</strong>
             </article>
             <article class="hero-metric-card">
               <span>Release flow</span>
-              <strong>Built to pair with copyright filing when the rollout needs one lane.</strong>
+              <strong>Audio finishing and copyright support can run inside one release brief when rollout needs both.</strong>
             </article>
           </div>
         </div>
@@ -1663,14 +1722,14 @@
                 <strong>Stereo mastering</strong>
                 <span>For release-ready mixes</span>
               </div>
-              <div class="price-value">$279</div>
+              <div class="price-value">$49</div>
             </div>
             <div class="price-row">
               <div>
                 <strong>Mix plus master</strong>
                 <span>For full finishing support</span>
               </div>
-              <div class="price-value">$399</div>
+              <div class="price-value">$99</div>
             </div>
             <div class="price-row">
               <div>
@@ -1696,9 +1755,9 @@
           <p>Clear review cycles so artists know when the next pass is coming.</p>
         </article>
         <article class="proof-card">
-          <span>Payment flow</span>
-          <strong>Secure in-browser checkout</strong>
-          <p>Fixed-price singles open a secure card form after upload. EP and album projects stay quote-based.</p>
+          <span>Human review</span>
+          <strong>The brief and files shape the lane</strong>
+          <p>We review the files, references, and release stage so it is clear whether the song needs mastering only or a fuller mix pass.</p>
         </article>
         <article class="proof-card">
           <span>Revision policy</span>
@@ -1715,7 +1774,7 @@
 
     <section class="section-wrapper">
       <h2 class="section-title">Built for artists who care how the record feels</h2>
-      <p class="section-copy">This is not a loudness-only service. The goal is translation, impact, balance, and emotional clarity across headphones, cars, phones, and club systems.</p>
+      <p class="section-copy">The job is not to run your song through a generic loudness chain. The job is to translate emotion, balance, and impact across real playback systems.</p>
       <div class="services-grid">
         <article class="service-card">
           <i class="fas fa-sliders"></i>
@@ -1738,7 +1797,7 @@
     <section class="section-wrapper">
       <p class="section-kicker">Choose Your Path</p>
       <h2 class="section-title">Pick the service lane that matches your release stage</h2>
-      <p class="section-copy">The fastest way to make this page feel more productized is to remove ambiguity. Start with the lane that sounds most like your project, then jump straight into the matching package or intake flow.</p>
+      <p class="section-copy">Most online services lose artists by hiding the scope difference. This section removes the guesswork: choose the lane that matches the state of your mix, then move through one structured brief.</p>
       <div class="path-grid">
         <article class="path-card">
           <span class="path-tag">Master only</span>
@@ -1778,7 +1837,7 @@
 
     <section class="section-wrapper">
       <h2 class="section-title">What you receive</h2>
-      <p class="section-copy">Every project is delivered with practical release assets, not just one bounced file.</p>
+      <p class="section-copy">Every job comes back with practical release assets and next-step clarity, not just a bounced file.</p>
       <div class="deliverables-grid">
         <article class="deliverable-card">
           <i class="fas fa-file-audio"></i>
@@ -1816,7 +1875,7 @@
           <article class="process-step">
             <strong>2</strong>
             <h3>Review</h3>
-            <p>We listen through the mix, flag issues if needed, and confirm the best path for mastering only or full mix support.</p>
+            <p>We review the files, references, and notes so it is clear whether the song only needs mastering or a fuller mix pass.</p>
           </article>
           <article class="process-step">
             <strong>3</strong>
@@ -1838,33 +1897,33 @@
       <div class="packages-grid">
         <article class="package-card" data-plan-card="master-only">
           <h3>Master Only</h3>
-          <div class="package-price">$279 <span>per song</span></div>
-          <p>For finished mixes that need high-quality release mastering.</p>
+          <div class="package-price">$49 <span>per song</span></div>
+          <p>For mixes that already feel finished and mainly need translation, tone, loudness, and final polish from human ears.</p>
           <ul class="package-list">
             <li>Stereo mastering</li>
-            <li>1 free revision without subscription, 3 with subscription</li>
+            <li>Reference-led notes and revision rounds</li>
             <li>Release-ready WAV delivery</li>
           </ul>
           <button type="button" class="plan-select" data-plan="Master Only" data-track="1">Book mastering</button>
         </article>
         <article class="package-card featured" data-plan-card="mix-and-master">
           <h3>Mix and Master</h3>
-          <div class="package-price">$399 <span>per song</span></div>
-          <p>For artists who need the full record tightened before final mastering.</p>
+          <div class="package-price">$99 <span>per song</span></div>
+          <p>For records that still need vocal balance, low-end control, width, or energy shaping before final mastering.</p>
           <ul class="package-list">
-            <li>Full mix refinement</li>
+            <li>Mix refinement before mastering</li>
             <li>Final mastering included</li>
-            <li>1 free revision without subscription, 3 with subscription</li>
+            <li>Reference notes, revision rounds, and delivery support</li>
           </ul>
           <button type="button" class="plan-select" data-plan="Mix and Master" data-track="1">Start full-service mix</button>
         </article>
         <article class="package-card" data-plan-card="project-bundle">
           <h3>Project Bundle</h3>
           <div class="package-price">Custom <span>EP or album</span></div>
-          <p>For multi-track releases, sequencing, and coordinated finishing across the whole project.</p>
+          <p>For multi-track releases that need cohesion, sequencing context, and coordinated finishing across the whole project.</p>
           <ul class="package-list">
             <li>Project-level consistency</li>
-            <li>Schedule planning</li>
+            <li>Schedule and release planning</li>
             <li>Custom quote by scope</li>
           </ul>
           <button type="button" class="plan-select" data-plan="Project Bundle" data-track="">Request a custom quote</button>
@@ -1882,7 +1941,7 @@
     <section class="section-wrapper">
       <p class="section-kicker">Compare Packages</p>
       <h2 class="section-title">See what changes from one service level to the next</h2>
-      <p class="section-copy">The pricing cards give you the starting point. This matrix makes the scope difference obvious before you upload files, which is how stronger SaaS product pages reduce friction.</p>
+      <p class="section-copy">The pricing cards give you the starting point. This matrix shows what actually changes in scope before you upload files or commit to a lane.</p>
       <div class="comparison-panel">
         <div class="comparison-scroll">
           <table class="comparison-table">
@@ -1927,8 +1986,8 @@
               </tr>
               <tr>
                 <th>Pricing model</th>
-                <td>$279 per song</td>
-                <td class="highlight">$399 per song</td>
+                <td>$49 per song</td>
+                <td class="highlight">$99 per song</td>
                 <td>Custom quote</td>
               </tr>
               <tr>
@@ -1955,8 +2014,8 @@
           <h3>Client-friendly structure</h3>
           <div class="stats-grid">
             <div class="stat-box">
-              <strong>No upfront</strong>
-              <span>You pay after approval, not before hearing results.</span>
+              <strong>Fixed-price singles</strong>
+              <span>Master Only and Mix and Master stay simple inside the brief, while larger releases stay quote-based.</span>
             </div>
             <div class="stat-box">
               <strong>1 free revision without subscription, 3 with</strong>
@@ -1979,12 +2038,12 @@
       <h2 class="section-title">Frequently asked questions</h2>
       <div class="faq-grid">
         <article class="faq-card">
-          <h3>What files should you send?</h3>
-          <p>A 24-bit WAV is best. Leave headroom and avoid heavy limiting on the master bus if you want the best result.</p>
+          <h3>How do I know if I need mastering or mix and master?</h3>
+          <p>If the balance already feels finished and you mainly need translation, loudness, and polish, choose Master Only. If vocals, low end, width, or energy still fight the record, choose Mix and Master. If you are unsure, contact support before checkout.</p>
         </article>
         <article class="faq-card">
-          <h3>Do you use presets for every song?</h3>
-          <p>No. Every project is handled individually. The point is to preserve the character of the song, not force it into one chain.</p>
+          <h3>What if I am not sure my files are ready?</h3>
+          <p>Send the highest-quality WAV or AIFF exports you have, leave headroom when possible, and use the support link in the intake if you want a prep answer before you pay.</p>
         </article>
         <article class="faq-card">
           <h3>Can you bundle this with copyright registration?</h3>
@@ -1998,8 +2057,8 @@
       <aside class="intake-sidebar">
         <div class="intake-panel">
           <span class="intake-kicker">Guided intake</span>
-          <h2>Build your mastering brief</h2>
-          <p>Move through the same checkpoints we use internally so your quote, prep notes, and turnaround estimate arrive faster.</p>
+          <h2>Build your release brief</h2>
+          <p>Move through the same checkpoints we use internally so your scope, prep notes, and turnaround expectations are clear before the job moves ahead.</p>
           <div class="intake-progress">
             <div class="intake-progress-bar"><span id="mixing-progress-bar" data-step="1/3"></span></div>
             <p id="mixing-step-copy">Step 1 of 3 · Scope your release</p>
@@ -2068,12 +2127,12 @@
             <div class="intake-plan-grid">
               <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="1" data-plan-card="master-only">
                 <strong>Master Only</strong>
-                <div class="intake-plan-price">$279</div>
+                <div class="intake-plan-price">$49</div>
                 <span>For final mixes that only need release mastering.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="1" data-plan-card="mix-and-master">
                 <strong>Mix and Master</strong>
-                <div class="intake-plan-price">$399</div>
+                <div class="intake-plan-price">$99</div>
                 <span>For songs that still need balance work before mastering.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Project Bundle" data-track="" data-plan-card="project-bundle">
@@ -2160,6 +2219,17 @@
                 <li>You must own the files or have explicit permission to submit every element in the project.</li>
                 <li>Fixed-price single-song plans are billed after upload; larger project bundles are reviewed and quoted by scope before billing.</li>
               </ul>
+            </div>
+
+            <div class="support-help-card">
+              <div class="support-help-copy">
+                <strong>Need help before you submit?</strong>
+                <p>If you are unsure about file prep, mix readiness, references, or which package fits your release, contact support before you pay and we will point you in the right direction.</p>
+              </div>
+              <div class="support-help-actions">
+                <a href="mailto:support@maxcren.com?subject=Mixing%20and%20Mastering%20Pre-Submit%20Help" class="support-help-link primary">Contact Support</a>
+                <a href="FAQ" class="support-help-link secondary">Open FAQ</a>
+              </div>
             </div>
 
             <div class="field-grid two-up">
@@ -2255,7 +2325,7 @@
 
             <div class="step-actions">
               <button type="button" class="step-action-btn" data-mixing-step-prev>Back</button>
-              <p class="step-hint" id="mix-payment-hint">Master Only and Mix and Master are collected on submission. If the scope changes after file review, we will contact you before moving ahead. Project Bundle stays quote-based.</p>
+              <p class="step-hint" id="mix-payment-hint">Master Only and Mix and Master are collected on submission. If the scope changes after file review, we will contact you before moving ahead. Project Bundle stays quote-based. Need clarification first? <a href="mailto:support@maxcren.com?subject=Mixing%20and%20Mastering%20Question">Contact support</a>.</p>
             </div>
           </section>
         </form>
@@ -2427,7 +2497,7 @@
         footer_mixing: 'Mixage et mastering',
         footer_copyright_service: 'Enregistrement du copyright',
         footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
-        footer_tagline: 'Mastering professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l\'avance.'
+        footer_tagline: 'Mastering professionnel, mixage à prix fixe et aide au copyright avec tarification claire et révisions flexibles.'
       },
       es: {
         hero_h1: 'Maxcren Music Services',
@@ -2451,7 +2521,7 @@
         footer_mixing: 'Mezcla y mastering',
         footer_copyright_service: 'Registro de copyright',
         footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
-        footer_tagline: 'Mastering profesional por Maxcren Music Services. 1 revisión gratuita sin suscripción, 3 con suscripción, sin pago por adelantado.'
+        footer_tagline: 'Mastering profesional, acabado de mezcla a precio fijo y apoyo de copyright con precios claros y flexibilidad en revisiones.'
       },
       de: {
         hero_h1: 'Maxcren Music Services',
@@ -2475,7 +2545,7 @@
         footer_mixing: 'Audio mixing und mastering',
         footer_copyright_service: 'Copyright-Registrierung',
         footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
-        footer_tagline: 'Professionelles Mastering von Maxcren Music Services. 1 kostenlose Revision ohne Abonnement, 3 mit Abonnement, keine Vorauszahlung.'
+        footer_tagline: 'Professionelles Mastering, Mix-Finishing zum Festpreis und Copyright-Unterstützung mit klarer Preisstruktur und flexiblen Revisionen.'
       },
       it: {
         hero_h1: 'Maxcren Music Services',
@@ -2499,7 +2569,7 @@
         footer_mixing: 'Mixing e mastering',
         footer_copyright_service: 'Registrazione copyright',
         footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
-        footer_tagline: 'Mastering professionale di Maxcren Music Services. 1 revisione gratuita senza abbonamento, 3 con abbonamento, nessun pagamento anticipato.'
+        footer_tagline: 'Mastering professionale, finalizzazione del mix a prezzo fisso e supporto copyright con prezzi chiari e revisioni flessibili.'
       }
     };
 
@@ -2637,8 +2707,8 @@
     let currentMixingStep = 0;
 
     const fixedPlanPricing = {
-      'Master Only': '$279',
-      'Mix and Master': '$399',
+      'Master Only': '$49',
+      'Mix and Master': '$99',
     };
 
     function getPlanCardKey(planName) {
@@ -3149,8 +3219,8 @@ import { initPublicRequestSubmission } from "./js/public-request-submit.js";
 import { getSession, supabase } from "./js/supabase-client.js";
 
 const PAID_MIXING_PLANS = {
-  'Master Only': 27900,
-  'Mix and Master': 39900,
+  'Master Only': 4900,
+  'Mix and Master': 9900,
 };
 
 const PAYMENT_DRAFT_HOLD_MS = 24 * 60 * 60 * 1000;

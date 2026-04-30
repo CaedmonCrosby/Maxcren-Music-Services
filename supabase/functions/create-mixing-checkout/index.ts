@@ -24,8 +24,8 @@ const corsHeaders = {
 };
 
 const PLAN_PRICES: Record<string, number> = {
-  "Master Only": 27900,
-  "Mix and Master": 39900,
+  "Master Only": 4900,
+  "Mix and Master": 9900,
 };
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";

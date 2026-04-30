@@ -1,4 +1,6 @@
 import { 
+  clearDashboardNotes,
+  createDashboardNote,
   getSubscriptionStatusSnapshot,
   getSession, 
   requireAuth, 
@@ -6,10 +8,12 @@ import {
   signInWithEmail,
   signOut,
   supabase,
+  listDashboardNotes,
   getProfile,
   getNewsletterSubscription,
   setNewsletterSubscription,
-  upsertProfile
+  upsertProfile,
+  deleteDashboardNote as deleteDashboardNoteRecord,
 } from "./supabase-client.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 
@@ -30,6 +34,8 @@ const billingFeedback = document.getElementById("billing-feedback");
 const orderHistoryBtn = document.getElementById("order-history-btn");
 const referralCenterBtn = document.getElementById("referral-center-btn");
 const appearanceCenterBtn = document.getElementById("appearance-center-btn");
+const profileCenterBtn = document.getElementById("profile-center-btn");
+const notesCenterBtn = document.getElementById("notes-center-btn");
 const historyLastEntry = document.getElementById("history-last-entry");
 const historyTotalRequests = document.getElementById("history-total-requests");
 const referralStatus = document.getElementById("referral-status");
@@ -51,6 +57,14 @@ const subscriptionFeedback = document.getElementById("subscription-feedback");
 const subscriptionBenefitsNote = document.getElementById("subscription-benefits-note");
 const subscriptionStatusField = document.getElementById("subscription-status-field");
 const subscriptionNextBillingField = document.getElementById("subscription-next-billing-field");
+const profileForm = document.getElementById("profile-form");
+const profileFeedback = document.getElementById("profile-feedback");
+const notesInput = document.getElementById("notes-input");
+const notesList = document.getElementById("notes-list");
+const notesSyncStatus = document.getElementById("notes-sync-status");
+const notesFeedback = document.getElementById("notes-feedback");
+const saveNotesBtn = document.getElementById("save-notes-btn");
+const clearNotesBtn = document.getElementById("clear-notes-btn");
 const strategyConsultationBtn = document.getElementById("strategy-consultation-btn");
 const subscriptionModal = document.getElementById("subscription-modal");
 const cancelSubscriptionBtn = document.getElementById("cancel-subscription-btn");
@@ -131,6 +145,8 @@ let selectedTheme = "midnight";
 let syncedAppearanceTheme = null;
 let navProgressFrame = 0;
 let currentSubscriptionSnapshot = { ...DEFAULT_SUBSCRIPTION_SNAPSHOT };
+let accountNotes = [];
+let accountNotesStorageMode = "cloud";
 
 function setFeedback(element, message, type = "success") {
   if (!element) return;
@@ -517,6 +533,325 @@ function saveUserLocalPrefs(userId, updates) {
   return next;
 }
 
+function getNotesStorageKey(userId = currentUserId) {
+  return userId ? `dashboard_notes_${userId}` : null;
+}
+
+function normalizeNotes(notes) {
+  return (Array.isArray(notes) ? notes : [])
+    .map((note) => ({
+      id: String(note?.id ?? ""),
+      text: String(note?.text ?? note?.body ?? "").trim(),
+      created_at: note?.created_at || new Date().toISOString(),
+    }))
+    .filter((note) => note.id && note.text);
+}
+
+function getNoteSignature(note) {
+  return `${note.text}::${note.created_at}`;
+}
+
+function readLocalNotes(userId = currentUserId) {
+  const storageKey = getNotesStorageKey(userId);
+  if (!storageKey) return [];
+
+  try {
+    return normalizeNotes(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalNotes(notes, userId = currentUserId) {
+  const storageKey = getNotesStorageKey(userId);
+  if (!storageKey) return;
+
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(normalizeNotes(notes)));
+  } catch {
+    // Ignore storage failures and keep the in-memory state.
+  }
+}
+
+function updateNotesSyncStatus() {
+  if (!notesSyncStatus) return;
+
+  notesSyncStatus.textContent = accountNotesStorageMode === "cloud"
+    ? "Synced to your portal account and available on any signed-in device."
+    : "Using browser-only fallback notes until the online notes table is available.";
+}
+
+function setNotesState(notes, storageMode = accountNotesStorageMode) {
+  accountNotes = normalizeNotes(notes);
+  accountNotesStorageMode = storageMode;
+  updateNotesSyncStatus();
+}
+
+function renderNotes() {
+  if (!notesList) return;
+
+  notesList.innerHTML = "";
+
+  if (!accountNotes.length) {
+    notesList.innerHTML = `
+      <div class="empty-state">
+        <strong>No notes yet</strong>
+        <p>Saved notes will appear here for quick reference across your signed-in devices.</p>
+      </div>
+    `;
+    return;
+  }
+
+  accountNotes.forEach((note) => {
+    const item = document.createElement("article");
+    item.className = "note-item";
+
+    const body = document.createElement("p");
+    body.textContent = note.text;
+
+    const meta = document.createElement("div");
+    meta.className = "note-meta";
+
+    const timestamp = document.createElement("span");
+    timestamp.textContent = formatDateTime(note.created_at);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "note-delete-btn";
+    removeButton.dataset.noteId = note.id;
+    removeButton.textContent = "Delete";
+
+    meta.append(timestamp, removeButton);
+    item.append(body, meta);
+    notesList.appendChild(item);
+  });
+}
+
+function saveNoteLocally(text) {
+  const nextNotes = normalizeNotes([
+    {
+      id: crypto.randomUUID(),
+      text,
+      created_at: new Date().toISOString(),
+    },
+    ...accountNotes,
+  ]);
+
+  writeLocalNotes(nextNotes);
+  setNotesState(nextNotes, "local");
+}
+
+function deleteNoteLocally(noteId) {
+  const nextNotes = accountNotes.filter((note) => note.id !== noteId);
+  writeLocalNotes(nextNotes);
+  setNotesState(nextNotes, "local");
+}
+
+function clearNotesLocally() {
+  writeLocalNotes([]);
+  setNotesState([], "local");
+}
+
+function populateProfileForm(profile = {}) {
+  if (!profileForm) return;
+
+  profileForm.full_name.value = profile?.full_name || "";
+  profileForm.username.value = profile?.username || "";
+  profileForm.preferred_contact.value = profile?.preferred_contact || "email";
+}
+
+async function loadWorkspaceNotes(userId) {
+  const localNotes = readLocalNotes(userId);
+
+  try {
+    let remoteNotes = normalizeNotes(await listDashboardNotes(userId));
+
+    if (localNotes.length) {
+      const remoteSignatures = new Set(remoteNotes.map(getNoteSignature));
+      const notesToImport = localNotes.filter((note) => !remoteSignatures.has(getNoteSignature(note)));
+
+      if (notesToImport.length) {
+        for (const note of notesToImport.slice().reverse()) {
+          const createdNote = await createDashboardNote(userId, note.text, note.created_at);
+          remoteNotes.unshift({
+            id: createdNote.id,
+            text: createdNote.body,
+            created_at: createdNote.created_at,
+          });
+        }
+
+        writeLocalNotes([], userId);
+        setFeedback(notesFeedback, "Local notes were moved into your portal account.", "success");
+      }
+    }
+
+    setNotesState(remoteNotes, "cloud");
+    renderNotes();
+  } catch (error) {
+    console.warn("Account settings notes falling back to local storage.", error);
+    setNotesState(localNotes, "local");
+    renderNotes();
+    setFeedback(
+      notesFeedback,
+      "Online notes are not available yet. Using this browser as a fallback until the notes table is available.",
+      "error"
+    );
+  }
+}
+
+async function handleProfileSave(event) {
+  event.preventDefault();
+
+  if (!profileForm || !currentUserId) return;
+
+  const submitButton = document.getElementById("profile-save-btn");
+  const formData = new FormData(profileForm);
+  const preferredContact = String(formData.get("preferred_contact") || "email").trim();
+  const allowedContacts = new Set(["email", "email_portal", "portal"]);
+
+  try {
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Saving...";
+    }
+
+    await upsertProfile(currentUserId, {
+      full_name: String(formData.get("full_name") || "").trim() || null,
+      username: String(formData.get("username") || "").trim() || null,
+      preferred_contact: allowedContacts.has(preferredContact) ? preferredContact : "email",
+    });
+
+    const profile = await getProfile(currentUserId);
+    populateProfileForm(profile);
+    setFeedback(profileFeedback, "Profile updated.", "success");
+  } catch (error) {
+    setFeedback(profileFeedback, error.message || "Unable to save profile.", "error");
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Save Profile";
+    }
+  }
+}
+
+async function handleSaveNote() {
+  if (!notesInput || !currentUserId) return;
+
+  const value = notesInput.value.trim();
+  if (!value) {
+    setFeedback(notesFeedback, "Write a note before saving.", "error");
+    return;
+  }
+
+  try {
+    if (saveNotesBtn) {
+      saveNotesBtn.disabled = true;
+      saveNotesBtn.textContent = "Saving...";
+    }
+
+    if (accountNotesStorageMode === "cloud") {
+      const createdNote = await createDashboardNote(currentUserId, value);
+      setNotesState(
+        [
+          {
+            id: createdNote.id,
+            text: createdNote.body,
+            created_at: createdNote.created_at,
+          },
+          ...accountNotes,
+        ],
+        "cloud"
+      );
+      renderNotes();
+      setFeedback(notesFeedback, "Note saved to your portal account.", "success");
+    } else {
+      saveNoteLocally(value);
+      renderNotes();
+      setFeedback(notesFeedback, "Note saved in this browser.", "success");
+    }
+
+    notesInput.value = "";
+  } catch (error) {
+    console.warn("Cloud note save failed, switching to local notes.", error);
+    saveNoteLocally(value);
+    renderNotes();
+    notesInput.value = "";
+    setFeedback(
+      notesFeedback,
+      "Online notes are unavailable right now. Your note was saved in this browser instead.",
+      "error"
+    );
+  } finally {
+    if (saveNotesBtn) {
+      saveNotesBtn.disabled = false;
+      saveNotesBtn.textContent = "Save Note";
+    }
+  }
+}
+
+async function handleDeleteNote(noteId) {
+  if (!noteId) return;
+
+  try {
+    if (accountNotesStorageMode === "cloud") {
+      await deleteDashboardNoteRecord(noteId);
+      setNotesState(accountNotes.filter((note) => note.id !== noteId), "cloud");
+    } else {
+      deleteNoteLocally(noteId);
+    }
+
+    renderNotes();
+    setFeedback(notesFeedback, "Note removed.", "success");
+  } catch (error) {
+    console.warn("Cloud note delete failed, switching to local notes.", error);
+    deleteNoteLocally(noteId);
+    renderNotes();
+    setFeedback(
+      notesFeedback,
+      "Online notes are unavailable right now. The note was removed from this browser only.",
+      "error"
+    );
+  }
+}
+
+async function handleClearNotes() {
+  if (!accountNotes.length || !currentUserId) {
+    setFeedback(notesFeedback, "There are no notes to clear.", "error");
+    return;
+  }
+
+  try {
+    if (clearNotesBtn) {
+      clearNotesBtn.disabled = true;
+      clearNotesBtn.textContent = "Clearing...";
+    }
+
+    if (accountNotesStorageMode === "cloud") {
+      await clearDashboardNotes(currentUserId);
+      setNotesState([], "cloud");
+    } else {
+      clearNotesLocally();
+    }
+
+    renderNotes();
+    setFeedback(notesFeedback, "All saved notes cleared.", "success");
+  } catch (error) {
+    console.warn("Cloud note clear failed, switching to local notes.", error);
+    clearNotesLocally();
+    renderNotes();
+    setFeedback(
+      notesFeedback,
+      "Online notes are unavailable right now. Local notes were cleared in this browser only.",
+      "error"
+    );
+  } finally {
+    if (clearNotesBtn) {
+      clearNotesBtn.disabled = false;
+      clearNotesBtn.textContent = "Clear All";
+    }
+  }
+}
+
 function hexToRgb(hex) {
   const sanitized = (hex || "").replace("#", "").trim();
   if (sanitized.length !== 6) return null;
@@ -888,7 +1223,7 @@ async function loadCommunicationPreferences(userId) {
     // Load newsletter subscription status
     const newsletterData = await getNewsletterSubscription(userId);
     if (newsletterSubscription) {
-      newsletterSubscription.checked = newsletterData?.subscribed ?? true;
+      newsletterSubscription.checked = newsletterData?.subscribed ?? false;
     }
 
     // Load profile preferences
@@ -896,6 +1231,8 @@ async function loadCommunicationPreferences(userId) {
     if (emailNotifications) {
       emailNotifications.checked = profile?.notify_by_email ?? true;
     }
+
+    populateProfileForm(profile);
 
     if (profile?.appearance_theme) {
       rememberSyncedAppearanceTheme(profile.appearance_theme);
@@ -1468,6 +1805,7 @@ async function init() {
     loadSubscriptionStatus({ sessionId: returnedSessionId }),
     loadCommunicationPreferences(userId),
     loadHistorySnapshot(userId),
+    loadWorkspaceNotes(userId),
   ]);
 
   handleAccountReturnState();
@@ -1531,6 +1869,16 @@ async function init() {
     setActiveNavLink("appearance");
   });
 
+  profileCenterBtn?.addEventListener("click", () => {
+    document.querySelector("#profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("profile");
+  });
+
+  notesCenterBtn?.addEventListener("click", () => {
+    document.querySelector("#notes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("notes");
+  });
+
   billingOpenBtn?.addEventListener("click", async () => {
     await openBillingPortal(billingOpenBtn);
   });
@@ -1540,7 +1888,7 @@ async function init() {
   });
 
   orderHistoryBtn?.addEventListener("click", () => {
-    window.location.href = "/dashboard#history-feedback";
+    window.location.href = "/dashboard#request-history";
   });
 
   referralCenterBtn?.addEventListener("click", () => {
@@ -1580,6 +1928,23 @@ async function init() {
   shareFacebookBtn?.addEventListener("click", () => {
     const url = encodeURIComponent(referralLink?.value || '');
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+  });
+
+  profileForm?.addEventListener("submit", handleProfileSave);
+  saveNotesBtn?.addEventListener("click", handleSaveNote);
+  clearNotesBtn?.addEventListener("click", handleClearNotes);
+
+  notesInput?.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      handleSaveNote();
+    }
+  });
+
+  notesList?.addEventListener("click", (event) => {
+    const button = event.target.closest(".note-delete-btn");
+    if (!button) return;
+    handleDeleteNote(button.dataset.noteId);
   });
 
   deleteAccountBtn.addEventListener("click", showModal);

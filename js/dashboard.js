@@ -119,6 +119,10 @@ const ACCOUNT_THEME_PRESETS = {
 };
 
 const elements = {
+  accountSummaryAlerts: document.getElementById("account-summary-alerts"),
+  accountSummaryContact: document.getElementById("account-summary-contact"),
+  accountSummaryName: document.getElementById("account-summary-name"),
+  accountSummaryNewsletter: document.getElementById("account-summary-newsletter"),
   adminLink: document.getElementById("admin-link"),
   dashboardFeedbackFeedback: document.getElementById("dashboard-feedback-feedback"),
   serviceTrackerList: document.getElementById("service-tracker-list"),
@@ -205,6 +209,25 @@ function setButtonLoading(button, loading, idleLabel, loadingLabel = "Working...
 
   button.disabled = Boolean(loading);
   button.textContent = loading ? loadingLabel : button.dataset.idleLabel;
+}
+
+function setAccountSummaryValue(element, value, fallback = "Not set") {
+  if (!element) return;
+
+  const nextValue = String(value || "").trim();
+  element.textContent = nextValue || fallback;
+}
+
+function getPreferredContactLabel(preferredContact) {
+  switch (preferredContact) {
+    case "email_portal":
+      return "Email + portal";
+    case "portal":
+      return "Portal only";
+    case "email":
+    default:
+      return "Email";
+  }
 }
 
 function setDashboardFeedback(message, isError = false) {
@@ -1215,6 +1238,21 @@ async function loadProfile() {
     elements.username.textContent = profile?.username || fallbackUsername;
   }
 
+  setAccountSummaryValue(
+    elements.accountSummaryName,
+    profile?.full_name || profile?.username || fallbackUsername,
+  );
+  setAccountSummaryValue(
+    elements.accountSummaryContact,
+    getPreferredContactLabel(profile?.preferred_contact || "email"),
+    "Email",
+  );
+  setAccountSummaryValue(
+    elements.accountSummaryAlerts,
+    profile?.notify_by_email !== false ? "Email updates on" : "Portal updates only",
+    "Unavailable",
+  );
+
   if (elements.profileForm) {
     elements.profileForm.full_name.value = profile?.full_name || "";
     elements.profileForm.username.value = profile?.username || "";
@@ -1512,6 +1550,14 @@ async function handleProfileSave(event) {
 }
 
 function renderNewsletterState(subscription) {
+  const summaryLabel = !subscription
+    ? "Not subscribed"
+    : subscription.subscribed
+      ? "Subscribed"
+      : "Unsubscribed";
+
+  setAccountSummaryValue(elements.accountSummaryNewsletter, summaryLabel, "Unavailable");
+
   if (!elements.newsletterStatus) return;
 
   if (!subscription) {
@@ -1914,8 +1960,6 @@ async function init() {
   if (!session) return;
 
   state.currentUser = session.user;
-  setNotesState([], "cloud");
-  renderNotes();
 
   const role = await getAppRole();
   if (elements.adminLink && role === "admin") {
@@ -1927,11 +1971,16 @@ async function init() {
     loadSubscriptionSnapshot(),
     loadRequests(),
     refreshNewsletterState(),
-    loadNotes(),
   ]);
 
   if (results[0].status === "rejected") {
     setFeedback(elements.profileFeedback, results[0].reason?.message || "Unable to load profile.", true);
+    setAccountSummaryValue(
+      elements.accountSummaryName,
+      state.currentUser?.user_metadata?.username || state.currentUser?.email || "Not set",
+    );
+    setAccountSummaryValue(elements.accountSummaryContact, "Unavailable");
+    setAccountSummaryValue(elements.accountSummaryAlerts, "Unavailable");
   }
 
   if (results[1].status === "rejected") {
@@ -1952,10 +2001,7 @@ async function init() {
       results[3].reason?.message || "Unable to load newsletter status.",
       true
     );
-  }
-
-  if (results[4].status === "rejected") {
-    setFeedback(elements.notesFeedback, results[4].reason?.message || "Unable to load notes.", true);
+    setAccountSummaryValue(elements.accountSummaryNewsletter, "Unavailable");
   }
 
   maybeApplyPresetFromUrl();

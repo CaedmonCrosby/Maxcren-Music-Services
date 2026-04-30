@@ -68,6 +68,10 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: smooth;
     }
@@ -2115,6 +2119,196 @@
         width: 100%;
       }
     }
+
+    .dashboard-workbench,
+    .active-work-grid,
+    .utility-area {
+      display: grid;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .dashboard-workbench,
+    .active-work-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+    }
+
+    .utility-area {
+      grid-template-columns: minmax(0, 0.95fr) minmax(340px, 1.05fr);
+    }
+
+    .launch-rail,
+    .request-desk-grid,
+    .utility-stack {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .launch-rail-intro .card-body {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .launch-rail-note {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .launch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .launch-grid > #strategy-launch-card {
+      grid-column: 1 / -1;
+    }
+
+    .active-work-grid .card-body,
+    .archive-card .card-body {
+      padding-top: 0.95rem;
+    }
+
+    .archive-card .table-wrap {
+      max-height: 320px;
+    }
+
+    .utility-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .utility-summary-item {
+      display: grid;
+      gap: 0.4rem;
+      padding: 1rem;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .utility-summary-item span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .utility-summary-item strong {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .utility-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .utility-disclosure {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .utility-disclosure summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.15rem;
+      cursor: pointer;
+    }
+
+    .utility-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .utility-disclosure summary::after {
+      content: "+";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .utility-disclosure[open] summary {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .utility-disclosure[open] summary::after {
+      content: "−";
+    }
+
+    .utility-disclosure-copy {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .utility-disclosure-copy h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .utility-disclosure-copy p {
+      margin: 0;
+      color: #a7bfd7;
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    .utility-disclosure-content {
+      display: grid;
+      gap: 1rem;
+      padding: 1rem 1.15rem 1.15rem;
+    }
+
+    .utility-note {
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .utility-note p {
+      margin: 0;
+      color: #a7bfd7;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1180px) {
+      .dashboard-workbench,
+      .active-work-grid,
+      .utility-area {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .launch-grid,
+      .launch-rail-note,
+      .utility-summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .utility-links {
+        flex-direction: column;
+      }
+
+      .utility-links .button {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body data-i18n-hide-selector>
@@ -2154,19 +2348,18 @@
       <div class="sidebar-panel">
         <div class="sidebar-section">
           <span class="eyebrow">Workspace Menu</span>
-          <h2>Manage your release pipeline from one place.</h2>
-          <p>Track mixes, copyright filings, revisions, and files without bouncing between inboxes or one-off forms.</p>
+          <h2>Stay on top of the next release move.</h2>
+          <p>Keep the dashboard focused on active requests, the next intake, and the approval points that actually need your attention.</p>
         </div>
 
         <div class="sidebar-section">
           <p class="sidebar-title">Navigate</p>
           <nav class="sidebar-nav" aria-label="Dashboard sections">
             <a class="sidebar-link is-active" href="#overview">Overview</a>
-            <a class="sidebar-link" href="#launchpad">Start a service</a>
-            <a class="sidebar-link" href="#request-feed">Requests</a>
-            <a class="sidebar-link" href="#new-request">New request</a>
-            <a class="sidebar-link" href="#service-progress">Progress</a>
-            <a class="sidebar-link" href="#account-hub">Account</a>
+            <a class="sidebar-link" href="#new-request">Start or continue</a>
+            <a class="sidebar-link" href="#request-feed">Active work</a>
+            <a class="sidebar-link" href="#request-history">History</a>
+            <a class="sidebar-link" href="#account-hub">Utilities</a>
           </nav>
         </div>
 
@@ -2178,6 +2371,11 @@
             <a class="sidebar-action" href="account-settings">Open account settings</a>
           </div>
         </div>
+
+        <div class="sidebar-note">
+          <strong>Keep admin work one click away.</strong>
+          <p>Billing, referrals, appearance, and communication preferences stay in the account center so the dashboard can stay release-focused.</p>
+        </div>
       </div>
     </aside>
 
@@ -2187,9 +2385,9 @@
           <div class="hero-copy">
             <div>
               <span class="eyebrow">Release Overview</span>
-              <h2>Your mastering, copyright, and support flow in one release-ready workspace.</h2>
+              <h2>See the next request, next approval, and next intake without digging.</h2>
             </div>
-            <p>Scan active work, launch a new intake, and see the next approval point without chasing email threads or scattered upload links.</p>
+            <p>Use one cleaner workspace for mastering, copyright, revisions, and support. The top of the page is for live signals. Deeper utilities still exist, but they no longer compete with the active work.</p>
             <div class="hero-action-row">
               <a class="button primary" href="mixing-mastering">Start mastering brief</a>
               <a class="button ghost" href="copyright">Open copyright brief</a>
@@ -2214,9 +2412,10 @@
         <aside class="card summary-panel">
           <div>
             <h2>Status Summary</h2>
-            <p>These live counts come directly from your request records, so the workspace stays aligned with what the Maxcren team sees internally.</p>
+            <p>These live counts come straight from your request records so the overview stays aligned with what the Maxcren team sees internally.</p>
           </div>
           <div id="status-counts" class="status-grid">
+            <div class="status-card"><h4>Awaiting payment</h4><p>0</p></div>
             <div class="status-card"><h4>Active</h4><p>0</p></div>
             <div class="status-card"><h4>Pending approval</h4><p>0</p></div>
             <div class="status-card"><h4>Completed</h4><p>0</p></div>
@@ -2224,7 +2423,7 @@
           </div>
           <div class="progress-section">
             <h3>Overall Progress</h3>
-            <p>Completion is based on the share of requests marked completed in your account history.</p>
+            <p>Completion is based on the share of requests marked completed in your account history, while active milestones stay visible lower in the page.</p>
             <div
               class="overall-progress-track"
               role="progressbar"
@@ -2243,226 +2442,234 @@
         </aside>
       </section>
 
-      <section id="launchpad" class="section-anchor section-block">
+      <section id="new-request" class="section-anchor section-block">
         <div class="section-heading">
           <div>
-            <span class="eyebrow">Launchpad</span>
-            <h2>Choose your next release move.</h2>
-            <p>Open a full service intake when you need structure, or use the dashboard for fast project support and follow-up requests.</p>
+            <span class="eyebrow">Start Or Continue</span>
+            <h2>Choose the right lane, then move straight into the brief.</h2>
+            <p>Dedicated intake pages handle full submissions. The dashboard request desk is for follow-up, support, revisions, and quick release questions.</p>
           </div>
+          <a class="button ghost" href="mixing-mastering">Open full mastering intake</a>
         </div>
 
-        <div class="launch-grid">
-          <article class="launch-card">
-            <span class="launch-tag">Audio Production</span>
-            <h3>Mastering intake</h3>
-            <p>Use the full mastering page when you want track uploads, service notes, bundle options, and a purpose-built intake flow.</p>
-            <div class="launch-actions">
-              <a class="button primary" href="mixing-mastering">Open mastering page</a>
-              <button
-                type="button"
-                class="button ghost request-preset-btn"
-                data-request-category="mixing"
-                data-request-title="Mastering request"
-                data-request-description="I need help with mastering. Here is the track status, reference direction, and delivery timeline."
-              >Start in dashboard</button>
+        <div class="dashboard-workbench">
+          <div class="launch-rail">
+            <div id="launchpad" class="card launch-rail-intro section-anchor">
+              <div class="card-head">
+                <div>
+                  <h2>Release Lanes</h2>
+                  <p>Start with the path that matches the current state of the record so the team can respond without re-triaging the request later.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="launch-rail-note">
+                  <div class="prep-item">
+                    <strong>Full intake when scope matters</strong>
+                    <p>Use the dedicated pages for mastering and copyright when you need the full upload and checkout flow.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong>Dashboard requests for active work</strong>
+                    <p>Use the desk on the right for revisions, delivery questions, release timing, and project follow-up.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong>One obvious next move</strong>
+                    <p>Choose the lane first, then keep the rest of the workspace focused on active requests and milestones.</p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </article>
 
-          <article class="launch-card">
-            <span class="launch-tag">Legal Protection</span>
-            <h3>Copyright filing</h3>
-            <p>Open the copyright page when you need ownership declarations, filing details, and the dedicated registration intake.</p>
-            <div class="launch-actions">
-              <a class="button primary" href="copyright">Open copyright page</a>
-              <button
-                type="button"
-                class="button ghost request-preset-btn"
-                data-request-category="copyright"
-                data-request-title="Copyright registration request"
-                data-request-description="I need copyright registration support. Here are the songs, ownership details, and filing notes."
-              >Start in dashboard</button>
-            </div>
-          </article>
+            <div class="launch-grid">
+              <article class="launch-card">
+                <span class="launch-tag">Audio Production</span>
+                <h3>Mastering intake</h3>
+                <p>Use the full mastering page when you want track uploads, service notes, bundle options, and a purpose-built intake flow.</p>
+                <div class="launch-actions">
+                  <a class="button primary" href="mixing-mastering">Open mastering page</a>
+                  <button
+                    type="button"
+                    class="button ghost request-preset-btn"
+                    data-request-category="mixing"
+                    data-request-title="Mastering request"
+                    data-request-description="I need help with mastering. Here is the track status, reference direction, and delivery timeline."
+                  >Start in dashboard</button>
+                </div>
+              </article>
 
-          <article class="launch-card">
-            <span class="launch-tag">Support Desk</span>
-            <h3>Project support</h3>
-            <p>Use a quick dashboard request for revisions, file re-delivery, release timing questions, or anything that does not need a full intake page.</p>
-            <div class="launch-actions">
-              <button
-                type="button"
-                class="button primary request-preset-btn"
-                data-request-category="technical"
-                data-request-title="Project support request"
-                data-request-description="I need help with an existing project or delivery. Here is the issue, what I have already checked, and the deadline."
-              >Create support request</button>
-              <a class="button ghost" href="mailto:support@maxcren.com?subject=Dashboard%20Support">Email support</a>
-            </div>
-          </article>
+              <article class="launch-card">
+                <span class="launch-tag">Legal Protection</span>
+                <h3>Copyright filing</h3>
+                <p>Open the copyright page when you need ownership declarations, filing details, and the dedicated registration intake.</p>
+                <div class="launch-actions">
+                  <a class="button primary" href="copyright">Open copyright page</a>
+                  <button
+                    type="button"
+                    class="button ghost request-preset-btn"
+                    data-request-category="copyright"
+                    data-request-title="Copyright registration request"
+                    data-request-description="I need copyright registration support. Here are the songs, ownership details, and filing notes."
+                  >Start in dashboard</button>
+                </div>
+              </article>
 
-          <article class="launch-card" id="strategy-launch-card" hidden>
-            <span class="launch-tag">Pro Benefit</span>
-            <h3>Monthly strategy consultation</h3>
-            <p>Use your Pro plan consultation slot for release planning, rollout timing, revision strategy, or project direction without starting a full intake again.</p>
-            <div class="launch-actions">
-              <button
-                type="button"
-                class="button primary request-preset-btn"
-                data-request-category="strategy"
-                data-request-title="Monthly strategy consultation"
-                data-request-description="I want to use my monthly strategy consultation to plan release timing, scope upcoming work, and align the next project steps."
-              >Book strategy request</button>
-              <a class="button ghost" href="account-settings#subscription">Manage subscription</a>
+              <article class="launch-card">
+                <span class="launch-tag">Support Desk</span>
+                <h3>Project support</h3>
+                <p>Use a quick dashboard request for revisions, file re-delivery, release timing questions, or anything that does not need a full intake page.</p>
+                <div class="launch-actions">
+                  <button
+                    type="button"
+                    class="button primary request-preset-btn"
+                    data-request-category="technical"
+                    data-request-title="Project support request"
+                    data-request-description="I need help with an existing project or delivery. Here is the issue, what I have already checked, and the deadline."
+                  >Create support request</button>
+                  <a class="button ghost" href="mailto:support@maxcren.com?subject=Dashboard%20Support">Email support</a>
+                </div>
+              </article>
+
+              <article class="launch-card" id="strategy-launch-card" hidden>
+                <span class="launch-tag">Pro Benefit</span>
+                <h3>Monthly strategy consultation</h3>
+                <p>Use your Pro plan consultation slot for release planning, rollout timing, revision strategy, or project direction without starting a full intake again.</p>
+                <div class="launch-actions">
+                  <button
+                    type="button"
+                    class="button primary request-preset-btn"
+                    data-request-category="strategy"
+                    data-request-title="Monthly strategy consultation"
+                    data-request-description="I want to use my monthly strategy consultation to plan release timing, scope upcoming work, and align the next project steps."
+                  >Book strategy request</button>
+                  <a class="button ghost" href="account-settings#subscription">Manage subscription</a>
+                </div>
+              </article>
             </div>
-          </article>
+          </div>
+
+          <div class="request-desk-grid">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Quick Request Desk</h2>
+                  <p>Use this for active project support inside the dashboard after you have chosen the right service lane.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="form-intro">
+                  <strong>Request desk</strong>
+                  <p>Choose the service lane, describe the work clearly, and attach anything the team needs to review before responding.</p>
+                </div>
+                <form id="ticket-form" class="form-grid" novalidate>
+                  <div class="two-up">
+                    <div class="field">
+                      <label for="ticket-title">Request title</label>
+                      <input id="ticket-title" name="title" type="text" maxlength="140" required>
+                      <span class="field-hint">Keep it short and specific so it is easy to identify in your history.</span>
+                    </div>
+
+                    <div class="field">
+                      <label for="ticket-category">Category</label>
+                      <select id="ticket-category" name="category" required>
+                        <option value="">Select a category</option>
+                        <option value="copyright">Copyright registration</option>
+                        <option value="mixing">Mixing / mastering</option>
+                        <option value="strategy" id="strategy-category-option" hidden disabled>Strategy consultation</option>
+                        <option value="technical">Technical support</option>
+                        <option value="distribution">Distribution support</option>
+                        <option value="other">Other</option>
+                      </select>
+                      <span class="field-hint">Choose the closest service lane so the request lands in the right queue immediately.</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="ticket-description">Describe your request</label>
+                    <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
+                    <span class="field-hint">Include filenames, revision goals, release dates, references, or ownership context when relevant.</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="ticket-attachment">Attachment (optional)</label>
+                    <input id="ticket-attachment" name="attachment" type="file">
+                    <span class="field-hint">Add one supporting file when it helps the team understand the request faster.</span>
+                  </div>
+
+                  <label class="checkbox-row">
+                    <input id="ticket-notify-by-email" name="notify_by_email" type="checkbox" checked>
+                    <span>Email me when this request status changes.</span>
+                  </label>
+
+                  <div>
+                    <button id="ticket-submit-btn" class="button primary" type="submit">Submit request</button>
+                  </div>
+                </form>
+                <p id="ticket-feedback" class="feedback" role="status"></p>
+              </div>
+            </section>
+
+            <aside class="card prep-card">
+              <div class="card-head">
+                <div>
+                  <h2>Before You Send This</h2>
+                  <p>Use the same preparation logic you would expect from a polished release platform.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="prep-list">
+                  <div class="prep-item">
+                    <strong>Be specific about the outcome</strong>
+                    <p>Tell us whether you need mastering, filing help, revisions, or support so the team can triage without guessing.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong>Reference the files involved</strong>
+                    <p>Mention the track title, version number, stems, artwork, or filing documents tied to the request.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong>Flag timing early</strong>
+                    <p>If there is a release date, live issue, or approval deadline, include it in the description before submitting.</p>
+                  </div>
+                </div>
+                <p class="supporting-text">Need the full intake experience instead? Use the release lanes in this section to open the dedicated mastering or copyright pages.</p>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 
-      <section id="request-feed" class="card section-anchor">
-        <div class="card-head">
+      <section id="request-feed" class="section-anchor section-block">
+        <div class="section-heading">
           <div>
-            <h2>Your Requests</h2>
-            <p>Current and past work lands here first, so you can scan status, attachments, and recent activity before jumping into deeper history.</p>
+            <span class="eyebrow">Active Work</span>
+            <h2>Scan current requests first, then open the archive only when you need it.</h2>
+            <p>Live request cards and milestone tracking now sit side by side so the status signal stays strong without forcing you into the full history table.</p>
           </div>
+          <a class="button ghost" href="#request-history">Jump to full history</a>
         </div>
-        <div class="card-body">
-          <div id="request-list" class="request-list">
-            <div class="empty-state">
-              <strong>Loading requests...</strong>
-              <p>Your request timeline will appear here once the dashboard finishes loading.</p>
-            </div>
-          </div>
-          <p id="history-feedback" class="feedback" role="status"></p>
-        </div>
-      </section>
 
-      <section id="new-request" class="section-anchor intake-grid">
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>Create a New Request</h2>
-              <p>Use this quick submission desk for briefs, follow-ups, revisions, delivery questions, and project support inside the dashboard.</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="form-intro">
-              <strong>Step 1</strong>
-              <p>Choose the service lane, describe the work clearly, and attach anything the team needs to review before responding.</p>
-            </div>
-            <form id="ticket-form" class="form-grid" novalidate>
-              <div class="two-up">
-                <div class="field">
-                  <label for="ticket-title">Request title</label>
-                  <input id="ticket-title" name="title" type="text" maxlength="140" required>
-                  <span class="field-hint">Keep it short and specific so it is easy to identify in your history.</span>
-                </div>
-
-                <div class="field">
-                  <label for="ticket-category">Category</label>
-                  <select id="ticket-category" name="category" required>
-                    <option value="">Select a category</option>
-                    <option value="copyright">Copyright registration</option>
-                    <option value="mixing">Mixing / mastering</option>
-                    <option value="strategy" id="strategy-category-option" hidden disabled>Strategy consultation</option>
-                    <option value="technical">Technical support</option>
-                    <option value="distribution">Distribution support</option>
-                    <option value="other">Other</option>
-                  </select>
-                  <span class="field-hint">Choose the closest service lane so the request lands in the right queue immediately.</span>
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="ticket-description">Describe your request</label>
-                <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
-                <span class="field-hint">Include filenames, revision goals, release dates, references, or ownership context when relevant.</span>
-              </div>
-
-              <div class="field">
-                <label for="ticket-attachment">Attachment (optional)</label>
-                <input id="ticket-attachment" name="attachment" type="file">
-                <span class="field-hint">Add one supporting file when it helps the team understand the request faster.</span>
-              </div>
-
-              <label class="checkbox-row">
-                <input id="ticket-notify-by-email" name="notify_by_email" type="checkbox" checked>
-                <span>Email me when this request status changes.</span>
-              </label>
-
-              <div>
-                <button id="ticket-submit-btn" class="button primary" type="submit">Submit request</button>
-              </div>
-            </form>
-            <p id="ticket-feedback" class="feedback" role="status"></p>
-          </div>
-        </section>
-
-        <aside class="card prep-card">
-          <div class="card-head">
-            <div>
-              <h2>Before You Submit</h2>
-              <p>Use the same preparation logic you would expect from a polished release platform.</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="prep-list">
-              <div class="prep-item">
-                <strong>Be specific about the outcome</strong>
-                <p>Tell us whether you need mastering, filing help, revisions, or support so the team can triage without guessing.</p>
-              </div>
-              <div class="prep-item">
-                <strong>Reference the files involved</strong>
-                <p>Mention the track title, version number, stems, artwork, or filing documents tied to the request.</p>
-              </div>
-              <div class="prep-item">
-                <strong>Flag timing early</strong>
-                <p>If there is a release date, live issue, or approval deadline, include it in the description before submitting.</p>
-              </div>
-            </div>
-            <p class="supporting-text">Need the full intake experience instead? Use the launch cards above to open the dedicated mastering or copyright pages.</p>
-          </div>
-        </aside>
-      </section>
-
-      <section class="main-grid">
-        <div class="stack">
-          <section class="card section-anchor" id="request-history">
+        <div class="active-work-grid">
+          <section class="card">
             <div class="card-head">
               <div>
-                <h2>Request History</h2>
-                <p>A full table view of your service request history, including attachments and notification preferences.</p>
+                <h2>Active Requests</h2>
+                <p>Current and recent work lands here first so you can scan status, attachments, and latest movement before you drop into the archive.</p>
               </div>
             </div>
             <div class="card-body">
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Request</th>
-                      <th>Status</th>
-                      <th>Created</th>
-                      <th>Updated</th>
-                      <th>Email Alerts</th>
-                      <th>Attachment</th>
-                    </tr>
-                  </thead>
-                  <tbody id="requests-body">
-                    <tr>
-                      <td colspan="7" class="loading-copy">Loading request history...</td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div id="request-list" class="request-list">
+                <div class="empty-state">
+                  <strong>Loading requests...</strong>
+                  <p>Your request timeline will appear here once the dashboard finishes loading.</p>
+                </div>
               </div>
+              <p id="history-feedback" class="feedback" role="status"></p>
             </div>
           </section>
 
-          <section class="card section-anchor" id="service-progress">
+          <section class="card section-anchor progress-focus-card" id="service-progress">
             <div class="card-head">
               <div>
-                <h2>Service Progress</h2>
-                <p>Active requests show their stage flow here so you can see how each project is moving without contacting support first.</p>
+                <h2>Milestone View</h2>
+                <p>Active requests show their stage flow here so you can see where each project stands without digging through support messages.</p>
               </div>
             </div>
             <div class="card-body">
@@ -2475,91 +2682,124 @@
             </div>
           </section>
         </div>
+      </section>
 
-        <aside class="stack section-anchor" id="account-hub">
-          <section class="card">
+      <section class="card section-anchor archive-card" id="request-history">
+        <div class="card-head">
+          <div>
+            <h2>Request History</h2>
+            <p>The full archive still lives here when you need older requests, attachment records, and notification settings in a table view.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Request</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Updated</th>
+                  <th>Email Alerts</th>
+                  <th>Attachment</th>
+                </tr>
+              </thead>
+              <tbody id="requests-body">
+                <tr>
+                  <td colspan="7" class="loading-copy">Loading request history...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-anchor section-block" id="account-hub">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Utilities</span>
+            <h2>Keep preferences nearby without letting them dominate the workspace.</h2>
+            <p>The dashboard keeps a compact account summary up front. Expand the tools below or open the dedicated settings page when you need deeper account management.</p>
+          </div>
+        </div>
+
+        <div class="utility-area">
+          <section class="card utility-summary-card">
             <div class="card-head">
               <div>
-                <h2>Personal Notes</h2>
-                <p>Save working notes to your portal account so the same checklist, reminders, and delivery details are available on any signed-in device.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <p id="notes-sync-status" class="supporting-text">Synced to your portal account and available on any signed-in device.</p>
-              <div class="field">
-                <label for="notes-input">New note</label>
-                <textarea id="notes-input" placeholder="Write a reminder, revision checklist, or delivery note."></textarea>
-              </div>
-              <div class="notes-actions">
-                <button id="save-notes-btn" class="button primary" type="button">Save note</button>
-                <button id="clear-notes-btn" class="button ghost" type="button">Clear all</button>
-              </div>
-              <p id="notes-feedback" class="feedback" role="status"></p>
-              <div class="section-divider"></div>
-              <div id="notes-list" class="notes-list">
-                <div class="empty-state">
-                  <strong>No notes yet</strong>
-                  <p>Saved notes will appear here for quick reference across your signed-in devices.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="card-head">
-              <div>
-                <h2>Account &amp; Preferences</h2>
-                <p>Manage your display name, username, contact routing, and update preferences from the same workspace.</p>
+                <h2>Account Summary</h2>
+                <p>Billing, referrals, appearance, and security already have a better home in the account center. The dashboard keeps only the essentials.</p>
               </div>
               <a href="account-settings" class="button ghost" style="white-space: nowrap; align-self: center;">Settings</a>
             </div>
             <div class="card-body">
-              <form id="profile-form" class="form-grid" novalidate>
-                <div class="field">
-                  <label for="profile-full-name">Full name</label>
-                  <input id="profile-full-name" name="full_name" type="text" autocomplete="name">
+              <div class="utility-summary-grid">
+                <div class="utility-summary-item">
+                  <span>Display name</span>
+                  <strong id="account-summary-name">Loading...</strong>
                 </div>
-
-                <div class="field">
-                  <label for="profile-username">Username</label>
-                  <input id="profile-username" name="username" type="text" autocomplete="nickname">
+                <div class="utility-summary-item">
+                  <span>Contact routing</span>
+                  <strong id="account-summary-contact">Loading...</strong>
                 </div>
-
-                <div class="field">
-                  <label for="profile-contact">Preferred contact method</label>
-                  <select id="profile-contact" name="preferred_contact">
-                    <option value="email">Email</option>
-                    <option value="email_portal">Email + Portal</option>
-                    <option value="portal">Portal only</option>
-                  </select>
+                <div class="utility-summary-item">
+                  <span>Request alerts</span>
+                  <strong id="account-summary-alerts">Loading...</strong>
                 </div>
-
-                <label class="checkbox-row">
-                  <input name="notify_by_email" type="checkbox">
-                  <span>Allow email updates for account activity.</span>
-                </label>
-
-                <div>
-                  <button id="profile-submit-btn" class="button primary" type="submit">Save profile</button>
+                <div class="utility-summary-item">
+                  <span>Newsletter</span>
+                  <strong id="account-summary-newsletter">Loading...</strong>
                 </div>
-              </form>
-              <p id="profile-feedback" class="feedback" role="status"></p>
-
-              <div class="section-divider"></div>
-
-              <div>
-                <h3 style="margin:0; font-size:1rem;">Newsletter Updates</h3>
-                <p class="supporting-text" style="margin-top:0.35rem;">Subscribe or unsubscribe with the email already attached to your account.</p>
-                <div class="newsletter-actions" style="margin-top:0.9rem;">
-                  <button id="newsletter-subscribe-btn" class="button primary" type="button">Subscribe</button>
-                  <button id="newsletter-unsubscribe-btn" class="button ghost" type="button">Unsubscribe</button>
-                </div>
-                <p id="newsletter-status" class="supporting-text" style="margin-top:0.8rem;">Status: Loading...</p>
-                <p id="newsletter-feedback" class="feedback" role="status"></p>
+              </div>
+              <div class="utility-links">
+                <a class="button primary" href="account-settings">Open account center</a>
+                <a class="button ghost" href="account-settings#communications">Manage communications</a>
+                <a class="button ghost" href="account-settings#appearance">Appearance studio</a>
+                <a class="button ghost" href="account-settings#subscription">Subscription</a>
               </div>
             </div>
           </section>
-        </aside>
+
+          <div class="utility-stack">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Notes And Checklists</h2>
+                  <p>Private notes and revision checklists now live in the account center so they stay available without crowding the active-work view.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="utility-note">
+                  <p>Use the dedicated notes section when you want synced reminders, delivery lists, or project checklists. The dashboard keeps the workspace lighter and leaves these utilities one click away.</p>
+                </div>
+                <div class="utility-links" style="margin-top: 1rem;">
+                  <a class="button primary" href="account-settings#notes">Open workspace notes</a>
+                  <a class="button ghost" href="account-settings">Open account center</a>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Profile And Communications</h2>
+                  <p>Profile edits, contact routing, newsletter preferences, appearance, billing, and referrals now live in one dedicated account surface.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="utility-note">
+                  <p>The dashboard keeps only the account summary. Use the account center for profile changes, communication defaults, billing actions, referrals, and security controls.</p>
+                </div>
+                <div class="utility-links" style="margin-top: 1rem;">
+                  <a class="button primary" href="account-settings#profile">Edit profile</a>
+                  <a class="button ghost" href="account-settings#communications">Manage communications</a>
+                  <a class="button ghost" href="account-settings#billing">Billing and subscription</a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
       </section>
     </main>
   </div>
