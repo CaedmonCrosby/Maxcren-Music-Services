@@ -6,14 +6,14 @@
   <meta name="description" content="Terms of Service for Maxcren Music Services.">
   <meta property="og:title" content="Terms of Service | Maxcren Music Services">
   <meta property="og:description" content="The service terms, billing expectations, and legal policies for Maxcren Music Services.">
-  <meta property="og:image" content="https://maxcren.com/og-image.svg">
+  <meta property="og:image" content="https://maxcren.com/og-image-rect.png">
   <meta property="og:url" content="https://maxcren.com/terms-of-service">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Maxcren Music Services">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Terms of Service | Maxcren Music Services">
   <meta name="twitter:description" content="The service terms, billing expectations, and legal policies for Maxcren Music Services.">
-  <meta name="twitter:image" content="https://maxcren.com/og-image.svg">
+  <meta name="twitter:image" content="https://maxcren.com/og-image-rect.png">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://maxcren.com/terms-of-service">
   <title>Terms of Service | Maxcren Music Services</title>
@@ -560,93 +560,14 @@
       }
     });
     
-    const navLinks = document.getElementById('main-nav-links');
-    const navLinksWrapper = document.querySelector('.nav-links-wrapper');
-    const moreBtn = document.getElementById('more-btn');
-    const moreDropdown = document.getElementById('more-dropdown');
-    const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
-    let navOverflowFrame = 0;
-
-    function closeMoreDropdown() {
-      if (!moreBtn || !moreDropdown) return;
-      moreDropdown.style.display = 'none';
-      moreBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    function restoreNavLinks() {
-      if (!navLinks || !moreDropdown) return;
-      navLinks.innerHTML = '';
-      originalNavLinks.forEach((link) => navLinks.appendChild(link));
-      moreDropdown.innerHTML = '';
-    }
-
-    function scheduleNavOverflow() {
-      window.cancelAnimationFrame(navOverflowFrame);
-      navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
-    }
-
-    function handleNavOverflow() {
-      if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
-
-      closeMoreDropdown();
-      restoreNavLinks();
-      moreBtn.style.display = 'none';
-
-      const availableWidth = navLinksWrapper.clientWidth;
-      const overflowBuffer = 24;
-      const moved = [];
-
-      while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
-        const lastLink = navLinks.lastElementChild;
-        moved.unshift(lastLink);
-        lastLink.remove();
-        moreBtn.style.display = 'inline-flex';
-      }
-
-      if (moved.length > 0) {
-        moved.forEach((link) => moreDropdown.appendChild(link));
-      } else {
-        moreBtn.style.display = 'none';
-      }
-    }
-
-    moreBtn?.addEventListener('click', function(event) {
-      event.stopPropagation();
-      const isOpen = moreDropdown.style.display === 'block';
-      moreDropdown.style.display = isOpen ? 'none' : 'block';
-      moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-    });
-
-    document.addEventListener('click', function(event) {
-      if (!event.target.closest('.nav-links-wrapper')) {
-        closeMoreDropdown();
-      }
-    });
-
-    moreDropdown?.addEventListener('click', function(event) {
-      const clickedLink = event.target.closest('a');
-      if (clickedLink) {
-        closeMoreDropdown();
-      }
-    });
-
-    function setLanguage(lang) {
-      localStorage.setItem('lang', lang);
-      const select = document.getElementById('lang-select');
-      if (select) select.value = lang;
-    }
-
-    document.getElementById('lang-select')?.addEventListener('change', scheduleNavOverflow);
-    window.addEventListener('i18n:languagechange', scheduleNavOverflow);
-    window.addEventListener('load', scheduleNavOverflow);
-    window.addEventListener('resize', scheduleNavOverflow);
-
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
-    }
+  </script>
+  <script src="js/public-language.js"></script>
+  <script src="js/public-nav.js"></script>
+  <script>
   </script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/feedback-core.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
 <script type="module" src="js/nav-auth.js"></script>

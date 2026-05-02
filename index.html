@@ -9,14 +9,14 @@
   <meta name="apple-mobile-web-app-title" content="Maxcren Music Services">
   <meta property="og:title" content="Maxcren Music Services | Professional Mastering, Mixing & Copyright Filing">
   <meta property="og:description" content="Professional audio mastering, fixed-price mixing, and copyright filing with clear pricing and revision support.">
-  <meta property="og:image" content="https://maxcren.com/og-image.svg">
+  <meta property="og:image" content="https://maxcren.com/og-image-rect.png">
   <meta property="og:url" content="https://maxcren.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Maxcren Music Services">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Maxcren Music Services | Professional Mastering, Mixing & Copyright Filing">
   <meta name="twitter:description" content="Mastering, fixed-price mixing, and copyright filing with clear pricing and revision support.">
-  <meta name="twitter:image" content="https://maxcren.com/og-image.svg">
+  <meta name="twitter:image" content="https://maxcren.com/og-image-rect.png">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://maxcren.com/">
   <link rel="manifest" href="/site.webmanifest">
@@ -36,7 +36,7 @@
           "email": "support@maxcren.com",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://maxcren.com/og-image.svg"
+            "url": "https://maxcren.com/og-image-rect.png"
           },
           "contactPoint": {
             "@type": "ContactPoint",
@@ -1143,6 +1143,7 @@
       </ul>
       <div class="service-actions">
         <a href="mixing-mastering#submission-form" class="service-link">Start mastering request</a>
+        <a href="mixing-mastering#mastering-for-singles" class="service-link">See mastering for singles</a>
       </div>
     </article>
     <article class="service-card service-card-featured">
@@ -1168,6 +1169,7 @@
       <div class="service-actions">
         <a href="mixing-mastering" class="service-link">Open mixing page</a>
         <a href="mixing-mastering#packages" class="service-link">Compare plans</a>
+        <a href="mixing-mastering#mix-and-master-online" class="service-link">See mix vs master guide</a>
       </div>
     </article>
     <article class="service-card">
@@ -1183,10 +1185,50 @@
       </ul>
       <div class="service-actions">
         <a href="copyright#registration-form" class="service-link">Start copyright filing</a>
+        <a href="copyright#song-copyright-registration" class="service-link">See filing lanes</a>
       </div>
     </article>
   </div>
   <p class="pricing-note-inline">Single-song audio work moves through a guided online payment flow inside the request brief. Larger release bundles and filing reviews stay scope-confirmed before final billing.</p>
+  </div>
+</section>
+
+<section class="section section-tight" id="service-guides">
+  <div class="section-shell">
+    <div style="text-align:center;">
+      <span class="section-kicker">Search By Need</span>
+      <h2>Start from the exact release problem you need solved</h2>
+      <p class="section-intro">These are the service paths artists usually search for before they are ready to book: one-song mastering, full mix and master support, and copyright registration that stays tied to the release timeline.</p>
+    </div>
+    <div class="services-grid">
+      <article class="service-card">
+        <span class="service-pill">Singles</span>
+        <h3>Online mastering for release-ready songs</h3>
+        <p>Use this route when your stereo mix is approved and you need mastering, loudness translation, and final release prep without a full mix rebuild.</p>
+        <div class="service-actions">
+          <a href="mixing-mastering#mastering-for-singles" class="service-link">Open mastering guide</a>
+          <a href="mixing-mastering#packages" class="service-link">Compare mastering pricing</a>
+        </div>
+      </article>
+      <article class="service-card service-card-featured">
+        <span class="service-pill">Mix + Master</span>
+        <h3>Mix and master a song online</h3>
+        <p>Choose this when vocals, low end, space, or impact still need shaping before the final master. It is the better fit for stems and unfinished balances.</p>
+        <div class="service-actions">
+          <a href="mixing-mastering#mix-and-master-online" class="service-link">See the mix + master lane</a>
+          <a href="mixing-mastering#submission-form" class="service-link">Start the intake</a>
+        </div>
+      </article>
+      <article class="service-card">
+        <span class="service-pill">Rights</span>
+        <h3>Song and album copyright registration support</h3>
+        <p>Start here if you need help filing a single song, a sound recording, or a multi-track release with the U.S. Copyright Office.</p>
+        <div class="service-actions">
+          <a href="copyright#song-copyright-registration" class="service-link">See song filing help</a>
+          <a href="copyright#album-copyright-registration" class="service-link">See album filing help</a>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -1506,6 +1548,10 @@
   window.addEventListener('scroll', () => {
     document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
   });
+</script>
+<script src="js/public-language.js"></script>
+<script src="js/public-nav.js"></script>
+<script>
 
 
 const translations = window.translations = {
@@ -1666,115 +1712,6 @@ const translations = window.translations = {
   }
 };
 
-  function setLanguage(lang) {
-    document.documentElement.lang = lang;
-    document.querySelectorAll('.translate').forEach(el => {
-      const key = el.dataset.key;
-      if (translations[lang] && translations[lang][key]) {
-        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-          el.placeholder = translations[lang][key];
-        } else {
-          el.textContent = translations[lang][key];
-        }
-      }
-    });
-    const select = document.getElementById('lang-select');
-    if (select) select.value = lang;
-    localStorage.setItem('lang', lang);
-  }
-
-
-(function() {
-  const navLinks = document.getElementById('main-nav-links');
-  const navLinksWrapper = navLinks ? navLinks.closest('.nav-links-wrapper') : null;
-  const moreBtn = document.getElementById('more-btn');
-  const moreDropdown = document.getElementById('more-dropdown');
-  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
-  let navOverflowFrame = 0;
-
-  function closeMoreDropdown() {
-    if (!moreBtn || !moreDropdown) return;
-    moreDropdown.classList.remove('open');
-    moreBtn.setAttribute('aria-expanded', 'false');
-  }
-
-  function restoreNavLinks() {
-    if (!navLinks || !moreDropdown) return;
-    navLinks.innerHTML = '';
-    originalNavLinks.forEach((link) => navLinks.appendChild(link));
-    moreDropdown.innerHTML = '';
-  }
-
-  function scheduleNavOverflow() {
-    window.cancelAnimationFrame(navOverflowFrame);
-    navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
-  }
-
-  function handleNavOverflow() {
-    if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
-
-    closeMoreDropdown();
-    restoreNavLinks();
-    moreBtn.style.display = 'none';
-
-    const navWrapMode = window.getComputedStyle(navLinks).flexWrap;
-    if (navWrapMode && navWrapMode !== 'nowrap') {
-      return;
-    }
-
-    const availableWidth = navLinksWrapper.clientWidth;
-    if (availableWidth <= 0) {
-      return;
-    }
-
-    const overflowBuffer = 24;
-    const moved = [];
-
-    while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
-      const lastLink = navLinks.lastElementChild;
-      moved.unshift(lastLink);
-      lastLink.remove();
-      moreBtn.style.display = 'inline-flex';
-    }
-
-    if (moved.length > 0) {
-      moved.forEach(l => moreDropdown.appendChild(l));
-    } else {
-      moreBtn.style.display = 'none';
-    }
-  }
-
-  moreBtn?.addEventListener('click', function(event) {
-    event.stopPropagation();
-    const isOpen = moreDropdown.classList.toggle('open');
-    moreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-  });
-
-  document.addEventListener('click', function(event) {
-    if (!event.target.closest('.nav-links-wrapper')) closeMoreDropdown();
-  });
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-      closeMoreDropdown();
-    }
-  });
-
-  moreDropdown?.addEventListener('click', function(event) {
-    if (event.target.closest('a')) closeMoreDropdown();
-  });
-
-  document.getElementById('lang-select')?.addEventListener('change', scheduleNavOverflow);
-  window.addEventListener('i18n:languagechange', scheduleNavOverflow);
-
-  window.addEventListener('load', scheduleNavOverflow);
-  window.addEventListener('resize', scheduleNavOverflow);
-
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
-  }
-})();
-
 document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
   e.preventDefault();
   document.getElementById('feedbackModal').classList.add('active');
@@ -1782,6 +1719,7 @@ document.getElementById('footer-feedback')?.addEventListener('click', function(e
 </script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/feedback-core.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
 <script type="module">

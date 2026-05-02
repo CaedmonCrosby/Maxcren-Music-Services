@@ -23,6 +23,8 @@ const SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcnJ0cm5kc3ptZXlnZ3h2eGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyNzc0MjMsImV4cCI6MjA4ODg1MzQyM30.BEv8wsNRysKqGEVakGxjFb-GlpDjSMte3BxvJPwm8_U";
 
 const AUTH_USER_ENDPOINT = `${SUPABASE_URL}/auth/v1/user`;
+const AUTH_ISSUER = `${SUPABASE_URL}/auth/v1`;
+const VALIDATION_TIMEOUT_MS = 2000;
 
 function getCookie(cookieHeader: string, name: string): string | null {
   const match = cookieHeader.match(
@@ -43,6 +45,7 @@ function hasValidExpiry(token: string): boolean {
 
     // Check the expiry claim
     return typeof payload.exp === "number" &&
+      payload.iss === AUTH_ISSUER &&
       payload.exp > Math.floor(Date.now() / 1000);
   } catch {
     return false;
@@ -55,19 +58,22 @@ async function isTokenValid(token: string): Promise<boolean> {
   }
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), VALIDATION_TIMEOUT_MS);
     const response = await fetch(AUTH_USER_ENDPOINT, {
       headers: {
         Authorization: `Bearer ${token}`,
         apikey: SUPABASE_ANON_KEY,
       },
+      cache: "no-store",
+      signal: controller.signal,
     });
+
+    clearTimeout(timeout);
 
     return response.ok;
   } catch {
-    // This guard is a UX layer only. If the token shape/expiry looks valid but
-    // the validation request itself fails, allow the page and let the client
-    // auth flow decide instead of bouncing the user into a redirect loop.
-    return true;
+    return false;
   }
 }
 

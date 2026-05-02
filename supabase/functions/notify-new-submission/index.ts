@@ -12,7 +12,7 @@ const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const copyrightNotificationEmail = "caedcros@gmail.com";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
-const brandedImageUrl = `${siteUrl}/og-image.png`;
+const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -170,7 +170,6 @@ Deno.serve(async (request: Request) => {
     const notifyByEmail = Boolean(
       userEmail &&
       preferredContact !== "portal" &&
-      requestRow.notify_by_email &&
       profile?.notify_by_email !== false,
     );
     const dashboardUrl = `${siteUrl}/dashboard#request-feed`;

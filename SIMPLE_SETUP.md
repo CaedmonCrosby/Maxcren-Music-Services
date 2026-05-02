@@ -81,7 +81,7 @@ For the referral and redeemable-credit flow specifically, make sure you run both
 - `supabase/add_referral_migration.sql`
 - `supabase/complete_referral_system_migration.sql`
 
-Also make sure `og-image.png` is present at the repository root so branded emails can load `https://maxcren.com/og-image.png`.
+Also make sure `og-image-rect.png` is present at the repository root so branded emails can load `https://maxcren.com/og-image-rect.png`.
 
 ## 7. Troubleshooting
 
@@ -93,7 +93,7 @@ Also make sure `og-image.png` is present at the repository root so branded email
 - If you want auth emails to come from `noreply@maxcren.com`, verify the domain with your SMTP provider and publish SPF, DKIM, and DMARC records.
 - If Supabase returns `Email address not authorized`, you are still on the default test mailer and need custom SMTP for production recipients.
 - If notification emails do not send, verify `RESEND_API_KEY`, `FROM_EMAIL`, and that the sender domain for `noreply@maxcren.com` is verified with your email provider. Then redeploy `notify-new-submission` and `notify-service-update` and check the Supabase function logs.
-- If the top email image does not render, confirm `og-image.png` is deployed at the site root and reachable over HTTPS at `https://maxcren.com/og-image.png`.
+- If the top email image does not render, confirm `og-image-rect.png` is deployed at the site root and reachable over HTTPS at `https://maxcren.com/og-image-rect.png`.
 - If the sender avatar next to `noreply@maxcren.com` does not appear in inboxes, that is controlled by your email provider and DNS alignment, not just repo code. Verify SPF, DKIM, DMARC, and BIMI or the provider’s sender-branding setup.
 - If referral credits do not show up or redeem, rerun `supabase/complete_referral_system_migration.sql`, redeploy `get-service-payment-session`, `submit-mixing`, `submit-copyright`, `cancel-service-payment-draft`, and `cleanup-payment-drafts`, then test again with a fresh pending-payment draft.
 - If admin access fails, confirm the user has `role = 'admin'` in `public.app_roles`.

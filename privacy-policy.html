@@ -6,14 +6,14 @@
   <meta name="description" content="Privacy Policy - Maxcren Music Services. How we collect, use, and protect your personal information.">
   <meta property="og:title" content="Privacy Policy | Maxcren Music Services">
   <meta property="og:description" content="How Maxcren Music Services collects, uses, and protects personal information.">
-  <meta property="og:image" content="https://maxcren.com/og-image.svg">
+  <meta property="og:image" content="https://maxcren.com/og-image-rect.png">
   <meta property="og:url" content="https://maxcren.com/privacy-policy">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Maxcren Music Services">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy Policy | Maxcren Music Services">
   <meta name="twitter:description" content="How Maxcren Music Services collects, uses, and protects personal information.">
-  <meta name="twitter:image" content="https://maxcren.com/og-image.svg">
+  <meta name="twitter:image" content="https://maxcren.com/og-image-rect.png">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://maxcren.com/privacy-policy">
   <title>Privacy Policy | Maxcren Music Services</title>
@@ -579,104 +579,10 @@
       footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering professionale di Maxcren Music Services. Revisioni illimitate, nessun pagamento anticipato.",    }
   };
 
-  function setLanguage(lang) {
-    document.documentElement.lang = lang;
-    document.querySelectorAll('.translate').forEach(el => {
-      const key = el.dataset.key;
-      if (translations[lang] && translations[lang][key]) {
-        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-          el.placeholder = translations[lang][key];
-        } else {
-          el.textContent = translations[lang][key];
-        }
-      }
-    });
-    const select = document.getElementById('lang-select');
-    if (select) select.value = lang;
-    localStorage.setItem('lang', lang);
-  }
-
-  const navLinks = document.getElementById('main-nav-links');
-  const navLinksWrapper = document.querySelector('.nav-links-wrapper');
-  const moreBtn = document.getElementById('more-btn');
-  const moreDropdown = document.getElementById('more-dropdown');
-  const originalNavLinks = navLinks ? Array.from(navLinks.querySelectorAll('a')) : [];
-  let navOverflowFrame = 0;
-
-  function closeMoreDropdown() {
-    if (!moreBtn || !moreDropdown) return;
-    moreDropdown.style.display = 'none';
-    moreBtn.setAttribute('aria-expanded', 'false');
-  }
-
-  function restoreNavLinks() {
-    if (!navLinks || !moreDropdown) return;
-    navLinks.innerHTML = '';
-    originalNavLinks.forEach((link) => navLinks.appendChild(link));
-    moreDropdown.innerHTML = '';
-  }
-
-  function scheduleNavOverflow() {
-    window.cancelAnimationFrame(navOverflowFrame);
-    navOverflowFrame = window.requestAnimationFrame(handleNavOverflow);
-  }
-
-  function handleNavOverflow() {
-    if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) return;
-
-    closeMoreDropdown();
-    restoreNavLinks();
-    moreBtn.style.display = 'none';
-
-    const availableWidth = navLinksWrapper.clientWidth;
-    const overflowBuffer = 24;
-    const moved = [];
-
-    while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
-      const lastLink = navLinks.lastElementChild;
-      moved.unshift(lastLink);
-      lastLink.remove();
-      moreBtn.style.display = 'inline-flex';
-    }
-
-    if (moved.length > 0) {
-      moved.forEach((link) => moreDropdown.appendChild(link));
-    } else {
-      moreBtn.style.display = 'none';
-    }
-  }
-
-  moreBtn?.addEventListener('click', function(event) {
-    event.stopPropagation();
-    const isOpen = moreDropdown.style.display === 'block';
-    moreDropdown.style.display = isOpen ? 'none' : 'block';
-    moreBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-  });
-
-  document.addEventListener('click', function(event) {
-    if (!event.target.closest('.nav-links-wrapper')) {
-      closeMoreDropdown();
-    }
-  });
-
-  moreDropdown?.addEventListener('click', function(event) {
-    const clickedLink = event.target.closest('a');
-    if (clickedLink) {
-      closeMoreDropdown();
-    }
-  });
-
-  document.getElementById('lang-select')?.addEventListener('change', function() {
-    scheduleNavOverflow();
-  });
-
-  window.addEventListener('i18n:languagechange', scheduleNavOverflow);
-  window.addEventListener('load', scheduleNavOverflow);
-  window.addEventListener('resize', scheduleNavOverflow);
-
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
-  }
+</script>
+<script src="js/public-language.js"></script>
+<script src="js/public-nav.js"></script>
+<script>
   document.getElementById('feedbackModal')?.addEventListener('click', function(e) {
     if (e.target === this) this.classList.remove('active');
   });
@@ -688,6 +594,7 @@
 </script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/feedback-core.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
 <script type="module" src="js/nav-auth.js"></script>

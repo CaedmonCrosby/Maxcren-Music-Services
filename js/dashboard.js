@@ -14,6 +14,7 @@ import {
   supabase,
   upsertProfile,
 } from "./supabase-client.js";
+import { formatLocalDateTime } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
   parseRequestBenefitSnapshot,
@@ -163,7 +164,6 @@ const elements = {
   ticketDescription: document.getElementById("ticket-description"),
   ticketFeedback: document.getElementById("ticket-feedback"),
   ticketForm: document.getElementById("ticket-form"),
-  ticketNotifyByEmail: document.getElementById("ticket-notify-by-email"),
   ticketTitle: document.getElementById("ticket-title"),
   username: document.getElementById("dashboard-username"),
 };
@@ -176,7 +176,7 @@ const state = {
   newsletterToggleInFlight: false,
   lastNewsletterToggleAt: 0,
   subscriptionSnapshot: null,
-  requestNotifyByEmailDefault: true,
+  profileAllowsEmailUpdates: true,
 };
 
 function isApplePlatform() {
@@ -187,6 +187,10 @@ function isApplePlatform() {
 
 function getSubmitShortcutCopy() {
   return isApplePlatform() ? "Press ⌘ + Return to send" : "Press Ctrl + Enter to send";
+}
+
+function getRequestAlertLabel() {
+  return state.profileAllowsEmailUpdates ? "Email updates on" : "Portal updates only";
 }
 
 function setFeedback(element, message, isError = false) {
@@ -235,6 +239,7 @@ function setDashboardFeedback(message, isError = false) {
   if (!element) return;
   renderFeedbackMessage(element, message, {
     isError,
+    reportable: false,
     source: "Dashboard feedback",
   });
   element.style.display = message ? "block" : "none";
@@ -379,6 +384,8 @@ function syncShortcutHints() {
   if (elements.dashboardFeedbackShortcut) {
     elements.dashboardFeedbackShortcut.textContent = getSubmitShortcutCopy();
   }
+
+  window.MaxcrenFeedback?.initKindPickers?.(elements.dashboardFeedbackForm || document);
 }
 
 function showLogoutMessage() {
@@ -413,8 +420,7 @@ function showLogoutMessage() {
 }
 
 function formatDate(value, options) {
-  if (!value) return "-";
-  return new Date(value).toLocaleString(undefined, options);
+  return formatLocalDateTime(value, options, "-");
 }
 
 function formatCategory(value) {
@@ -1010,7 +1016,7 @@ function renderRequestList(requests) {
 
     const notification = document.createElement("span");
     notification.className = "muted";
-    notification.textContent = request.notify_by_email ? "Email updates on" : "Portal updates only";
+    notification.textContent = getRequestAlertLabel();
 
     actions.append(historyLink, createRequestAttachmentControls(request), notification);
 
@@ -1068,7 +1074,7 @@ function renderRequestHistory(requests) {
     updatedCell.textContent = formatDate(request.updated_at);
 
     const notifyCell = document.createElement("td");
-    notifyCell.textContent = request.notify_by_email ? "Enabled" : "Portal only";
+    notifyCell.textContent = state.profileAllowsEmailUpdates ? "Enabled" : "Portal only";
 
     const attachmentCell = document.createElement("td");
     attachmentCell.appendChild(createRequestAttachmentControls(request));
@@ -1249,7 +1255,7 @@ async function loadProfile() {
   );
   setAccountSummaryValue(
     elements.accountSummaryAlerts,
-    profile?.notify_by_email !== false ? "Email updates on" : "Portal updates only",
+    getRequestAlertLabel(),
     "Unavailable",
   );
 
@@ -1260,10 +1266,8 @@ async function loadProfile() {
     elements.profileForm.notify_by_email.checked = profile?.notify_by_email !== false;
   }
 
-  state.requestNotifyByEmailDefault = profile?.notify_by_email !== false;
-  if (elements.ticketNotifyByEmail) {
-    elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
-  }
+  state.profileAllowsEmailUpdates = (profile?.preferred_contact || "email") !== "portal"
+    && profile?.notify_by_email !== false;
 }
 
 async function loadRequests() {
@@ -1444,7 +1448,6 @@ async function handleTicketSubmit(event) {
   const title = String(formData.get("title") || "").trim();
   const category = String(formData.get("category") || "").trim();
   const description = String(formData.get("description") || "").trim();
-  const notifyByEmail = formData.get("notify_by_email") === "on";
   const file = elements.ticketAttachment?.files?.[0] || null;
 
   if (!title || !category || !description) {
@@ -1491,7 +1494,6 @@ async function handleTicketSubmit(event) {
         category,
         description,
         status: "pending_approval",
-        notify_by_email: notifyByEmail,
         attachment_paths: attachmentPath ? [attachmentPath] : [],
       });
     } catch (error) {
@@ -1506,9 +1508,6 @@ async function handleTicketSubmit(event) {
     }
 
     elements.ticketForm.reset();
-    if (elements.ticketNotifyByEmail) {
-      elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
-    }
     setFeedback(elements.ticketFeedback, "Request submitted. Your history and status summary have been updated.");
     await loadRequests();
   } catch (error) {
@@ -1874,6 +1873,8 @@ function bindEvents() {
     const panel = elements.dashboardFeedbackForm;
     if (!panel) return;
 
+    window.MaxcrenFeedback?.initKindPickers?.(panel);
+
     const nextState = !panel.classList.contains("active");
     panel.classList.toggle("active", nextState);
     elements.dashboardFeedbackToggle.setAttribute("aria-expanded", nextState ? "true" : "false");
@@ -1919,15 +1920,19 @@ function bindEvents() {
 
     try {
       const formData = new FormData(elements.dashboardFeedbackForm);
-      const encoded = new URLSearchParams(formData).toString();
-
-      await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: encoded,
+      await window.MaxcrenFeedback.submitFeedback({
+        kind: formData.get("kind"),
+        message,
+        source: "Dashboard feedback",
+        page: "/dashboard",
       });
 
       elements.dashboardFeedbackForm.reset();
+      const kindField = elements.dashboardFeedbackForm.querySelector('input[name="kind"]');
+      if (kindField) {
+        kindField.value = "issue";
+      }
+      window.MaxcrenFeedback?.initKindPickers?.(elements.dashboardFeedbackForm);
       setDashboardFeedback("Thanks for the feedback.");
 
       setTimeout(() => {

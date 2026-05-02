@@ -1,3 +1,4 @@
+import { formatLocalDateTime } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import { requireAuth, supabase } from "./supabase-client.js";
 
@@ -73,21 +74,12 @@ function formatAmount(amountCents, currency = "usd") {
 }
 
 function formatExpiry(value) {
-  if (!value) {
-    return "Unknown";
-  }
-
-  const expiresAt = new Date(value);
-  if (Number.isNaN(expiresAt.getTime())) {
-    return "Unknown";
-  }
-
-  return expiresAt.toLocaleString(undefined, {
+  return formatLocalDateTime(value, {
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  });
+  }, "Unknown");
 }
 
 function getAudioCheckoutLabel(checkout) {

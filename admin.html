@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-allow-account-theme="true">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,16 +11,86 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="footer-fonts.css">
+  <script src="js/theme-loader.js"></script>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0c0f13;
+      --bg-deep: #070a10;
+      --bg-accent-1: rgba(47,213,169,0.12);
+      --bg-accent-2: rgba(44,157,255,0.14);
       --panel: #171d26;
+      --panel-soft: #202a38;
       --soft: #202a38;
       --border: #2f3d52;
       --text: #ebf1ff;
       --muted: #9cb0cc;
       --accent: #2fd5a9;
       --accent2: #2c9dff;
+      --warning: #ffd166;
+      --topbar-bg: rgba(9, 13, 19, 0.85);
+    }
+
+    :root[data-theme="graphite"] {
+      --bg: #101015;
+      --bg-deep: #09090d;
+      --bg-accent-1: rgba(255, 172, 120, 0.12);
+      --bg-accent-2: rgba(255, 207, 128, 0.12);
+      --panel: #1d181b;
+      --panel-soft: #2a2328;
+      --soft: #2a2328;
+      --border: rgba(255, 193, 128, 0.18);
+      --text: #f7efe7;
+      --muted: #c9b8a7;
+      --accent: #f2b56b;
+      --accent2: #ff8b6b;
+      --warning: #ffd57a;
+      --topbar-bg: rgba(22, 18, 20, 0.88);
+    }
+
+    :root[data-theme="aurora"] {
+      --bg: #08141b;
+      --bg-deep: #061016;
+      --bg-accent-1: rgba(80, 244, 210, 0.16);
+      --bg-accent-2: rgba(88, 208, 255, 0.14);
+      --panel: #11242c;
+      --panel-soft: #18323d;
+      --soft: #18323d;
+      --border: rgba(80, 244, 210, 0.18);
+      --text: #e9fbff;
+      --muted: #a4c8cf;
+      --accent: #50f4d2;
+      --accent2: #58d0ff;
+      --warning: #ffe39d;
+      --topbar-bg: rgba(8, 20, 27, 0.86);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eef4fb;
+      --bg-deep: #dfe9f5;
+      --bg-accent-1: rgba(67, 131, 255, 0.12);
+      --bg-accent-2: rgba(72, 197, 171, 0.12);
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-soft: rgba(230, 238, 248, 0.95);
+      --soft: rgba(223, 233, 245, 0.96);
+      --border: rgba(48, 74, 112, 0.16);
+      --text: #162031;
+      --muted: #5f6f87;
+      --accent: #1e6dff;
+      --accent2: #1aa99b;
+      --warning: #a96a00;
+      --topbar-bg: rgba(255, 255, 255, 0.82);
+    }
+
+    :root[data-theme="custom"] {
+      color-scheme: dark;
+      --bg: #0d1219;
+      --bg-deep: #090d13;
+      --soft: rgba(255, 255, 255, 0.06);
+      --text: #ecf4ff;
+      --muted: #aac0dc;
+      --accent2: var(--accent-strong, var(--accent));
       --warning: #ffd166;
     }
 
@@ -30,9 +100,9 @@
       font-family: Inter, system-ui, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 12% 10%, rgba(47,213,169,0.12), transparent 30%),
-        radial-gradient(circle at 86% 16%, rgba(44,157,255,0.14), transparent 32%),
-        linear-gradient(180deg, #0a0e14, #070a10);
+        radial-gradient(circle at 12% 10%, var(--bg-accent-1), transparent 30%),
+        radial-gradient(circle at 86% 16%, var(--bg-accent-2), transparent 32%),
+        linear-gradient(180deg, var(--bg), var(--bg-deep));
       min-height: 100vh;
     }
 
@@ -41,7 +111,7 @@
       top: 0;
       z-index: 10;
       border-bottom: 1px solid var(--border);
-      background: rgba(9, 13, 19, 0.85);
+      background: var(--topbar-bg);
       backdrop-filter: blur(10px);
       padding: 1rem 1.2rem;
       display: flex;
@@ -131,12 +201,20 @@
     th { color: var(--muted); font-weight: 600; }
 
     select {
+      min-width: 0;
       border: 1px solid var(--border);
-      background: #121925;
+      background: var(--panel-soft);
       color: var(--text);
       border-radius: 8px;
       padding: 0.35rem 0.45rem;
       font-size: 0.84rem;
+      box-shadow: 0 0 0 1px transparent;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(47, 213, 169, 0.24);
     }
 
     .muted { color: var(--muted); }
@@ -239,6 +317,98 @@
       color: var(--muted);
     }
 
+    .table-shell {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 0.2rem;
+    }
+
+    .admin-requests-table {
+      min-width: 1220px;
+      table-layout: fixed;
+    }
+
+    .admin-requests-table col.col-id { width: 70px; }
+    .admin-requests-table col.col-user { width: 220px; }
+    .admin-requests-table col.col-title { width: 220px; }
+    .admin-requests-table col.col-category { width: 150px; }
+    .admin-requests-table col.col-status { width: 190px; }
+    .admin-requests-table col.col-benefits { width: 240px; }
+    .admin-requests-table col.col-progress { width: 170px; }
+    .admin-requests-table col.col-email { width: 110px; }
+    .admin-requests-table col.col-created { width: 160px; }
+
+    .admin-requests-table th,
+    .admin-requests-table td {
+      padding: 0.7rem 0.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    .request-user,
+    .request-title,
+    .request-created,
+    .status-actions {
+      display: grid;
+      gap: 0.22rem;
+      min-width: 0;
+    }
+
+    .request-user-primary,
+    .request-title-primary,
+    .request-created-primary {
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .request-user-secondary,
+    .request-title-secondary,
+    .request-created-secondary,
+    .request-empty {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .request-user-secondary {
+      word-break: break-all;
+    }
+
+    .status-actions {
+      align-items: start;
+    }
+
+    .status-actions .text-button {
+      justify-self: start;
+    }
+
+    .category-pill,
+    .notify-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(44, 157, 255, 0.22);
+      background: rgba(44, 157, 255, 0.1);
+      color: var(--text);
+      font-size: 0.74rem;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .notify-pill.on {
+      border-color: rgba(47, 213, 169, 0.28);
+      background: rgba(47, 213, 169, 0.12);
+    }
+
+    .notify-pill.off {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
     @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .kpis { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
@@ -255,22 +425,6 @@
       margin: 0;
       color: var(--muted);
     }
-
-    .portal-footer #donate-btn {
-      background: none;
-      border: 0;
-      color: inherit;
-      cursor: pointer;
-      font: inherit;
-      margin-left: 10px;
-      padding: 0;
-      transition: color 0.3s ease;
-    }
-
-    .portal-footer #donate-btn:hover {
-      color: var(--text);
-      text-decoration: underline;
-    }
   </style>
 </head>
 <body>
@@ -280,6 +434,28 @@
       <p>Operations, ticket workflow, and customer analytics</p>
     </div>
     <div class="actions">
+      <div class="feedback-popdown-wrapper">
+        <button id="admin-feedback-toggle" class="button" type="button" aria-expanded="false" aria-controls="admin-feedback-popdown">Feedback</button>
+        <form id="admin-feedback-popdown" class="feedback-popdown" novalidate>
+          <div class="feedback-kind-grid" data-feedback-kind-grid data-feedback-default-kind="issue" aria-label="Feedback type" role="radiogroup">
+            <input type="hidden" name="kind" value="issue">
+            <button type="button" class="feedback-kind-card is-active" data-feedback-kind-option="issue" aria-pressed="true">
+              <span class="feedback-kind-label">Issue</span>
+              <span class="feedback-kind-description">Something is off in the admin workflow or data view.</span>
+            </button>
+            <button type="button" class="feedback-kind-card" data-feedback-kind-option="idea" aria-pressed="false">
+              <span class="feedback-kind-label">Idea</span>
+              <span class="feedback-kind-description">A suggestion to improve admin operations or reporting.</span>
+            </button>
+          </div>
+          <textarea id="admin-feedback-message" name="message" placeholder="Tell us what happened or what should improve." required></textarea>
+          <div class="feedback-popdown-footer">
+            <span class="feedback-popdown-shortcut" id="admin-feedback-shortcut">Press Ctrl + Enter to send</span>
+            <button id="admin-feedback-submit" class="button" type="submit">Send feedback</button>
+          </div>
+          <p id="admin-feedback-status" class="feedback-popdown-feedback" role="status"></p>
+        </form>
+      </div>
       <a class="button" href="dashboard">Customer Dashboard</a>
       <a class="button" href="/">Main Site</a>
     </div>
@@ -331,127 +507,49 @@
 
     <section class="card full">
       <h2>Manage Service Requests</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>User</th>
-            <th>Title</th>
-            <th>Category</th>
-            <th>Status</th>
-            <th>Benefits</th>
-            <th>Progress</th>
-            <th>Email Alerts</th>
-            <th>Created</th>
-          </tr>
-        </thead>
-        <tbody id="admin-requests-body">
-          <tr><td colspan="9" class="muted">Loading...</td></tr>
-        </tbody>
-      </table>
+      <div class="table-shell">
+        <table class="admin-requests-table">
+          <colgroup>
+            <col class="col-id">
+            <col class="col-user">
+            <col class="col-title">
+            <col class="col-category">
+            <col class="col-status">
+            <col class="col-benefits">
+            <col class="col-progress">
+            <col class="col-email">
+            <col class="col-created">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status &amp; Updates</th>
+              <th>Benefits</th>
+              <th>Progress</th>
+              <th>Email</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody id="admin-requests-body">
+            <tr><td colspan="9" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p id="admin-feedback" class="warn"></p>
     </section>
   </main>
 
   <footer class="portal-footer">
-    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button">Donate</button></p>
+    <p>© 2026 Maxcren Music Services. All rights reserved.</p>
   </footer>
 
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
+  <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
   <script type="module" src="js/admin.js"></script>
-
-<!-- Donate Modal -->
-<div id="donate-modal" class="modal" style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.8);">
-  <div class="modal-content" style="background-color:#0f0f0f; margin:5% auto; padding:20px; border:1px solid #888; width:90%; max-width:600px; border-radius:8px; position:relative;">
-    <span class="close" style="color:#aaa; float:right; font-size:28px; font-weight:bold; cursor:pointer;">&times;</span>
-    <h2 style="color: #fff; margin-top: 0; text-align: center; font-size: 1.5rem;">Help Maxcren Launch & Support Independent Artists</h2>
-    <p style="color: #ccc; line-height: 1.6; margin-bottom: 15px;">
-      Maxcren Music Services is ready to revolutionize how independent artists create and distribute music, but we need your help to officially open our doors.
-    </p>
-    <div style="background: #1a1a1a; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
-      <h3 style="color: #fff; margin: 0 0 10px 0; font-size: 1.2rem;">Our Goal: $5,000 by June</h3>
-      <p style="color: #ccc; margin: 0; line-height: 1.5;">
-        We're just $5,000 away from launching professional audio engineering services that will help artists focus on what they do best: creating music.
-      </p>
-    </div>
-    <div style="background: #1a1a1a; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
-      <h4 style="color: #fff; margin: 0 0 10px 0;">How Your Donation Helps:</h4>
-      <ul style="color: #ccc; margin: 0; padding-left: 20px; line-height: 1.6;">
-        <li><strong>Hardware:</strong> Studio monitors, audio interfaces, professional headphones</li>
-        <li><strong>Software:</strong> Professional audio engineering licenses</li>
-        <li><strong>Legal:</strong> Company registration and copyright services setup</li>
-        <li><strong>Operations:</strong> Website maintenance and business development</li>
-      </ul>
-    </div>
-    <div style="background: #1a1a1a; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
-      <h4 style="color: #fff; margin: 0 0 10px 0;">Special Donor Benefits:</h4>
-      <ul style="color: #ccc; margin: 0; padding-left: 20px; line-height: 1.6;">
-        <li><strong>$500+ Donors:</strong> Free services until 2028</li>
-        <li><strong>$500+ Donors:</strong> Early access before June launch</li>
-        <li><strong>All Donors:</strong> Help build the future of music production</li>
-      </ul>
-    </div>
-    <p style="color: #ccc; line-height: 1.6; margin-bottom: 20px; font-style: italic;">
-      "Maxcren Music Services aims to make it easier for every artist to be who they are: an artist. Your support will help independent musicians focus on creation while we handle the technical heavy lifting."
-    </p>
-    <p style="margin: 0 0 20px; text-align: center;">
-      <a href="https://gofund.me/9e854971f" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 12px 18px; border-radius: 999px; background: #ff2d55; color: #fff; text-decoration: none; font-weight: 600;">Open the fundraiser directly</a>
-    </p>
-    <div class="gfm-embed" data-url="https://gofund.me/9e854971f" style="min-height: 320px;"></div>
-  </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const donateBtn = document.getElementById('donate-btn');
-  const modal = document.getElementById('donate-modal');
-  const closeBtn = modal.querySelector('.close');
-  const widget = modal.querySelector('.gfm-embed');
-
-  function ensureDonateWidget() {
-    if (!widget || widget.dataset.loaded === 'true') {
-      return;
-    }
-
-    const existingScript = document.getElementById('gofundme-embed-script');
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'gofundme-embed-script';
-      script.src = 'https://www.gofundme.com/static/js/embed.js';
-      script.async = true;
-      document.body.appendChild(script);
-    }
-
-    widget.dataset.loaded = 'true';
-  }
-
-  function closeDonateModal() {
-    modal.style.display = 'none';
-  }
-
-  donateBtn.addEventListener('click', function() {
-    modal.style.display = 'block';
-    ensureDonateWidget();
-  });
-
-  closeBtn.addEventListener('click', function() {
-    closeDonateModal();
-  });
-
-  window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      closeDonateModal();
-    }
-  });
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && modal.style.display === 'block') {
-      closeDonateModal();
-    }
-  });
-});
-</script>
 </body>
 </html>

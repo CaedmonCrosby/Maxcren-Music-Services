@@ -206,7 +206,7 @@ function buildInsertPayload(userId: string, payload: CreateRequestPayload, subsc
     category,
     description,
     status,
-    notify_by_email: payload?.notify_by_email !== false,
+    notify_by_email: true,
     attachment_paths: normalizeAttachmentPaths(payload?.attachment_paths),
   };
 

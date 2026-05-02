@@ -533,6 +533,7 @@ export async function createServiceRequest(payload = {}) {
   const normalizedPayload = Object.fromEntries(
     Object.entries(payload || {}).filter(([, value]) => value !== undefined)
   );
+  normalizedPayload.notify_by_email = true;
 
   const functionResult = await supabase.functions.invoke("create-service-request", {
     body: normalizedPayload,

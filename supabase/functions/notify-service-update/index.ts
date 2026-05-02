@@ -14,7 +14,7 @@ const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
-const brandedImageUrl = `${siteUrl}/og-image.png`;
+const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
 const STATUS_LABELS: Record<string, string> = {
@@ -289,7 +289,6 @@ Deno.serve(async (request: Request) => {
     const profile = await resolveProfile(requestRow.user_id);
 
     const preferredContact = profile?.preferred_contact || "email";
-    const requestWantsEmail = Boolean(requestRow.notify_by_email);
     const profileAllowsEmail = profile?.notify_by_email !== false;
     const isProgressUpdate = payload.type === "progress_update";
     const dashboardUrl = getDashboardUrl();
@@ -298,7 +297,7 @@ Deno.serve(async (request: Request) => {
 
     // Respect the preferred_contact setting from the user's profile
     let channel: "email" | "portal" = "portal";
-    if (!isProgressUpdate && preferredContact !== "portal" && requestWantsEmail && profileAllowsEmail) {
+    if (!isProgressUpdate && preferredContact !== "portal" && profileAllowsEmail) {
       channel = "email";
     }
     let deliveryStatus: "queued" | "sent" | "failed" = channel === "portal" ? "sent" : "queued";

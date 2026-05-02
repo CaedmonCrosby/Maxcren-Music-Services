@@ -1,18 +1,14 @@
 (function () {
   "use strict";
 
+  window.MaxcrenFeedback?.ensureStyles?.();
+
   const feedbackTriggers = Array.from(
     document.querySelectorAll("#footer-feedback, [data-feedback-trigger='footer']")
   );
   if (!feedbackTriggers.length) return;
 
-  function isApplePlatform() {
-    const platform = navigator.userAgentData?.platform || navigator.platform || "";
-    const userAgent = navigator.userAgent || "";
-    return /mac|iphone|ipad|ipod/i.test(`${platform} ${userAgent}`);
-  }
-
-  const submitShortcutLabel = isApplePlatform() ? "⌘ + Return" : "Ctrl + Enter";
+  const submitShortcutLabel = window.MaxcrenFeedback?.getShortcutLabel?.() || "Ctrl + Enter";
 
   const styleId = "footer-feedback-style";
   if (!document.getElementById(styleId)) {
@@ -44,6 +40,12 @@
         padding: 16px;
       }
 
+      .footer-feedback-title {
+        margin: 0 0 12px;
+        font-size: 1.15rem;
+        color: #f8fbff;
+      }
+
       .footer-feedback-panel textarea {
         width: 100%;
         min-height: 120px;
@@ -56,6 +58,7 @@
         line-height: 1.45;
         font-size: 0.95rem;
         outline: none;
+        margin-top: 12px;
       }
 
       .footer-feedback-panel textarea:focus {
@@ -74,15 +77,6 @@
       .footer-feedback-hint {
         color: var(--text-soft, #b6bfd6);
         font-size: 0.92rem;
-      }
-
-      .footer-feedback-hint a {
-        color: #6aa4ff;
-        text-decoration: none;
-      }
-
-      .footer-feedback-hint a:hover {
-        text-decoration: underline;
       }
 
       .footer-feedback-submit {
@@ -110,6 +104,17 @@
         letter-spacing: 0.02em;
         background: rgba(15, 23, 42, 0.15);
         color: #1f2937;
+      }
+
+      .footer-feedback-status {
+        min-height: 1.25rem;
+        margin: 10px 0 0;
+        color: #dbe5ff;
+        font-size: 0.9rem;
+      }
+
+      .footer-feedback-status.error {
+        color: #fda4af;
       }
 
       @media (max-width: 640px) {
@@ -141,18 +146,28 @@
   }
 
   modal.innerHTML = `
-    <form class="footer-feedback-panel" id="footer-feedback-form" name="footer-feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-      <input type="hidden" name="form-name" value="footer-feedback">
-      <input type="hidden" name="bot-field">
-      <input type="hidden" name="page" value="${window.location.pathname}">
-      <textarea name="message" placeholder="Have an idea to improve this page or improve Maxcren? Tell the Maxcren team" required></textarea>
+    <form class="footer-feedback-panel" id="footer-feedback-form" novalidate>
+      <h3 class="footer-feedback-title">What would you like to share?</h3>
+      <div class="feedback-kind-grid" data-feedback-kind-grid data-feedback-default-kind="issue" aria-label="Feedback type" role="radiogroup">
+        <input type="hidden" name="kind" value="issue">
+        <button type="button" class="feedback-kind-card is-active" data-feedback-kind-option="issue" aria-pressed="true">
+          <span class="feedback-kind-label">Issue</span>
+          <span class="feedback-kind-description">Something is broken, confusing, or not lining up.</span>
+        </button>
+        <button type="button" class="feedback-kind-card" data-feedback-kind-option="idea" aria-pressed="false">
+          <span class="feedback-kind-label">Idea</span>
+          <span class="feedback-kind-description">A suggestion to improve this page or Maxcren overall.</span>
+        </button>
+      </div>
+      <textarea name="message" placeholder="Tell us what happened or what you want improved." required></textarea>
       <div class="footer-feedback-row">
-        <div class="footer-feedback-hint">Need help? <a href="mailto:support@maxcren.com?subject=Support%20Inquiry">Contact us</a> or <a href="FAQ">see docs</a>.</div>
+        <div class="footer-feedback-hint">Choose issue for something broken and idea for a feature or improvement.</div>
         <button type="submit" class="footer-feedback-submit">
-          <span class="translate" data-key="feedback_send">Send</span>
+          <span>Send feedback</span>
           <span class="footer-feedback-keys">${submitShortcutLabel}</span>
         </button>
       </div>
+      <p class="footer-feedback-status" role="status"></p>
     </form>
   `;
 
@@ -160,9 +175,11 @@
   const textarea = form ? form.querySelector("textarea[name='message']") : null;
   const submitButton = form ? form.querySelector("button[type='submit']") : null;
   const hint = modal.querySelector(".footer-feedback-hint");
+  const status = modal.querySelector(".footer-feedback-status");
 
-  if (!form || !textarea || !submitButton || !hint) return;
+  if (!form || !textarea || !submitButton || !hint || !status) return;
 
+  window.MaxcrenFeedback?.initKindPickers?.(form);
   const defaultHint = hint.innerHTML;
 
   function setSubmitState() {
@@ -179,10 +196,6 @@
 
   function closeComposer() {
     modal.classList.remove("active");
-  }
-
-  function encodeForm(data) {
-    return new URLSearchParams(data).toString();
   }
 
   feedbackTriggers.forEach((feedbackTrigger) => {
@@ -223,25 +236,37 @@
 
     submitButton.disabled = true;
     hint.textContent = "Sending...";
+    status.textContent = "";
+    status.classList.remove("error");
 
     try {
       const formData = new FormData(form);
-      await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: encodeForm(formData),
+      await window.MaxcrenFeedback.submitFeedback({
+        kind: formData.get("kind"),
+        message,
+        source: document.title || "Footer feedback",
+        page: window.location.pathname,
       });
 
       textarea.value = "";
+      const kindField = form.querySelector('input[name="kind"]');
+      if (kindField) {
+        kindField.value = "issue";
+      }
+      window.MaxcrenFeedback?.initKindPickers?.(form);
       hint.textContent = "Thanks for the feedback.";
+      status.textContent = "Saved.";
       setSubmitState();
 
       setTimeout(function () {
         hint.innerHTML = defaultHint;
+        status.textContent = "";
         closeComposer();
       }, 1200);
-    } catch (_error) {
-      hint.textContent = "Unable to send right now. Please try again.";
+    } catch (error) {
+      hint.innerHTML = defaultHint;
+      status.textContent = error?.message || "Unable to send right now. Please try again.";
+      status.classList.add("error");
       setSubmitState();
     }
   });

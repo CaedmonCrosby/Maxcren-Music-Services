@@ -23,15 +23,30 @@
       overflow: visible !important;
     }
 
-    .nav-links a {
+    .nav-links a,
+    .more-btn,
+    .more-dropdown a {
       position: relative;
-      display: inline-flex !important;
-      align-items: center;
       min-height: 40px;
       padding-bottom: 6px;
     }
 
-    .nav-links a::after {
+    .nav-links a {
+      display: inline-flex !important;
+      align-items: center;
+    }
+
+    .more-btn {
+      align-items: center;
+    }
+
+    .more-dropdown a {
+      display: block !important;
+    }
+
+    .nav-links a::after,
+    .more-btn::after,
+    .more-dropdown a::after {
       content: "";
       position: absolute;
       left: 0 !important;
@@ -46,23 +61,34 @@
 
     .nav-links a:hover,
     .nav-links a:focus-visible,
-    .nav-links a:active {
+    .nav-links a:active,
+    .nav-links a.nav-hovered,
+    .more-btn:hover,
+    .more-btn:focus-visible,
+    .more-btn:active,
+    .more-btn.nav-hovered,
+    .more-btn[aria-expanded="true"],
+    .more-dropdown a:hover,
+    .more-dropdown a:focus-visible,
+    .more-dropdown a:active,
+    .more-dropdown a.nav-hovered {
       color: white !important;
     }
 
     .nav-links a:hover::after,
     .nav-links a:focus-visible::after,
-    .nav-links a:active::after {
-      transform: scaleX(1);
-    }
-
-    .more-btn::after,
+    .nav-links a:active::after,
+    .nav-links a.nav-hovered::after,
     .more-btn:hover::after,
     .more-btn:focus-visible::after,
-    .more-btn[aria-expanded="true"]::after {
-      content: none !important;
-      display: none !important;
-      transform: none !important;
+    .more-btn:active::after,
+    .more-btn.nav-hovered::after,
+    .more-btn[aria-expanded="true"]::after,
+    .more-dropdown a:hover::after,
+    .more-dropdown a:focus-visible::after,
+    .more-dropdown a:active::after,
+    .more-dropdown a.nav-hovered::after {
+      transform: scaleX(1);
     }
 
     @media (max-width: 1024px) {
@@ -308,18 +334,27 @@
     .nav-links-wrapper,
     .nav-links,
     .nav-links a,
-    .more-btn {
+    .more-btn,
+    .more-dropdown a {
       position: relative;
       z-index: 1;
     }
 
     .nav-links a:focus-visible,
-    .nav-links a:active {
+    .nav-links a:active,
+    .more-btn:focus-visible,
+    .more-btn:active,
+    .more-dropdown a:focus-visible,
+    .more-dropdown a:active {
       color: white !important;
     }
 
     .nav-links a:focus-visible::after,
-    .nav-links a:active::after {
+    .nav-links a:active::after,
+    .more-btn:focus-visible::after,
+    .more-btn:active::after,
+    .more-dropdown a:focus-visible::after,
+    .more-dropdown a:active::after {
       transform: scaleX(1) !important;
     }
   `;
@@ -330,6 +365,7 @@
   const nav = document.getElementById("nav") || document.querySelector("nav");
   const navLinks = document.getElementById("main-nav-links") || document.querySelector(".nav-links");
   const moreDropdown = document.getElementById("more-dropdown") || document.querySelector(".more-dropdown");
+  const navHoverSelector = ".nav-links a, .more-btn, .more-dropdown a";
   const hasOverflowNav = Boolean(
     nav &&
     (nav.querySelector(".nav-links-wrapper") || document.querySelector(".nav-links-wrapper")) &&
@@ -340,6 +376,22 @@
   let frameId = 0;
   let navLinkSyncFrame = 0;
   let overflowSyncFrame = 0;
+
+  function getNavHoverTarget(target) {
+    if (!(target instanceof Element)) {
+      return null;
+    }
+
+    return target.closest(navHoverSelector);
+  }
+
+  function setNavHoverState(target, isActive) {
+    if (!target) {
+      return;
+    }
+
+    target.classList.toggle("nav-hovered", isActive);
+  }
 
   if (nav) {
     if (hasOverflowNav) {
@@ -480,6 +532,40 @@
   document.getElementById("lang-select")?.addEventListener("change", () => {
     scheduleNavLinkSync();
     scheduleOverflowSync();
+  });
+
+  document.addEventListener("mouseover", (event) => {
+    setNavHoverState(getNavHoverTarget(event.target), true);
+  });
+
+  document.addEventListener("mouseout", (event) => {
+    const currentTarget = getNavHoverTarget(event.target);
+    if (!currentTarget) {
+      return;
+    }
+
+    if (event.relatedTarget instanceof Node && currentTarget.contains(event.relatedTarget)) {
+      return;
+    }
+
+    setNavHoverState(currentTarget, false);
+  });
+
+  document.addEventListener("focusin", (event) => {
+    setNavHoverState(getNavHoverTarget(event.target), true);
+  });
+
+  document.addEventListener("focusout", (event) => {
+    const currentTarget = getNavHoverTarget(event.target);
+    if (!currentTarget) {
+      return;
+    }
+
+    if (event.relatedTarget instanceof Node && currentTarget.contains(event.relatedTarget)) {
+      return;
+    }
+
+    setNavHoverState(currentTarget, false);
   });
 
   if (nav && typeof ResizeObserver === "function") {

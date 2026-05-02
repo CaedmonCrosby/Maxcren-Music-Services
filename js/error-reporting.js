@@ -1,5 +1,3 @@
-const ERROR_REPORT_EMAIL = "caedcros@gmail.com";
-
 const NON_REPORTABLE_PATTERNS = [
   /enter\b/i,
   /please enter/i,
@@ -35,6 +33,11 @@ const NON_REPORTABLE_PATTERNS = [
   /cvc/i,
   /login failed/i,
   /signup failed/i,
+  /email not confirmed/i,
+  /confirm your email/i,
+  /confirm your account/i,
+  /verify your email/i,
+  /verification email/i,
 ];
 
 const REPORTABLE_PATTERNS = [
@@ -65,11 +68,6 @@ function isReportableErrorMessage(message) {
   return REPORTABLE_PATTERNS.some((pattern) => pattern.test(message));
 }
 
-function getReportSubject(source) {
-  const subjectSource = String(source || document.title || window.location.pathname || "Maxcren").trim();
-  return `Maxcren error report: ${subjectSource}`;
-}
-
 function getReportContextLines(reportContext) {
   if (!reportContext) {
     return [];
@@ -87,27 +85,6 @@ function getReportContextLines(reportContext) {
   return Object.entries(reportContext)
     .filter(([, value]) => value !== undefined && value !== null && String(value).trim())
     .map(([key, value]) => `${key}: ${String(value).trim()}`);
-}
-
-function getReportBody(message, source, reportContext) {
-  const contextLines = getReportContextLines(reportContext);
-  const lines = [
-    "Hi,",
-    "",
-    "I ran into an error on Maxcren.",
-    "",
-    `Message: ${message}`,
-    `Page: ${window.location.href}`,
-    `Source: ${String(source || document.title || "").trim() || "Not provided"}`,
-    `Time: ${new Date().toISOString()}`,
-    `Browser: ${navigator.userAgent}`,
-    ...(contextLines.length ? ["", "Additional context:", ...contextLines] : []),
-    "",
-    "What I was doing:",
-    "",
-  ];
-
-  return lines.join("\n");
 }
 
 export function shouldOfferErrorReport(message, { isError, reportable = "auto" } = {}) {
@@ -159,20 +136,60 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
 
   element.appendChild(document.createElement("br"));
 
-  const reportLink = document.createElement("a");
-  reportLink.href = `mailto:${ERROR_REPORT_EMAIL}?subject=${encodeURIComponent(getReportSubject(source))}&body=${encodeURIComponent(getReportBody(normalizedMessage, source, reportContext))}`;
-  reportLink.textContent = "Report error";
-  reportLink.setAttribute("aria-label", "Report this error by email");
-  reportLink.style.display = "inline-flex";
-  reportLink.style.alignItems = "center";
-  reportLink.style.marginTop = "0.7rem";
-  reportLink.style.padding = "0.35rem 0.75rem";
-  reportLink.style.border = "1px solid currentColor";
-  reportLink.style.borderRadius = "999px";
-  reportLink.style.fontSize = "0.85rem";
-  reportLink.style.fontWeight = "600";
-  reportLink.style.lineHeight = "1.2";
-  reportLink.style.color = "inherit";
-  reportLink.style.textDecoration = "none";
-  element.appendChild(reportLink);
+  const reportButton = document.createElement("button");
+  reportButton.type = "button";
+  reportButton.textContent = "Report error";
+  reportButton.setAttribute("aria-label", "Report this error");
+  reportButton.style.display = "inline-flex";
+  reportButton.style.alignItems = "center";
+  reportButton.style.marginTop = "0.7rem";
+  reportButton.style.padding = "0.35rem 0.75rem";
+  reportButton.style.border = "1px solid currentColor";
+  reportButton.style.borderRadius = "999px";
+  reportButton.style.fontSize = "0.85rem";
+  reportButton.style.fontWeight = "600";
+  reportButton.style.lineHeight = "1.2";
+  reportButton.style.color = "inherit";
+  reportButton.style.background = "transparent";
+  reportButton.style.cursor = "pointer";
+  element.appendChild(reportButton);
+
+  const inlineStatus = document.createElement("div");
+  inlineStatus.className = "feedback-inline-status";
+  element.appendChild(inlineStatus);
+
+  reportButton.addEventListener("click", async () => {
+    const submitFeedback = window.MaxcrenFeedback?.submitFeedback;
+    if (typeof submitFeedback !== "function") {
+      inlineStatus.textContent = "Unable to report right now.";
+      inlineStatus.classList.add("error");
+      return;
+    }
+
+    inlineStatus.classList.remove("error");
+    inlineStatus.textContent = "Reporting...";
+    reportButton.disabled = true;
+    reportButton.textContent = "Reporting...";
+
+    try {
+      await submitFeedback({
+        kind: "issue",
+        message: normalizedMessage,
+        source: String(source || document.title || "Maxcren error report").trim() || "Maxcren error report",
+        page: window.location.pathname,
+        reportContext: {
+          mode: "one_click_error_report",
+          context_lines: getReportContextLines(reportContext),
+        },
+      });
+
+      reportButton.textContent = "Reported";
+      inlineStatus.textContent = "Thanks. The issue was sent.";
+    } catch (error) {
+      reportButton.disabled = false;
+      reportButton.textContent = "Report error";
+      inlineStatus.textContent = error?.message || "Unable to report right now.";
+      inlineStatus.classList.add("error");
+    }
+  });
 }

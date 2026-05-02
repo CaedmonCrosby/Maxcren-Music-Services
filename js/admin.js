@@ -1,4 +1,5 @@
-import { getAdminAnalytics, isAdmin, requireAuth, supabase } from "./supabase-client.js";
+import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js";
+import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
   parseRequestBenefitSnapshot,
@@ -70,8 +71,31 @@ const kpiPending = document.getElementById("kpi-pending");
 const patternBody = document.getElementById("pattern-body");
 const notificationsBody = document.getElementById("notifications-body");
 const requestsBody = document.getElementById("admin-requests-body");
+const adminFeedbackForm = document.getElementById("admin-feedback-popdown");
+const adminFeedbackMessage = document.getElementById("admin-feedback-message");
+const adminFeedbackShortcut = document.getElementById("admin-feedback-shortcut");
+const adminFeedbackStatus = document.getElementById("admin-feedback-status");
+const adminFeedbackSubmit = document.getElementById("admin-feedback-submit");
+const adminFeedbackToggle = document.getElementById("admin-feedback-toggle");
 const feedback = document.getElementById("admin-feedback");
 let currentRequests = [];
+
+const REQUEST_STATUS_OPTIONS = [
+  { value: "pending_payment", label: "Pending payment" },
+  { value: "pending_approval", label: "Pending approval" },
+  { value: "active", label: "Active" },
+  { value: "completed", label: "Completed" },
+  { value: "cancelled", label: "Cancelled" },
+];
+
+const ACCOUNT_THEME_STORAGE_KEY = "maxcren-account-theme-v1";
+const ACCOUNT_THEME_PRESETS = {
+  midnight: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
+  graphite: { accent: "#ffb56b", glow: "#7b82ff", panel: "#241f29" },
+  aurora: { accent: "#4decc6", glow: "#726fff", panel: "#102d39" },
+  light: { accent: "#1a5cff", glow: "#8ac7ff", panel: "#f6f9ff" },
+  custom: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
+};
 
 function setFeedback(message, options = {}) {
   if (!feedback) return;
@@ -83,9 +107,232 @@ function setFeedback(message, options = {}) {
   });
 }
 
+function normalizeAppearanceTheme(themePreference) {
+  if (!themePreference || typeof themePreference !== "object") {
+    return null;
+  }
+
+  const themeKey = Object.prototype.hasOwnProperty.call(ACCOUNT_THEME_PRESETS, themePreference.theme)
+    ? themePreference.theme
+    : null;
+
+  if (!themeKey) {
+    return null;
+  }
+
+  const custom = themePreference.custom && typeof themePreference.custom === "object"
+    ? {
+        accent: themePreference.custom.accent || ACCOUNT_THEME_PRESETS.custom.accent,
+        glow: themePreference.custom.glow || ACCOUNT_THEME_PRESETS.custom.glow,
+        panel: themePreference.custom.panel || ACCOUNT_THEME_PRESETS.custom.panel,
+      }
+    : null;
+
+  return {
+    theme: themeKey,
+    custom: themeKey === "custom" ? custom || { ...ACCOUNT_THEME_PRESETS.custom } : null,
+  };
+}
+
+function writeStoredAppearanceTheme(themePreference) {
+  const normalizedTheme = normalizeAppearanceTheme(themePreference);
+  if (!normalizedTheme) {
+    return;
+  }
+
+  try {
+    localStorage.setItem(ACCOUNT_THEME_STORAGE_KEY, JSON.stringify(normalizedTheme));
+  } catch {
+    // Ignore storage failures and keep the applied theme for the current session.
+  }
+}
+
+function clearStoredAppearanceTheme() {
+  try {
+    localStorage.removeItem(ACCOUNT_THEME_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures and leave the live theme state alone.
+  }
+}
+
+function hexToRgb(hex) {
+  const sanitized = String(hex || "").replace("#", "").trim();
+  if (sanitized.length !== 6) return null;
+
+  const value = Number.parseInt(sanitized, 16);
+  if (Number.isNaN(value)) return null;
+
+  return {
+    r: (value >> 16) & 255,
+    g: (value >> 8) & 255,
+    b: value & 255,
+  };
+}
+
+function rgbaFromHex(hex, alpha) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return `rgba(88, 208, 255, ${alpha})`;
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+}
+
+function shadeHex(hex, multiplier = 1) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+
+  const clamp = (value) => Math.max(0, Math.min(255, Math.round(value * multiplier)));
+  return `#${[rgb.r, rgb.g, rgb.b]
+    .map((value) => clamp(value).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+function clearCustomThemeProperties() {
+  const root = document.documentElement;
+  [
+    "--accent",
+    "--accent-strong",
+    "--accent-soft",
+    "--border",
+    "--panel",
+    "--panel-soft",
+    "--panel-elevated",
+    "--bg-accent-1",
+    "--bg-accent-2",
+    "--topbar-bg",
+    "--stat-bg",
+  ].forEach((property) => root.style.removeProperty(property));
+}
+
+function applyAccountTheme(themePreference, { persistLocally = true } = {}) {
+  const normalizedTheme = normalizeAppearanceTheme(themePreference);
+  if (!normalizedTheme) {
+    return;
+  }
+
+  const root = document.documentElement;
+  root.dataset.theme = normalizedTheme.theme;
+
+  if (normalizedTheme.theme !== "custom") {
+    clearCustomThemeProperties();
+    if (persistLocally) {
+      writeStoredAppearanceTheme(normalizedTheme);
+    }
+    return;
+  }
+
+  const colors = normalizedTheme.custom || ACCOUNT_THEME_PRESETS.custom;
+  root.style.setProperty("--accent", colors.accent);
+  root.style.setProperty("--accent-strong", shadeHex(colors.accent, 0.88));
+  root.style.setProperty("--accent-soft", rgbaFromHex(colors.accent, 0.16));
+  root.style.setProperty("--border", rgbaFromHex(colors.accent, 0.18));
+  root.style.setProperty("--panel", rgbaFromHex(colors.panel, 0.9));
+  root.style.setProperty("--panel-soft", rgbaFromHex(colors.panel, 0.94));
+  root.style.setProperty("--panel-elevated", rgbaFromHex(colors.panel, 0.98));
+  root.style.setProperty("--bg-accent-1", rgbaFromHex(colors.glow, 0.22));
+  root.style.setProperty("--bg-accent-2", rgbaFromHex(colors.accent, 0.16));
+  root.style.setProperty("--topbar-bg", rgbaFromHex(colors.panel, 0.82));
+  root.style.setProperty("--stat-bg", rgbaFromHex(colors.accent, 0.08));
+  if (persistLocally) {
+    writeStoredAppearanceTheme(normalizedTheme);
+  }
+}
+
+function resetAccountThemeToDefault() {
+  clearStoredAppearanceTheme();
+  applyAccountTheme({ theme: "midnight", custom: null }, { persistLocally: false });
+}
+
+function setButtonLoading(button, loading, idleLabel, loadingLabel = "Working...") {
+  if (!button) return;
+
+  if (!button.dataset.idleLabel) {
+    button.dataset.idleLabel = idleLabel || button.textContent || "";
+  }
+
+  button.disabled = Boolean(loading);
+  button.textContent = loading ? loadingLabel : button.dataset.idleLabel;
+}
+
+function setAdminComposerFeedback(message, isError = false) {
+  if (!adminFeedbackStatus) return;
+  renderFeedbackMessage(adminFeedbackStatus, message, {
+    isError,
+    reportable: false,
+    source: "Admin feedback",
+  });
+  adminFeedbackStatus.style.display = message ? "block" : "none";
+  adminFeedbackStatus.classList.toggle("error", Boolean(message && isError));
+}
+
 function formatDate(value) {
-  if (!value) return "-";
-  return new Date(value).toLocaleString();
+  return formatLocalDateTime(value);
+}
+
+function formatDateParts(value) {
+  return formatLocalDateParts(value, {
+    emptyPrimary: "-",
+    emptySecondary: "",
+  });
+}
+
+function formatShortId(value) {
+  const normalized = String(value || "").trim();
+  if (!normalized) return "";
+  if (normalized.length <= 14) return normalized;
+  return `${normalized.slice(0, 8)}...${normalized.slice(-4)}`;
+}
+
+function formatStatusLabel(status) {
+  const normalized = String(status || "").trim();
+  if (!normalized) return "-";
+  const match = REQUEST_STATUS_OPTIONS.find((option) => option.value === normalized);
+  if (match) return match.label;
+  return normalized
+    .split("_")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function getRequestUserDisplay(item) {
+  const email = String(item?.user_email || "").trim();
+  const fullName = String(item?.profile_full_name || "").trim();
+  const username = String(item?.profile_username || "").trim();
+  const shortId = formatShortId(item?.user_id);
+
+  if (email) {
+    return {
+      primary: email,
+      secondary: fullName || (username ? `@${username}` : shortId ? `ID ${shortId}` : ""),
+    };
+  }
+
+  if (fullName) {
+    return {
+      primary: fullName,
+      secondary: username ? `@${username}` : shortId ? `ID ${shortId}` : "",
+    };
+  }
+
+  if (username) {
+    return {
+      primary: `@${username}`,
+      secondary: shortId ? `ID ${shortId}` : "",
+    };
+  }
+
+  if (shortId) {
+    return {
+      primary: `User ${shortId}`,
+      secondary: String(item.user_id || ""),
+    };
+  }
+
+  return { primary: "-", secondary: "" };
+}
+
+function requestAllowsEmailUpdates(item) {
+  const preferredContact = String(item?.profile_preferred_contact || "email").trim() || "email";
+  return preferredContact !== "portal" && item?.profile_notify_by_email !== false;
 }
 
 function getNotificationSummary(item) {
@@ -451,36 +698,68 @@ function renderRequests(items) {
     idCell.textContent = String(item.id);
 
     const userCell = document.createElement("td");
-    userCell.textContent = item.user_email || item.user_id || "-";
+    const userStack = document.createElement("div");
+    userStack.className = "request-user";
+
+    const userPrimary = document.createElement("div");
+    userPrimary.className = "request-user-primary";
+    userPrimary.textContent = getRequestUserDisplay(item).primary;
+
+    userStack.appendChild(userPrimary);
+
+    if (getRequestUserDisplay(item).secondary) {
+      const userSecondary = document.createElement("div");
+      userSecondary.className = "request-user-secondary";
+      userSecondary.textContent = getRequestUserDisplay(item).secondary;
+      userStack.appendChild(userSecondary);
+    }
+
+    userCell.appendChild(userStack);
 
     const titleCell = document.createElement("td");
-    titleCell.textContent = item.title || "-";
+    const titleStack = document.createElement("div");
+    titleStack.className = "request-title";
+
+    const titlePrimary = document.createElement("div");
+    titlePrimary.className = "request-title-primary";
+    titlePrimary.textContent = item.title || "-";
+    titleStack.appendChild(titlePrimary);
+
+    if (item.description) {
+      const titleSecondary = document.createElement("div");
+      titleSecondary.className = "request-title-secondary";
+      titleSecondary.textContent = String(item.description).trim().split(/\r?\n/)[0];
+      titleStack.appendChild(titleSecondary);
+    }
+
+    titleCell.appendChild(titleStack);
 
     const categoryCell = document.createElement("td");
-    categoryCell.textContent = resolveAudioRequestCategoryLabel(item) || item.category || "-";
+    const categoryPill = document.createElement("span");
+    categoryPill.className = "category-pill";
+    categoryPill.textContent = resolveAudioRequestCategoryLabel(item) || item.category || "-";
+    categoryCell.appendChild(categoryPill);
 
     const statusCell = document.createElement("td");
     const actionsDiv = document.createElement("div");
-    actionsDiv.style.display = "flex";
-    actionsDiv.style.gap = "0.5rem";
-    actionsDiv.style.alignItems = "center";
+    actionsDiv.className = "status-actions";
 
     const select = document.createElement("select");
     select.className = "status-select";
     select.dataset.requestId = String(item.id);
 
-    ["pending_payment", "pending_approval", "active", "completed", "cancelled"].forEach((statusValue) => {
+    REQUEST_STATUS_OPTIONS.forEach(({ value, label }) => {
       const option = document.createElement("option");
-      option.value = statusValue;
-      option.textContent = statusValue;
-      if (item.status === statusValue) {
+      option.value = value;
+      option.textContent = label;
+      if (item.status === value) {
         option.selected = true;
       }
       select.appendChild(option);
     });
 
     const progressBtn = document.createElement("button");
-    progressBtn.className = "text-button";
+    progressBtn.className = "text-button send-update-btn";
     progressBtn.textContent = "Send Update";
     progressBtn.dataset.requestId = String(item.id);
     progressBtn.title = "Send progress update to client";
@@ -537,8 +816,10 @@ function renderRequests(items) {
 
       benefitsCell.appendChild(benefitStack);
     } else {
-      benefitsCell.className = "muted";
-      benefitsCell.textContent = "-";
+      const emptyState = document.createElement("span");
+      emptyState.className = "request-empty";
+      emptyState.textContent = "Standard request";
+      benefitsCell.appendChild(emptyState);
     }
 
     // Checkpoint / Progress column
@@ -585,10 +866,32 @@ function renderRequests(items) {
     checkpointCell.appendChild(controls);
 
     const notifyCell = document.createElement("td");
-    notifyCell.textContent = item.notify_by_email ? "yes" : "no";
+    const notifyPill = document.createElement("span");
+    const emailUpdatesEnabled = requestAllowsEmailUpdates(item);
+    notifyPill.className = `notify-pill ${emailUpdatesEnabled ? "on" : "off"}`;
+    notifyPill.textContent = emailUpdatesEnabled ? "Email updates on" : "Portal only";
+    notifyCell.appendChild(notifyPill);
 
     const createdCell = document.createElement("td");
-    createdCell.textContent = formatDate(item.created_at);
+    const createdStack = document.createElement("div");
+    createdStack.className = "request-created";
+    const createdParts = formatDateParts(item.created_at);
+    createdStack.title = formatDate(item.created_at);
+
+    const createdPrimary = document.createElement("time");
+    createdPrimary.className = "request-created-primary";
+    createdPrimary.dateTime = item.created_at || "";
+    createdPrimary.textContent = createdParts.primary;
+    createdStack.appendChild(createdPrimary);
+
+    if (createdParts.secondary) {
+      const createdSecondary = document.createElement("span");
+      createdSecondary.className = "request-created-secondary";
+      createdSecondary.textContent = createdParts.secondary;
+      createdStack.appendChild(createdSecondary);
+    }
+
+    createdCell.appendChild(createdStack);
 
     row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, notifyCell, createdCell);
 
@@ -601,10 +904,11 @@ function renderRequests(items) {
       const requestId = Number(select.dataset.requestId);
       try {
         await window.updateStatus(requestId, select.value);
+        const statusLabel = formatStatusLabel(select.value).toLowerCase();
         const updateResult = await window.sendStatusUpdate(
           requestId,
           select.value,
-          select.value === "completed" ? undefined : `Your request status is now ${select.value}.`
+          select.value === "completed" ? undefined : `Your request status is now ${statusLabel}.`
         );
         setFeedback(
           updateResult?.ok === false
@@ -721,35 +1025,33 @@ function renderRequests(items) {
   });
 
   // Send update handlers
-  requestsBody.querySelectorAll(".text-button").forEach((btn) => {
-    if (btn.textContent === "Send Update") {
-      btn.addEventListener("click", async () => {
-        const requestId = Number(btn.dataset.requestId);
-        const message = prompt(t("admin.prompt.progress_update", "Enter progress update message for the client:"));
-        if (message && message.trim()) {
-          try {
-            const result = await window.sendProgressUpdate(requestId, message.trim());
-            setFeedback(
-              result?.ok === false
-                ? result.error || "Progress update could not be delivered automatically."
-                : result?.message || "Progress update sent to client.",
-              {
-                isError: result?.ok === false,
-                reportContext: result?.reportContext,
-              }
-            );
-            await loadRequestsAndNotifications();
-          } catch (error) {
-            setFeedback(error.message || "Unable to send progress update.", {
-              isError: true,
-              reportContext: buildNotificationReportContext({ request_id: requestId, progress_update: message.trim(), type: "progress_update" }, {
-                error: error.message || "Unable to send progress update.",
-              }),
-            });
-          }
+  requestsBody.querySelectorAll(".send-update-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const requestId = Number(btn.dataset.requestId);
+      const message = prompt(t("admin.prompt.progress_update", "Enter progress update message for the client:"));
+      if (message && message.trim()) {
+        try {
+          const result = await window.sendProgressUpdate(requestId, message.trim());
+          setFeedback(
+            result?.ok === false
+              ? result.error || "Progress update could not be delivered automatically."
+              : result?.message || "Progress update sent to client.",
+            {
+              isError: result?.ok === false,
+              reportContext: result?.reportContext,
+            }
+          );
+          await loadRequestsAndNotifications();
+        } catch (error) {
+          setFeedback(error.message || "Unable to send progress update.", {
+            isError: true,
+            reportContext: buildNotificationReportContext({ request_id: requestId, progress_update: message.trim(), type: "progress_update" }, {
+              error: error.message || "Unable to send progress update.",
+            }),
+          });
         }
-      });
-    }
+      }
+    });
   });
 
   requestsBody.querySelectorAll(".assign-manager-btn").forEach((btn) => {
@@ -869,6 +1171,44 @@ async function hydrateRequestDescriptions(requests) {
   }));
 }
 
+async function hydrateRequestUsers(requests) {
+  const userIds = Array.from(new Set(
+    (requests || [])
+      .map((item) => String(item?.user_id || "").trim())
+      .filter(Boolean)
+  ));
+
+  if (!userIds.length) {
+    return requests || [];
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, username, full_name, preferred_contact, notify_by_email")
+    .in("id", userIds);
+
+  if (error) {
+    return requests || [];
+  }
+
+  const profilesById = new Map((data || []).map((item) => [String(item.id), item]));
+  return (requests || []).map((item) => {
+    const profile = profilesById.get(String(item?.user_id || ""));
+    return {
+      ...item,
+      profile_username: profile?.username || "",
+      profile_full_name: profile?.full_name || "",
+      profile_preferred_contact: profile?.preferred_contact || "email",
+      profile_notify_by_email: profile?.notify_by_email !== false,
+    };
+  });
+}
+
+async function hydrateAdminRequests(requests) {
+  const withDescriptions = await hydrateRequestDescriptions(requests || []);
+  return await hydrateRequestUsers(withDescriptions);
+}
+
 async function loadAdminAnalytics() {
   try {
     const analytics = await getAdminAnalytics();
@@ -902,7 +1242,7 @@ async function loadRequestsAndNotifications() {
       setFeedback(`Requests failed to load: ${requestError.message || "Unknown error."}`);
       renderRequests([]);
     } else {
-      renderRequests(await hydrateRequestDescriptions(requests || []));
+      renderRequests(await hydrateAdminRequests(requests || []));
     }
   } else {
     setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`);
@@ -924,6 +1264,88 @@ async function loadRequestsAndNotifications() {
 }
 
 async function init() {
+  if (adminFeedbackShortcut) {
+    adminFeedbackShortcut.textContent = `Press ${window.MaxcrenFeedback?.getShortcutLabel?.() || "Ctrl + Enter"} to send`;
+  }
+
+  window.MaxcrenFeedback?.initKindPickers?.(adminFeedbackForm || document);
+
+  adminFeedbackToggle?.addEventListener("click", () => {
+    if (!adminFeedbackForm) return;
+
+    window.MaxcrenFeedback?.initKindPickers?.(adminFeedbackForm);
+    const nextState = !adminFeedbackForm.classList.contains("active");
+    adminFeedbackForm.classList.toggle("active", nextState);
+    adminFeedbackToggle.setAttribute("aria-expanded", nextState ? "true" : "false");
+
+    if (nextState) {
+      adminFeedbackMessage?.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!adminFeedbackForm || !adminFeedbackToggle || !adminFeedbackForm.classList.contains("active")) {
+      return;
+    }
+
+    const clickedInsidePanel = adminFeedbackForm.contains(event.target);
+    const clickedToggle = adminFeedbackToggle.contains(event.target);
+    if (!clickedInsidePanel && !clickedToggle) {
+      adminFeedbackForm.classList.remove("active");
+      adminFeedbackToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  adminFeedbackMessage?.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      adminFeedbackForm?.requestSubmit();
+    }
+  });
+
+  adminFeedbackForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!adminFeedbackForm || !adminFeedbackMessage) return;
+
+    const message = adminFeedbackMessage.value.trim();
+    if (!message) {
+      setAdminComposerFeedback("Please write your feedback before sending.", true);
+      return;
+    }
+
+    setAdminComposerFeedback("Sending...");
+    setButtonLoading(adminFeedbackSubmit, true, "Send feedback", "Sending...");
+
+    try {
+      const formData = new FormData(adminFeedbackForm);
+      await window.MaxcrenFeedback.submitFeedback({
+        kind: formData.get("kind"),
+        message,
+        source: "Admin feedback",
+        page: "/admin",
+      });
+
+      adminFeedbackForm.reset();
+      const kindField = adminFeedbackForm.querySelector('input[name="kind"]');
+      if (kindField) {
+        kindField.value = "issue";
+      }
+      window.MaxcrenFeedback?.initKindPickers?.(adminFeedbackForm);
+      setAdminComposerFeedback("Thanks for the feedback.");
+
+      setTimeout(() => {
+        adminFeedbackForm?.classList.remove("active");
+        adminFeedbackToggle?.setAttribute("aria-expanded", "false");
+        setAdminComposerFeedback("");
+      }, 1000);
+    } catch (error) {
+      setAdminComposerFeedback(error.message || "Unable to send feedback right now.", true);
+    } finally {
+      setButtonLoading(adminFeedbackSubmit, false, "Send feedback");
+    }
+  });
+
   const session = await requireAuth("/auth");
   if (!session) return;
 
@@ -931,6 +1353,23 @@ async function init() {
   if (!admin) {
     window.location.href = "/dashboard";
     return;
+  }
+
+  try {
+    const profile = await getProfile(session.user.id);
+    if (profile?.appearance_theme) {
+      applyAccountTheme(profile.appearance_theme);
+    } else {
+      resetAccountThemeToDefault();
+    }
+  } catch (error) {
+    console.warn("Unable to load synced appearance theme for admin portal.", error);
+  }
+
+  const createdHeader = document.querySelector(".admin-requests-table th:last-child");
+  const viewerTimeZone = getViewerTimeZone();
+  if (createdHeader && viewerTimeZone) {
+    createdHeader.title = `Shown in your local time zone (${viewerTimeZone})`;
   }
 
   const [analyticsResult, tablesResult] = await Promise.allSettled([loadAdminAnalytics(), loadRequestsAndNotifications()]);

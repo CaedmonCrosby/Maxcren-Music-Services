@@ -15,6 +15,7 @@ import {
   upsertProfile,
   deleteDashboardNote as deleteDashboardNoteRecord,
 } from "./supabase-client.js";
+import { formatLocalDate, formatLocalDateTime } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 
 const emailDisplay = document.getElementById("email-display");
@@ -159,19 +160,17 @@ function setFeedback(element, message, type = "success") {
 }
 
 function formatDate(dateString) {
-  if (!dateString) return "Never";
-  return new Date(dateString).toLocaleDateString();
+  return formatLocalDate(dateString, {}, "Never");
 }
 
 function formatDateTime(dateString) {
-  if (!dateString) return "Not available";
-  return new Date(dateString).toLocaleString([], {
+  return formatLocalDateTime(dateString, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  });
+  }, "Not available");
 }
 
 function getActionErrorMessage(error, fallbackMessage) {
@@ -817,6 +816,18 @@ async function handleDeleteNote(noteId) {
 async function handleClearNotes() {
   if (!accountNotes.length || !currentUserId) {
     setFeedback(notesFeedback, "There are no notes to clear.", "error");
+    return;
+  }
+
+  const noteCount = accountNotes.length;
+  const storageLabel = accountNotesStorageMode === "cloud"
+    ? "your portal account and synced devices"
+    : "this browser";
+  const confirmed = window.confirm(
+    `Clear all ${noteCount} saved note${noteCount === 1 ? "" : "s"} from ${storageLabel}?\n\nThis cannot be undone.`
+  );
+
+  if (!confirmed) {
     return;
   }
 
@@ -1480,7 +1491,7 @@ async function loadReferralHistory(userId) {
 
     tbody.innerHTML = history.map(item => `
       <tr>
-        <td>${new Date(item.used_at).toLocaleDateString()}</td>
+        <td>${formatDate(item.used_at)}</td>
         <td>${usernameById.get(item.referred_user_id) || 'Unknown'}</td>
         <td>${formatReferralStatus(item.status)}</td>
         <td>${item.status === 'completed' ? `$${Number(item.commission_amount || 0).toFixed(2)}` : '-'}</td>
@@ -1733,8 +1744,13 @@ async function deleteAccount() {
 
   try {
     confirmDeleteBtn.disabled = true;
-    confirmDeleteBtn.textContent = "Deleting...";
+    confirmDeleteBtn.textContent = "Verifying...";
     setFeedback(deleteFeedback, "", "");
+
+    await signInWithEmail({
+      email: currentUserEmail,
+      password,
+    });
 
     // Get current session
     const session = await getSession();
@@ -1746,17 +1762,34 @@ async function deleteAccount() {
 
     const userId = session.user.id;
 
-    // Call the delete-user edge function with authorization
-    const response = await fetch("/.netlify/functions/delete-user", {
+    confirmDeleteBtn.textContent = "Deleting...";
+
+    const response = await fetch("/api/delete-user", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session.access_token}`,
       },
-      body: JSON.stringify({ userId, email, password }),
+      body: JSON.stringify({ userId }),
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+    const contentType = response.headers.get("content-type") || "";
+    let data = {};
+
+    if (responseText) {
+      if (contentType.includes("application/json")) {
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error("Delete account service returned invalid JSON.");
+        }
+      } else if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+        throw new Error("Account deletion is not available from the static local preview. Use the deployed site or Netlify Dev.");
+      } else if (!response.ok) {
+        throw new Error("Delete account service is unavailable right now. Please try again later.");
+      }
+    }
 
     if (!response.ok) {
       throw new Error(data.error || "Failed to delete account");

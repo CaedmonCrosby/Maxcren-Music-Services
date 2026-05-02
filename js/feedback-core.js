@@ -1,0 +1,295 @@
+(function initializeMaxcrenFeedback() {
+  "use strict";
+
+  if (window.MaxcrenFeedback) {
+    return;
+  }
+
+  const STYLE_ID = "maxcren-feedback-core-style";
+  const SUPPORTED_KINDS = new Set(["issue", "idea"]);
+
+  function getSupabaseConfig() {
+    const runtimeConfig = window.__SUPABASE_CONFIG__ || {};
+    return {
+      url: String(runtimeConfig.url || window.__SUPABASE_URL__ || window.SUPABASE_URL || "").trim(),
+      anonKey: String(runtimeConfig.anonKey || window.__SUPABASE_ANON_KEY__ || window.SUPABASE_ANON_KEY || "").trim(),
+    };
+  }
+
+  function getCookieValue(name) {
+    const prefix = `${name}=`;
+    const cookies = document.cookie ? document.cookie.split(";") : [];
+
+    for (const rawCookie of cookies) {
+      const cookie = rawCookie.trim();
+      if (cookie.startsWith(prefix)) {
+        return decodeURIComponent(cookie.slice(prefix.length));
+      }
+    }
+
+    return "";
+  }
+
+  function getShortcutLabel() {
+    const platform = navigator.userAgentData?.platform || navigator.platform || "";
+    const userAgent = navigator.userAgent || "";
+    return /mac|iphone|ipad|ipod/i.test(`${platform} ${userAgent}`) ? "⌘ + Return" : "Ctrl + Enter";
+  }
+
+  function normalizeKind(kind) {
+    const normalized = String(kind || "issue").trim().toLowerCase();
+    return SUPPORTED_KINDS.has(normalized) ? normalized : "issue";
+  }
+
+  function ensureStyles() {
+    if (document.getElementById(STYLE_ID)) {
+      return;
+    }
+
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      .feedback-popdown-wrapper {
+        position: relative;
+      }
+
+      .feedback-popdown {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        z-index: 30;
+        display: none;
+        width: min(420px, calc(100vw - 32px));
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(160deg, rgba(12, 18, 28, 0.98), rgba(8, 12, 20, 0.96));
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(10px);
+      }
+
+      .feedback-popdown.active {
+        display: block;
+      }
+
+      .feedback-popdown textarea {
+        width: 100%;
+        min-height: 120px;
+        margin-top: 12px;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(8, 12, 19, 0.9);
+        color: inherit;
+        resize: vertical;
+      }
+
+      .feedback-popdown textarea:focus {
+        outline: none;
+        border-color: rgba(88, 208, 255, 0.4);
+        box-shadow: 0 0 0 3px rgba(88, 208, 255, 0.12);
+      }
+
+      .feedback-popdown-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .feedback-popdown-shortcut,
+      .feedback-submit-note {
+        color: rgba(214, 225, 255, 0.72);
+        font-size: 0.84rem;
+        line-height: 1.4;
+      }
+
+      .feedback-popdown-feedback {
+        margin: 10px 0 0;
+        min-height: 1.2rem;
+        font-size: 0.9rem;
+      }
+
+      .feedback-kind-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .feedback-kind-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: transform 120ms ease, border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+      }
+
+      .feedback-kind-card:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .feedback-kind-card.is-active {
+        border-color: rgba(88, 208, 255, 0.55);
+        background: linear-gradient(180deg, rgba(88, 208, 255, 0.18), rgba(88, 208, 255, 0.08));
+        box-shadow: 0 12px 30px rgba(10, 17, 30, 0.3);
+      }
+
+      .feedback-kind-label {
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+
+      .feedback-kind-description {
+        font-size: 0.8rem;
+        color: rgba(214, 225, 255, 0.72);
+        line-height: 1.35;
+      }
+
+      .feedback-inline-status {
+        margin-top: 0.7rem;
+        font-size: 0.85rem;
+        opacity: 0.86;
+      }
+
+      .feedback-inline-status.error {
+        color: #fda4af;
+      }
+
+      @media (max-width: 640px) {
+        .feedback-kind-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .feedback-popdown {
+          width: min(420px, calc(100vw - 20px));
+          right: -6px;
+        }
+
+        .feedback-popdown-footer {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function collectKindPickers(root) {
+    if (!root) {
+      return [];
+    }
+
+    const pickers = [];
+    if (root instanceof Element && root.matches("[data-feedback-kind-grid]")) {
+      pickers.push(root);
+    }
+    pickers.push(...root.querySelectorAll?.("[data-feedback-kind-grid]") || []);
+    return pickers;
+  }
+
+  function syncKindPicker(grid, nextKind) {
+    const normalizedKind = normalizeKind(nextKind);
+    const hiddenInput = grid.querySelector('input[name="kind"]');
+    if (hiddenInput) {
+      hiddenInput.value = normalizedKind;
+    }
+
+    grid.querySelectorAll("[data-feedback-kind-option]").forEach((button) => {
+      const isActive = button.getAttribute("data-feedback-kind-option") === normalizedKind;
+      button.classList.toggle("is-active", isActive);
+      button.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+  }
+
+  function initKindPickers(root = document) {
+    collectKindPickers(root).forEach((grid) => {
+      const hiddenInput = grid.querySelector('input[name="kind"]');
+      if (grid.dataset.feedbackKindReady === "true") {
+        syncKindPicker(grid, hiddenInput?.value || grid.dataset.feedbackDefaultKind || "issue");
+        return;
+      }
+
+      grid.dataset.feedbackKindReady = "true";
+      syncKindPicker(grid, hiddenInput?.value || grid.dataset.feedbackDefaultKind || "issue");
+
+      grid.querySelectorAll("[data-feedback-kind-option]").forEach((button) => {
+        button.addEventListener("click", () => {
+          syncKindPicker(grid, button.getAttribute("data-feedback-kind-option"));
+        });
+      });
+    });
+  }
+
+  async function submitFeedback(payload = {}) {
+    const config = getSupabaseConfig();
+    if (!config.url || !config.anonKey) {
+      throw new Error("Feedback service is not configured.");
+    }
+
+    const message = String(payload.message || "").trim();
+    if (!message) {
+      throw new Error("Please write your feedback before sending.");
+    }
+
+    const requestBody = {
+      kind: normalizeKind(payload.kind),
+      source: String(payload.source || document.title || "").trim(),
+      page: String(payload.page || window.location.pathname || "").trim(),
+      url: String(payload.url || window.location.href || "").trim(),
+      title: String(payload.title || document.title || "").trim(),
+      message,
+      report_context: payload.reportContext || null,
+      browser_language: String(payload.browserLanguage || navigator.language || "").trim(),
+      user_agent: String(payload.userAgent || navigator.userAgent || "").trim(),
+    };
+
+    const headers = {
+      "Content-Type": "application/json",
+      apikey: config.anonKey,
+    };
+
+    const accessToken = getCookieValue("sb-access-token");
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
+
+    const response = await fetch(`${config.url}/functions/v1/submit-feedback`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(requestBody),
+    });
+
+    const responseBody = await response.json().catch(() => ({}));
+
+    if (!response.ok || responseBody?.ok === false) {
+      throw new Error(String(responseBody?.error || "Unable to send feedback right now."));
+    }
+
+    return responseBody;
+  }
+
+  window.MaxcrenFeedback = {
+    ensureStyles,
+    initKindPickers,
+    submitFeedback,
+    getShortcutLabel,
+  };
+
+  ensureStyles();
+  initKindPickers();
+  document.addEventListener("DOMContentLoaded", () => {
+    ensureStyles();
+    initKindPickers();
+  });
+})();

@@ -50,7 +50,7 @@ supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
 supabase secrets set SITE_URL=https://maxcren.com
 ```
 
-For the branded HTML emails in this repo, also keep `og-image.png` in the repository root so the templates can load `https://maxcren.com/og-image.png`.
+For the branded HTML emails in this repo, also keep `og-image-rect.png` in the repository root so the templates can load `https://maxcren.com/og-image-rect.png`.
 
 Also confirm Supabase Dashboard -> Authentication -> URL Configuration includes:
 
@@ -91,7 +91,7 @@ supabase functions deploy submit-mixing
 supabase functions deploy cleanup-old-files
 ```
 
-For account email preferences specifically, `notify-new-submission` handles the submission receipt and `notify-service-update` handles later status emails. Progress updates are now portal-only by design. After changing `FROM_EMAIL`, `RESEND_API_KEY`, `SITE_URL`, or the root `og-image.png` asset, redeploy the branded email functions so delivery uses `noreply@maxcren.com` with the current template.
+For account email preferences specifically, `notify-new-submission` handles the submission receipt and `notify-service-update` handles later status emails. Progress updates are now portal-only by design. After changing `FROM_EMAIL`, `RESEND_API_KEY`, `SITE_URL`, or the root `og-image-rect.png` asset, redeploy the branded email functions so delivery uses `noreply@maxcren.com` with the current template.
 
 ## Database setup
 

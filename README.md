@@ -18,6 +18,14 @@ Static marketing site and customer portal for Maxcren Music Services.
    node server.js
    ```
 
+   If Node is not available, you can use a static fallback such as:
+
+   ```bash
+   python -m http.server 3000
+   ```
+
+   The fallback server does not apply Netlify-style rewrites, so use explicit `.html` routes locally for protected or system pages such as `/dashboard.html`, `/account-settings.html`, and `/auth.html`.
+
 4. Open `http://localhost:3000`.
 
 ## Project layout

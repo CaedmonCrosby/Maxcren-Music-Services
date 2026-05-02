@@ -27,6 +27,10 @@
   path = "/dashboard"
   function = "auth-guard"
 
+[[edge_functions]]
+  path = "/api/delete-user"
+  function = "delete-user"
+
 # Keep admin and dashboard out of search engines
 [[headers]]
   for = "/admin.html"

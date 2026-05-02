@@ -2323,15 +2323,20 @@
       <a id="admin-link" class="button ghost" href="admin" style="display:none;">Admin Portal</a>
       <a class="button ghost" href="/">Back to site</a>
       <div class="feedback-popdown-wrapper">
-        <button id="dashboard-feedback-toggle" class="button ghost" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown">Dashboard feedback</button>
-        <form id="dashboard-feedback-popdown" class="feedback-popdown" name="dashboard-feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-          <input type="hidden" name="form-name" value="dashboard-feedback">
-          <input type="hidden" name="page" value="dashboard">
-          <div style="display:none;">
-            <label for="dashboard-feedback-bot-field">Leave this empty</label>
-            <input id="dashboard-feedback-bot-field" name="bot-field" type="text" tabindex="-1" autocomplete="off">
+        <button id="dashboard-feedback-toggle" class="button ghost" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown">Feedback</button>
+        <form id="dashboard-feedback-popdown" class="feedback-popdown" novalidate>
+          <div class="feedback-kind-grid" data-feedback-kind-grid data-feedback-default-kind="issue" aria-label="Feedback type" role="radiogroup">
+            <input type="hidden" name="kind" value="issue">
+            <button type="button" class="feedback-kind-card is-active" data-feedback-kind-option="issue" aria-pressed="true">
+              <span class="feedback-kind-label">Issue</span>
+              <span class="feedback-kind-description">Something broke or feels wrong in the portal.</span>
+            </button>
+            <button type="button" class="feedback-kind-card" data-feedback-kind-option="idea" aria-pressed="false">
+              <span class="feedback-kind-label">Idea</span>
+              <span class="feedback-kind-description">A workflow or feature improvement for the dashboard.</span>
+            </button>
           </div>
-          <textarea id="dashboard-feedback-message" name="message" placeholder="Have an idea to improve this page or improve Maxcren? Tell the Maxcren team" required></textarea>
+          <textarea id="dashboard-feedback-message" name="message" placeholder="Tell us what happened or what should improve." required></textarea>
           <div class="feedback-popdown-footer">
             <span class="feedback-popdown-shortcut" id="dashboard-feedback-shortcut">Press Ctrl + Enter to send</span>
             <button id="dashboard-feedback-submit" class="button primary" type="submit">Send feedback</button>
@@ -2594,10 +2599,7 @@
                     <span class="field-hint">Add one supporting file when it helps the team understand the request faster.</span>
                   </div>
 
-                  <label class="checkbox-row">
-                    <input id="ticket-notify-by-email" name="notify_by_email" type="checkbox" checked>
-                    <span>Email me when this request status changes.</span>
-                  </label>
+                  <p class="field-hint">Service status emails follow your communication settings below.</p>
 
                   <div>
                     <button id="ticket-submit-btn" class="button primary" type="submit">Submit request</button>
@@ -2810,6 +2812,7 @@
 
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
+  <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
   <script type="module" src="js/dashboard.js"></script>
 <script>

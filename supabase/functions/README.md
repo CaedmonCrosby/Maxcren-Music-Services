@@ -44,6 +44,18 @@ Deploy:
 1. supabase functions deploy send-password-reset-email
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>' SITE_URL=https://maxcren.com
 
+## submit-feedback
+Purpose: Accepts public or authenticated issue and idea submissions from the site feedback buttons and one-click error reports, then stores them in public.feedback_submissions.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+
+Deploy:
+1. Run supabase/add_feedback_submissions.sql in the SQL editor.
+2. supabase functions deploy submit-feedback
+3. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
+
 ## create-subscription-intent
 Purpose: Creates a Stripe Checkout Session for authenticated subscription sign-up and returns the hosted checkout URL.
 
