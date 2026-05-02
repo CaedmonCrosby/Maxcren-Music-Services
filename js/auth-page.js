@@ -200,6 +200,22 @@ function getNextPath() {
   return sanitizeNextPath(params.get("next"));
 }
 
+function isSessionAccessTokenExpired(session) {
+  if (!session?.access_token) return true;
+  try {
+    const parts = session.access_token.split(".");
+    if (parts.length !== 3) return true;
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const { exp } = JSON.parse(atob(padded));
+    // Treat as expired if fewer than 30 s remain so the edge function
+    // never receives an about-to-expire JWT.
+    return typeof exp !== "number" || exp < Math.floor(Date.now() / 1000) + 30;
+  } catch {
+    return true;
+  }
+}
+
 async function redirectToNextPath(sessionOverride = null) {
   if (isRecoveryFlow || redirectInProgress || autoRedirectSuppressed) {
     return;
@@ -216,11 +232,12 @@ async function redirectToNextPath(sessionOverride = null) {
     return;
   }
 
-  const shouldForceRefresh = !sessionOverride || hasRecentRedirectTarget(nextPath);
-
-  // Only force a refresh when we are recovering a stored session or retrying
-  // after a bounce. A fresh sign-in already has a valid session and should not
-  // be invalidated by an immediate refresh race.
+  // Force a refresh only when there is no fresh session override, or when
+  // the session's access token is already expired.  A recently issued token
+  // (from signInWithPassword / mfa.verify) must never be re-refreshed here
+  // because Supabase rotates refresh tokens on every call and the second call
+  // would fail with "invalid refresh token".
+  const shouldForceRefresh = !sessionOverride || isSessionAccessTokenExpired(session);
   if (shouldForceRefresh) {
     try {
       const { data, error } = await supabase.auth.refreshSession({

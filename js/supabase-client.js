@@ -171,20 +171,6 @@ export async function requireAuth(redirectTo = "/auth") {
     return null;
   }
 
-  // Refresh so every downstream consumer (and the sb-access-token cookie)
-  // works with a non-expired access token.
-  try {
-    const { data } = await supabase.auth.refreshSession({
-      refresh_token: session.refresh_token,
-    });
-    if (data?.session) {
-      session = data.session;
-      syncAccessTokenCookie(session);
-    }
-  } catch (refreshError) {
-    console.warn("Session refresh failed in requireAuth:", refreshError.message);
-  }
-
   try {
     const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (error) throw error;
