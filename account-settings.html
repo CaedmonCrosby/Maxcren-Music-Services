@@ -1620,6 +1620,60 @@
         <hr class="section-divider">
 
         <div>
+          <h3 style="margin:0; font-size:1rem;">Authenticator App 2FA</h3>
+          <p class="supporting-text" style="margin-top:0.35rem;">Optional. Add a 6-digit authenticator code on top of your password for sign-in.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="mfa-status">Two-factor status</label>
+              <input id="mfa-status" type="text" value="Checking..." readonly style="opacity: 0.75;">
+            </div>
+
+            <div class="field">
+              <label for="mfa-disable-code">Authenticator code</label>
+              <input type="text" id="mfa-disable-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Required only to turn 2FA off">
+              <small class="supporting-text">Only required when disabling an existing authenticator app.</small>
+            </div>
+          </div>
+
+          <div id="mfa-setup-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:18px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
+            <div class="form-grid">
+              <div class="field">
+                <label>Scan QR code</label>
+                <div style="display:inline-flex; align-items:center; justify-content:center; min-height:220px; padding:0.75rem; border-radius:16px; background:#ffffff;">
+                  <img id="mfa-qr-code" alt="Authenticator QR code" style="display:block; width:200px; max-width:100%; height:auto;">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="mfa-secret">Manual setup code</label>
+                <input id="mfa-secret" type="text" readonly style="opacity: 0.75;">
+                <small class="supporting-text">If your authenticator app cannot scan the QR code, copy this secret manually.</small>
+              </div>
+
+              <div class="field">
+                <label for="mfa-enroll-code">Verification code</label>
+                <input type="text" id="mfa-enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the current 6-digit code">
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="verify-mfa-btn" class="button primary" type="button">Enable 2FA</button>
+              <button id="cancel-mfa-btn" class="button ghost" type="button">Cancel setup</button>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:1rem;">
+            <button id="start-mfa-btn" class="button ghost" type="button">Set up authenticator app</button>
+            <button id="disable-mfa-btn" class="button ghost" type="button">Disable 2FA</button>
+          </div>
+
+          <p id="mfa-feedback" class="feedback" role="status" style="display:none;"></p>
+        </div>
+
+        <hr class="section-divider">
+
+        <div>
           <h3 style="margin:0; font-size:1rem;">Data Export</h3>
           <p class="supporting-text" style="margin-top:0.35rem;">Download a complete copy of your account data.</p>
           <div class="actions">

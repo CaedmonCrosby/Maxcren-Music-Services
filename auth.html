@@ -226,6 +226,13 @@
       background: linear-gradient(90deg, var(--accent-2), var(--accent));
     }
 
+    .btn.ghost {
+      margin-top: 0.75rem;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: transparent;
+    }
+
     .forgot-password {
       margin-top: 0.7rem;
       border: 0;
@@ -462,6 +469,23 @@
           <button class="btn" type="submit">Create account</button>
           <p id="signup-error" class="message error" role="alert"></p>
           <p id="signup-success" class="message success"></p>
+        </form>
+      </div>
+
+      <div id="mfa-panel" style="display:none;">
+        <h2>Two-factor verification</h2>
+        <p id="mfa-email-hint" style="margin:0 0 1rem; color: rgba(255,255,255,0.74); font-size: 0.95rem; line-height: 1.5;">
+          Enter the 6-digit code from your authenticator app to finish signing in.
+        </p>
+        <form id="mfa-form" method="post" action="" onsubmit="return false;">
+          <div class="field">
+            <label for="mfa-code">Authenticator code</label>
+            <input id="mfa-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required>
+          </div>
+          <button class="btn" type="submit">Verify and continue</button>
+          <button id="mfa-cancel" class="btn ghost" type="button">Use another account</button>
+          <p id="mfa-error" class="message error" role="alert"></p>
+          <p id="mfa-success" class="message success"></p>
         </form>
       </div>
 

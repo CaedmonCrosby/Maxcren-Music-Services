@@ -52,6 +52,17 @@ const communicationsFeedback = document.getElementById("communications-feedback"
 const currentPasswordInput = document.getElementById("current-password");
 const changePasswordInput = document.getElementById("change-password");
 const updatePasswordBtn = document.getElementById("update-password-btn");
+const mfaStatusInput = document.getElementById("mfa-status");
+const mfaDisableCodeInput = document.getElementById("mfa-disable-code");
+const mfaSetupPanel = document.getElementById("mfa-setup-panel");
+const mfaQrCode = document.getElementById("mfa-qr-code");
+const mfaSecretInput = document.getElementById("mfa-secret");
+const mfaEnrollCodeInput = document.getElementById("mfa-enroll-code");
+const startMfaBtn = document.getElementById("start-mfa-btn");
+const verifyMfaBtn = document.getElementById("verify-mfa-btn");
+const cancelMfaBtn = document.getElementById("cancel-mfa-btn");
+const disableMfaBtn = document.getElementById("disable-mfa-btn");
+const mfaFeedback = document.getElementById("mfa-feedback");
 const exportDataBtn = document.getElementById("export-data-btn");
 const settingsFeedback = document.getElementById("settings-feedback");
 const subscriptionFeedback = document.getElementById("subscription-feedback");
@@ -91,6 +102,9 @@ const themeOptionButtons = Array.from(document.querySelectorAll("[data-theme-opt
 
 let currentUserEmail = "";
 let currentUserId = "";
+let currentMfaFactor = null;
+let pendingMfaFactor = null;
+let currentMfaLevel = "aal1";
 const THEME_STORAGE_KEY = "maxcren-account-theme-v1";
 const LOCAL_PREFS_KEY_PREFIX = "maxcren-account-local-prefs";
 const DEFAULT_SUBSCRIPTION_SNAPSHOT = {
@@ -189,6 +203,251 @@ function getActionErrorMessage(error, fallbackMessage) {
   }
 
   return message;
+}
+
+function normalizeMfaQrCode(qrCode) {
+  const value = String(qrCode || "").trim();
+  if (!value) {
+    return "";
+  }
+
+  if (value.startsWith("data:") || value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+
+  if (value.startsWith("<svg")) {
+    return `data:image/svg+xml;utf8,${encodeURIComponent(value)}`;
+  }
+
+  return value;
+}
+
+function getTotpFactors(factorData) {
+  const totpFactors = Array.isArray(factorData?.totp) ? factorData.totp : [];
+  const verified = totpFactors.find((factor) => String(factor?.status || "").toLowerCase() === "verified") || null;
+  const pending = verified
+    ? null
+    : totpFactors.find((factor) => String(factor?.status || "").toLowerCase() !== "verified") || null;
+
+  return { verified, pending };
+}
+
+function renderMfaState() {
+  if (mfaStatusInput) {
+    if (currentMfaFactor) {
+      mfaStatusInput.value = currentMfaLevel === "aal2"
+        ? "Enabled and verified for this session"
+        : "Enabled";
+    } else if (pendingMfaFactor) {
+      mfaStatusInput.value = "Setup in progress";
+    } else {
+      mfaStatusInput.value = "Not enabled";
+    }
+  }
+
+  if (startMfaBtn) {
+    startMfaBtn.disabled = Boolean(currentMfaFactor || pendingMfaFactor);
+    startMfaBtn.textContent = currentMfaFactor
+      ? "Authenticator app connected"
+      : (pendingMfaFactor ? "Setup in progress" : "Set up authenticator app");
+  }
+
+  if (disableMfaBtn) {
+    disableMfaBtn.disabled = !currentMfaFactor;
+  }
+
+  if (mfaSetupPanel) {
+    mfaSetupPanel.style.display = pendingMfaFactor ? "block" : "none";
+  }
+
+  if (mfaQrCode) {
+    const qrCodeSrc = normalizeMfaQrCode(pendingMfaFactor?.totp?.qr_code);
+    if (qrCodeSrc) {
+      mfaQrCode.src = qrCodeSrc;
+      mfaQrCode.style.display = "block";
+    } else {
+      mfaQrCode.removeAttribute("src");
+      mfaQrCode.style.display = "none";
+    }
+  }
+
+  if (mfaSecretInput) {
+    mfaSecretInput.value = pendingMfaFactor?.totp?.secret || "";
+  }
+
+  if (!pendingMfaFactor && mfaEnrollCodeInput) {
+    mfaEnrollCodeInput.value = "";
+  }
+}
+
+async function loadMfaState({ preserveFeedback = false } = {}) {
+  try {
+    const [factorsResponse, assuranceResponse] = await Promise.all([
+      supabase.auth.mfa.listFactors(),
+      supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    ]);
+
+    if (factorsResponse.error) throw factorsResponse.error;
+    if (assuranceResponse.error) throw assuranceResponse.error;
+
+    const { verified, pending } = getTotpFactors(factorsResponse.data);
+    currentMfaFactor = verified;
+    pendingMfaFactor = pending;
+    currentMfaLevel = String(assuranceResponse.data?.currentLevel || "aal1");
+    renderMfaState();
+
+    if (!preserveFeedback) {
+      setFeedback(mfaFeedback, "", "success");
+    }
+  } catch (error) {
+    currentMfaFactor = null;
+    pendingMfaFactor = null;
+    currentMfaLevel = "aal1";
+    renderMfaState();
+    console.error("Error loading MFA state:", error);
+    setFeedback(mfaFeedback, error.message || "Unable to load two-factor settings.", "error");
+  }
+}
+
+async function startMfaEnrollment() {
+  setFeedback(mfaFeedback, "", "success");
+
+  if (currentMfaFactor) {
+    setFeedback(mfaFeedback, "Two-factor authentication is already enabled for this account.", "success");
+    return;
+  }
+
+  if (pendingMfaFactor?.id) {
+    renderMfaState();
+    setFeedback(mfaFeedback, "Finish setup by entering the current code from your authenticator app.", "success");
+    mfaEnrollCodeInput?.focus();
+    return;
+  }
+
+  try {
+    await runButtonAction(startMfaBtn, "Preparing...", async () => {
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "Maxcren Authenticator",
+      });
+
+      if (error) throw error;
+
+      pendingMfaFactor = data || null;
+      renderMfaState();
+      setFeedback(mfaFeedback, "Scan the QR code, then enter the current 6-digit code to finish enabling two-factor authentication.", "success");
+      mfaEnrollCodeInput?.focus();
+    });
+  } catch (error) {
+    setFeedback(mfaFeedback, error.message || "Unable to start two-factor setup.", "error");
+  }
+}
+
+async function verifyMfaEnrollment() {
+  const factorId = pendingMfaFactor?.id;
+  const code = String(mfaEnrollCodeInput?.value || "").trim();
+
+  if (!factorId) {
+    setFeedback(mfaFeedback, "Start authenticator setup first.", "error");
+    return;
+  }
+
+  if (!code) {
+    setFeedback(mfaFeedback, "Enter the 6-digit code from your authenticator app.", "error");
+    mfaEnrollCodeInput?.focus();
+    return;
+  }
+
+  try {
+    await runButtonAction(verifyMfaBtn, "Enabling...", async () => {
+      const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId,
+      });
+      if (challengeError) throw challengeError;
+
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId,
+        challengeId: challengeData?.id,
+        code,
+      });
+      if (verifyError) throw verifyError;
+
+      pendingMfaFactor = null;
+      await loadMfaState({ preserveFeedback: true });
+      setFeedback(mfaFeedback, "Two-factor authentication is now enabled for future sign-ins.", "success");
+    });
+  } catch (error) {
+    setFeedback(mfaFeedback, error.message || "Unable to verify the authenticator code.", "error");
+  }
+}
+
+async function cancelMfaEnrollment() {
+  const factorId = pendingMfaFactor?.id;
+
+  if (!factorId) {
+    pendingMfaFactor = null;
+    renderMfaState();
+    return;
+  }
+
+  try {
+    await runButtonAction(cancelMfaBtn, "Cancelling...", async () => {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId });
+      if (error) throw error;
+
+      pendingMfaFactor = null;
+      await loadMfaState({ preserveFeedback: true });
+      setFeedback(mfaFeedback, "Authenticator app setup cancelled.", "success");
+    });
+  } catch (error) {
+    setFeedback(mfaFeedback, error.message || "Unable to cancel authenticator setup.", "error");
+  }
+}
+
+async function disableMfa() {
+  const factorId = currentMfaFactor?.id;
+  const code = String(mfaDisableCodeInput?.value || "").trim();
+
+  if (!factorId) {
+    setFeedback(mfaFeedback, "Two-factor authentication is not enabled on this account.", "error");
+    return;
+  }
+
+  if (!code) {
+    setFeedback(mfaFeedback, "Enter your current authenticator code to disable two-factor authentication.", "error");
+    mfaDisableCodeInput?.focus();
+    return;
+  }
+
+  try {
+    await runButtonAction(disableMfaBtn, "Disabling...", async () => {
+      const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId,
+      });
+      if (challengeError) throw challengeError;
+
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId,
+        challengeId: challengeData?.id,
+        code,
+      });
+      if (verifyError) throw verifyError;
+
+      const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId });
+      if (unenrollError) throw unenrollError;
+
+      currentMfaFactor = null;
+      currentMfaLevel = "aal1";
+      if (mfaDisableCodeInput) {
+        mfaDisableCodeInput.value = "";
+      }
+
+      await loadMfaState({ preserveFeedback: true });
+      setFeedback(mfaFeedback, "Two-factor authentication has been turned off.", "success");
+    });
+  } catch (error) {
+    setFeedback(mfaFeedback, error.message || "Unable to disable two-factor authentication.", "error");
+  }
 }
 
 function normalizeSubscriptionSnapshot(snapshot = {}) {
@@ -1837,6 +2096,7 @@ async function init() {
     loadAccountOverview(session),
     loadSubscriptionStatus({ sessionId: returnedSessionId }),
     loadCommunicationPreferences(userId),
+    loadMfaState(),
     loadHistorySnapshot(userId),
     loadWorkspaceNotes(userId),
   ]);
@@ -1853,6 +2113,17 @@ async function init() {
   });
   changePasswordInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") handlePasswordUpdate();
+  });
+
+  startMfaBtn?.addEventListener("click", startMfaEnrollment);
+  verifyMfaBtn?.addEventListener("click", verifyMfaEnrollment);
+  cancelMfaBtn?.addEventListener("click", cancelMfaEnrollment);
+  disableMfaBtn?.addEventListener("click", disableMfa);
+  mfaEnrollCodeInput?.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") verifyMfaEnrollment();
+  });
+  mfaDisableCodeInput?.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") disableMfa();
   });
 
   updatePreferencesBtn.addEventListener("click", () => updateCommunicationPreferences(userId));

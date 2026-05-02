@@ -15,6 +15,13 @@ const resetPasswordPanel = document.getElementById("reset-password-panel");
 const resetPasswordForm = document.getElementById("reset-password-form");
 const resetError = document.getElementById("reset-error");
 const resetSuccess = document.getElementById("reset-success");
+const mfaPanel = document.getElementById("mfa-panel");
+const mfaForm = document.getElementById("mfa-form");
+const mfaCodeInput = document.getElementById("mfa-code");
+const mfaEmailHint = document.getElementById("mfa-email-hint");
+const mfaError = document.getElementById("mfa-error");
+const mfaSuccess = document.getElementById("mfa-success");
+const mfaCancelBtn = document.getElementById("mfa-cancel");
 const tabsContainer = document.querySelector(".tabs");
 
 let isRecoveryFlow = false;
@@ -209,19 +216,25 @@ async function redirectToNextPath(sessionOverride = null) {
     return;
   }
 
-  // Force-refresh so the access-token cookie carries a non-expired JWT.
-  try {
-    const { data, error } = await supabase.auth.refreshSession({
-      refresh_token: session.refresh_token,
-    });
-    if (error || !data?.session) {
+  const shouldForceRefresh = !sessionOverride || hasRecentRedirectTarget(nextPath);
+
+  // Only force a refresh when we are recovering a stored session or retrying
+  // after a bounce. A fresh sign-in already has a valid session and should not
+  // be invalidated by an immediate refresh race.
+  if (shouldForceRefresh) {
+    try {
+      const { data, error } = await supabase.auth.refreshSession({
+        refresh_token: session.refresh_token,
+      });
+      if (error || !data?.session) {
+        await resetInvalidSessionState("Your saved sign-in is no longer valid here. If you switched domains or the session expired, sign in again on this site.");
+        return;
+      }
+      session = data.session;
+    } catch {
       await resetInvalidSessionState("Your saved sign-in is no longer valid here. If you switched domains or the session expired, sign in again on this site.");
       return;
     }
-    session = data.session;
-  } catch {
-    await resetInvalidSessionState("Your saved sign-in is no longer valid here. If you switched domains or the session expired, sign in again on this site.");
-    return;
   }
 
   // Write the cookie synchronously — don't rely on onAuthStateChange timing.
@@ -241,7 +254,63 @@ function showResetPanel() {
   autoRedirectSuppressed = true;
   if (tabsContainer) tabsContainer.style.display = "none";
   panels.forEach((p) => { p.style.display = "none"; });
+  if (mfaPanel) mfaPanel.style.display = "none";
   if (resetPasswordPanel) resetPasswordPanel.style.display = "block";
+}
+
+function restorePrimaryAuthView(panelName = "login") {
+  isRecoveryFlow = false;
+  if (tabsContainer) tabsContainer.style.display = "";
+  if (resetPasswordPanel) resetPasswordPanel.style.display = "none";
+  if (mfaPanel) mfaPanel.style.display = "none";
+  switchPanel(panelName);
+}
+
+function showMfaPanel(session = null) {
+  autoRedirectSuppressed = true;
+  restorePrimaryAuthView("login");
+  if (tabsContainer) tabsContainer.style.display = "none";
+  panels.forEach((panel) => { panel.style.display = "none"; });
+  if (mfaPanel) mfaPanel.style.display = "block";
+
+  if (mfaEmailHint) {
+    const email = session?.user?.email || "";
+    mfaEmailHint.textContent = email
+      ? `Enter the 6-digit code from your authenticator app for ${email}.`
+      : "Enter the 6-digit code from your authenticator app to finish signing in.";
+  }
+
+  if (mfaForm) {
+    mfaForm.reset();
+  }
+
+  setMessage(mfaError, "");
+  setMessage(mfaSuccess, "");
+  setMessage(loginError, "");
+  setMessage(loginSuccess, "Two-factor verification required. Enter your authenticator code to continue.");
+  mfaCodeInput?.focus();
+}
+
+function getPrimaryTotpFactor(factorData) {
+  const totpFactors = Array.isArray(factorData?.totp) ? factorData.totp : [];
+  return totpFactors.find((factor) => String(factor?.status || "").toLowerCase() === "verified")
+    || totpFactors[0]
+    || null;
+}
+
+async function requiresSecondFactor() {
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) throw error;
+  return data?.nextLevel === "aal2" && data?.currentLevel !== "aal2";
+}
+
+async function continueAfterPrimarySignIn(session = null) {
+  if (await requiresSecondFactor()) {
+    showMfaPanel(session);
+    return;
+  }
+
+  await redirectToNextPath(session);
 }
 
 function suppressAutoRedirect(message) {
@@ -261,10 +330,18 @@ async function resetInvalidSessionState(message) {
     // Ignore local cleanup failures and continue resetting page state.
   }
 
+  const secureSuffix = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `sb-access-token=; path=/; max-age=0; SameSite=Lax${secureSuffix}`;
+
   authSubmissionInProgress = false;
   redirectInProgress = false;
   autoRedirectSuppressed = false;
   clearRecentRedirectTarget();
+  restorePrimaryAuthView("login");
+
+  if (mfaForm) {
+    mfaForm.reset();
+  }
 
   try {
     sessionStorage.removeItem(REDIRECT_RETRY_KEY);
@@ -323,7 +400,7 @@ async function redirectIfLoggedIn() {
       try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     }
 
-    await redirectToNextPath(session);
+    await continueAfterPrimarySignIn(session);
     return;
   }
 
@@ -348,13 +425,61 @@ async function handleLogin(event) {
     try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     autoRedirectSuppressed = false;
     const result = await signInWithEmail({ email, password });
-    setMessage(loginSuccess, "Login successful. Redirecting...");
-    await redirectToNextPath(result?.session || null);
+    setMessage(loginSuccess, "Login successful. Checking security requirements...");
+    await continueAfterPrimarySignIn(result?.session || null);
   } catch (error) {
     setMessage(loginError, error.message || "Login failed. Please try again.");
   } finally {
     authSubmissionInProgress = false;
   }
+}
+
+async function handleMfaChallenge(event) {
+  event.preventDefault();
+  setMessage(mfaError, "");
+  setMessage(mfaSuccess, "");
+
+  const code = String(new FormData(mfaForm).get("code") || "").trim();
+  if (!code) {
+    setMessage(mfaError, "Enter the 6-digit code from your authenticator app.");
+    mfaCodeInput?.focus();
+    return;
+  }
+
+  try {
+    authSubmissionInProgress = true;
+
+    const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
+    if (factorError) throw factorError;
+
+    const factor = getPrimaryTotpFactor(factorData);
+    if (!factor?.id) {
+      throw new Error("No authenticator app factor is available for this account.");
+    }
+
+    const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+      factorId: factor.id,
+    });
+    if (challengeError) throw challengeError;
+
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId: factor.id,
+      challengeId: challengeData?.id,
+      code,
+    });
+    if (verifyError) throw verifyError;
+
+    setMessage(mfaSuccess, "Verification successful. Redirecting...");
+    await redirectToNextPath(await getSession());
+  } catch (error) {
+    setMessage(mfaError, error.message || "Two-factor verification failed. Please try again.");
+  } finally {
+    authSubmissionInProgress = false;
+  }
+}
+
+async function cancelMfaChallenge() {
+  await resetInvalidSessionState("Two-factor verification was cancelled. Sign in again to continue.");
 }
 
 async function handleResetPassword(event) {
@@ -433,7 +558,7 @@ async function handleSignup(event) {
     }
 
     if (result.session) {
-      await redirectToNextPath(result.session);
+      await continueAfterPrimarySignIn(result.session);
       return;
     }
 
@@ -477,6 +602,18 @@ function init() {
     signupForm.addEventListener("submit", handleSignup);
   }
 
+  if (mfaForm) {
+    mfaForm.addEventListener("submit", handleMfaChallenge);
+  }
+
+  if (mfaCancelBtn) {
+    mfaCancelBtn.addEventListener("click", () => {
+      cancelMfaChallenge().catch((error) => {
+        setMessage(mfaError, error.message || "Unable to cancel two-factor verification.");
+      });
+    });
+  }
+
   // Detect recovery flow from URL hash before checking session
   if (window.location.hash.includes("type=recovery")) {
     showResetPanel();
@@ -493,10 +630,11 @@ function init() {
       authSubmissionInProgress = false;
       redirectInProgress = false;
       autoRedirectSuppressed = false;
+      restorePrimaryAuthView("login");
       clearRecentRedirectTarget();
       try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
-      redirectToNextPath(session).catch((error) => {
+      continueAfterPrimarySignIn(session).catch((error) => {
         setMessage(loginError, error.message || "Unable to finish sign-in.");
       });
     }

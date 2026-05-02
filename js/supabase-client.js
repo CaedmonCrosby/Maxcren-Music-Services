@@ -138,6 +138,24 @@ async function waitForSessionBootstrap(timeoutMs = 2000) {
   return null;
 }
 
+function buildAuthRedirectUrl(redirectTo = "/auth") {
+  const pathname = window.location.pathname || "/dashboard";
+  let normalizedPath = pathname === "/"
+    ? "/"
+    : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
+
+  if (!normalizedPath || normalizedPath === "/index") {
+    normalizedPath = "/";
+  }
+
+  const redirectUrl = new URL(redirectTo, window.location.origin);
+  redirectUrl.searchParams.set(
+    "next",
+    `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`
+  );
+  return redirectUrl.toString();
+}
+
 export async function requireAuth(redirectTo = "/auth") {
   let session = await getSession();
   if (!session && hasFreshAccessTokenCookie()) {
@@ -149,18 +167,7 @@ export async function requireAuth(redirectTo = "/auth") {
   }
 
   if (!session) {
-    const pathname = window.location.pathname || "/dashboard";
-    let normalizedPath = pathname === "/"
-      ? "/"
-      : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
-    if (!normalizedPath || normalizedPath === "/index") {
-      normalizedPath = "/";
-    }
-
-    const next = encodeURIComponent(
-      `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`
-    );
-    window.location.replace(`${redirectTo}?next=${next}`);
+    window.location.replace(buildAuthRedirectUrl(redirectTo));
     return null;
   }
 
@@ -176,6 +183,18 @@ export async function requireAuth(redirectTo = "/auth") {
     }
   } catch (refreshError) {
     console.warn("Session refresh failed in requireAuth:", refreshError.message);
+  }
+
+  try {
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) throw error;
+
+    if (data?.nextLevel === "aal2" && data?.currentLevel !== "aal2") {
+      window.location.replace(buildAuthRedirectUrl(redirectTo));
+      return null;
+    }
+  } catch (aalError) {
+    console.warn("MFA AAL check failed in requireAuth:", aalError.message);
   }
 
   return session;

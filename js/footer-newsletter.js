@@ -211,10 +211,15 @@ document.addEventListener("DOMContentLoaded", () => {
       newsletterForm.reset();
       showMessage(t("newsletter.status.subscribed", "Subscribed. Your email has been added to newsletter updates."), "success");
     } catch (error) {
+      const fallbackMessage = t(
+        "newsletter.status.error",
+        "We couldn't subscribe that email right now. Double-check the address and try again."
+      );
+
       showMessage(
-        error.message || t("newsletter.status.error", "Unable to subscribe right now. Please try again."),
+        fallbackMessage,
         "error",
-        { reportable: true }
+        { reportable: false }
       );
     } finally {
       inFlight = false;
