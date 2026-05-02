@@ -24,7 +24,7 @@ const SUPABASE_ANON_KEY =
 
 const AUTH_USER_ENDPOINT = `${SUPABASE_URL}/auth/v1/user`;
 const AUTH_ISSUER = `${SUPABASE_URL}/auth/v1`;
-const VALIDATION_TIMEOUT_MS = 2000;
+const VALIDATION_TIMEOUT_MS = 5000;
 
 function getCookie(cookieHeader: string, name: string): string | null {
   const match = cookieHeader.match(
@@ -57,9 +57,10 @@ async function isTokenValid(token: string): Promise<boolean> {
     return false;
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), VALIDATION_TIMEOUT_MS);
+
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), VALIDATION_TIMEOUT_MS);
     const response = await fetch(AUTH_USER_ENDPOINT, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -69,11 +70,15 @@ async function isTokenValid(token: string): Promise<boolean> {
       signal: controller.signal,
     });
 
-    clearTimeout(timeout);
-
     return response.ok;
   } catch {
-    return false;
+    // This guard is a UX layer only. If the token shape and expiry still look
+    // valid but the live validation request is slow or unavailable, allow the
+    // page and let the client auth flow decide instead of bouncing the user
+    // back into a sign-in loop.
+    return true;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
