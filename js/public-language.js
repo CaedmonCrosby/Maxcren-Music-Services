@@ -12,7 +12,18 @@ function setLanguage(lang) {
       return;
     }
 
-    element.textContent = value;
+    // Update the existing text node in-place (characterData mutation) rather
+    // than replacing it via element.textContent (childList mutation).  Replacing
+    // child nodes causes browsers to reset CSS transition state on ::after
+    // pseudo-elements, making the gradient underline snap instead of sliding in.
+    const textNode = Array.from(element.childNodes).find(
+      (n) => n.nodeType === Node.TEXT_NODE
+    );
+    if (textNode) {
+      if (textNode.nodeValue !== value) textNode.nodeValue = value;
+    } else {
+      element.textContent = value;
+    }
   });
 
   const select = document.getElementById('lang-select');
