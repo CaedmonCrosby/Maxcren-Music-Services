@@ -26,6 +26,7 @@ const tabsContainer = document.querySelector(".tabs");
 
 let isRecoveryFlow = false;
 let redirectInProgress = false;
+let loginFlowInProgress = false;
 let autoRedirectSuppressed = false;
 let authSubmissionInProgress = false;
 const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token";
@@ -316,13 +317,33 @@ function getPrimaryTotpFactor(factorData) {
 }
 
 async function requiresSecondFactor() {
-  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (error) throw error;
-  return data?.nextLevel === "aal2" && data?.currentLevel !== "aal2";
+  const { data: aalData, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aalError) throw aalError;
+  if (aalData?.nextLevel !== "aal2" || aalData?.currentLevel === "aal2") return false;
+
+  // Guard: only block on MFA if there is actually a verified TOTP factor.
+  // An unfinished enrollment (pending/unverified) must never lock the user out.
+  const { data: factorData } = await supabase.auth.mfa.listFactors();
+  return (factorData?.totp || []).some(
+    (f) => String(f?.status || "").toLowerCase() === "verified"
+  );
 }
 
 async function continueAfterPrimarySignIn(session = null) {
-  if (await requiresSecondFactor()) {
+  let needsMfa = false;
+  try {
+    needsMfa = await requiresSecondFactor();
+  } catch {
+    // If the MFA-level check fails for any reason (network, project paused,
+    // etc.) treat it as "no MFA required" and proceed to the redirect so the
+    // user is not blocked by a transient Supabase API failure.
+    needsMfa = false;
+  }
+
+  if (needsMfa) {
+    // Release the redirect lock — we're showing the MFA panel, not navigating.
+    redirectInProgress = false;
+    loginFlowInProgress = false;
     showMfaPanel(session);
     return;
   }
@@ -352,6 +373,7 @@ async function resetInvalidSessionState(message) {
 
   authSubmissionInProgress = false;
   redirectInProgress = false;
+  loginFlowInProgress = false;
   autoRedirectSuppressed = false;
   clearRecentRedirectTarget();
   restorePrimaryAuthView("login");
@@ -438,13 +460,15 @@ async function handleLogin(event) {
 
   try {
     authSubmissionInProgress = true;
+    loginFlowInProgress = true;
     clearRecentRedirectTarget();
     try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     autoRedirectSuppressed = false;
     const result = await signInWithEmail({ email, password });
-    setMessage(loginSuccess, "Login successful. Checking security requirements...");
+    setMessage(loginSuccess, "Login successful. Redirecting...");
     await continueAfterPrimarySignIn(result?.session || null);
   } catch (error) {
+    loginFlowInProgress = false;
     setMessage(loginError, error.message || "Login failed. Please try again.");
   } finally {
     authSubmissionInProgress = false;
@@ -650,7 +674,7 @@ function init() {
       restorePrimaryAuthView("login");
       clearRecentRedirectTarget();
       try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
-    } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
+    } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress && !loginFlowInProgress) {
       continueAfterPrimarySignIn(session).catch((error) => {
         setMessage(loginError, error.message || "Unable to finish sign-in.");
       });

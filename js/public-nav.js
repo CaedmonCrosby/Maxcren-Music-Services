@@ -30,9 +30,19 @@
   }
 
   function restoreNavLinks() {
-    navLinks.innerHTML = "";
-    originalNavLinks.forEach((link) => navLinks.appendChild(link));
-    moreDropdown.innerHTML = "";
+    // Move links back using DOM moves rather than innerHTML = "" so that
+    // CSS transition state (e.g. the gradient underline ::after) is preserved.
+    // Setting innerHTML destroys and recreates text nodes, which resets
+    // pseudo-element transitions and breaks the slide-in underline animation.
+    originalNavLinks.forEach((link) => {
+      if (link.parentNode !== navLinks) {
+        navLinks.appendChild(link);
+      }
+    });
+    // Remove any overflow items that are no longer needed
+    while (moreDropdown.firstChild) {
+      moreDropdown.removeChild(moreDropdown.firstChild);
+    }
   }
 
   function handleNavOverflow() {
