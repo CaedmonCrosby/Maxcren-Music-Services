@@ -120,6 +120,10 @@ const ACCOUNT_THEME_PRESETS = {
 
 const elements = {
   adminLink: document.getElementById("admin-link"),
+  accountSummaryAlerts: document.getElementById("account-summary-alerts"),
+  accountSummaryContact: document.getElementById("account-summary-contact"),
+  accountSummaryName: document.getElementById("account-summary-name"),
+  accountSummaryNewsletter: document.getElementById("account-summary-newsletter"),
   dashboardFeedbackFeedback: document.getElementById("dashboard-feedback-feedback"),
   serviceTrackerList: document.getElementById("service-tracker-list"),
   dashboardFeedbackForm: document.getElementById("dashboard-feedback-popdown"),
@@ -131,6 +135,8 @@ const elements = {
   heroLastUpdate: document.getElementById("hero-last-update"),
   heroTotalRequests: document.getElementById("hero-total-requests"),
   historyFeedback: document.getElementById("history-feedback"),
+  historyCardBody: document.querySelector("#request-history .card-body"),
+  historyToggleBtn: document.getElementById("history-toggle-btn"),
   logoutButton: document.getElementById("dashboard-logout-btn"),
   newsletterFeedback: document.getElementById("newsletter-feedback"),
   newsletterStatus: document.getElementById("newsletter-status"),
@@ -1207,6 +1213,17 @@ async function loadProfile() {
   if (elements.ticketNotifyByEmail) {
     elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
   }
+
+  if (elements.accountSummaryName) {
+    elements.accountSummaryName.textContent = profile?.username || fallbackUsername;
+  }
+  if (elements.accountSummaryContact) {
+    const raw = profile?.preferred_contact || "email";
+    elements.accountSummaryContact.textContent = raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+  if (elements.accountSummaryAlerts) {
+    elements.accountSummaryAlerts.textContent = profile?.notify_by_email !== false ? "Enabled" : "Disabled";
+  }
 }
 
 async function loadRequests() {
@@ -1493,6 +1510,10 @@ async function handleProfileSave(event) {
 }
 
 function renderNewsletterState(subscription) {
+  if (elements.accountSummaryNewsletter) {
+    elements.accountSummaryNewsletter.textContent = subscription?.subscribed ? "Subscribed" : "Not subscribed";
+  }
+
   if (!elements.newsletterStatus) return;
 
   if (!subscription) {
@@ -1758,6 +1779,24 @@ function bindEvents() {
 
   elements.newsletterUnsubscribeButton?.addEventListener("click", () => {
     toggleNewsletter(false);
+  });
+
+  elements.historyToggleBtn?.addEventListener("click", () => {
+    const isCollapsed = elements.historyCardBody?.classList.toggle("collapsed");
+    if (elements.historyToggleBtn) {
+      elements.historyToggleBtn.textContent = isCollapsed ? "Show history" : "Hide history";
+      elements.historyToggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
+    }
+  });
+
+  document.querySelectorAll('a[href="#request-history"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      elements.historyCardBody?.classList.remove("collapsed");
+      if (elements.historyToggleBtn) {
+        elements.historyToggleBtn.textContent = "Hide history";
+        elements.historyToggleBtn.setAttribute("aria-expanded", "true");
+      }
+    });
   });
 
   elements.notesSaveButton?.addEventListener("click", handleSaveNote);

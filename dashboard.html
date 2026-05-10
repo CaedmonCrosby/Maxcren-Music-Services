@@ -2168,8 +2168,8 @@
       padding-top: 0.95rem;
     }
 
-    .archive-card .table-wrap {
-      max-height: 320px;
+    .archive-card .card-body.collapsed {
+      display: none;
     }
 
     .utility-summary-grid {
@@ -2692,8 +2692,9 @@
             <h2>Request History</h2>
             <p>The full archive still lives here when you need older requests, attachment records, and notification settings in a table view.</p>
           </div>
+          <button id="history-toggle-btn" class="button ghost" type="button" aria-expanded="false">Show history</button>
         </div>
-        <div class="card-body">
+        <div class="card-body collapsed">
           <div class="table-wrap">
             <table>
               <thead>
