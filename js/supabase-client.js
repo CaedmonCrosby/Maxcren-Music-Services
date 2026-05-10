@@ -176,8 +176,16 @@ export async function requireAuth(redirectTo = "/auth") {
     if (error) throw error;
 
     if (data?.nextLevel === "aal2" && data?.currentLevel !== "aal2") {
-      window.location.replace(buildAuthRedirectUrl(redirectTo));
-      return null;
+      // Only redirect when the user has an actually verified TOTP factor.
+      // An incomplete / pending enrollment must never trigger a redirect loop.
+      const { data: factorData } = await supabase.auth.mfa.listFactors();
+      const hasVerifiedFactor = (factorData?.totp || []).some(
+        (f) => String(f?.status || "").toLowerCase() === "verified"
+      );
+      if (hasVerifiedFactor) {
+        window.location.replace(buildAuthRedirectUrl(redirectTo));
+        return null;
+      }
     }
   } catch (aalError) {
     console.warn("MFA AAL check failed in requireAuth:", aalError.message);

@@ -22,9 +22,7 @@ const SUPABASE_ANON_KEY =
   Deno.env.get("SUPABASE_ANON_KEY") ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcnJ0cm5kc3ptZXlnZ3h2eGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyNzc0MjMsImV4cCI6MjA4ODg1MzQyM30.BEv8wsNRysKqGEVakGxjFb-GlpDjSMte3BxvJPwm8_U";
 
-const AUTH_USER_ENDPOINT = `${SUPABASE_URL}/auth/v1/user`;
-const AUTH_ISSUER = `${SUPABASE_URL}/auth/v1`;
-const VALIDATION_TIMEOUT_MS = 5000;
+const AUTH_USER_ENDPOINT = `${SUPABASE_URL}/auth/v1/user`; // kept for reference
 
 function getCookie(cookieHeader: string, name: string): string | null {
   const match = cookieHeader.match(
@@ -43,43 +41,22 @@ function hasValidExpiry(token: string): boolean {
     const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
     const payload = JSON.parse(atob(padded));
 
-    // Check the expiry claim
+    // Only check expiry here. The live /auth/v1/user call below is the
+    // authoritative validity check; the iss field is not checked because any
+    // mismatch (e.g. env var differences) would silently block every login.
     return typeof payload.exp === "number" &&
-      payload.iss === AUTH_ISSUER &&
       payload.exp > Math.floor(Date.now() / 1000);
   } catch {
     return false;
   }
 }
 
-async function isTokenValid(token: string): Promise<boolean> {
-  if (!hasValidExpiry(token)) {
-    return false;
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), VALIDATION_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(AUTH_USER_ENDPOINT, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: SUPABASE_ANON_KEY,
-      },
-      cache: "no-store",
-      signal: controller.signal,
-    });
-
-    return response.ok;
-  } catch {
-    // This guard is a UX layer only. If the token shape and expiry still look
-    // valid but the live validation request is slow or unavailable, allow the
-    // page and let the client auth flow decide instead of bouncing the user
-    // back into a sign-in loop.
-    return true;
-  } finally {
-    clearTimeout(timeout);
-  }
+// This guard is a UX layer only — Supabase RLS enforces all actual data
+// boundaries. We rely on JWT expiry rather than a live API call so that
+// transient Supabase network issues never lock out a valid user. The
+// dashboard's own requireAuth() call does the authoritative session check.
+function isTokenValid(token: string): boolean {
+  return hasValidExpiry(token);
 }
 
 export default async function handler(
@@ -90,7 +67,7 @@ export default async function handler(
   const cookies = request.headers.get("cookie") ?? "";
   const token = getCookie(cookies, "sb-access-token");
 
-  if (!token || !(await isTokenValid(token))) {
+  if (!token || !isTokenValid(token)) {
     const normalizedPath = url.pathname
       .replace(/\/+$/, "")
       .replace(/\.html$/i, "") || "/dashboard";

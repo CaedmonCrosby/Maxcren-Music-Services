@@ -26,7 +26,6 @@ const tabsContainer = document.querySelector(".tabs");
 
 let isRecoveryFlow = false;
 let redirectInProgress = false;
-let loginFlowInProgress = false;
 let autoRedirectSuppressed = false;
 let authSubmissionInProgress = false;
 const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token";
@@ -343,7 +342,6 @@ async function continueAfterPrimarySignIn(session = null) {
   if (needsMfa) {
     // Release the redirect lock — we're showing the MFA panel, not navigating.
     redirectInProgress = false;
-    loginFlowInProgress = false;
     showMfaPanel(session);
     return;
   }
@@ -373,7 +371,6 @@ async function resetInvalidSessionState(message) {
 
   authSubmissionInProgress = false;
   redirectInProgress = false;
-  loginFlowInProgress = false;
   autoRedirectSuppressed = false;
   clearRecentRedirectTarget();
   restorePrimaryAuthView("login");
@@ -460,15 +457,40 @@ async function handleLogin(event) {
 
   try {
     authSubmissionInProgress = true;
-    loginFlowInProgress = true;
     clearRecentRedirectTarget();
     try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
-    autoRedirectSuppressed = false;
+
     const result = await signInWithEmail({ email, password });
+    const session = result?.session;
+
+    if (!session) {
+      setMessage(loginError, "Login succeeded but no session was returned. Please try again.");
+      return;
+    }
+
+    // Check MFA with fail-safe — if the API call fails for any reason treat
+    // it as "no MFA required" so a transient error never blocks the user.
+    let needsMfa = false;
+    try {
+      needsMfa = await requiresSecondFactor();
+    } catch {
+      needsMfa = false;
+    }
+
+    if (needsMfa) {
+      showMfaPanel(session);
+      return;
+    }
+
+    // Navigate directly — cookie is already written by signInWithEmail.
+    // Avoid going through redirectToNextPath so there is no extra
+    // refreshSession call that can race with the SIGNED_IN event.
     setMessage(loginSuccess, "Login successful. Redirecting...");
-    await continueAfterPrimarySignIn(result?.session || null);
+    redirectInProgress = true;
+    window.location.replace(getNextPath());
+
   } catch (error) {
-    loginFlowInProgress = false;
+    redirectInProgress = false;
     setMessage(loginError, error.message || "Login failed. Please try again.");
   } finally {
     authSubmissionInProgress = false;
@@ -674,7 +696,7 @@ function init() {
       restorePrimaryAuthView("login");
       clearRecentRedirectTarget();
       try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
-    } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress && !loginFlowInProgress) {
+    } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
       continueAfterPrimarySignIn(session).catch((error) => {
         setMessage(loginError, error.message || "Unable to finish sign-in.");
       });
