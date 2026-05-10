@@ -357,9 +357,25 @@
     .more-dropdown a:active::after {
       transform: scaleX(1) !important;
     }
+
+    /* Suppress the ::after transition during initial style injection so the
+       transform going from none→scaleX(0) does not play as a visible animation. */
+    html.nav-underline-init .nav-links a::after,
+    html.nav-underline-init .more-btn::after,
+    html.nav-underline-init .more-dropdown a::after {
+      transition: none !important;
+    }
   `;
 
+  document.documentElement.classList.add("nav-underline-init");
   document.head.appendChild(style);
+  // Two rAFs: first lets the browser apply new styles, second lets it paint.
+  // After that the init class is removed and hover transitions work normally.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove("nav-underline-init");
+    });
+  });
 
   const root = document.documentElement;
   const nav = document.getElementById("nav") || document.querySelector("nav");

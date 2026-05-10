@@ -1674,6 +1674,28 @@
         <hr class="section-divider">
 
         <div>
+          <h3 style="margin:0; font-size:1rem;">Backup Codes</h3>
+          <p class="supporting-text" style="margin-top:0.35rem;">Single-use codes to sign in if you lose access to your authenticator app. Only available when 2FA is enabled.</p>
+
+          <div id="backup-codes-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:18px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
+            <p class="supporting-text" style="margin:0 0 0.75rem;">Save these codes somewhere safe. Each code can only be used once. After viewing, they cannot be shown again.</p>
+            <div id="backup-codes-list" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:0.5rem; margin-bottom:1rem;"></div>
+            <div class="actions">
+              <button id="copy-backup-codes-btn" class="button ghost" type="button">Copy all codes</button>
+              <button id="close-backup-codes-btn" class="button ghost" type="button">Done — I saved them</button>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:1rem;" id="backup-codes-actions">
+            <button id="generate-backup-codes-btn" class="button ghost" type="button">Generate backup codes</button>
+          </div>
+
+          <p id="backup-codes-feedback" class="feedback" role="status" style="display:none;"></p>
+        </div>
+
+        <hr class="section-divider">
+
+        <div>
           <h3 style="margin:0; font-size:1rem;">Data Export</h3>
           <p class="supporting-text" style="margin-top:0.35rem;">Download a complete copy of your account data.</p>
           <div class="actions">

@@ -8,11 +8,11 @@ Required secrets:
 - SUPABASE_SERVICE_ROLE_KEY
 - RESEND_API_KEY (get from https://resend.com)
 - ADMIN_EMAIL (your email address)
-- FROM_EMAIL (recommended: Maxcren Music Services <noreply@maxcren.com>)
+- FROM_EMAIL (recommended: Maxcren Music Services <no-reply@maxcren.com>)
 
 Deploy:
 1. supabase functions deploy notify-new-submission
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... ADMIN_EMAIL=you@example.com FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... ADMIN_EMAIL=you@example.com FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
 
 ## notify-service-update
 Purpose: Triggered when an admin changes a service request status. It records notification events and optionally calls an external webhook for email delivery.
@@ -21,12 +21,12 @@ Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
 - RESEND_API_KEY
-- FROM_EMAIL (recommended: Maxcren Music Services <noreply@maxcren.com>)
+- FROM_EMAIL (recommended: Maxcren Music Services <no-reply@maxcren.com>)
 - NOTIFY_WEBHOOK_URL (optional alternative delivery path)
 
 Deploy:
 1. supabase functions deploy notify-service-update
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
 
 ## send-password-reset-email
 Purpose: Generates a Supabase recovery link server-side and delivers the password reset email through Resend instead of relying on Supabase Auth SMTP.
@@ -35,14 +35,14 @@ Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
 - RESEND_API_KEY
-- FROM_EMAIL (recommended: Maxcren Music Services <noreply@maxcren.com>)
+- FROM_EMAIL (recommended: Maxcren Music Services <no-reply@maxcren.com>)
 
 Optional secrets:
 - SITE_URL
 
 Deploy:
 1. supabase functions deploy send-password-reset-email
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>' SITE_URL=https://maxcren.com
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>' SITE_URL=https://maxcren.com
 
 ## submit-feedback
 Purpose: Accepts public or authenticated issue and idea submissions from the site feedback buttons and one-click error reports, then stores them in public.feedback_submissions.

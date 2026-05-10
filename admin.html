@@ -507,6 +507,13 @@
 
     <section class="card full">
       <h2>Manage Service Requests</h2>
+      <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.85rem; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.9rem; color:var(--text-soft,#aaa); cursor:pointer; user-select:none;">
+          <input type="checkbox" id="show-finished-toggle" style="accent-color:var(--accent,#58d0ff); width:16px; height:16px; cursor:pointer;">
+          Show completed &amp; cancelled
+        </label>
+        <span id="requests-count" style="font-size:0.82rem; color:var(--text-soft,#aaa); margin-left:auto;"></span>
+      </div>
       <div class="table-shell">
         <table class="admin-requests-table">
           <colgroup>

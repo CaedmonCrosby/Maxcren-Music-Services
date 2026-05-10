@@ -18,11 +18,18 @@ const resetSuccess = document.getElementById("reset-success");
 const mfaPanel = document.getElementById("mfa-panel");
 const mfaForm = document.getElementById("mfa-form");
 const mfaCodeInput = document.getElementById("mfa-code");
+const mfaBackupCodeInput = document.getElementById("mfa-backup-code");
+const mfaTotpField = document.getElementById("mfa-totp-field");
+const mfaBackupField = document.getElementById("mfa-backup-field");
+const mfaUseBackupBtn = document.getElementById("mfa-use-backup");
+const mfaUseTotpBtn = document.getElementById("mfa-use-totp");
 const mfaEmailHint = document.getElementById("mfa-email-hint");
 const mfaError = document.getElementById("mfa-error");
 const mfaSuccess = document.getElementById("mfa-success");
 const mfaCancelBtn = document.getElementById("mfa-cancel");
 const tabsContainer = document.querySelector(".tabs");
+
+let mfaUsingBackup = false;
 
 let isRecoveryFlow = false;
 let redirectInProgress = false;
@@ -290,6 +297,13 @@ function showMfaPanel(session = null) {
   panels.forEach((panel) => { panel.style.display = "none"; });
   if (mfaPanel) mfaPanel.style.display = "block";
 
+  // Always start on TOTP mode when showing the panel
+  mfaUsingBackup = false;
+  if (mfaTotpField) mfaTotpField.style.display = "";
+  if (mfaBackupField) mfaBackupField.style.display = "none";
+  if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = "";
+  if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = "none";
+
   if (mfaEmailHint) {
     const email = session?.user?.email || "";
     mfaEmailHint.textContent = email
@@ -502,6 +516,11 @@ async function handleMfaChallenge(event) {
   setMessage(mfaError, "");
   setMessage(mfaSuccess, "");
 
+  if (mfaUsingBackup) {
+    await handleBackupCodeChallenge();
+    return;
+  }
+
   const code = String(new FormData(mfaForm).get("code") || "").trim();
   if (!code) {
     setMessage(mfaError, "Enter the 6-digit code from your authenticator app.");
@@ -539,6 +558,69 @@ async function handleMfaChallenge(event) {
   } finally {
     authSubmissionInProgress = false;
   }
+}
+
+async function handleBackupCodeChallenge() {
+  const rawCode = String(mfaBackupCodeInput?.value || "").trim().replace(/-/g, "").toUpperCase();
+  if (!rawCode) {
+    setMessage(mfaError, "Enter a backup code.");
+    mfaBackupCodeInput?.focus();
+    return;
+  }
+
+  try {
+    authSubmissionInProgress = true;
+    const session = await getSession();
+    if (!session) throw new Error("No active session found. Please sign in again.");
+
+    // Look up a stored backup code for this user and mark it used
+    const { data: codeRow, error: lookupError } = await supabase
+      .from("mfa_backup_codes")
+      .select("id")
+      .eq("user_id", session.user.id)
+      .eq("code_hash", rawCode)
+      .eq("used", false)
+      .maybeSingle();
+
+    if (lookupError) throw lookupError;
+    if (!codeRow) {
+      throw new Error("Invalid or already-used backup code. Check the code and try again.");
+    }
+
+    const { error: markError } = await supabase
+      .from("mfa_backup_codes")
+      .update({ used: true, used_at: new Date().toISOString() })
+      .eq("id", codeRow.id);
+
+    if (markError) throw markError;
+
+    setMessage(mfaSuccess, "Backup code accepted. Redirecting...");
+    await redirectToNextPath(await getSession());
+  } catch (error) {
+    setMessage(mfaError, error.message || "Backup code verification failed. Please try again.");
+  } finally {
+    authSubmissionInProgress = false;
+  }
+}
+
+function switchMfaToBackup() {
+  mfaUsingBackup = true;
+  if (mfaTotpField) mfaTotpField.style.display = "none";
+  if (mfaBackupField) mfaBackupField.style.display = "";
+  if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = "none";
+  if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = "";
+  if (mfaEmailHint) mfaEmailHint.textContent = "Enter one of your saved backup codes to sign in.";
+  mfaBackupCodeInput?.focus();
+}
+
+function switchMfaToTotp() {
+  mfaUsingBackup = false;
+  if (mfaTotpField) mfaTotpField.style.display = "";
+  if (mfaBackupField) mfaBackupField.style.display = "none";
+  if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = "";
+  if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = "none";
+  if (mfaEmailHint) mfaEmailHint.textContent = "Enter the 6-digit code from your authenticator app to finish signing in.";
+  mfaCodeInput?.focus();
 }
 
 async function cancelMfaChallenge() {
@@ -675,6 +757,14 @@ function init() {
         setMessage(mfaError, error.message || "Unable to cancel two-factor verification.");
       });
     });
+  }
+
+  if (mfaUseBackupBtn) {
+    mfaUseBackupBtn.addEventListener("click", switchMfaToBackup);
+  }
+
+  if (mfaUseTotpBtn) {
+    mfaUseTotpBtn.addEventListener("click", switchMfaToTotp);
   }
 
   // Detect recovery flow from URL hash before checking session

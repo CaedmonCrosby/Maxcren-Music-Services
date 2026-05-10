@@ -11,7 +11,7 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const copyrightNotificationEmail = "caedcros@gmail.com";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
-const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <noreply@maxcren.com>";
+const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <no-reply@maxcren.com>";
 const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

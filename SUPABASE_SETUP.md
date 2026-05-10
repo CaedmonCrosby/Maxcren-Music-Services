@@ -29,10 +29,10 @@ For production, inject these values through your hosting platform:
 
 Forgot-password, signup confirmation, magic-link, and other Supabase Auth emails are not sent by the Edge Functions in `supabase/functions/`. They are sent by Supabase Auth itself.
 
-If you want recovery emails to arrive from `noreply@maxcren.com` in production, configure Supabase Dashboard -> Authentication -> SMTP Settings:
+If you want recovery emails to arrive from `no-reply@maxcren.com` in production, configure Supabase Dashboard -> Authentication -> SMTP Settings:
 
 - Enable custom SMTP.
-- Set the sender address to `noreply@maxcren.com` or another dedicated auth mailbox.
+- Set the sender address to `no-reply@maxcren.com` or another dedicated auth mailbox.
 - Use SMTP credentials from your email provider such as Resend, SES, Postmark, or SendGrid.
 - Verify SPF, DKIM, and DMARC for the sending domain.
 - Keep auth email content separate from marketing email content.
@@ -46,7 +46,7 @@ supabase functions deploy send-password-reset-email
 supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 supabase secrets set RESEND_API_KEY=your-resend-api-key
-supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
+supabase secrets set FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
 supabase secrets set SITE_URL=https://maxcren.com
 ```
 
@@ -67,7 +67,7 @@ supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 supabase secrets set RESEND_API_KEY=your-resend-api-key
 supabase secrets set ADMIN_EMAIL=you@example.com
-supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
+supabase secrets set FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
 supabase secrets set STRIPE_SECRET_KEY=sk_test_or_sk_live_your_secret_key
 supabase secrets set SITE_URL=https://maxcren.com
 ```
@@ -91,7 +91,7 @@ supabase functions deploy submit-mixing
 supabase functions deploy cleanup-old-files
 ```
 
-For account email preferences specifically, `notify-new-submission` handles the submission receipt and `notify-service-update` handles later status emails. Progress updates are now portal-only by design. After changing `FROM_EMAIL`, `RESEND_API_KEY`, `SITE_URL`, or the root `og-image-rect.png` asset, redeploy the branded email functions so delivery uses `noreply@maxcren.com` with the current template.
+For account email preferences specifically, `notify-new-submission` handles the submission receipt and `notify-service-update` handles later status emails. Progress updates are now portal-only by design. After changing `FROM_EMAIL`, `RESEND_API_KEY`, `SITE_URL`, or the root `og-image-rect.png` asset, redeploy the branded email functions so delivery uses `no-reply@maxcren.com` with the current template.
 
 ## Database setup
 
@@ -106,7 +106,7 @@ The second migration adds the missing signup RPC, commission completion, and cre
 
 ## Sender branding
 
-The branded email image at the top of outgoing emails is repo-controlled. The sender avatar shown by mailbox providers next to `noreply@maxcren.com` is not. To improve avatar/logo display in inboxes:
+The branded email image at the top of outgoing emails is repo-controlled. The sender avatar shown by mailbox providers next to `no-reply@maxcren.com` is not. To improve avatar/logo display in inboxes:
 
 - verify the sending domain with your provider
 - publish aligned SPF, DKIM, and DMARC records

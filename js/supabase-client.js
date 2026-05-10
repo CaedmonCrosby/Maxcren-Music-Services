@@ -138,24 +138,6 @@ async function waitForSessionBootstrap(timeoutMs = 2000) {
   return null;
 }
 
-function buildAuthRedirectUrl(redirectTo = "/auth") {
-  const pathname = window.location.pathname || "/dashboard";
-  let normalizedPath = pathname === "/"
-    ? "/"
-    : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
-
-  if (!normalizedPath || normalizedPath === "/index") {
-    normalizedPath = "/";
-  }
-
-  const redirectUrl = new URL(redirectTo, window.location.origin);
-  redirectUrl.searchParams.set(
-    "next",
-    `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`
-  );
-  return redirectUrl.toString();
-}
-
 export async function requireAuth(redirectTo = "/auth") {
   let session = await getSession();
   if (!session && hasFreshAccessTokenCookie()) {
@@ -167,28 +149,33 @@ export async function requireAuth(redirectTo = "/auth") {
   }
 
   if (!session) {
-    window.location.replace(buildAuthRedirectUrl(redirectTo));
+    const pathname = window.location.pathname || "/dashboard";
+    let normalizedPath = pathname === "/"
+      ? "/"
+      : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
+    if (!normalizedPath || normalizedPath === "/index") {
+      normalizedPath = "/";
+    }
+
+    const next = encodeURIComponent(
+      `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`
+    );
+    window.location.replace(`${redirectTo}?next=${next}`);
     return null;
   }
 
+  // Refresh so every downstream consumer (and the sb-access-token cookie)
+  // works with a non-expired access token.
   try {
-    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (error) throw error;
-
-    if (data?.nextLevel === "aal2" && data?.currentLevel !== "aal2") {
-      // Only redirect when the user has an actually verified TOTP factor.
-      // An incomplete / pending enrollment must never trigger a redirect loop.
-      const { data: factorData } = await supabase.auth.mfa.listFactors();
-      const hasVerifiedFactor = (factorData?.totp || []).some(
-        (f) => String(f?.status || "").toLowerCase() === "verified"
-      );
-      if (hasVerifiedFactor) {
-        window.location.replace(buildAuthRedirectUrl(redirectTo));
-        return null;
-      }
+    const { data } = await supabase.auth.refreshSession({
+      refresh_token: session.refresh_token,
+    });
+    if (data?.session) {
+      session = data.session;
+      syncAccessTokenCookie(session);
     }
-  } catch (aalError) {
-    console.warn("MFA AAL check failed in requireAuth:", aalError.message);
+  } catch (refreshError) {
+    console.warn("Session refresh failed in requireAuth:", refreshError.message);
   }
 
   return session;
@@ -284,11 +271,6 @@ export async function requestPasswordResetEmail(email) {
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
-  try {
-    localStorage.removeItem("maxcren-account-theme-v1");
-  } catch {
-    // Ignore storage cleanup failures during sign-out.
-  }
   syncAccessTokenCookie(null);
 }
 
@@ -546,7 +528,6 @@ export async function createServiceRequest(payload = {}) {
   const normalizedPayload = Object.fromEntries(
     Object.entries(payload || {}).filter(([, value]) => value !== undefined)
   );
-  normalizedPayload.notify_by_email = true;
 
   const functionResult = await supabase.functions.invoke("create-service-request", {
     body: normalizedPayload,

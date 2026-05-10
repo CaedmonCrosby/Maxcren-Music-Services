@@ -45,7 +45,7 @@ With the Supabase CLI:
 ```bash
 supabase secrets set RESEND_API_KEY=your-resend-api-key
 supabase secrets set ADMIN_EMAIL=you@example.com
-supabase secrets set FROM_EMAIL='Maxcren Music Services <noreply@maxcren.com>'
+supabase secrets set FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
 supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 supabase secrets set STRIPE_SECRET_KEY=sk_test_your_secret_key
@@ -90,10 +90,10 @@ Also make sure `og-image-rect.png` is present at the repository root so branded 
 - If the payment form does not appear, confirm `STRIPE_PUBLISHABLE_KEY` exists in `env.js` or your host runtime config and that `js.stripe.com` is allowed by your deployed CSP.
 - If forgot-password or signup emails do not arrive, configure Supabase Dashboard -> Authentication -> SMTP Settings. Those auth emails are not sent by the Resend-based Edge Functions in this repo.
 - If you want forgot-password to use the repo-controlled email path instead, deploy `send-password-reset-email` and set `RESEND_API_KEY`, `FROM_EMAIL`, and `SITE_URL` in Supabase Edge Function secrets.
-- If you want auth emails to come from `noreply@maxcren.com`, verify the domain with your SMTP provider and publish SPF, DKIM, and DMARC records.
+- If you want auth emails to come from `no-reply@maxcren.com`, verify the domain with your SMTP provider and publish SPF, DKIM, and DMARC records.
 - If Supabase returns `Email address not authorized`, you are still on the default test mailer and need custom SMTP for production recipients.
-- If notification emails do not send, verify `RESEND_API_KEY`, `FROM_EMAIL`, and that the sender domain for `noreply@maxcren.com` is verified with your email provider. Then redeploy `notify-new-submission` and `notify-service-update` and check the Supabase function logs.
+- If notification emails do not send, verify `RESEND_API_KEY`, `FROM_EMAIL`, and that the sender domain for `no-reply@maxcren.com` is verified with your email provider. Then redeploy `notify-new-submission` and `notify-service-update` and check the Supabase function logs.
 - If the top email image does not render, confirm `og-image-rect.png` is deployed at the site root and reachable over HTTPS at `https://maxcren.com/og-image-rect.png`.
-- If the sender avatar next to `noreply@maxcren.com` does not appear in inboxes, that is controlled by your email provider and DNS alignment, not just repo code. Verify SPF, DKIM, DMARC, and BIMI or the provider’s sender-branding setup.
+- If the sender avatar next to `no-reply@maxcren.com` does not appear in inboxes, that is controlled by your email provider and DNS alignment, not just repo code. Verify SPF, DKIM, DMARC, and BIMI or the provider’s sender-branding setup.
 - If referral credits do not show up or redeem, rerun `supabase/complete_referral_system_migration.sql`, redeploy `get-service-payment-session`, `submit-mixing`, `submit-copyright`, `cancel-service-payment-draft`, and `cleanup-payment-drafts`, then test again with a fresh pending-payment draft.
 - If admin access fails, confirm the user has `role = 'admin'` in `public.app_roles`.

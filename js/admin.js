@@ -78,7 +78,10 @@ const adminFeedbackStatus = document.getElementById("admin-feedback-status");
 const adminFeedbackSubmit = document.getElementById("admin-feedback-submit");
 const adminFeedbackToggle = document.getElementById("admin-feedback-toggle");
 const feedback = document.getElementById("admin-feedback");
+const showFinishedToggle = document.getElementById("show-finished-toggle");
+const requestsCountEl = document.getElementById("requests-count");
 let currentRequests = [];
+let showFinishedRequests = false;
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "pending_payment", label: "Pending payment" },
@@ -347,7 +350,7 @@ function getNotificationSummary(item) {
   }
 
   if (typeof payload.status === "string" && payload.status.trim()) {
-    return `Status: ${payload.status.trim()}`;
+    return `Status: ${formatStatusLabel(payload.status.trim())}`;
   }
 
   return "-";
@@ -680,12 +683,19 @@ function renderRequests(items) {
   currentRequests = Array.isArray(items) ? items.slice() : [];
   requestsBody.innerHTML = "";
 
+  if (requestsCountEl) {
+    const count = currentRequests.length;
+    requestsCountEl.textContent = count === 0
+      ? "No requests"
+      : `${count} request${count !== 1 ? "s" : ""}${showFinishedRequests ? "" : " (active only)"}`;
+  }
+
   if (!items.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.colSpan = 9;
     cell.className = "muted";
-    cell.textContent = "No requests available.";
+    cell.textContent = showFinishedRequests ? "No requests available." : "No active requests. Check \"Show completed & cancelled\" to see finished ones.";
     row.appendChild(cell);
     requestsBody.appendChild(row);
     return;
@@ -1128,6 +1138,7 @@ async function fetchAdminRequests() {
   const fallbackResult = await supabase
     .from("service_requests")
     .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at")
+    .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
     .order("created_at", { ascending: false })
     .limit(150);
 
@@ -1242,7 +1253,11 @@ async function loadRequestsAndNotifications() {
       setFeedback(`Requests failed to load: ${requestError.message || "Unknown error."}`);
       renderRequests([]);
     } else {
-      renderRequests(await hydrateAdminRequests(requests || []));
+      const FINISHED = new Set(["completed", "cancelled"]);
+      const filtered = showFinishedRequests
+        ? (requests || [])
+        : (requests || []).filter((r) => !FINISHED.has(r.status));
+      renderRequests(await hydrateAdminRequests(filtered));
     }
   } else {
     setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`);
@@ -1370,6 +1385,13 @@ async function init() {
   const viewerTimeZone = getViewerTimeZone();
   if (createdHeader && viewerTimeZone) {
     createdHeader.title = `Shown in your local time zone (${viewerTimeZone})`;
+  }
+
+  if (showFinishedToggle) {
+    showFinishedToggle.addEventListener("change", async () => {
+      showFinishedRequests = showFinishedToggle.checked;
+      await loadRequestsAndNotifications();
+    });
   }
 
   const [analyticsResult, tablesResult] = await Promise.allSettled([loadAdminAnalytics(), loadRequestsAndNotifications()]);

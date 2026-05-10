@@ -14,7 +14,6 @@ import {
   supabase,
   upsertProfile,
 } from "./supabase-client.js";
-import { formatLocalDateTime } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
   parseRequestBenefitSnapshot,
@@ -120,10 +119,6 @@ const ACCOUNT_THEME_PRESETS = {
 };
 
 const elements = {
-  accountSummaryAlerts: document.getElementById("account-summary-alerts"),
-  accountSummaryContact: document.getElementById("account-summary-contact"),
-  accountSummaryName: document.getElementById("account-summary-name"),
-  accountSummaryNewsletter: document.getElementById("account-summary-newsletter"),
   adminLink: document.getElementById("admin-link"),
   dashboardFeedbackFeedback: document.getElementById("dashboard-feedback-feedback"),
   serviceTrackerList: document.getElementById("service-tracker-list"),
@@ -164,6 +159,7 @@ const elements = {
   ticketDescription: document.getElementById("ticket-description"),
   ticketFeedback: document.getElementById("ticket-feedback"),
   ticketForm: document.getElementById("ticket-form"),
+  ticketNotifyByEmail: document.getElementById("ticket-notify-by-email"),
   ticketTitle: document.getElementById("ticket-title"),
   username: document.getElementById("dashboard-username"),
 };
@@ -176,7 +172,7 @@ const state = {
   newsletterToggleInFlight: false,
   lastNewsletterToggleAt: 0,
   subscriptionSnapshot: null,
-  profileAllowsEmailUpdates: true,
+  requestNotifyByEmailDefault: true,
 };
 
 function isApplePlatform() {
@@ -187,10 +183,6 @@ function isApplePlatform() {
 
 function getSubmitShortcutCopy() {
   return isApplePlatform() ? "Press ⌘ + Return to send" : "Press Ctrl + Enter to send";
-}
-
-function getRequestAlertLabel() {
-  return state.profileAllowsEmailUpdates ? "Email updates on" : "Portal updates only";
 }
 
 function setFeedback(element, message, isError = false) {
@@ -215,31 +207,11 @@ function setButtonLoading(button, loading, idleLabel, loadingLabel = "Working...
   button.textContent = loading ? loadingLabel : button.dataset.idleLabel;
 }
 
-function setAccountSummaryValue(element, value, fallback = "Not set") {
-  if (!element) return;
-
-  const nextValue = String(value || "").trim();
-  element.textContent = nextValue || fallback;
-}
-
-function getPreferredContactLabel(preferredContact) {
-  switch (preferredContact) {
-    case "email_portal":
-      return "Email + portal";
-    case "portal":
-      return "Portal only";
-    case "email":
-    default:
-      return "Email";
-  }
-}
-
 function setDashboardFeedback(message, isError = false) {
   const element = elements.dashboardFeedbackFeedback;
   if (!element) return;
   renderFeedbackMessage(element, message, {
     isError,
-    reportable: false,
     source: "Dashboard feedback",
   });
   element.style.display = message ? "block" : "none";
@@ -283,14 +255,6 @@ function writeStoredAppearanceTheme(themePreference) {
     localStorage.setItem(ACCOUNT_THEME_STORAGE_KEY, JSON.stringify(normalizedTheme));
   } catch {
     // Ignore storage failures and keep the applied theme for the current session.
-  }
-}
-
-function clearStoredAppearanceTheme() {
-  try {
-    localStorage.removeItem(ACCOUNT_THEME_STORAGE_KEY);
-  } catch {
-    // Ignore storage failures and leave the live theme state alone.
   }
 }
 
@@ -341,7 +305,7 @@ function clearCustomThemeProperties() {
   ].forEach((property) => root.style.removeProperty(property));
 }
 
-function applyAccountTheme(themePreference, { persistLocally = true } = {}) {
+function applyAccountTheme(themePreference) {
   const normalizedTheme = normalizeAppearanceTheme(themePreference);
   if (!normalizedTheme) {
     return;
@@ -352,9 +316,7 @@ function applyAccountTheme(themePreference, { persistLocally = true } = {}) {
 
   if (normalizedTheme.theme !== "custom") {
     clearCustomThemeProperties();
-    if (persistLocally) {
-      writeStoredAppearanceTheme(normalizedTheme);
-    }
+    writeStoredAppearanceTheme(normalizedTheme);
     return;
   }
 
@@ -370,22 +332,13 @@ function applyAccountTheme(themePreference, { persistLocally = true } = {}) {
   root.style.setProperty("--bg-accent-2", rgbaFromHex(colors.accent, 0.16));
   root.style.setProperty("--topbar-bg", rgbaFromHex(colors.panel, 0.82));
   root.style.setProperty("--stat-bg", rgbaFromHex(colors.accent, 0.08));
-  if (persistLocally) {
-    writeStoredAppearanceTheme(normalizedTheme);
-  }
-}
-
-function resetAccountThemeToDefault() {
-  clearStoredAppearanceTheme();
-  applyAccountTheme({ theme: "midnight", custom: null }, { persistLocally: false });
+  writeStoredAppearanceTheme(normalizedTheme);
 }
 
 function syncShortcutHints() {
   if (elements.dashboardFeedbackShortcut) {
     elements.dashboardFeedbackShortcut.textContent = getSubmitShortcutCopy();
   }
-
-  window.MaxcrenFeedback?.initKindPickers?.(elements.dashboardFeedbackForm || document);
 }
 
 function showLogoutMessage() {
@@ -420,7 +373,8 @@ function showLogoutMessage() {
 }
 
 function formatDate(value, options) {
-  return formatLocalDateTime(value, options, "-");
+  if (!value) return "-";
+  return new Date(value).toLocaleString(undefined, options);
 }
 
 function formatCategory(value) {
@@ -1016,7 +970,7 @@ function renderRequestList(requests) {
 
     const notification = document.createElement("span");
     notification.className = "muted";
-    notification.textContent = getRequestAlertLabel();
+    notification.textContent = request.notify_by_email ? "Email updates on" : "Portal updates only";
 
     actions.append(historyLink, createRequestAttachmentControls(request), notification);
 
@@ -1074,7 +1028,7 @@ function renderRequestHistory(requests) {
     updatedCell.textContent = formatDate(request.updated_at);
 
     const notifyCell = document.createElement("td");
-    notifyCell.textContent = state.profileAllowsEmailUpdates ? "Enabled" : "Portal only";
+    notifyCell.textContent = request.notify_by_email ? "Enabled" : "Portal only";
 
     const attachmentCell = document.createElement("td");
     attachmentCell.appendChild(createRequestAttachmentControls(request));
@@ -1236,28 +1190,11 @@ async function loadProfile() {
 
   if (profile?.appearance_theme) {
     applyAccountTheme(profile.appearance_theme);
-  } else {
-    resetAccountThemeToDefault();
   }
 
   if (elements.username) {
     elements.username.textContent = profile?.username || fallbackUsername;
   }
-
-  setAccountSummaryValue(
-    elements.accountSummaryName,
-    profile?.full_name || profile?.username || fallbackUsername,
-  );
-  setAccountSummaryValue(
-    elements.accountSummaryContact,
-    getPreferredContactLabel(profile?.preferred_contact || "email"),
-    "Email",
-  );
-  setAccountSummaryValue(
-    elements.accountSummaryAlerts,
-    getRequestAlertLabel(),
-    "Unavailable",
-  );
 
   if (elements.profileForm) {
     elements.profileForm.full_name.value = profile?.full_name || "";
@@ -1266,8 +1203,10 @@ async function loadProfile() {
     elements.profileForm.notify_by_email.checked = profile?.notify_by_email !== false;
   }
 
-  state.profileAllowsEmailUpdates = (profile?.preferred_contact || "email") !== "portal"
-    && profile?.notify_by_email !== false;
+  state.requestNotifyByEmailDefault = profile?.notify_by_email !== false;
+  if (elements.ticketNotifyByEmail) {
+    elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
+  }
 }
 
 async function loadRequests() {
@@ -1448,6 +1387,7 @@ async function handleTicketSubmit(event) {
   const title = String(formData.get("title") || "").trim();
   const category = String(formData.get("category") || "").trim();
   const description = String(formData.get("description") || "").trim();
+  const notifyByEmail = formData.get("notify_by_email") === "on";
   const file = elements.ticketAttachment?.files?.[0] || null;
 
   if (!title || !category || !description) {
@@ -1494,6 +1434,7 @@ async function handleTicketSubmit(event) {
         category,
         description,
         status: "pending_approval",
+        notify_by_email: notifyByEmail,
         attachment_paths: attachmentPath ? [attachmentPath] : [],
       });
     } catch (error) {
@@ -1508,6 +1449,9 @@ async function handleTicketSubmit(event) {
     }
 
     elements.ticketForm.reset();
+    if (elements.ticketNotifyByEmail) {
+      elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
+    }
     setFeedback(elements.ticketFeedback, "Request submitted. Your history and status summary have been updated.");
     await loadRequests();
   } catch (error) {
@@ -1549,14 +1493,6 @@ async function handleProfileSave(event) {
 }
 
 function renderNewsletterState(subscription) {
-  const summaryLabel = !subscription
-    ? "Not subscribed"
-    : subscription.subscribed
-      ? "Subscribed"
-      : "Unsubscribed";
-
-  setAccountSummaryValue(elements.accountSummaryNewsletter, summaryLabel, "Unavailable");
-
   if (!elements.newsletterStatus) return;
 
   if (!subscription) {
@@ -1873,8 +1809,6 @@ function bindEvents() {
     const panel = elements.dashboardFeedbackForm;
     if (!panel) return;
 
-    window.MaxcrenFeedback?.initKindPickers?.(panel);
-
     const nextState = !panel.classList.contains("active");
     panel.classList.toggle("active", nextState);
     elements.dashboardFeedbackToggle.setAttribute("aria-expanded", nextState ? "true" : "false");
@@ -1920,19 +1854,15 @@ function bindEvents() {
 
     try {
       const formData = new FormData(elements.dashboardFeedbackForm);
-      await window.MaxcrenFeedback.submitFeedback({
-        kind: formData.get("kind"),
-        message,
-        source: "Dashboard feedback",
-        page: "/dashboard",
+      const encoded = new URLSearchParams(formData).toString();
+
+      await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encoded,
       });
 
       elements.dashboardFeedbackForm.reset();
-      const kindField = elements.dashboardFeedbackForm.querySelector('input[name="kind"]');
-      if (kindField) {
-        kindField.value = "issue";
-      }
-      window.MaxcrenFeedback?.initKindPickers?.(elements.dashboardFeedbackForm);
       setDashboardFeedback("Thanks for the feedback.");
 
       setTimeout(() => {
@@ -1965,6 +1895,8 @@ async function init() {
   if (!session) return;
 
   state.currentUser = session.user;
+  setNotesState([], "cloud");
+  renderNotes();
 
   const role = await getAppRole();
   if (elements.adminLink && role === "admin") {
@@ -1976,16 +1908,11 @@ async function init() {
     loadSubscriptionSnapshot(),
     loadRequests(),
     refreshNewsletterState(),
+    loadNotes(),
   ]);
 
   if (results[0].status === "rejected") {
     setFeedback(elements.profileFeedback, results[0].reason?.message || "Unable to load profile.", true);
-    setAccountSummaryValue(
-      elements.accountSummaryName,
-      state.currentUser?.user_metadata?.username || state.currentUser?.email || "Not set",
-    );
-    setAccountSummaryValue(elements.accountSummaryContact, "Unavailable");
-    setAccountSummaryValue(elements.accountSummaryAlerts, "Unavailable");
   }
 
   if (results[1].status === "rejected") {
@@ -2006,7 +1933,10 @@ async function init() {
       results[3].reason?.message || "Unable to load newsletter status.",
       true
     );
-    setAccountSummaryValue(elements.accountSummaryNewsletter, "Unavailable");
+  }
+
+  if (results[4].status === "rejected") {
+    setFeedback(elements.notesFeedback, results[4].reason?.message || "Unable to load notes.", true);
   }
 
   maybeApplyPresetFromUrl();
