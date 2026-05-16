@@ -28,6 +28,10 @@ const mfaError = document.getElementById("mfa-error");
 const mfaSuccess = document.getElementById("mfa-success");
 const mfaCancelBtn = document.getElementById("mfa-cancel");
 const tabsContainer = document.querySelector(".tabs");
+const loginSubmitBtn = loginForm?.querySelector('button[type="submit"]');
+const signupSubmitBtn = signupForm?.querySelector('button[type="submit"]');
+const mfaSubmitBtn = mfaForm?.querySelector('button[type="submit"]');
+const resetSubmitBtn = resetPasswordForm?.querySelector('button[type="submit"]');
 
 let mfaUsingBackup = false;
 
@@ -134,6 +138,18 @@ function setMessage(element, message) {
     source: "Authentication",
   });
   element.style.display = message ? "block" : "none";
+}
+
+function setFormBusy(btn, busy) {
+  if (!btn) return;
+  if (busy) {
+    btn.dataset.label = btn.textContent;
+    btn.textContent = "Please wait\u2026";
+    btn.disabled = true;
+  } else {
+    btn.textContent = btn.dataset.label || btn.textContent;
+    btn.disabled = false;
+  }
 }
 
 function getAuthEmailErrorMessage(error) {
@@ -471,6 +487,7 @@ async function handleLogin(event) {
 
   try {
     authSubmissionInProgress = true;
+    setFormBusy(loginSubmitBtn, true);
     clearRecentRedirectTarget();
     try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
 
@@ -508,6 +525,7 @@ async function handleLogin(event) {
     setMessage(loginError, error.message || "Login failed. Please try again.");
   } finally {
     authSubmissionInProgress = false;
+    setFormBusy(loginSubmitBtn, false);
   }
 }
 
@@ -530,6 +548,7 @@ async function handleMfaChallenge(event) {
 
   try {
     authSubmissionInProgress = true;
+    setFormBusy(mfaSubmitBtn, true);
 
     const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
     if (factorError) throw factorError;
@@ -557,6 +576,7 @@ async function handleMfaChallenge(event) {
     setMessage(mfaError, error.message || "Two-factor verification failed. Please try again.");
   } finally {
     authSubmissionInProgress = false;
+    setFormBusy(mfaSubmitBtn, false);
   }
 }
 
@@ -570,6 +590,7 @@ async function handleBackupCodeChallenge() {
 
   try {
     authSubmissionInProgress = true;
+    setFormBusy(mfaSubmitBtn, true);
     const session = await getSession();
     if (!session) throw new Error("No active session found. Please sign in again.");
 
@@ -600,6 +621,7 @@ async function handleBackupCodeChallenge() {
     setMessage(mfaError, error.message || "Backup code verification failed. Please try again.");
   } finally {
     authSubmissionInProgress = false;
+    setFormBusy(mfaSubmitBtn, false);
   }
 }
 
@@ -642,12 +664,15 @@ async function handleResetPassword(event) {
   }
 
   try {
+    setFormBusy(resetSubmitBtn, true);
     await updateUserPassword(newPassword);
     setMessage(resetSuccess, "Password updated successfully. Redirecting to login\u2026");
     resetPasswordForm.reset();
     setTimeout(() => { window.location.href = "/auth"; }, 1500);
   } catch (error) {
     setMessage(resetError, error.message || "Unable to update password. Please try again.");
+  } finally {
+    setFormBusy(resetSubmitBtn, false);
   }
 }
 
@@ -693,6 +718,7 @@ async function handleSignup(event) {
 
   try {
     authSubmissionInProgress = true;
+    setFormBusy(signupSubmitBtn, true);
     autoRedirectSuppressed = false;
     const result = await signUpWithEmail({ email, password, username, referralCode });
 
@@ -716,6 +742,7 @@ async function handleSignup(event) {
     setMessage(signupError, error.message || "Signup failed. Please try again.");
   } finally {
     authSubmissionInProgress = false;
+    setFormBusy(signupSubmitBtn, false);
   }
 }
 

@@ -1,4 +1,4 @@
-import { getSession, onAuthStateChange, signOut } from "./supabase-client.js";
+import { getSession, isAdmin, onAuthStateChange, signOut } from "./supabase-client.js";
 
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;
@@ -57,6 +57,17 @@ function setLogoutVisibility(session) {
   logoutLink.style.display = session ? "block" : "none";
   const divider = logoutLink.closest(".account-dropdown")?.querySelector(".dropdown-divider");
   if (divider) divider.style.display = session ? "block" : "none";
+}
+
+async function setAdminLinkVisibility(session) {
+  const adminLink = byId("nav-admin-link");
+  if (!adminLink) return;
+  if (!session) {
+    adminLink.style.display = "none";
+    return;
+  }
+  const admin = await isAdmin();
+  adminLink.style.display = admin ? "block" : "none";
 }
 
 function setAccountTooltip(session) {
@@ -167,12 +178,14 @@ async function initNavAuth() {
       setManageLink(session);
       setLogoutVisibility(session);
       setAccountTooltip(session);
+      setAdminLinkVisibility(session);
     } catch (error) {
       console.error("Unable to refresh nav auth session.", error);
       currentSessionRef.value = null;
       setManageLink(null);
       setLogoutVisibility(null);
       setAccountTooltip(null);
+      setAdminLinkVisibility(null);
     }
   };
 
@@ -188,6 +201,7 @@ async function initNavAuth() {
     setManageLink(session);
     setLogoutVisibility(session);
     setAccountTooltip(session);
+    setAdminLinkVisibility(session);
     if (!session) closeDropdown();
   });
 }
