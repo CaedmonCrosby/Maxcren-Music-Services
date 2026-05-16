@@ -974,11 +974,7 @@ function renderRequestList(requests) {
     historyLink.href = `#request-row-${request.id}`;
     historyLink.textContent = "View in history";
 
-    const notification = document.createElement("span");
-    notification.className = "muted";
-    notification.textContent = request.notify_by_email ? "Email updates on" : "Portal updates only";
-
-    actions.append(historyLink, createRequestAttachmentControls(request), notification);
+    actions.append(historyLink, createRequestAttachmentControls(request));
 
     if (benefitPills) {
       item.append(header, benefitPills, description, actions);
@@ -1205,21 +1201,16 @@ async function loadProfile() {
   if (elements.profileForm) {
     elements.profileForm.full_name.value = profile?.full_name || "";
     elements.profileForm.username.value = profile?.username || "";
-    elements.profileForm.preferred_contact.value = profile?.preferred_contact || "email";
     elements.profileForm.notify_by_email.checked = profile?.notify_by_email !== false;
   }
 
-  state.requestNotifyByEmailDefault = profile?.notify_by_email !== false;
-  if (elements.ticketNotifyByEmail) {
-    elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
-  }
+  state.requestNotifyByEmailDefault = true;
 
   if (elements.accountSummaryName) {
     elements.accountSummaryName.textContent = profile?.username || fallbackUsername;
   }
   if (elements.accountSummaryContact) {
-    const raw = profile?.preferred_contact || "email";
-    elements.accountSummaryContact.textContent = raw.charAt(0).toUpperCase() + raw.slice(1);
+    elements.accountSummaryContact.textContent = "Email";
   }
   if (elements.accountSummaryAlerts) {
     elements.accountSummaryAlerts.textContent = profile?.notify_by_email !== false ? "Enabled" : "Disabled";
@@ -1404,11 +1395,21 @@ async function handleTicketSubmit(event) {
   const title = String(formData.get("title") || "").trim();
   const category = String(formData.get("category") || "").trim();
   const description = String(formData.get("description") || "").trim();
-  const notifyByEmail = formData.get("notify_by_email") === "on";
+  const notifyByEmail = true;
   const file = elements.ticketAttachment?.files?.[0] || null;
 
   if (!title || !category || !description) {
     setFeedback(elements.ticketFeedback, "Title, category, and description are required.", true);
+    return;
+  }
+
+  if (title.length > 200) {
+    setFeedback(elements.ticketFeedback, "Title must be 200 characters or fewer.", true);
+    return;
+  }
+
+  if (description.length > 5000) {
+    setFeedback(elements.ticketFeedback, "Description must be 5000 characters or fewer.", true);
     return;
   }
 
@@ -1466,9 +1467,6 @@ async function handleTicketSubmit(event) {
     }
 
     elements.ticketForm.reset();
-    if (elements.ticketNotifyByEmail) {
-      elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
-    }
     setFeedback(elements.ticketFeedback, "Request submitted. Your history and status summary have been updated.");
     await loadRequests();
   } catch (error) {
@@ -1487,8 +1485,6 @@ async function handleProfileSave(event) {
 
   const submitButton = elements.profileForm.querySelector('button[type="submit"]');
   const formData = new FormData(elements.profileForm);
-  const preferredContact = String(formData.get("preferred_contact") || "email").trim();
-  const allowedContacts = new Set(["email", "email_portal", "portal"]);
 
   try {
     setButtonLoading(submitButton, true, "Save profile", "Saving...");
@@ -1496,7 +1492,6 @@ async function handleProfileSave(event) {
     await upsertProfile(state.currentUser.id, {
       full_name: String(formData.get("full_name") || "").trim() || null,
       username: String(formData.get("username") || "").trim() || null,
-      preferred_contact: allowedContacts.has(preferredContact) ? preferredContact : "email",
       notify_by_email: formData.get("notify_by_email") === "on",
     });
 
@@ -1934,6 +1929,14 @@ async function init() {
   if (!session) return;
 
   state.currentUser = session.user;
+
+  try {
+    if (sessionStorage.getItem('signup:referral-failed')) {
+      sessionStorage.removeItem('signup:referral-failed');
+      setFeedback(elements.profileFeedback, "Your referral code could not be applied automatically. Contact support to have it credited.", false);
+    }
+  } catch { /* ignore */ }
+
   setNotesState([], "cloud");
   renderNotes();
 

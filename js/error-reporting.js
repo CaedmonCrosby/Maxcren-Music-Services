@@ -138,7 +138,7 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
 
   const reportButton = document.createElement("button");
   reportButton.type = "button";
-  reportButton.textContent = "Report error";
+  reportButton.textContent = window.i18n?.t("error_reporting.report_button", "Report error") ?? "Report error";
   reportButton.setAttribute("aria-label", "Report this error");
   reportButton.style.display = "inline-flex";
   reportButton.style.alignItems = "center";
@@ -169,7 +169,7 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
     inlineStatus.classList.remove("error");
     inlineStatus.textContent = "Reporting...";
     reportButton.disabled = true;
-    reportButton.textContent = "Reporting...";
+    reportButton.textContent = window.i18n?.t("error_reporting.reporting", "Reporting...") ?? "Reporting...";
 
     try {
       await submitFeedback({
@@ -183,11 +183,11 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
         },
       });
 
-      reportButton.textContent = "Reported";
+      reportButton.textContent = window.i18n?.t("error_reporting.reported", "Reported") ?? "Reported";
       inlineStatus.textContent = "Thanks. The issue was sent.";
     } catch (error) {
       reportButton.disabled = false;
-      reportButton.textContent = "Report error";
+      reportButton.textContent = window.i18n?.t("error_reporting.report_button", "Report error") ?? "Report error";
       inlineStatus.textContent = error?.message || "Unable to report right now.";
       inlineStatus.classList.add("error");
     }

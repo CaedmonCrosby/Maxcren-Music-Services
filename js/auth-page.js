@@ -729,13 +729,19 @@ async function handleSignup(event) {
     }
 
     if (result.session) {
+      if (result.referralFailed) {
+        try { sessionStorage.setItem('signup:referral-failed', '1'); } catch { /* ignore */ }
+      }
       await continueAfterPrimarySignIn(result.session);
       return;
     }
 
-    const verificationMessage = result.verificationEmailSent
+    let verificationMessage = result.verificationEmailSent
       ? "Account created. We sent a verification email. Check inbox/spam, then log in after confirming."
       : "Account created. Check your email to confirm your account, then log in. If you do not get a message, check spam and verify your inbox in Supabase Auth settings.";
+    if (result.referralFailed) {
+      verificationMessage += " Note: your referral code could not be applied automatically. Contact support to have it credited.";
+    }
     setMessage(signupSuccess, verificationMessage);
     signupForm.reset();
   } catch (error) {

@@ -12,18 +12,6 @@
  * layer in front of the real data boundary.
  */
 
-const SUPABASE_URL = (
-  // @ts-ignore - Deno is available in Netlify Edge Functions
-  Deno.env.get("SUPABASE_URL") || "https://dqrrtrndszmeyggxvxfj.supabase.co"
-).replace(/\/$/, "");
-
-const SUPABASE_ANON_KEY =
-  // @ts-ignore - Deno is available in Netlify Edge Functions
-  Deno.env.get("SUPABASE_ANON_KEY") ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcnJ0cm5kc3ptZXlnZ3h2eGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyNzc0MjMsImV4cCI6MjA4ODg1MzQyM30.BEv8wsNRysKqGEVakGxjFb-GlpDjSMte3BxvJPwm8_U";
-
-const AUTH_USER_ENDPOINT = `${SUPABASE_URL}/auth/v1/user`; // kept for reference
-
 function getCookie(cookieHeader: string, name: string): string | null {
   const match = cookieHeader.match(
     new RegExp(`(?:^|;\\s*)${name}=([^;]*)`)

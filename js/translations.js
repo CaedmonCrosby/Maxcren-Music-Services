@@ -500,7 +500,7 @@
     return Object.entries(vars).reduce(
       (resolved, [token, value]) => resolved.replaceAll(`{${token}}`, value == null ? "" : String(value)),
       text
-    );
+    ).replace(/\{[^}]+\}/g, "");
   }
 
   function resolveInlineTranslation(key, fallbackText) {

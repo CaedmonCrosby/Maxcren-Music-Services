@@ -772,6 +772,23 @@ async function getStorageUsage(userId) {
   }
 }
 
+function showFormError(form, message) {
+  let errorEl = form.querySelector(".form-submit-error");
+  if (!errorEl) {
+    errorEl = document.createElement("p");
+    errorEl.className = "form-submit-error feedback error";
+    errorEl.setAttribute("role", "alert");
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.insertAdjacentElement("afterend", errorEl);
+    } else {
+      form.appendChild(errorEl);
+    }
+  }
+  errorEl.textContent = message;
+  errorEl.style.display = message ? "" : "none";
+}
+
 export function initPublicRequestSubmission(config) {
   const form = document.querySelector(config.formSelector);
   if (!form) return;
@@ -860,126 +877,131 @@ export function initPublicRequestSubmission(config) {
   }
 
   form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
     if (form.dataset.portalSynced === "1") {
       return;
     }
-
-    event.preventDefault();
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    const session = await getSession();
-    if (!session?.user?.id) {
-      const next = encodeURIComponent(buildNextPath());
-      window.location.href = `/auth?next=${next}`;
-      return;
-    }
-
-    // Validate files before submission
-    const files = fileInput ? Array.from(fileInput.files) : [];
-    const validation = fileInput
-      ? await runCurrentFileValidation()
-      : validateFiles(files, "");
-    if (!validation.valid) {
-      alert(`${t("public_request.validation.fix_file_errors", "Please fix the file errors before submitting:")}\n${validation.errors.join("\n")}`);
-      return;
-    }
+    form.dataset.portalSynced = "1";
 
     try {
-      setSubmitState(form, true);
-
-      const formData = new FormData(form);
-      const title = config.buildTitle(formData);
-      const description = config.buildDescription(formData);
-      const notifyByEmail = config.notifyByEmail !== false;
-
-      const fileInput = config.fileInputSelector
-        ? form.querySelector(config.fileInputSelector)
-        : null;
-      const files = fileInput?.files ? Array.from(fileInput.files) : [];
-
-      if (typeof config.beforeUpload === "function") {
-        await config.beforeUpload({
-          form,
-          formData,
-          session,
-          title,
-          description,
-          notifyByEmail,
-          files,
-          t,
-        });
-      }
-
-      const generatedAttachments = typeof config.buildAttachments === "function"
-        ? await config.buildAttachments(formData, form)
-        : [];
-      const extraFiles = Array.isArray(generatedAttachments)
-        ? generatedAttachments.filter(Boolean)
-        : [];
-      const attachmentPaths = await uploadAttachments(session.user.id, [...files, ...extraFiles]);
-
-      if (typeof config.onSubmit === "function") {
-        const result = await config.onSubmit({
-          form,
-          formData,
-          session,
-          title,
-          description,
-          notifyByEmail,
-          attachmentPaths,
-          createPortalRequest,
-          deleteAttachments,
-          t,
-        });
-
-        if (result?.redirectTo) {
-          window.location.href = result.redirectTo;
-          return;
-        }
-
-        setSubmitState(form, false);
+      if (!form.checkValidity()) {
+        form.reportValidity();
         return;
       }
 
-      let createdRequest;
-      try {
-        createdRequest = await createPortalRequest({
-          user_id: session.user.id,
-          title,
-          category: config.category,
-          description,
-          status: "pending_approval",
-          notify_by_email: notifyByEmail,
-          attachment_paths: attachmentPaths,
-        });
-      } catch (error) {
-        await deleteAttachments(attachmentPaths);
-        throw error;
+      const session = await getSession();
+      if (!session?.user?.id) {
+        const next = encodeURIComponent(buildNextPath());
+        window.location.href = `/auth?next=${next}`;
+        return;
       }
 
-      if (createdRequest?.id) {
-        try {
-          const { error: notifyError } = await supabase.functions.invoke("notify-new-submission", {
-            body: { request_id: createdRequest.id },
+      // Validate files before submission
+      const files = fileInput ? Array.from(fileInput.files) : [];
+      const validation = fileInput
+        ? await runCurrentFileValidation()
+        : validateFiles(files, "");
+      if (!validation.valid) {
+        showFormError(form, `${t("public_request.validation.fix_file_errors", "Please fix the file errors before submitting:")}\n${validation.errors.join("\n")}`);
+        return;
+      }
+
+      try {
+        setSubmitState(form, true);
+
+        const formData = new FormData(form);
+        const title = config.buildTitle(formData);
+        const description = config.buildDescription(formData);
+        const notifyByEmail = config.notifyByEmail !== false;
+
+        const fileInput = config.fileInputSelector
+          ? form.querySelector(config.fileInputSelector)
+          : null;
+        const files = fileInput?.files ? Array.from(fileInput.files) : [];
+
+        if (typeof config.beforeUpload === "function") {
+          await config.beforeUpload({
+            form,
+            formData,
+            session,
+            title,
+            description,
+            notifyByEmail,
+            files,
+            t,
+          });
+        }
+
+        const generatedAttachments = typeof config.buildAttachments === "function"
+          ? await config.buildAttachments(formData, form)
+          : [];
+        const extraFiles = Array.isArray(generatedAttachments)
+          ? generatedAttachments.filter(Boolean)
+          : [];
+        const attachmentPaths = await uploadAttachments(session.user.id, [...files, ...extraFiles]);
+
+        if (typeof config.onSubmit === "function") {
+          const result = await config.onSubmit({
+            form,
+            formData,
+            session,
+            title,
+            description,
+            notifyByEmail,
+            attachmentPaths,
+            createPortalRequest,
+            deleteAttachments,
+            t,
           });
 
-          if (notifyError) {
+          if (result?.redirectTo) {
+            window.location.href = result.redirectTo;
+            return;
+          }
+
+          setSubmitState(form, false);
+          return;
+        }
+
+        let createdRequest;
+        try {
+          createdRequest = await createPortalRequest({
+            user_id: session.user.id,
+            title,
+            category: config.category,
+            description,
+            status: "pending_approval",
+            notify_by_email: notifyByEmail,
+            attachment_paths: attachmentPaths,
+          });
+        } catch (error) {
+          await deleteAttachments(attachmentPaths);
+          throw error;
+        }
+
+        if (createdRequest?.id) {
+          try {
+            const { error: notifyError } = await supabase.functions.invoke("notify-new-submission", {
+              body: { request_id: createdRequest.id },
+            });
+
+            if (notifyError) {
+              console.warn("notify-new-submission failed:", notifyError);
+            }
+          } catch (notifyError) {
             console.warn("notify-new-submission failed:", notifyError);
           }
-        } catch (notifyError) {
-          console.warn("notify-new-submission failed:", notifyError);
         }
-      }
 
-      // Success - redirect to the protected dashboard entrypoint.
-      window.location.href = "/dashboard?success=submitted";
-    } catch (error) {
-      setSubmitState(form, false);
-      window.alert(error.message || t("public_request.submit.error", "Unable to submit right now. Please try again."));
+        // Success - redirect to the protected dashboard entrypoint.
+        window.location.href = "/dashboard?success=submitted";
+      } catch (error) {
+        setSubmitState(form, false);
+        showFormError(form, error.message || t("public_request.submit.error", "Unable to submit right now. Please try again."));
+      }
+    } finally {
+      form.dataset.portalSynced = "";
     }
   });
 }

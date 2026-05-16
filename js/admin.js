@@ -110,6 +110,21 @@ function setFeedback(message, options = {}) {
   });
 }
 
+async function openAdminFile(path, button) {
+  if (!path) return;
+  const idleLabel = button?.textContent || "Open";
+  if (button) { button.disabled = true; button.textContent = "Opening..."; }
+  try {
+    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60);
+    if (error) throw error;
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  } catch (err) {
+    setFeedback(`Unable to open file: ${err.message || "Unknown error."}`, { isError: true });
+  } finally {
+    if (button) { button.disabled = false; button.textContent = idleLabel; }
+  }
+}
+
 function normalizeAppearanceTheme(themePreference) {
   if (!themePreference || typeof themePreference !== "object") {
     return null;
@@ -334,8 +349,7 @@ function getRequestUserDisplay(item) {
 }
 
 function requestAllowsEmailUpdates(item) {
-  const preferredContact = String(item?.profile_preferred_contact || "email").trim() || "email";
-  return preferredContact !== "portal" && item?.profile_notify_by_email !== false;
+  return item?.profile_notify_by_email !== false;
 }
 
 function getNotificationSummary(item) {
@@ -875,13 +889,6 @@ function renderRequests(items) {
 
     checkpointCell.appendChild(controls);
 
-    const notifyCell = document.createElement("td");
-    const notifyPill = document.createElement("span");
-    const emailUpdatesEnabled = requestAllowsEmailUpdates(item);
-    notifyPill.className = `notify-pill ${emailUpdatesEnabled ? "on" : "off"}`;
-    notifyPill.textContent = emailUpdatesEnabled ? "Email updates on" : "Portal only";
-    notifyCell.appendChild(notifyPill);
-
     const createdCell = document.createElement("td");
     const createdStack = document.createElement("div");
     createdStack.className = "request-created";
@@ -903,7 +910,33 @@ function renderRequests(items) {
 
     createdCell.appendChild(createdStack);
 
-    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, notifyCell, createdCell);
+    const filesCell = document.createElement("td");
+    filesCell.className = "request-files";
+    const paths = Array.isArray(item.attachment_paths)
+      ? item.attachment_paths.filter(Boolean)
+      : [];
+    if (paths.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "request-empty";
+      empty.textContent = "None";
+      filesCell.appendChild(empty);
+    } else {
+      const stack = document.createElement("div");
+      stack.className = "file-button-stack";
+      paths.forEach((path, index) => {
+        const fileName = path.split("/").pop() || `File ${index + 1}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "text-button open-file-btn";
+        btn.textContent = fileName;
+        btn.title = path;
+        btn.addEventListener("click", () => openAdminFile(path, btn));
+        stack.appendChild(btn);
+      });
+      filesCell.appendChild(stack);
+    }
+
+    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, filesCell, createdCell);
 
     requestsBody.appendChild(row);
   });
@@ -1137,7 +1170,7 @@ async function fetchAdminRequests() {
 
   const fallbackResult = await supabase
     .from("service_requests")
-    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at")
+    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, attachment_paths")
     .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
     .order("created_at", { ascending: false })
     .limit(150);
@@ -1168,7 +1201,7 @@ async function hydrateRequestDescriptions(requests) {
 
   const { data, error } = await supabase
     .from("service_requests")
-    .select("id, description")
+    .select("id, description, attachment_paths")
     .in("id", requestIds);
 
   if (error) {
@@ -1176,9 +1209,11 @@ async function hydrateRequestDescriptions(requests) {
   }
 
   const descriptionsById = new Map((data || []).map((item) => [Number(item.id), item.description || ""]));
+  const attachmentsById = new Map((data || []).map((item) => [Number(item.id), item.attachment_paths || []]));
   return (requests || []).map((item) => ({
     ...item,
     description: descriptionsById.get(Number(item.id)) || item.description || "",
+    attachment_paths: attachmentsById.get(Number(item.id)) ?? item.attachment_paths ?? [],
   }));
 }
 

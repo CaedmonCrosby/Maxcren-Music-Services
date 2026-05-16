@@ -1,6 +1,8 @@
 -- Fix get_admin_requests() return types to match the live query exactly.
 -- Safe to run in Supabase SQL Editor after schema changes.
 
+drop function if exists public.get_admin_requests();
+
 create or replace function public.get_admin_requests()
 returns table(
   id bigint,
@@ -11,7 +13,8 @@ returns table(
   status text,
   notify_by_email boolean,
   current_checkpoint integer,
-  created_at timestamptz
+  created_at timestamptz,
+  attachment_paths text[]
 )
 language plpgsql
 security definer
@@ -32,7 +35,8 @@ begin
     sr.status::text,
     sr.notify_by_email::boolean,
     sr.current_checkpoint::integer,
-    sr.created_at::timestamptz
+    sr.created_at::timestamptz,
+    ARRAY(SELECT jsonb_array_elements_text(sr.attachment_paths)) AS attachment_paths
   from public.service_requests sr
   left join auth.users au on au.id = sr.user_id
   order by sr.created_at desc

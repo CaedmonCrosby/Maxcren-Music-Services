@@ -13,6 +13,15 @@ import {
 } from "./supabase-client.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const emailDisplay = document.getElementById("email-display");
 const billingEmail = document.getElementById("billing-email");
 const billingPrimaryMethod = document.getElementById("billing-primary-method");
@@ -64,6 +73,10 @@ const resetThemeBtn = document.getElementById("reset-theme-btn");
 const appearanceFeedback = document.getElementById("appearance-feedback");
 const deleteAccountBtn = document.getElementById("delete-account-btn");
 const signOutBtn = document.getElementById("sign-out-btn");
+
+const profileForm = document.getElementById("profile-form");
+const profileSaveBtn = document.getElementById("profile-save-btn");
+const profileFeedback = document.getElementById("profile-feedback");
 
 const deleteModal = document.getElementById("delete-modal");
 const confirmEmailInput = document.getElementById("confirm-email");
@@ -846,6 +859,45 @@ async function loadAccountOverview(session) {
   }
 }
 
+async function loadProfileSection(userId) {
+  if (!profileForm) return;
+  try {
+    const profile = await getProfile(userId);
+    const fullNameInput = profileForm.elements.namedItem("full_name");
+    const usernameInput = profileForm.elements.namedItem("username");
+    const preferredContactInput = profileForm.elements.namedItem("preferred_contact");
+    if (fullNameInput) fullNameInput.value = profile?.full_name || "";
+    if (usernameInput) usernameInput.value = profile?.username || "";
+    if (preferredContactInput) preferredContactInput.value = profile?.preferred_contact || "email";
+  } catch (error) {
+    console.error("Error loading profile section:", error);
+  }
+}
+
+async function handleProfileSave(event) {
+  event.preventDefault();
+  if (!profileForm || !currentUserId) return;
+  setFeedback(profileFeedback, "", "success");
+  const saveBtn = profileSaveBtn;
+  const originalText = saveBtn?.textContent || "Save Profile";
+  try {
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
+    const formData = new FormData(profileForm);
+    const allowedContacts = new Set(["email", "email_portal", "portal"]);
+    const preferredContact = String(formData.get("preferred_contact") || "email").trim();
+    await upsertProfile(currentUserId, {
+      full_name: String(formData.get("full_name") || "").trim() || null,
+      username: String(formData.get("username") || "").trim() || null,
+      preferred_contact: allowedContacts.has(preferredContact) ? preferredContact : "email",
+    });
+    setFeedback(profileFeedback, "Profile updated.", "success");
+  } catch (error) {
+    setFeedback(profileFeedback, error.message || "Unable to save profile.", "error");
+  } finally {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = originalText; }
+  }
+}
+
 async function loadCommunicationPreferences(userId) {
   try {
     // Load newsletter subscription status
@@ -1104,8 +1156,8 @@ async function loadReferralHistory(userId) {
     tbody.innerHTML = history.map(item => `
       <tr>
         <td>${new Date(item.used_at).toLocaleDateString()}</td>
-        <td>${usernameById.get(item.referred_user_id) || 'Unknown'}</td>
-        <td>${formatReferralStatus(item.status)}</td>
+        <td>${esc(usernameById.get(item.referred_user_id) || 'Unknown')}</td>
+        <td>${esc(formatReferralStatus(item.status))}</td>
         <td>${item.status === 'completed' ? `$${Number(item.commission_amount || 0).toFixed(2)}` : '-'}</td>
       </tr>
     `).join('');
@@ -1135,8 +1187,8 @@ async function loadLeaderboard() {
     leaderboardEl.innerHTML = leaders.map((leader, index) => `
       <div class="leaderboard-item">
         <span class="rank">#${index + 1}</span>
-        <span class="name">${leader.username || 'Anonymous'}</span>
-        <span class="count">${leader.referral_count || 0} referrals</span>
+        <span class="name">${esc(leader.username || 'Anonymous')}</span>
+        <span class="count">${Number(leader.referral_count || 0)} referrals</span>
       </div>
     `).join('');
   } catch (error) {
@@ -1370,7 +1422,7 @@ async function deleteAccount() {
     const userId = session.user.id;
 
     // Call the delete-user edge function with authorization
-    const response = await fetch("/.netlify/functions/delete-user", {
+    const response = await fetch("/api/delete-user", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -1667,6 +1719,7 @@ async function init() {
     loadSubscriptionStatus({ sessionId: returnedSessionId }),
     loadCommunicationPreferences(userId),
     loadHistorySnapshot(userId),
+    loadProfileSection(userId),
   ]);
 
   handleAccountReturnState();
@@ -1684,6 +1737,7 @@ async function init() {
     if (e.key === "Enter") handlePasswordUpdate();
   });
 
+  profileForm?.addEventListener("submit", handleProfileSave);
   updatePreferencesBtn.addEventListener("click", () => updateCommunicationPreferences(userId));
   exportDataBtn.addEventListener("click", () => exportUserData(userId));
 

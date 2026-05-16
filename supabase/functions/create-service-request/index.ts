@@ -267,7 +267,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const authHeader = request.headers.get("Authorization") || "";
-    const jwt = authHeader.replace("Bearer ", "").trim();
+    const jwt = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() || "";
 
     if (!jwt) {
       return jsonResponse({ error: "Missing bearer token." }, 401);

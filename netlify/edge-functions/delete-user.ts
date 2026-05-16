@@ -15,12 +15,13 @@ export default async (request: Request) => {
 
   try {
     // @ts-ignore - Deno is available in Netlify Edge Functions
-    const supabase = createClient(
-      // @ts-ignore
-      Deno.env.get("SUPABASE_URL")!,
-      // @ts-ignore
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    // @ts-ignore
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // @ts-ignore
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     const authorization = request.headers.get("authorization") || "";
     const bearerMatch = authorization.match(/^Bearer\s+(.+)$/i);
@@ -32,9 +33,22 @@ export default async (request: Request) => {
 
     const payload = await request.json().catch(() => null);
     const userId = String(payload?.userId || "").trim();
+    const email = String(payload?.email || "").trim();
+    const password = String(payload?.password || "");
 
     if (!userId) {
       return jsonResponse({ error: "User ID required" }, 400);
+    }
+
+    if (!email || !password) {
+      return jsonResponse({ error: "Email and password are required to confirm deletion" }, 400);
+    }
+
+    // Re-authenticate the user with their password before allowing deletion
+    const userClient = createClient(supabaseUrl, anonKey);
+    const { error: signInError } = await userClient.auth.signInWithPassword({ email, password });
+    if (signInError) {
+      return jsonResponse({ error: "Incorrect password. Account deletion requires your current password." }, 401);
     }
 
     const { data: tokenUserData, error: tokenUserError } = await supabase.auth.getUser(accessToken);
@@ -50,7 +64,7 @@ export default async (request: Request) => {
     const { error } = await supabase.auth.admin.deleteUser(userId);
 
     if (error) {
-      return jsonResponse({ error: error.message }, 400);
+      return jsonResponse({ error: "Unable to delete account. Please try again or contact support." }, 500);
     }
 
     return jsonResponse({ success: true }, 200);

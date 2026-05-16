@@ -299,7 +299,14 @@ async function fetchPaymentSession() {
   });
 
   if (error) {
-    throw error;
+    let errorBody = null;
+    try { errorBody = await error.context?.json?.(); } catch { /* ignore */ }
+    const expiredError = new Error(errorBody?.error || error.message || "Unable to load payment session.");
+    if (errorBody?.expired) {
+      expiredError.expired = true;
+      expiredError.redirectUrl = errorBody.redirect_url || null;
+    }
+    throw expiredError;
   }
 
   if (!data?.payment_session) {
@@ -477,7 +484,9 @@ async function loadCheckoutSession({ refreshNotice = false } = {}) {
     setStatusPill("Unavailable", "error");
     setElementStatus("");
     setBanner(error.message || "Unable to load the payment draft.", "error");
-    showFallbackActions("/dashboard", "Go to dashboard", "/mixing-mastering", "Back to request page");
+    const secondaryHref = error.redirectUrl || "/mixing-mastering";
+    const secondaryLabel = error.expired ? "Start a new request" : "Back to request page";
+    showFallbackActions("/dashboard", "Go to dashboard", secondaryHref, secondaryLabel);
   } finally {
     state.busy = false;
     updateButtons();

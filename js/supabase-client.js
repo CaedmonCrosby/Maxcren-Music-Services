@@ -116,26 +116,38 @@ export async function getSession() {
   return session;
 }
 
+let bootstrapPromise = null;
+
 async function waitForSessionBootstrap(timeoutMs = 2000) {
-  const startedAt = Date.now();
+  if (bootstrapPromise) return bootstrapPromise;
 
-  while (Date.now() - startedAt < timeoutMs) {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
+  bootstrapPromise = (async () => {
+    const startedAt = Date.now();
 
-    if (data.session) {
-      syncAccessTokenCookie(data.session);
-      return data.session;
+    while (Date.now() - startedAt < timeoutMs) {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+
+      if (data.session) {
+        syncAccessTokenCookie(data.session);
+        return data.session;
+      }
+
+      if (!hasFreshAccessTokenCookie()) {
+        return null;
+      }
+
+      await new Promise((resolve) => window.setTimeout(resolve, 100));
     }
 
-    if (!hasFreshAccessTokenCookie()) {
-      return null;
-    }
+    return null;
+  })();
 
-    await new Promise((resolve) => window.setTimeout(resolve, 100));
+  try {
+    return await bootstrapPromise;
+  } finally {
+    bootstrapPromise = null;
   }
-
-  return null;
 }
 
 export async function requireAuth(redirectTo = "/auth") {
@@ -232,6 +244,7 @@ export async function signUpWithEmail({ email, password, username, referralCode 
   }
 
   // Process referral if code provided
+  let referralFailed = false;
   if (referralCode && data?.user?.id) {
     try {
       await supabase.rpc('process_referral_signup', {
@@ -240,7 +253,7 @@ export async function signUpWithEmail({ email, password, username, referralCode 
       });
     } catch (referralError) {
       console.warn('Referral processing failed:', referralError);
-      // Don't fail signup if referral fails
+      referralFailed = true;
     }
   }
 
@@ -254,6 +267,7 @@ export async function signUpWithEmail({ email, password, username, referralCode 
   return {
     ...data,
     verificationEmailSent,
+    referralFailed,
   };
 }
 

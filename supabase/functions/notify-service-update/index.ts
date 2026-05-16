@@ -288,16 +288,14 @@ Deno.serve(async (request: Request) => {
     const userEmail = await resolveUserEmail(requestRow.user_id);
     const profile = await resolveProfile(requestRow.user_id);
 
-    const preferredContact = profile?.preferred_contact || "email";
     const profileAllowsEmail = profile?.notify_by_email !== false;
     const isProgressUpdate = payload.type === "progress_update";
     const dashboardUrl = getDashboardUrl();
     const statusLabel = formatStatusLabel(payload.status);
     const categoryLabel = formatCategoryLabel(requestRow.category);
 
-    // Respect the preferred_contact setting from the user's profile
     let channel: "email" | "portal" = "portal";
-    if (!isProgressUpdate && preferredContact !== "portal" && profileAllowsEmail) {
+    if (!isProgressUpdate && profileAllowsEmail) {
       channel = "email";
     }
     let deliveryStatus: "queued" | "sent" | "failed" = channel === "portal" ? "sent" : "queued";
