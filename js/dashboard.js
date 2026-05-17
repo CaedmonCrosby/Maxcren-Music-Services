@@ -514,7 +514,9 @@ function buildRequestBenefitPills(request) {
 }
 
 function getStatusLabel(status) {
-  return STATUS_META[status]?.label || status || "Unknown";
+  return STATUS_META[status]?.label
+    || String(status || "").split("_").filter(Boolean).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" ")
+    || "Unknown";
 }
 
 function getLocalNotesStorageKey() {
@@ -932,7 +934,7 @@ function renderRequestList(requests) {
   requests.forEach((request) => {
     const item = document.createElement("article");
     item.className = "request-item";
-    item.setAttribute("aria-label", `Request: ${request.title}, status: ${request.status.replace(/_/g, " ")}`);
+    item.setAttribute("aria-label", `Request: ${request.title}, status: ${getStatusLabel(request.status)}`);
 
     const header = document.createElement("div");
     header.className = "request-item-header";

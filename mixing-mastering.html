@@ -2248,6 +2248,7 @@
               <div class="form-group">
                 <label for="file-upload">Upload Audio Files *</label>
                 <input type="file" id="file-upload" name="file-upload" multiple required accept=".wav,.aiff,.aif,.aifc">
+                <ul id="file-upload-list" aria-label="Selected files" style="list-style:none;padding:0;margin:0.5rem 0 0;"></ul>
                 <small id="file-upload-guidance">Upload WAV or AIFF exports only. Files must be 24-bit PCM or 32-bit float at 44.1 kHz or higher, and you can reopen the picker to add more files as needed.</small>
               </div>
             </div>
@@ -3056,12 +3057,45 @@
       document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    const fileUploadList = document.getElementById('file-upload-list');
+
+    function renderFileList() {
+      if (!fileUploadList || !audioFilesInput) return;
+      fileUploadList.replaceChildren();
+      const files = Array.from(audioFilesInput.files || []);
+      files.forEach((file, index) => {
+        const li = document.createElement('li');
+        li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.3rem 0;font-size:0.85rem;color:var(--text-soft);border-bottom:1px solid rgba(255,255,255,0.06);';
+        const name = document.createElement('span');
+        name.textContent = file.name;
+        name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;';
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = '×';
+        removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+        removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#e05);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
+        removeBtn.addEventListener('click', () => {
+          const dt = new DataTransfer();
+          Array.from(audioFilesInput.files).forEach((f, i) => {
+            if (i !== index) dt.items.add(f);
+          });
+          audioFilesInput.files = dt.files;
+          renderFileList();
+          runFileValidation();
+          updateMixingSummary();
+        });
+        li.append(name, removeBtn);
+        fileUploadList.appendChild(li);
+      });
+    }
+
     trackCountSelect?.addEventListener('change', () => {
       updatePlanAvailability();
       runFileValidation();
       updateMixingSummary();
     });
     audioFilesInput?.addEventListener('change', () => {
+      renderFileList();
       runFileValidation();
       updateMixingSummary();
     });

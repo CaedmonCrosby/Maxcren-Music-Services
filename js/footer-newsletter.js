@@ -150,6 +150,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  emailInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!inFlight) {
+        newsletterForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      }
+    }
+  });
+
   newsletterForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (inFlight) return;

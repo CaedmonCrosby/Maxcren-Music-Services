@@ -305,12 +305,24 @@ async function fetchPaymentSession() {
   if (error) {
     let errorBody = null;
     try { errorBody = await error.context?.json?.(); } catch { /* ignore */ }
-    const expiredError = new Error(errorBody?.error || error.message || "Unable to load payment session.");
-    if (errorBody?.expired) {
-      expiredError.expired = true;
-      expiredError.redirectUrl = errorBody.redirect_url || null;
+    const rawMessage = String(errorBody?.error || error.message || "");
+    const normalizedMessage = rawMessage.toLowerCase();
+    let friendlyMessage;
+    if (
+      normalizedMessage.includes("failed to send a request to the edge function") ||
+      normalizedMessage.includes("functionsfetcherror") ||
+      normalizedMessage.includes("failed to fetch")
+    ) {
+      friendlyMessage = "The payment service is temporarily unavailable. Please refresh and try again, or contact support if the issue persists.";
+    } else {
+      friendlyMessage = rawMessage || "Unable to load payment session.";
     }
-    throw expiredError;
+    const sessionError = new Error(friendlyMessage);
+    if (errorBody?.expired) {
+      sessionError.expired = true;
+      sessionError.redirectUrl = errorBody.redirect_url || null;
+    }
+    throw sessionError;
   }
 
   if (!data?.payment_session) {

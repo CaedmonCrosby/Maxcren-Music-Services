@@ -1952,6 +1952,7 @@
               <div class="form-group">
                 <label for="file-upload">Upload Copyright Files *</label>
                 <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.jpg,.jpeg,.png,.pdf">
+                <ul id="file-upload-list" aria-label="Selected files" style="list-style:none;padding:0;margin:0.5rem 0 0;"></ul>
                 <small>Upload MP3 files for sound recordings. Upload JPG, JPEG, PNG, or PDF files for composition materials that should match the eCO deposit. For GRUW, upload a separate file for each work/title.</small>
               </div>
             </div>
@@ -2008,7 +2009,60 @@
                   <input type="text" id="client-street" name="client-street" required placeholder="Street Address">
                   <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
                     <input type="text" id="client-city" name="client-city" required placeholder="City">
-                    <input type="text" id="client-state" name="client-state" required placeholder="State">
+                    <select id="client-state" name="client-state" required>
+                      <option value="">State</option>
+                      <option value="Alabama">Alabama</option>
+                      <option value="Alaska">Alaska</option>
+                      <option value="Arizona">Arizona</option>
+                      <option value="Arkansas">Arkansas</option>
+                      <option value="California">California</option>
+                      <option value="Colorado">Colorado</option>
+                      <option value="Connecticut">Connecticut</option>
+                      <option value="Delaware">Delaware</option>
+                      <option value="Florida">Florida</option>
+                      <option value="Georgia">Georgia</option>
+                      <option value="Hawaii">Hawaii</option>
+                      <option value="Idaho">Idaho</option>
+                      <option value="Illinois">Illinois</option>
+                      <option value="Indiana">Indiana</option>
+                      <option value="Iowa">Iowa</option>
+                      <option value="Kansas">Kansas</option>
+                      <option value="Kentucky">Kentucky</option>
+                      <option value="Louisiana">Louisiana</option>
+                      <option value="Maine">Maine</option>
+                      <option value="Maryland">Maryland</option>
+                      <option value="Massachusetts">Massachusetts</option>
+                      <option value="Michigan">Michigan</option>
+                      <option value="Minnesota">Minnesota</option>
+                      <option value="Mississippi">Mississippi</option>
+                      <option value="Missouri">Missouri</option>
+                      <option value="Montana">Montana</option>
+                      <option value="Nebraska">Nebraska</option>
+                      <option value="Nevada">Nevada</option>
+                      <option value="New Hampshire">New Hampshire</option>
+                      <option value="New Jersey">New Jersey</option>
+                      <option value="New Mexico">New Mexico</option>
+                      <option value="New York">New York</option>
+                      <option value="North Carolina">North Carolina</option>
+                      <option value="North Dakota">North Dakota</option>
+                      <option value="Ohio">Ohio</option>
+                      <option value="Oklahoma">Oklahoma</option>
+                      <option value="Oregon">Oregon</option>
+                      <option value="Pennsylvania">Pennsylvania</option>
+                      <option value="Rhode Island">Rhode Island</option>
+                      <option value="South Carolina">South Carolina</option>
+                      <option value="South Dakota">South Dakota</option>
+                      <option value="Tennessee">Tennessee</option>
+                      <option value="Texas">Texas</option>
+                      <option value="Utah">Utah</option>
+                      <option value="Vermont">Vermont</option>
+                      <option value="Virginia">Virginia</option>
+                      <option value="Washington">Washington</option>
+                      <option value="West Virginia">West Virginia</option>
+                      <option value="Wisconsin">Wisconsin</option>
+                      <option value="Wyoming">Wyoming</option>
+                      <option value="District of Columbia">District of Columbia</option>
+                    </select>
                     <input type="text" id="client-zip" name="client-zip" required placeholder="ZIP">
                   </div>
                 </div>
@@ -3496,7 +3550,41 @@
     runFileValidation();
     updateCopyrightSummary();
   });
+
+  const copyrightFileUploadList = document.getElementById('file-upload-list');
+
+  function renderCopyrightFileList() {
+    if (!copyrightFileUploadList || !copyrightFilesInput) return;
+    copyrightFileUploadList.replaceChildren();
+    const files = Array.from(copyrightFilesInput.files || []);
+    files.forEach((file, index) => {
+      const li = document.createElement('li');
+      li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.3rem 0;font-size:0.85rem;color:var(--text-soft);border-bottom:1px solid rgba(255,255,255,0.06);';
+      const name = document.createElement('span');
+      name.textContent = file.name;
+      name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;';
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.textContent = '×';
+      removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+      removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#e05);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
+      removeBtn.addEventListener('click', () => {
+        const dt = new DataTransfer();
+        Array.from(copyrightFilesInput.files).forEach((f, i) => {
+          if (i !== index) dt.items.add(f);
+        });
+        copyrightFilesInput.files = dt.files;
+        renderCopyrightFileList();
+        runFileValidation();
+        updateCopyrightSummary();
+      });
+      li.append(name, removeBtn);
+      copyrightFileUploadList.appendChild(li);
+    });
+  }
+
   copyrightFilesInput?.addEventListener('change', () => {
+    renderCopyrightFileList();
     runFileValidation();
     updateCopyrightSummary();
   });
