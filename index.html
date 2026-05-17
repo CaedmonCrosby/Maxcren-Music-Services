@@ -32,17 +32,60 @@
           "name": "Maxcren Music Services",
           "alternateName": "Maxcren",
           "url": "https://maxcren.com/",
-          "description": "Maxcren Music Services provides online mixing, mastering, and copyright registration support for independent artists.",
+          "description": "Maxcren Music Services provides professional online mixing, mastering, and U.S. copyright registration support for independent artists worldwide.",
           "email": "support@maxcren.com",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://maxcren.com/og-image-rect.png"
+            "url": "https://maxcren.com/og-image-rect.png",
+            "width": 1200,
+            "height": 630
           },
           "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "customer support",
             "email": "support@maxcren.com",
-            "url": "https://maxcren.com/FAQ"
+            "url": "https://maxcren.com/FAQ",
+            "availableLanguage": "English"
+          },
+          "knowsAbout": ["Audio mixing", "Music mastering", "Music copyright registration", "Music production", "Independent music releases"],
+          "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Maxcren Music Services catalog",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Master Only – online mastering",
+                  "url": "https://maxcren.com/mixing-mastering"
+                },
+                "price": "49",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Mix and Master",
+                  "url": "https://maxcren.com/mixing-mastering"
+                },
+                "price": "99",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Copyright registration support",
+                  "url": "https://maxcren.com/copyright"
+                },
+                "price": "99",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            ]
           }
         },
         {
@@ -54,32 +97,25 @@
           "inLanguage": "en-US",
           "publisher": {
             "@id": "https://maxcren.com/#organization"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://maxcren.com/FAQ?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
           }
         },
         {
-          "@type": "ItemList",
-          "@id": "https://maxcren.com/#services",
-          "name": "Maxcren Music Services offerings",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Mixing and mastering",
-              "url": "https://maxcren.com/mixing-mastering"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Copyright registration",
-              "url": "https://maxcren.com/copyright"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "Service FAQ",
-              "url": "https://maxcren.com/FAQ"
-            }
-          ]
+          "@type": "WebPage",
+          "@id": "https://maxcren.com/#webpage",
+          "url": "https://maxcren.com/",
+          "name": "Maxcren Music Services | Professional Mastering, Mixing & Copyright Filing",
+          "description": "Professional online mixing, mastering, and U.S. copyright registration for independent artists. Fixed-price singles starting at $49.",
+          "isPartOf": {"@id": "https://maxcren.com/#website"},
+          "about": {"@id": "https://maxcren.com/#organization"},
+          "inLanguage": "en-US"
         },
         {
           "@type": "Service",
@@ -91,9 +127,12 @@
           },
           "url": "https://maxcren.com/mixing-mastering",
           "description": "Fixed-price online mixing and mastering for independent artists with revision support and release-ready delivery.",
-          "audience": {
-            "@type": "Audience",
-            "audienceType": "Independent artists"
+          "offers": {
+            "@type": "AggregateOffer",
+            "priceCurrency": "USD",
+            "lowPrice": "49",
+            "highPrice": "99",
+            "offerCount": "2"
           },
           "areaServed": {
             "@type": "Place",
@@ -109,13 +148,16 @@
             "@id": "https://maxcren.com/#organization"
           },
           "url": "https://maxcren.com/copyright",
-          "description": "Administrative copyright registration support for songs, sound recordings, and album releases.",
-          "audience": {
-            "@type": "Audience",
-            "audienceType": "Independent artists"
+          "description": "Administrative copyright registration support for songs, sound recordings, and album releases filed with the U.S. Copyright Office. Government filing fees are included.",
+          "offers": {
+            "@type": "AggregateOffer",
+            "priceCurrency": "USD",
+            "lowPrice": "99",
+            "highPrice": "199",
+            "offerCount": "3"
           },
           "areaServed": {
-            "@type": "Place",
+            "@type": "Country",
             "name": "United States"
           }
         }

@@ -1,4 +1,4 @@
-import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js";
+import { getAdminAnalytics, getProfile, isAdmin, requireAuth, signOut, supabase } from "./supabase-client.js";
 import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
@@ -71,6 +71,8 @@ const kpiPending = document.getElementById("kpi-pending");
 const patternBody = document.getElementById("pattern-body");
 const notificationsBody = document.getElementById("notifications-body");
 const requestsBody = document.getElementById("admin-requests-body");
+const errorReportsList = document.getElementById("error-reports-list");
+const errorReportsBadge = document.getElementById("error-reports-badge");
 const adminFeedbackForm = document.getElementById("admin-feedback-popdown");
 const adminFeedbackMessage = document.getElementById("admin-feedback-message");
 const adminFeedbackShortcut = document.getElementById("admin-feedback-shortcut");
@@ -1292,14 +1294,83 @@ async function loadAdminAnalytics() {
   }
 }
 
+async function loadErrorReports() {
+  if (!errorReportsList) return;
+
+  const { data, error } = await supabase
+    .from("feedback_submissions")
+    .select("id, created_at, page, message, report_context, user_email")
+    .eq("kind", "issue")
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    errorReportsList.innerHTML = `<p class="muted" style="margin:0; font-size:0.875rem;">Failed to load: ${error.message}</p>`;
+    return;
+  }
+
+  const items = data || [];
+
+  if (errorReportsBadge) {
+    if (items.length > 0) {
+      errorReportsBadge.textContent = `${items.length} report${items.length === 1 ? "" : "s"}`;
+      errorReportsBadge.removeAttribute("hidden");
+    } else {
+      errorReportsBadge.setAttribute("hidden", "");
+    }
+  }
+
+  if (!items.length) {
+    errorReportsList.innerHTML = `<p class="muted" style="margin:0; font-size:0.875rem;">No error reports yet.</p>`;
+    return;
+  }
+
+  errorReportsList.replaceChildren();
+  for (const item of items) {
+    const card = document.createElement("div");
+    card.style.cssText = "border:1px solid rgba(255,45,85,0.3); border-radius:10px; padding:0.7rem 0.85rem; margin-bottom:0.55rem; background:rgba(255,45,85,0.07);";
+
+    const header = document.createElement("div");
+    header.style.cssText = "display:flex; align-items:flex-start; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;";
+
+    const meta = document.createElement("span");
+    meta.style.cssText = "font-size:0.78rem; color:var(--muted); line-height:1.4;";
+    const pageLabel = item.page ? ` · ${item.page}` : "";
+    const emailLabel = item.user_email ? ` · ${item.user_email}` : "";
+    meta.textContent = `${formatDate(item.created_at)}${pageLabel}${emailLabel}`;
+
+    const tag = document.createElement("span");
+    tag.style.cssText = "font-size:0.72rem; color:#ff6e7c; font-weight:700; white-space:nowrap; text-transform:uppercase; letter-spacing:0.05em;";
+    tag.textContent = "Error report";
+
+    header.append(meta, tag);
+
+    const msg = document.createElement("p");
+    msg.style.cssText = "margin:0; font-size:0.875rem; white-space:pre-line; line-height:1.5;";
+    msg.textContent = item.message;
+
+    card.append(header, msg);
+
+    const contextLines = item.report_context?.context_lines;
+    if (Array.isArray(contextLines) && contextLines.length > 0) {
+      const pre = document.createElement("pre");
+      pre.style.cssText = "margin:0.45rem 0 0; padding:0.45rem 0.7rem; font-size:0.74rem; background:rgba(0,0,0,0.22); border-radius:6px; overflow-x:auto; color:var(--muted); white-space:pre-wrap; word-break:break-word;";
+      pre.textContent = contextLines.join("\n");
+      card.appendChild(pre);
+    }
+
+    errorReportsList.appendChild(card);
+  }
+}
+
 async function loadRequestsAndNotifications() {
   const { data: { user: currentUser } } = await supabase.auth.getUser();
 
   let notifQuery = supabase
     .from("notification_events")
-    .select("service_request_id, channel, delivery_status, payload, sent_at")
+    .select("service_request_id, channel, delivery_status, payload, sent_at, service_requests!left(status)")
     .order("sent_at", { ascending: false })
-    .limit(100);
+    .limit(50);
 
   if (currentUser?.id) {
     notifQuery = notifQuery.neq("user_id", currentUser.id);
@@ -1308,6 +1379,7 @@ async function loadRequestsAndNotifications() {
   const [requestsResult, notificationsResult] = await Promise.allSettled([
     fetchAdminRequests(),
     notifQuery,
+    loadErrorReports(),
   ]);
 
   if (requestsResult.status === "fulfilled") {
@@ -1328,12 +1400,19 @@ async function loadRequestsAndNotifications() {
   }
 
   if (notificationsResult.status === "fulfilled") {
-    const { data: notifications, error: notificationError } = notificationsResult.value;
+    const { data: rawNotifications, error: notificationError } = notificationsResult.value;
     if (notificationError) {
       setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
       renderNotifications([]);
     } else {
-      renderNotifications(notifications || []);
+      const CLOSED = new Set(["completed", "cancelled"]);
+      const notifications = (rawNotifications || [])
+        .filter((n) => {
+          const reqStatus = n.service_requests?.status;
+          return !reqStatus || !CLOSED.has(reqStatus);
+        })
+        .map(({ service_requests: _sr, ...rest }) => rest);
+      renderNotifications(notifications);
     }
   } else {
     setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`);
@@ -1347,6 +1426,11 @@ async function init() {
   }
 
   window.MaxcrenFeedback?.initKindPickers?.(adminFeedbackForm || document);
+
+  document.getElementById("admin-logout-btn")?.addEventListener("click", async () => {
+    await signOut();
+    window.location.href = "/";
+  });
 
   adminFeedbackToggle?.addEventListener("click", () => {
     if (!adminFeedbackForm) return;

@@ -23,18 +23,29 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebPage",
+          "@id": "https://maxcren.com/copyright#webpage",
+          "url": "https://maxcren.com/copyright",
+          "name": "Music Copyright Registration Support | Maxcren Music Services",
+          "description": "Music copyright registration support for songs, sound recordings, and albums filed with the U.S. Copyright Office. Starting at $99 with government filing fees included.",
+          "isPartOf": {"@id": "https://maxcren.com/#website"},
+          "about": {"@id": "https://maxcren.com/copyright#service"},
+          "inLanguage": "en-US"
+        },
+        {
           "@type": "Service",
           "@id": "https://maxcren.com/copyright#service",
           "name": "Music copyright registration support",
           "serviceType": "Copyright registration filing support",
           "provider": {
             "@type": "Organization",
+            "@id": "https://maxcren.com/#organization",
             "name": "Maxcren Music Services",
             "url": "https://maxcren.com/"
           },
           "url": "https://maxcren.com/copyright",
           "mainEntityOfPage": "https://maxcren.com/copyright",
-          "description": "Fast, professional music copyright registration support for songs, sound recordings, and albums filed with the U.S. Copyright Office.",
+          "description": "Fast, professional music copyright registration support for songs, sound recordings, and albums filed with the U.S. Copyright Office. Government filing fees are included in every package.",
           "areaServed": {
             "@type": "Country",
             "name": "United States"
@@ -44,11 +55,40 @@
             "audienceType": "Independent artists"
           },
           "offers": {
-            "@type": "Offer",
+            "@type": "AggregateOffer",
             "priceCurrency": "USD",
-            "price": "99",
-            "url": "https://maxcren.com/copyright",
-            "availability": "https://schema.org/InStock"
+            "lowPrice": "99",
+            "highPrice": "199",
+            "offerCount": "3",
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Basic – copyright registration support",
+                "description": "Best for one song with one clean filing path. Government filing fees included.",
+                "price": "99",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": "https://maxcren.com/copyright"
+              },
+              {
+                "@type": "Offer",
+                "name": "Standard – copyright registration support",
+                "description": "Built for combined review or releases up to 10 tracks. Government filing fees included.",
+                "price": "149",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": "https://maxcren.com/copyright"
+              },
+              {
+                "@type": "Offer",
+                "name": "Premium – copyright registration support",
+                "description": "Higher-touch support for ownership questions and amendments. Government filing fees included.",
+                "price": "199",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": "https://maxcren.com/copyright"
+              }
+            ]
           }
         },
         {

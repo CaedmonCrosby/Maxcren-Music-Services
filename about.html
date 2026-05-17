@@ -28,13 +28,24 @@
           "@id": "https://maxcren.com/about#webpage",
           "url": "https://maxcren.com/about",
           "name": "About Maxcren Music Services",
-          "description": "Learn about Maxcren Music Services, including online mixing, mastering, copyright support, and the service workflow for independent artists.",
-          "about": {
-            "@type": "Organization",
-            "name": "Maxcren Music Services",
-            "url": "https://maxcren.com/",
-            "email": "support@maxcren.com"
-          }
+          "description": "Learn about Maxcren Music Services — an online platform providing professional mixing, mastering, and U.S. copyright registration support for independent artists.",
+          "isPartOf": {"@id": "https://maxcren.com/#website"},
+          "inLanguage": "en-US",
+          "about": {"@id": "https://maxcren.com/#organization"}
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://maxcren.com/#organization",
+          "name": "Maxcren Music Services",
+          "alternateName": "Maxcren",
+          "url": "https://maxcren.com/",
+          "email": "support@maxcren.com",
+          "description": "Professional online mixing, mastering, and U.S. copyright registration support for independent artists.",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://maxcren.com/og-image-rect.png"
+          },
+          "knowsAbout": ["Audio mixing", "Music mastering", "Music copyright registration", "Independent music releases"]
         },
         {
           "@type": "BreadcrumbList",

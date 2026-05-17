@@ -18,7 +18,6 @@ const refs = {
   elementMount: document.getElementById("payment-element"),
   cardTitle: document.getElementById("payment-card-title"),
   cardCopy: document.getElementById("payment-card-copy"),
-  leaveForLaterLink: document.getElementById("leave-for-later-link"),
   cancelDraftButton: document.getElementById("cancel-draft-btn"),
   submitButton: document.getElementById("submit-payment-btn"),
   fallbackActions: document.getElementById("payment-fallback-actions"),
@@ -287,8 +286,6 @@ function applyCheckoutCopy(checkout) {
     : hasSubscriberDiscount
       ? "Card entry stays on this page. Your subscriber discount has already been applied, so the amount below is the final discounted total unless the project scope changes."
       : "Card entry stays on this page. You can leave and come back later without losing the draft unless you explicitly cancel it.";
-
-  refs.leaveForLaterLink.href = "/dashboard";
 }
 
 async function fetchPaymentSession() {

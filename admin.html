@@ -136,6 +136,12 @@
       font-size: 0.9rem;
     }
 
+    .button.danger {
+      background: rgba(255, 109, 121, 0.1);
+      border-color: rgba(255, 109, 121, 0.3);
+      color: #ffd9de;
+    }
+
     .layout {
       width: min(1300px, 100%);
       margin: 1.1rem auto 2rem;
@@ -471,6 +477,7 @@
       </div>
       <a class="button" href="dashboard" data-key="admin.customer_dashboard_btn">Customer Dashboard</a>
       <a class="button" href="/" data-key="admin.main_site_btn">Main Site</a>
+      <button id="admin-logout-btn" class="button danger" type="button" data-key="admin.logout_btn">Logout</button>
     </div>
   </header>
 
@@ -500,8 +507,18 @@
       </table>
     </section>
 
+    <section class="card" id="error-reports-section">
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.8rem; flex-wrap:wrap;">
+        <h2 style="margin:0; color:#ff6e7c;">&#9888; Error Reports</h2>
+        <span id="error-reports-badge" hidden style="background:#ff2d55; color:#fff; font-size:0.75rem; font-weight:700; padding:0.15rem 0.55rem; border-radius:999px; letter-spacing:0.03em;"></span>
+      </div>
+      <div id="error-reports-list">
+        <p class="muted" style="margin:0; font-size:0.875rem;">Loading...</p>
+      </div>
+    </section>
+
     <section class="card">
-      <h2 data-key="admin.notifications_h2">Recent Notifications</h2>
+      <h2 data-key="admin.notifications_h2">Notifications</h2>
       <table>
         <thead>
           <tr>

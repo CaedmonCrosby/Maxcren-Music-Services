@@ -41,6 +41,27 @@
     return "";
   }
 
+  function getProjectRef(url) {
+    try {
+      return new URL(url).hostname.split(".")[0] || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function getStoredAccessToken(supabaseUrl) {
+    try {
+      const projectRef = getProjectRef(supabaseUrl);
+      if (!projectRef) return "";
+      const raw = localStorage.getItem(`sb-${projectRef}-auth-token`);
+      if (!raw) return "";
+      const parsed = JSON.parse(raw);
+      return String(parsed?.access_token || "");
+    } catch {
+      return "";
+    }
+  }
+
   function getShortcutLabel() {
     const platform = navigator.userAgentData?.platform || navigator.platform || "";
     const userAgent = navigator.userAgent || "";
@@ -278,7 +299,7 @@
       apikey: config.anonKey,
     };
 
-    const accessToken = getCookieValue("sb-access-token");
+    const accessToken = getCookieValue("sb-access-token") || getStoredAccessToken(config.url);
     if (accessToken) {
       headers.Authorization = `Bearer ${accessToken}`;
     }

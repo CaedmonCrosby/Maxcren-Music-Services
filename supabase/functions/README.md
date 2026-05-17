@@ -47,13 +47,15 @@ Deploy:
 ## submit-feedback
 Purpose: Accepts public or authenticated issue and idea submissions from the site feedback buttons and one-click error reports, then stores them in public.feedback_submissions.
 
+**Important:** This function must be deployed with `--no-verify-jwt` so that unauthenticated users (e.g. visitors on the payment page who are not yet logged in) can submit error reports. Without this flag Supabase's gateway rejects requests that have no Bearer token before the function code runs, and the browser receives a CORS-less 401 which surfaces as "NetworkError when attempting to fetch resource."
+
 Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
 
 Deploy:
 1. Run supabase/add_feedback_submissions.sql in the SQL editor.
-2. supabase functions deploy submit-feedback
+2. supabase functions deploy submit-feedback --no-verify-jwt
 3. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
 
 ## create-subscription-intent

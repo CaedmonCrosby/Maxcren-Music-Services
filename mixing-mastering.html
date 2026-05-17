@@ -23,18 +23,56 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebPage",
+          "@id": "https://maxcren.com/mixing-mastering#webpage",
+          "url": "https://maxcren.com/mixing-mastering",
+          "name": "Online Mixing and Mastering Services | Maxcren Music Services",
+          "description": "Professional online mixing and mastering for independent artists. Master Only from $49 or Mix and Master from $99 per song, with revision support and release-ready delivery.",
+          "isPartOf": {"@id": "https://maxcren.com/#website"},
+          "about": {"@id": "https://maxcren.com/mixing-mastering#service"},
+          "inLanguage": "en-US"
+        },
+        {
           "@type": "Service",
           "@id": "https://maxcren.com/mixing-mastering#service",
           "name": "Audio mixing and mastering services",
           "serviceType": "Music mixing and mastering",
           "provider": {
             "@type": "Organization",
+            "@id": "https://maxcren.com/#organization",
             "name": "Maxcren Music Services",
             "url": "https://maxcren.com/"
           },
           "url": "https://maxcren.com/mixing-mastering",
           "mainEntityOfPage": "https://maxcren.com/mixing-mastering",
           "description": "Expert mixing and mastering for independent artists with revision support, secure payment for fixed-price singles, and optional copyright bundle savings.",
+          "offers": {
+            "@type": "AggregateOffer",
+            "priceCurrency": "USD",
+            "lowPrice": "49",
+            "highPrice": "99",
+            "offerCount": "2",
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Master Only",
+                "description": "Professional audio mastering for a single track. Ideal when the mix is finished and you need translation, loudness, width, and polish.",
+                "price": "49",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": "https://maxcren.com/mixing-mastering"
+              },
+              {
+                "@type": "Offer",
+                "name": "Mix and Master",
+                "description": "Full mixing and mastering for a single track. Shapes balance, punch, and spatial depth before final mastering.",
+                "price": "99",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": "https://maxcren.com/mixing-mastering"
+              }
+            ]
+          },
           "audience": {
             "@type": "Audience",
             "audienceType": "Independent artists"
