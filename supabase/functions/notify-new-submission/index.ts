@@ -8,7 +8,7 @@ interface NewSubmissionPayload {
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
-const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
+const adminEmail = Deno.env.get("ADMIN_EMAIL") || "admin@maxcren.com";
 const copyrightNotificationEmail = Deno.env.get("COPYRIGHT_NOTIFICATION_EMAIL") || "";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <no-reply@maxcren.com>";
@@ -182,48 +182,48 @@ Deno.serve(async (request: Request) => {
     if (adminEmail) {
       const adminEmailSubject = `New Service Request: ${requestRow.title}`;
       const adminEmailHtml = buildBrandedEmail(`
-          <h2 style="color: #333;">New Service Request Submitted</h2>
-          <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="margin-top: 0; color: #2c5aa0;">Request Details</h3>
-            <p><strong>Request ID:</strong> ${requestRow.id}</p>
-            <p><strong>Title:</strong> ${escapeHtml(requestRow.title)}</p>
-            <p><strong>Category:</strong> ${escapeHtml(categoryLabel)}</p>
-            <p><strong>Description:</strong> ${escapeHtml(requestRow.description)}</p>
-            <p><strong>Attachment:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : 'No'}</p>
+          <h2 style="margin:0 0 12px;color:#ffffff;">New Service Request Submitted</h2>
+          <div style="background:rgba(255,255,255,0.06);padding:18px 20px;border-radius:12px;margin:16px 0;border:1px solid rgba(255,255,255,0.08);">
+            <h3 style="margin:0 0 12px;color:#58d0ff;">Request Details</h3>
+            <p style="margin:0 0 8px;"><strong>Request ID:</strong> ${requestRow.id}</p>
+            <p style="margin:0 0 8px;"><strong>Title:</strong> ${escapeHtml(requestRow.title)}</p>
+            <p style="margin:0 0 8px;"><strong>Category:</strong> ${escapeHtml(categoryLabel)}</p>
+            <p style="margin:0 0 8px;"><strong>Description:</strong> ${escapeHtml(requestRow.description)}</p>
+            <p style="margin:0;"><strong>Attachments:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : "None"}</p>
           </div>
-          <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="margin-top: 0; color: #2c5aa0;">Client Information</h3>
-            <p><strong>Name:</strong> ${escapeHtml(profile?.full_name || profile?.username || 'Not provided')}</p>
-            <p><strong>Email:</strong> ${escapeHtml(user?.user?.email || 'Not available')}</p>
-            <p><strong>User ID:</strong> ${escapeHtml(requestRow.user_id)}</p>
+          <div style="background:rgba(255,255,255,0.04);padding:18px 20px;border-radius:12px;margin:16px 0;border:1px solid rgba(255,255,255,0.08);">
+            <h3 style="margin:0 0 12px;color:#58d0ff;">Client Information</h3>
+            <p style="margin:0 0 8px;"><strong>Name:</strong> ${escapeHtml(profile?.full_name || profile?.username || "Not provided")}</p>
+            <p style="margin:0 0 8px;"><strong>Email:</strong> ${escapeHtml(user?.user?.email || "Not available")}</p>
+            <p style="margin:0;"><strong>User ID:</strong> ${escapeHtml(requestRow.user_id)}</p>
           </div>
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${escapeHtml(`${siteUrl}/admin`)}" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
+          <div style="text-align:center;margin:24px 0 12px;">
+            <a href="${escapeHtml(`${siteUrl}/admin`)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#00ff9d,#58d0ff);color:#000;text-decoration:none;font-weight:700;">View in Admin Panel</a>
           </div>
-          <p style="color: #666; font-size: 12px;">This is an automated notification from Maxcren Music Services.</p>
+          <p style="margin:16px 0 0;color:#94a3b8;font-size:12px;">This is an automated notification from Maxcren Music Services.</p>
       `);
 
       const adminEmailResult = await sendEmail(adminEmail, adminEmailSubject, adminEmailHtml);
       providerResponse.admin = adminEmailResult;
     }
 
-    if (isCopyrightRequest) {
+    if (isCopyrightRequest && copyrightNotificationEmail) {
       const copyrightEmailSubject = `New Copyright Application: ${requestRow.title}`;
       const copyrightEmailHtml = buildBrandedEmail(`
-          <h2 style="color: #333;">New Copyright Application Submitted</h2>
-          <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Request ID:</strong> ${requestRow.id}</p>
-            <p><strong>Title:</strong> ${escapeHtml(requestRow.title)}</p>
-            <p><strong>Description:</strong> ${escapeHtml(requestRow.description)}</p>
-            <p><strong>Attachment:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : "No"}</p>
+          <h2 style="margin:0 0 12px;color:#ffffff;">New Copyright Application Submitted</h2>
+          <div style="background:rgba(255,255,255,0.06);padding:18px 20px;border-radius:12px;margin:16px 0;border:1px solid rgba(255,255,255,0.08);">
+            <p style="margin:0 0 8px;"><strong>Request ID:</strong> ${requestRow.id}</p>
+            <p style="margin:0 0 8px;"><strong>Title:</strong> ${escapeHtml(requestRow.title)}</p>
+            <p style="margin:0 0 8px;"><strong>Description:</strong> ${escapeHtml(requestRow.description)}</p>
+            <p style="margin:0;"><strong>Attachments:</strong> ${attachmentPaths.length ? `Yes (${attachmentPaths.length})` : "None"}</p>
           </div>
-          <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Name:</strong> ${escapeHtml(profile?.full_name || profile?.username || "Not provided")}</p>
-            <p><strong>Email:</strong> ${escapeHtml(user?.user?.email || "Not available")}</p>
-            <p><strong>User ID:</strong> ${escapeHtml(requestRow.user_id)}</p>
+          <div style="background:rgba(255,255,255,0.04);padding:18px 20px;border-radius:12px;margin:16px 0;border:1px solid rgba(255,255,255,0.08);">
+            <p style="margin:0 0 8px;"><strong>Name:</strong> ${escapeHtml(profile?.full_name || profile?.username || "Not provided")}</p>
+            <p style="margin:0 0 8px;"><strong>Email:</strong> ${escapeHtml(user?.user?.email || "Not available")}</p>
+            <p style="margin:0;"><strong>User ID:</strong> ${escapeHtml(requestRow.user_id)}</p>
           </div>
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${escapeHtml(`${siteUrl}/admin`)}" style="background: #00ff9d; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View in Admin Panel</a>
+          <div style="text-align:center;margin:24px 0 12px;">
+            <a href="${escapeHtml(`${siteUrl}/admin`)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#00ff9d,#58d0ff);color:#000;text-decoration:none;font-weight:700;">View in Admin Panel</a>
           </div>
       `);
 

@@ -294,8 +294,13 @@ Deno.serve(async (request: Request) => {
     const statusLabel = formatStatusLabel(payload.status);
     const categoryLabel = formatCategoryLabel(requestRow.category);
 
+    // Only send email for terminal/notable statuses. Intermediate status changes
+    // (active, pending_payment, pending_approval) go to portal only to reduce noise.
+    const EMAIL_WORTHY_STATUSES = new Set(["completed", "cancelled"]);
+    const statusIsEmailWorthy = !payload.status || EMAIL_WORTHY_STATUSES.has(payload.status);
+
     let channel: "email" | "portal" = "portal";
-    if (profileAllowsEmail) {
+    if (profileAllowsEmail && (isProgressUpdate || statusIsEmailWorthy)) {
       channel = "email";
     }
     let deliveryStatus: "queued" | "sent" | "failed" = channel === "portal" ? "sent" : "queued";

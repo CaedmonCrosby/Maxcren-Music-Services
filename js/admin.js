@@ -1288,13 +1288,21 @@ async function loadAdminAnalytics() {
 }
 
 async function loadRequestsAndNotifications() {
+  const { data: { user: currentUser } } = await supabase.auth.getUser();
+
+  let notifQuery = supabase
+    .from("notification_events")
+    .select("service_request_id, channel, delivery_status, payload, sent_at")
+    .order("sent_at", { ascending: false })
+    .limit(100);
+
+  if (currentUser?.id) {
+    notifQuery = notifQuery.neq("user_id", currentUser.id);
+  }
+
   const [requestsResult, notificationsResult] = await Promise.allSettled([
     fetchAdminRequests(),
-    supabase
-      .from("notification_events")
-      .select("service_request_id, channel, delivery_status, payload, sent_at")
-      .order("sent_at", { ascending: false })
-      .limit(100),
+    notifQuery,
   ]);
 
   if (requestsResult.status === "fulfilled") {
