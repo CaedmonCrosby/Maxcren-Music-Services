@@ -1,4 +1,4 @@
-import { getAdminAnalytics, getProfile, isAdmin, requireAuth, signOut, supabase } from "./supabase-client.js";
+import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js";
 import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
@@ -71,8 +71,6 @@ const kpiPending = document.getElementById("kpi-pending");
 const patternBody = document.getElementById("pattern-body");
 const notificationsBody = document.getElementById("notifications-body");
 const requestsBody = document.getElementById("admin-requests-body");
-const errorReportsList = document.getElementById("error-reports-list");
-const errorReportsBadge = document.getElementById("error-reports-badge");
 const adminFeedbackForm = document.getElementById("admin-feedback-popdown");
 const adminFeedbackMessage = document.getElementById("admin-feedback-message");
 const adminFeedbackShortcut = document.getElementById("admin-feedback-shortcut");
@@ -105,29 +103,11 @@ const ACCOUNT_THEME_PRESETS = {
 function setFeedback(message, options = {}) {
   if (!feedback) return;
   renderFeedbackMessage(feedback, message, {
-    isError: options.isError === true ? true : undefined,
-    reportable: options.isWarning ? true : (options.reportable ?? "auto"),
+    isError: Boolean(options.isError),
+    reportable: options.reportable ?? "auto",
     source: "Admin dashboard",
     reportContext: options.reportContext || null,
   });
-}
-
-async function openAdminFile(path, button) {
-  if (!path) return;
-  const idleLabel = button?.textContent || "Open";
-  if (button) { button.disabled = true; button.textContent = "Opening..."; }
-  try {
-    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60, { download: true });
-    if (error) throw error;
-    const win = window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-    if (!win) {
-      setFeedback("Pop-up was blocked. Allow pop-ups for this site to open files, or copy the file URL manually.", { isError: true });
-    }
-  } catch (err) {
-    setFeedback(`Unable to open file: ${err.message || "Unknown error."}`, { isError: true });
-  } finally {
-    if (button) { button.disabled = false; button.textContent = idleLabel; }
-  }
 }
 
 function normalizeAppearanceTheme(themePreference) {
@@ -354,7 +334,8 @@ function getRequestUserDisplay(item) {
 }
 
 function requestAllowsEmailUpdates(item) {
-  return item?.profile_notify_by_email !== false;
+  const preferredContact = String(item?.profile_preferred_contact || "email").trim() || "email";
+  return preferredContact !== "portal" && item?.profile_notify_by_email !== false;
 }
 
 function getNotificationSummary(item) {
@@ -501,13 +482,10 @@ async function getRequestContext(requestId) {
 }
 
 function buildNotificationReportContext(payload = {}, details = {}) {
-  const typeLabel = typeof payload.type === "string" && payload.type
-    ? payload.type.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
-    : "Status update";
   return {
     "Request ID": payload.request_id,
-    "Notification type": typeLabel,
-    "Target status": payload.status ? formatStatusLabel(payload.status) : "",
+    "Notification type": payload.type || "status_update",
+    "Target status": payload.status || "",
     "Progress update": payload.progress_update || "",
     Channel: details.channel || "",
     "Delivery status": details.delivery_status || "",
@@ -781,8 +759,6 @@ function renderRequests(items) {
     select.dataset.requestId = String(item.id);
 
     REQUEST_STATUS_OPTIONS.forEach(({ value, label }) => {
-      // Quick Help Desk (technical support) is free — pending_payment does not apply
-      if (value === "pending_payment" && item.category === "technical") return;
       const option = document.createElement("option");
       option.value = value;
       option.textContent = label;
@@ -920,45 +896,15 @@ function renderRequests(items) {
 
     createdCell.appendChild(createdStack);
 
-    const filesCell = document.createElement("td");
-    filesCell.className = "request-files";
-    const paths = Array.isArray(item.attachment_paths)
-      ? item.attachment_paths.filter(Boolean)
-      : [];
-    if (paths.length === 0) {
-      const empty = document.createElement("span");
-      empty.className = "request-empty";
-      empty.textContent = "None";
-      filesCell.appendChild(empty);
-    } else {
-      const stack = document.createElement("div");
-      stack.className = "file-button-stack";
-      paths.forEach((path, index) => {
-        const fileName = path.split("/").pop() || `File ${index + 1}`;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "text-button open-file-btn";
-        btn.textContent = `File ${index + 1}`;
-        btn.title = fileName;
-        btn.addEventListener("click", () => openAdminFile(path, btn));
-        stack.appendChild(btn);
-      });
-      filesCell.appendChild(stack);
-    }
-
-    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, filesCell, createdCell);
+    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, createdCell);
 
     requestsBody.appendChild(row);
   });
 
   // Status change handlers
-  const inFlightStatusUpdates = new Set();
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
       const requestId = Number(select.dataset.requestId);
-      if (inFlightStatusUpdates.has(requestId)) return;
-      inFlightStatusUpdates.add(requestId);
-      select.disabled = true;
       try {
         await window.updateStatus(requestId, select.value);
         const statusLabel = formatStatusLabel(select.value).toLowerCase();
@@ -973,7 +919,6 @@ function renderRequests(items) {
             : updateResult?.message || "Status updated successfully.",
           {
             isError: updateResult?.ok === false,
-            isWarning: updateResult?.ok !== false && Boolean(updateResult?.warning),
             reportContext: updateResult?.reportContext,
           }
         );
@@ -985,9 +930,6 @@ function renderRequests(items) {
             error: error.message || "Unable to update status.",
           }),
         });
-      } finally {
-        inFlightStatusUpdates.delete(requestId);
-        select.disabled = false;
       }
     });
   });
@@ -1024,7 +966,6 @@ function renderRequests(items) {
               : notificationResult?.message || "Checkpoint advanced and request automatically marked completed.",
             {
               isError: notificationResult?.ok === false,
-              isWarning: notificationResult?.ok !== false && Boolean(notificationResult?.warning),
               reportContext: notificationResult?.reportContext,
             }
           );
@@ -1035,7 +976,6 @@ function renderRequests(items) {
               : notificationResult?.message || "Checkpoint advanced successfully.",
             {
               isError: notificationResult?.ok === false,
-              isWarning: notificationResult?.ok !== false && Boolean(notificationResult?.warning),
               reportContext: notificationResult?.reportContext,
             }
           );
@@ -1071,7 +1011,6 @@ function renderRequests(items) {
             : notificationResult?.message || "Request activated successfully.",
           {
             isError: notificationResult?.ok === false,
-            isWarning: notificationResult?.ok !== false && Boolean(notificationResult?.warning),
             reportContext: notificationResult?.reportContext,
           }
         );
@@ -1102,7 +1041,6 @@ function renderRequests(items) {
               : result?.message || "Progress update sent to client.",
             {
               isError: result?.ok === false,
-              isWarning: result?.ok !== false && Boolean(result?.warning),
               reportContext: result?.reportContext,
             }
           );
@@ -1192,7 +1130,7 @@ async function fetchAdminRequests() {
 
   const fallbackResult = await supabase
     .from("service_requests")
-    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, attachment_paths")
+    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at")
     .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
     .order("created_at", { ascending: false })
     .limit(150);
@@ -1223,7 +1161,7 @@ async function hydrateRequestDescriptions(requests) {
 
   const { data, error } = await supabase
     .from("service_requests")
-    .select("id, description, attachment_paths")
+    .select("id, description")
     .in("id", requestIds);
 
   if (error) {
@@ -1231,11 +1169,9 @@ async function hydrateRequestDescriptions(requests) {
   }
 
   const descriptionsById = new Map((data || []).map((item) => [Number(item.id), item.description || ""]));
-  const attachmentsById = new Map((data || []).map((item) => [Number(item.id), item.attachment_paths || []]));
   return (requests || []).map((item) => ({
     ...item,
     description: descriptionsById.get(Number(item.id)) || item.description || "",
-    attachment_paths: attachmentsById.get(Number(item.id)) ?? item.attachment_paths ?? [],
   }));
 }
 
@@ -1294,92 +1230,14 @@ async function loadAdminAnalytics() {
   }
 }
 
-async function loadErrorReports() {
-  if (!errorReportsList) return;
-
-  const { data, error } = await supabase
-    .from("feedback_submissions")
-    .select("id, created_at, page, message, report_context, user_email")
-    .eq("kind", "issue")
-    .order("created_at", { ascending: false })
-    .limit(20);
-
-  if (error) {
-    errorReportsList.innerHTML = `<p class="muted" style="margin:0; font-size:0.875rem;">Failed to load: ${error.message}</p>`;
-    return;
-  }
-
-  const items = data || [];
-
-  if (errorReportsBadge) {
-    if (items.length > 0) {
-      errorReportsBadge.textContent = `${items.length} report${items.length === 1 ? "" : "s"}`;
-      errorReportsBadge.removeAttribute("hidden");
-    } else {
-      errorReportsBadge.setAttribute("hidden", "");
-    }
-  }
-
-  if (!items.length) {
-    errorReportsList.innerHTML = `<p class="muted" style="margin:0; font-size:0.875rem;">No error reports yet.</p>`;
-    return;
-  }
-
-  errorReportsList.replaceChildren();
-  for (const item of items) {
-    const card = document.createElement("div");
-    card.style.cssText = "border:1px solid rgba(255,45,85,0.3); border-radius:10px; padding:0.7rem 0.85rem; margin-bottom:0.55rem; background:rgba(255,45,85,0.07);";
-
-    const header = document.createElement("div");
-    header.style.cssText = "display:flex; align-items:flex-start; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;";
-
-    const meta = document.createElement("span");
-    meta.style.cssText = "font-size:0.78rem; color:var(--muted); line-height:1.4;";
-    const pageLabel = item.page ? ` · ${item.page}` : "";
-    const emailLabel = item.user_email ? ` · ${item.user_email}` : "";
-    meta.textContent = `${formatDate(item.created_at)}${pageLabel}${emailLabel}`;
-
-    const tag = document.createElement("span");
-    tag.style.cssText = "font-size:0.72rem; color:#ff6e7c; font-weight:700; white-space:nowrap; text-transform:uppercase; letter-spacing:0.05em;";
-    tag.textContent = "Error report";
-
-    header.append(meta, tag);
-
-    const msg = document.createElement("p");
-    msg.style.cssText = "margin:0; font-size:0.875rem; white-space:pre-line; line-height:1.5;";
-    msg.textContent = item.message;
-
-    card.append(header, msg);
-
-    const contextLines = item.report_context?.context_lines;
-    if (Array.isArray(contextLines) && contextLines.length > 0) {
-      const pre = document.createElement("pre");
-      pre.style.cssText = "margin:0.45rem 0 0; padding:0.45rem 0.7rem; font-size:0.74rem; background:rgba(0,0,0,0.22); border-radius:6px; overflow-x:auto; color:var(--muted); white-space:pre-wrap; word-break:break-word;";
-      pre.textContent = contextLines.join("\n");
-      card.appendChild(pre);
-    }
-
-    errorReportsList.appendChild(card);
-  }
-}
-
 async function loadRequestsAndNotifications() {
-  const { data: { user: currentUser } } = await supabase.auth.getUser();
-
-  let notifQuery = supabase
-    .from("notification_events")
-    .select("service_request_id, channel, delivery_status, payload, sent_at, service_requests!left(status)")
-    .order("sent_at", { ascending: false })
-    .limit(50);
-
-  if (currentUser?.id) {
-    notifQuery = notifQuery.neq("user_id", currentUser.id);
-  }
-
   const [requestsResult, notificationsResult] = await Promise.allSettled([
     fetchAdminRequests(),
-    notifQuery,
-    loadErrorReports(),
+    supabase
+      .from("notification_events")
+      .select("service_request_id, channel, delivery_status, payload, sent_at")
+      .order("sent_at", { ascending: false })
+      .limit(100),
   ]);
 
   if (requestsResult.status === "fulfilled") {
@@ -1400,19 +1258,12 @@ async function loadRequestsAndNotifications() {
   }
 
   if (notificationsResult.status === "fulfilled") {
-    const { data: rawNotifications, error: notificationError } = notificationsResult.value;
+    const { data: notifications, error: notificationError } = notificationsResult.value;
     if (notificationError) {
       setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
       renderNotifications([]);
     } else {
-      const CLOSED = new Set(["completed", "cancelled"]);
-      const notifications = (rawNotifications || [])
-        .filter((n) => {
-          const reqStatus = n.service_requests?.status;
-          return !reqStatus || !CLOSED.has(reqStatus);
-        })
-        .map(({ service_requests: _sr, ...rest }) => rest);
-      renderNotifications(notifications);
+      renderNotifications(notifications || []);
     }
   } else {
     setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`);
@@ -1426,11 +1277,6 @@ async function init() {
   }
 
   window.MaxcrenFeedback?.initKindPickers?.(adminFeedbackForm || document);
-
-  document.getElementById("admin-logout-btn")?.addEventListener("click", async () => {
-    await signOut();
-    window.location.href = "/";
-  });
 
   adminFeedbackToggle?.addEventListener("click", () => {
     if (!adminFeedbackForm) return;
@@ -1456,13 +1302,6 @@ async function init() {
       adminFeedbackForm.classList.remove("active");
       adminFeedbackToggle.setAttribute("aria-expanded", "false");
     }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !adminFeedbackForm?.classList.contains("active")) return;
-    adminFeedbackForm.classList.remove("active");
-    adminFeedbackToggle?.setAttribute("aria-expanded", "false");
-    adminFeedbackToggle?.focus();
   });
 
   adminFeedbackMessage?.addEventListener("keydown", (event) => {

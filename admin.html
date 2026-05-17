@@ -136,12 +136,6 @@
       font-size: 0.9rem;
     }
 
-    .button.danger {
-      background: rgba(255, 109, 121, 0.1);
-      border-color: rgba(255, 109, 121, 0.3);
-      color: #ffd9de;
-    }
-
     .layout {
       width: min(1300px, 100%);
       margin: 1.1rem auto 2rem;
@@ -410,29 +404,6 @@
       .kpis { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
     }
 
-    @media (max-width: 640px) {
-      header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.65rem;
-      }
-
-      .actions {
-        width: 100%;
-        flex-wrap: wrap;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .kpis { grid-template-columns: 1fr; }
-
-      .actions .button {
-        flex: 1 1 120px;
-        justify-content: center;
-        text-align: center;
-      }
-    }
-
     .portal-footer {
       padding: 0 1rem 2rem;
       text-align: center;
@@ -449,56 +420,55 @@
 <body>
   <header>
     <div>
-      <h1 data-key="admin.h1">Admin Portal</h1>
-      <p data-key="admin.h1_sub">Operations, ticket workflow, and customer analytics</p>
+      <h1>Admin Portal</h1>
+      <p>Operations, ticket workflow, and customer analytics</p>
     </div>
     <div class="actions">
       <div class="feedback-popdown-wrapper">
-        <button id="admin-feedback-toggle" class="button" type="button" aria-expanded="false" aria-controls="admin-feedback-popdown" data-key="admin.feedback_btn">Feedback</button>
+        <button id="admin-feedback-toggle" class="button" type="button" aria-expanded="false" aria-controls="admin-feedback-popdown">Feedback</button>
         <form id="admin-feedback-popdown" class="feedback-popdown" novalidate>
           <div class="feedback-kind-grid" data-feedback-kind-grid data-feedback-default-kind="issue" aria-label="Feedback type" role="radiogroup">
             <input type="hidden" name="kind" value="issue">
             <button type="button" class="feedback-kind-card is-active" data-feedback-kind-option="issue" aria-pressed="true">
-              <span class="feedback-kind-label" data-key="admin.feedback_issue_label">Issue</span>
-              <span class="feedback-kind-description" data-key="admin.feedback_issue_desc">Something is off in the admin workflow or data view.</span>
+              <span class="feedback-kind-label">Issue</span>
+              <span class="feedback-kind-description">Something is off in the admin workflow or data view.</span>
             </button>
             <button type="button" class="feedback-kind-card" data-feedback-kind-option="idea" aria-pressed="false">
-              <span class="feedback-kind-label" data-key="admin.feedback_idea_label">Idea</span>
-              <span class="feedback-kind-description" data-key="admin.feedback_idea_desc">A suggestion to improve admin operations or reporting.</span>
+              <span class="feedback-kind-label">Idea</span>
+              <span class="feedback-kind-description">A suggestion to improve admin operations or reporting.</span>
             </button>
           </div>
           <textarea id="admin-feedback-message" name="message" placeholder="Tell us what happened or what should improve." required></textarea>
           <div class="feedback-popdown-footer">
             <span class="feedback-popdown-shortcut" id="admin-feedback-shortcut">Press Ctrl + Enter to send</span>
-            <button id="admin-feedback-submit" class="button" type="submit" data-key="admin.feedback_submit_btn">Send feedback</button>
+            <button id="admin-feedback-submit" class="button" type="submit">Send feedback</button>
           </div>
           <p id="admin-feedback-status" class="feedback-popdown-feedback" role="status"></p>
         </form>
       </div>
-      <a class="button" href="dashboard" data-key="admin.customer_dashboard_btn">Customer Dashboard</a>
-      <a class="button" href="/" data-key="admin.main_site_btn">Main Site</a>
-      <button id="admin-logout-btn" class="button danger" type="button" data-key="admin.logout_btn">Logout</button>
+      <a class="button" href="dashboard">Customer Dashboard</a>
+      <a class="button" href="/">Main Site</a>
     </div>
   </header>
 
   <main class="layout">
     <section class="card full">
-      <h2 data-key="admin.analytics_h2">Analytics</h2>
+      <h2>Analytics</h2>
       <div class="kpis" id="kpi-grid">
-        <div class="kpi"><h3 data-key="admin.kpi_active">Active Customers</h3><p id="kpi-active-customers">0</p></div>
-        <div class="kpi"><h3 data-key="admin.kpi_repeat">Repeat Clients</h3><p id="kpi-repeat-clients">0</p></div>
-        <div class="kpi"><h3 data-key="admin.kpi_total">Total Requests</h3><p id="kpi-total-requests">0</p></div>
-        <div class="kpi"><h3 data-key="admin.kpi_pending">Pending Approval</h3><p id="kpi-pending">0</p></div>
+        <div class="kpi"><h3>Active Customers</h3><p id="kpi-active-customers">0</p></div>
+        <div class="kpi"><h3>Repeat Clients</h3><p id="kpi-repeat-clients">0</p></div>
+        <div class="kpi"><h3>Total Requests</h3><p id="kpi-total-requests">0</p></div>
+        <div class="kpi"><h3>Pending Approval</h3><p id="kpi-pending">0</p></div>
       </div>
     </section>
 
     <section class="card">
-      <h2 data-key="admin.pattern_h2">Service Pattern Breakdown</h2>
+      <h2>Service Pattern Breakdown</h2>
       <table>
         <thead>
           <tr>
-            <th data-key="admin.th_category">Category</th>
-            <th data-key="admin.th_requests">Requests</th>
+            <th>Category</th>
+            <th>Requests</th>
           </tr>
         </thead>
         <tbody id="pattern-body">
@@ -507,26 +477,16 @@
       </table>
     </section>
 
-    <section class="card" id="error-reports-section">
-      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.8rem; flex-wrap:wrap;">
-        <h2 style="margin:0; color:#ff6e7c;">&#9888; Error Reports</h2>
-        <span id="error-reports-badge" hidden style="background:#ff2d55; color:#fff; font-size:0.75rem; font-weight:700; padding:0.15rem 0.55rem; border-radius:999px; letter-spacing:0.03em;"></span>
-      </div>
-      <div id="error-reports-list">
-        <p class="muted" style="margin:0; font-size:0.875rem;">Loading...</p>
-      </div>
-    </section>
-
     <section class="card">
-      <h2 data-key="admin.notifications_h2">Notifications</h2>
+      <h2>Recent Notifications</h2>
       <table>
         <thead>
           <tr>
-            <th data-key="admin.th_request">Request</th>
-            <th data-key="admin.th_channel">Channel</th>
-            <th data-key="admin.th_status">Status</th>
-            <th data-key="admin.th_message">Message</th>
-            <th data-key="admin.th_sent_at">Sent At</th>
+            <th>Request</th>
+            <th>Channel</th>
+            <th>Status</th>
+            <th>Message</th>
+            <th>Sent At</th>
           </tr>
         </thead>
         <tbody id="notifications-body">
@@ -536,11 +496,11 @@
     </section>
 
     <section class="card full">
-      <h2 data-key="admin.manage_requests_h2">Manage Service Requests</h2>
+      <h2>Manage Service Requests</h2>
       <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.85rem; flex-wrap:wrap;">
         <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.9rem; color:var(--text-soft,#aaa); cursor:pointer; user-select:none;">
           <input type="checkbox" id="show-finished-toggle" style="accent-color:var(--accent,#58d0ff); width:16px; height:16px; cursor:pointer;">
-          <span data-key="admin.show_completed">Show completed &amp; cancelled</span>
+          Show completed &amp; cancelled
         </label>
         <span id="requests-count" style="font-size:0.82rem; color:var(--text-soft,#aaa); margin-left:auto;"></span>
       </div>
@@ -554,24 +514,22 @@
             <col class="col-status">
             <col class="col-benefits">
             <col class="col-progress">
-            <col class="col-files">
             <col class="col-created">
           </colgroup>
           <thead>
             <tr>
-              <th data-key="admin.th_id">ID</th>
-              <th data-key="admin.th_user">User</th>
-              <th data-key="admin.th_title">Title</th>
-              <th data-key="admin.th_cat">Category</th>
-              <th data-key="admin.th_status_updates">Status &amp; Updates</th>
-              <th data-key="admin.th_benefits">Benefits</th>
-              <th data-key="admin.th_progress">Progress</th>
-              <th data-key="admin.th_files">Files</th>
-              <th data-key="admin.th_created">Created</th>
+              <th>ID</th>
+              <th>User</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status &amp; Updates</th>
+              <th>Benefits</th>
+              <th>Progress</th>
+              <th>Created</th>
             </tr>
           </thead>
           <tbody id="admin-requests-body">
-            <tr><td colspan="9" class="muted">Loading...</td></tr>
+            <tr><td colspan="8" class="muted">Loading...</td></tr>
           </tbody>
         </table>
       </div>

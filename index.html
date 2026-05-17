@@ -86,6 +86,15 @@
                 "availability": "https://schema.org/InStock"
               }
             ]
+          },
+          "priceRange": "$49\u2013$199",
+          "paymentAccepted": "Credit Card",
+          "currenciesAccepted": "USD",
+          "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+            "opens": "00:00",
+            "closes": "23:59"
           }
         },
         {
@@ -115,7 +124,16 @@
           "description": "Professional online mixing, mastering, and U.S. copyright registration for independent artists. Fixed-price singles starting at $49.",
           "isPartOf": {"@id": "https://maxcren.com/#website"},
           "about": {"@id": "https://maxcren.com/#organization"},
-          "inLanguage": "en-US"
+          "inLanguage": "en-US",
+          "datePublished": "2024-01-01",
+          "dateModified": "2026-05-17",
+          "keywords": "online mastering, music mixing service, mix and master, copyright registration for music, independent artist services, audio mastering online",
+          "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": "https://maxcren.com/og-image-rect.png",
+            "width": 1200,
+            "height": 630
+          }
         },
         {
           "@type": "Service",
@@ -137,6 +155,12 @@
           "areaServed": {
             "@type": "Place",
             "name": "Worldwide"
+          },
+          "category": "Music production",
+          "termsOfService": "https://maxcren.com/terms-of-service",
+          "serviceOutput": {
+            "@type": "Thing",
+            "name": "Release-ready mastered audio files (WAV)"
           }
         },
         {
@@ -159,6 +183,12 @@
           "areaServed": {
             "@type": "Country",
             "name": "United States"
+          },
+          "category": "Music copyright services",
+          "termsOfService": "https://maxcren.com/terms-of-service",
+          "serviceOutput": {
+            "@type": "Thing",
+            "name": "Submitted U.S. copyright application with official registration case number"
           }
         }
       ]
