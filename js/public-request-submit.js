@@ -198,12 +198,24 @@ function renderValidationMessage(form, fileInput, validation) {
     msgDiv.style.background = "rgba(255, 45, 85, 0.1)";
     msgDiv.style.border = "1px solid var(--accent-red)";
     msgDiv.style.color = "var(--accent-red)";
-    msgDiv.innerHTML = "<strong>Errors:</strong><br>" + validation.errors.join("<br>");
+    const errLabel = document.createElement("strong");
+    errLabel.textContent = "Errors:";
+    msgDiv.appendChild(errLabel);
+    for (const msg of validation.errors) {
+      msgDiv.appendChild(document.createElement("br"));
+      msgDiv.appendChild(document.createTextNode(msg));
+    }
   } else {
     msgDiv.style.background = "rgba(255, 193, 7, 0.1)";
     msgDiv.style.border = "1px solid #ffc107";
     msgDiv.style.color = "#856404";
-    msgDiv.innerHTML = "<strong>Warnings:</strong><br>" + validation.warnings.join("<br>");
+    const warnLabel = document.createElement("strong");
+    warnLabel.textContent = "Warnings:";
+    msgDiv.appendChild(warnLabel);
+    for (const msg of validation.warnings) {
+      msgDiv.appendChild(document.createElement("br"));
+      msgDiv.appendChild(document.createTextNode(msg));
+    }
   }
 
   fileInput.parentNode?.appendChild(msgDiv);

@@ -44,11 +44,39 @@ export default async (request: Request) => {
       return jsonResponse({ error: "Email and password are required to confirm deletion" }, 400);
     }
 
+    const totpCode = String(payload?.totpCode || "").trim().replace(/\s/g, "");
+
     // Re-authenticate the user with their password before allowing deletion
     const userClient = createClient(supabaseUrl, anonKey);
     const { error: signInError } = await userClient.auth.signInWithPassword({ email, password });
     if (signInError) {
       return jsonResponse({ error: "Incorrect password. Account deletion requires your current password." }, 401);
+    }
+
+    // If the user has MFA enabled, require and verify their TOTP code
+    const { data: factorData } = await userClient.auth.mfa.listFactors();
+    const verifiedFactors = (factorData?.totp || []).filter((f: { status: string }) => f.status === "verified");
+
+    if (verifiedFactors.length > 0) {
+      if (!totpCode) {
+        return jsonResponse({ error: "Two-factor authentication code required.", requiresMfa: true }, 400);
+      }
+
+      const factor = verifiedFactors[0];
+      const { data: challengeData, error: challengeError } = await userClient.auth.mfa.challenge({ factorId: factor.id });
+      if (challengeError || !challengeData) {
+        return jsonResponse({ error: "Unable to initiate MFA verification. Please try again." }, 500);
+      }
+
+      const { error: verifyError } = await userClient.auth.mfa.verify({
+        factorId: factor.id,
+        challengeId: challengeData.id,
+        code: totpCode,
+      });
+
+      if (verifyError) {
+        return jsonResponse({ error: "Incorrect authenticator code. Account deletion cancelled." }, 401);
+      }
     }
 
     const { data: tokenUserData, error: tokenUserError } = await supabase.auth.getUser(accessToken);

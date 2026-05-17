@@ -63,7 +63,7 @@
     const overflowBuffer = 24;
     const moved = [];
 
-    while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 1) {
+    while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 2) {
       const lastLink = navLinks.lastElementChild;
       if (!(lastLink instanceof HTMLAnchorElement)) {
         break;

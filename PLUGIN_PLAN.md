@@ -2,7 +2,7 @@
 
 Build this as two connected pieces: first, make mixing/mastering notes structured and exportable from the web app; second, build a separate Waveform 13-first desktop/plugin tool that imports that portable note package and shows full text plus cue-style markers. Do not treat "Waveform first" as "all DAWs automatically". Cross-DAW support must be added through explicit format adapters such as VST3, AU, or AAX.
 
-## Steps
+# Steps
 
 1. Phase 1 - Define the portable handoff contract. Create a versioned "session brief" data model for mixing/mastering requests that includes request id, artist, song title, selected plan, reference-track links, reference notes, special notes, deadlines or turnaround, release goals, attachment metadata, and a cue list for marker-style references. This contract is the dependency for every later step because the admin export and the DAW-side tool must read the same shape.
 2. Phase 2 - Normalize request-note storage in the site database. Add structured storage for future mixing/mastering submissions instead of burying note fields inside `service_requests.description`. Recommended shape: either dedicated columns for `reference_track_links`, `reference_notes`, `special_notes`, and `daw_cues`, or a single `intake_notes jsonb` payload plus targeted helper fields. Keep legacy compatibility by continuing to derive or preserve the human-readable description string for older surfaces that still expect it. This blocks Phase 3 and reduces parsing fragility.
@@ -14,7 +14,7 @@ Build this as two connected pieces: first, make mixing/mastering notes structure
 8. Phase 8 - Package for cross-platform use. Produce signed Windows and macOS builds for the DAW-side tool and document installation steps in the admin panel or help docs. If you later require a true in-DAW plugin, treat that as a separate adapter track: VST3 can cover many DAWs, AU is needed for Logic Pro on macOS, and AAX is a distinct Pro Tools-specific track with extra SDK and licensing constraints. This depends on Phase 7.
 9. Phase 9 - Optional cross-DAW expansion. After the Waveform-first import path works, add other DAW adapters against the same session-brief contract rather than changing the web app again. This phase is parallelizable per DAW after the contract is stable.
 
-## Relevant Files
+# Relevant Files
 
 - `mixing-mastering.html` - Already captures `reference-notes` and `message` separately and currently flattens them into the description string. This is the primary intake surface to update.
 - `js/public-request-submit.js` - Generic intake helper that may need to carry structured note payloads cleanly instead of only a prebuilt description string.
@@ -26,7 +26,7 @@ Build this as two connected pieces: first, make mixing/mastering notes structure
 - `supabase/functions/get-service-payment-session/index.ts` - Review if mixing/mastering payment-session creation needs to preserve or surface the new structured note payload during the paid-request flow.
 - `supabase/functions/submit-mixing/index.ts` - Review if finalization or notifications currently assume the flattened description contract.
 
-## Verification
+# Verification
 
 1. Submit a new mixing/mastering request and confirm `reference_notes`, `special_notes`, reference links, and any cue data are stored in the new structured format while the legacy description remains readable where still needed.
 2. Open an older mixing/mastering request created before the schema change and confirm the admin details view reconstructs the note sections from the legacy description labels without losing content.
@@ -36,7 +36,7 @@ Build this as two connected pieces: first, make mixing/mastering notes structure
 6. Regression-test mixing/mastering checkout and finalization so the note-storage changes do not break request creation, payment, notification, or request-history rendering.
 7. Confirm permission boundaries: only admins can export any client brief, and clients can only see their own requests if any customer-facing notes view is added later.
 
-## Decisions
+# Decisions
 
 - Included scope: mixing/mastering request notes, admin-side viewing and export, structured future storage, legacy backfill or parsing, and a separate Waveform 13-first DAW-side tool.
 - Excluded from v1: automatic support for all DAWs, direct plugin execution inside the web admin panel, and full bi-directional DAW sync back into Supabase.
@@ -44,7 +44,7 @@ Build this as two connected pieces: first, make mixing/mastering notes structure
 - Marker rule: treat markers as a cue list in the portable contract first, and promote them to true host-native markers only where the target DAW exposes a supported API.
 - Cross-DAW reality: a Waveform 13-first build does not automatically become universal. VST3, AU, and AAX are separate distribution targets with different technical and licensing requirements.
 
-## Further Considerations
+# Further Considerations
 
 1. Storage shape recommendation: prefer a single versioned `intake_notes jsonb` plus a few indexed helper fields over many new columns if the intake form is likely to keep evolving.
 2. v1 delivery recommendation: prefer a portable export plus standalone or Waveform-first tool before attempting a full in-DAW plugin, because it meets the "engineer can reliably see the notes while working" requirement with much lower platform risk.

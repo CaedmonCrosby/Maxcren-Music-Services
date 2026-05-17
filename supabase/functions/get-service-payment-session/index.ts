@@ -46,7 +46,7 @@ const MIN_STRIPE_PAYMENT_AMOUNT_CENTS = 50;
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("STRIPE_SECRET-KEY") || "";
+const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
@@ -684,7 +684,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const authHeader = request.headers.get("Authorization") || "";
-    const jwt = authHeader.replace("Bearer ", "").trim();
+    const jwt = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() || "";
     if (!jwt) {
       return jsonResponse({ error: "Missing bearer token." }, 401);
     }

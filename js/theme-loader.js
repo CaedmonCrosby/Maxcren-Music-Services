@@ -66,6 +66,6 @@
     root.style.setProperty("--topbar-bg",      rgba(p, 0.82));
     root.style.setProperty("--stat-bg",        rgba(a, 0.08));
   } catch (e) {
-    // Ignore malformed stored appearance data.
+    console.warn("theme-loader: malformed appearance data in localStorage.", e);
   }
 })();

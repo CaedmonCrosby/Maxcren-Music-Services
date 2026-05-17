@@ -39,7 +39,8 @@ document.addEventListener("DOMContentLoaded", () => {
     knownEmails.add(normalizedEmail);
 
     try {
-      localStorage.setItem(SUBSCRIBED_EMAILS_STORAGE_KEY, JSON.stringify(Array.from(knownEmails)));
+      const capped = Array.from(knownEmails).slice(-1000);
+      localStorage.setItem(SUBSCRIBED_EMAILS_STORAGE_KEY, JSON.stringify(capped));
     } catch {
       // Ignore localStorage failures.
     }

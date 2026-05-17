@@ -17,6 +17,17 @@
       max-width: 100%;
     }
 
+    /* Eliminate the 300 ms tap delay on touch devices for all interactive elements. */
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    [role="button"] {
+      touch-action: manipulation;
+    }
+
     nav,
     .nav-links-wrapper,
     .nav-links {
@@ -219,9 +230,19 @@
         min-width: 0;
       }
 
-      main,
-      .content {
+      .content,
+      .main-content {
         padding-top: calc(var(--mobile-nav-offset) + 12px) !important;
+      }
+
+      /* Hero sections on public pages use hard-coded or --nav-height based
+         padding-top; override them so content never hides behind the nav.
+         Only targets the hero class directly (not via the parent main tag)
+         to avoid double-stacking when hero lives inside <main>. */
+      .hero,
+      .copyright-hero,
+      .faq-hero {
+        padding-top: calc(var(--mobile-nav-offset) + clamp(1rem, 3vh, 2rem)) !important;
       }
     }
 

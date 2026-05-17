@@ -932,6 +932,7 @@ function renderRequestList(requests) {
   requests.forEach((request) => {
     const item = document.createElement("article");
     item.className = "request-item";
+    item.setAttribute("aria-label", `Request: ${request.title}, status: ${request.status.replace(/_/g, " ")}`);
 
     const header = document.createElement("div");
     header.className = "request-item-header";
@@ -1863,6 +1864,16 @@ function bindEvents() {
       panel.classList.remove("active");
       toggle.setAttribute("aria-expanded", "false");
     }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const panel = elements.dashboardFeedbackForm;
+    const toggle = elements.dashboardFeedbackToggle;
+    if (!panel || !panel.classList.contains("active")) return;
+    panel.classList.remove("active");
+    toggle?.setAttribute("aria-expanded", "false");
+    toggle?.focus();
   });
 
   elements.dashboardFeedbackMessage?.addEventListener("keydown", (event) => {

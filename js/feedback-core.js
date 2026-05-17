@@ -7,6 +7,17 @@
 
   const STYLE_ID = "maxcren-feedback-core-style";
   const SUPPORTED_KINDS = new Set(["issue", "idea"]);
+  const RATE_LIMIT_MAX = 3;
+  const RATE_LIMIT_WINDOW_MS = 60000;
+  const submissionTimestamps = [];
+
+  function isRateLimited() {
+    const now = Date.now();
+    while (submissionTimestamps.length > 0 && submissionTimestamps[0] < now - RATE_LIMIT_WINDOW_MS) {
+      submissionTimestamps.shift();
+    }
+    return submissionTimestamps.length >= RATE_LIMIT_MAX;
+  }
 
   function getSupabaseConfig() {
     const runtimeConfig = window.__SUPABASE_CONFIG__ || {};
@@ -242,6 +253,14 @@
       throw new Error("Please write your feedback before sending.");
     }
 
+    if (message.length > 5000) {
+      throw new Error("Feedback message is too long. Please keep it under 5,000 characters.");
+    }
+
+    if (isRateLimited()) {
+      throw new Error("You've sent several feedback messages in a short time. Please wait a moment before sending more.");
+    }
+
     const requestBody = {
       kind: normalizeKind(payload.kind),
       source: String(payload.source || document.title || "").trim(),
@@ -276,6 +295,7 @@
       throw new Error(String(responseBody?.error || "Unable to send feedback right now."));
     }
 
+    submissionTimestamps.push(Date.now());
     return responseBody;
   }
 

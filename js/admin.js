@@ -103,8 +103,8 @@ const ACCOUNT_THEME_PRESETS = {
 function setFeedback(message, options = {}) {
   if (!feedback) return;
   renderFeedbackMessage(feedback, message, {
-    isError: Boolean(options.isError),
-    reportable: options.reportable ?? "auto",
+    isError: options.isError === true ? true : undefined,
+    reportable: options.isWarning ? true : (options.reportable ?? "auto"),
     source: "Admin dashboard",
     reportContext: options.reportContext || null,
   });
@@ -115,9 +115,12 @@ async function openAdminFile(path, button) {
   const idleLabel = button?.textContent || "Open";
   if (button) { button.disabled = true; button.textContent = "Opening..."; }
   try {
-    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60);
+    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60, { download: true });
     if (error) throw error;
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    const win = window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    if (!win) {
+      setFeedback("Pop-up was blocked. Allow pop-ups for this site to open files, or copy the file URL manually.", { isError: true });
+    }
   } catch (err) {
     setFeedback(`Unable to open file: ${err.message || "Unknown error."}`, { isError: true });
   } finally {
@@ -928,8 +931,8 @@ function renderRequests(items) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "text-button open-file-btn";
-        btn.textContent = fileName;
-        btn.title = path;
+        btn.textContent = `File ${index + 1}`;
+        btn.title = fileName;
         btn.addEventListener("click", () => openAdminFile(path, btn));
         stack.appendChild(btn);
       });
@@ -942,9 +945,13 @@ function renderRequests(items) {
   });
 
   // Status change handlers
+  const inFlightStatusUpdates = new Set();
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
       const requestId = Number(select.dataset.requestId);
+      if (inFlightStatusUpdates.has(requestId)) return;
+      inFlightStatusUpdates.add(requestId);
+      select.disabled = true;
       try {
         await window.updateStatus(requestId, select.value);
         const statusLabel = formatStatusLabel(select.value).toLowerCase();
@@ -959,6 +966,7 @@ function renderRequests(items) {
             : updateResult?.message || "Status updated successfully.",
           {
             isError: updateResult?.ok === false,
+            isWarning: updateResult?.ok !== false && Boolean(updateResult?.warning),
             reportContext: updateResult?.reportContext,
           }
         );
@@ -970,6 +978,9 @@ function renderRequests(items) {
             error: error.message || "Unable to update status.",
           }),
         });
+      } finally {
+        inFlightStatusUpdates.delete(requestId);
+        select.disabled = false;
       }
     });
   });
@@ -1006,6 +1017,7 @@ function renderRequests(items) {
               : notificationResult?.message || "Checkpoint advanced and request automatically marked completed.",
             {
               isError: notificationResult?.ok === false,
+              isWarning: notificationResult?.ok !== false && Boolean(notificationResult?.warning),
               reportContext: notificationResult?.reportContext,
             }
           );
@@ -1016,6 +1028,7 @@ function renderRequests(items) {
               : notificationResult?.message || "Checkpoint advanced successfully.",
             {
               isError: notificationResult?.ok === false,
+              isWarning: notificationResult?.ok !== false && Boolean(notificationResult?.warning),
               reportContext: notificationResult?.reportContext,
             }
           );
@@ -1051,6 +1064,7 @@ function renderRequests(items) {
             : notificationResult?.message || "Request activated successfully.",
           {
             isError: notificationResult?.ok === false,
+            isWarning: notificationResult?.ok !== false && Boolean(notificationResult?.warning),
             reportContext: notificationResult?.reportContext,
           }
         );
@@ -1081,6 +1095,7 @@ function renderRequests(items) {
               : result?.message || "Progress update sent to client.",
             {
               isError: result?.ok === false,
+              isWarning: result?.ok !== false && Boolean(result?.warning),
               reportContext: result?.reportContext,
             }
           );
@@ -1344,6 +1359,13 @@ async function init() {
       adminFeedbackForm.classList.remove("active");
       adminFeedbackToggle.setAttribute("aria-expanded", "false");
     }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !adminFeedbackForm?.classList.contains("active")) return;
+    adminFeedbackForm.classList.remove("active");
+    adminFeedbackToggle?.setAttribute("aria-expanded", "false");
+    adminFeedbackToggle?.focus();
   });
 
   adminFeedbackMessage?.addEventListener("keydown", (event) => {

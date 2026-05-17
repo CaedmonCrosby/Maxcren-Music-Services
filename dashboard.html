@@ -2314,37 +2314,37 @@
 <body data-i18n-hide-selector>
   <header class="topbar">
     <div class="brand">
-      <span class="eyebrow">Maxcren Workspace</span>
-      <h1>Artist Dashboard</h1>
+      <span class="eyebrow" data-key="dash.eyebrow_workspace">Maxcren Workspace</span>
+      <h1 data-key="dash.h1">Artist Dashboard</h1>
       <p>Signed in as <strong id="dashboard-email">-</strong> · Username <strong id="dashboard-username">-</strong></p>
     </div>
 
     <div class="topbar-actions">
-      <a id="admin-link" class="button ghost" href="admin" style="display:none;">Admin Portal</a>
-      <a class="button ghost" href="/">Back to site</a>
+      <a id="admin-link" class="button ghost" href="admin" style="display:none;" data-key="dash.admin_portal">Admin Portal</a>
+      <a class="button ghost" href="/" data-key="dash.back_to_site">Back to site</a>
       <div class="feedback-popdown-wrapper">
-        <button id="dashboard-feedback-toggle" class="button ghost" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown">Feedback</button>
+        <button id="dashboard-feedback-toggle" class="button ghost" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown" data-key="dash.feedback_btn">Feedback</button>
         <form id="dashboard-feedback-popdown" class="feedback-popdown" novalidate>
           <div class="feedback-kind-grid" data-feedback-kind-grid data-feedback-default-kind="issue" aria-label="Feedback type" role="radiogroup">
             <input type="hidden" name="kind" value="issue">
             <button type="button" class="feedback-kind-card is-active" data-feedback-kind-option="issue" aria-pressed="true">
-              <span class="feedback-kind-label">Issue</span>
-              <span class="feedback-kind-description">Something broke or feels wrong in the portal.</span>
+              <span class="feedback-kind-label" data-key="dash.feedback_issue">Issue</span>
+              <span class="feedback-kind-description" data-key="dash.feedback_issue_desc">Something broke or feels wrong in the portal.</span>
             </button>
             <button type="button" class="feedback-kind-card" data-feedback-kind-option="idea" aria-pressed="false">
-              <span class="feedback-kind-label">Idea</span>
-              <span class="feedback-kind-description">A workflow or feature improvement for the dashboard.</span>
+              <span class="feedback-kind-label" data-key="dash.feedback_idea">Idea</span>
+              <span class="feedback-kind-description" data-key="dash.feedback_idea_desc">A workflow or feature improvement for the dashboard.</span>
             </button>
           </div>
           <textarea id="dashboard-feedback-message" name="message" placeholder="Tell us what happened or what should improve." required></textarea>
           <div class="feedback-popdown-footer">
             <span class="feedback-popdown-shortcut" id="dashboard-feedback-shortcut">Press Ctrl + Enter to send</span>
-            <button id="dashboard-feedback-submit" class="button primary" type="submit">Send feedback</button>
+            <button id="dashboard-feedback-submit" class="button primary" type="submit" data-key="dash.send_feedback">Send feedback</button>
           </div>
           <p id="dashboard-feedback-feedback" class="feedback-popdown-feedback" role="status"></p>
         </form>
       </div>
-      <button id="dashboard-logout-btn" class="button danger" type="button">Logout</button>
+      <button id="dashboard-logout-btn" class="button danger" type="button" data-key="dash.logout">Logout</button>
     </div>
   </header>
 
@@ -2352,34 +2352,34 @@
     <aside class="sidebar card">
       <div class="sidebar-panel">
         <div class="sidebar-section">
-          <span class="eyebrow">Workspace Menu</span>
-          <h2>Stay on top of the next release move.</h2>
-          <p>Keep the dashboard focused on active requests, the next intake, and the approval points that actually need your attention.</p>
+          <span class="eyebrow" data-key="dash.sidebar_eyebrow">Workspace Menu</span>
+          <h2 data-key="dash.sidebar_h2">Stay on top of the next release move.</h2>
+          <p data-key="dash.sidebar_p">Keep the dashboard focused on active requests, the next intake, and the approval points that actually need your attention.</p>
         </div>
 
         <div class="sidebar-section">
-          <p class="sidebar-title">Navigate</p>
+          <p class="sidebar-title" data-key="dash.nav_title">Navigate</p>
           <nav class="sidebar-nav" aria-label="Dashboard sections">
-            <a class="sidebar-link is-active" href="#overview">Overview</a>
-            <a class="sidebar-link" href="#new-request">Start or continue</a>
-            <a class="sidebar-link" href="#request-feed">Active work</a>
-            <a class="sidebar-link" href="#request-history">History</a>
-            <a class="sidebar-link" href="#account-hub">Utilities</a>
+            <a class="sidebar-link is-active" href="#overview" data-key="dash.nav_overview">Overview</a>
+            <a class="sidebar-link" href="#new-request" data-key="dash.nav_start">Start or continue</a>
+            <a class="sidebar-link" href="#request-feed" data-key="dash.nav_active">Active work</a>
+            <a class="sidebar-link" href="#request-history" data-key="dash.nav_history">History</a>
+            <a class="sidebar-link" href="#account-hub" data-key="dash.nav_utilities">Utilities</a>
           </nav>
         </div>
 
         <div class="sidebar-section">
-          <p class="sidebar-title">Fast actions</p>
+          <p class="sidebar-title" data-key="dash.fast_actions">Fast actions</p>
           <div class="sidebar-actions">
-            <a class="sidebar-action sidebar-action-primary" href="mixing-mastering">Open mastering intake</a>
-            <a class="sidebar-action" href="copyright">Open copyright intake</a>
-            <a class="sidebar-action" href="account-settings">Open account settings</a>
+            <a class="sidebar-action sidebar-action-primary" href="mixing-mastering" data-key="dash.action_mastering">Open mastering intake</a>
+            <a class="sidebar-action" href="copyright" data-key="dash.action_copyright">Open copyright intake</a>
+            <a class="sidebar-action" href="account-settings" data-key="dash.action_settings">Open account settings</a>
           </div>
         </div>
 
         <div class="sidebar-note">
-          <strong>Keep admin work one click away.</strong>
-          <p>Billing, referrals, appearance, and communication preferences stay in the account center so the dashboard can stay release-focused.</p>
+          <strong data-key="dash.sidebar_note_strong">Keep admin work one click away.</strong>
+          <p data-key="dash.sidebar_note_p">Billing, referrals, appearance, and communication preferences stay in the account center so the dashboard can stay release-focused.</p>
         </div>
       </div>
     </aside>
@@ -2389,25 +2389,25 @@
         <article class="card workspace-hero">
           <div class="hero-copy">
             <div>
-              <span class="eyebrow">Release Overview</span>
-              <h2>See the next request, next approval, and next intake without digging.</h2>
+              <span class="eyebrow" data-key="dash.overview_eyebrow">Release Overview</span>
+              <h2 data-key="dash.overview_h2">See the next request, next approval, and next intake without digging.</h2>
             </div>
-            <p>Use one cleaner workspace for mastering, copyright, revisions, and support. The top of the page is for live signals. Deeper utilities still exist, but they no longer compete with the active work.</p>
+            <p data-key="dash.overview_p">Use one cleaner workspace for mastering, copyright, revisions, and support. The top of the page is for live signals. Deeper utilities still exist, but they no longer compete with the active work.</p>
             <div class="hero-action-row">
-              <a class="button primary" href="mixing-mastering">Start mastering brief</a>
-              <a class="button ghost" href="copyright">Open copyright brief</a>
+              <a class="button primary" href="mixing-mastering" data-key="dash.start_mastering_btn">Start mastering brief</a>
+              <a class="button ghost" href="copyright" data-key="dash.open_copyright_btn">Open copyright brief</a>
             </div>
             <div class="hero-meta kpi-strip">
               <div class="hero-stat">
-                <span>Requests on file</span>
+                <span data-key="dash.stat_requests">Requests on file</span>
                 <strong id="hero-total-requests">0</strong>
               </div>
               <div class="hero-stat">
-                <span>Latest update</span>
+                <span data-key="dash.stat_latest">Latest update</span>
                 <strong id="hero-last-update">No activity yet</strong>
               </div>
               <div class="hero-stat">
-                <span>Review target</span>
+                <span data-key="dash.stat_review">Review target</span>
                 <strong>24 hours</strong>
               </div>
             </div>
@@ -2416,19 +2416,19 @@
 
         <aside class="card summary-panel">
           <div>
-            <h2>Status Summary</h2>
-            <p>These live counts come straight from your request records so the overview stays aligned with what the Maxcren team sees internally.</p>
+            <h2 data-key="dash.status_h2">Status Summary</h2>
+            <p data-key="dash.status_p">These live counts come straight from your request records so the overview stays aligned with what the Maxcren team sees internally.</p>
           </div>
           <div id="status-counts" class="status-grid">
-            <div class="status-card"><h4>Awaiting payment</h4><p>0</p></div>
-            <div class="status-card"><h4>Active</h4><p>0</p></div>
-            <div class="status-card"><h4>Pending approval</h4><p>0</p></div>
-            <div class="status-card"><h4>Completed</h4><p>0</p></div>
-            <div class="status-card"><h4>Cancelled</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_awaiting">Awaiting payment</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_active">Active</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_pending">Pending approval</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_completed">Completed</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_cancelled">Cancelled</h4><p>0</p></div>
           </div>
           <div class="progress-section">
-            <h3>Overall Progress</h3>
-            <p>Completion is based on the share of requests marked completed in your account history, while active milestones stay visible lower in the page.</p>
+            <h3 data-key="dash.progress_h3">Overall Progress</h3>
+            <p data-key="dash.progress_p">Completion is based on the share of requests marked completed in your account history, while active milestones stay visible lower in the page.</p>
             <div
               class="overall-progress-track"
               role="progressbar"
@@ -2450,11 +2450,11 @@
       <section id="new-request" class="section-anchor section-block">
         <div class="section-heading">
           <div>
-            <span class="eyebrow">Start Or Continue</span>
-            <h2>Choose the right lane, then move straight into the brief.</h2>
-            <p>Dedicated intake pages handle full submissions. The dashboard request desk is for follow-up, support, revisions, and quick release questions.</p>
+            <span class="eyebrow" data-key="dash.newreq_eyebrow">Start Or Continue</span>
+            <h2 data-key="dash.newreq_h2">Choose the right lane, then move straight into the brief.</h2>
+            <p data-key="dash.newreq_p">Dedicated intake pages handle full submissions. The dashboard request desk is for follow-up, support, revisions, and quick release questions.</p>
           </div>
-          <a class="button ghost" href="mixing-mastering">Open full mastering intake</a>
+          <a class="button ghost" href="mixing-mastering" data-key="dash.full_mastering_btn">Open full mastering intake</a>
         </div>
 
         <div class="dashboard-workbench">
@@ -2462,23 +2462,23 @@
             <div id="launchpad" class="card launch-rail-intro section-anchor">
               <div class="card-head">
                 <div>
-                  <h2>Release Lanes</h2>
-                  <p>Start with the path that matches the current state of the record so the team can respond without re-triaging the request later.</p>
+                  <h2 data-key="dash.lanes_h2">Release Lanes</h2>
+                  <p data-key="dash.lanes_p">Start with the path that matches the current state of the record so the team can respond without re-triaging the request later.</p>
                 </div>
               </div>
               <div class="card-body">
                 <div class="launch-rail-note">
                   <div class="prep-item">
-                    <strong>Full intake when scope matters</strong>
-                    <p>Use the dedicated pages for mastering and copyright when you need the full upload and checkout flow.</p>
+                    <strong data-key="dash.prep_full_intake">Full intake when scope matters</strong>
+                    <p data-key="dash.prep_full_intake_p">Use the dedicated pages for mastering and copyright when you need the full upload and checkout flow.</p>
                   </div>
                   <div class="prep-item">
-                    <strong>Dashboard requests for active work</strong>
-                    <p>Use the desk on the right for revisions, delivery questions, release timing, and project follow-up.</p>
+                    <strong data-key="dash.prep_dash_requests">Dashboard requests for active work</strong>
+                    <p data-key="dash.prep_dash_requests_p">Use the desk on the right for revisions, delivery questions, release timing, and project follow-up.</p>
                   </div>
                   <div class="prep-item">
-                    <strong>One obvious next move</strong>
-                    <p>Choose the lane first, then keep the rest of the workspace focused on active requests and milestones.</p>
+                    <strong data-key="dash.prep_next_move">One obvious next move</strong>
+                    <p data-key="dash.prep_next_move_p">Choose the lane first, then keep the rest of the workspace focused on active requests and milestones.</p>
                   </div>
                 </div>
               </div>
@@ -2486,41 +2486,41 @@
 
             <div class="launch-grid">
               <article class="launch-card">
-                <span class="launch-tag">Audio Production</span>
-                <h3>Mastering intake</h3>
-                <p>Use the full mastering page when you want track uploads, service notes, bundle options, and a purpose-built intake flow.</p>
+                <span class="launch-tag" data-key="dash.tag_audio">Audio Production</span>
+                <h3 data-key="dash.mastering_h3">Mastering intake</h3>
+                <p data-key="dash.mastering_p">Use the full mastering page when you want track uploads, service notes, bundle options, and a purpose-built intake flow.</p>
                 <div class="launch-actions">
-                  <a class="button primary" href="mixing-mastering">Open mastering page</a>
+                  <a class="button primary" href="mixing-mastering" data-key="dash.open_mastering_page">Open mastering page</a>
                   <button
                     type="button"
                     class="button ghost request-preset-btn"
                     data-request-category="mixing"
                     data-request-title="Mastering request"
                     data-request-description="I need help with mastering. Here is the track status, reference direction, and delivery timeline."
-                  >Start in dashboard</button>
+                  data-key="dash.start_in_dash">Start in dashboard</button>
                 </div>
               </article>
 
               <article class="launch-card">
-                <span class="launch-tag">Legal Protection</span>
-                <h3>Copyright filing</h3>
-                <p>Open the copyright page when you need ownership declarations, filing details, and the dedicated registration intake.</p>
+                <span class="launch-tag" data-key="dash.tag_legal">Legal Protection</span>
+                <h3 data-key="dash.copyright_h3">Copyright filing</h3>
+                <p data-key="dash.copyright_p">Open the copyright page when you need ownership declarations, filing details, and the dedicated registration intake.</p>
                 <div class="launch-actions">
-                  <a class="button primary" href="copyright">Open copyright page</a>
+                  <a class="button primary" href="copyright" data-key="dash.open_copyright_page">Open copyright page</a>
                   <button
                     type="button"
                     class="button ghost request-preset-btn"
                     data-request-category="copyright"
                     data-request-title="Copyright registration request"
                     data-request-description="I need copyright registration support. Here are the songs, ownership details, and filing notes."
-                  >Start in dashboard</button>
+                  data-key="dash.start_in_dash2">Start in dashboard</button>
                 </div>
               </article>
 
               <article class="launch-card">
-                <span class="launch-tag">Support Desk</span>
-                <h3>Project support</h3>
-                <p>Use a quick dashboard request for revisions, file re-delivery, release timing questions, or anything that does not need a full intake page.</p>
+                <span class="launch-tag" data-key="dash.tag_support">Support Desk</span>
+                <h3 data-key="dash.support_h3">Project support</h3>
+                <p data-key="dash.support_p">Use a quick dashboard request for revisions, file re-delivery, release timing questions, or anything that does not need a full intake page.</p>
                 <div class="launch-actions">
                   <button
                     type="button"
@@ -2528,15 +2528,15 @@
                     data-request-category="technical"
                     data-request-title="Project support request"
                     data-request-description="I need help with an existing project or delivery. Here is the issue, what I have already checked, and the deadline."
-                  >Create support request</button>
-                  <a class="button ghost" href="mailto:support@maxcren.com?subject=Dashboard%20Support">Email support</a>
+                  data-key="dash.create_support_btn">Create support request</button>
+                  <a class="button ghost" href="mailto:support@maxcren.com?subject=Dashboard%20Support" data-key="dash.email_support_btn">Email support</a>
                 </div>
               </article>
 
               <article class="launch-card" id="strategy-launch-card" hidden>
-                <span class="launch-tag">Pro Benefit</span>
-                <h3>Monthly strategy consultation</h3>
-                <p>Use your Pro plan consultation slot for release planning, rollout timing, revision strategy, or project direction without starting a full intake again.</p>
+                <span class="launch-tag" data-key="dash.tag_pro">Pro Benefit</span>
+                <h3 data-key="dash.strategy_h3">Monthly strategy consultation</h3>
+                <p data-key="dash.strategy_p">Use your Pro plan consultation slot for release planning, rollout timing, revision strategy, or project direction without starting a full intake again.</p>
                 <div class="launch-actions">
                   <button
                     type="button"
@@ -2544,8 +2544,8 @@
                     data-request-category="strategy"
                     data-request-title="Monthly strategy consultation"
                     data-request-description="I want to use my monthly strategy consultation to plan release timing, scope upcoming work, and align the next project steps."
-                  >Book strategy request</button>
-                  <a class="button ghost" href="account-settings#subscription">Manage subscription</a>
+                  data-key="dash.book_strategy_btn">Book strategy request</button>
+                  <a class="button ghost" href="account-settings#subscription" data-key="dash.manage_sub_btn">Manage subscription</a>
                 </div>
               </article>
             </div>
@@ -2555,54 +2555,52 @@
             <section class="card">
               <div class="card-head">
                 <div>
-                  <h2>Quick Request Desk</h2>
-                  <p>Use this for active project support inside the dashboard after you have chosen the right service lane.</p>
+                  <h2 data-key="dash.desk_h2">Quick Request Desk</h2>
+                  <p data-key="dash.desk_p">Use this for active project support inside the dashboard after you have chosen the right service lane.</p>
                 </div>
               </div>
               <div class="card-body">
                 <div class="form-intro">
-                  <strong>Request desk</strong>
-                  <p>Choose the service lane, describe the work clearly, and attach anything the team needs to review before responding.</p>
+                  <strong data-key="dash.desk_label">Request desk</strong>
+                  <p data-key="dash.desk_intro_p">Choose the service lane, describe the work clearly, and attach anything the team needs to review before responding.</p>
                 </div>
                 <form id="ticket-form" class="form-grid" novalidate>
                   <div class="two-up">
                     <div class="field">
-                      <label for="ticket-title">Request title</label>
+                      <label for="ticket-title" data-key="dash.label_title">Request title</label>
                       <input id="ticket-title" name="title" type="text" maxlength="140" required>
-                      <span class="field-hint">Keep it short and specific so it is easy to identify in your history.</span>
+                      <span class="field-hint" data-key="dash.hint_title">Keep it short and specific so it is easy to identify in your history.</span>
                     </div>
 
                     <div class="field">
-                      <label for="ticket-category">Category</label>
+                      <label for="ticket-category" data-key="dash.label_category">Category</label>
                       <select id="ticket-category" name="category" required>
-                        <option value="">Select a category</option>
-                        <option value="copyright">Copyright registration</option>
-                        <option value="mixing">Mixing / mastering</option>
+                        <option value="" data-key="dash.opt_select_category">Select a category</option>
                         <option value="strategy" id="strategy-category-option" hidden disabled>Strategy consultation</option>
-                        <option value="technical">Technical support</option>
-                        <option value="distribution">Distribution support</option>
-                        <option value="other">Other</option>
+                        <option value="technical" data-key="dash.opt_technical">Technical support</option>
+                        <option value="distribution" data-key="dash.opt_distribution">Distribution support</option>
+                        <option value="other" data-key="dash.opt_other">Other</option>
                       </select>
-                      <span class="field-hint">Choose the closest service lane so the request lands in the right queue immediately.</span>
+                      <span class="field-hint" data-key="dash.hint_category">Choose the closest service lane so the request lands in the right queue immediately.</span>
                     </div>
                   </div>
 
                   <div class="field">
-                    <label for="ticket-description">Describe your request</label>
+                    <label for="ticket-description" data-key="dash.label_desc">Describe your request</label>
                     <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
-                    <span class="field-hint">Include filenames, revision goals, release dates, references, or ownership context when relevant.</span>
+                    <span class="field-hint" data-key="dash.hint_desc">Include filenames, revision goals, release dates, references, or ownership context when relevant.</span>
                   </div>
 
                   <div class="field">
-                    <label for="ticket-attachment">Attachment (optional)</label>
+                    <label for="ticket-attachment" data-key="dash.label_attachment">Attachment (optional)</label>
                     <input id="ticket-attachment" name="attachment" type="file">
-                    <span class="field-hint">Add one supporting file when it helps the team understand the request faster.</span>
+                    <span class="field-hint" data-key="dash.hint_attachment">Add one supporting file when it helps the team understand the request faster.</span>
                   </div>
 
-                  <p class="field-hint">Service status emails follow your communication settings below.</p>
+                  <p class="field-hint" data-key="dash.hint_status_emails">Service status emails follow your communication settings below.</p>
 
                   <div>
-                    <button id="ticket-submit-btn" class="button primary" type="submit">Submit request</button>
+                    <button id="ticket-submit-btn" class="button primary" type="submit" data-key="dash.submit_request_btn">Submit request</button>
                   </div>
                 </form>
                 <p id="ticket-feedback" class="feedback" role="status"></p>
@@ -2612,26 +2610,26 @@
             <aside class="card prep-card">
               <div class="card-head">
                 <div>
-                  <h2>Before You Send This</h2>
-                  <p>Use the same preparation logic you would expect from a polished release platform.</p>
+                  <h2 data-key="dash.prep_h2">Before You Send This</h2>
+                  <p data-key="dash.prep_h2_p">Use the same preparation logic you would expect from a polished release platform.</p>
                 </div>
               </div>
               <div class="card-body">
                 <div class="prep-list">
                   <div class="prep-item">
-                    <strong>Be specific about the outcome</strong>
-                    <p>Tell us whether you need mastering, filing help, revisions, or support so the team can triage without guessing.</p>
+                    <strong data-key="dash.prep1_strong">Be specific about the outcome</strong>
+                    <p data-key="dash.prep1_p">Tell us whether you need mastering, filing help, revisions, or support so the team can triage without guessing.</p>
                   </div>
                   <div class="prep-item">
-                    <strong>Reference the files involved</strong>
-                    <p>Mention the track title, version number, stems, artwork, or filing documents tied to the request.</p>
+                    <strong data-key="dash.prep2_strong">Reference the files involved</strong>
+                    <p data-key="dash.prep2_p">Mention the track title, version number, stems, artwork, or filing documents tied to the request.</p>
                   </div>
                   <div class="prep-item">
-                    <strong>Flag timing early</strong>
-                    <p>If there is a release date, live issue, or approval deadline, include it in the description before submitting.</p>
+                    <strong data-key="dash.prep3_strong">Flag timing early</strong>
+                    <p data-key="dash.prep3_p">If there is a release date, live issue, or approval deadline, include it in the description before submitting.</p>
                   </div>
                 </div>
-                <p class="supporting-text">Need the full intake experience instead? Use the release lanes in this section to open the dedicated mastering or copyright pages.</p>
+                <p class="supporting-text" data-key="dash.prep_supporting">Need the full intake experience instead? Use the release lanes in this section to open the dedicated mastering or copyright pages.</p>
               </div>
             </aside>
           </div>
@@ -2641,26 +2639,26 @@
       <section id="request-feed" class="section-anchor section-block">
         <div class="section-heading">
           <div>
-            <span class="eyebrow">Active Work</span>
-            <h2>Scan current requests first, then open the archive only when you need it.</h2>
-            <p>Live request cards and milestone tracking now sit side by side so the status signal stays strong without forcing you into the full history table.</p>
+            <span class="eyebrow" data-key="dash.active_eyebrow">Active Work</span>
+            <h2 data-key="dash.active_h2">Scan current requests first, then open the archive only when you need it.</h2>
+            <p data-key="dash.active_p">Live request cards and milestone tracking now sit side by side so the status signal stays strong without forcing you into the full history table.</p>
           </div>
-          <a class="button ghost" href="#request-history">Jump to full history</a>
+          <a class="button ghost" href="#request-history" data-key="dash.jump_history_btn">Jump to full history</a>
         </div>
 
         <div class="active-work-grid">
           <section class="card">
             <div class="card-head">
               <div>
-                <h2>Active Requests</h2>
-                <p>Current and recent work lands here first so you can scan status, attachments, and latest movement before you drop into the archive.</p>
+                <h2 data-key="dash.requests_h2">Active Requests</h2>
+                <p data-key="dash.requests_p">Current and recent work lands here first so you can scan status, attachments, and latest movement before you drop into the archive.</p>
               </div>
             </div>
             <div class="card-body">
               <div id="request-list" class="request-list">
                 <div class="empty-state">
-                  <strong>Loading requests...</strong>
-                  <p>Your request timeline will appear here once the dashboard finishes loading.</p>
+                  <strong data-key="dash.loading_requests">Loading requests...</strong>
+                  <p data-key="dash.loading_requests_p">Your request timeline will appear here once the dashboard finishes loading.</p>
                 </div>
               </div>
               <p id="history-feedback" class="feedback" role="status"></p>
@@ -2670,15 +2668,15 @@
           <section class="card section-anchor progress-focus-card" id="service-progress">
             <div class="card-head">
               <div>
-                <h2>Milestone View</h2>
-                <p>Active requests show their stage flow here so you can see where each project stands without digging through support messages.</p>
+                <h2 data-key="dash.milestone_h2">Milestone View</h2>
+                <p data-key="dash.milestone_p">Active requests show their stage flow here so you can see where each project stands without digging through support messages.</p>
               </div>
             </div>
             <div class="card-body">
               <div id="service-tracker-list">
                 <div class="empty-state">
-                  <strong>Loading progress...</strong>
-                  <p>Your request stages will appear here.</p>
+                  <strong data-key="dash.loading_progress">Loading progress...</strong>
+                  <p data-key="dash.loading_progress_p">Your request stages will appear here.</p>
                 </div>
               </div>
             </div>
@@ -2689,23 +2687,23 @@
       <section class="card section-anchor archive-card" id="request-history">
         <div class="card-head">
           <div>
-            <h2>Request History</h2>
-            <p>The full archive still lives here when you need older requests, attachment records, and notification settings in a table view.</p>
+            <h2 data-key="dash.history_h2">Request History</h2>
+            <p data-key="dash.history_p">The full archive still lives here when you need older requests, attachment records, and notification settings in a table view.</p>
           </div>
-          <button id="history-toggle-btn" class="button ghost" type="button" aria-expanded="false">Show history</button>
+          <button id="history-toggle-btn" class="button ghost" type="button" aria-expanded="false" data-key="dash.show_history_btn">Show history</button>
         </div>
         <div class="card-body collapsed">
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Request</th>
-                  <th>Status</th>
-                  <th>Created</th>
-                  <th>Updated</th>
-                  <th>Email Alerts</th>
-                  <th>Attachment</th>
+                  <th data-key="dash.th_id">ID</th>
+                  <th data-key="dash.th_request">Request</th>
+                  <th data-key="dash.th_status">Status</th>
+                  <th data-key="dash.th_created">Created</th>
+                  <th data-key="dash.th_updated">Updated</th>
+                  <th data-key="dash.th_email_alerts">Email Alerts</th>
+                  <th data-key="dash.th_attachment">Attachment</th>
                 </tr>
               </thead>
               <tbody id="requests-body">
@@ -2721,9 +2719,9 @@
       <section class="section-anchor section-block" id="account-hub">
         <div class="section-heading">
           <div>
-            <span class="eyebrow">Utilities</span>
-            <h2>Keep preferences nearby without letting them dominate the workspace.</h2>
-            <p>The dashboard keeps a compact account summary up front. Expand the tools below or open the dedicated settings page when you need deeper account management.</p>
+            <span class="eyebrow" data-key="dash.utilities_eyebrow">Utilities</span>
+            <h2 data-key="dash.utilities_h2">Keep preferences nearby without letting them dominate the workspace.</h2>
+            <p data-key="dash.utilities_p">The dashboard keeps a compact account summary up front. Expand the tools below or open the dedicated settings page when you need deeper account management.</p>
           </div>
         </div>
 
@@ -2731,35 +2729,35 @@
           <section class="card utility-summary-card">
             <div class="card-head">
               <div>
-                <h2>Account Summary</h2>
-                <p>Billing, referrals, appearance, and security already have a better home in the account center. The dashboard keeps only the essentials.</p>
+                <h2 data-key="dash.account_summary_h2">Account Summary</h2>
+                <p data-key="dash.account_summary_p">Billing, referrals, appearance, and security already have a better home in the account center. The dashboard keeps only the essentials.</p>
               </div>
-              <a href="account-settings" class="button ghost" style="white-space: nowrap; align-self: center;">Settings</a>
+              <a href="account-settings" class="button ghost" style="white-space: nowrap; align-self: center;" data-key="dash.settings_btn">Settings</a>
             </div>
             <div class="card-body">
               <div class="utility-summary-grid">
                 <div class="utility-summary-item">
-                  <span>Display name</span>
+                  <span data-key="dash.display_name_label">Display name</span>
                   <strong id="account-summary-name">Loading...</strong>
                 </div>
                 <div class="utility-summary-item">
-                  <span>Contact routing</span>
+                  <span data-key="dash.contact_routing_label">Contact routing</span>
                   <strong id="account-summary-contact">Loading...</strong>
                 </div>
                 <div class="utility-summary-item">
-                  <span>Request alerts</span>
+                  <span data-key="dash.request_alerts_label">Request alerts</span>
                   <strong id="account-summary-alerts">Loading...</strong>
                 </div>
                 <div class="utility-summary-item">
-                  <span>Newsletter</span>
+                  <span data-key="dash.newsletter_label">Newsletter</span>
                   <strong id="account-summary-newsletter">Loading...</strong>
                 </div>
               </div>
               <div class="utility-links">
-                <a class="button primary" href="account-settings">Open account center</a>
-                <a class="button ghost" href="account-settings#communications">Manage communications</a>
-                <a class="button ghost" href="account-settings#appearance">Appearance studio</a>
-                <a class="button ghost" href="account-settings#subscription">Subscription</a>
+                <a class="button primary" href="account-settings" data-key="dash.open_account_btn">Open account center</a>
+                <a class="button ghost" href="account-settings#communications" data-key="dash.manage_comms_btn">Manage communications</a>
+                <a class="button ghost" href="account-settings#appearance" data-key="dash.appearance_btn">Appearance studio</a>
+                <a class="button ghost" href="account-settings#subscription" data-key="dash.subscription_btn">Subscription</a>
               </div>
             </div>
           </section>
@@ -2768,17 +2766,17 @@
             <section class="card">
               <div class="card-head">
                 <div>
-                  <h2>Notes And Checklists</h2>
-                  <p>Private notes and revision checklists now live in the account center so they stay available without crowding the active-work view.</p>
+                  <h2 data-key="dash.notes_h2">Notes And Checklists</h2>
+                  <p data-key="dash.notes_p">Private notes and revision checklists now live in the account center so they stay available without crowding the active-work view.</p>
                 </div>
               </div>
               <div class="card-body">
                 <div class="utility-note">
-                  <p>Use the dedicated notes section when you want synced reminders, delivery lists, or project checklists. The dashboard keeps the workspace lighter and leaves these utilities one click away.</p>
+                  <p data-key="dash.notes_body_p">Use the dedicated notes section when you want synced reminders, delivery lists, or project checklists. The dashboard keeps the workspace lighter and leaves these utilities one click away.</p>
                 </div>
                 <div class="utility-links" style="margin-top: 1rem;">
-                  <a class="button primary" href="account-settings#notes">Open workspace notes</a>
-                  <a class="button ghost" href="account-settings">Open account center</a>
+                  <a class="button primary" href="account-settings#notes" data-key="dash.open_notes_btn">Open workspace notes</a>
+                  <a class="button ghost" href="account-settings" data-key="dash.open_account_btn2">Open account center</a>
                 </div>
               </div>
             </section>
@@ -2786,18 +2784,18 @@
             <section class="card">
               <div class="card-head">
                 <div>
-                  <h2>Profile And Communications</h2>
-                  <p>Profile edits, contact routing, newsletter preferences, appearance, billing, and referrals now live in one dedicated account surface.</p>
+                  <h2 data-key="dash.profile_h2">Profile And Communications</h2>
+                  <p data-key="dash.profile_p">Profile edits, contact routing, newsletter preferences, appearance, billing, and referrals now live in one dedicated account surface.</p>
                 </div>
               </div>
               <div class="card-body">
                 <div class="utility-note">
-                  <p>The dashboard keeps only the account summary. Use the account center for profile changes, communication defaults, billing actions, referrals, and security controls.</p>
+                  <p data-key="dash.profile_body_p">The dashboard keeps only the account summary. Use the account center for profile changes, communication defaults, billing actions, referrals, and security controls.</p>
                 </div>
                 <div class="utility-links" style="margin-top: 1rem;">
-                  <a class="button primary" href="account-settings#profile">Edit profile</a>
-                  <a class="button ghost" href="account-settings#communications">Manage communications</a>
-                  <a class="button ghost" href="account-settings#billing">Billing and subscription</a>
+                  <a class="button primary" href="account-settings#profile" data-key="dash.edit_profile_btn">Edit profile</a>
+                  <a class="button ghost" href="account-settings#communications" data-key="dash.manage_comms_btn">Manage communications</a>
+                  <a class="button ghost" href="account-settings#billing" data-key="dash.billing_btn">Billing and subscription</a>
                 </div>
               </div>
             </section>
@@ -2808,7 +2806,7 @@
   </div>
 
   <footer class="portal-footer">
-    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button">Donate</button></p>
+    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button" data-key="dash.donate_btn">Donate</button></p>
   </footer>
 
   <script src="env.js"></script>

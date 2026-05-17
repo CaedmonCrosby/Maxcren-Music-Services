@@ -229,18 +229,8 @@ export async function signUpWithEmail({ email, password, username, referralCode 
 
   let verificationEmailSent = false;
   if (data?.user && !data?.session) {
-    try {
-      const { error: resendError } = await supabase.auth.resend({
-        type: "signup",
-        email,
-        options: {
-          emailRedirectTo: redirectUrl,
-        },
-      });
-      verificationEmailSent = !resendError;
-    } catch {
-      verificationEmailSent = false;
-    }
+    // signUp() already sends the verification email when email confirmation is required.
+    verificationEmailSent = true;
   }
 
   // Process referral if code provided
@@ -303,6 +293,7 @@ function isMissingProfileColumnError(error, columnName) {
 }
 
 export async function upsertProfile(userId, payload = {}) {
+  if (!userId) throw new Error("User ID is required to update profile.");
   const profilePayload = {
     id: userId,
     ...payload,

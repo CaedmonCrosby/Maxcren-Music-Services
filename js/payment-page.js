@@ -292,11 +292,15 @@ function applyCheckoutCopy(checkout) {
 }
 
 async function fetchPaymentSession() {
-  const { data, error } = await supabase.functions.invoke("get-service-payment-session", {
+  const timeoutPromise = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error("Payment session request timed out. Please refresh and try again.")), 10000)
+  );
+  const invokePromise = supabase.functions.invoke("get-service-payment-session", {
     body: {
       request_id: state.requestId,
     },
   });
+  const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
 
   if (error) {
     let errorBody = null;
@@ -590,7 +594,9 @@ async function handleCancelDraft() {
 
 async function init() {
   state.requestId = getRequestIdFromSearch();
-  state.returnParams.redirectStatus = String(new URLSearchParams(window.location.search).get("redirect_status") || "").trim();
+  const VALID_REDIRECT_STATUSES = new Set(["succeeded", "requires_action", "requires_payment_method", "failed"]);
+  const rawRedirectStatus = String(new URLSearchParams(window.location.search).get("redirect_status") || "").trim();
+  state.returnParams.redirectStatus = VALID_REDIRECT_STATUSES.has(rawRedirectStatus) ? rawRedirectStatus : "";
   state.returnParams.paymentIntentId = String(new URLSearchParams(window.location.search).get("payment_intent") || "").trim();
 
   if (!state.requestId) {

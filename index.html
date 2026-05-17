@@ -742,6 +742,7 @@
       .form-group input, .form-group select, .form-group textarea { padding:0.8rem 0.75rem; font-size:1rem; }
       .btn { padding:0.85rem 1.5rem; font-size:0.95rem; }
       h2 { font-size:clamp(1.8rem,4vw,3rem); margin-bottom:1.5rem; }
+      .hero h1 { font-size:clamp(2rem, 9vw, 3rem); line-height:1.05; padding-bottom:0.2em; }
       .hero {
         min-height:100svh;
         padding: calc(var(--nav-height) + 1rem) 5% 2.25rem;
@@ -1071,18 +1072,18 @@
 <section id="home" class="hero">
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
-    <p class="hero-subline">Mastering • Mixing • Copyright Filing</p>
+    <p class="hero-subline" data-key="index.hero_subline">Mastering • Mixing • Copyright Filing</p>
     <p class="translate" data-key="hero_p">Human mastering, fixed-price mix finishing, and copyright support organized as one release-ready workflow for independent artists.</p>
     <div class="hero-buttons">
       <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Choose Your Service</a>
       <a href="about" class="btn btn-learn translate" data-key="btn_about">About us</a>
     </div>
     <div class="hero-highlights">
-      <span class="hero-highlight">&#10003; Human review on every request</span>
-      <span class="hero-highlight">&#10003; Reference-led finishing</span>
-      <span class="hero-highlight">&#10003; Revision rounds included</span>
-      <span class="hero-highlight">&#10003; Dashboard tracking built in</span>
-      <span class="hero-highlight">&#10003; Copyright bundle available</span>
+      <span class="hero-highlight" data-key="index.hl1">✓ Human review on every request</span>
+      <span class="hero-highlight" data-key="index.hl2">✓ Reference-led finishing</span>
+      <span class="hero-highlight" data-key="index.hl3">✓ Revision rounds included</span>
+      <span class="hero-highlight" data-key="index.hl4">✓ Dashboard tracking built in</span>
+      <span class="hero-highlight" data-key="index.hl5">✓ Copyright bundle available</span>
     </div>
   </div>
 </section>
@@ -1090,34 +1091,34 @@
 <section class="section section-tight" id="how-it-works">
   <div class="section-shell">
   <div style="text-align:center;">
-    <span class="section-kicker">Simple Workflow</span>
+    <span class="section-kicker" data-key="index.kicker_how">Simple Workflow</span>
   </div>
-  <h2>How It Works</h2>
-  <p class="section-intro">From first upload to final delivery, the same workflow handles notes, revisions, and release support so nothing disappears into scattered inbox threads.</p>
+  <h2 data-key="index.how_h2">How It Works</h2>
+  <p class="section-intro" data-key="index.how_intro">From first upload to final delivery, the same workflow handles notes, revisions, and release support so nothing disappears into scattered inbox threads.</p>
   <div class="how-grid">
     <article class="how-step">
       <span class="step-index">1</span>
       <i class="fas fa-upload step-icon"></i>
-      <h3>Submit Your Track</h3>
-      <p>Send your stems or final mix, references, and priorities so the request starts in the right lane.</p>
+      <h3 data-key="index.step1_h3">Submit Your Track</h3>
+      <p data-key="index.step1_p">Send your stems or final mix, references, and priorities so the request starts in the right lane.</p>
     </article>
     <article class="how-step">
       <span class="step-index">2</span>
       <i class="fas fa-cogs step-icon"></i>
-      <h3>Pick Your Service Path</h3>
-      <p>Choose Master Only, Mix and Master, or copyright filing based on how close the release is and how much support it still needs.</p>
+      <h3 data-key="index.step2_h3">Pick Your Service Path</h3>
+      <p data-key="index.step2_p">Choose Master Only, Mix and Master, or copyright filing based on how close the release is and how much support it still needs.</p>
     </article>
     <article class="how-step">
       <span class="step-index">3</span>
       <i class="fas fa-edit step-icon"></i>
-      <h3>Review and Revise</h3>
-      <p>Stay in one request flow for revisions, updates, and approvals instead of guessing what changed between passes.</p>
+      <h3 data-key="index.step3_h3">Review and Revise</h3>
+      <p data-key="index.step3_p">Stay in one request flow for revisions, updates, and approvals instead of guessing what changed between passes.</p>
     </article>
     <article class="how-step">
       <span class="step-index">4</span>
       <i class="fas fa-rocket step-icon"></i>
-      <h3>Release with Confidence</h3>
-      <p>Download final files, track progress in the dashboard, and keep copyright support tied to the same release when you bundle.</p>
+      <h3 data-key="index.step4_h3">Release with Confidence</h3>
+      <p data-key="index.step4_p">Download final files, track progress in the dashboard, and keep copyright support tied to the same release when you bundle.</p>
     </article>
   </div>
   </div>
@@ -1126,107 +1127,107 @@
 <section class="section section-tight" id="services-overview">
   <div class="section-shell">
   <div style="text-align:center;">
-    <span class="section-kicker">Release-Ready Workflow</span>
+    <span class="section-kicker" data-key="index.kicker_services">Release-Ready Workflow</span>
   </div>
-  <h2>Services and Pricing Overview</h2>
-  <p class="section-intro">Start with the lane you need today and keep the same workflow if you add copyright support later.</p>
+  <h2 data-key="index.services_h2">Services and Pricing Overview</h2>
+  <p class="section-intro" data-key="index.services_intro">Start with the lane you need today and keep the same workflow if you add copyright support later.</p>
   <div class="services-grid">
     <article class="service-card">
       <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop" alt="Mastering Studio" class="service-image">
-      <span class="service-pill">Mastering</span>
-      <h3>Mastering</h3>
-      <div class="price">Starting at $49 / song</div>
-      <p>Human stereo mastering for mixes that are already close and need tone, loudness, width, and final polish without flattening the record.</p>
+      <span class="service-pill" data-key="index.pill_mastering">Mastering</span>
+      <h3 data-key="index.svc1_h3">Mastering</h3>
+      <div class="price" data-key="index.svc1_price">Starting at $49 / song</div>
+      <p data-key="index.svc1_p">Human stereo mastering for mixes that are already close and need tone, loudness, width, and final polish without flattening the record.</p>
       <ul>
-        <li>Reference-led mastering with revision rounds</li>
-        <li>Release-ready exports for streaming</li>
-        <li>Strong fit for singles and final EP passes</li>
+        <li data-key="index.svc1_li1">Reference-led mastering with revision rounds</li>
+        <li data-key="index.svc1_li2">Release-ready exports for streaming</li>
+        <li data-key="index.svc1_li3">Strong fit for singles and final EP passes</li>
       </ul>
       <div class="service-actions">
-        <a href="mixing-mastering#submission-form" class="service-link">Start mastering request</a>
-        <a href="mixing-mastering#mastering-for-singles" class="service-link">See mastering for singles</a>
+        <a href="mixing-mastering#submission-form" class="service-link" data-key="index.svc1_link1">Start mastering request</a>
+        <a href="mixing-mastering#mastering-for-singles" class="service-link" data-key="index.svc1_link2">See mastering for singles</a>
       </div>
     </article>
     <article class="service-card service-card-featured">
       <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=200&fit=crop" alt="Mixing Console" class="service-image">
-      <span class="service-pill">Mixing</span>
-      <h3>Mixing + Mastering</h3>
-      <p class="service-card-lead">Choose the exact finishing lane your record needs: low-friction mastering for ready mixes, or full mix and master when the song still needs shaping before release.</p>
+      <span class="service-pill" data-key="index.pill_mixing">Mixing</span>
+      <h3 data-key="index.svc2_h3">Mixing + Mastering</h3>
+      <p class="service-card-lead" data-key="index.svc2_lead">Choose the exact finishing lane your record needs: low-friction mastering for ready mixes, or full mix and master when the song still needs shaping before release.</p>
       <div class="service-price-stack" aria-label="Mixing and mastering price options">
         <div class="service-price-line">
-          <span>Master Only</span>
-          <strong>$49 / song</strong>
+          <span data-key="index.svc2_price1">Master Only</span>
+          <strong data-key="index.svc2_price1val">$49 / song</strong>
         </div>
         <div class="service-price-line">
-          <span>Mix and Master</span>
-          <strong>$99 / song</strong>
+          <span data-key="index.svc2_price2">Mix and Master</span>
+          <strong data-key="index.svc2_price2val">$99 / song</strong>
         </div>
       </div>
       <ul>
-        <li>Reference-led direction and mix-readiness feedback</li>
-        <li>Vocal balance, low-end control, and release-focused finishing</li>
-        <li>Built to pair with copyright filing in one release brief</li>
+        <li data-key="index.svc2_li1">Reference-led direction and mix-readiness feedback</li>
+        <li data-key="index.svc2_li2">Vocal balance, low-end control, and release-focused finishing</li>
+        <li data-key="index.svc2_li3">Built to pair with copyright filing in one release brief</li>
       </ul>
       <div class="service-actions">
-        <a href="mixing-mastering" class="service-link">Open mixing page</a>
-        <a href="mixing-mastering#packages" class="service-link">Compare plans</a>
-        <a href="mixing-mastering#mix-and-master-online" class="service-link">See mix vs master guide</a>
+        <a href="mixing-mastering" class="service-link" data-key="index.svc2_link1">Open mixing page</a>
+        <a href="mixing-mastering#packages" class="service-link" data-key="index.svc2_link2">Compare plans</a>
+        <a href="mixing-mastering#mix-and-master-online" class="service-link" data-key="index.svc2_link3">See mix vs master guide</a>
       </div>
     </article>
     <article class="service-card">
       <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=200&fit=crop" alt="Legal documents and copyright registration papers" class="service-image">
-      <span class="service-pill">Copyright</span>
-      <h3>Copyright Filing</h3>
-      <div class="price">Starting at $99 (fees included)</div>
-      <p>Administrative U.S. filing support that can stay connected to the same release workflow as your audio work.</p>
+      <span class="service-pill" data-key="index.pill_copyright">Copyright</span>
+      <h3 data-key="index.svc3_h3">Copyright Filing</h3>
+      <div class="price" data-key="index.svc3_price">Starting at $99 (fees included)</div>
+      <p data-key="index.svc3_p">Administrative U.S. filing support that can stay connected to the same release workflow as your audio work.</p>
       <ul>
-        <li>Single and group filing options</li>
-        <li>Review before submission</li>
-        <li>20% bundle savings with audio work</li>
+        <li data-key="index.svc3_li1">Single and group filing options</li>
+        <li data-key="index.svc3_li2">Review before submission</li>
+        <li data-key="index.svc3_li3">20% bundle savings with audio work</li>
       </ul>
       <div class="service-actions">
-        <a href="copyright#registration-form" class="service-link">Start copyright filing</a>
-        <a href="copyright#song-copyright-registration" class="service-link">See filing lanes</a>
+        <a href="copyright#registration-form" class="service-link" data-key="index.svc3_link1">Start copyright filing</a>
+        <a href="copyright#song-copyright-registration" class="service-link" data-key="index.svc3_link2">See filing lanes</a>
       </div>
     </article>
   </div>
-  <p class="pricing-note-inline">Single-song audio work moves through a guided online payment flow inside the request brief. Larger release bundles and filing reviews stay scope-confirmed before final billing.</p>
+  <p class="pricing-note-inline" data-key="index.pricing_note">Single-song audio work moves through a guided online payment flow inside the request brief. Larger release bundles and filing reviews stay scope-confirmed before final billing.</p>
   </div>
 </section>
 
 <section class="section section-tight" id="service-guides">
   <div class="section-shell">
     <div style="text-align:center;">
-      <span class="section-kicker">Search By Need</span>
-      <h2>Start from the exact release problem you need solved</h2>
-      <p class="section-intro">These are the service paths artists usually search for before they are ready to book: one-song mastering, full mix and master support, and copyright registration that stays tied to the release timeline.</p>
+      <span class="section-kicker" data-key="index.kicker_guides">Search By Need</span>
+      <h2 data-key="index.guides_h2">Start from the exact release problem you need solved</h2>
+      <p class="section-intro" data-key="index.guides_intro">These are the service paths artists usually search for before they are ready to book: one-song mastering, full mix and master support, and copyright registration that stays tied to the release timeline.</p>
     </div>
     <div class="services-grid">
       <article class="service-card">
-        <span class="service-pill">Singles</span>
-        <h3>Online mastering for release-ready songs</h3>
-        <p>Use this route when your stereo mix is approved and you need mastering, loudness translation, and final release prep without a full mix rebuild.</p>
+        <span class="service-pill" data-key="index.guide1_pill">Singles</span>
+        <h3 data-key="index.guide1_h3">Online mastering for release-ready songs</h3>
+        <p data-key="index.guide1_p">Use this route when your stereo mix is approved and you need mastering, loudness translation, and final release prep without a full mix rebuild.</p>
         <div class="service-actions">
-          <a href="mixing-mastering#mastering-for-singles" class="service-link">Open mastering guide</a>
-          <a href="mixing-mastering#packages" class="service-link">Compare mastering pricing</a>
+          <a href="mixing-mastering#mastering-for-singles" class="service-link" data-key="index.guide1_link1">Open mastering guide</a>
+          <a href="mixing-mastering#packages" class="service-link" data-key="index.guide1_link2">Compare mastering pricing</a>
         </div>
       </article>
       <article class="service-card service-card-featured">
-        <span class="service-pill">Mix + Master</span>
-        <h3>Mix and master a song online</h3>
-        <p>Choose this when vocals, low end, space, or impact still need shaping before the final master. It is the better fit for stems and unfinished balances.</p>
+        <span class="service-pill" data-key="index.guide2_pill">Mix + Master</span>
+        <h3 data-key="index.guide2_h3">Mix and master a song online</h3>
+        <p data-key="index.guide2_p">Choose this when vocals, low end, space, or impact still need shaping before the final master. It is the better fit for stems and unfinished balances.</p>
         <div class="service-actions">
-          <a href="mixing-mastering#mix-and-master-online" class="service-link">See the mix + master lane</a>
-          <a href="mixing-mastering#submission-form" class="service-link">Start the intake</a>
+          <a href="mixing-mastering#mix-and-master-online" class="service-link" data-key="index.guide2_link1">See the mix + master lane</a>
+          <a href="mixing-mastering#submission-form" class="service-link" data-key="index.guide2_link2">Start the intake</a>
         </div>
       </article>
       <article class="service-card">
-        <span class="service-pill">Rights</span>
-        <h3>Song and album copyright registration support</h3>
-        <p>Start here if you need help filing a single song, a sound recording, or a multi-track release with the U.S. Copyright Office.</p>
+        <span class="service-pill" data-key="index.guide3_pill">Rights</span>
+        <h3 data-key="index.guide3_h3">Song and album copyright registration support</h3>
+        <p data-key="index.guide3_p">Start here if you need help filing a single song, a sound recording, or a multi-track release with the U.S. Copyright Office.</p>
         <div class="service-actions">
-          <a href="copyright#song-copyright-registration" class="service-link">See song filing help</a>
-          <a href="copyright#album-copyright-registration" class="service-link">See album filing help</a>
+          <a href="copyright#song-copyright-registration" class="service-link" data-key="index.guide3_link1">See song filing help</a>
+          <a href="copyright#album-copyright-registration" class="service-link" data-key="index.guide3_link2">See album filing help</a>
         </div>
       </article>
     </div>
@@ -1236,7 +1237,7 @@
 <section class="section section-tight" id="testimonials">
   <div class="section-shell">
     <div style="text-align:center;">
-      <span class="section-kicker">Proof, Not Hype</span>
+      <span class="section-kicker" data-key="index.kicker_testimonials">Proof, Not Hype</span>
     </div>
     <h2>Testimonials & Audio Proofs</h2>
     <p class="section-intro">Hear real demos and read what clients valued most: human judgment, revision clarity, and a release process that stayed organized from first brief to final file.</p>
@@ -1246,13 +1247,13 @@
           <div class="testimonial-rating">
             <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
           </div>
-          <cite>"My mix was already close, but Maxcren gave it the width and impact it needed without stripping out the emotion."</cite>
+          <cite data-key="index.testimonial1_cite">“My mix was already close, but Maxcren gave it the width and impact it needed without stripping out the emotion.”</cite>
         </div>
         <div class="testimonial-author">
-          <strong>Sarah K., Indie R&amp;B Artist</strong>
+          <strong data-key="index.testimonial1_author">Sarah K., Indie R&amp;B Artist</strong>
         </div>
         <div class="audio-proof">
-          <h4>Indie R&amp;B Mastering Demo</h4>
+          <h4 data-key="index.demo1_label">Indie R&amp;B Mastering Demo</h4>
           <audio controls>
             <source src="audio/before-after-sarah.mp3" type="audio/mpeg">
             Your browser does not support the audio element.
@@ -1264,13 +1265,13 @@
           <div class="testimonial-rating">
             <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
           </div>
-          <cite>"I knew what changed on each round and what to listen for. That clarity mattered as much as the master itself."</cite>
+          <cite data-key="index.testimonial2_cite">“I knew what changed on each round and what to listen for. That clarity mattered as much as the master itself.”</cite>
         </div>
         <div class="testimonial-author">
-          <strong>Mike T., Alt-Metal Producer</strong>
+          <strong data-key="index.testimonial2_author">Mike T., Alt-Metal Producer</strong>
         </div>
         <div class="audio-proof">
-          <h4>Alt-Metal Mix + Master Demo</h4>
+          <h4 data-key="index.demo2_label">Alt-Metal Mix + Master Demo</h4>
           <audio controls>
             <source src="audio/before-after-mike.mp3" type="audio/mpeg">
             Your browser does not support the audio element.
@@ -1282,13 +1283,13 @@
           <div class="testimonial-rating">
             <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
           </div>
-          <cite>"I wanted human ears, real notes, and a clear release path. This felt far more deliberate than tossing the song into a generic tool."</cite>
+          <cite data-key="index.testimonial3_cite">“I wanted human ears, real notes, and a clear release path. This felt far more deliberate than tossing the song into a generic tool.”</cite>
         </div>
         <div class="testimonial-author">
-          <strong>Jenna L., EDM Songwriter</strong>
+          <strong data-key="index.testimonial3_author">Jenna L., EDM Songwriter</strong>
         </div>
         <div class="audio-proof">
-          <h4>EDM Mix + Master Demo</h4>
+          <h4 data-key="index.demo3_label">EDM Mix + Master Demo</h4>
           <audio controls>
             <source src="audio/before-after-jenna.mp3" type="audio/mpeg">
             Your browser does not support the audio element.
@@ -1303,12 +1304,12 @@
   <div class="section-shell">
   <div class="split-cta">
     <div>
-      <h3>Ready to finish the release in one lane?</h3>
-      <p>Start with mastering or mix and master today, then fold in copyright support if you want the release admin handled in the same workflow.</p>
+      <h3 data-key="index.cta_h3">Ready to finish the release in one lane?</h3>
+      <p data-key="index.cta_p">Start with mastering or mix and master today, then fold in copyright support if you want the release admin handled in the same workflow.</p>
     </div>
     <div class="split-cta-actions">
-      <a href="mixing-mastering#submission-form" class="btn btn-submit">Submit Track</a>
-      <a href="copyright#registration-form" class="btn btn-learn">Start Copyright Filing</a>
+      <a href="mixing-mastering#submission-form" class="btn btn-submit" data-key="index.cta_btn1">Submit Track</a>
+      <a href="copyright#registration-form" class="btn btn-learn" data-key="index.cta_btn2">Start Copyright Filing</a>
     </div>
   </div>
   </div>
@@ -1317,24 +1318,24 @@
 <section class="section section-tight" id="client-dashboard-preview">
   <div class="section-shell">
   <div id="dashboard-preview" class="dashboard-preview" aria-live="polite">
-    <h3>Client Dashboard Preview</h3>
-    <p style="color:var(--text-soft);">You are signed in. Jump into your dashboard to track active requests, revision status, deliverables, and release paperwork from one place.</p>
+    <h3 data-key="index.dash_preview_h3">Client Dashboard Preview</h3>
+    <p style="color:var(--text-soft);" data-key="index.dash_preview_p">You are signed in. Jump into your dashboard to track active requests, revision status, deliverables, and release paperwork from one place.</p>
     <div class="dashboard-preview-grid">
       <div class="dashboard-preview-item">
-        <strong>Track Requests</strong>
-        <span>See pending, active, and completed work at a glance.</span>
+        <strong data-key="index.dash_item1_title">Track Requests</strong>
+        <span data-key="index.dash_item1_desc">See pending, active, and completed work at a glance.</span>
       </div>
       <div class="dashboard-preview-item">
-        <strong>Deliverables</strong>
-        <span>Download final masters and attached files without hunting through old emails.</span>
+        <strong data-key="index.dash_item2_title">Deliverables</strong>
+        <span data-key="index.dash_item2_desc">Download final masters and attached files without hunting through old emails.</span>
       </div>
       <div class="dashboard-preview-item">
-        <strong>Release Records</strong>
-        <span>Keep payment status, bundle details, and order history organized per project.</span>
+        <strong data-key="index.dash_item3_title">Release Records</strong>
+        <span data-key="index.dash_item3_desc">Keep payment status, bundle details, and order history organized per project.</span>
       </div>
     </div>
     <div style="margin-top:1rem;">
-      <a href="dashboard" class="btn btn-submit">Open Dashboard</a>
+      <a href="dashboard" class="btn btn-submit" data-key="index.dash_preview_btn">Open Dashboard</a>
     </div>
   </div>
   </div>
@@ -1343,62 +1344,62 @@
 <section class="section" id="submit">
   <div class="section-shell">
     <div style="text-align:center;">
-      <span class="section-kicker">Before You Book</span>
+      <span class="section-kicker" data-key="index.kicker_submit">Before You Book</span>
     </div>
-    <h2>Choose the right audio path before you upload</h2>
-    <p class="section-intro">Use this overview to choose the right lane before you upload. If you are unsure, the mixing page includes support and reference fields so we can point the request in the right direction.</p>
+    <h2 data-key="index.submit_h2">Choose the right audio path before you upload</h2>
+    <p class="section-intro" data-key="index.submit_intro">Use this overview to choose the right lane before you upload. If you are unsure, the mixing page includes support and reference fields so we can point the request in the right direction.</p>
     <div class="form-section">
       <div class="form-container">
         <div class="form-column">
           <div>
-            <h3 class="form-column-title">Audio Finishing Overview</h3>
-            <p class="form-column-desc">Mastering is the final technical filter between your mix and the world. Mixing plus mastering is the full-service path when the song still needs balance, depth, and impact work before release.</p>
+            <h3 class="form-column-title" data-key="index.audio_overview_h3">Audio Finishing Overview</h3>
+            <p class="form-column-desc" data-key="index.audio_overview_p">Mastering is the final technical filter between your mix and the world. Mixing plus mastering is the full-service path when the song still needs balance, depth, and impact work before release.</p>
           </div>
 
           <div class="form-column-box" style="margin-top:1.4rem;">
-            <h4 style="color:#fff; margin:0 0 0.7rem;">Mastering</h4>
-            <p style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when your mix is already finished and you need tonal balance, loudness translation, and release-ready polish.</p>
+            <h4 data-key="index.mastering_box_h4" style="color:#fff; margin:0 0 0.7rem;">Mastering</h4>
+            <p data-key="index.mastering_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when your mix is already finished and you need tonal balance, loudness translation, and release-ready polish.</p>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li style="margin-bottom:0.6rem;">✓ Stereo mastering for finished mixes</li>
-              <li style="margin-bottom:0.6rem;">✓ Revision rounds built into the workflow</li>
-              <li>✓ Release-ready WAV delivery with practical notes</li>
+              <li data-key="index.mastering_li1" style="margin-bottom:0.6rem;">✓ Stereo mastering for finished mixes</li>
+              <li data-key="index.mastering_li2" style="margin-bottom:0.6rem;">✓ Revision rounds built into the workflow</li>
+              <li data-key="index.mastering_li3">✓ Release-ready WAV delivery with practical notes</li>
             </ul>
           </div>
 
           <div class="form-column-box" style="margin-top:1rem;">
-            <h4 style="color:#fff; margin:0 0 0.7rem;">Mixing + Mastering</h4>
-            <p style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when the record still needs vocal placement, low-end control, balance, depth, and then final mastering in one coordinated pass.</p>
+            <h4 data-key="index.mixing_box_h4" style="color:#fff; margin:0 0 0.7rem;">Mixing + Mastering</h4>
+            <p data-key="index.mixing_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when the record still needs vocal placement, low-end control, balance, depth, and then final mastering in one coordinated pass.</p>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li style="margin-bottom:0.6rem;">✓ Reference-led mix direction and full finishing support</li>
-              <li style="margin-bottom:0.6rem;">✓ One workflow from stems to final release master</li>
-              <li>✓ Fixed-price single-song plans plus scope review for larger releases</li>
+              <li data-key="index.mixing_li1" style="margin-bottom:0.6rem;">✓ Reference-led mix direction and full finishing support</li>
+              <li data-key="index.mixing_li2" style="margin-bottom:0.6rem;">✓ One workflow from stems to final release master</li>
+              <li data-key="index.mixing_li3">✓ Fixed-price single-song plans plus scope review for larger releases</li>
             </ul>
           </div>
 
           <div class="form-column-box" style="margin-top:1rem;">
-            <h4 style="color:#fff; margin:0 0 0.7rem;">What to prepare before booking</h4>
+            <h4 data-key="index.prep_box_h4" style="color:#fff; margin:0 0 0.7rem;">What to prepare before booking</h4>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li style="margin-bottom:0.6rem;">✓ Highest-quality exports you have, ideally 24-bit WAV files</li>
-              <li style="margin-bottom:0.6rem;">✓ Reference songs and notes on tone, punch, and vocal feel</li>
-              <li style="margin-bottom:0.6rem;">✓ Clear direction on whether the mix is finished or still needs work</li>
-              <li>✓ Ownership rights for every file and element you submit</li>
+              <li data-key="index.prep_li1" style="margin-bottom:0.6rem;">✓ Highest-quality exports you have, ideally 24-bit WAV files</li>
+              <li data-key="index.prep_li2" style="margin-bottom:0.6rem;">✓ Reference songs and notes on tone, punch, and vocal feel</li>
+              <li data-key="index.prep_li3" style="margin-bottom:0.6rem;">✓ Clear direction on whether the mix is finished or still needs work</li>
+              <li data-key="index.prep_li4">✓ Ownership rights for every file and element you submit</li>
             </ul>
           </div>
 
           <div class="cta-link-group" style="margin-top:1.5rem;">
-            <a href="mixing-mastering#packages" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;">Compare Audio Plans</a>
-            <a href="mixing-mastering#submission-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;">Start on Mixing/Mastering Page</a>
+            <a href="mixing-mastering#packages" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;" data-key="index.audio_link1">Compare Audio Plans</a>
+            <a href="mixing-mastering#submission-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;" data-key="index.audio_link2">Start on Mixing/Mastering Page</a>
           </div>
         </div>
 
         <div class="form-column">
           <div class="form-column-box form-column-highlight">
-            <h3 class="form-column-title">Copyright Registration</h3>
-            <p class="form-column-desc">Protect your music with official U.S. Copyright Office filing support and a guided intake that keeps ownership, files, and release details organized.</p>
+            <h3 class="form-column-title" data-key="index.copyright_col_h3">Copyright Registration</h3>
+            <p class="form-column-desc" data-key="index.copyright_col_p">Protect your music with official U.S. Copyright Office filing support and a guided intake that keeps ownership, files, and release details organized.</p>
 
             <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:12px; border-left:3px solid var(--accent-green);">
-              <p style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $99</p>
-              <p style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
+              <p data-key="index.copyright_col_price" style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $99</p>
+              <p data-key="index.copyright_col_price_note" style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
             </div>
 
             <p style="color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin:1.5rem 0;">
@@ -1425,8 +1426,8 @@
             </ul>
 
             <div class="cta-link-group">
-              <a href="copyright#registration-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;">Get Started</a>
-              <a href="copyright#pricing" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;">Learn More</a>
+            <a href="copyright#registration-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;" data-key="index.copyright_btn1">Get Started</a>
+              <a href="copyright#pricing" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;" data-key="index.copyright_btn2">Learn More</a>
             </div>
           </div>
         </div>
@@ -1449,7 +1450,7 @@
 
       <!-- Newsletter Subscription -->
       <div style="margin-top:2.5rem;">
-        <h4 style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
+        <h4 data-key="footer.stay_updated" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get the latest updates on our services and music production tips.
         </p>
@@ -1464,6 +1465,7 @@
           <button
             type="submit"
             id="footer-newsletter-submit"
+            data-key="footer.subscribe"
             style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:6px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
           >
             Subscribe
@@ -1487,7 +1489,7 @@
         <h4 class="translate" data-key="footer_legal" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">LEGAL</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="privacy-policy" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
-          <li><a href="terms-of-service" class="footer-link">Terms of Service</a></li>
+          <li><a href="terms-of-service" class="footer-link" data-key="footer_tos">Terms of Service</a></li>
         </ul>
       </div>
 
@@ -1495,8 +1497,8 @@
         <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">COMPANY</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
-          <li><a href="jobs" class="footer-link">Jobs</a></li>
-          <li><a href="#" id="donate-btn" class="footer-link" role="button">Donate</a></li>
+          <li><a href="jobs" class="footer-link" data-key="footer_jobs">Jobs</a></li>
+          <li><a href="#" id="donate-btn" class="footer-link" role="button" data-key="footer.donate">Donate</a></li>
         </ul>
       </div>
 

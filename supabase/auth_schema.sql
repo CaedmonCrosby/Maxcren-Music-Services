@@ -26,7 +26,7 @@ create table if not exists public.service_requests (
   title text not null,
   category text,
   description text not null,
-  status text not null default 'pending_approval' check (status in ('active', 'pending_approval', 'completed', 'cancelled')),
+  status text not null default 'pending_approval' check (status in ('pending_payment', 'active', 'pending_approval', 'completed', 'cancelled')),
   notify_by_email boolean not null default true,
   attachment_paths jsonb,
   current_checkpoint integer not null default 0,

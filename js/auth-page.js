@@ -41,7 +41,7 @@ let autoRedirectSuppressed = false;
 let authSubmissionInProgress = false;
 const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token";
 const RECENT_REDIRECT_KEY = "auth:recent-redirect";
-const RECENT_REDIRECT_WINDOW_MS = 8000;
+const RECENT_REDIRECT_WINDOW_MS = 15000;
 const REDIRECT_RETRY_KEY = "auth:redirect-retried";
 
 function getNormalizedPathname(pathname = window.location.pathname || "/auth") {
@@ -89,7 +89,7 @@ function hasRecentRedirectTarget(targetPath) {
       return false;
     }
 
-    if (Date.now() - parsed.at > RECENT_REDIRECT_WINDOW_MS) {
+    if (Date.now() - parsed.at >= RECENT_REDIRECT_WINDOW_MS) {
       clearRecentRedirectTarget();
       return false;
     }

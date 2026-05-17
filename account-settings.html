@@ -1043,6 +1043,15 @@
         flex-direction: column;
         align-items: flex-start;
       }
+
+      .topbar-actions {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .topbar-actions .button {
+        flex: 1 1 140px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1111,82 +1120,82 @@
   <header class="topbar">
     <a href="/" class="brand brand-link" aria-label="Go to Maxcren Music Services home page">Maxcren Music Services</a>
     <div class="topbar-actions">
-      <a href="/dashboard" class="button ghost">Back to Dashboard</a>
-      <button id="sign-out-btn" class="button ghost" type="button">Sign out</button>
+      <a href="/dashboard" class="button ghost" data-key="settings.back_to_dashboard">Back to Dashboard</a>
+      <button id="sign-out-btn" class="button ghost" type="button" data-key="settings.sign_out_btn">Sign out</button>
     </div>
   </header>
 
   <main class="shell">
     <aside class="nav" aria-label="Account navigation">
-      <p class="nav-title">Settings</p>
+      <p class="nav-title" data-key="settings.nav_title">Settings</p>
       <nav class="nav-list">
-        <a href="#overview" class="nav-link active">Account Overview</a>
-        <a href="#profile" class="nav-link">Profile</a>
-        <a href="#appearance" class="nav-link">Appearance</a>
-        <a href="#subscription" class="nav-link">Subscription</a>
-        <a href="#billing" class="nav-link">Payment Method</a>
-        <a href="#communications" class="nav-link">Communications</a>
-        <a href="#notes" class="nav-link">Workspace Notes</a>
-        <a href="#history" class="nav-link">Order History</a>
-        <a href="#referrals" class="nav-link">Refer and Earn</a>
-        <a href="#security" class="nav-link">Security</a>
-        <a href="#danger" class="nav-link">Danger Zone</a>
+        <a href="#overview" class="nav-link active" data-key="settings.nav_overview">Account Overview</a>
+        <a href="#profile" class="nav-link" data-key="settings.nav_profile">Profile</a>
+        <a href="#appearance" class="nav-link" data-key="settings.nav_appearance">Appearance</a>
+        <a href="#subscription" class="nav-link" data-key="settings.nav_subscription">Subscription</a>
+        <a href="#billing" class="nav-link" data-key="settings.nav_billing">Payment Method</a>
+        <a href="#communications" class="nav-link" data-key="settings.nav_communications">Communications</a>
+        <a href="#notes" class="nav-link" data-key="settings.nav_notes">Workspace Notes</a>
+        <a href="#history" class="nav-link" data-key="settings.nav_history">Order History</a>
+        <a href="#referrals" class="nav-link" data-key="settings.nav_referrals">Refer and Earn</a>
+        <a href="#security" class="nav-link" data-key="settings.nav_security">Security</a>
+        <a href="#danger" class="nav-link" data-key="settings.nav_danger">Danger Zone</a>
       </nav>
     </aside>
 
     <section class="content">
       <article class="page-head">
         <div>
-          <h1>My Account Settings</h1>
-          <p>Manage profile details, notes, appearance, billing, communication preferences, and account lifecycle actions from one place.</p>
+          <h1 data-key="settings.h1">My Account Settings</h1>
+          <p data-key="settings.h1_sub">Manage profile details, notes, appearance, billing, communication preferences, and account lifecycle actions from one place.</p>
 
           <div class="quick-grid">
             <article class="quick-card">
               <div>
-                <h3>Profile</h3>
-                <p>Update your display name, username, and preferred contact routing.</p>
+                <h3 data-key="settings.qc_profile_h3">Profile</h3>
+                <p data-key="settings.qc_profile_p">Update your display name, username, and preferred contact routing.</p>
               </div>
-              <button id="profile-center-btn" type="button" class="button ghost">Edit</button>
+              <button id="profile-center-btn" type="button" class="button ghost" data-key="settings.qc_edit_btn">Edit</button>
             </article>
 
             <article class="quick-card">
               <div>
-                <h3>Appearance Studio</h3>
-                <p>Switch presets or build a custom console theme.</p>
+                <h3 data-key="settings.qc_appearance_h3">Appearance Studio</h3>
+                <p data-key="settings.qc_appearance_p">Switch presets or build a custom console theme.</p>
               </div>
-              <button id="appearance-center-btn" type="button" class="button ghost">Customize</button>
+              <button id="appearance-center-btn" type="button" class="button ghost" data-key="settings.qc_customize_btn">Customize</button>
             </article>
 
             <article class="quick-card">
               <div>
-                <h3>Payment Method</h3>
-                <p>Open your Stripe billing portal to update cards, receipts, and subscription billing.</p>
+                <h3 data-key="settings.qc_billing_h3">Payment Method</h3>
+                <p data-key="settings.qc_billing_p">Open your Stripe billing portal to update cards, receipts, and subscription billing.</p>
               </div>
-              <button id="payment-method-btn" type="button" class="button ghost">Manage</button>
+              <button id="payment-method-btn" type="button" class="button ghost" data-key="settings.qc_manage_btn">Manage</button>
             </article>
 
             <article class="quick-card">
               <div>
-                <h3>Order History</h3>
-                <p>Open your complete request and delivery timeline.</p>
+                <h3 data-key="settings.qc_history_h3">Order History</h3>
+                <p data-key="settings.qc_history_p">Open your complete request and delivery timeline.</p>
               </div>
-              <button id="order-history-btn" type="button" class="button ghost">Open</button>
+              <button id="order-history-btn" type="button" class="button ghost" data-key="settings.qc_open_history_btn">Open</button>
             </article>
 
             <article class="quick-card">
               <div>
-                <h3>Workspace Notes</h3>
-                <p>Keep reminders, revision checklists, and delivery notes synced to your account.</p>
+                <h3 data-key="settings.qc_notes_h3">Workspace Notes</h3>
+                <p data-key="settings.qc_notes_p">Keep reminders, revision checklists, and delivery notes synced to your account.</p>
               </div>
-              <button id="notes-center-btn" type="button" class="button ghost">Open</button>
+              <button id="notes-center-btn" type="button" class="button ghost" data-key="settings.qc_open_notes_btn">Open</button>
             </article>
 
             <article class="quick-card">
               <div>
-                <h3>Refer and Earn</h3>
-                <p>Invite collaborators and unlock account perks.</p>
+                <h3 data-key="settings.qc_referrals_h3">Refer and Earn</h3>
+                <p data-key="settings.qc_referrals_p">Invite collaborators and unlock account perks.</p>
               </div>
-              <button id="referral-center-btn" type="button" class="button ghost">View Program</button>
+              <button id="referral-center-btn" type="button" class="button ghost" data-key="settings.qc_view_program_btn">View Program</button>
             </article>
           </div>
         </div>
@@ -1195,29 +1204,29 @@
       <section id="overview" class="card" style="--delay: 40ms;">
         <div class="card-head">
           <div>
-            <h2>Account Overview</h2>
-            <p>Your identity and account health at a glance.</p>
+            <h2 data-key="settings.overview_h2">Account Overview</h2>
+            <p data-key="settings.overview_p">Your identity and account health at a glance.</p>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
-            <label>Email address</label>
+            <label data-key="settings.label_email">Email address</label>
             <input type="email" id="email-display" readonly style="opacity: 0.72;">
           </div>
         </div>
 
         <div class="stat-grid">
           <div class="stat">
-            <span>Account Created</span>
+            <span data-key="settings.stat_created">Account Created</span>
             <input type="text" id="account-created" readonly style="opacity: 0.8;">
           </div>
           <div class="stat">
-            <span>Last Login</span>
+            <span data-key="settings.stat_last_login">Last Login</span>
             <input type="text" id="last-login" readonly style="opacity: 0.8;">
           </div>
           <div class="stat">
-            <span>Status</span>
+            <span data-key="settings.stat_status">Status</span>
             <input type="text" id="account-status" value="Active" readonly style="opacity: 0.8;">
           </div>
         </div>
@@ -1226,44 +1235,44 @@
       <section id="profile" class="card" style="--delay: 50ms;">
         <div class="card-head">
           <div>
-            <h2>Profile</h2>
-            <p>Set the identity and contact defaults the team sees first when working your requests.</p>
+            <h2 data-key="settings.profile_h2">Profile</h2>
+            <p data-key="settings.profile_p">Set the identity and contact defaults the team sees first when working your requests.</p>
           </div>
         </div>
 
         <div class="profile-grid">
           <form id="profile-form" class="form-grid" novalidate>
             <div class="field">
-              <label for="profile-full-name">Full name</label>
+              <label for="profile-full-name" data-key="settings.label_full_name">Full name</label>
               <input id="profile-full-name" name="full_name" type="text" autocomplete="name">
             </div>
 
             <div class="field">
-              <label for="profile-username">Username</label>
+              <label for="profile-username" data-key="settings.label_username">Username</label>
               <input id="profile-username" name="username" type="text" autocomplete="nickname">
             </div>
 
             <div class="field">
-              <label for="profile-contact">Preferred contact method</label>
+              <label for="profile-contact" data-key="settings.label_contact">Preferred contact method</label>
               <select id="profile-contact" name="preferred_contact">
-                <option value="email">Email</option>
-                <option value="email_portal">Email + Portal</option>
-                <option value="portal">Portal only</option>
+                <option value="email" data-key="settings.opt_email">Email</option>
+                <option value="email_portal" data-key="settings.opt_email_portal">Email + Portal</option>
+                <option value="portal" data-key="settings.opt_portal_only">Portal only</option>
               </select>
             </div>
 
             <div class="actions">
-              <button id="profile-save-btn" class="button primary" type="submit">Save Profile</button>
-              <a href="/dashboard#account-hub" class="button ghost">View dashboard summary</a>
+              <button id="profile-save-btn" class="button primary" type="submit" data-key="settings.save_profile_btn">Save Profile</button>
+              <a href="/dashboard#account-hub" class="button ghost" data-key="settings.view_dashboard_btn">View dashboard summary</a>
             </div>
 
             <p id="profile-feedback" class="feedback" role="status" style="display:none;"></p>
           </form>
 
           <aside class="profile-aside">
-            <strong>Why this lives here now</strong>
-            <p>The dashboard stays focused on active work. Profile edits, communication defaults, and account preferences now live in the dedicated account center.</p>
-            <p>Request alert preferences are managed in Communications so the profile form stays limited to identity and routing details.</p>
+            <strong data-key="settings.aside_strong">Why this lives here now</strong>
+            <p data-key="settings.aside_p1">The dashboard stays focused on active work. Profile edits, communication defaults, and account preferences now live in the dedicated account center.</p>
+            <p data-key="settings.aside_p2">Request alert preferences are managed in Communications so the profile form stays limited to identity and routing details.</p>
           </aside>
         </div>
       </section>
@@ -1271,70 +1280,70 @@
       <section id="appearance" class="card" style="--delay: 60ms;">
         <div class="card-head">
           <div>
-            <h2>Appearance Studio</h2>
-            <p>Dark mode is the default. Switch to a preset or build a custom theme. Changes stay inside your dashboard and settings area.</p>
+            <h2 data-key="settings.appearance_h2">Appearance Studio</h2>
+            <p data-key="settings.appearance_p">Dark mode is the default. Switch to a preset or build a custom theme. Changes stay inside your dashboard and settings area.</p>
           </div>
         </div>
 
         <div class="theme-grid" aria-label="Theme presets">
           <button type="button" class="theme-option active" data-theme-option="midnight">
             <span class="theme-swatch" data-swatch="midnight" aria-hidden="true"></span>
-            <strong>Midnight</strong>
-            <small>Default dark console with blue highlights.</small>
+            <strong data-key="settings.theme_midnight">Midnight</strong>
+            <small data-key="settings.theme_midnight_desc">Default dark console with blue highlights.</small>
           </button>
 
           <button type="button" class="theme-option" data-theme-option="graphite">
             <span class="theme-swatch" data-swatch="graphite" aria-hidden="true"></span>
-            <strong>Graphite</strong>
-            <small>Warmer, cinematic contrast with amber accents.</small>
+            <strong data-key="settings.theme_graphite">Graphite</strong>
+            <small data-key="settings.theme_graphite_desc">Warmer, cinematic contrast with amber accents.</small>
           </button>
 
           <button type="button" class="theme-option" data-theme-option="aurora">
             <span class="theme-swatch" data-swatch="aurora" aria-hidden="true"></span>
-            <strong>Aurora</strong>
-            <small>Teal-forward palette for a brighter studio feel.</small>
+            <strong data-key="settings.theme_aurora">Aurora</strong>
+            <small data-key="settings.theme_aurora_desc">Teal-forward palette for a brighter studio feel.</small>
           </button>
 
           <button type="button" class="theme-option" data-theme-option="light">
             <span class="theme-swatch" data-swatch="light" aria-hidden="true"></span>
-            <strong>Studio Light</strong>
-            <small>Clean light mode when you want less contrast.</small>
+            <strong data-key="settings.theme_light">Studio Light</strong>
+            <small data-key="settings.theme_light_desc">Clean light mode when you want less contrast.</small>
           </button>
 
           <button type="button" class="theme-option" data-theme-option="custom">
             <span class="theme-swatch" data-swatch="custom" aria-hidden="true"></span>
-            <strong>Custom Studio</strong>
-            <small>Build your own accent, glow, and panel tint.</small>
+            <strong data-key="settings.theme_custom">Custom Studio</strong>
+            <small data-key="settings.theme_custom_desc">Build your own accent, glow, and panel tint.</small>
           </button>
         </div>
 
         <div class="form-grid appearance-tools">
           <div class="field">
-            <label for="theme-status">Current theme</label>
+            <label for="theme-status" data-key="settings.label_theme_status">Current theme</label>
             <input type="text" id="theme-status" value="Midnight" readonly style="opacity: 0.8;">
           </div>
 
           <div class="field">
-            <label for="theme-accent">Accent color</label>
+            <label for="theme-accent" data-key="settings.label_theme_accent">Accent color</label>
             <input type="color" id="theme-accent" value="#58d0ff">
           </div>
 
           <div class="field">
-            <label for="theme-glow">Ambient glow</label>
+            <label for="theme-glow" data-key="settings.label_theme_glow">Ambient glow</label>
             <input type="color" id="theme-glow" value="#50f4d2">
           </div>
 
           <div class="field">
-            <label for="theme-panel">Panel tint</label>
+            <label for="theme-panel" data-key="settings.label_theme_panel">Panel tint</label>
             <input type="color" id="theme-panel" value="#162236">
           </div>
         </div>
 
-        <p class="supporting-text">Preset changes apply immediately. Custom studio edits preview live and can be saved for future visits on this device.</p>
+        <p class="supporting-text" data-key="settings.appearance_note">Preset changes apply immediately. Custom studio edits preview live and can be saved for future visits on this device.</p>
 
         <div class="actions">
-          <button id="save-theme-btn" class="button primary" type="button">Save Appearance</button>
-          <button id="reset-theme-btn" class="button ghost" type="button">Reset to Midnight</button>
+          <button id="save-theme-btn" class="button primary" type="button" data-key="settings.save_appearance_btn">Save Appearance</button>
+          <button id="reset-theme-btn" class="button ghost" type="button" data-key="settings.reset_theme_btn">Reset to Midnight</button>
         </div>
 
         <p id="appearance-feedback" class="feedback" role="status" style="display:none;"></p>
@@ -1343,8 +1352,8 @@
       <section id="subscription" class="card" style="--delay: 80ms;">
         <div class="card-head">
           <div>
-            <h2>Subscription</h2>
-            <p>Compare your current Free plan with what Pro unlocks.</p>
+            <h2 data-key="settings.subscription_h2">Subscription</h2>
+            <p data-key="settings.subscription_p">Compare your current Free plan with what Pro unlocks.</p>
           </div>
           <span id="plan-badge" class="plan-badge">Free</span>
         </div>
@@ -1352,46 +1361,46 @@
         <div class="plan-comparison">
           <div class="plan-tier plan-tier--free">
             <div class="plan-tier-head">
-              <strong>Free</strong>
+              <strong data-key="settings.plan_free">Free</strong>
               <span class="plan-tier-price">$0 / mo</span>
             </div>
             <ul class="plan-feature-list">
-              <li>Your current plan</li>
-              <li>Submit service requests</li>
-              <li>Unlimited revisions per project</li>
-              <li>Email status updates</li>
-              <li>7–10 business day turnaround</li>
-              <li>Community support</li>
+              <li data-key="settings.free_li1">Your current plan</li>
+              <li data-key="settings.free_li2">Submit service requests</li>
+              <li data-key="settings.free_li3">Unlimited revisions per project</li>
+              <li data-key="settings.free_li4">Email status updates</li>
+              <li data-key="settings.free_li5">7–10 business day turnaround</li>
+              <li data-key="settings.free_li6">Community support</li>
             </ul>
             <span id="free-plan-status" class="plan-tier-label">Active now</span>
           </div>
 
           <div class="plan-tier plan-tier--pro">
             <div class="plan-tier-head">
-              <strong>Pro</strong>
+              <strong data-key="settings.plan_pro">Pro</strong>
               <span class="plan-tier-price">$29 / mo</span>
             </div>
             <ul class="plan-feature-list">
-              <li>Everything in Free, plus:</li>
-              <li>Priority processing queue</li>
-              <li>Unlimited project revisions</li>
-              <li>Dedicated track manager</li>
-              <li>3–5 day guaranteed turnaround</li>
-              <li>10% discount on all projects</li>
-              <li>Monthly strategy consultation</li>
+              <li data-key="settings.pro_li1">Everything in Free, plus:</li>
+              <li data-key="settings.pro_li2">Priority processing queue</li>
+              <li data-key="settings.pro_li3">Unlimited project revisions</li>
+              <li data-key="settings.pro_li4">Dedicated track manager</li>
+              <li data-key="settings.pro_li5">3–5 day guaranteed turnaround</li>
+              <li data-key="settings.pro_li6">10% discount on all projects</li>
+              <li data-key="settings.pro_li7">Monthly strategy consultation</li>
             </ul>
             <span id="pro-plan-status" class="plan-tier-label" style="display:none;">Available</span>
-            <button id="manage-subscription-btn" class="button primary" type="button" style="margin-top: auto;">Upgrade to Pro</button>
+            <button id="manage-subscription-btn" class="button primary" type="button" style="margin-top: auto;" data-key="settings.upgrade_btn">Upgrade to Pro</button>
           </div>
         </div>
 
         <div class="form-grid" style="margin-top: 1.35rem;">
           <div class="field">
-            <label>Current status</label>
+            <label data-key="settings.label_current_status">Current status</label>
             <input id="subscription-status-field" type="text" value="Free plan" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
-            <label>Next billing date</label>
+            <label data-key="settings.label_next_billing">Next billing date</label>
             <input id="subscription-next-billing-field" type="text" value="Not scheduled" readonly style="opacity: 0.75;">
           </div>
         </div>
@@ -1399,36 +1408,36 @@
         <p id="subscription-feedback" class="feedback" role="status" style="display:none;"></p>
         <p id="subscription-benefits-note" class="supporting-text" style="display:none; margin-top:0.9rem;"></p>
         <div class="actions" style="margin-top: 0.9rem;">
-          <button id="strategy-consultation-btn" class="button ghost" type="button" hidden>Use Monthly Strategy Consultation</button>
+          <button id="strategy-consultation-btn" class="button ghost" type="button" hidden data-key="settings.strategy_btn">Use Monthly Strategy Consultation</button>
         </div>
       </section>
 
       <section id="billing" class="card" style="--delay: 110ms;">
         <div class="card-head">
           <div>
-            <h2>Payment Method</h2>
-            <p>Open your Stripe billing portal to update cards, receipts, and subscription billing details.</p>
+            <h2 data-key="settings.billing_h2">Payment Method</h2>
+            <p data-key="settings.billing_p">Open your Stripe billing portal to update cards, receipts, and subscription billing details.</p>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
-            <label>Primary method</label>
+            <label data-key="settings.label_primary_method">Primary method</label>
             <input type="text" id="billing-primary-method" value="No payment method on file" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
-            <label>Billing contact</label>
+            <label data-key="settings.label_billing_contact">Billing contact</label>
             <input type="email" id="billing-email" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
-            <label>Tax and receipts</label>
+            <label data-key="settings.label_tax_receipts">Tax and receipts</label>
             <input type="text" value="Receipts sent to billing contact" readonly style="opacity: 0.75;">
           </div>
         </div>
 
         <div class="actions">
-          <button id="billing-open-btn" type="button" class="button primary">Update Payment Method</button>
-          <button id="billing-refresh-btn" type="button" class="button ghost">Refresh Billing Status</button>
+          <button id="billing-open-btn" type="button" class="button primary" data-key="settings.update_payment_btn">Update Payment Method</button>
+          <button id="billing-refresh-btn" type="button" class="button ghost" data-key="settings.refresh_billing_btn">Refresh Billing Status</button>
         </div>
         <p id="billing-feedback" class="feedback" role="status" style="display:none;"></p>
       </section>
@@ -1436,8 +1445,8 @@
       <section id="communications" class="card" style="--delay: 140ms;">
         <div class="card-head">
           <div>
-            <h2>Communication Preferences</h2>
-            <p>Control what updates and promotional content you receive.</p>
+            <h2 data-key="settings.comms_h2">Communication Preferences</h2>
+            <p data-key="settings.comms_p">Control what updates and promotional content you receive.</p>
           </div>
         </div>
 
@@ -1445,7 +1454,7 @@
           <label class="checkbox-row">
             <input id="email-notifications" type="checkbox">
             <span class="checkbox-copy">
-              <span>Allow email updates for account activity and service progress.</span>
+              <span data-key="settings.comms_email_updates">Allow email updates for account activity and service progress.</span>
               <span class="info-note">
                 <span class="info-note-badge" title="Important security emails still go out even if this is turned off.">i</span>
                 Important security emails, like password changes and sign-in recovery, are always sent.
@@ -1454,16 +1463,16 @@
           </label>
           <label class="checkbox-row">
             <input id="marketing-emails" type="checkbox">
-            <span>Marketing emails about new service features, launch promos, and offers.</span>
+            <span data-key="settings.comms_marketing">Marketing emails about new service features, launch promos, and offers.</span>
           </label>
           <label class="checkbox-row">
             <input id="newsletter-subscription" type="checkbox">
-            <span>Weekly newsletter with production insights and release strategy tips.</span>
+            <span data-key="settings.comms_newsletter">Weekly newsletter with production insights and release strategy tips.</span>
           </label>
         </div>
 
         <div class="actions">
-          <button id="update-preferences-btn" class="button primary" type="button">Update Preferences</button>
+          <button id="update-preferences-btn" class="button primary" type="button" data-key="settings.update_prefs_btn">Update Preferences</button>
         </div>
         <p id="communications-feedback" class="feedback" role="status" style="display:none;"></p>
       </section>
@@ -1471,8 +1480,8 @@
       <section id="notes" class="card" style="--delay: 180ms;">
         <div class="card-head">
           <div>
-            <h2>Workspace Notes</h2>
-            <p>Save reminders, revision checklists, and delivery notes to your account so they stay available on any signed-in device.</p>
+            <h2 data-key="settings.notes_h2">Workspace Notes</h2>
+            <p data-key="settings.notes_p">Save reminders, revision checklists, and delivery notes to your account so they stay available on any signed-in device.</p>
           </div>
         </div>
 
@@ -1480,21 +1489,21 @@
           <p id="notes-sync-status" class="supporting-text">Synced to your portal account and available on any signed-in device.</p>
 
           <div class="field">
-            <label for="notes-input">New note</label>
+            <label for="notes-input" data-key="settings.label_new_note">New note</label>
             <textarea id="notes-input" placeholder="Write a reminder, revision checklist, or delivery note."></textarea>
           </div>
 
           <div class="actions">
-            <button id="save-notes-btn" class="button primary" type="button">Save Note</button>
-            <button id="clear-notes-btn" class="button ghost" type="button">Clear All</button>
+            <button id="save-notes-btn" class="button primary" type="button" data-key="settings.save_note_btn">Save Note</button>
+            <button id="clear-notes-btn" class="button ghost" type="button" data-key="settings.clear_notes_btn">Clear All</button>
           </div>
 
           <p id="notes-feedback" class="feedback" role="status" style="display:none;"></p>
 
           <div id="notes-list" class="notes-list">
             <div class="empty-state">
-              <strong>No notes yet</strong>
-              <p>Saved notes will appear here for quick reference across your signed-in devices.</p>
+              <strong data-key="settings.no_notes">No notes yet</strong>
+              <p data-key="settings.no_notes_p">Saved notes will appear here for quick reference across your signed-in devices.</p>
             </div>
           </div>
         </div>
@@ -1503,74 +1512,74 @@
       <section id="history" class="card" style="--delay: 220ms;">
         <div class="card-head">
           <div>
-            <h2>Order History</h2>
-            <p>Track your request lifecycle, downloads, and completed deliveries.</p>
+            <h2 data-key="settings.history_h2">Order History</h2>
+            <p data-key="settings.history_p">Track your request lifecycle, downloads, and completed deliveries.</p>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
-            <label>Recent activity</label>
+            <label data-key="settings.label_recent_activity">Recent activity</label>
             <input id="history-last-entry" type="text" value="No recent request activity" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
-            <label>Total requests</label>
+            <label data-key="settings.label_total_requests">Total requests</label>
             <input id="history-total-requests" type="text" value="0" readonly style="opacity: 0.75;">
           </div>
         </div>
 
         <div class="actions">
-          <a href="/dashboard#request-history" class="button ghost">Open Full Dashboard History</a>
+          <a href="/dashboard#request-history" class="button ghost" data-key="settings.open_history_btn">Open Full Dashboard History</a>
         </div>
       </section>
 
       <section id="referrals" class="card" style="--delay: 250ms;">
         <div class="card-head">
           <div>
-            <h2>Refer and Earn</h2>
-            <p>Share Maxcren with artists in your network and earn 20% commission on their first service.</p>
+            <h2 data-key="settings.referrals_h2">Refer and Earn</h2>
+            <p data-key="settings.referrals_p">Share Maxcren with artists in your network and earn 20% commission on their first service.</p>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
-            <label>Your referral status</label>
+            <label data-key="settings.label_referral_status">Your referral status</label>
             <input id="referral-status" type="text" value="Program available" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
-            <label>Referral link</label>
+            <label data-key="settings.label_referral_link">Referral link</label>
             <input id="referral-link" type="text" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
-            <label>Total referrals</label>
+            <label data-key="settings.label_total_referrals">Total referrals</label>
             <input id="referral-count" type="text" value="0" readonly style="opacity: 0.75;">
           </div>
           <div class="field">
-            <label>Earned credits</label>
+            <label data-key="settings.label_earned_credits">Earned credits</label>
             <input id="earned-credits" type="text" value="$0.00" readonly style="opacity: 0.75;">
           </div>
         </div>
 
         <div class="actions">
-          <button id="copy-referral-btn" class="button ghost" type="button">Copy Referral Link</button>
+          <button id="copy-referral-btn" class="button ghost" type="button" data-key="settings.copy_referral_btn">Copy Referral Link</button>
           <button id="share-twitter-btn" class="button ghost icon-button" type="button" aria-label="Share on X" title="Share on X">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
               <path d="M18.244 2H21.5l-7.11 8.127L22.75 22h-6.544l-5.124-6.706L5.214 22H1.956l7.606-8.694L1.5 2h6.71l4.632 6.117L18.244 2zm-1.142 18h1.804L7.228 3.895H5.292L17.102 20z"/>
             </svg>
           </button>
-          <button id="share-facebook-btn" class="button ghost" type="button">Share on Facebook</button>
+          <button id="share-facebook-btn" class="button ghost" type="button" data-key="settings.share_fb_btn">Share on Facebook</button>
         </div>
 
         <div class="referral-history" style="margin-top: 2rem;">
-          <h3>Referral History</h3>
+          <h3 data-key="settings.referral_history_h3">Referral History</h3>
           <div id="referral-history-table" class="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Referred User</th>
-                  <th>Status</th>
-                  <th>Earned</th>
+                  <th data-key="settings.th_date">Date</th>
+                  <th data-key="settings.th_referred_user">Referred User</th>
+                  <th data-key="settings.th_status">Status</th>
+                  <th data-key="settings.th_earned">Earned</th>
                 </tr>
               </thead>
               <tbody id="referral-history-body">
@@ -1583,7 +1592,7 @@
         </div>
 
         <div class="leaderboard" style="margin-top: 2rem;">
-          <h3>Top Referrers</h3>
+          <h3 data-key="settings.top_referrers_h3">Top Referrers</h3>
           <div id="leaderboard-list">
             <div class="leaderboard-item">
               <span>Loading...</span>
@@ -1595,77 +1604,77 @@
       <section id="security" class="card" style="--delay: 290ms;">
         <div class="card-head">
           <div>
-            <h2>Security &amp; Privacy</h2>
-            <p>Protect your account and control your personal data.</p>
+            <h2 data-key="settings.security_h2">Security &amp; Privacy</h2>
+            <p data-key="settings.security_p">Protect your account and control your personal data.</p>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
-            <label for="current-password">Current password</label>
-            <input type="password" id="current-password" placeholder="Enter current password" autocomplete="current-password" required>
+            <label for="current-password" data-key="settings.label_current_pw">Current password</label>
+            <input type="password" id="current-password" placeholder="Enter current password" autocomplete="current-password" required aria-describedby="settings-feedback">
           </div>
 
           <div class="field">
-            <label for="change-password">New password</label>
-            <input type="password" id="change-password" placeholder="Enter new password" autocomplete="new-password">
-            <small class="supporting-text">Leave blank to keep your current password.</small>
+            <label for="change-password" data-key="settings.label_new_pw">New password</label>
+            <input type="password" id="change-password" placeholder="Enter new password" autocomplete="new-password" aria-describedby="settings-feedback">
+            <small class="supporting-text" data-key="settings.new_pw_hint">Leave blank to keep your current password.</small>
           </div>
 
           <div class="actions">
-            <button id="update-password-btn" class="button primary" type="button">Update password</button>
+            <button id="update-password-btn" class="button primary" type="button" data-key="settings.update_pw_btn">Update password</button>
           </div>
         </div>
 
         <hr class="section-divider">
 
         <div>
-          <h3 style="margin:0; font-size:1rem;">Authenticator App 2FA</h3>
-          <p class="supporting-text" style="margin-top:0.35rem;">Optional. Add a 6-digit authenticator code on top of your password for sign-in.</p>
+          <h3 style="margin:0; font-size:1rem;" data-key="settings.mfa_h3">Authenticator App 2FA</h3>
+          <p class="supporting-text" style="margin-top:0.35rem;" data-key="settings.mfa_p">Optional. Add a 6-digit authenticator code on top of your password for sign-in.</p>
 
           <div class="form-grid">
             <div class="field">
-              <label for="mfa-status">Two-factor status</label>
+              <label for="mfa-status" data-key="settings.label_mfa_status">Two-factor status</label>
               <input id="mfa-status" type="text" value="Checking..." readonly style="opacity: 0.75;">
             </div>
 
             <div class="field">
-              <label for="mfa-disable-code">Authenticator code</label>
+              <label for="mfa-disable-code" data-key="settings.label_mfa_code">Authenticator code</label>
               <input type="text" id="mfa-disable-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Required only to turn 2FA off">
-              <small class="supporting-text">Only required when disabling an existing authenticator app.</small>
+              <small class="supporting-text" data-key="settings.mfa_disable_hint">Only required when disabling an existing authenticator app.</small>
             </div>
           </div>
 
           <div id="mfa-setup-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:18px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
             <div class="form-grid">
               <div class="field">
-                <label>Scan QR code</label>
+                <label data-key="settings.label_scan_qr">Scan QR code</label>
                 <div style="display:inline-flex; align-items:center; justify-content:center; min-height:220px; padding:0.75rem; border-radius:16px; background:#ffffff;">
                   <img id="mfa-qr-code" alt="Authenticator QR code" style="display:block; width:200px; max-width:100%; height:auto;">
                 </div>
               </div>
 
               <div class="field">
-                <label for="mfa-secret">Manual setup code</label>
+                <label for="mfa-secret" data-key="settings.label_mfa_secret">Manual setup code</label>
                 <input id="mfa-secret" type="text" readonly style="opacity: 0.75;">
-                <small class="supporting-text">If your authenticator app cannot scan the QR code, copy this secret manually.</small>
+                <small class="supporting-text" data-key="settings.mfa_secret_hint">If your authenticator app cannot scan the QR code, copy this secret manually.</small>
               </div>
 
               <div class="field">
-                <label for="mfa-enroll-code">Verification code</label>
+                <label for="mfa-enroll-code" data-key="settings.label_mfa_verify">Verification code</label>
                 <input type="text" id="mfa-enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the current 6-digit code">
               </div>
             </div>
 
             <div class="actions">
-              <button id="verify-mfa-btn" class="button primary" type="button">Enable 2FA</button>
-              <button id="cancel-mfa-btn" class="button ghost" type="button">Cancel setup</button>
+              <button id="verify-mfa-btn" class="button primary" type="button" data-key="settings.enable_mfa_btn">Enable 2FA</button>
+              <button id="cancel-mfa-btn" class="button ghost" type="button" data-key="settings.cancel_mfa_btn">Cancel setup</button>
             </div>
           </div>
 
           <div class="actions" style="margin-top:1rem;">
-            <button id="start-mfa-btn" class="button ghost" type="button">Set up authenticator app</button>
-            <button id="disable-mfa-btn" class="button ghost" type="button">Disable 2FA</button>
+            <button id="start-mfa-btn" class="button ghost" type="button" data-key="settings.start_mfa_btn">Set up authenticator app</button>
+            <button id="disable-mfa-btn" class="button ghost" type="button" data-key="settings.disable_mfa_btn">Disable 2FA</button>
           </div>
 
           <p id="mfa-feedback" class="feedback" role="status" style="display:none;"></p>
@@ -1674,20 +1683,20 @@
         <hr class="section-divider">
 
         <div>
-          <h3 style="margin:0; font-size:1rem;">Backup Codes</h3>
-          <p class="supporting-text" style="margin-top:0.35rem;">Single-use codes to sign in if you lose access to your authenticator app. Only available when 2FA is enabled.</p>
+          <h3 style="margin:0; font-size:1rem;" data-key="settings.backup_h3">Backup Codes</h3>
+          <p class="supporting-text" style="margin-top:0.35rem;" data-key="settings.backup_p">Single-use codes to sign in if you lose access to your authenticator app. Only available when 2FA is enabled.</p>
 
           <div id="backup-codes-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:18px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
-            <p class="supporting-text" style="margin:0 0 0.75rem;">Save these codes somewhere safe. Each code can only be used once. After viewing, they cannot be shown again.</p>
+            <p class="supporting-text" style="margin:0 0 0.75rem;" data-key="settings.backup_panel_p">Save these codes somewhere safe. Each code can only be used once. After viewing, they cannot be shown again.</p>
             <div id="backup-codes-list" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:0.5rem; margin-bottom:1rem;"></div>
             <div class="actions">
-              <button id="copy-backup-codes-btn" class="button ghost" type="button">Copy all codes</button>
-              <button id="close-backup-codes-btn" class="button ghost" type="button">Done — I saved them</button>
+              <button id="copy-backup-codes-btn" class="button ghost" type="button" data-key="settings.copy_backup_btn">Copy all codes</button>
+              <button id="close-backup-codes-btn" class="button ghost" type="button" data-key="settings.done_backup_btn">Done — I saved them</button>
             </div>
           </div>
 
           <div class="actions" style="margin-top:1rem;" id="backup-codes-actions">
-            <button id="generate-backup-codes-btn" class="button ghost" type="button">Generate backup codes</button>
+            <button id="generate-backup-codes-btn" class="button ghost" type="button" data-key="settings.generate_backup_btn">Generate backup codes</button>
           </div>
 
           <p id="backup-codes-feedback" class="feedback" role="status" style="display:none;"></p>
@@ -1696,10 +1705,10 @@
         <hr class="section-divider">
 
         <div>
-          <h3 style="margin:0; font-size:1rem;">Data Export</h3>
-          <p class="supporting-text" style="margin-top:0.35rem;">Download a complete copy of your account data.</p>
+          <h3 style="margin:0; font-size:1rem;" data-key="settings.export_h3">Data Export</h3>
+          <p class="supporting-text" style="margin-top:0.35rem;" data-key="settings.export_p">Download a complete copy of your account data.</p>
           <div class="actions">
-            <button id="export-data-btn" class="button ghost" type="button">Export My Data</button>
+            <button id="export-data-btn" class="button ghost" type="button" data-key="settings.export_btn">Export My Data</button>
           </div>
         </div>
 
@@ -1707,18 +1716,18 @@
       </section>
 
       <section id="danger" class="danger-zone" style="--delay: 330ms; animation: fadeUp 0.45s ease both;">
-        <h3>Danger Zone</h3>
-        <p>Deleting your account is permanent and will remove your history and request records.</p>
-        <button id="delete-account-btn" class="button danger" type="button">Delete Account</button>
+        <h3 data-key="settings.danger_h3">Danger Zone</h3>
+        <p data-key="settings.danger_p">Deleting your account is permanent and will remove your history and request records.</p>
+        <button id="delete-account-btn" class="button danger" type="button" data-key="settings.delete_account_btn">Delete Account</button>
       </section>
     </section>
   </main>
 
   <div id="subscription-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">
-      <h2>Upgrade to Pro</h2>
-      <p>Pro subscribers get priority queue placement, unlimited revisions on every project, a dedicated track manager, and a 10% discount on all services — for $29 per month.</p>
-      <p>Secure checkout opens through Stripe. After checkout, you can manage payment methods and cancellations from this same account page.</p>
+      <h2 data-key="settings.upgrade_modal_h2">Upgrade to Pro</h2>
+      <p data-key="settings.upgrade_modal_p1">Pro subscribers get priority queue placement, unlimited revisions on every project, a dedicated track manager, and a 10% discount on all services — for $29 per month.</p>
+      <p data-key="settings.upgrade_modal_p2">Secure checkout opens through Stripe. After checkout, you can manage payment methods and cancellations from this same account page.</p>
       <ul class="plan-feature-list" style="margin: 0.5rem 0 1rem; padding: 0;">
         <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Priority processing queue</li>
         <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Unlimited project revisions</li>
@@ -1727,40 +1736,45 @@
         <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted);"><span style="position:absolute;left:0;color:var(--accent);">✓</span>Monthly strategy consultation</li>
       </ul>
       <div class="modal-actions">
-        <button id="cancel-subscription-btn" class="button ghost" type="button">Maybe later</button>
-        <button id="start-subscription-btn" class="button primary" type="button">Start secure checkout</button>
+        <button id="cancel-subscription-btn" class="button ghost" type="button" data-key="settings.cancel_subscription_btn">Maybe later</button>
+        <button id="start-subscription-btn" class="button primary" type="button" data-key="settings.start_subscription_btn">Start secure checkout</button>
       </div>
     </div>
   </div>
 
   <div id="delete-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">
-      <h2>Delete account</h2>
-      <p>This action cannot be undone. Your account and associated data will be permanently removed.</p>
+      <h2 data-key="settings.delete_modal_h2">Delete account</h2>
+      <p data-key="settings.delete_modal_p">This action cannot be undone. Your account and associated data will be permanently removed.</p>
 
       <div class="form-grid">
         <div class="field">
-          <label for="confirm-email">Email address</label>
+          <label for="confirm-email" data-key="settings.label_confirm_email">Email address</label>
           <input type="email" id="confirm-email" placeholder="Enter your email to confirm">
         </div>
 
         <div class="field">
-          <label for="confirm-password">Password</label>
+          <label for="confirm-password" data-key="settings.label_confirm_pw">Password</label>
           <input type="password" id="confirm-password" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+
+        <div class="field" id="delete-mfa-field" style="display:none;">
+          <label for="confirm-mfa-code" data-key="settings.label_confirm_mfa">Authenticator code</label>
+          <input type="text" id="confirm-mfa-code" placeholder="6-digit code from your app" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
         </div>
       </div>
 
       <p id="delete-feedback" class="feedback" role="status" style="display:none;"></p>
 
       <div class="modal-actions">
-        <button id="cancel-delete-btn" class="button ghost" type="button">Cancel</button>
-        <button id="confirm-delete-btn" class="button danger" type="button">Delete permanently</button>
+        <button id="cancel-delete-btn" class="button ghost" type="button" data-key="settings.cancel_delete_btn">Cancel</button>
+        <button id="confirm-delete-btn" class="button danger" type="button" data-key="settings.confirm_delete_btn">Delete permanently</button>
       </div>
     </div>
   </div>
 
   <footer class="portal-footer">
-    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button">Donate</button></p>
+    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button" data-key="settings.donate_btn">Donate</button></p>
   </footer>
 
   <script src="env.js"></script>

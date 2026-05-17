@@ -83,8 +83,13 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Event listeners
-    searchInput.addEventListener('input', filterJobs);
+    // Event listeners — debounce the text input to avoid running
+    // O(n×m) Levenshtein on every keystroke.
+    let searchDebounceTimer = null;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(filterJobs, 300);
+    });
     departmentFilter.addEventListener('change', filterJobs);
     locationFilter.addEventListener('change', filterJobs);
     typeFilter.addEventListener('change', filterJobs);

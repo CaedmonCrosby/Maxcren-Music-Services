@@ -13,14 +13,14 @@ interface SubmitPayload {
 }
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://maxcren.com",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("STRIPE_SECRET-KEY") || "";
+const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
@@ -125,8 +125,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const authHeader = request.headers.get("Authorization") || "";
-    const jwt = authHeader.replace("Bearer ", "").trim();
-
+    const jwt = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() || "";
     if (!jwt) {
       return new Response(JSON.stringify({ error: "Missing bearer token." }), {
         status: 401,

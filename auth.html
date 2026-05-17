@@ -396,13 +396,13 @@
   <main class="page-content">
     <div class="auth-shell">
       <section class="pitch">
-      <h1>Customer Portal Access</h1>
-      <p>Create an account to track service requests, monitor order progress, and manage contact preferences.</p>
+      <h1 data-key="auth.pitch_h1">Customer Portal Access</h1>
+      <p data-key="auth.pitch_p">Create an account to track service requests, monitor order progress, and manage contact preferences.</p>
       <ul>
-        <li>View active, pending, completed, and cancelled requests</li>
-        <li>Submit service tickets and attach files</li>
-        <li>Choose email updates or portal-only tracking</li>
-        <li>Save customer details for faster repeat service</li>
+        <li data-key="auth.pitch_li1">View active, pending, completed, and cancelled requests</li>
+        <li data-key="auth.pitch_li2">Submit service tickets and attach files</li>
+        <li data-key="auth.pitch_li3">Choose email updates or portal-only tracking</li>
+        <li data-key="auth.pitch_li4">Save customer details for faster repeat service</li>
       </ul>
       </section>
 
@@ -410,103 +410,103 @@
       <div class="panel-utility">
         <a class="panel-home-link" href="/">
           <i class="fas fa-arrow-left" aria-hidden="true"></i>
-          <span>Back to homepage</span>
+          <span data-key="auth.back_home">Back to homepage</span>
         </a>
       </div>
       <div class="tabs" role="tablist" aria-label="Authentication modes">
-        <button type="button" class="tab active" data-auth-tab="login">Login</button>
-        <button type="button" class="tab" data-auth-tab="signup">Sign up</button>
+        <button type="button" class="tab active" data-auth-tab="login" data-key="auth.tab_login">Login</button>
+        <button type="button" class="tab" data-auth-tab="signup" data-key="auth.tab_signup">Sign up</button>
       </div>
 
       <p id="logout-success" class="message success"></p>
 
       <div class="auth-panel" data-auth-panel="login">
-        <h2>Sign in to your account</h2>
+        <h2 data-key="auth.login_h2">Sign in to your account</h2>
         <form id="login-form" method="post" action="" onsubmit="return false;">
           <div class="field">
-            <label for="login-email">Email</label>
+            <label for="login-email" data-key="auth.label_email">Email</label>
             <input id="login-email" name="email" type="email" autocomplete="username" required>
           </div>
           <div class="field">
-            <label for="login-password">Password</label>
+            <label for="login-password" data-key="auth.label_password">Password</label>
             <div class="password-wrapper">
               <input id="login-password" name="password" type="password" autocomplete="current-password" required>
               <button type="button" class="toggle-password" data-target="login-password"><i class="fas fa-eye"></i></button>
             </div>
           </div>
-            <a href="#" id="forgot-link" class="forgot-password" style="display:block; text-align:right; margin:8px 0;">Forgot password?</a>
-          <button class="btn" type="submit">Login</button>
+            <a href="#" id="forgot-link" class="forgot-password" style="display:block; text-align:right; margin:8px 0;" data-key="auth.forgot_password">Forgot password?</a>
+          <button class="btn" type="submit" data-key="auth.btn_login">Login</button>
           <p id="login-error" class="message error" role="alert"></p>
           <p id="login-success" class="message success"></p>
         </form>
       </div>
 
       <div class="auth-panel" data-auth-panel="signup" style="display:none;">
-        <h2>Create your account</h2>
+        <h2 data-key="auth.signup_h2">Create your account</h2>
         <form id="signup-form" method="post" action="" onsubmit="return false;">
           <div class="field">
-            <label for="signup-username">Username (optional)</label>
+            <label for="signup-username" data-key="auth.label_username">Username (optional)</label>
             <input id="signup-username" name="username" type="text" maxlength="50" autocomplete="nickname">
           </div>
           <div class="field">
-            <label for="signup-email">Email</label>
+            <label for="signup-email" data-key="auth.label_email">Email</label>
             <input id="signup-email" name="email" type="email" autocomplete="username" required>
           </div>
           <div class="field">
-            <label for="signup-password">Password</label>
+            <label for="signup-password" data-key="auth.label_password">Password</label>
             <div class="password-wrapper">
               <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
               <button type="button" class="toggle-password" data-target="signup-password"><i class="fas fa-eye"></i></button>
             </div>
           </div>
           <div class="field">
-            <label for="signup-confirm-password">Confirm password</label>
+            <label for="signup-confirm-password" data-key="auth.label_confirm_password">Confirm password</label>
             <div class="password-wrapper">
               <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
               <button type="button" class="toggle-password" data-target="signup-confirm-password"><i class="fas fa-eye"></i></button>
             </div>
           </div>
-          <button class="btn" type="submit">Create account</button>
+          <button class="btn" type="submit" data-key="auth.btn_create_account">Create account</button>
           <p id="signup-error" class="message error" role="alert"></p>
           <p id="signup-success" class="message success"></p>
         </form>
       </div>
 
       <div id="mfa-panel" style="display:none;">
-        <h2>Two-factor verification</h2>
-        <p id="mfa-email-hint" style="margin:0 0 1rem; color: rgba(255,255,255,0.74); font-size: 0.95rem; line-height: 1.5;">
+        <h2 data-key="auth.mfa_h2">Two-factor verification</h2>
+        <p id="mfa-email-hint" data-key="auth.mfa_hint" aria-live="polite" style="margin:0 0 1rem; color: rgba(255,255,255,0.74); font-size: 0.95rem; line-height: 1.5;">
           Enter the 6-digit code from your authenticator app to finish signing in.
         </p>
         <form id="mfa-form" method="post" action="" onsubmit="return false;">
           <div class="field" id="mfa-totp-field">
-            <label for="mfa-code">Authenticator code</label>
+            <label for="mfa-code" data-key="auth.label_mfa_code">Authenticator code</label>
             <input id="mfa-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
           </div>
           <div class="field" id="mfa-backup-field" style="display:none;">
-            <label for="mfa-backup-code">Backup code</label>
+            <label for="mfa-backup-code" data-key="auth.label_backup_code">Backup code</label>
             <input id="mfa-backup-code" name="backup_code" type="text" inputmode="text" autocomplete="off" maxlength="12" placeholder="xxxx-xxxx">
           </div>
-          <button class="btn" type="submit">Verify and continue</button>
-          <button id="mfa-cancel" class="btn ghost" type="button">Use another account</button>
-          <button id="mfa-use-backup" class="btn ghost" type="button" style="font-size:0.88rem; margin-top:0.25rem;">Use a backup code instead</button>
-          <button id="mfa-use-totp" class="btn ghost" type="button" style="display:none; font-size:0.88rem; margin-top:0.25rem;">Use authenticator app instead</button>
+          <button class="btn" type="submit" data-key="auth.btn_mfa_verify">Verify and continue</button>
+          <button id="mfa-cancel" class="btn ghost" type="button" data-key="auth.btn_mfa_cancel">Use another account</button>
+          <button id="mfa-use-backup" class="btn ghost" type="button" style="font-size:0.88rem; margin-top:0.25rem;" data-key="auth.btn_use_backup">Use a backup code instead</button>
+          <button id="mfa-use-totp" class="btn ghost" type="button" style="display:none; font-size:0.88rem; margin-top:0.25rem;" data-key="auth.btn_use_totp">Use authenticator app instead</button>
           <p id="mfa-error" class="message error" role="alert"></p>
           <p id="mfa-success" class="message success"></p>
         </form>
       </div>
 
       <div id="reset-password-panel" style="display:none;">
-        <h2>Set new password</h2>
+        <h2 data-key="auth.reset_h2">Set new password</h2>
         <form id="reset-password-form" method="post" action="" onsubmit="return false;">
           <div class="field">
-            <label for="reset-new-password">New password</label>
+            <label for="reset-new-password" data-key="auth.label_new_password">New password</label>
             <input id="reset-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
           </div>
           <div class="field">
-            <label for="reset-confirm-password">Confirm new password</label>
+            <label for="reset-confirm-password" data-key="auth.label_confirm_new_password">Confirm new password</label>
             <input id="reset-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
           </div>
-          <button class="btn" type="submit">Update password</button>
+          <button class="btn" type="submit" data-key="auth.btn_update_password">Update password</button>
           <p id="reset-error" class="message error" role="alert"></p>
           <p id="reset-success" class="message success"></p>
         </form>
@@ -516,7 +516,7 @@
   </main>
 
   <footer class="portal-footer">
-    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button">Donate</button></p>
+    <p><span data-key="footer_copyright">© 2026 Maxcren Music Services. All rights reserved.</span> <button id="donate-btn" type="button" data-key="footer.donate">Donate</button></p>
   </footer>
 
   <script src="env.js"></script>

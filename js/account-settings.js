@@ -81,6 +81,8 @@ const profileFeedback = document.getElementById("profile-feedback");
 const deleteModal = document.getElementById("delete-modal");
 const confirmEmailInput = document.getElementById("confirm-email");
 const confirmPasswordInput = document.getElementById("confirm-password");
+const confirmMfaInput = document.getElementById("confirm-mfa-code");
+const deleteMfaField = document.getElementById("delete-mfa-field");
 const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
 const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
 const deleteFeedback = document.getElementById("delete-feedback");
@@ -1332,15 +1334,27 @@ async function exportUserData(userId) {
   }
 }
 
-function showModal() {
+async function showModal() {
   deleteModal.classList.add("active");
   confirmEmailInput.focus();
+
+  // Show MFA field only if the user has a verified TOTP factor
+  try {
+    const { data: factorData } = await supabase.auth.mfa.listFactors();
+    const hasMfa = (factorData?.totp || []).some((f) => f.status === "verified");
+    if (deleteMfaField) deleteMfaField.style.display = hasMfa ? "" : "none";
+    if (confirmMfaInput) confirmMfaInput.value = "";
+  } catch {
+    if (deleteMfaField) deleteMfaField.style.display = "none";
+  }
 }
 
 function hideModal() {
   deleteModal.classList.remove("active");
   confirmEmailInput.value = "";
   confirmPasswordInput.value = "";
+  if (confirmMfaInput) confirmMfaInput.value = "";
+  if (deleteMfaField) deleteMfaField.style.display = "none";
   setFeedback(deleteFeedback, "", "");
 }
 
@@ -1358,8 +1372,13 @@ async function handlePasswordUpdate() {
     return;
   }
 
-  if (newPassword.length < 6) {
-    setFeedback(settingsFeedback, "New password must be at least 6 characters.", "error");
+  if (newPassword.length < 12) {
+    setFeedback(settingsFeedback, "New password must be at least 12 characters.", "error");
+    return;
+  }
+
+  if (!/[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword)) {
+    setFeedback(settingsFeedback, "New password must include at least one number or symbol.", "error");
     return;
   }
 
@@ -1394,9 +1413,16 @@ async function handlePasswordUpdate() {
 async function deleteAccount() {
   const email = confirmEmailInput.value.trim();
   const password = confirmPasswordInput.value;
+  const totpCode = confirmMfaInput ? confirmMfaInput.value.trim().replace(/\s/g, "") : "";
+  const mfaVisible = deleteMfaField && deleteMfaField.style.display !== "none";
 
   if (!email || !password) {
     setFeedback(deleteFeedback, "Please enter both email and password.", "error");
+    return;
+  }
+
+  if (mfaVisible && !totpCode) {
+    setFeedback(deleteFeedback, "Please enter your authenticator code.", "error");
     return;
   }
 
@@ -1428,7 +1454,7 @@ async function deleteAccount() {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session.access_token}`,
       },
-      body: JSON.stringify({ userId, email, password }),
+      body: JSON.stringify({ userId, email, password, totpCode: totpCode || undefined }),
     });
 
     const data = await response.json();

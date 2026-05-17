@@ -466,20 +466,20 @@
     <div class="payment-topbar">
       <a class="payment-brand" href="/dashboard">
         <span class="payment-brand-mark">M</span>
-        <span>Maxcren Music Services</span>
+        <span data-key="hero_h1">Maxcren Music Services</span>
       </a>
-      <a class="payment-top-link" href="/dashboard">Return to dashboard</a>
+      <a class="payment-top-link" href="/dashboard" data-key="payment.return_dashboard">Return to dashboard</a>
     </div>
 
     <div class="payment-shell">
       <aside class="payment-summary">
-        <p class="payment-eyebrow">Dedicated payment page</p>
-        <h1 id="payment-page-heading">Secure checkout</h1>
-        <p class="payment-summary-copy" id="payment-page-copy">We keep unpaid drafts for 24 hours so you can leave and come back from your dashboard without rebuilding the request.</p>
+        <p class="payment-eyebrow" data-key="payment.eyebrow">Dedicated payment page</p>
+        <h1 id="payment-page-heading" data-key="payment.heading">Secure checkout</h1>
+        <p class="payment-summary-copy" id="payment-page-copy" data-key="payment.summary_copy">We keep unpaid drafts for 24 hours so you can leave and come back from your dashboard without rebuilding the request.</p>
 
         <div class="summary-stack">
           <section class="summary-card">
-            <span class="summary-card-label">Amount due</span>
+            <span class="summary-card-label" data-key="payment.amount_due">Amount due</span>
             <div class="summary-amount" id="summary-amount">$0.00</div>
              <div class="summary-amount-meta" id="summary-amount-meta" hidden></div>
           </section>
@@ -487,21 +487,21 @@
           <section class="summary-card">
             <dl class="summary-grid">
               <div>
-                <dt>Service</dt>
+                <dt data-key="payment.label_service">Service</dt>
                 <dd id="summary-service">Loading...</dd>
               </div>
               <div>
-                <dt>Plan</dt>
+                <dt data-key="payment.label_plan">Plan</dt>
                 <dd id="summary-plan">Loading...</dd>
               </div>
               <div>
-                <dt>Draft expires</dt>
+                <dt data-key="payment.label_expires">Draft expires</dt>
                 <dd id="summary-expiry">Loading...</dd>
               </div>
             </dl>
           </section>
 
-          <p class="summary-note" id="summary-note">Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the 24-hour hold expires.</p>
+          <p class="summary-note" id="summary-note" data-key="payment.summary_note">Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the 24-hour hold expires.</p>
         </div>
       </aside>
 
@@ -517,25 +517,25 @@
 
         <div class="payment-status-row">
           <span class="status-pill idle" id="payment-status-pill">Preparing payment form</span>
-          <button class="button ghost" id="payment-refresh-btn" type="button">Refresh status</button>
+          <button class="button ghost" id="payment-refresh-btn" type="button" data-key="payment.btn_refresh">Refresh status</button>
         </div>
 
         <div class="payment-element-shell">
-          <p class="payment-element-status" id="payment-element-status">Loading secure payment form...</p>
+          <p class="payment-element-status" id="payment-element-status" data-key="payment.element_loading">Loading secure payment form...</p>
           <div id="payment-element"></div>
         </div>
 
-        <p class="payment-note"><strong>Secure payment:</strong> card details go directly to Stripe through Elements. Maxcren does not receive raw card numbers.</p>
+        <p class="payment-note"><strong data-key="payment.note_strong">Secure payment:</strong> <span data-key="payment.note_text">card details go directly to Stripe through Elements. Maxcren does not receive raw card numbers.</span></p>
 
         <div class="payment-actions">
-          <a class="button-link ghost" id="leave-for-later-link" href="/dashboard">Leave for later</a>
-          <button class="button danger" id="cancel-draft-btn" type="button">Cancel draft</button>
-          <button class="button primary" id="submit-payment-btn" type="button" disabled>Submit payment</button>
+          <a class="button-link ghost" id="leave-for-later-link" href="/dashboard" data-key="payment.btn_leave_later">Leave for later</a>
+          <button class="button danger" id="cancel-draft-btn" type="button" data-key="payment.btn_cancel_draft">Cancel draft</button>
+          <button class="button primary" id="submit-payment-btn" type="button" disabled data-key="payment.btn_submit_payment">Submit payment</button>
         </div>
 
         <div class="payment-fallback-actions" id="payment-fallback-actions" hidden>
-          <a class="button-link ghost" id="payment-fallback-primary" href="/dashboard">Go to dashboard</a>
-          <a class="button-link ghost" id="payment-fallback-secondary" href="/mixing-mastering">Back to request page</a>
+          <a class="button-link ghost" id="payment-fallback-primary" href="/dashboard" data-key="payment.btn_go_dashboard">Go to dashboard</a>
+          <a class="button-link ghost" id="payment-fallback-secondary" href="/mixing-mastering" data-key="payment.btn_back_request">Back to request page</a>
         </div>
       </section>
     </div>
