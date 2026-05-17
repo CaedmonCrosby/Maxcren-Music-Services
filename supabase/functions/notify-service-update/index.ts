@@ -86,6 +86,29 @@ function buildBrandedEmail(contentHtml: string) {
   `;
 }
 
+function buildCancellationContent(dashboardUrl: string) {
+  return `
+    <div style="background:rgba(127,29,29,0.6);padding:16px 18px;border-radius:12px;margin:15px 0;border:1px solid rgba(239,68,68,0.3);">
+      <h3 style="margin:0 0 10px;color:#fca5a5;">Request Not Approved</h3>
+      <p style="margin:0 0 8px;color:#fecaca;">Unfortunately, your service request could not be approved at this time.</p>
+      <p style="margin:0;color:#fecaca;">If you have questions or believe this was in error, please reach out to our team. You may also <a href="${escapeHtml(dashboardUrl)}" style="color:#fca5a5;text-decoration:underline;">submit a new request</a> from your dashboard at any time.</p>
+    </div>
+  `;
+}
+
+function buildPaymentRequiredContent(dashboardUrl: string) {
+  return `
+    <div style="background:rgba(120,53,15,0.6);padding:16px 18px;border-radius:12px;margin:15px 0;border:1px solid rgba(245,158,11,0.35);">
+      <h3 style="margin:0 0 10px;color:#fcd34d;">Action Required: Complete Your Payment</h3>
+      <p style="margin:0 0 8px;color:#fde68a;">Your service request has been reviewed and approved. To get started, please complete the payment through your secure client dashboard.</p>
+      <p style="margin:0;color:#fde68a;">Once payment is confirmed your project will be moved to active status and work will begin promptly.</p>
+    </div>
+    <div style="text-align:center;margin:20px 0 8px;">
+      <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#d97706,#f59e0b);color:#000;text-decoration:none;font-weight:700;">Complete Payment</a>
+    </div>
+  `;
+}
+
 function buildCompletionContent(category: string, dashboardUrl: string) {
   switch (category) {
     case "copyright":
@@ -295,8 +318,9 @@ Deno.serve(async (request: Request) => {
     const categoryLabel = formatCategoryLabel(requestRow.category);
 
     // Only send email for terminal/notable statuses. Intermediate status changes
-    // (active, pending_payment, pending_approval) go to portal only to reduce noise.
-    const EMAIL_WORTHY_STATUSES = new Set(["completed", "cancelled"]);
+    // (active, pending_approval) go to portal only to reduce noise.
+    // pending_payment gets an email so clients know action is required.
+    const EMAIL_WORTHY_STATUSES = new Set(["completed", "cancelled", "pending_payment"]);
     const statusIsEmailWorthy = !payload.status || EMAIL_WORTHY_STATUSES.has(payload.status);
 
     let channel: "email" | "portal" = "portal";
@@ -352,13 +376,29 @@ Deno.serve(async (request: Request) => {
           ? `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> ${escapeHtml(statusLabel)}</p>`
           : "";
         let customContent = "";
+        const FILE_DELIVERY_CATEGORIES = new Set(["copyright", "mixing", "distribution"]);
+        let ctaLine = `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> to view full details.</p>`;
 
-        // Special handling for completion with service-specific messaging
         if (payload.status === "completed") {
           subject = `Service completed: ${requestRow.title}`;
           heading = "Your service request is now complete!";
           customContent = buildCompletionContent(requestRow.category || "other", dashboardUrl);
-          statusLine = `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> <span style=\"color:#10b981;\">Completed</span></p>`;
+          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#10b981;">Completed</span></p>`;
+          ctaLine = FILE_DELIVERY_CATEGORIES.has(requestRow.category)
+            ? `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> for full details and to download your files.</p>`
+            : `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> to view your completed deliverables and full details.</p>`;
+        } else if (payload.status === "cancelled") {
+          subject = `Service request update: ${requestRow.title}`;
+          heading = "Your service request was denied";
+          customContent = buildCancellationContent(dashboardUrl);
+          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#ef4444;">Cancelled</span></p>`;
+          ctaLine = `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> to view details or submit a new request.</p>`;
+        } else if (payload.status === "pending_payment") {
+          subject = `Payment required: ${requestRow.title}`;
+          heading = "Payment is required to proceed";
+          customContent = buildPaymentRequiredContent(dashboardUrl);
+          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#f59e0b;">Awaiting payment</span></p>`;
+          ctaLine = "";
         }
 
         const updateLine = payload.progress_update
@@ -382,7 +422,7 @@ Deno.serve(async (request: Request) => {
               ${statusLine}
               ${updateLine}
               ${customContent}
-              <p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> for full details and to download your files.</p>
+              ${ctaLine}
             `),
           }),
         });

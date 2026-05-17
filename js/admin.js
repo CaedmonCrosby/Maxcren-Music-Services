@@ -499,10 +499,13 @@ async function getRequestContext(requestId) {
 }
 
 function buildNotificationReportContext(payload = {}, details = {}) {
+  const typeLabel = typeof payload.type === "string" && payload.type
+    ? payload.type.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
+    : "Status update";
   return {
     "Request ID": payload.request_id,
-    "Notification type": payload.type || "status_update",
-    "Target status": payload.status || "",
+    "Notification type": typeLabel,
+    "Target status": payload.status ? formatStatusLabel(payload.status) : "",
     "Progress update": payload.progress_update || "",
     Channel: details.channel || "",
     "Delivery status": details.delivery_status || "",
@@ -776,6 +779,8 @@ function renderRequests(items) {
     select.dataset.requestId = String(item.id);
 
     REQUEST_STATUS_OPTIONS.forEach(({ value, label }) => {
+      // Quick Help Desk (technical support) is free — pending_payment does not apply
+      if (value === "pending_payment" && item.category === "technical") return;
       const option = document.createElement("option");
       option.value = value;
       option.textContent = label;
