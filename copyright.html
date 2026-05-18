@@ -1972,6 +1972,31 @@
                 </select>
                 <small>eCO treats a work as unpublished until the first public release actually happens.</small>
               </div>
+              <div class="form-group">
+                <label for="nature-of-authorship">Nature of authorship *</label>
+                <select id="nature-of-authorship" name="nature-of-authorship" required>
+                  <option value="">Select...</option>
+                  <option value="music-and-words">Music and words (lyrics)</option>
+                  <option value="music-only">Music only</option>
+                  <option value="words-only">Words / lyrics only</option>
+                  <option value="sound-recording">Sound recording (performance / production)</option>
+                  <option value="music-words-and-recording">Music, words, and sound recording</option>
+                  <option value="arrangement">Arrangement of pre-existing work</option>
+                  <option value="not-sure">Not sure</option>
+                </select>
+                <small>Matches the "Nature of Authorship" field on the eCO form. Select what the claimant actually created.</small>
+              </div>
+              <div class="form-group">
+                <label for="work-made-for-hire">Work made for hire? *</label>
+                <select id="work-made-for-hire" name="work-made-for-hire" required>
+                  <option value="">Select...</option>
+                  <option value="no">No — I am the creator</option>
+                  <option value="yes-employee">Yes — created by employee within scope of employment</option>
+                  <option value="yes-commissioned">Yes — commissioned under a written work-for-hire agreement</option>
+                  <option value="not-sure">Not sure</option>
+                </select>
+                <small>If "Yes", the employer or commissioning party — not the creator — becomes the legal author on the eCO form.</small>
+              </div>
             </div>
 
             <div class="field-grid two-up">
@@ -1989,6 +2014,17 @@
                 <label for="nation-of-first-publication">Nation of first publication</label>
                 <input type="text" id="nation-of-first-publication" name="nation-of-first-publication" autocomplete="country-name" placeholder="United States">
                 <small>Required only when the work has already been published.</small>
+              </div>
+              <div class="form-group">
+                <label for="author-citizenship">Author citizenship / domicile *</label>
+                <select id="author-citizenship" name="author-citizenship" required>
+                  <option value="">Select...</option>
+                  <option value="us-citizen">U.S. citizen</option>
+                  <option value="us-domicile">U.S. domiciliary (permanent / long-term resident)</option>
+                  <option value="treaty-country">Citizen of a treaty country</option>
+                  <option value="not-sure">Not sure</option>
+                </select>
+                <small>Required on the eCO application. Determines eligibility and treaty protection coverage.</small>
               </div>
             </div>
 
@@ -2028,6 +2064,19 @@
                   <option value="label-admin">Managed by label, publisher, or admin partner</option>
                   <option value="not-sure">Not sure</option>
                 </select>
+              </div>
+              <div class="form-group">
+                <label for="derivative-work">Derivative or sampled work? *</label>
+                <select id="derivative-work" name="derivative-work" required>
+                  <option value="">Select...</option>
+                  <option value="no">No — entirely original</option>
+                  <option value="yes-licensed-sample">Yes — contains licensed samples</option>
+                  <option value="yes-cover">Yes — cover or arrangement of an existing song</option>
+                  <option value="yes-beat-lease">Yes — built from a beat lease or licensed instrumental</option>
+                  <option value="yes-other">Yes — other preexisting material</option>
+                  <option value="not-sure">Not sure</option>
+                </select>
+                <small>If "Yes", eCO requires identifying the preexisting material. Add details in Special Notes below.</small>
               </div>
             </div>
 
@@ -4117,6 +4166,10 @@ initPublicRequestSubmission({
     const nationOfFirstPublication = String(formData.get('nation-of-first-publication') || '').trim();
     const claimantSetup = String(formData.get('claimant-setup') || '').trim();
     const cowriters = String(formData.get('co-writers') || '').trim();
+    const natureOfAuthorship = String(formData.get('nature-of-authorship') || '').trim();
+    const workMadeForHire = String(formData.get('work-made-for-hire') || '').trim();
+    const authorCitizenship = String(formData.get('author-citizenship') || '').trim();
+    const derivativeWork = String(formData.get('derivative-work') || '').trim();
     const bundleSourceRequestId = Number(formData.get('bundle-source-request-id') || '0');
     const bundleRequested = String(formData.get('bundle-preload') || '') === '1'
       && String(formData.get('selected-plan') || '').trim() === 'Standard'
@@ -4132,12 +4185,16 @@ initPublicRequestSubmission({
       `Artist name: ${artistName || 'Not provided'}`,
       `Filing scope: ${getFileRule(trackCount)?.summaryLabel || trackCount || 'Not provided'}`,
       `Registration path: ${registrationPath || 'Not provided'}`,
+      `Nature of authorship: ${natureOfAuthorship || 'Not provided'}`,
+      `Work made for hire: ${workMadeForHire || 'Not provided'}`,
       `Publication status: ${publicationStatus || 'Not provided'}`,
       `Year of creation / completion: ${yearOfCreation || 'Not provided'}`,
       `First publication date: ${publicationStatus === 'published' ? (formatPublicationDateValue(firstPublicationDate) || 'Not provided') : 'Not applicable (unpublished)'}`,
       `Nation of first publication: ${publicationStatus === 'published' ? (nationOfFirstPublication || 'Not provided') : 'Not applicable (unpublished)'}`,
+      `Author citizenship / domicile: ${authorCitizenship || 'Not provided'}`,
       `Claimant setup: ${claimantSetup || 'Not provided'}`,
       `Co-writers / producers: ${cowriters || 'None'}`,
+      `Derivative / sampled work: ${derivativeWork || 'Not provided'}`,
       `Bundle pricing requested: ${bundleRequested ? 'Yes' : 'No'}`,
       `Bundle source mixing request id: ${bundleSourceRequestId || 'None'}`,
       `Agent authorization confirmed: ${agentAuthorization}`,
