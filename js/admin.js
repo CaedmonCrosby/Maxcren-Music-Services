@@ -82,6 +82,7 @@ const showFinishedToggle = document.getElementById("show-finished-toggle");
 const requestsCountEl = document.getElementById("requests-count");
 let currentRequests = [];
 let showFinishedRequests = false;
+let feedbackTimer = null;
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "pending_payment", label: "Pending payment" },
@@ -102,12 +103,18 @@ const ACCOUNT_THEME_PRESETS = {
 
 function setFeedback(message, options = {}) {
   if (!feedback) return;
+  clearTimeout(feedbackTimer);
   renderFeedbackMessage(feedback, message, {
     isError: Boolean(options.isError),
     reportable: options.reportable ?? "auto",
     source: "Admin dashboard",
     reportContext: options.reportContext || null,
   });
+  if (message && !options.isError) {
+    feedbackTimer = setTimeout(() => {
+      renderFeedbackMessage(feedback, "");
+    }, 5000);
+  }
 }
 
 function normalizeAppearanceTheme(themePreference) {

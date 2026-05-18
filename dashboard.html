@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-allow-account-theme="true">
 <head>
   <meta charset="UTF-8">
@@ -6,7 +6,7 @@
   <meta name="description" content="Track service requests, updates, and account activity in the Maxcren Music Services client dashboard.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://maxcren.com/dashboard">
-  <title>Dashboard · Maxcren Music Services</title>
+  <title>Client Dashboard | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,646 +15,2798 @@
   <script src="js/theme-loader.js"></script>
   <style>
     :root {
-      --bg: #07111b; --panel: rgba(12,20,31,0.92); --panel-soft: rgba(18,28,42,0.94);
-      --text: #eef8ff; --muted: #8aa4be; --border: rgba(130,164,197,0.15);
-      --accent: #4bf0c6; --accent-2: #24a6ff; --warning: #f9bf4b; --danger: #ff6d79;
-      --radius-card: 20px; --radius-sm: 12px;
+      --bg: #091018;
+      --panel: #121c28;
+      --panel-soft: #182434;
+      --text: #ebf2ff;
+      --muted: #9cb0ca;
+      --border: #2b3a4e;
+      --accent: #39d3a8;
+      --accent-2: #24a6ff;
+      --warning: #f9bf4b;
+      --danger: #ff6d79;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
     }
+
+    /* ── Global theme overrides from Appearance Studio ─────────────────── */
     :root[data-theme="graphite"] {
-      --accent:#ffb56b;--accent-2:#a0a9ff;--panel:rgba(19,17,25,0.92);--bg:#0d0a11;
-      --border:rgba(255,219,178,0.13);--text:#f6f2ed;--muted:#b5aaa1;
+      --accent:     #ffb56b;
+      --accent-2:   #a0a9ff;
+      --panel:      #131119;
+      --panel-soft: #1e1c27;
+      --bg:         #0d0a11;
+      --border:     rgba(255, 219, 178, 0.15);
+      --text:       #f6f2ed;
+      --muted:      #b5aaa1;
     }
+
     :root[data-theme="aurora"] {
-      --accent:#4decc6;--accent-2:#726fff;--panel:rgba(9,28,40,0.92);--bg:#05101a;
-      --border:rgba(100,225,206,0.17);--text:#ebfefe;--muted:#94bfc6;
+      --accent:     #4decc6;
+      --accent-2:   #726fff;
+      --panel:      #091c28;
+      --panel-soft: #112b38;
+      --bg:         #05101a;
+      --border:     rgba(100, 225, 206, 0.18);
+      --text:       #ebfefe;
+      --muted:      #94bfc6;
     }
+
     :root[data-theme="light"] {
-      color-scheme:light;--accent:#1a5cff;--accent-2:#0f48cc;
-      --panel:rgba(255,255,255,0.9);--panel-soft:rgba(238,244,255,0.96);
-      --bg:#e8eff8;--border:rgba(30,55,100,0.13);--text:#141922;--muted:#5a6679;--danger:#cf2647;
+      color-scheme: light;
+      --accent:     #1a5cff;
+      --accent-2:   #0f48cc;
+      --panel:      rgba(255, 255, 255, 0.9);
+      --panel-soft: rgba(238, 244, 255, 0.96);
+      --bg:         #e8eff8;
+      --border:     rgba(30, 55, 100, 0.14);
+      --text:       #141922;
+      --muted:      #5a6679;
+      --danger:     #cf2647;
     }
-    *,*::before,*::after{box-sizing:border-box;}
-    [hidden]{display:none!important;}
-    html{scroll-behavior:smooth;}
-    a{color:inherit;}
-    button,.button,input,select,textarea{font:inherit;}
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      margin:0;min-height:100vh;font-family:'Manrope',system-ui,sans-serif;
-      font-size:15px;color:var(--text);
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
       background:
-        radial-gradient(ellipse 70% 40% at 15% 0%,rgba(36,166,255,0.11) 0%,transparent 100%),
-        radial-gradient(ellipse 60% 35% at 88% 5%,rgba(75,240,198,0.09) 0%,transparent 100%),
-        var(--bg);
+        radial-gradient(circle at 14% 18%, rgba(36, 166, 255, 0.16), transparent 28%),
+        radial-gradient(circle at 82% 14%, rgba(57, 211, 168, 0.15), transparent 32%),
+        linear-gradient(180deg, #08101a 0%, #05080f 100%);
     }
+
+    a {
+      color: inherit;
+    }
+
     .topbar {
-      position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;
-      align-items:center;gap:1rem;padding:0 1.5rem;height:56px;
-      border-bottom:1px solid var(--border);background:rgba(5,10,17,0.85);
-      backdrop-filter:blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(7, 11, 17, 0.84);
+      backdrop-filter: blur(14px);
     }
-    .brand{display:flex;align-items:baseline;gap:0.7rem;}
-    .brand h1{margin:0;font-size:1.05rem;font-weight:800;letter-spacing:-0.025em;}
-    .brand-meta{color:var(--muted);font-size:0.8rem;}
-    .topbar-right{display:flex;align-items:center;gap:0.55rem;position:relative;}
-    .page-nav {
-      position:sticky;top:56px;z-index:20;display:flex;align-items:stretch;
-      padding:0 1.5rem;border-bottom:1px solid var(--border);
-      background:rgba(5,10,17,0.75);backdrop-filter:blur(14px);
-      overflow-x:auto;scrollbar-width:none;
+
+    .brand {
+      display: grid;
+      gap: 0.2rem;
     }
-    .page-nav::-webkit-scrollbar{display:none;}
-    .sidebar-link {
-      display:inline-flex;align-items:center;padding:0 1rem;height:44px;
-      color:var(--muted);text-decoration:none;font-size:0.84rem;font-weight:600;
-      border-bottom:2px solid transparent;white-space:nowrap;
-      transition:color 140ms,border-color 140ms;
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: fit-content;
+      padding: 0.32rem 0.58rem;
+      border: 1px solid rgba(36, 166, 255, 0.28);
+      border-radius: 999px;
+      background: rgba(36, 166, 255, 0.1);
+      color: #b8ddff;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 700;
     }
-    .sidebar-link:hover{color:var(--text);}
-    .sidebar-link.is-active{color:var(--accent);border-bottom-color:var(--accent);}
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .feedback-popdown-wrapper {
+      position: relative;
+    }
+
+    .feedback-popdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(460px, 92vw);
+      display: none;
+      gap: 0.7rem;
+      padding: 0.9rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(155deg, rgba(9, 14, 22, 0.98), rgba(16, 25, 37, 0.97));
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+      z-index: 40;
+    }
+
+    .feedback-popdown.active {
+      display: grid;
+    }
+
+    .feedback-popdown textarea {
+      min-height: 100px;
+      background: rgba(7, 12, 20, 0.92);
+    }
+
+    .feedback-popdown-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .feedback-popdown-shortcut {
+      display: inline;
+    }
+
+    .feedback-popdown-feedback {
+      margin: 0;
+      display: none;
+      color: #c7ffe9;
+      font-size: 0.86rem;
+    }
+
+    .feedback-popdown-feedback.error {
+      color: #ffd7dc;
+    }
+
+    .button,
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
     .button {
-      display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;
-      min-height:36px;padding:0.5rem 0.95rem;border-radius:999px;
-      border:1px solid var(--border);background:rgba(255,255,255,0.04);
-      color:var(--text);text-decoration:none;cursor:pointer;font-weight:600;
-      font-size:0.85rem;white-space:nowrap;
-      transition:background 140ms,border-color 140ms,transform 120ms,filter 120ms;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 42px;
+      padding: 0.72rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
     }
-    .button:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);transform:translateY(-1px);}
-    .button.primary{background:linear-gradient(90deg,var(--accent-2),var(--accent));border:none;color:#02101b;font-weight:700;}
-    .button.primary:hover{filter:brightness(1.07);transform:translateY(-1px);}
-    .button.ghost{background:transparent;}
-    .button.ghost:hover{background:rgba(255,255,255,0.06);}
-    .button.danger{background:rgba(255,109,121,0.09);border-color:rgba(255,109,121,0.25);color:#ffd2d8;}
-    .button.danger:hover{background:rgba(255,109,121,0.15);}
-    .button.sm{min-height:30px;padding:0.32rem 0.75rem;font-size:0.8rem;}
-    .shell{max-width:1280px;margin:0 auto;padding:2rem 1.5rem 5rem;display:grid;gap:3rem;}
-    .section-anchor{scroll-margin-top:108px;}
-    .card{border-radius:var(--radius-card);border:1px solid var(--border);background:var(--panel);backdrop-filter:blur(14px);overflow:hidden;}
-    .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:1.2rem 1.3rem 0;}
-    .card-head h2,.card-head h3{margin:0;font-size:0.92rem;font-weight:700;letter-spacing:-0.01em;}
-    .card-head p{margin:0.25rem 0 0;color:var(--muted);font-size:0.83rem;line-height:1.5;}
-    .card-body{padding:1.1rem 1.3rem;}
-    .section-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;}
-    .section-intro h2{margin:0;font-size:1.05rem;font-weight:800;letter-spacing:-0.025em;}
-    .section-intro p{margin:0.2rem 0 0;color:var(--muted);font-size:0.83rem;}
-    .label{display:inline-flex;align-items:center;padding:0.22rem 0.58rem;border-radius:999px;border:1px solid rgba(36,166,255,0.22);background:rgba(36,166,255,0.09);color:#cbeeff;font-size:0.7rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;width:fit-content;}
-    .two-col{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,0.9fr);gap:1.1rem;align-items:start;}
-    .overview-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:1.1rem;align-items:start;}
-    .overview-hero{border-radius:var(--radius-card);border:1px solid var(--border);background:radial-gradient(ellipse 60% 80% at 0% 0%,rgba(36,166,255,0.14) 0%,transparent 60%),var(--panel);padding:1.6rem;display:grid;gap:1.2rem;}
-    .overview-greeting{display:grid;gap:0.2rem;}
-    .overview-greeting .eyebrow-text{font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
-    .overview-greeting h2{margin:0;font-size:clamp(1.35rem,2.8vw,2rem);font-weight:800;letter-spacing:-0.04em;line-height:1.05;}
-    .kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;}
-    .kpi-item{padding:0.85rem 1rem;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,0.03);display:grid;gap:0.18rem;}
-    .kpi-item span{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);}
-    .kpi-item strong{font-size:1.35rem;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
-    .overview-actions{display:flex;flex-wrap:wrap;gap:0.6rem;}
-    .status-panel{border-radius:var(--radius-card);border:1px solid var(--border);background:var(--panel);padding:1.2rem;display:grid;gap:0.9rem;}
-    .status-panel-head{display:flex;justify-content:space-between;align-items:center;}
-    .status-panel-head h3{margin:0;font-size:0.82rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);}
-    #status-counts{display:grid;gap:0.45rem;}
-    .status-card{display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.58rem 0.8rem;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.025);}
-    .status-card h4{margin:0;font-size:0.8rem;font-weight:600;color:var(--muted);}
-    .status-card p{margin:0;font-size:1rem;font-weight:800;}
-    .progress-wrap{padding-top:0.9rem;border-top:1px solid var(--border);display:grid;gap:0.55rem;}
-    .progress-header{display:flex;justify-content:space-between;align-items:center;}
-    .progress-header span{font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;}
-    #overall-progress-percent{font-size:0.82rem;font-weight:800;color:var(--accent);}
-    .progress-track{height:7px;border-radius:999px;background:rgba(255,255,255,0.07);overflow:hidden;}
-    #overall-progress-fill{height:100%;border-radius:999px;width:0%;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width 500ms cubic-bezier(0.22,1,0.36,1);}
-    #overall-progress-fill.is-empty{background:rgba(249,191,75,0.45);}
-    #overall-progress-copy{font-size:0.78rem;color:var(--muted);}
-    #request-list{display:grid;gap:0.7rem;max-height:560px;overflow-y:auto;scrollbar-width:thin;padding-right:0.2rem;}
-    .request-item{padding:1rem 1.1rem;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,0.025);display:grid;gap:0.7rem;transition:border-color 140ms;}
-    .request-item:hover{border-color:rgba(255,255,255,0.15);}
-    .request-item-header{display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;}
-    .request-title{margin:0;font-size:0.93rem;font-weight:700;}
-    .request-meta{display:flex;flex-wrap:wrap;gap:0.35rem 0.6rem;color:var(--muted);font-size:0.8rem;}
-    .request-description{margin:0;color:#c6d8ed;font-size:0.86rem;line-height:1.55;}
-    .request-benefits{display:flex;flex-wrap:wrap;gap:0.35rem;}
-    .request-actions{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;}
-    .attachment-button-group,.request-attachment-stack{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;}
-    .status-pill{display:inline-flex;align-items:center;padding:0.24rem 0.6rem;border-radius:999px;font-size:0.74rem;font-weight:700;border:1px solid transparent;white-space:nowrap;}
-    .status-pill.pending_payment{background:rgba(249,191,75,0.12);border-color:rgba(249,191,75,0.26);color:#ffe29e;}
-    .status-pill.active{background:rgba(36,166,255,0.13);border-color:rgba(36,166,255,0.26);color:#b6e6ff;}
-    .status-pill.completed{background:rgba(75,240,198,0.12);border-color:rgba(75,240,198,0.26);color:#beffec;}
-    .status-pill.cancelled{background:rgba(255,109,121,0.11);border-color:rgba(255,109,121,0.26);color:#ffd2d8;}
-    .status-pill.pending_approval{background:rgba(249,191,75,0.12);border-color:rgba(249,191,75,0.26);color:#ffe29e;}
-    .benefit-chip{display:inline-flex;align-items:center;padding:0.2rem 0.55rem;border-radius:999px;border:1px solid rgba(75,240,198,0.2);background:rgba(75,240,198,0.07);color:#d2f5e9;font-size:0.73rem;}
-    .empty-state{display:grid;place-items:center;gap:0.35rem;min-height:160px;padding:1.5rem;border:1px dashed rgba(255,255,255,0.09);border-radius:16px;background:rgba(255,255,255,0.015);text-align:center;}
-    .empty-state strong{font-size:0.92rem;}
-    .empty-state p{margin:0;color:var(--muted);font-size:0.84rem;line-height:1.6;max-width:30ch;}
-    #service-tracker-list{max-height:560px;overflow-y:auto;scrollbar-width:thin;display:grid;gap:0.8rem;}
-    .tracker-item{padding:0.9rem 1rem;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,0.02);display:grid;gap:0.6rem;}
-    .tracker-item-header{display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;}
-    .tracker-item-title-group{display:grid;gap:0.15rem;}
-    .tracker-item-title{font-size:0.88rem;font-weight:700;}
-    .tracker-item-category{font-size:0.74rem;color:var(--muted);}
-    .stage-tracker{display:flex;align-items:flex-start;overflow-x:auto;padding:0.6rem 0 0.2rem;scrollbar-width:thin;}
-    .stage-step{display:grid;gap:0.4rem;justify-items:center;flex:0 0 auto;min-width:88px;}
-    .stage-node{width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;transition:border-color 160ms,background 160ms,box-shadow 160ms;}
-    .stage-node-icon{width:15px;height:15px;color:var(--muted);}
-    .stage-step.is-current .stage-node{border-color:rgba(36,166,255,0.65);background:rgba(36,166,255,0.13);box-shadow:0 0 0 4px rgba(36,166,255,0.1);}
-    .stage-step.is-current .stage-node-icon{color:var(--accent-2);}
-    .stage-step.is-completed .stage-node{border-color:rgba(75,240,198,0.6);background:rgba(75,240,198,0.1);}
-    .stage-step.is-completed .stage-node-icon{color:var(--accent);}
-    .stage-label{padding:0.18rem 0.5rem;border-radius:999px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.03);color:var(--muted);font-size:0.67rem;font-weight:700;white-space:nowrap;text-align:center;}
-    .stage-step.is-current .stage-label{border-color:rgba(36,166,255,0.28);background:rgba(36,166,255,0.09);color:#cbeeff;}
-    .stage-step.is-completed .stage-label{border-color:rgba(75,240,198,0.26);background:rgba(75,240,198,0.07);color:#beffec;}
-    .stage-date{font-size:0.65rem;color:rgba(170,195,225,0.55);white-space:nowrap;text-align:center;}
-    .stage-connector{flex:1 1 28px;min-width:20px;height:2px;align-self:flex-start;margin-top:17px;border-radius:999px;background:rgba(255,255,255,0.09);transition:background 160ms;}
-    .stage-connector.is-active{background:linear-gradient(90deg,var(--accent-2),var(--accent));}
-    .stage-tracker-empty{color:var(--muted);font-size:0.84rem;}
-    .request-section-grid{display:grid;grid-template-columns:minmax(0,1.05fr) 340px;gap:1.1rem;align-items:start;}
-    .launch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.7rem;}
-    #strategy-launch-card{grid-column:1/-1;}
-    .launch-card{padding:1rem 1.1rem;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,0.03);display:grid;gap:0.6rem;transition:border-color 140ms;}
-    .launch-card:hover{border-color:rgba(255,255,255,0.15);}
-    .launch-card h3{margin:0;font-size:0.9rem;font-weight:700;}
-    .launch-card p{margin:0;color:var(--muted);font-size:0.82rem;line-height:1.5;}
-    .launch-tag{display:inline-flex;width:fit-content;padding:0.2rem 0.52rem;border-radius:999px;border:1px solid rgba(36,166,255,0.18);background:rgba(36,166,255,0.08);color:#d6efff;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;}
-    .launch-actions{display:flex;flex-wrap:wrap;gap:0.5rem;}
-    .form-grid{display:grid;gap:0.7rem;}
-    .two-up{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;}
-    .field{display:grid;gap:0.35rem;}
-    label{font-size:0.81rem;font-weight:600;color:var(--muted);}
-    input,select,textarea{width:100%;border-radius:var(--radius-sm);border:1px solid var(--border);background:rgba(7,12,20,0.9);color:var(--text);padding:0.68rem 0.85rem;transition:border-color 140ms,box-shadow 140ms;}
-    textarea{min-height:105px;resize:vertical;}
-    input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(36,166,255,0.55);box-shadow:0 0 0 3px rgba(36,166,255,0.12);}
-    .checkbox-row{display:flex;gap:0.58rem;align-items:flex-start;color:var(--muted);font-size:0.85rem;line-height:1.45;}
-    .checkbox-row input{width:16px;height:16px;margin-top:0.14rem;padding:0;accent-color:var(--accent-2);}
-    .field-hint{display:block;margin-top:0.28rem;color:var(--muted);font-size:0.76rem;line-height:1.45;}
-    .feedback{display:none;margin-top:0.7rem;padding:0.72rem 0.88rem;border-radius:var(--radius-sm);border:1px solid rgba(75,240,198,0.22);background:rgba(75,240,198,0.09);color:#c7ffe9;font-size:0.86rem;line-height:1.45;}
-    .feedback.error{border-color:rgba(255,109,121,0.26);background:rgba(255,109,121,0.09);color:#ffd2d8;}
-    .supporting-text{margin:0;color:var(--muted);font-size:0.86rem;line-height:1.6;}
-    .section-divider{height:1px;background:var(--border);margin:1rem 0;}
-    .archive-card .card-head{align-items:center;padding-bottom:0;}
-    .archive-card .card-body.collapsed{display:none;}
-    .loading-copy{color:var(--muted);}
-    .table-wrap{overflow-x:auto;overflow-y:auto;max-height:380px;border-radius:14px;border:1px solid var(--border);background:rgba(6,11,18,0.6);}
-    table{width:100%;border-collapse:collapse;min-width:680px;}
-    th,td{padding:0.75rem 0.88rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;font-size:0.85rem;}
-    thead th{color:var(--muted);font-size:0.74rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;background:rgba(6,11,18,0.96);position:sticky;top:0;z-index:2;}
-    tbody tr:hover{background:rgba(255,255,255,0.02);}
-    tbody tr:last-child td{border-bottom:0;}
-    .row-title{display:grid;gap:0.16rem;}
-    .row-title strong{font-size:0.88rem;}
-    .row-title span,.muted{color:var(--muted);}
-    .text-button{padding:0;border:0;background:transparent;color:#8ed0ff;cursor:pointer;text-decoration:none;font-weight:600;font-size:0.83rem;}
-    .text-button:hover{color:#c5e9ff;}
-    .account-hub-grid{display:grid;gap:0.75rem;}
-    .utility-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.65rem;margin-bottom:0.9rem;}
-    .utility-summary-item{padding:0.85rem 1rem;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,0.03);display:grid;gap:0.28rem;}
-    .utility-summary-item span{color:var(--muted);font-size:0.7rem;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;}
-    .utility-summary-item strong{font-size:0.93rem;line-height:1.4;}
-    .utility-links{display:flex;flex-wrap:wrap;gap:0.6rem;}
-    .utility-disclosure{border-radius:16px;border:1px solid var(--border);background:var(--panel);overflow:hidden;}
-    .utility-disclosure summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.05rem 1.2rem;cursor:pointer;font-weight:700;font-size:0.9rem;}
-    .utility-disclosure summary::-webkit-details-marker{display:none;}
-    .utility-disclosure summary::after{content:"+";display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.03);font-size:1rem;flex-shrink:0;color:var(--muted);}
-    .utility-disclosure[open] summary{border-bottom:1px solid var(--border);}
-    .utility-disclosure[open] summary::after{content:"−";}
-    .utility-disclosure-content{padding:1.05rem 1.2rem;display:grid;gap:0.9rem;}
-    .utility-disclosure-copy{display:grid;gap:0.18rem;}
-    .utility-disclosure-copy h3{margin:0;font-size:0.92rem;font-weight:700;}
-    .utility-disclosure-copy p{margin:0;color:var(--muted);font-size:0.84rem;line-height:1.55;}
-    #newsletter-status{color:var(--muted);font-size:0.85rem;}
-    .newsletter-actions,.notes-actions{display:flex;flex-wrap:wrap;gap:0.55rem;}
-    .notes-list{display:grid;gap:0.6rem;max-height:300px;overflow-y:auto;scrollbar-width:thin;}
-    .note-item{padding:0.8rem 0.9rem;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.025);display:grid;gap:0.4rem;}
-    .note-item p{margin:0;line-height:1.55;color:#dde7f6;white-space:pre-wrap;font-size:0.86rem;}
-    .note-meta{display:flex;justify-content:space-between;gap:0.7rem;align-items:center;color:var(--muted);font-size:0.76rem;}
-    .feedback-popdown-wrapper{position:relative;}
-    .feedback-popdown{position:absolute;top:calc(100% + 8px);right:0;width:min(420px,90vw);display:none;gap:0.65rem;padding:1rem;border-radius:18px;border:1px solid var(--border);background:rgba(7,12,20,0.98);backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,0.5);z-index:50;}
-    .feedback-popdown.active{display:grid;}
-    .feedback-popdown textarea{min-height:88px;}
-    .feedback-popdown-footer{display:flex;justify-content:space-between;align-items:center;gap:0.65rem;color:var(--muted);font-size:0.78rem;}
-    .feedback-popdown-feedback{margin:0;display:none;color:#c7ffe9;font-size:0.82rem;}
-    .feedback-popdown-feedback.error{color:#ffd7dc;}
-    .feedback-kind-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;}
-    .feedback-kind-card{padding:0.6rem 0.75rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:rgba(255,255,255,0.03);text-align:left;cursor:pointer;transition:border-color 140ms,background 140ms;}
-    .feedback-kind-card.is-active{border-color:rgba(36,166,255,0.38);background:rgba(36,166,255,0.09);}
-    .feedback-kind-label{display:block;font-size:0.83rem;font-weight:700;margin-bottom:0.18rem;}
-    .feedback-kind-description{display:block;font-size:0.76rem;color:var(--muted);line-height:1.4;}
-    .dev-banner{width:min(660px,calc(100vw - 24px));margin:1rem auto 0;position:sticky;top:1rem;z-index:60;border-radius:16px;border:1px solid rgba(130,164,197,0.2);background:rgba(7,12,20,0.96);box-shadow:0 14px 40px rgba(0,0,0,0.28);backdrop-filter:blur(16px);}
-    .dev-banner[hidden]{display:none!important;}
-    .dev-banner-content{display:flex;align-items:flex-start;gap:0.75rem;padding:0.8rem 1rem;}
-    .dev-banner-icon{width:1.8rem;height:1.8rem;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(36,166,255,0.2);background:rgba(36,166,255,0.09);color:#8fd2ff;}
-    .dev-banner-icon svg{width:0.88rem;height:0.88rem;}
-    .dev-banner-copy{flex:1;min-width:0;display:grid;gap:0.22rem;}
-    .dev-banner-eyebrow,.dev-banner-message{margin:0;}
-    .dev-banner-eyebrow{color:#f3f8ff;font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;}
-    .dev-banner-message{color:#c4d6e8;font-size:0.9rem;line-height:1.45;}
-    .dev-banner-close{width:1.8rem;height:1.8rem;flex-shrink:0;border:0;border-radius:999px;background:transparent;color:rgba(243,248,255,0.65);cursor:pointer;font-size:1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;transition:background 140ms,color 140ms;}
-    .dev-banner-close:hover{background:rgba(255,255,255,0.08);color:#fff;}
-    .portal-footer{padding:0 1.5rem 2rem;text-align:center;}
-    .portal-footer p{margin:0;color:var(--muted);font-size:0.83rem;}
-    .portal-footer #donate-btn{background:none;border:0;color:inherit;cursor:pointer;font:inherit;margin-left:8px;padding:0;transition:color 0.25s;}
-    .portal-footer #donate-btn:hover{color:var(--text);text-decoration:underline;}
-    @media(max-width:1100px){.overview-grid,.request-section-grid,.two-col{grid-template-columns:1fr;}}
-    @media(max-width:720px){.topbar{height:auto;padding:0.75rem 1.1rem;flex-wrap:wrap;}.shell{padding:1.4rem 1.1rem 4rem;gap:2.2rem;}.kpi-row{grid-template-columns:repeat(3,1fr);}.two-up{grid-template-columns:1fr;}.launch-grid{grid-template-columns:1fr;}.utility-summary-grid{grid-template-columns:repeat(2,1fr);}}
-    @media(max-width:480px){.kpi-row{grid-template-columns:1fr 1fr;}.utility-summary-grid{grid-template-columns:1fr;}}
+
+    .button:hover,
+    .button:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .button.primary {
+      border: 0;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #041626;
+      font-weight: 700;
+    }
+
+    .button.ghost {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .button.danger {
+      background: rgba(255, 109, 121, 0.1);
+      border-color: rgba(255, 109, 121, 0.3);
+      color: #ffd9de;
+    }
+
+    .shell {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      padding: 1.2rem 1rem 2.4rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+      gap: 1rem;
+    }
+
+    .card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.15rem 1.15rem 0;
+    }
+
+    .card-head h2,
+    .card-head h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .card-head p {
+      margin: 0.32rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .card-body {
+      padding: 1.15rem;
+    }
+
+    .hero-copy {
+      padding: 1.2rem;
+      display: grid;
+      gap: 1.05rem;
+    }
+
+    .hero-copy h2 {
+      margin: 0;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      line-height: 1.08;
+      max-width: 14ch;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 70ch;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+
+    .hero-stat {
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 0.18rem;
+    }
+
+    .hero-stat span {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .summary-panel {
+      padding: 1.2rem;
+      display: grid;
+      gap: 1rem;
+      background: linear-gradient(180deg, rgba(18, 28, 40, 0.88), rgba(10, 16, 24, 0.96));
+    }
+
+    .summary-panel h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .summary-panel p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    .status-card {
+      padding: 0.9rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .status-card h4 {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-card p {
+      margin: 0.42rem 0 0;
+      color: var(--text);
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    .progress-section {
+      margin-top: 1.5rem;
+      padding: 1.55rem 1.35rem 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 12% -10%, rgba(36, 166, 255, 0.2), transparent 34%),
+        radial-gradient(circle at 88% 120%, rgba(57, 211, 168, 0.16), transparent 28%),
+        linear-gradient(180deg, rgba(17, 26, 38, 0.94), rgba(10, 16, 24, 0.94));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 22px 44px rgba(0, 0, 0, 0.24);
+    }
+
+    .progress-section h3 {
+      margin: 0 0 0.45rem 0;
+      font-size: 1.02rem;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .progress-section > p {
+      margin: 0 0 0.95rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .overall-progress-track {
+      --progress-percent: 0%;
+      position: relative;
+      width: 100%;
+      height: 20px;
+      padding: 3px;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)),
+        rgba(8, 13, 20, 0.92);
+      overflow: visible;
+      border: 1px solid rgba(143, 166, 201, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 1px rgba(7, 11, 17, 0.85),
+        0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .overall-progress-track::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      background:
+        linear-gradient(
+          90deg,
+          transparent 0 calc(20% - 1px),
+          rgba(255, 255, 255, 0.08) calc(20% - 1px) 20%,
+          transparent 20% calc(40% - 1px),
+          rgba(255, 255, 255, 0.08) calc(40% - 1px) 40%,
+          transparent 40% calc(60% - 1px),
+          rgba(255, 255, 255, 0.08) calc(60% - 1px) 60%,
+          transparent 60% calc(80% - 1px),
+          rgba(255, 255, 255, 0.08) calc(80% - 1px) 80%,
+          transparent 80% 100%
+        );
+      opacity: 0.82;
+      pointer-events: none;
+    }
+
+    .overall-progress-track::after {
+      content: "";
+      position: absolute;
+      inset: -18px -12px;
+      border-radius: 999px;
+      background: radial-gradient(circle at var(--progress-percent) 50%, rgba(36, 166, 255, 0.24), transparent 18%);
+      filter: blur(18px);
+      opacity: 0;
+      transition: opacity 220ms ease;
+      pointer-events: none;
+    }
+
+    .overall-progress-track.is-active {
+      border-color: rgba(72, 198, 255, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 1px rgba(7, 11, 17, 0.85),
+        0 0 0 1px rgba(36, 166, 255, 0.08),
+        0 16px 34px rgba(0, 0, 0, 0.32);
+    }
+
+    .overall-progress-track.is-active::after {
+      opacity: 1;
+    }
+
+    .overall-progress-fill {
+      position: relative;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.03) 24%, rgba(255, 255, 255, 0) 42%) 140% 0 / 220% 100% no-repeat,
+        linear-gradient(90deg, #1b8dff 0%, #21aef3 28%, #2edcc7 62%, #71ffdd 100%) 0 0 / 100% 100% no-repeat;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 20px rgba(36, 166, 255, 0.28), 0 0 34px rgba(57, 211, 168, 0.16);
+      transition: width 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background 220ms ease;
+      overflow: visible;
+      animation: progressSignal 2.8s linear infinite;
+    }
+
+    .overall-progress-fill::before {
+      content: attr(data-progress-label);
+      position: absolute;
+      top: -34px;
+      right: -10px;
+      min-width: 52px;
+      padding: 0.32rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(5, 13, 21, 0.96);
+      border: 1px solid rgba(89, 205, 255, 0.36);
+      color: #eff9ff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      letter-spacing: 0.03em;
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.32);
+      transform: translateX(50%);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .overall-progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #dff7ff 24%, #7ae6ff 44%, #35cab8 100%);
+      border: 2px solid rgba(5, 13, 21, 0.9);
+      box-shadow: 0 0 0 4px rgba(47, 201, 235, 0.16), 0 0 22px rgba(54, 211, 196, 0.48);
+      transform: translate(50%, -50%);
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .overall-progress-fill.is-empty {
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 28%, rgba(255, 255, 255, 0) 44%) 140% 0 / 220% 100% no-repeat,
+        linear-gradient(90deg, #b88b30 0%, #f0bf57 100%) 0 0 / 100% 100% no-repeat;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 18px rgba(249, 191, 75, 0.18);
+      animation: none;
+    }
+
+    .overall-progress-fill:not(.is-empty)::before,
+    .overall-progress-fill:not(.is-empty)::after {
+      opacity: 1;
+    }
+
+    @keyframes progressSignal {
+      from {
+        background-position: 140% 0, 0 0;
+      }
+
+      to {
+        background-position: -40% 0, 0 0;
+      }
+    }
+
+    .overall-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 0.9rem;
+      font-size: 0.84rem;
+    }
+
+    .overall-progress-percent {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(36, 166, 255, 0.24);
+      background: rgba(36, 166, 255, 0.12);
+      color: #eff9ff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .overall-progress-copy {
+      color: #d7e8ff;
+      text-align: right;
+    }
+
+    .stage-tracker {
+      display: flex;
+      align-items: flex-start;
+      overflow-x: auto;
+      padding: 1.05rem 0.45rem 0.35rem;
+      scrollbar-width: thin;
+    }
+
+    .stage-connector {
+      position: relative;
+      flex: 1 1 52px;
+      min-width: 44px;
+      height: 8px;
+      align-self: flex-start;
+      margin-top: 18px;
+      margin-left: -4px;
+      margin-right: -4px;
+      background: linear-gradient(180deg, rgba(19, 30, 44, 0.92), rgba(10, 16, 24, 0.98));
+      border-radius: 999px;
+      border: 1px solid rgba(139, 164, 198, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(5, 10, 16, 0.48);
+      overflow: hidden;
+      transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+    }
+
+    .stage-connector::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, transparent 0 49%, rgba(255, 255, 255, 0.08) 49% 51%, transparent 51% 100%);
+      opacity: 0.7;
+    }
+
+    .stage-connector.is-active {
+      border-color: rgba(66, 208, 244, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 18px rgba(36, 166, 255, 0.14), 0 0 26px rgba(57, 211, 168, 0.08);
+    }
+
+    .stage-connector.is-active::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 35%) 130% 0 / 200% 100% no-repeat,
+        linear-gradient(90deg, #1b8dff 0%, #2fc2f6 48%, #67ffd7 100%);
+      animation: progressSignal 2.8s linear infinite;
+    }
+  
+    .stage-step {
+      position: relative;
+      display: grid;
+      gap: 0.58rem;
+      justify-items: center;
+      flex: 0 0 auto;
+      min-width: 132px;
+    }
+
+    .stage-step::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 14px;
+      right: 14px;
+      height: 56px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, rgba(36, 166, 255, 0.14), transparent 68%);
+      opacity: 0;
+      filter: blur(14px);
+      transition: opacity 220ms ease;
+      pointer-events: none;
+    }
+
+    .stage-step.is-current::before,
+    .stage-step.is-completed::before {
+      opacity: 1;
+    }
+
+    .stage-step.is-completed::before {
+      background: radial-gradient(circle at center, rgba(57, 211, 168, 0.12), transparent 68%);
+    }
+
+    .stage-node {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, rgba(26, 38, 56, 0.96), rgba(11, 18, 28, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -10px 18px rgba(0, 0, 0, 0.22), 0 12px 20px rgba(0, 0, 0, 0.36);
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease, transform 180ms ease;
+      overflow: hidden;
+    }
+
+    .stage-node::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .stage-step.is-current .stage-node {
+      transform: translateY(-1px);
+      border-color: rgba(56, 202, 255, 0.72);
+      background: linear-gradient(180deg, rgba(24, 63, 102, 0.96), rgba(11, 28, 43, 0.98));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -12px 18px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(56, 202, 255, 0.16), 0 0 0 6px rgba(36, 166, 255, 0.16), 0 14px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .stage-step.is-completed .stage-node {
+      border-color: rgba(57, 211, 168, 0.72);
+      background: linear-gradient(180deg, rgba(18, 68, 54, 0.96), rgba(10, 39, 31, 0.98));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -12px 18px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(57, 211, 168, 0.14), 0 0 0 6px rgba(57, 211, 168, 0.14), 0 14px 26px rgba(0, 0, 0, 0.38);
+    }
+
+    .stage-node-icon {
+      width: 18px;
+      height: 18px;
+      color: rgba(226, 235, 247, 0.9);
+      flex-shrink: 0;
+    }
+
+    .stage-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(146, 162, 184, 0.28);
+      background: rgba(14, 23, 34, 0.88);
+      color: #e6f1ff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .stage-step.is-current .stage-label {
+      border-color: rgba(36, 166, 255, 0.36);
+      background: linear-gradient(180deg, rgba(17, 58, 95, 0.88), rgba(10, 33, 53, 0.92));
+      color: #eff9ff;
+    }
+
+    .stage-step.is-completed .stage-label {
+      border-color: rgba(57, 211, 168, 0.36);
+      background: linear-gradient(180deg, rgba(12, 74, 59, 0.88), rgba(8, 42, 34, 0.92));
+      color: #e8fff5;
+    }
+
+    .stage-date {
+      min-height: 16px;
+      font-size: 0.72rem;
+      line-height: 1;
+      color: rgba(188, 210, 238, 0.72);
+      white-space: nowrap;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
+    .stage-tracker-empty {
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 0.6rem 0;
+    }
+
+    #service-tracker-list {
+      max-height: 500px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.75fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .request-list {
+      display: grid;
+      gap: 0.85rem;
+      max-height: 520px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding-right: 0.2rem;
+    }
+
+    .request-item {
+      display: grid;
+      gap: 0.9rem;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.018)),
+        rgba(9, 15, 23, 0.62);
+    }
+
+    .request-item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+
+    .request-title {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .request-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.7rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .request-description {
+      margin: 0;
+      color: #d7e3f5;
+      line-height: 1.55;
+      font-size: 0.93rem;
+    }
+
+    .request-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .benefit-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 240, 198, 0.24);
+      background: rgba(75, 240, 198, 0.08);
+      color: #dffaf1;
+      font-size: 0.79rem;
+      letter-spacing: 0.01em;
+    }
+
+    .request-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .attachment-button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .request-attachment-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-pill.pending_approval {
+      background: rgba(249, 191, 75, 0.13);
+      border-color: rgba(249, 191, 75, 0.3);
+      color: #ffd98b;
+    }
+
+    .status-pill.active {
+      background: rgba(36, 166, 255, 0.14);
+      border-color: rgba(36, 166, 255, 0.3);
+      color: #9ad8ff;
+    }
+
+    .status-pill.completed {
+      background: rgba(57, 211, 168, 0.14);
+      border-color: rgba(57, 211, 168, 0.28);
+      color: #a8f5de;
+    }
+
+    .status-pill.cancelled {
+      background: rgba(255, 109, 121, 0.12);
+      border-color: rgba(255, 109, 121, 0.28);
+      color: #ffccd2;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      gap: 0.35rem;
+      min-height: 210px;
+      padding: 1.4rem;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.02);
+      text-align: center;
+    }
+
+    .empty-state strong {
+      font-size: 1rem;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 34ch;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .two-up {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.42rem;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 0.87rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(12, 18, 28, 0.92);
+      color: var(--text);
+      padding: 0.78rem 0.88rem;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: rgba(36, 166, 255, 0.65);
+      box-shadow: 0 0 0 3px rgba(36, 166, 255, 0.16);
+    }
+
+    .checkbox-row {
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.1rem;
+      padding: 0;
+      accent-color: var(--accent-2);
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 0.8rem;
+      padding: 0.8rem 0.92rem;
+      border-radius: 14px;
+      border: 1px solid rgba(57, 211, 168, 0.25);
+      background: rgba(57, 211, 168, 0.11);
+      color: #c7ffe9;
+      line-height: 1.45;
+      font-size: 0.9rem;
+    }
+
+    .feedback.error {
+      border-color: rgba(255, 109, 121, 0.3);
+      background: rgba(255, 109, 121, 0.11);
+      color: #ffd7dc;
+    }
+
+    .supporting-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 380px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      background: rgba(10, 15, 23, 0.62);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      padding: 0.82rem 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    thead th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(10, 15, 23, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .row-title {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .row-title strong {
+      font-size: 0.93rem;
+    }
+
+    .row-title span,
+    .muted {
+      color: var(--muted);
+    }
+
+    .text-button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #8ed0ff;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .text-button:hover,
+    .text-button:focus-visible {
+      color: #b6e4ff;
+    }
+
+    .notes-list {
+      display: grid;
+      gap: 0.7rem;
+      max-height: 360px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .note-item {
+      display: grid;
+      gap: 0.55rem;
+      padding: 0.9rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .note-item p {
+      margin: 0;
+      line-height: 1.55;
+      color: #dde7f6;
+      white-space: pre-wrap;
+    }
+
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.7rem;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .newsletter-actions,
+    .notes-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 1.2rem 0;
+    }
+
+    .loading-copy {
+      color: var(--muted);
+    }
+
+    /* Service tracker section */
+    .tracker-item {
+      display: grid;
+      gap: 0.62rem;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .tracker-item + .tracker-item {
+      margin-top: 0.85rem;
+    }
+
+    .tracker-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.8rem;
+    }
+
+    .tracker-item-title-group {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .tracker-item-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tracker-item-category {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .portal-footer {
+      padding: 0 1rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .portal-footer p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .portal-footer #donate-btn {
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      margin-left: 10px;
+      padding: 0;
+      transition: color 0.3s ease;
+    }
+
+    .portal-footer #donate-btn:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 1080px) {
+      .hero,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy h2 {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .topbar-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .topbar-actions .button,
+      .topbar-actions button,
+      .topbar-actions .feedback-popdown-wrapper {
+        flex: 1 1 180px;
+      }
+
+      .topbar-actions .feedback-popdown-wrapper > button {
+        width: 100%;
+      }
+
+      .status-grid,
+      .hero-meta,
+      .two-up {
+        grid-template-columns: 1fr;
+      }
+
+      .request-item-header {
+        flex-direction: column;
+      }
+
+      .overall-progress-meta {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .overall-progress-copy {
+        text-align: left;
+      }
+
+      .overall-progress-fill::before {
+        display: none;
+      }
+
+      .stage-step {
+        min-width: 114px;
+      }
+
+      .stage-node {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+      }
+
+      .stage-node::after {
+        border-radius: 12px;
+      }
+
+      .stage-connector {
+        min-width: 36px;
+      }
+
+      .stage-step {
+        min-width: 110px;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .feedback-popdown-shortcut {
+        display: none;
+      }
+    }
+
+    .workspace-shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 1.2rem 1rem 2.8rem;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .dashboard-main {
+      width: auto;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 96px;
+      overflow: visible;
+      background:
+        radial-gradient(circle at top left, rgba(57, 211, 168, 0.12), transparent 34%),
+        linear-gradient(180deg, rgba(14, 22, 33, 0.94), rgba(8, 13, 21, 0.98));
+    }
+
+    .sidebar-panel {
+      padding: 1.15rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .sidebar-panel h2 {
+      margin: 0.35rem 0 0;
+      font-size: 1.32rem;
+      line-height: 1.15;
+    }
+
+    .sidebar-panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .sidebar-section {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .sidebar-title {
+      margin: 0;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .sidebar-nav,
+    .sidebar-actions,
+    .prep-list,
+    .launch-actions {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .sidebar-link,
+    .sidebar-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link:focus-visible,
+    .sidebar-action:hover,
+    .sidebar-action:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .sidebar-link.is-active {
+      border-color: rgba(57, 211, 168, 0.38);
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.14), rgba(57, 211, 168, 0.12));
+      box-shadow: inset 0 0 0 1px rgba(57, 211, 168, 0.08);
+    }
+
+    .sidebar-action-primary {
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.2), rgba(57, 211, 168, 0.18));
+      border-color: rgba(57, 211, 168, 0.28);
+      font-weight: 700;
+    }
+
+    .sidebar-note {
+      padding: 1rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .sidebar-note strong {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .section-anchor {
+      scroll-margin-top: 104px;
+    }
+
+    .dashboard-main .hero {
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.82fr);
+      align-items: stretch;
+    }
+
+    .workspace-hero {
+      background:
+        radial-gradient(circle at 10% 12%, rgba(36, 166, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 88% 20%, rgba(57, 211, 168, 0.16), transparent 28%),
+        linear-gradient(180deg, rgba(18, 28, 40, 0.96), rgba(10, 16, 24, 0.98));
+    }
+
+    .workspace-hero .hero-copy {
+      min-height: 100%;
+      justify-content: space-between;
+    }
+
+    .kpi-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hero-stat {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .hero-stat span {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-stat strong {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.3vw, 1.7rem);
+      line-height: 1.15;
+    }
+
+    .section-block {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+    }
+
+    .section-heading h2 {
+      margin: 0.3rem 0 0;
+      font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+      line-height: 1.12;
+    }
+
+    .section-heading p {
+      margin: 0.35rem 0 0;
+      max-width: 72ch;
+      color: var(--muted);
+    }
+
+    .launch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .launch-card {
+      padding: 1.1rem;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02)),
+        rgba(11, 17, 26, 0.92);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .launch-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .launch-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.58;
+      font-size: 0.92rem;
+    }
+
+    .launch-tag {
+      display: inline-flex;
+      width: fit-content;
+      padding: 0.3rem 0.58rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d4e7ff;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+
+    .intake-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(280px, 0.82fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .form-intro {
+      display: grid;
+      gap: 0.3rem;
+      margin-bottom: 1rem;
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      border: 1px solid rgba(57, 211, 168, 0.16);
+      background: linear-gradient(180deg, rgba(36, 166, 255, 0.08), rgba(57, 211, 168, 0.05));
+    }
+
+    .form-intro strong {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b8ddff;
+    }
+
+    .form-intro p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .field-hint {
+      display: block;
+      margin-top: 0.4rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .prep-card .card-body {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .prep-item {
+      padding: 0.9rem 0.95rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .prep-item strong {
+      display: block;
+      margin-bottom: 0.28rem;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .prep-item p,
+    .prep-card .supporting-text {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    #account-hub {
+      scroll-margin-top: 104px;
+    }
+
+    .portal-footer {
+      padding: 0 1rem 2rem;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .dashboard-main .hero,
+      .launch-grid,
+      .intake-grid,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace-shell {
+        padding-inline: 0.85rem;
+      }
+
+      .kpi-strip,
+      .status-grid,
+      .hero-meta,
+      .two-up {
+        grid-template-columns: 1fr;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    /* Development Banner Styles */
+    @keyframes devBannerSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dev-banner {
+      --dev-banner-bg: rgba(8, 13, 21, 0.94);
+      --dev-banner-border: rgba(130, 164, 197, 0.22);
+      --dev-banner-copy: #f3f8ff;
+      --dev-banner-muted: #c4d6e8;
+      --dev-banner-icon-bg: rgba(36, 166, 255, 0.12);
+      --dev-banner-icon-border: rgba(36, 166, 255, 0.22);
+      --dev-banner-icon-color: #8fd2ff;
+      width: min(720px, calc(100vw - 24px));
+      margin: 16px auto 0;
+      position: sticky;
+      top: 16px;
+      z-index: 60;
+      border-radius: 18px;
+      border: 1px solid var(--dev-banner-border);
+      background: var(--dev-banner-bg);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
+      backdrop-filter: blur(18px);
+      animation: devBannerSlideIn 0.28s ease-out;
+    }
+
+    .dev-banner[hidden] {
+      display: none !important;
+    }
+
+    .dev-banner-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.9rem 1rem;
+    }
+
+    .dev-banner-icon {
+      width: 2rem;
+      height: 2rem;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 1px solid var(--dev-banner-icon-border);
+      background: var(--dev-banner-icon-bg);
+      color: var(--dev-banner-icon-color);
+    }
+
+    .dev-banner-icon svg {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    .dev-banner-copy {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .dev-banner-eyebrow,
+    .dev-banner-message {
+      margin: 0;
+    }
+
+    .dev-banner-eyebrow {
+      color: var(--dev-banner-copy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .dev-banner-message {
+      color: var(--dev-banner-muted);
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+
+    .dev-banner-close {
+      width: 2rem;
+      height: 2rem;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(243, 248, 255, 0.76);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+      line-height: 1;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .dev-banner-close:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .dev-banner-close:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.35);
+      outline-offset: 2px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 768px) {
+      .dev-banner {
+        width: calc(100vw - 16px);
+        margin-top: 12px;
+        top: 10px;
+        border-radius: 16px;
+      }
+
+      .dev-banner-content {
+        padding: 0.8rem 0.85rem;
+        gap: 0.75rem;
+      }
+
+      .dev-banner-message {
+        font-size: 0.88rem;
+      }
+    }
+
+    :root {
+      --bg: #07111b;
+      --panel: rgba(12, 20, 31, 0.9);
+      --panel-soft: rgba(18, 28, 42, 0.94);
+      --text: #eef8ff;
+      --muted: #98adc5;
+      --border: rgba(130, 164, 197, 0.16);
+      --accent: #4bf0c6;
+      --accent-2: #24a6ff;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.36);
+      --panel-elevated: rgba(13, 22, 34, 0.98);
+      --bg-accent-1: rgba(75, 240, 198, 0.18);
+      --bg-accent-2: rgba(36, 166, 255, 0.16);
+      --topbar-bg: rgba(5, 10, 17, 0.78);
+      --stat-bg: rgba(255, 255, 255, 0.04);
+      --accent-soft: rgba(36, 166, 255, 0.16);
+      --accent-strong: #1087db;
+    }
+
+    :root[data-theme="graphite"] {
+      --panel-elevated: rgba(19, 17, 25, 0.98);
+      --bg-accent-1: rgba(255, 181, 107, 0.14);
+      --bg-accent-2: rgba(160, 169, 255, 0.12);
+      --topbar-bg: rgba(13, 10, 17, 0.82);
+      --stat-bg: rgba(255, 255, 255, 0.04);
+    }
+
+    :root[data-theme="aurora"] {
+      --panel-elevated: rgba(10, 24, 33, 0.98);
+      --bg-accent-1: rgba(77, 236, 198, 0.18);
+      --bg-accent-2: rgba(114, 111, 255, 0.14);
+      --topbar-bg: rgba(5, 16, 26, 0.82);
+      --stat-bg: rgba(255, 255, 255, 0.04);
+    }
+
+    :root[data-theme="light"] {
+      --panel-elevated: rgba(255, 255, 255, 0.98);
+      --bg-accent-1: rgba(15, 72, 204, 0.08);
+      --bg-accent-2: rgba(26, 92, 255, 0.07);
+      --topbar-bg: rgba(242, 247, 255, 0.86);
+      --stat-bg: rgba(26, 92, 255, 0.08);
+    }
+
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 14% 16%, var(--bg-accent-2), transparent 28%),
+        radial-gradient(circle at 84% 12%, var(--bg-accent-1), transparent 32%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%);
+    }
+
+    .brand h1,
+    .sidebar-panel h2,
+    .hero-copy h2,
+    .section-heading h2,
+    .card-head h2,
+    .card-head h3,
+    .status-card p,
+    .hero-stat strong,
+    .dev-banner-text strong {
+      font-family: 'Font Awesome', 'Manrope', sans-serif;
+    }
+
+    .topbar {
+      gap: 1.2rem;
+      padding: 1rem 1.3rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--topbar-bg);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+    }
+
+    .eyebrow {
+      padding: 0.38rem 0.72rem;
+      border-color: rgba(36, 166, 255, 0.24);
+      background: rgba(36, 166, 255, 0.1);
+      color: #cbeeff;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 0.78rem 1.05rem;
+      border-radius: 999px;
+      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(10px);
+    }
+
+    .button.primary {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #03101a;
+      box-shadow: 0 16px 34px rgba(36, 166, 255, 0.18);
+    }
+
+    .button.ghost {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .button.danger {
+      background: rgba(255, 109, 121, 0.12);
+      border-color: rgba(255, 109, 121, 0.22);
+    }
+
+    .card,
+    .launch-card,
+    .request-item,
+    .tracker-item,
+    .note-item,
+    .status-card,
+    .hero-stat,
+    .sidebar-link,
+    .sidebar-action,
+    .table-wrap,
+    .empty-state,
+    .form-intro,
+    .prep-item {
+      border-color: var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    }
+
+    .card::before,
+    .launch-card::before {
+      content: "";
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      pointer-events: none;
+    }
+
+    .workspace-shell {
+      width: min(1480px, 100%);
+      gap: 1.2rem;
+      padding: 1.2rem 1rem 3rem;
+    }
+
+    .sidebar {
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at top left, rgba(36, 166, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 90% 10%, rgba(75, 240, 198, 0.14), transparent 28%),
+        linear-gradient(180deg, rgba(11, 18, 28, 0.96), rgba(7, 12, 19, 0.98));
+    }
+
+    .sidebar-link,
+    .sidebar-action {
+      padding: 0.92rem 1rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      box-shadow: none;
+    }
+
+    .sidebar-link.is-active {
+      border-color: rgba(75, 240, 198, 0.3);
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.14), rgba(75, 240, 198, 0.12));
+      box-shadow: inset 0 0 0 1px rgba(75, 240, 198, 0.08);
+    }
+
+    .sidebar-action-primary {
+      background: linear-gradient(90deg, rgba(36, 166, 255, 0.22), rgba(75, 240, 198, 0.16));
+      border-color: rgba(75, 240, 198, 0.28);
+    }
+
+    .workspace-hero {
+      background:
+        radial-gradient(circle at 12% 14%, rgba(36, 166, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(75, 240, 198, 0.16), transparent 26%),
+        linear-gradient(180deg, rgba(15, 24, 37, 0.96), rgba(8, 13, 20, 0.98));
+    }
+
+    .workspace-hero .hero-copy {
+      gap: 1.2rem;
+      padding: 1.35rem;
+    }
+
+    .hero-copy h2 {
+      font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+      line-height: 1.02;
+      max-width: 12ch;
+      letter-spacing: -0.05em;
+    }
+
+    .hero-copy p,
+    .section-heading p,
+    .card-head p,
+    .supporting-text,
+    .request-description,
+    .note-item p,
+    .prep-item p,
+    .form-intro p,
+    .field-hint,
+    .empty-state p,
+    .portal-footer p {
+      color: #a7bfd7;
+    }
+
+    .hero-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .hero-action-row .button {
+      flex: 0 0 auto;
+    }
+
+    .hero-stat,
+    .status-card,
+    .summary-panel,
+    .feedback-popdown,
+    .request-item,
+    .tracker-item,
+    .note-item,
+    .table-wrap {
+      background: rgba(9, 15, 24, 0.78);
+    }
+
+    .summary-panel {
+      padding: 1.35rem;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at top right, rgba(75, 240, 198, 0.14), transparent 32%),
+        linear-gradient(180deg, rgba(13, 22, 34, 0.96), rgba(8, 13, 20, 0.98));
+    }
+
+    .overall-progress-track {
+      background: rgba(156, 176, 202, 0.16);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .overall-progress-fill {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .stage-connector.is-active,
+    .sidebar-link.is-active,
+    .launch-card:nth-child(1)::after,
+    .launch-card:nth-child(2)::after,
+    .launch-card:nth-child(3)::after {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .launch-grid {
+      gap: 1.2rem;
+    }
+
+    .launch-card {
+      position: relative;
+      padding: 1.2rem;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(36, 166, 255, 0.14), transparent 32%),
+        linear-gradient(180deg, rgba(14, 22, 33, 0.96), rgba(8, 12, 20, 0.98));
+    }
+
+    .launch-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      border-radius: 24px 24px 0 0;
+      opacity: 0.9;
+    }
+
+    .launch-card h3 {
+      font-family: 'Font Awesome', 'Manrope', sans-serif;
+      font-size: 1.12rem;
+    }
+
+    .launch-tag {
+      background: rgba(36, 166, 255, 0.12);
+      color: #d9f0ff;
+      border: 1px solid rgba(36, 166, 255, 0.2);
+    }
+
+    .status-pill.pending_approval {
+      background: rgba(249, 191, 75, 0.16);
+      border-color: rgba(249, 191, 75, 0.28);
+      color: #ffe29e;
+    }
+
+    .status-pill.active {
+      background: rgba(36, 166, 255, 0.16);
+      border-color: rgba(36, 166, 255, 0.3);
+      color: #b6e6ff;
+    }
+
+    .status-pill.completed {
+      background: rgba(75, 240, 198, 0.16);
+      border-color: rgba(75, 240, 198, 0.28);
+      color: #beffec;
+    }
+
+    .status-pill.cancelled {
+      background: rgba(255, 109, 121, 0.14);
+      border-color: rgba(255, 109, 121, 0.28);
+      color: #ffd2d8;
+    }
+
+    input,
+    select,
+    textarea,
+    .feedback-popdown textarea {
+      background: rgba(7, 12, 20, 0.92);
+      border-color: var(--border);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(36, 166, 255, 0.58);
+      box-shadow: 0 0 0 3px rgba(36, 166, 255, 0.16);
+    }
+
+    .text-button {
+      color: #9fe2ff;
+    }
+
+    .text-button:hover,
+    .text-button:focus-visible {
+      color: #d8f3ff;
+    }
+
+    .form-intro {
+      border-color: rgba(36, 166, 255, 0.24);
+      background: linear-gradient(180deg, rgba(36, 166, 255, 0.1), rgba(75, 240, 198, 0.05));
+    }
+
+    .form-intro strong,
+    .overall-progress-percent {
+      color: #cbeeff;
+    }
+
+    thead th {
+      background: rgba(7, 13, 21, 0.96);
+    }
+
+    .dev-banner {
+      --dev-banner-bg: rgba(8, 13, 21, 0.95);
+      --dev-banner-border: rgba(130, 164, 197, 0.24);
+      --dev-banner-copy: #f3f8ff;
+      --dev-banner-muted: #c4d6e8;
+      --dev-banner-icon-bg: rgba(36, 166, 255, 0.12);
+      --dev-banner-icon-border: rgba(36, 166, 255, 0.22);
+      --dev-banner-icon-color: #8fd2ff;
+    }
+
+    .portal-footer {
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .hero-copy h2 {
+        max-width: none;
+      }
+
+      .hero-action-row {
+        flex-direction: column;
+      }
+
+      .hero-action-row .button {
+        width: 100%;
+      }
+    }
+
+    .dashboard-workbench,
+    .active-work-grid,
+    .utility-area {
+      display: grid;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .dashboard-workbench,
+    .active-work-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+    }
+
+    .utility-area {
+      grid-template-columns: minmax(0, 0.95fr) minmax(340px, 1.05fr);
+    }
+
+    .launch-rail,
+    .request-desk-grid,
+    .utility-stack {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .launch-rail-intro .card-body {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .launch-rail-note {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .launch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .launch-grid > #strategy-launch-card {
+      grid-column: 1 / -1;
+    }
+
+    .active-work-grid .card-body,
+    .archive-card .card-body {
+      padding-top: 0.95rem;
+    }
+
+    .archive-card .card-body.collapsed {
+      display: none;
+    }
+
+    .utility-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .utility-summary-item {
+      display: grid;
+      gap: 0.4rem;
+      padding: 1rem;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .utility-summary-item span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .utility-summary-item strong {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .utility-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .utility-disclosure {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .utility-disclosure summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.15rem;
+      cursor: pointer;
+    }
+
+    .utility-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .utility-disclosure summary::after {
+      content: "+";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .utility-disclosure[open] summary {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .utility-disclosure[open] summary::after {
+      content: "−";
+    }
+
+    .utility-disclosure-copy {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .utility-disclosure-copy h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .utility-disclosure-copy p {
+      margin: 0;
+      color: #a7bfd7;
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    .utility-disclosure-content {
+      display: grid;
+      gap: 1rem;
+      padding: 1rem 1.15rem 1.15rem;
+    }
+
+    .utility-note {
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .utility-note p {
+      margin: 0;
+      color: #a7bfd7;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1180px) {
+      .dashboard-workbench,
+      .active-work-grid,
+      .utility-area {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .launch-grid,
+      .launch-rail-note,
+      .utility-summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .utility-links {
+        flex-direction: column;
+      }
+
+      .utility-links .button {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body data-i18n-hide-selector>
-
   <header class="topbar">
     <div class="brand">
-      <h1>Maxcren Dashboard</h1>
-      <span class="brand-meta">Signed in as <strong id="dashboard-email">–</strong> &middot; <strong id="dashboard-username">–</strong></span>
+      <span class="eyebrow" data-key="dash.eyebrow_workspace">Maxcren Workspace</span>
+      <h1 data-key="dash.h1">Artist Dashboard</h1>
+      <p>Signed in as <strong id="dashboard-email">-</strong> · Username <strong id="dashboard-username">-</strong></p>
     </div>
-    <div class="topbar-right">
-      <a id="admin-link" class="button ghost sm" href="admin" style="display:none;">Admin panel</a>
-      <a class="button ghost sm" href="/">Back to site</a>
+
+    <div class="topbar-actions">
+      <a id="admin-link" class="button ghost" href="admin" style="display:none;" data-key="dash.admin_portal">Admin Portal</a>
+      <a class="button ghost" href="/" data-key="dash.back_to_site">Back to site</a>
       <div class="feedback-popdown-wrapper">
-        <button id="dashboard-feedback-toggle" class="button ghost sm" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown">Feedback</button>
+        <button id="dashboard-feedback-toggle" class="button ghost" type="button" aria-expanded="false" aria-controls="dashboard-feedback-popdown" data-key="dash.feedback_btn">Feedback</button>
         <form id="dashboard-feedback-popdown" class="feedback-popdown" novalidate>
           <div class="feedback-kind-grid" data-feedback-kind-grid data-feedback-default-kind="issue" aria-label="Feedback type" role="radiogroup">
             <input type="hidden" name="kind" value="issue">
             <button type="button" class="feedback-kind-card is-active" data-feedback-kind-option="issue" aria-pressed="true">
-              <span class="feedback-kind-label">Issue</span>
-              <span class="feedback-kind-description">Something broke or feels wrong.</span>
+              <span class="feedback-kind-label" data-key="dash.feedback_issue">Issue</span>
+              <span class="feedback-kind-description" data-key="dash.feedback_issue_desc">Something broke or feels wrong in the portal.</span>
             </button>
             <button type="button" class="feedback-kind-card" data-feedback-kind-option="idea" aria-pressed="false">
-              <span class="feedback-kind-label">Idea</span>
-              <span class="feedback-kind-description">A feature or workflow suggestion.</span>
+              <span class="feedback-kind-label" data-key="dash.feedback_idea">Idea</span>
+              <span class="feedback-kind-description" data-key="dash.feedback_idea_desc">A workflow or feature improvement for the dashboard.</span>
             </button>
           </div>
           <textarea id="dashboard-feedback-message" name="message" placeholder="Tell us what happened or what should improve." required></textarea>
           <div class="feedback-popdown-footer">
-            <span id="dashboard-feedback-shortcut">Press Ctrl + Enter to send</span>
-            <button id="dashboard-feedback-submit" class="button primary sm" type="submit">Send</button>
+            <span class="feedback-popdown-shortcut" id="dashboard-feedback-shortcut">Press Ctrl + Enter to send</span>
+            <button id="dashboard-feedback-submit" class="button primary" type="submit" data-key="dash.send_feedback">Send feedback</button>
           </div>
           <p id="dashboard-feedback-feedback" class="feedback-popdown-feedback" role="status"></p>
         </form>
       </div>
-      <button id="dashboard-logout-btn" class="button danger sm" type="button">Sign out</button>
+      <button id="dashboard-logout-btn" class="button danger" type="button" data-key="dash.logout">Logout</button>
     </div>
   </header>
 
-  <nav class="page-nav" aria-label="Dashboard sections">
-    <a class="sidebar-link is-active" href="#overview">Overview</a>
-    <a class="sidebar-link" href="#request-feed">Active work</a>
-    <a class="sidebar-link" href="#new-request">Submit a request</a>
-    <a class="sidebar-link" href="#request-history">History</a>
-    <a class="sidebar-link" href="#account-hub">Account</a>
-  </nav>
+  <div class="workspace-shell">
+    <aside class="sidebar card">
+      <div class="sidebar-panel">
+        <div class="sidebar-section">
+          <span class="eyebrow" data-key="dash.sidebar_eyebrow">Workspace Menu</span>
+          <h2 data-key="dash.sidebar_h2">Stay on top of the next release move.</h2>
+          <p data-key="dash.sidebar_p">Keep the dashboard focused on active requests, the next intake, and the approval points that actually need your attention.</p>
+        </div>
 
-  <main class="shell">
+        <div class="sidebar-section">
+          <p class="sidebar-title" data-key="dash.nav_title">Navigate</p>
+          <nav class="sidebar-nav" aria-label="Dashboard sections">
+            <a class="sidebar-link is-active" href="#overview" data-key="dash.nav_overview">Overview</a>
+            <a class="sidebar-link" href="#new-request" data-key="dash.nav_start">Start or continue</a>
+            <a class="sidebar-link" href="#request-feed" data-key="dash.nav_active">Active work</a>
+            <a class="sidebar-link" href="#request-history" data-key="dash.nav_history">History</a>
+            <a class="sidebar-link" href="#account-hub" data-key="dash.nav_utilities">Utilities</a>
+          </nav>
+        </div>
 
-    <section id="overview" class="section-anchor">
-      <div class="overview-grid">
-        <div class="overview-hero">
-          <div class="overview-greeting">
-            <span class="eyebrow-text">Artist Dashboard</span>
-            <h2>Your releases, all in one place.</h2>
-          </div>
-          <div class="kpi-row">
-            <div class="kpi-item">
-              <span>Requests on file</span>
-              <strong id="hero-total-requests">–</strong>
-            </div>
-            <div class="kpi-item">
-              <span>Latest update</span>
-              <strong id="hero-last-update">–</strong>
-            </div>
-            <div class="kpi-item">
-              <span>Review target</span>
-              <strong>24 hours</strong>
-            </div>
-          </div>
-          <div class="overview-actions">
-            <a class="button primary" href="mixing-mastering">Open mastering intake</a>
-            <a class="button ghost" href="copyright">Open copyright brief</a>
+        <div class="sidebar-section">
+          <p class="sidebar-title" data-key="dash.fast_actions">Fast actions</p>
+          <div class="sidebar-actions">
+            <a class="sidebar-action sidebar-action-primary" href="mixing-mastering" data-key="dash.action_mastering">Open mastering intake</a>
+            <a class="sidebar-action" href="copyright" data-key="dash.action_copyright">Open copyright intake</a>
+            <a class="sidebar-action" href="account-settings" data-key="dash.action_settings">Open account settings</a>
           </div>
         </div>
-        <div class="status-panel">
-          <div class="status-panel-head">
-            <h3>Request status</h3>
-          </div>
-          <div id="status-counts">
-            <div class="status-card"><h4>Awaiting payment</h4><p>0</p></div>
-            <div class="status-card"><h4>Active</h4><p>0</p></div>
-            <div class="status-card"><h4>Pending approval</h4><p>0</p></div>
-            <div class="status-card"><h4>Completed</h4><p>0</p></div>
-            <div class="status-card"><h4>Cancelled</h4><p>0</p></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-header">
-              <span>Overall progress</span>
-              <span id="overall-progress-percent">0%</span>
-            </div>
-            <div class="progress-track" role="progressbar" aria-label="Overall request completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div id="overall-progress-fill" class="is-empty" data-progress-label="0%"></div>
-            </div>
-            <span id="overall-progress-copy">0 of 0 requests completed</span>
-          </div>
+
+        <div class="sidebar-note">
+          <strong data-key="dash.sidebar_note_strong">Keep admin work one click away.</strong>
+          <p data-key="dash.sidebar_note_p">Billing, referrals, appearance, and communication preferences stay in the account center so the dashboard can stay release-focused.</p>
         </div>
       </div>
-    </section>
+    </aside>
 
-    <section id="request-feed" class="section-anchor">
-      <div class="section-intro" style="margin-bottom:1rem;">
-        <div>
-          <h2>Active work</h2>
-          <p>Your current and recent requests. Open history below when you need older records.</p>
-        </div>
-        <a class="button ghost sm" href="#request-history">View history</a>
-      </div>
-      <div class="two-col">
-        <section class="card">
-          <div class="card-head">
+    <main class="shell dashboard-main">
+      <section id="overview" class="hero section-anchor">
+        <article class="card workspace-hero">
+          <div class="hero-copy">
             <div>
-              <h2>Active Requests</h2>
-              <p>Current requests with live status, attachments, and latest updates.</p>
+              <span class="eyebrow" data-key="dash.overview_eyebrow">Release Overview</span>
+              <h2 data-key="dash.overview_h2">See the next request, next approval, and next intake without digging.</h2>
             </div>
-          </div>
-          <div class="card-body">
-            <div id="request-list">
-              <div class="empty-state">
-                <strong>Loading requests...</strong>
-                <p>Your request timeline will appear here once the dashboard finishes loading.</p>
+            <p data-key="dash.overview_p">Use one cleaner workspace for mastering, copyright, revisions, and support. The top of the page is for live signals. Deeper utilities still exist, but they no longer compete with the active work.</p>
+            <div class="hero-action-row">
+              <a class="button primary" href="mixing-mastering" data-key="dash.start_mastering_btn">Start mastering brief</a>
+              <a class="button ghost" href="copyright" data-key="dash.open_copyright_btn">Open copyright brief</a>
+            </div>
+            <div class="hero-meta kpi-strip">
+              <div class="hero-stat">
+                <span data-key="dash.stat_requests">Requests on file</span>
+                <strong id="hero-total-requests">0</strong>
               </div>
-            </div>
-            <p id="history-feedback" class="feedback" role="status"></p>
-          </div>
-        </section>
-        <section class="card section-anchor" id="service-progress">
-          <div class="card-head">
-            <div>
-              <h2>Milestone View</h2>
-              <p>Stage-by-stage progress for each active request.</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div id="service-tracker-list">
-              <div class="empty-state">
-                <strong>Loading progress...</strong>
-                <p>Stage progress will appear here once requests load.</p>
+              <div class="hero-stat">
+                <span data-key="dash.stat_latest">Latest update</span>
+                <strong id="hero-last-update">No activity yet</strong>
+              </div>
+              <div class="hero-stat">
+                <span data-key="dash.stat_review">Review target</span>
+                <strong>24 hours</strong>
               </div>
             </div>
           </div>
-        </section>
-      </div>
-    </section>
+        </article>
 
-    <section id="new-request" class="section-anchor">
-      <div class="section-intro" style="margin-bottom:1rem;">
-        <div>
-          <h2>Submit a request</h2>
-          <p>Use the full intake pages for mastering and copyright. The form here is for follow-up, support, and quick requests.</p>
-        </div>
-        <a class="button ghost sm" href="mixing-mastering">Full mastering intake</a>
-      </div>
-      <div class="request-section-grid">
-        <div id="launchpad">
-          <div class="launch-grid">
-            <article class="launch-card">
-              <span class="launch-tag">Audio Production</span>
-              <h3>Mastering</h3>
-              <p>Full uploads, service notes, and bundle options live on the dedicated mastering page.</p>
-              <div class="launch-actions">
-                <a class="button primary sm" href="mixing-mastering">Open mastering page</a>
-                <button type="button" class="button ghost sm request-preset-btn"
-                  data-request-category="mixing"
-                  data-request-title="Mastering request"
-                  data-request-description="I need help with mastering. Here is the track status, reference direction, and delivery timeline.">
-                  Quick request
-                </button>
-              </div>
-            </article>
-            <article class="launch-card">
-              <span class="launch-tag">Legal Protection</span>
-              <h3>Copyright filing</h3>
-              <p>Ownership declarations, filing details, and registration intake live on the copyright page.</p>
-              <div class="launch-actions">
-                <a class="button primary sm" href="copyright">Open copyright page</a>
-                <button type="button" class="button ghost sm request-preset-btn"
-                  data-request-category="copyright"
-                  data-request-title="Copyright registration request"
-                  data-request-description="I need copyright registration support. Here are the songs, ownership details, and filing notes.">
-                  Quick request
-                </button>
-              </div>
-            </article>
-            <article class="launch-card">
-              <span class="launch-tag">Support Desk</span>
-              <h3>Project support</h3>
-              <p>Revisions, file re-delivery, release timing questions, and anything that does not need a full intake.</p>
-              <div class="launch-actions">
-                <button type="button" class="button primary sm request-preset-btn"
-                  data-request-category="technical"
-                  data-request-title="Project support request"
-                  data-request-description="I need help with an existing project or delivery. Here is the issue, what I have already checked, and the deadline.">
-                  Create support request
-                </button>
-                <a class="button ghost sm" href="mailto:support@maxcren.com?subject=Dashboard%20Support">Email support</a>
-              </div>
-            </article>
-            <article class="launch-card" id="strategy-launch-card" hidden>
-              <span class="launch-tag">Pro Benefit</span>
-              <h3>Strategy consultation</h3>
-              <p>Use your monthly Pro plan slot for release planning, rollout timing, and project direction.</p>
-              <div class="launch-actions">
-                <button type="button" class="button primary sm request-preset-btn"
-                  data-request-category="strategy"
-                  data-request-title="Monthly strategy consultation"
-                  data-request-description="I want to use my monthly strategy consultation to plan release timing, scope upcoming work, and align the next project steps.">
-                  Book strategy request
-                </button>
-                <a class="button ghost sm" href="account-settings#subscription">Manage subscription</a>
-              </div>
-            </article>
+        <aside class="card summary-panel">
+          <div>
+            <h2 data-key="dash.status_h2">Status Summary</h2>
+            <p data-key="dash.status_p">These live counts come straight from your request records so the overview stays aligned with what the Maxcren team sees internally.</p>
           </div>
-        </div>
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>Quick Request</h2>
-              <p>For follow-up and support after choosing a service lane.</p>
+          <div id="status-counts" class="status-grid">
+            <div class="status-card"><h4 data-key="dash.status_awaiting">Awaiting payment</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_active">Active</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_pending">Pending approval</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_completed">Completed</h4><p>0</p></div>
+            <div class="status-card"><h4 data-key="dash.status_cancelled">Cancelled</h4><p>0</p></div>
+          </div>
+          <div class="progress-section">
+            <h3 data-key="dash.progress_h3">Overall Progress</h3>
+            <p data-key="dash.progress_p">Completion is based on the share of requests marked completed in your account history, while active milestones stay visible lower in the page.</p>
+            <div
+              class="overall-progress-track"
+              role="progressbar"
+              aria-label="Overall request completion progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="overall-progress-fill" class="overall-progress-fill is-empty" data-progress-label="0%"></div>
+            </div>
+            <div class="overall-progress-meta">
+              <span id="overall-progress-percent" class="overall-progress-percent">0%</span>
+              <span id="overall-progress-copy" class="overall-progress-copy">0 of 0 requests completed</span>
             </div>
           </div>
-          <div class="card-body">
-            <form id="ticket-form" class="form-grid" novalidate>
-              <div class="two-up">
-                <div class="field">
-                  <label for="ticket-title">Request title</label>
-                  <input id="ticket-title" name="title" type="text" maxlength="140" required>
-                </div>
-                <div class="field">
-                  <label for="ticket-category">Category</label>
-                  <select id="ticket-category" name="category" required>
-                    <option value="">Select a category</option>
-                    <option value="strategy" id="strategy-category-option" hidden disabled>Strategy consultation</option>
-                    <option value="technical">Technical support</option>
-                    <option value="distribution">Distribution support</option>
-                    <option value="other">Other</option>
-                  </select>
+        </aside>
+      </section>
+
+      <section id="new-request" class="section-anchor section-block">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-key="dash.newreq_eyebrow">Start Or Continue</span>
+            <h2 data-key="dash.newreq_h2">Choose the right lane, then move straight into the brief.</h2>
+            <p data-key="dash.newreq_p">Dedicated intake pages handle full submissions. The dashboard request desk is for follow-up, support, revisions, and quick release questions.</p>
+          </div>
+          <a class="button ghost" href="mixing-mastering" data-key="dash.full_mastering_btn">Open full mastering intake</a>
+        </div>
+
+        <div class="dashboard-workbench">
+          <div class="launch-rail">
+            <div id="launchpad" class="card launch-rail-intro section-anchor">
+              <div class="card-head">
+                <div>
+                  <h2 data-key="dash.lanes_h2">Release Lanes</h2>
+                  <p data-key="dash.lanes_p">Start with the path that matches the current state of the record so the team can respond without re-triaging the request later.</p>
                 </div>
               </div>
-              <div class="field">
-                <label for="ticket-description">Description</label>
-                <textarea id="ticket-description" name="description" placeholder="Describe what you need, any relevant files, and your deadline or revision context." required></textarea>
+              <div class="card-body">
+                <div class="launch-rail-note">
+                  <div class="prep-item">
+                    <strong data-key="dash.prep_full_intake">Full intake when scope matters</strong>
+                    <p data-key="dash.prep_full_intake_p">Use the dedicated pages for mastering and copyright when you need the full upload and checkout flow.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong data-key="dash.prep_dash_requests">Dashboard requests for active work</strong>
+                    <p data-key="dash.prep_dash_requests_p">Use the desk on the right for revisions, delivery questions, release timing, and project follow-up.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong data-key="dash.prep_next_move">One obvious next move</strong>
+                    <p data-key="dash.prep_next_move_p">Choose the lane first, then keep the rest of the workspace focused on active requests and milestones.</p>
+                  </div>
+                </div>
               </div>
-              <div class="field">
-                <label for="ticket-attachment">Attachment (optional)</label>
-                <input id="ticket-attachment" name="attachment" type="file">
-                <span class="field-hint">One supporting file when it helps the team respond faster.</span>
+            </div>
+
+            <div class="launch-grid">
+              <article class="launch-card">
+                <span class="launch-tag" data-key="dash.tag_audio">Audio Production</span>
+                <h3 data-key="dash.mastering_h3">Mastering intake</h3>
+                <p data-key="dash.mastering_p">Use the full mastering page when you want track uploads, service notes, bundle options, and a purpose-built intake flow.</p>
+                <div class="launch-actions">
+                  <a class="button primary" href="mixing-mastering" data-key="dash.open_mastering_page">Open mastering page</a>
+                  <button
+                    type="button"
+                    class="button ghost request-preset-btn"
+                    data-request-category="mixing"
+                    data-request-title="Mastering request"
+                    data-request-description="I need help with mastering. Here is the track status, reference direction, and delivery timeline."
+                  data-key="dash.start_in_dash">Start in dashboard</button>
+                </div>
+              </article>
+
+              <article class="launch-card">
+                <span class="launch-tag" data-key="dash.tag_legal">Legal Protection</span>
+                <h3 data-key="dash.copyright_h3">Copyright filing</h3>
+                <p data-key="dash.copyright_p">Open the copyright page when you need ownership declarations, filing details, and the dedicated registration intake.</p>
+                <div class="launch-actions">
+                  <a class="button primary" href="copyright" data-key="dash.open_copyright_page">Open copyright page</a>
+                  <button
+                    type="button"
+                    class="button ghost request-preset-btn"
+                    data-request-category="copyright"
+                    data-request-title="Copyright registration request"
+                    data-request-description="I need copyright registration support. Here are the songs, ownership details, and filing notes."
+                  data-key="dash.start_in_dash2">Start in dashboard</button>
+                </div>
+              </article>
+
+              <article class="launch-card">
+                <span class="launch-tag" data-key="dash.tag_support">Support Desk</span>
+                <h3 data-key="dash.support_h3">Project support</h3>
+                <p data-key="dash.support_p">Use a quick dashboard request for revisions, file re-delivery, release timing questions, or anything that does not need a full intake page.</p>
+                <div class="launch-actions">
+                  <button
+                    type="button"
+                    class="button primary request-preset-btn"
+                    data-request-category="technical"
+                    data-request-title="Project support request"
+                    data-request-description="I need help with an existing project or delivery. Here is the issue, what I have already checked, and the deadline."
+                  data-key="dash.create_support_btn">Create support request</button>
+                  <a class="button ghost" href="mailto:support@maxcren.com?subject=Dashboard%20Support" data-key="dash.email_support_btn">Email support</a>
+                </div>
+              </article>
+
+              <article class="launch-card" id="strategy-launch-card" hidden>
+                <span class="launch-tag" data-key="dash.tag_pro">Pro Benefit</span>
+                <h3 data-key="dash.strategy_h3">Monthly strategy consultation</h3>
+                <p data-key="dash.strategy_p">Use your Pro plan consultation slot for release planning, rollout timing, revision strategy, or project direction without starting a full intake again.</p>
+                <div class="launch-actions">
+                  <button
+                    type="button"
+                    class="button primary request-preset-btn"
+                    data-request-category="strategy"
+                    data-request-title="Monthly strategy consultation"
+                    data-request-description="I want to use my monthly strategy consultation to plan release timing, scope upcoming work, and align the next project steps."
+                  data-key="dash.book_strategy_btn">Book strategy request</button>
+                  <a class="button ghost" href="account-settings#subscription" data-key="dash.manage_sub_btn">Manage subscription</a>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="request-desk-grid">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-key="dash.desk_h2">Quick Request Desk</h2>
+                  <p data-key="dash.desk_p">Use this for active project support inside the dashboard after you have chosen the right service lane.</p>
+                </div>
               </div>
+              <div class="card-body">
+                <div class="form-intro">
+                  <strong data-key="dash.desk_label">Request desk</strong>
+                  <p data-key="dash.desk_intro_p">Choose the service lane, describe the work clearly, and attach anything the team needs to review before responding.</p>
+                </div>
+                <form id="ticket-form" class="form-grid" novalidate>
+                  <div class="two-up">
+                    <div class="field">
+                      <label for="ticket-title" data-key="dash.label_title">Request title</label>
+                      <input id="ticket-title" name="title" type="text" maxlength="140" required>
+                      <span class="field-hint" data-key="dash.hint_title">Keep it short and specific so it is easy to identify in your history.</span>
+                    </div>
+
+                    <div class="field">
+                      <label for="ticket-category" data-key="dash.label_category">Category</label>
+                      <select id="ticket-category" name="category" required>
+                        <option value="" data-key="dash.opt_select_category">Select a category</option>
+                        <option value="strategy" id="strategy-category-option" hidden disabled>Strategy consultation</option>
+                        <option value="technical" data-key="dash.opt_technical">Technical support</option>
+                        <option value="distribution" data-key="dash.opt_distribution">Distribution support</option>
+                        <option value="other" data-key="dash.opt_other">Other</option>
+                      </select>
+                      <span class="field-hint" data-key="dash.hint_category">Choose the closest service lane so the request lands in the right queue immediately.</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="ticket-description" data-key="dash.label_desc">Describe your request</label>
+                    <textarea id="ticket-description" name="description" placeholder="Tell us what you need, what files or deliverables are involved, and any deadline or revision context." required></textarea>
+                    <span class="field-hint" data-key="dash.hint_desc">Include filenames, revision goals, release dates, references, or ownership context when relevant.</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="ticket-attachment" data-key="dash.label_attachment">Attachment (optional)</label>
+                    <input id="ticket-attachment" name="attachment" type="file">
+                    <span class="field-hint" data-key="dash.hint_attachment">Add one supporting file when it helps the team understand the request faster.</span>
+                  </div>
+
+                  <p class="field-hint" data-key="dash.hint_status_emails">Service status emails follow your communication settings below.</p>
+
+                  <div>
+                    <button id="ticket-submit-btn" class="button primary" type="submit" data-key="dash.submit_request_btn">Submit request</button>
+                  </div>
+                </form>
+                <p id="ticket-feedback" class="feedback" role="status"></p>
+              </div>
+            </section>
+
+            <aside class="card prep-card">
+              <div class="card-head">
+                <div>
+                  <h2 data-key="dash.prep_h2">Before You Send This</h2>
+                  <p data-key="dash.prep_h2_p">Use the same preparation logic you would expect from a polished release platform.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="prep-list">
+                  <div class="prep-item">
+                    <strong data-key="dash.prep1_strong">Be specific about the outcome</strong>
+                    <p data-key="dash.prep1_p">Tell us whether you need mastering, filing help, revisions, or support so the team can triage without guessing.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong data-key="dash.prep2_strong">Reference the files involved</strong>
+                    <p data-key="dash.prep2_p">Mention the track title, version number, stems, artwork, or filing documents tied to the request.</p>
+                  </div>
+                  <div class="prep-item">
+                    <strong data-key="dash.prep3_strong">Flag timing early</strong>
+                    <p data-key="dash.prep3_p">If there is a release date, live issue, or approval deadline, include it in the description before submitting.</p>
+                  </div>
+                </div>
+                <p class="supporting-text" data-key="dash.prep_supporting">Need the full intake experience instead? Use the release lanes in this section to open the dedicated mastering or copyright pages.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="request-feed" class="section-anchor section-block">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-key="dash.active_eyebrow">Active Work</span>
+            <h2 data-key="dash.active_h2">Scan current requests first, then open the archive only when you need it.</h2>
+            <p data-key="dash.active_p">Live request cards and milestone tracking now sit side by side so the status signal stays strong without forcing you into the full history table.</p>
+          </div>
+          <a class="button ghost" href="#request-history" data-key="dash.jump_history_btn">Jump to full history</a>
+        </div>
+
+        <div class="active-work-grid">
+          <section class="card">
+            <div class="card-head">
               <div>
-                <button id="ticket-submit-btn" class="button primary" type="submit">Submit request</button>
+                <h2 data-key="dash.requests_h2">Active Requests</h2>
+                <p data-key="dash.requests_p">Current and recent work lands here first so you can scan status, attachments, and latest movement before you drop into the archive.</p>
               </div>
-            </form>
-            <p id="ticket-feedback" class="feedback" role="status"></p>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <section class="card section-anchor archive-card" id="request-history">
-      <div class="card-head">
-        <div>
-          <h2>Request History</h2>
-          <p>Full archive of all requests with status, dates, and attachment records.</p>
-        </div>
-        <button id="history-toggle-btn" class="button ghost sm" type="button" aria-expanded="false">Show history</button>
-      </div>
-      <div class="card-body collapsed">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Request</th>
-                <th>Status</th>
-                <th>Created</th>
-                <th>Updated</th>
-                <th>Email Alerts</th>
-                <th>Attachment</th>
-              </tr>
-            </thead>
-            <tbody id="requests-body">
-              <tr>
-                <td colspan="7" class="loading-copy">Loading request history...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="account-hub" class="section-anchor">
-      <div class="section-intro" style="margin-bottom:1rem;">
-        <div>
-          <h2>Account</h2>
-          <p>Profile, newsletter, quick notes, and links to the full account center.</p>
-        </div>
-        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
-          <a class="button ghost sm" href="account-settings">Account settings</a>
-          <a class="button ghost sm" href="account-settings#subscription">Subscription</a>
-        </div>
-      </div>
-      <div class="account-hub-grid">
-        <div class="utility-summary-grid">
-          <div class="utility-summary-item">
-            <span>Display name</span>
-            <strong id="account-summary-name">Loading...</strong>
-          </div>
-          <div class="utility-summary-item">
-            <span>Contact routing</span>
-            <strong id="account-summary-contact">Loading...</strong>
-          </div>
-          <div class="utility-summary-item">
-            <span>Request alerts</span>
-            <strong id="account-summary-alerts">Loading...</strong>
-          </div>
-          <div class="utility-summary-item">
-            <span>Newsletter</span>
-            <strong id="account-summary-newsletter">Loading...</strong>
-          </div>
-        </div>
-        <details class="utility-disclosure card">
-          <summary>
-            <div class="utility-disclosure-copy">
-              <h3>Edit profile</h3>
-              <p>Update your display name, username, and notification preferences.</p>
             </div>
-          </summary>
-          <div class="utility-disclosure-content">
-            <form id="profile-form" class="form-grid" novalidate>
-              <div class="two-up">
-                <div class="field">
-                  <label for="full-name-input">Full name</label>
-                  <input id="full-name-input" name="full_name" type="text" maxlength="80">
-                </div>
-                <div class="field">
-                  <label for="username-input">Username</label>
-                  <input id="username-input" name="username" type="text" maxlength="40">
+            <div class="card-body">
+              <div id="request-list" class="request-list">
+                <div class="empty-state">
+                  <strong data-key="dash.loading_requests">Loading requests...</strong>
+                  <p data-key="dash.loading_requests_p">Your request timeline will appear here once the dashboard finishes loading.</p>
                 </div>
               </div>
-              <div class="field">
-                <label for="preferred-contact-select">Preferred contact method</label>
-                <select id="preferred-contact-select" name="preferred_contact">
-                  <option value="email">Email</option>
-                  <option value="phone">Phone</option>
-                  <option value="portal">Portal only</option>
-                </select>
-              </div>
-              <div class="checkbox-row">
-                <input id="notify-by-email-check" name="notify_by_email" type="checkbox" checked>
-                <label for="notify-by-email-check">Receive status update emails for my service requests</label>
-              </div>
+              <p id="history-feedback" class="feedback" role="status"></p>
+            </div>
+          </section>
+
+          <section class="card section-anchor progress-focus-card" id="service-progress">
+            <div class="card-head">
               <div>
-                <button class="button primary sm" type="submit">Save profile</button>
+                <h2 data-key="dash.milestone_h2">Milestone View</h2>
+                <p data-key="dash.milestone_p">Active requests show their stage flow here so you can see where each project stands without digging through support messages.</p>
               </div>
-            </form>
-            <p id="profile-feedback" class="feedback" role="status"></p>
-          </div>
-        </details>
-        <details class="utility-disclosure card">
-          <summary>
-            <div class="utility-disclosure-copy">
-              <h3>Newsletter</h3>
-              <p>Manage your Maxcren newsletter subscription.</p>
             </div>
-          </summary>
-          <div class="utility-disclosure-content">
-            <p id="newsletter-status" class="supporting-text">Loading subscription status...</p>
-            <div class="newsletter-actions">
-              <button id="newsletter-subscribe-btn" class="button primary sm" type="button">Subscribe</button>
-              <button id="newsletter-unsubscribe-btn" class="button ghost sm" type="button">Unsubscribe</button>
+            <div class="card-body">
+              <div id="service-tracker-list">
+                <div class="empty-state">
+                  <strong data-key="dash.loading_progress">Loading progress...</strong>
+                  <p data-key="dash.loading_progress_p">Your request stages will appear here.</p>
+                </div>
+              </div>
             </div>
-            <p id="newsletter-feedback" class="feedback" role="status"></p>
-          </div>
-        </details>
-        <details class="utility-disclosure card">
-          <summary>
-            <div class="utility-disclosure-copy">
-              <h3>Notes</h3>
-              <p>Private notes stored to your account for release plans, revision notes, and context.</p>
-            </div>
-          </summary>
-          <div class="utility-disclosure-content">
-            <div class="field">
-              <label for="notes-input">Add a note</label>
-              <textarea id="notes-input" placeholder="Write a note and press Save." style="min-height:80px;"></textarea>
-            </div>
-            <div class="notes-actions">
-              <button id="save-notes-btn" class="button primary sm" type="button">Save note</button>
-              <button id="clear-notes-btn" class="button ghost sm" type="button">Clear all notes</button>
-              <span id="notes-sync-status" class="supporting-text" style="font-size:0.77rem;"></span>
-            </div>
-            <div id="notes-list" class="notes-list"></div>
-            <p id="notes-feedback" class="feedback" role="status"></p>
-          </div>
-        </details>
-      </div>
-    </section>
+          </section>
+        </div>
+      </section>
 
-  </main>
+      <section class="card section-anchor archive-card" id="request-history">
+        <div class="card-head">
+          <div>
+            <h2 data-key="dash.history_h2">Request History</h2>
+            <p data-key="dash.history_p">The full archive still lives here when you need older requests, attachment records, and notification settings in a table view.</p>
+          </div>
+          <button id="history-toggle-btn" class="button ghost" type="button" aria-expanded="false" data-key="dash.show_history_btn">Show history</button>
+        </div>
+        <div class="card-body collapsed">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-key="dash.th_id">ID</th>
+                  <th data-key="dash.th_request">Request</th>
+                  <th data-key="dash.th_status">Status</th>
+                  <th data-key="dash.th_created">Created</th>
+                  <th data-key="dash.th_updated">Updated</th>
+                  <th data-key="dash.th_email_alerts">Email Alerts</th>
+                  <th data-key="dash.th_attachment">Attachment</th>
+                </tr>
+              </thead>
+              <tbody id="requests-body">
+                <tr>
+                  <td colspan="7" class="loading-copy">Loading request history...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-anchor section-block" id="account-hub">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-key="dash.utilities_eyebrow">Utilities</span>
+            <h2 data-key="dash.utilities_h2">Keep preferences nearby without letting them dominate the workspace.</h2>
+            <p data-key="dash.utilities_p">The dashboard keeps a compact account summary up front. Expand the tools below or open the dedicated settings page when you need deeper account management.</p>
+          </div>
+        </div>
+
+        <div class="utility-area">
+          <section class="card utility-summary-card">
+            <div class="card-head">
+              <div>
+                <h2 data-key="dash.account_summary_h2">Account Summary</h2>
+                <p data-key="dash.account_summary_p">Billing, referrals, appearance, and security already have a better home in the account center. The dashboard keeps only the essentials.</p>
+              </div>
+              <a href="account-settings" class="button ghost" style="white-space: nowrap; align-self: center;" data-key="dash.settings_btn">Settings</a>
+            </div>
+            <div class="card-body">
+              <div class="utility-summary-grid">
+                <div class="utility-summary-item">
+                  <span data-key="dash.display_name_label">Display name</span>
+                  <strong id="account-summary-name">Loading...</strong>
+                </div>
+                <div class="utility-summary-item">
+                  <span data-key="dash.contact_routing_label">Contact routing</span>
+                  <strong id="account-summary-contact">Loading...</strong>
+                </div>
+                <div class="utility-summary-item">
+                  <span data-key="dash.request_alerts_label">Request alerts</span>
+                  <strong id="account-summary-alerts">Loading...</strong>
+                </div>
+                <div class="utility-summary-item">
+                  <span data-key="dash.newsletter_label">Newsletter</span>
+                  <strong id="account-summary-newsletter">Loading...</strong>
+                </div>
+              </div>
+              <div class="utility-links">
+                <a class="button primary" href="account-settings" data-key="dash.open_account_btn">Open account center</a>
+                <a class="button ghost" href="account-settings#communications" data-key="dash.manage_comms_btn">Manage communications</a>
+                <a class="button ghost" href="account-settings#appearance" data-key="dash.appearance_btn">Appearance studio</a>
+                <a class="button ghost" href="account-settings#subscription" data-key="dash.subscription_btn">Subscription</a>
+              </div>
+            </div>
+          </section>
+
+          <div class="utility-stack">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-key="dash.notes_h2">Notes And Checklists</h2>
+                  <p data-key="dash.notes_p">Private notes and revision checklists now live in the account center so they stay available without crowding the active-work view.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="utility-note">
+                  <p data-key="dash.notes_body_p">Use the dedicated notes section when you want synced reminders, delivery lists, or project checklists. The dashboard keeps the workspace lighter and leaves these utilities one click away.</p>
+                </div>
+                <div class="utility-links" style="margin-top: 1rem;">
+                  <a class="button primary" href="account-settings#notes" data-key="dash.open_notes_btn">Open workspace notes</a>
+                  <a class="button ghost" href="account-settings" data-key="dash.open_account_btn2">Open account center</a>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-key="dash.profile_h2">Profile And Communications</h2>
+                  <p data-key="dash.profile_p">Profile edits, contact routing, newsletter preferences, appearance, billing, and referrals now live in one dedicated account surface.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="utility-note">
+                  <p data-key="dash.profile_body_p">The dashboard keeps only the account summary. Use the account center for profile changes, communication defaults, billing actions, referrals, and security controls.</p>
+                </div>
+                <div class="utility-links" style="margin-top: 1rem;">
+                  <a class="button primary" href="account-settings#profile" data-key="dash.edit_profile_btn">Edit profile</a>
+                  <a class="button ghost" href="account-settings#communications" data-key="dash.manage_comms_btn">Manage communications</a>
+                  <a class="button ghost" href="account-settings#billing" data-key="dash.billing_btn">Billing and subscription</a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <footer class="portal-footer">
-    <p>&copy; 2026 Maxcren Music Services. All rights reserved.<button id="donate-btn" type="button" hidden>&#9829;</button></p>
+    <p>© 2026 Maxcren Music Services. All rights reserved. <button id="donate-btn" type="button" data-key="dash.donate_btn">Donate</button></p>
   </footer>
 
   <script src="env.js"></script>
@@ -662,5 +2814,108 @@
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
   <script type="module" src="js/dashboard.js"></script>
+<script>
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const focused = document.activeElement;
+    if (focused && focused.type === 'checkbox' && focused.checked) {
+      focused.checked = false;
+      e.preventDefault();
+    }
+  }
+});
+</script>
+
+<!-- Donate Modal -->
+<div id="donate-modal" class="modal" style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.8);">
+  <div class="modal-content" style="background-color:#0f0f0f; margin:5% auto; padding:20px; border:1px solid #888; width:90%; max-width:600px; border-radius:8px; position:relative;">
+    <span class="close" style="color:#aaa; float:right; font-size:28px; font-weight:bold; cursor:pointer;">&times;</span>
+    <h2 style="color: #fff; margin-top: 0; text-align: center; font-size: 1.5rem;">Help Maxcren Launch & Support Independent Artists</h2>
+    <p style="color: #ccc; line-height: 1.6; margin-bottom: 15px;">
+      Maxcren Music Services is ready to revolutionize how independent artists create and distribute music, but we need your help to officially open our doors.
+    </p>
+    <div style="background: #1a1a1a; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+      <h3 style="color: #fff; margin: 0 0 10px 0; font-size: 1.2rem;">Our Goal: $5,000 by June</h3>
+      <p style="color: #ccc; margin: 0; line-height: 1.5;">
+        We're just $5,000 away from launching professional audio engineering services that will help artists focus on what they do best: creating music.
+      </p>
+    </div>
+    <div style="background: #1a1a1a; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+      <h4 style="color: #fff; margin: 0 0 10px 0;">How Your Donation Helps:</h4>
+      <ul style="color: #ccc; margin: 0; padding-left: 20px; line-height: 1.6;">
+        <li><strong>Hardware:</strong> Studio monitors, audio interfaces, professional headphones</li>
+        <li><strong>Software:</strong> Professional audio engineering licenses</li>
+        <li><strong>Legal:</strong> Company registration and copyright services setup</li>
+        <li><strong>Operations:</strong> Website maintenance and business development</li>
+      </ul>
+    </div>
+    <div style="background: #1a1a1a; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+      <h4 style="color: #fff; margin: 0 0 10px 0;">Special Donor Benefits:</h4>
+      <ul style="color: #ccc; margin: 0; padding-left: 20px; line-height: 1.6;">
+        <li><strong>$500+ Donors:</strong> Free services until 2028</li>
+        <li><strong>$500+ Donors:</strong> Early access before June launch</li>
+        <li><strong>All Donors:</strong> Help build the future of music production</li>
+      </ul>
+    </div>
+    <p style="color: #ccc; line-height: 1.6; margin-bottom: 20px; font-style: italic;">
+      "Maxcren Music Services aims to make it easier for every artist to be who they are: an artist. Your support will help independent musicians focus on creation while we handle the technical heavy lifting."
+    </p>
+    <p style="margin: 0 0 20px; text-align: center;">
+      <a href="https://gofund.me/9e854971f" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 12px 18px; border-radius: 999px; background: #ff2d55; color: #fff; text-decoration: none; font-weight: 600;">Open the fundraiser directly</a>
+    </p>
+    <div class="gfm-embed" data-url="https://gofund.me/9e854971f" style="min-height: 320px;"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const donateBtn = document.getElementById('donate-btn');
+  const modal = document.getElementById('donate-modal');
+  const closeBtn = modal.querySelector('.close');
+  const widget = modal.querySelector('.gfm-embed');
+
+  function ensureDonateWidget() {
+    if (!widget || widget.dataset.loaded === 'true') {
+      return;
+    }
+
+    const existingScript = document.getElementById('gofundme-embed-script');
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.id = 'gofundme-embed-script';
+      script.src = 'https://www.gofundme.com/static/js/embed.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+
+    widget.dataset.loaded = 'true';
+  }
+
+  function closeDonateModal() {
+    modal.style.display = 'none';
+  }
+
+  donateBtn.addEventListener('click', function() {
+    modal.style.display = 'block';
+    ensureDonateWidget();
+  });
+
+  closeBtn.addEventListener('click', function() {
+    closeDonateModal();
+  });
+
+  window.addEventListener('click', function(event) {
+    if (event.target === modal) {
+      closeDonateModal();
+    }
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && modal.style.display === 'block') {
+      closeDonateModal();
+    }
+  });
+});
+</script>
 </body>
 </html>
