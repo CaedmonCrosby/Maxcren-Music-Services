@@ -875,6 +875,13 @@ function renderRequests(items) {
 
     checkpointCell.appendChild(controls);
 
+    const notifyCell = document.createElement("td");
+    const notifyPill = document.createElement("span");
+    const emailUpdatesEnabled = requestAllowsEmailUpdates(item);
+    notifyPill.className = `notify-pill ${emailUpdatesEnabled ? "on" : "off"}`;
+    notifyPill.textContent = emailUpdatesEnabled ? "Email updates on" : "Portal only";
+    notifyCell.appendChild(notifyPill);
+
     const createdCell = document.createElement("td");
     const createdStack = document.createElement("div");
     createdStack.className = "request-created";
@@ -896,7 +903,7 @@ function renderRequests(items) {
 
     createdCell.appendChild(createdStack);
 
-    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, createdCell);
+    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, notifyCell, createdCell);
 
     requestsBody.appendChild(row);
   });
