@@ -126,5 +126,26 @@ Deno.serve(async (request) => {
     return jsonResponse({ ok: false, error: "Unable to store feedback right now." }, 500);
   }
 
+  // Mirror into notification_events so the admin panel can surface user feedback
+  // alongside service-request notifications in one place.
+  try {
+    await admin.from("notification_events").insert({
+      service_request_id: null,
+      user_id: userId || null,
+      channel: "feedback",
+      delivery_status: "sent",
+      payload: {
+        kind,
+        message: message.slice(0, 500),
+        source: source || null,
+        page: page || null,
+        user_email: userEmail || null,
+      },
+    });
+  } catch (notifError) {
+    // Non-critical — don't fail the main response if this insert fails.
+    console.warn("Unable to mirror feedback into notification_events.", notifError);
+  }
+
   return jsonResponse({ ok: true, submission: data });
 });

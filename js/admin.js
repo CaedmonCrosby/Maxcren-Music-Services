@@ -352,6 +352,11 @@ function getNotificationSummary(item) {
     return "-";
   }
 
+  if (item.channel === "feedback" && typeof payload.message === "string" && payload.message.trim()) {
+    const msg = payload.message.trim();
+    return msg.length > 120 ? `${msg.slice(0, 120)}…` : msg;
+  }
+
   if (typeof payload.progress_update === "string" && payload.progress_update.trim()) {
     return payload.progress_update.trim();
   }
@@ -429,10 +434,15 @@ function renderNotifications(items) {
     const row = document.createElement("tr");
 
     const requestCell = document.createElement("td");
-    requestCell.textContent = item.service_request_id ? String(item.service_request_id) : "-";
+    if (item.channel === "feedback") {
+      requestCell.textContent = item.payload?.user_email || "—";
+    } else {
+      requestCell.textContent = item.service_request_id ? `#${item.service_request_id}` : "—";
+    }
 
     const channelCell = document.createElement("td");
-    channelCell.textContent = item.channel || "-";
+    const channelLabels = { email: "Email", portal: "Portal", feedback: "Feedback" };
+    channelCell.textContent = channelLabels[item.channel] || item.channel || "-";
 
     const statusCell = document.createElement("td");
     statusCell.textContent = item.delivery_status || "-";
@@ -1277,7 +1287,12 @@ async function loadRequestsAndNotifications() {
       setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
       renderNotifications([]);
     } else {
-      renderNotifications(notifications || []);
+      // Hide notifications for completed/cancelled requests; keep feedback rows (no service_request_id).
+      const activeIds = new Set(currentRequests.map((r) => Number(r.id)));
+      const visible = (notifications || []).filter(
+        (n) => !n.service_request_id || activeIds.has(Number(n.service_request_id))
+      );
+      renderNotifications(visible);
     }
   } else {
     setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`);
