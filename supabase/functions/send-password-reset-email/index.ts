@@ -8,10 +8,9 @@ const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <no-repl
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://maxcren.com",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
 };
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
@@ -24,7 +23,7 @@ const allowedOrigins = new Set([
 function jsonResponse(payload: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: corsHeaders,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 }
 

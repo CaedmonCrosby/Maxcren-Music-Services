@@ -35,7 +35,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://maxcren.com",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -277,6 +277,32 @@ Deno.serve(async (request: Request) => {
 
     if (request.method !== "POST") {
       return new Response("Method not allowed", { status: 405, headers: corsHeaders });
+    }
+
+    // Require an authenticated admin caller — any Supabase-authenticated user
+    // could otherwise send email notifications to any client for any request.
+    const authHeader = request.headers.get("Authorization") || "";
+    const callerToken = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() || "";
+    if (!callerToken) {
+      return new Response(JSON.stringify({ ok: false, error: "Authorization required." }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: callerData, error: callerError } = await admin.auth.getUser(callerToken);
+    if (callerError || !callerData?.user) {
+      return new Response(JSON.stringify({ ok: false, error: "Invalid or expired token." }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: roleRow } = await admin
+      .from("app_roles")
+      .select("role")
+      .eq("user_id", callerData.user.id)
+      .maybeSingle();
+    if (roleRow?.role !== "admin") {
+      return new Response(JSON.stringify({ ok: false, error: "Admin access required." }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const payload = (await request.json()) as NotifyPayload;

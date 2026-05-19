@@ -5,7 +5,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://maxcren.com",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -15,6 +15,28 @@ if (!supabaseUrl || !serviceRoleKey) {
 }
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
+
+// ---------------------------------------------------------------------------
+// IP-based rate limiting (in-memory, per Deno worker instance).
+// Limits unauthenticated callers to 10 submissions per IP per minute.
+// ---------------------------------------------------------------------------
+const ipHits = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipHits.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    ipHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return false;
+  }
+  entry.count++;
+  return true;
+}
 const SUPPORTED_KINDS = new Set(["issue", "idea"]);
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
@@ -61,6 +83,17 @@ Deno.serve(async (request) => {
 
   if (request.method !== "POST") {
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+  }
+
+  // Rate-limit by source IP (effective within a single Deno worker instance).
+  const clientIp = (
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-real-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  ).trim();
+  if (!checkRateLimit(clientIp)) {
+    return jsonResponse({ ok: false, error: "Too many requests. Please wait a moment and try again." }, 429);
   }
 
   let payload;
