@@ -327,12 +327,9 @@
       border-color: rgba(255, 110, 124, 0.32);
     }
 
-    .payment-element-shell {
-      min-height: 220px;
-      padding: 1rem;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .checkout-redirect-shell {
+      min-height: 80px;
+      padding: 1rem 0;
     }
 
     .payment-element-status {
@@ -520,16 +517,17 @@
           <button class="button ghost" id="payment-refresh-btn" type="button" data-key="payment.btn_refresh">Refresh status</button>
         </div>
 
-        <div class="payment-element-shell">
-          <p class="payment-element-status" id="payment-element-status" data-key="payment.element_loading">Loading secure payment form...</p>
-          <div id="payment-element"></div>
+        <div class="checkout-redirect-shell" id="checkout-redirect-shell">
+          <p class="payment-element-status" id="payment-element-status" data-key="payment.element_loading">Preparing your secure checkout...</p>
         </div>
 
-        <p class="payment-note"><strong data-key="payment.note_strong">Secure payment:</strong> <span data-key="payment.note_text">card details go directly to Stripe through Elements. Maxcren does not receive raw card numbers.</span></p>
+        <p class="payment-note"><strong data-key="payment.note_strong">Secure payment:</strong> <span data-key="payment.note_text">you will be taken to Stripe's hosted checkout page. Maxcren never sees your card details.</span></p>
 
         <div class="payment-actions">
           <button class="button danger" id="cancel-draft-btn" type="button" data-key="payment.btn_cancel_draft">Cancel draft</button>
-          <button class="button primary" id="submit-payment-btn" type="button" disabled data-key="payment.btn_submit_payment">Submit payment</button>
+          <button class="button primary" id="submit-payment-btn" type="button" disabled data-key="payment.btn_submit_payment">
+            Pay with Stripe
+          </button>
         </div>
 
         <div class="payment-fallback-actions" id="payment-fallback-actions" hidden>
@@ -543,7 +541,6 @@
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
   <script src="js/feedback-core.js"></script>
-  <script src="https://js.stripe.com/v3/"></script>
   <script type="module" src="js/payment-page.js"></script>
 </body>
 </html>
