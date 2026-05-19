@@ -331,6 +331,16 @@ export async function getProfile(userId) {
       .maybeSingle());
   }
 
+  if (error && isMissingProfileColumnError(error, "marketing_emails")) {
+    const coreSelect = "id, created_at, username, full_name, preferred_contact, notify_by_email";
+    ({ data, error } = await supabase
+      .from("profiles")
+      .select(coreSelect)
+      .eq("id", userId)
+      .maybeSingle());
+    if (data) data = { ...data, marketing_emails: false };
+  }
+
   if (error) throw error;
 
   if (data) {

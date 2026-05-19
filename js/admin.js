@@ -929,6 +929,7 @@ function renderRequests(items) {
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
       const requestId = Number(select.dataset.requestId);
+      const previousValue = select.value;
       try {
         await window.updateStatus(requestId, select.value);
         const statusLabel = formatStatusLabel(select.value).toLowerCase();
@@ -948,6 +949,7 @@ function renderRequests(items) {
         );
         await loadRequestsAndNotifications();
       } catch (error) {
+        select.value = previousValue;
         setFeedback(error.message || "Unable to update status.", {
           isError: true,
           reportContext: buildNotificationReportContext({ request_id: requestId, status: select.value, type: "status_update" }, {

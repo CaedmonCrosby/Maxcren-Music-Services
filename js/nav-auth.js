@@ -201,7 +201,7 @@ async function initNavAuth() {
     setManageLink(session);
     setLogoutVisibility(session);
     setAccountTooltip(session);
-    setAdminLinkVisibility(session);
+    setAdminLinkVisibility(session).catch(console.error);
     if (!session) closeDropdown();
   });
 }

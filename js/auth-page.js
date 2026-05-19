@@ -571,6 +571,7 @@ async function handleMfaChallenge(event) {
     if (verifyError) throw verifyError;
 
     setMessage(mfaSuccess, "Verification successful. Redirecting...");
+    autoRedirectSuppressed = false;
     await redirectToNextPath(await getSession());
   } catch (error) {
     setMessage(mfaError, error.message || "Two-factor verification failed. Please try again.");
@@ -616,6 +617,7 @@ async function handleBackupCodeChallenge() {
     if (markError) throw markError;
 
     setMessage(mfaSuccess, "Backup code accepted. Redirecting...");
+    autoRedirectSuppressed = false;
     await redirectToNextPath(await getSession());
   } catch (error) {
     setMessage(mfaError, error.message || "Backup code verification failed. Please try again.");
@@ -668,7 +670,8 @@ async function handleResetPassword(event) {
     await updateUserPassword(newPassword);
     setMessage(resetSuccess, "Password updated successfully. Redirecting to login\u2026");
     resetPasswordForm.reset();
-    setTimeout(() => { window.location.href = "/auth"; }, 1500);
+    const resetRedirectTimer = setTimeout(() => { window.location.href = "/auth"; }, 1500);
+    window.addEventListener("pagehide", () => clearTimeout(resetRedirectTimer), { once: true });
   } catch (error) {
     setMessage(resetError, error.message || "Unable to update password. Please try again.");
   } finally {
@@ -835,6 +838,7 @@ function init() {
     button.addEventListener('click', function() {
       const targetId = this.dataset.target;
       const input = document.getElementById(targetId);
+      if (!input) return;
       if (input.type === 'password') {
         input.type = 'text';
         this.innerHTML = '<i class="fas fa-eye-slash"></i>';
