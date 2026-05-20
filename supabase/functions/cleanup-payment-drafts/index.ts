@@ -84,20 +84,27 @@ Deno.serve(async (request: Request) => {
     let deletedAttachments = 0;
 
     for (const requestRow of pendingDrafts || []) {
-      const expiresAt = getDraftExpiryIso(requestRow, holdHours);
-      if (!isDraftExpired({ ...requestRow, payment_expires_at: expiresAt })) {
-        continue;
-      }
+      try {
+        const expiresAt = getDraftExpiryIso(requestRow, holdHours);
+        if (!isDraftExpired({ ...requestRow, payment_expires_at: expiresAt })) {
+          continue;
+        }
 
-      const paymentIntentState = await inspectPaymentIntent(String(requestRow.payment_intent_id || ""));
-      if (paymentIntentState.succeeded) {
-        skippedPaidDrafts += 1;
-        continue;
-      }
+        const paymentIntentState = await inspectPaymentIntent(String(requestRow.payment_intent_id || ""));
+        if (paymentIntentState.succeeded) {
+          skippedPaidDrafts += 1;
+          continue;
+        }
 
-      const cleanupResult = await archiveAndDeletePaymentDraft(admin, requestRow, "expired_after_hold_window");
-      cleanedDrafts += 1;
-      deletedAttachments += Number(cleanupResult.deleted_attachment_count || 0);
+        const cleanupResult = await archiveAndDeletePaymentDraft(admin, requestRow, "expired_after_hold_window");
+        cleanedDrafts += 1;
+        deletedAttachments += Number(cleanupResult.deleted_attachment_count || 0);
+      } catch (draftError) {
+        console.error("cleanup-payment-drafts: failed to process draft, skipping.", {
+          requestId: requestRow.id,
+          error: draftError instanceof Error ? draftError.message : draftError,
+        });
+      }
     }
 
     return jsonResponse({

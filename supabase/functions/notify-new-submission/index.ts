@@ -20,7 +20,11 @@ const corsHeaders = {
 };
 
 if (!supabaseUrl || !serviceRoleKey) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
+  console.error("notify-new-submission: missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY.");
+}
+
+if (!resendApiKey) {
+  console.error("notify-new-submission: RESEND_API_KEY is not set — email delivery will be silently skipped. Set the secret and redeploy.");
 }
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
@@ -63,7 +67,7 @@ function buildBrandedEmail(contentHtml: string) {
 // Custom email sending function using Resend
 async function sendEmail(to: string, subject: string, html: string) {
   if (!resendApiKey) {
-    console.warn("No RESEND_API_KEY configured, skipping email send");
+    console.error("notify-new-submission: RESEND_API_KEY is not configured — skipping email send.");
     return { success: false, error: "No API key" };
   }
 
@@ -129,6 +133,17 @@ Deno.serve(async (request: Request) => {
 
     if (request.method !== "POST") {
       return new Response("Method not allowed", { status: 405, headers: corsHeaders });
+    }
+
+    // Internal-only endpoint: require the service-role key as the bearer token.
+    // The anon key is intentionally public, so CORS alone is insufficient.
+    const authHeader = request.headers.get("Authorization") || "";
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
+    if (!bearerToken || bearerToken !== serviceRoleKey) {
+      return new Response(JSON.stringify({ error: "Unauthorized." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const payload = (await request.json()) as NewSubmissionPayload;

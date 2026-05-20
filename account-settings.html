@@ -1067,54 +1067,6 @@
     }
   </style>
   <script src="js/theme-loader.js"></script>
-  <script>
-    (function () {
-      try {
-        const stored = JSON.parse(localStorage.getItem("DISABLED-old-inline") || "null");
-        if (!stored?.theme) return;
-
-        const root = document.documentElement;
-        root.dataset.theme = stored.theme;
-
-        if (stored.theme !== "custom" || !stored.custom) return;
-
-        const hexToRgb = (hex) => {
-          const sanitized = String(hex || "").replace("#", "").trim();
-          if (sanitized.length !== 6) return null;
-          const value = Number.parseInt(sanitized, 16);
-          if (Number.isNaN(value)) return null;
-          return {
-            r: (value >> 16) & 255,
-            g: (value >> 8) & 255,
-            b: value & 255,
-          };
-        };
-
-        const rgbaFromHex = (hex, alpha) => {
-          const rgb = hexToRgb(hex);
-          if (!rgb) return `rgba(88, 208, 255, ${alpha})`;
-          return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
-        };
-
-        const accent = stored.custom.accent || "#58d0ff";
-        const glow = stored.custom.glow || "#50f4d2";
-        const panel = stored.custom.panel || "#162236";
-
-        root.style.setProperty("--accent", accent);
-        root.style.setProperty("--accent-soft", rgbaFromHex(accent, 0.16));
-        root.style.setProperty("--border", rgbaFromHex(accent, 0.18));
-        root.style.setProperty("--panel", rgbaFromHex(panel, 0.9));
-        root.style.setProperty("--panel-soft", rgbaFromHex(panel, 0.94));
-        root.style.setProperty("--panel-elevated", rgbaFromHex(panel, 0.98));
-        root.style.setProperty("--bg-accent-1", rgbaFromHex(glow, 0.22));
-        root.style.setProperty("--bg-accent-2", rgbaFromHex(accent, 0.16));
-        root.style.setProperty("--topbar-bg", rgbaFromHex(panel, 0.82));
-        root.style.setProperty("--stat-bg", rgbaFromHex(accent, 0.08));
-      } catch {
-        // no-op
-      }
-    })();
-  </script>
 </head>
 <body>
   <header class="topbar">
@@ -1779,19 +1731,10 @@
 
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
+  <script src="js/vendor/supabase-js.umd.min.js"></script>
   <script src="js/feedback-core.js"></script>
   <script type="module" src="js/account-settings.js"></script>
-<script>
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    const focused = document.activeElement;
-    if (focused && focused.type === 'checkbox' && focused.checked) {
-      focused.checked = false;
-      e.preventDefault();
-    }
-  }
-});
-</script>
+<script src="js/checkbox-escape.js"></script>
 
 <!-- Donate Modal -->
 <div id="donate-modal" class="modal" style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.8);">
@@ -1834,55 +1777,6 @@ document.addEventListener('keydown', function(e) {
   </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const donateBtn = document.getElementById('donate-btn');
-  const modal = document.getElementById('donate-modal');
-  const closeBtn = modal.querySelector('.close');
-  const widget = modal.querySelector('.gfm-embed');
-
-  function ensureDonateWidget() {
-    if (!widget || widget.dataset.loaded === 'true') {
-      return;
-    }
-
-    const existingScript = document.getElementById('gofundme-embed-script');
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'gofundme-embed-script';
-      script.src = 'https://www.gofundme.com/static/js/embed.js';
-      script.async = true;
-      document.body.appendChild(script);
-    }
-
-    widget.dataset.loaded = 'true';
-  }
-
-  function closeDonateModal() {
-    modal.style.display = 'none';
-  }
-
-  donateBtn.addEventListener('click', function() {
-    modal.style.display = 'block';
-    ensureDonateWidget();
-  });
-
-  closeBtn.addEventListener('click', function() {
-    closeDonateModal();
-  });
-
-  window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      closeDonateModal();
-    }
-  });
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && modal.style.display === 'block') {
-      closeDonateModal();
-    }
-  });
-});
-</script>
+<script src="js/donate-modal.js"></script>
 </body>
 </html>

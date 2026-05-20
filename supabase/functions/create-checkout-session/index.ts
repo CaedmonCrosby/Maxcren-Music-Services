@@ -641,6 +641,39 @@ async function tryReuseExistingSession(
   }
 }
 
+// ─── Rate Limiting ─────────────────────────────────────────────────────────
+// 5 checkout-session requests per user per 5 minutes.
+const RL_MAX = 5;
+const RL_WINDOW_MS = 300_000;
+let _kv: Deno.Kv | null = null;
+try { _kv = await Deno.openKv(); } catch { /* KV unavailable */ }
+const _userHits = new Map<string, { count: number; resetAt: number }>();
+async function checkRateLimit(userId: string): Promise<boolean> {
+  if (_kv) {
+    const key = ["rl_ccs", userId];
+    for (let i = 0; i < 5; i++) {
+      const entry = await _kv.get<{ count: number; resetAt: number }>(key);
+      const now = Date.now();
+      let next: { count: number; resetAt: number };
+      if (!entry.value || now >= entry.value.resetAt) {
+        next = { count: 1, resetAt: now + RL_WINDOW_MS };
+      } else {
+        if (entry.value.count >= RL_MAX) return false;
+        next = { count: entry.value.count + 1, resetAt: entry.value.resetAt };
+      }
+      const result = await _kv.atomic().check(entry).set(key, next).commit();
+      if (result.ok) return true;
+    }
+    return true;
+  }
+  const now = Date.now();
+  const entry = _userHits.get(userId);
+  if (!entry || now >= entry.resetAt) { _userHits.set(userId, { count: 1, resetAt: now + RL_WINDOW_MS }); return true; }
+  if (entry.count >= RL_MAX) return false;
+  entry.count++;
+  return true;
+}
+
 // ─── Deno.serve ──────────────────────────────────────────────────────────────
 
 Deno.serve(async (request: Request) => {
@@ -669,6 +702,11 @@ Deno.serve(async (request: Request) => {
     }
 
     const user = userData.user;
+
+    if (!(await checkRateLimit(user.id))) {
+      return jsonResponse({ error: "Too many requests. Please try again in a few minutes." }, 429);
+    }
+
     const payload = (await request.json().catch(() => ({}))) as SessionPayload;
     const requestId = Number(payload?.request_id || 0);
     if (!requestId) {

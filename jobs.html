@@ -199,7 +199,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     :root {
       --bg: #0f0f0f;
@@ -1128,46 +1128,12 @@
     </div>
   </footer>
 
-  <script>
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        document.getElementById('feedbackModal')?.classList.remove('active');
-      }
-    });
-
-    window.addEventListener('scroll', () => {
-      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
-    });
-
-    const accountBtn = document.getElementById('account-btn');
-    const accountDropdown = document.getElementById('account-dropdown');
-    if (accountBtn && accountDropdown) {
-      accountBtn.addEventListener('click', () => {
-        accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
-      });
-    }
-
-    document.addEventListener('click', (event) => {
-      if (!event.target.closest('#account-btn') && !event.target.closest('#account-dropdown')) {
-        if (accountDropdown) accountDropdown.style.display = 'none';
-      }
-    });
-
-  </script>
+<script src="js/page-interactions.js"></script>
   <script src="js/public-language.js"></script>
   <script src="js/public-nav.js"></script>
-  <script>
-    document.getElementById('feedbackModal')?.addEventListener('click', function(event) {
-      if (event.target === this) this.classList.remove('active');
-    });
-
-    document.getElementById('footer-feedback')?.addEventListener('click', function(event) {
-      event.preventDefault();
-      document.getElementById('feedbackModal').classList.add('active');
-    });
-  </script>
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
+  <script src="js/vendor/supabase-js.umd.min.js"></script>
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
   <script src="js/mobile-optimizations.js"></script>
@@ -1217,55 +1183,6 @@
   </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const donateBtn = document.getElementById('donate-btn');
-  const modal = document.getElementById('donate-modal');
-  const closeBtn = modal.querySelector('.close');
-  const widget = modal.querySelector('.gfm-embed');
-
-  function ensureDonateWidget() {
-    if (!widget || widget.dataset.loaded === 'true') {
-      return;
-    }
-
-    const existingScript = document.getElementById('gofundme-embed-script');
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'gofundme-embed-script';
-      script.src = 'https://www.gofundme.com/static/js/embed.js';
-      script.async = true;
-      document.body.appendChild(script);
-    }
-
-    widget.dataset.loaded = 'true';
-  }
-
-  function closeDonateModal() {
-    modal.style.display = 'none';
-  }
-
-  donateBtn.addEventListener('click', function() {
-    modal.style.display = 'block';
-    ensureDonateWidget();
-  });
-
-  closeBtn.addEventListener('click', function() {
-    closeDonateModal();
-  });
-
-  window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      closeDonateModal();
-    }
-  });
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && modal.style.display === 'block') {
-      closeDonateModal();
-    }
-  });
-});
-</script>
+<script src="js/donate-modal.js"></script>
 </body>
 </html>

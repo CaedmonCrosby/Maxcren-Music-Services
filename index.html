@@ -197,7 +197,7 @@
   
   
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     :root {
@@ -1603,216 +1603,17 @@
 </footer>
 
 <script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
-<script>
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      document.getElementById('feedbackModal')?.classList.remove('active');
-      document.body.classList.remove('modal-open');
-    }
-  });
-
-  // Click outside modal to close
-  document.addEventListener('click', (event) => {
-    const feedbackModal = document.getElementById('feedbackModal');
-    if (feedbackModal && feedbackModal.classList.contains('active') && event.target === feedbackModal) {
-      feedbackModal.classList.remove('active');
-      document.body.classList.remove('modal-open');
-    }
-  });
-
-  window.addEventListener('scroll', () => {
-    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
-  });
-</script>
+<script src="js/page-interactions.js"></script>
 <script src="js/public-language.js"></script>
 <script src="js/public-nav.js"></script>
-<script>
-
-
-const translations = window.translations = {
-  en: {
-    hero_h1: "Maxcren Music Services",
-    hero_p: "Human mastering, fixed-price mix finishing, and copyright support organized as one release-ready workflow for independent artists.",
-    btn_submit: "Submit for Mastering",
-    btn_about: "About us",
-    account_btn: "Account",
-    upload_h2: "Upload Your Track",
-    feedback_btn: "Feedback",
-    nav_home: "Home",
-    nav_submit: "Mixing/Mastering",
-    nav_why: "About us",
-    nav_copyright: "Copyright Registration",
-    feedback_title: "Submit Feedback",
-    feedback_placeholder: "Share your thoughts, suggestions, or experience...",
-    btn_send_feedback: "Send Feedback",
-    policy_btn: "View Submission Policy",
-    beta_text: "This site is still in its beta version and is being tested. Expect possible bugs or layout issues – please report them using the Feedback button if you notice anything.",
-    footer_help: "Help & Support",
-    footer_legal: "Legal",
-    footer_company: "Company",
-    footer_services: "Services",
-    footer_contact_support: "Contact Support",
-    footer_faq: "FAQ",
-    footer_privacy: "Privacy Policy",
-    footer_about: "About Maxcren",
-    footer_contact: "Contact",
-    footer_mixing: "Audio Mixing & Mastering",
-    footer_copyright_service: "Copyright Registration",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility."
-  },
-  fr: {
-    hero_h1: "Maxcren Music Services",
-    hero_p: "Mastering humain, finitions de mixage à prix fixe et aide au copyright organisés en un workflow de sortie pour les artistes indépendants.",
-    btn_submit: "Soumettre pour Mastering",
-    btn_about: "À propos de nous",
-    account_btn: "Compte",
-    upload_h2: "Téléchargez votre piste",
-    feedback_btn: "Commentaires",
-    nav_home: "Accueil",
-    nav_submit: "Soumettre pour Mastering",
-    nav_why: "À propos de nous",
-    nav_copyright: "Enregistrement de droits d'auteur",
-    feedback_title: "Envoyer un commentaire",
-    feedback_placeholder: "Partagez vos pensées, suggestions ou expérience...",
-    btn_send_feedback: "Envoyer le commentaire",
-    policy_btn: "Voir la politique de soumission",
-    beta_text: "Ce site est encore en version bêta et est en cours de test. Attendez-vous à des bugs ou problèmes de mise en page – veuillez les signaler avec le bouton Commentaires si vous en remarquez.",
-    footer_help: "Aide & Support",
-    footer_legal: "Légal",
-    footer_company: "Entreprise",
-    footer_services: "Services",
-    footer_contact_support: "Contact Support",
-    footer_faq: "FAQ",
-    footer_privacy: "Politique de confidentialité",
-    footer_about: "À propos de Maxcren",
-    footer_contact: "Contact",
-    footer_mixing: "Mixage & Mastering Audio",
-    footer_copyright_service: "Enregistrement de droits d'auteur",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering professionnel, mixage à prix fixe et aide au copyright avec tarification claire et révisions flexibles."
-  },
-  es: {
-    hero_h1: "Maxcren Music Services",
-    hero_p: "Mastering humano, acabado de mezcla a precio fijo y apoyo de copyright organizados como un solo flujo de lanzamiento para artistas independientes.",
-    btn_submit: "Enviar para Mastering",
-    btn_about: "Sobre nosotros",
-    account_btn: "Cuenta",
-    upload_h2: "Subir tu pista",
-    feedback_btn: "Comentarios",
-    nav_home: "Inicio",
-    nav_submit: "Enviar para Mastering",
-    nav_why: "Sobre nosotros",
-    nav_copyright: "Registro de derechos de autor",
-    feedback_title: "Enviar comentarios",
-    feedback_placeholder: "Comparte tus pensamientos, sugerencias o experiencia...",
-    btn_send_feedback: "Enviar comentarios",
-    policy_btn: "Ver política de envío",
-    beta_text: "Este sitio aún está en su versión beta y se está probando. Espera posibles errores o problemas de diseño – repórtalos usando el botón Comentarios si notas algo.",
-    footer_help: "Ayuda y Soporte",
-    footer_legal: "Legal",
-    footer_company: "Empresa",
-    footer_services: "Servicios",
-    footer_contact_support: "Contacto de Soporte",
-    footer_faq: "Preguntas Frecuentes",
-    footer_privacy: "Política de Privacidad",
-    footer_about: "Sobre Maxcren",
-    footer_contact: "Contacto",
-    footer_mixing: "Mezcla y Mastering de Audio",
-    footer_copyright_service: "Registro de derechos de autor",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering profesional, acabado de mezcla a precio fijo y apoyo de copyright con precios claros y flexibilidad en revisiones."
-  },
-  de: {
-    hero_h1: "Maxcren Music Services",
-    hero_p: "Humanes Mastering, Mix-Finishing zum Festpreis und Copyright-Unterstützung in einem release-fertigen Workflow für unabhängige Artists.",
-    btn_submit: "Für Mastering einreichen",
-    btn_about: "Über uns",
-    account_btn: "Konto",
-    upload_h2: "Deinen Track hochladen",
-    feedback_btn: "Rückmeldung",
-    nav_home: "Startseite",
-    nav_submit: "Für Mastering einreichen",
-    nav_why: "Über uns",
-    nav_copyright: "Copyright-Registrierung",
-    feedback_title: "Feedback senden",
-    feedback_placeholder: "Teile deine Gedanken, Vorschläge oder Erfahrungen...",
-    btn_send_feedback: "Feedback senden",
-    policy_btn: "Einreichungsrichtlinien ansehen",
-    beta_text: "Diese Seite ist noch in der Beta-Version und wird getestet. Erwarte mögliche Fehler oder Layout-Probleme – melde sie bitte über den Feedback-Button, wenn du etwas bemerkst.",
-    footer_help: "Hilfe & Support",
-    footer_legal: "Rechtliches",
-    footer_company: "Unternehmen",
-    footer_services: "Dienste",
-    footer_contact_support: "Support kontaktieren",
-    footer_faq: "FAQ",
-    footer_privacy: "Datenschutzrichtlinie",
-    footer_about: "Über Maxcren",
-    footer_contact: "Kontakt",
-    footer_mixing: "Audio Mixing & Mastering",
-    footer_copyright_service: "Copyright-Registrierung",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Professionelles Mastering, Mix-Finishing zum Festpreis und Copyright-Unterstützung mit klarer Preisstruktur und flexiblen Revisionen."
-  },
-  it: {
-    hero_h1: "Maxcren Music Services",
-    hero_p: "Mastering umano, finalizzazione del mix a prezzo fisso e supporto copyright organizzati in un unico flusso di pubblicazione per artisti indipendenti.",
-    btn_submit: "Invia per Mastering",
-    btn_about: "Chi siamo",
-    account_btn: "Account",
-    upload_h2: "Carica la tua traccia",
-    feedback_btn: "Feedback",
-    nav_home: "Home",
-    nav_submit: "Invia per Mastering",
-    nav_why: "Chi siamo",
-    nav_copyright: "Registrazione del copyright",
-    feedback_title: "Invia feedback",
-    feedback_placeholder: "Condividi pensieri, suggerimenti o esperienze...",
-    btn_send_feedback: "Invia feedback",
-    policy_btn: "Visualizza politica di invio",
-    beta_text: "Questo sito è ancora in versione beta e in fase di test. Aspettati possibili bug o problemi di layout – segnalali usando il pulsante Feedback se noti qualcosa.",
-    footer_help: "Aiuto & Supporto",
-    footer_legal: "Legale",
-    footer_company: "Azienda",
-    footer_services: "Servizi",
-    footer_contact_support: "Contatta il Supporto",
-    footer_faq: "FAQ",
-    footer_privacy: "Politica sulla Privacy",
-    footer_about: "Chi è Maxcren",
-    footer_contact: "Contatto",
-    footer_mixing: "Mixaggio & Mastering Audio",
-    footer_copyright_service: "Registrazione del copyright",
-    footer_copyright: "© 2026 Maxcren Music Services. All rights reserved.",
-    footer_tagline: "Mastering professionale, finalizzazione del mix a prezzo fisso e supporto copyright con prezzi chiari e revisioni flessibili."
-  }
-};
-
-document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
-  e.preventDefault();
-  document.getElementById('feedbackModal').classList.add('active');
-});
-</script>
+<script src="js/page-translations/index.js"></script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/vendor/supabase-js.umd.min.js"></script>
 <script src="js/feedback-core.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
-<script type="module">
-import { getSession } from "./js/supabase-client.js";
-
-const preview = document.getElementById("dashboard-preview");
-if (preview) {
-  getSession()
-    .then((session) => {
-      if (session) {
-        preview.classList.add("active");
-      }
-    })
-    .catch(() => {
-      preview.classList.remove("active");
-    });
-}
-</script>
+<script type="module" src="js/index-page.js"></script>
 <script type="module" src="js/nav-auth.js"></script>
 <script type="module" src="js/footer-newsletter.js"></script>
 <script src="js/footer-feedback.js"></script>
@@ -1824,17 +1625,7 @@ if (preview) {
   <textarea name="message"></textarea>
 </form>
 
-<script>
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    const focused = document.activeElement;
-    if (focused && focused.type === 'checkbox' && focused.checked) {
-      focused.checked = false;
-      e.preventDefault();
-    }
-  }
-});
-</script>
+<script src="js/checkbox-escape.js"></script>
 
 <!-- Donate Modal -->
 <div id="donate-modal" class="modal" style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.8);">
@@ -1877,68 +1668,7 @@ document.addEventListener('keydown', function(e) {
   </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const donateBtn = document.getElementById('donate-btn');
-  const modal = document.getElementById('donate-modal');
-  const closeBtn = modal.querySelector('.close');
-  const widget = modal.querySelector('.gfm-embed');
-  const audioProofPlayers = Array.from(document.querySelectorAll('.audio-proof audio'));
-
-  audioProofPlayers.forEach(function(player) {
-    player.addEventListener('play', function() {
-      audioProofPlayers.forEach(function(otherPlayer) {
-        if (otherPlayer !== player && !otherPlayer.paused) {
-          otherPlayer.pause();
-        }
-      });
-    });
-  });
-
-  function ensureDonateWidget() {
-    if (!widget || widget.dataset.loaded === 'true') {
-      return;
-    }
-
-    const existingScript = document.getElementById('gofundme-embed-script');
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'gofundme-embed-script';
-      script.src = 'https://www.gofundme.com/static/js/embed.js';
-      script.async = true;
-      document.body.appendChild(script);
-    }
-
-    widget.dataset.loaded = 'true';
-  }
-
-  function closeDonateModal() {
-    modal.style.display = 'none';
-  }
-
-  donateBtn.addEventListener('click', function(event) {
-    event.preventDefault();
-    modal.style.display = 'block';
-    ensureDonateWidget();
-  });
-
-  closeBtn.addEventListener('click', function() {
-    closeDonateModal();
-  });
-
-  window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      closeDonateModal();
-    }
-  });
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && modal.style.display === 'block') {
-      closeDonateModal();
-    }
-  });
-});
-</script>
+<script src="js/donate-modal.js"></script>
 
 </body>
 </html>

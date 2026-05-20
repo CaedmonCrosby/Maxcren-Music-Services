@@ -11,11 +11,10 @@
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://esm.sh">
   <link rel="modulepreload" href="js/supabase-client.js">
   <link rel="modulepreload" href="js/auth-page.js">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous">
   <link rel="stylesheet" href="footer-fonts.css">
   <style>
     :root {
@@ -521,16 +520,10 @@
 
   <script src="env.js"></script>
   <script src="js/supabase-env.js"></script>
+  <script src="js/vendor/supabase-js.umd.min.js"></script>
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
-  <script>
-    // Handle referral parameter
-    const urlParams = new URLSearchParams(window.location.search);
-    const refCode = urlParams.get('ref');
-    if (refCode) {
-      localStorage.setItem('referralCode', refCode);
-    }
-  </script>
+<script src="js/referral-capture.js"></script>
   <script type="module" src="js/auth-page.js"></script>
 
 <!-- Donate Modal -->
@@ -574,55 +567,6 @@
   </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const donateBtn = document.getElementById('donate-btn');
-  const modal = document.getElementById('donate-modal');
-  const closeBtn = modal.querySelector('.close');
-  const widget = modal.querySelector('.gfm-embed');
-
-  function ensureDonateWidget() {
-    if (!widget || widget.dataset.loaded === 'true') {
-      return;
-    }
-
-    const existingScript = document.getElementById('gofundme-embed-script');
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'gofundme-embed-script';
-      script.src = 'https://www.gofundme.com/static/js/embed.js';
-      script.async = true;
-      document.body.appendChild(script);
-    }
-
-    widget.dataset.loaded = 'true';
-  }
-
-  function closeDonateModal() {
-    modal.style.display = 'none';
-  }
-
-  donateBtn.addEventListener('click', function() {
-    modal.style.display = 'block';
-    ensureDonateWidget();
-  });
-
-  closeBtn.addEventListener('click', function() {
-    closeDonateModal();
-  });
-
-  window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      closeDonateModal();
-    }
-  });
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && modal.style.display === 'block') {
-      closeDonateModal();
-    }
-  });
-});
-</script>
+<script src="js/donate-modal.js"></script>
 </body>
 </html>

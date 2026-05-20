@@ -30,7 +30,11 @@ const corsHeaders = {
 };
 
 if (!supabaseUrl || !serviceRoleKey) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
+  console.error("send-payment-reminder: missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY.");
+}
+
+if (!resendApiKey) {
+  console.error("send-payment-reminder: RESEND_API_KEY is not set — payment reminder emails will not send. Set the secret and redeploy.");
 }
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
@@ -128,7 +132,7 @@ Deno.serve(async (request: Request) => {
   if (!resendApiKey) {
     return new Response(
       JSON.stringify({ ok: false, error: "RESEND_API_KEY is not configured." }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 

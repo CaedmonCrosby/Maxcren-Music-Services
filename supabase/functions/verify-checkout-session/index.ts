@@ -19,6 +19,13 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
 
+if (!supabaseUrl || !serviceRoleKey) {
+  console.error("verify-checkout-session: missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY.");
+}
+if (!stripeSecretKey) {
+  console.error("verify-checkout-session: STRIPE_SECRET_KEY is not set — payment verification will fail for all requests.");
+}
+
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
@@ -69,26 +76,36 @@ async function awardReferralCommission(userId: string, amountReceivedCents: numb
       service_amount: serviceAmount,
     });
     if (error) {
-      console.warn("Unable to award referral commission after checkout finalization.", error);
+      console.error("verify-checkout-session: unable to award referral commission.", { userId, serviceAmount, error });
     }
   } catch (error) {
-    console.warn("Unexpected referral commission failure.", error);
+    console.error("verify-checkout-session: unexpected referral commission failure.", { userId, serviceAmount, error });
   }
 }
 
-async function triggerNotification(requestId: number) {
-  const response = await fetch(`${supabaseUrl}/functions/v1/notify-new-submission`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${serviceRoleKey}`,
-    },
-    body: JSON.stringify({ request_id: requestId }),
-  });
+const NOTIFICATION_TIMEOUT_MS = 30_000;
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || "Unable to trigger submission notification.");
+async function triggerNotification(requestId: number) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), NOTIFICATION_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(`${supabaseUrl}/functions/v1/notify-new-submission`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${serviceRoleKey}`,
+      },
+      body: JSON.stringify({ request_id: requestId }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || "Unable to trigger submission notification.");
+    }
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

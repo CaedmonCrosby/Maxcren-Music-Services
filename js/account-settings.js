@@ -279,7 +279,7 @@ function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
   if (manageSubscriptionBtn) {
     manageSubscriptionBtn.textContent = snapshot.active
       ? "Manage Pro Plan"
-      : (snapshot.customerExists ? "Restart Pro" : "Upgrade to Pro");
+      : "Upgrade to Pro";
   }
 
   if (billingOpenBtn) {

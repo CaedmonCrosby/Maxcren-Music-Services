@@ -1,3 +1,4 @@
+/home / 301
 /index / 301
 /index.html / 301
 /about.html /about 301
@@ -13,6 +14,21 @@
 /account-settings.html /account-settings 301
 /admin.html /admin 301
 /auth.html /auth 301
+
+# Block sensitive source files from public access
+/supabase/* 404!
+/netlify/* 404!
+/wrangler.jsonc 404!
+/server.js 404!
+/package.json 404!
+/GROK_INTEGRATION_PLAN.md 404!
+/PLUGIN_PLAN.md 404!
+/SIMPLE_SETUP.md 404!
+/SUPABASE_SETUP.md 404!
+/README.md 404!
+/LICENSE 404!
+/.env 404!
+/.env.* 404!
 
 /about /about.html 200
 /copyright /copyright.html 200

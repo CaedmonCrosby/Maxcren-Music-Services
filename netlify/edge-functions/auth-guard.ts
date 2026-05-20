@@ -29,9 +29,11 @@ function hasValidExpiry(token: string): boolean {
     const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
     const payload = JSON.parse(atob(padded));
 
-    // Only check expiry here. The live /auth/v1/user call below is the
-    // authoritative validity check; the iss field is not checked because any
-    // mismatch (e.g. env var differences) would silently block every login.
+    // Only check expiry here. JWT signature is not verified at this layer —
+    // Supabase RLS is the authoritative security boundary. Checking only
+    // expiry avoids locking out valid users during transient Supabase outages.
+    // The iss field is not checked because env var differences could silently
+    // block every login.
     return typeof payload.exp === "number" &&
       payload.exp > Math.floor(Date.now() / 1000);
   } catch {

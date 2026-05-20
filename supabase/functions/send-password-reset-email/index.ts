@@ -14,6 +14,54 @@ const corsHeaders = {
 };
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
+
+// ---------------------------------------------------------------------------
+// IP-based rate limiting: 5 password-reset requests per IP per 60 s.
+// Uses Deno KV for cross-instance consistency; falls back to per-instance Map.
+// ---------------------------------------------------------------------------
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+let _kv: Deno.Kv | null = null;
+try {
+  _kv = await Deno.openKv();
+} catch {
+  // Deno KV unavailable — fall back to per-instance in-memory limiting.
+}
+
+const _ipHits = new Map<string, { count: number; resetAt: number }>();
+
+async function checkRateLimit(ip: string): Promise<boolean> {
+  if (_kv) {
+    const key = ["rl_pwr", ip];
+    for (let i = 0; i < 5; i++) {
+      const entry = await _kv.get<{ count: number; resetAt: number }>(key);
+      const now = Date.now();
+      let next: { count: number; resetAt: number };
+      if (!entry.value || now >= entry.value.resetAt) {
+        next = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
+      } else {
+        if (entry.value.count >= RATE_LIMIT_MAX) return false;
+        next = { count: entry.value.count + 1, resetAt: entry.value.resetAt };
+      }
+      const result = await _kv.atomic().check(entry).set(key, next).commit();
+      if (result.ok) return true;
+      // Atomic check failed — another request raced; retry.
+    }
+    return true; // Allow after exhausted retries rather than blocking a valid user.
+  }
+  // Fallback: in-memory (per-worker, not globally consistent).
+  const now = Date.now();
+  const entry = _ipHits.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    _ipHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) return false;
+  entry.count++;
+  return true;
+}
+
 const allowedOrigins = new Set([
   siteUrl,
   "http://localhost:3000",
@@ -101,6 +149,14 @@ Deno.serve(async (request: Request) => {
 
   if (request.method !== "POST") {
     return jsonResponse({ error: "Method not allowed." }, 405);
+  }
+
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+  if (!await checkRateLimit(clientIp)) {
+    return jsonResponse({ error: "Too many requests. Please wait a moment and try again." }, 429);
   }
 
   if (!supabaseUrl || !serviceRoleKey) {

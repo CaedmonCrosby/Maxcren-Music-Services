@@ -137,7 +137,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     :root {
       --bg: #0f0f0f;
@@ -525,173 +525,12 @@
   </div>
 </footer>
 
-<script>
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      document.getElementById('feedbackModal')?.classList.remove('active');
-    }
-  });
-
-  window.addEventListener('scroll', () => {
-    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
-  });
-
-  document.getElementById('feedbackModal')?.addEventListener('click', function(e) {
-    if (e.target === this) this.classList.remove('active');
-  });
-
-  document.getElementById('footer-feedback')?.addEventListener('click', function(e) {
-    e.preventDefault();
-    document.getElementById('feedbackModal').classList.add('active');
-  });
-
-  const accountBtn = document.getElementById('account-btn');
-  const accountDropdown = document.getElementById('account-dropdown');
-  if (accountBtn && accountDropdown) {
-    accountBtn.addEventListener('click', () => {
-      accountDropdown.style.display = accountDropdown.style.display === 'block' ? 'none' : 'block';
-    });
-  }
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.account-btn') && !e.target.closest('.account-dropdown')) {
-      if (accountDropdown) accountDropdown.style.display = 'none';
-    }
-  });
-
-  const translations = window.translations = {
-    en: {
-      hero_h1: "Maxcren Music Services",
-      nav_home: "Home",
-      nav_submit: "Mixing/Mastering",
-      nav_why: "About us",
-      nav_copyright: "Copyright Registration",
-      beta_text: "This site is still in its beta version and is being tested. Expect possible bugs or layout issues \u2014 please report them using the Feedback button if you notice anything.",
-      feedback_btn: "Feedback",
-      feedback_title: "Submit Feedback",
-      feedback_placeholder: "Share your thoughts, suggestions, or experience...",
-      btn_send_feedback: "Send Feedback",
-      footer_help: "Help & Support",
-      footer_legal: "Legal",
-      footer_company: "Company",
-      footer_services: "Services",
-      contact_support: "Contact Support",
-      faq_btn: "FAQ",
-      footer_privacy: "Privacy Policy",
-      footer_about: "About Maxcren",
-      footer_contact: "Contact",
-      footer_mixing: "Audio Mixing & Mastering",
-      footer_copyright_service: "Copyright Registration",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.",    faq_h1: "FAQ",
-      faq_p1: "This page is currently under development.",
-      faq_p2: "Please check back soon for frequently asked questions about our services.",
-      btn_back: "Back to Home",},
-    fr: {
-      hero_h1: "Maxcren Music Services",
-      nav_home: "Accueil",
-      nav_submit: "Soumettre une piste",
-      nav_why: "\u00c0 propos de nous",
-      beta_text: "Ce site est encore en version b\u00eata et est en cours de test.",
-      feedback_btn: "Commentaires",
-      feedback_title: "Envoyer un commentaire",
-      feedback_placeholder: "Partagez vos pens\u00e9es, suggestions ou exp\u00e9rience...",
-      btn_send_feedback: "Envoyer le commentaire",
-      footer_help: "Aide & Support",
-      footer_legal: "L\u00e9gal",
-      footer_company: "Entreprise",
-      footer_services: "Services",
-      contact_support: "Contact Support",
-      faq_btn: "FAQ",
-      footer_privacy: "Politique de confidentialit\u00e9",
-      footer_about: "\u00c0 propos de Maxcren",
-      footer_contact: "Contact",
-      footer_mixing: "Mixage & Mastering Audio",
-      footer_copyright_service: "Enregistrement de droits d'auteur",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering professionnel, mixage à prix fixe et aide au copyright avec tarification claire et révisions flexibles.",    },
-    es: {
-      hero_h1: "Maxcren Music Services",
-      nav_home: "Inicio",
-      nav_submit: "Enviar pista",
-      nav_why: "Sobre nosotros",
-      beta_text: "Este sitio a\u00fan est\u00e1 en su versi\u00f3n beta.",
-      feedback_btn: "Comentarios",
-      feedback_title: "Enviar comentarios",
-      feedback_placeholder: "Comparte tus pensamientos, sugerencias o experiencia...",
-      btn_send_feedback: "Enviar comentarios",
-      footer_help: "Ayuda y Soporte",
-      footer_legal: "Legal",
-      footer_company: "Empresa",
-      footer_services: "Servicios",
-      contact_support: "Contacto de Soporte",
-      faq_btn: "Preguntas Frecuentes",
-      footer_privacy: "Pol\u00edtica de Privacidad",
-      footer_about: "Sobre Maxcren",
-      footer_contact: "Contacto",
-      footer_mixing: "Mezcla y Mastering de Audio",
-      footer_copyright_service: "Registro de derechos de autor",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering profesional, acabado de mezcla a precio fijo y apoyo de copyright con precios claros y flexibilidad en revisiones.",    faq_h1: "FAQ",
-      faq_p1: "Esta página está actualmente en desarrollo.",
-      faq_p2: "Por favor, vuelva pronto para las preguntas frecuentes sobre nuestros servicios.",
-      btn_back: "Volver al inicio",},
-    de: {
-      hero_h1: "Maxcren Music Services",
-      nav_home: "Startseite",
-      nav_submit: "Track einreichen",
-      nav_why: "\u00dcber uns",
-      beta_text: "Diese Seite ist noch in der Beta-Version und wird getestet.",
-      feedback_btn: "R\u00fcckmeldung",
-      feedback_title: "Feedback senden",
-      feedback_placeholder: "Teile deine Gedanken, Vorschl\u00e4ge oder Erfahrungen...",
-      btn_send_feedback: "Feedback senden",
-      footer_help: "Hilfe & Support",
-      footer_legal: "Rechtliches",
-      footer_company: "Unternehmen",
-      footer_services: "Dienste",
-      contact_support: "Support kontaktieren",
-      faq_btn: "FAQ",
-      footer_privacy: "Datenschutzrichtlinie",
-      footer_about: "\u00dcber Maxcren",
-      footer_contact: "Kontakt",
-      footer_mixing: "Audio Mixing & Mastering",
-      footer_copyright_service: "Copyright-Registrierung",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Professionelles Mastering, Mix-Finishing zum Festpreis und Copyright-Unterstützung mit klarer Preisstruktur und flexiblen Revisionen.",    faq_h1: "FAQ",
-      faq_p1: "Diese Seite befindet sich derzeit in der Entwicklung.",
-      faq_p2: "Bitte schauen Sie bald wieder vorbei für häufig gestellte Fragen zu unseren Dienstleistungen.",
-      btn_back: "Zurück zur Startseite",},
-    it: {
-      hero_h1: "Maxcren Music Services",
-      nav_home: "Home",
-      nav_submit: "Invia traccia",
-      nav_why: "Chi siamo",
-      beta_text: "Questo sito \u00e8 ancora in versione beta e in fase di test.",
-      feedback_btn: "Feedback",
-      feedback_title: "Invia feedback",
-      feedback_placeholder: "Condividi pensieri, suggerimenti o esperienze...",
-      btn_send_feedback: "Invia feedback",
-      footer_help: "Aiuto & Supporto",
-      footer_legal: "Legale",
-      footer_company: "Azienda",
-      footer_services: "Servizi",
-      contact_support: "Contatta il Supporto",
-      faq_btn: "FAQ",
-      footer_privacy: "Politica sulla Privacy",
-      footer_about: "Chi \u00e8 Maxcren",
-      footer_contact: "Contatto",
-      footer_mixing: "Mixaggio & Mastering Audio",
-      footer_copyright_service: "Registrazione del copyright",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering professionale, finalizzazione del mix a prezzo fisso e supporto copyright con prezzi chiari e revisioni flessibili.",    faq_h1: "FAQ",
-      faq_p1: "Questa pagina è attualmente in fase di sviluppo.",
-      faq_p2: "Si prega di tornare presto per le domande frequenti sui nostri servizi.",
-      btn_back: "Torna alla home"
-    }
-  };
-
-</script>
+<script src="js/page-interactions.js"></script>
 <script src="js/public-language.js"></script>
 <script src="js/public-nav.js"></script>
-<script>
-</script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
+<script src="js/vendor/supabase-js.umd.min.js"></script>
 <script src="js/feedback-core.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
@@ -740,55 +579,6 @@
   </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const donateBtn = document.getElementById('donate-btn');
-  const modal = document.getElementById('donate-modal');
-  const closeBtn = modal.querySelector('.close');
-  const widget = modal.querySelector('.gfm-embed');
-
-  function ensureDonateWidget() {
-    if (!widget || widget.dataset.loaded === 'true') {
-      return;
-    }
-
-    const existingScript = document.getElementById('gofundme-embed-script');
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'gofundme-embed-script';
-      script.src = 'https://www.gofundme.com/static/js/embed.js';
-      script.async = true;
-      document.body.appendChild(script);
-    }
-
-    widget.dataset.loaded = 'true';
-  }
-
-  function closeDonateModal() {
-    modal.style.display = 'none';
-  }
-
-  donateBtn.addEventListener('click', function() {
-    modal.style.display = 'block';
-    ensureDonateWidget();
-  });
-
-  closeBtn.addEventListener('click', function() {
-    closeDonateModal();
-  });
-
-  window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      closeDonateModal();
-    }
-  });
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && modal.style.display === 'block') {
-      closeDonateModal();
-    }
-  });
-});
-</script>
+<script src="js/donate-modal.js"></script>
 </body>
 </html>

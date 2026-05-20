@@ -1,0 +1,569 @@
+﻿    const selectedPlanLabel = document.getElementById('selected-plan-label');
+    const selectedPlanCopy = document.getElementById('selected-plan-copy');
+    const selectedPlanBanner = document.getElementById('selected-plan-banner');
+    const intakePlanGrid = document.querySelector('.intake-plan-grid');
+    const trackPackageGuidance = document.getElementById('track-package-guidance');
+    const fileUploadGuidance = document.getElementById('file-upload-guidance');
+    const planButtons = Array.from(document.querySelectorAll('.plan-select'));
+    const planCards = Array.from(document.querySelectorAll('[data-plan-card]'));
+    const trackCountSelect = document.getElementById('track-count');
+    const audioFilesInput = document.getElementById('file-upload');
+    const fullNameInput = document.getElementById('fullname');
+    const bundleCheckbox = document.getElementById('bundle-checkbox');
+    const projectStageSelect = document.getElementById('project-stage');
+    const mixSummaryPlan = document.getElementById('mix-summary-plan');
+    const mixSummaryRelease = document.getElementById('mix-summary-release');
+    const mixSummaryScope = document.getElementById('mix-summary-scope');
+    const mixSummaryFiles = document.getElementById('mix-summary-files');
+    const mixSummaryBundle = document.getElementById('mix-summary-bundle');
+    const mixingProgressBar = document.getElementById('mixing-progress-bar');
+    const mixingStepCopy = document.getElementById('mixing-step-copy');
+    const mixingStepPanels = Array.from(document.querySelectorAll('[data-mixing-step]'));
+    const mixingStepIndicators = Array.from(document.querySelectorAll('[data-mixing-step-indicator]'));
+    const mixingStepTabs = Array.from(document.querySelectorAll('[data-mixing-step-tab]'));
+    const mixingForm = document.querySelector('form[name="mixing-mastering-submission"]');
+    const mixingSubmitButton = mixingForm?.querySelector('button[type="submit"]');
+    const mixPaymentHint = document.getElementById('mix-payment-hint');
+    const mixingStepLabels = [
+      'Scope your release',
+      'Upload files and notes',
+      'Review and send',
+    ];
+    let currentMixingStep = 0;
+
+    const fixedPlanPricing = {
+      'Master Only': '$49',
+      'Mix and Master': '$99',
+    };
+
+    function getPlanCardKey(planName) {
+      if (planName === 'Master Only') return 'master-only';
+      if (planName === 'Mix and Master') return 'mix-and-master';
+      if (planName === 'Project Bundle') return 'project-bundle';
+      return '';
+    }
+
+    function getTrackCountQuantity(trackValue) {
+      if (/^\d+$/.test(trackValue)) return Number(trackValue);
+      if (trackValue === '6plus') return 6;
+      return 0;
+    }
+
+    function getAllowedPlans(trackValue) {
+      if (trackValue === '1') return ['Master Only', 'Mix and Master'];
+      if (getTrackCountQuantity(trackValue) >= 2) return ['Project Bundle'];
+      return [];
+    }
+
+    function isPlanAllowedForTrack(planName, trackValue) {
+      const allowedPlans = getAllowedPlans(trackValue);
+      return allowedPlans.length === 0 || allowedPlans.includes(planName);
+    }
+
+    function getPlanGuidance(trackValue) {
+      if (trackValue === '1') {
+        return 'Single-song requests can use Master Only or Mix and Master.';
+      }
+      if (/^[2-5]$/.test(trackValue)) {
+        return trackValue + '-song releases use Project Bundle so we can quote the whole release correctly.';
+      }
+      if (trackValue === '6plus') {
+        return '6+ song releases use Project Bundle so we can scope the full project together.';
+      }
+      return 'Choose how many songs are in this release, then select the matching package below.';
+    }
+
+    function getFileUploadGuidance(trackValue, planName) {
+      if (trackValue === '1' && planName === 'Master Only') {
+        return 'Upload 1 final stereo mix or pre-master in Step 2 for mastering.';
+      }
+      if (trackValue === '1' && planName === 'Mix and Master') {
+        return 'Upload the full stem set or production files for the song in Step 2. You can select multiple files or reopen the picker to add more.';
+      }
+      if (/^[2-5]$/.test(trackValue)) {
+        return 'Upload the full set of files for the release in Step 2. Include all stems or mixes needed for each song.';
+      }
+      if (trackValue === '6plus') {
+        return 'Upload the full set of files for the release in Step 2. Include all stems or mixes needed across the project.';
+      }
+      return 'Upload the files needed for the release. Single-song mix requests can include multiple stems, and larger releases can include all files for every song.';
+    }
+
+    function syncMixingFileSelectionMode() {
+      if (!audioFilesInput) {
+        return;
+      }
+
+      const trackValue = trackCountSelect?.value || '';
+      const selectedPlan = selectedPlanInput?.value || '';
+      audioFilesInput.multiple = !(trackValue === '1' && selectedPlan === 'Master Only');
+    }
+
+    function focusFirstAvailablePlanButton() {
+      const nextPlanButton = planButtons.find((button) => !button.disabled && button.classList.contains('intake-plan-card'))
+        || planButtons.find((button) => !button.disabled);
+      nextPlanButton?.focus({ preventScroll: true });
+    }
+
+    function clearPlanSelection(message = getPlanGuidance(trackCountSelect?.value || '')) {
+      if (!selectedPlanInput || !selectedPlanLabel || !selectedPlanCopy) return;
+
+      selectedPlanInput.value = '';
+      selectedPlanLabel.textContent = 'Choose a package to start';
+      selectedPlanCopy.textContent = message;
+      selectedPlanCopy.style.color = '';
+      selectedPlanBanner?.classList.remove('error');
+
+      planCards.forEach((card) => {
+        card.classList.remove('selected');
+      });
+
+      updateMixingSummary();
+    }
+
+    function updatePlanAvailability() {
+      const trackValue = trackCountSelect?.value || '';
+      const guidance = getPlanGuidance(trackValue);
+
+      syncMixingFileSelectionMode();
+
+      planButtons.forEach((button) => {
+        const isAllowed = isPlanAllowedForTrack(button.dataset.plan || '', trackValue);
+        button.disabled = !isAllowed;
+        button.classList.toggle('is-disabled', !isAllowed);
+        button.setAttribute('aria-disabled', String(!isAllowed));
+        button.closest('.package-card')?.classList.toggle('plan-unavailable', !isAllowed);
+      });
+
+      if (trackPackageGuidance) {
+        trackPackageGuidance.textContent = guidance;
+      }
+      if (fileUploadGuidance) {
+        fileUploadGuidance.textContent = getFileUploadGuidance(trackValue, selectedPlanInput?.value || '');
+      }
+
+      if (selectedPlanInput?.value && !isPlanAllowedForTrack(selectedPlanInput.value, trackValue)) {
+        if (getTrackCountQuantity(trackValue) >= 2) {
+          selectPlan('Project Bundle', trackValue);
+          if (selectedPlanCopy) {
+            selectedPlanCopy.textContent = guidance + ' We switched your request to Project Bundle.';
+            selectedPlanCopy.style.color = '';
+          }
+        } else {
+          clearPlanSelection(guidance);
+        }
+        return;
+      }
+
+      if (!selectedPlanInput?.value && selectedPlanCopy && !selectedPlanBanner?.classList.contains('error')) {
+        selectedPlanCopy.textContent = guidance;
+        selectedPlanCopy.style.color = '';
+      }
+    }
+
+    function selectPlan(planName, trackValue) {
+      if (!selectedPlanInput || !selectedPlanLabel || !selectedPlanCopy) return;
+
+      const effectiveTrackValue = trackCountSelect?.value || trackValue || '';
+      if (!isPlanAllowedForTrack(planName, effectiveTrackValue)) {
+        validatePlanSelection();
+        return;
+      }
+
+      selectedPlanInput.value = planName;
+      selectedPlanLabel.textContent = planName + ' package selected';
+      selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so you can upload files and complete payment on this page.';
+      selectedPlanCopy.style.color = '';
+      selectedPlanBanner?.classList.remove('error');
+
+      if (trackCountSelect && trackValue) {
+        trackCountSelect.value = trackValue;
+      }
+
+      const selectedKey = getPlanCardKey(planName);
+      planCards.forEach((card) => {
+        card.classList.toggle('selected', card.dataset.planCard === selectedKey);
+      });
+
+      updatePlanAvailability();
+      updateMixingSummary();
+    }
+
+    function getTrackCountLabel() {
+      const label = trackCountSelect?.selectedOptions?.[0]?.textContent || '';
+      return label && label !== 'Select...' ? label : 'Choose song count';
+    }
+
+    function updateMixingSummary() {
+      if (mixSummaryPlan) {
+        mixSummaryPlan.textContent = selectedPlanInput?.value || 'Not selected';
+      }
+
+      if (mixSummaryRelease) {
+        const artist = document.getElementById('artist-name')?.value.trim() || '';
+        const title = document.getElementById('song-title')?.value.trim() || '';
+        mixSummaryRelease.textContent = title ? `${artist ? artist + ' Â· ' : ''}${title}` : (artist || 'No title yet');
+      }
+
+      if (mixSummaryScope) {
+        const projectStage = projectStageSelect?.selectedOptions?.[0]?.textContent || '';
+        const normalizedStage = projectStage && projectStage !== 'Select...' ? projectStage : 'Stage not set';
+        mixSummaryScope.textContent = `${getTrackCountLabel()} Â· ${normalizedStage}`;
+      }
+
+      if (mixSummaryFiles) {
+        const fileCount = audioFilesInput?.files?.length || 0;
+        mixSummaryFiles.textContent = fileCount === 1 ? '1 file uploaded' : `${fileCount} files uploaded`;
+      }
+
+      if (mixSummaryBundle) {
+        mixSummaryBundle.textContent = bundleCheckbox?.checked ? 'Discounted copyright follow-up' : 'Mixing only';
+      }
+
+      updateMixingSubmitCopy();
+    }
+
+    function updateMixingSubmitCopy() {
+      const selectedPlan = selectedPlanInput?.value || '';
+      const priceLabel = fixedPlanPricing[selectedPlan];
+
+      if (mixingSubmitButton) {
+        mixingSubmitButton.textContent = priceLabel
+          ? `Continue to secure payment Â· ${priceLabel}`
+          : 'Send project for custom quote';
+      }
+
+      if (mixPaymentHint) {
+        if (priceLabel) {
+          mixPaymentHint.textContent = bundleCheckbox?.checked
+            ? `${selectedPlan} is a fixed-price plan. You will upload your files first, complete payment for ${priceLabel}, then continue into discounted Standard copyright checkout.`
+            : `${selectedPlan} is a fixed-price plan. You will upload your files first, then open the secure payment form for ${priceLabel}.`;
+        } else {
+          mixPaymentHint.textContent = bundleCheckbox?.checked
+            ? 'Project Bundle stays quote-based. After the brief is saved, we can continue into discounted Standard copyright checkout.'
+            : 'Project Bundle stays quote-based. We will review the scope and send the next step in your dashboard.';
+        }
+      }
+    }
+
+    function validatePlanSelection() {
+      const trackValue = trackCountSelect?.value || '';
+
+      if (selectedPlanInput?.value && isPlanAllowedForTrack(selectedPlanInput.value, trackValue)) {
+        selectedPlanBanner?.classList.remove('error');
+        return true;
+      }
+
+      if (selectedPlanLabel) {
+        selectedPlanLabel.textContent = 'Package required';
+      }
+      if (selectedPlanCopy) {
+        selectedPlanCopy.textContent = trackValue
+          ? getPlanGuidance(trackValue)
+          : 'Select a package below to continue with your mixing/mastering request.';
+        selectedPlanCopy.style.color = 'var(--accent-red)';
+      }
+
+      selectedPlanBanner?.classList.add('error');
+      selectedPlanBanner?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      if (intakePlanGrid) {
+        intakePlanGrid.style.animation = 'none';
+        setTimeout(() => {
+          intakePlanGrid.style.animation = 'highlight-packages 1s ease-in-out';
+        }, 10);
+      }
+
+      window.setTimeout(focusFirstAvailablePlanButton, 220);
+
+      return false;
+    }
+
+    function getFileRule(trackType, planName) {
+      if (/^[1-5]$/.test(trackType)) {
+        const count = Number(trackType);
+        if (count === 1 && planName === 'Master Only') {
+          return { min: 1, max: 1, label: 'single-song mastering request' };
+        }
+
+        return {
+          min: count,
+          max: Number.POSITIVE_INFINITY,
+          label: count + '-song release',
+        };
+      }
+      if (trackType === '6plus') return { min: 6, max: Number.POSITIVE_INFINITY, label: '6+ song release' };
+      return null;
+    }
+
+    function validateTrackFiles(inputEl, trackType, planName, fieldLabel, isRequired) {
+      if (!inputEl) return true;
+      const filesCount = inputEl.files ? inputEl.files.length : 0;
+      const rule = getFileRule(trackType, planName);
+
+      if (!rule) {
+        inputEl.setCustomValidity('Please choose the number of songs before uploading audio files.');
+        return false;
+      }
+
+      if (isRequired && filesCount === 0) {
+        inputEl.setCustomValidity(fieldLabel + ' are required.');
+        return false;
+      }
+
+      if (filesCount === 0 && !isRequired) {
+        inputEl.setCustomValidity('');
+        return true;
+      }
+
+      if (filesCount < rule.min || filesCount > rule.max) {
+        if (rule.max === Number.POSITIVE_INFINITY) {
+          inputEl.setCustomValidity(fieldLabel + ' must include at least ' + rule.min + ' file' + (rule.min === 1 ? '' : 's') + ' for this ' + rule.label + '.');
+        } else if (rule.min === rule.max) {
+          inputEl.setCustomValidity(fieldLabel + ' must include exactly ' + rule.min + ' file for this ' + rule.label + '.');
+        } else {
+          inputEl.setCustomValidity(fieldLabel + ' must include ' + rule.min + '-' + rule.max + ' files for this ' + rule.label + '.');
+        }
+        return false;
+      }
+
+      inputEl.setCustomValidity('');
+      return true;
+    }
+
+    function runFileValidation() {
+      const trackType = trackCountSelect ? trackCountSelect.value : '';
+      const selectedPlan = selectedPlanInput?.value || '';
+      const mainValid = validateTrackFiles(audioFilesInput, trackType, selectedPlan, 'Audio files', true);
+      return mainValid;
+    }
+
+    function syncMixingStepUi() {
+      mixingStepPanels.forEach((panel, index) => {
+        panel.classList.toggle('is-active', index === currentMixingStep);
+      });
+
+      mixingStepTabs.forEach((tab, index) => {
+        tab.classList.toggle('is-active', index === currentMixingStep);
+      });
+
+      mixingStepIndicators.forEach((item, index) => {
+        item.classList.toggle('is-active', index === currentMixingStep);
+      });
+
+      if (mixingProgressBar) {
+        const progressValue = ((currentMixingStep + 1) / mixingStepPanels.length) * 100;
+        mixingProgressBar.style.width = `${progressValue}%`;
+        mixingProgressBar.dataset.step = `${currentMixingStep + 1}/${mixingStepPanels.length}`;
+        mixingProgressBar.parentElement?.style.setProperty('--intake-progress', `${progressValue}%`);
+      }
+
+      if (mixingStepCopy) {
+        mixingStepCopy.textContent = `Step ${currentMixingStep + 1} of ${mixingStepPanels.length} Â· ${mixingStepLabels[currentMixingStep]}`;
+      }
+    }
+
+    function scrollMixingStepIntoView() {
+      const activePanel = mixingStepPanels[currentMixingStep];
+      const anchor = activePanel?.querySelector('.step-panel-head') || activePanel;
+      if (!anchor) {
+        return;
+      }
+
+      const top = anchor.getBoundingClientRect().top + window.scrollY - 112;
+      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+    }
+
+    function setMixingStep(stepIndex, options = {}) {
+      const { scroll = false } = options;
+      currentMixingStep = Math.min(Math.max(stepIndex, 0), mixingStepPanels.length - 1);
+      syncMixingStepUi();
+
+      if (scroll) {
+        window.requestAnimationFrame(scrollMixingStepIntoView);
+      }
+    }
+
+    function validateMixingStep(stepIndex) {
+      if (stepIndex === 0 && !validatePlanSelection()) {
+        return false;
+      }
+
+      const panel = mixingStepPanels[stepIndex];
+      if (!panel) return true;
+
+      const requiredFields = Array.from(panel.querySelectorAll('input, select, textarea')).filter((field) => field.required);
+      for (const field of requiredFields) {
+        if (!field.checkValidity()) {
+          field.reportValidity();
+          return false;
+        }
+      }
+
+      if (stepIndex === 1) {
+        const filesValid = runFileValidation();
+        if (!filesValid) {
+          audioFilesInput?.reportValidity();
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    planButtons.forEach((button) => {
+      button.addEventListener('click', function() {
+        if (this.disabled) {
+          return;
+        }
+
+        const targetTrack = this.dataset.plan === 'Project Bundle'
+          ? (trackCountSelect?.value || this.dataset.track || '')
+          : this.dataset.track;
+
+        selectPlan(this.dataset.plan, targetTrack);
+        if (!this.closest('#submission-form')) {
+          document.getElementById('submission-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    document.getElementById('back-to-packages')?.addEventListener('click', function() {
+      document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const fileUploadList = document.getElementById('file-upload-list');
+
+    function renderFileList() {
+      if (!fileUploadList || !audioFilesInput) return;
+      fileUploadList.replaceChildren();
+      const files = Array.from(audioFilesInput.files || []);
+      files.forEach((file, index) => {
+        const li = document.createElement('li');
+        li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.3rem 0;font-size:0.85rem;color:var(--text-soft);border-bottom:1px solid rgba(255,255,255,0.06);';
+        const name = document.createElement('span');
+        name.textContent = file.name;
+        name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;';
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = 'Ã—';
+        removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+        removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#e05);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
+        removeBtn.addEventListener('click', () => {
+          const dt = new DataTransfer();
+          Array.from(audioFilesInput.files).forEach((f, i) => {
+            if (i !== index) dt.items.add(f);
+          });
+          audioFilesInput.files = dt.files;
+          renderFileList();
+          runFileValidation();
+          updateMixingSummary();
+        });
+        li.append(name, removeBtn);
+        fileUploadList.appendChild(li);
+      });
+    }
+
+    trackCountSelect?.addEventListener('change', () => {
+      updatePlanAvailability();
+      runFileValidation();
+      updateMixingSummary();
+    });
+    audioFilesInput?.addEventListener('change', () => {
+      renderFileList();
+      runFileValidation();
+      updateMixingSummary();
+    });
+    bundleCheckbox?.addEventListener('change', updateMixingSummary);
+    document.getElementById('artist-name')?.addEventListener('input', updateMixingSummary);
+    document.getElementById('song-title')?.addEventListener('input', updateMixingSummary);
+    projectStageSelect?.addEventListener('change', updateMixingSummary);
+
+    fullNameInput?.addEventListener('blur', function() {
+      if (!this.value.trim()) return;
+      if (!this.checkValidity()) {
+        this.setCustomValidity('Please enter your full name.');
+      } else {
+        this.setCustomValidity('');
+      }
+    });
+
+    fullNameInput?.addEventListener('input', function() {
+      if (this.checkValidity()) {
+        this.setCustomValidity('');
+      }
+    });
+
+    mixingStepTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const nextStep = Number(tab.dataset.mixingStepTab || '0');
+        if (nextStep <= currentMixingStep || validateMixingStep(currentMixingStep)) {
+          setMixingStep(nextStep, { scroll: nextStep !== currentMixingStep });
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-mixing-step-next]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (validateMixingStep(currentMixingStep)) {
+          setMixingStep(currentMixingStep + 1, { scroll: true });
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-mixing-step-prev]').forEach((button) => {
+      button.addEventListener('click', () => {
+        setMixingStep(currentMixingStep - 1, { scroll: true });
+      });
+    });
+
+    window.addEventListener('load', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const plan = urlParams.get('plan');
+      if (plan === 'master-only') {
+        selectPlan('Master Only', '1');
+      } else if (plan === 'mix-and-master') {
+        selectPlan('Mix and Master', '1');
+      } else if (plan === 'project-bundle') {
+        selectPlan('Project Bundle', '');
+      }
+
+      if (urlParams.get('bundle') === '1' && bundleCheckbox) {
+        bundleCheckbox.checked = true;
+      }
+
+      updatePlanAvailability();
+      syncMixingFileSelectionMode();
+      updateMixingSummary();
+      setMixingStep(0);
+    });
+
+    mixingForm?.addEventListener('submit', function(event) {
+      const hasPlan = validatePlanSelection();
+      const filesValid = runFileValidation();
+      if (!hasPlan) {
+        event.preventDefault();
+        setMixingStep(0, { scroll: true });
+        return;
+      }
+
+      if (!filesValid) {
+        event.preventDefault();
+        setMixingStep(1, { scroll: true });
+        audioFilesInput?.reportValidity();
+        return;
+      }
+
+      if (!this.checkValidity()) {
+        event.preventDefault();
+        this.reportValidity();
+
+        const firstInvalidPanel = mixingStepPanels.findIndex((panel) =>
+          Array.from(panel.querySelectorAll('input, select, textarea')).some((field) => !field.checkValidity())
+        );
+
+        if (firstInvalidPanel >= 0) {
+          setMixingStep(firstInvalidPanel, { scroll: true });
+        }
+      }
+    });

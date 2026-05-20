@@ -17,23 +17,48 @@ if (!supabaseUrl || !serviceRoleKey) {
 const admin = createClient(supabaseUrl, serviceRoleKey);
 
 // ---------------------------------------------------------------------------
-// IP-based rate limiting (in-memory, per Deno worker instance).
-// Limits unauthenticated callers to 10 submissions per IP per minute.
+// IP-based rate limiting using Deno KV for shared state across all worker
+// instances. Falls back to a per-instance Map if KV is unavailable.
 // ---------------------------------------------------------------------------
-const ipHits = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 
-function checkRateLimit(ip: string): boolean {
+let _kv: Deno.Kv | null = null;
+try {
+  _kv = await Deno.openKv();
+} catch {
+  // Deno KV unavailable — fall back to per-instance in-memory limiting.
+}
+
+const _ipHits = new Map<string, { count: number; resetAt: number }>();
+
+async function checkRateLimit(ip: string): Promise<boolean> {
+  if (_kv) {
+    const key = ["rl", ip];
+    for (let i = 0; i < 5; i++) {
+      const entry = await _kv.get<{ count: number; resetAt: number }>(key);
+      const now = Date.now();
+      let next: { count: number; resetAt: number };
+      if (!entry.value || now >= entry.value.resetAt) {
+        next = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
+      } else {
+        if (entry.value.count >= RATE_LIMIT_MAX) return false;
+        next = { count: entry.value.count + 1, resetAt: entry.value.resetAt };
+      }
+      const result = await _kv.atomic().check(entry).set(key, next).commit();
+      if (result.ok) return true;
+      // Atomic check failed — another request raced us; retry.
+    }
+    return true; // Allow after retries rather than incorrectly blocking a valid user.
+  }
+  // Fallback: in-memory (per-worker, not globally consistent).
   const now = Date.now();
-  const entry = ipHits.get(ip);
+  const entry = _ipHits.get(ip);
   if (!entry || now >= entry.resetAt) {
-    ipHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    _ipHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return true;
   }
-  if (entry.count >= RATE_LIMIT_MAX) {
-    return false;
-  }
+  if (entry.count >= RATE_LIMIT_MAX) return false;
   entry.count++;
   return true;
 }
@@ -92,7 +117,7 @@ Deno.serve(async (request) => {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown"
   ).trim();
-  if (!checkRateLimit(clientIp)) {
+  if (!await checkRateLimit(clientIp)) {
     return jsonResponse({ ok: false, error: "Too many requests. Please wait a moment and try again." }, 429);
   }
 
