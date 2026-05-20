@@ -170,21 +170,11 @@ export async function archiveAndDeletePaymentDraft(admin: any, requestRow: Recor
   }
 
   if (reservedReferralCreditCents > 0 && requestRow?.user_id) {
-    const { data: profileRow, error: profileError } = await admin
-      .from("profiles")
-      .select("earned_credits")
-      .eq("id", requestRow.user_id)
-      .maybeSingle();
-
-    if (profileError) {
-      throw new Error(profileError.message || "Unable to restore reserved referral credits.");
-    }
-
-    const nextCredits = Number(Number(profileRow?.earned_credits || 0) + (reservedReferralCreditCents / 100)).toFixed(2);
-    const { error: restoreError } = await admin
-      .from("profiles")
-      .update({ earned_credits: Number(nextCredits) })
-      .eq("id", requestRow.user_id);
+    // Use the atomic RPC so concurrent cancellations can't overwrite each other
+    const { error: restoreError } = await admin.rpc("restore_referral_credits", {
+      target_user_id: requestRow.user_id,
+      amount_cents: Math.round(reservedReferralCreditCents),
+    });
 
     if (restoreError) {
       throw new Error(restoreError.message || "Unable to restore reserved referral credits.");
