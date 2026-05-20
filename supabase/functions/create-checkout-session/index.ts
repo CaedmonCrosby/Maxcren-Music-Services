@@ -777,6 +777,10 @@ Deno.serve(async (request: Request) => {
     const checkoutExpiresAt =
       Math.floor(Date.now() / 1000) + CHECKOUT_SESSION_EXPIRY_HOURS * 60 * 60;
 
+    // Idempotency key: stable for retries from the same user/request/amount,
+    // but rotates if the charged amount changes (e.g. credits applied later).
+    const idempotencyKey = `checkout_${requestId}_${user.id}_${sessionData.amount_cents}`;
+
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: "payment",
       customer_email: String(user.email || "").trim() || undefined,
@@ -816,7 +820,7 @@ Deno.serve(async (request: Request) => {
           ),
         },
       },
-    });
+    }, { idempotencyKey });
 
     // Store session ID and payment metadata in the DB
     const nextDescription = upsertDescriptionFields(requestRow.description, {

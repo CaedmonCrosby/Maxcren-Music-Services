@@ -281,9 +281,23 @@ async function fetchCheckoutSession() {
 }
 
 async function verifyAndFinalizeCheckout(checkoutSessionId) {
-  const { data, error } = await supabase.functions.invoke("verify-checkout-session", {
-    body: { request_id: state.requestId, checkout_session_id: checkoutSessionId },
-  });
+  const timeoutMs = 30_000;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  let data, error;
+  try {
+    ({ data, error } = await supabase.functions.invoke("verify-checkout-session", {
+      body: { request_id: state.requestId, checkout_session_id: checkoutSessionId },
+    }));
+  } catch (invokeError) {
+    clearTimeout(timeoutId);
+    if (invokeError?.name === "AbortError") {
+      throw new Error("Payment verification timed out. Your payment may have gone through — check your dashboard or Stripe receipt before trying again.");
+    }
+    throw invokeError;
+  }
+  clearTimeout(timeoutId);
 
   if (error) {
     let errorBody = null;
@@ -391,9 +405,22 @@ async function handlePayWithStripe() {
   setStatusPill("Redirecting", "processing");
   setElementStatus("Taking you to Stripe's secure checkout...");
   setBanner("Redirecting to Stripe Checkout...", "info");
+
+  // Safety: reset busy if navigation was blocked (e.g. browser policy, beforeunload)
+  const safetyTimer = setTimeout(() => {
+    state.busy = false;
+    updateButtons();
+    setStatusPill("Ready", "ready");
+    setElementStatus("");
+    setBanner("Redirect was blocked. Please try again or disable any popup blocker.", "error");
+  }, 8000);
+
   setTimeout(() => {
     window.location.href = state.checkoutUrl;
   }, 120);
+
+  // Clear safety timer once the page starts unloading (navigation succeeded)
+  window.addEventListener("pagehide", () => clearTimeout(safetyTimer), { once: true });
 }
 
 async function handleCancelDraft() {
