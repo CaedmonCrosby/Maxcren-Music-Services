@@ -1089,60 +1089,98 @@
     }
   }
 
+  function showStepValidationError(panel, messages) {
+    let banner = panel.querySelector('.step-val-err');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'step-val-err';
+      banner.style.cssText = 'background:rgba(220,50,70,0.13);border-left:3px solid var(--accent-red,#e05);padding:0.75rem 1rem;border-radius:6px;margin-bottom:1rem;';
+      panel.insertBefore(banner, panel.firstChild);
+    }
+    banner.style.display = 'block';
+    banner.innerHTML = '<strong style="color:var(--accent-red,#e05);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
+      messages.map((m) => `<li>${m}</li>`).join('') + '</ul>';
+    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function clearStepValidationError(panel) {
+    const banner = panel?.querySelector('.step-val-err');
+    if (banner) banner.style.display = 'none';
+  }
+
   function validateCopyrightStep(stepIndex) {
     if (stepIndex === 0 && !validatePlanSelection()) {
-      return false;
-    }
-
-    if (stepIndex === 0 && !validateFilingScopeEligibility()) {
-      trackCountSelect?.reportValidity();
-      return false;
-    }
-
-    if (stepIndex === 0 && !validateYearOfCreation()) {
-      yearOfCreationInput?.reportValidity();
-      return false;
-    }
-
-    if (stepIndex === 0 && !validateFirstPublicationDate()) {
-      firstPublicationDateInput?.reportValidity();
-      return false;
-    }
-
-    if (stepIndex === 0 && !validateNationOfFirstPublication()) {
-      nationOfFirstPublicationInput?.reportValidity();
       return false;
     }
 
     const panel = copyrightStepPanels[stepIndex];
     if (!panel) return true;
 
+    const errors = [];
+    let firstBad = null;
+    const flaggedFields = new Set();
+
+    function flagField(field, msg) {
+      if (field && !flaggedFields.has(field)) {
+        field.style.outline = '2px solid var(--accent-red,#e05)';
+        firstBad = firstBad || field;
+        flaggedFields.add(field);
+      }
+      errors.push(msg);
+    }
+
+    if (stepIndex === 0) {
+      if (!validateFilingScopeEligibility()) {
+        flagField(trackCountSelect, trackCountSelect?.validationMessage || 'Filing scope selection is invalid');
+      }
+      if (!validateYearOfCreation()) {
+        flagField(yearOfCreationInput, yearOfCreationInput?.validationMessage || 'Year of creation is invalid');
+      }
+      if (!validateFirstPublicationDate()) {
+        flagField(firstPublicationDateInput, firstPublicationDateInput?.validationMessage || 'First publication date is invalid');
+      }
+      if (!validateNationOfFirstPublication()) {
+        flagField(nationOfFirstPublicationInput, nationOfFirstPublicationInput?.validationMessage || 'Nation of first publication is required');
+      }
+      if (fullNameInput && !validateFullLegalName(fullNameInput, { normalize: true })) {
+        flagField(fullNameInput, fullNameInput?.validationMessage || 'Full legal name is required');
+      }
+    }
+
+    if (stepIndex === 2 && signatureInput && !validateFullLegalName(signatureInput, { normalize: true })) {
+      flagField(signatureInput, signatureInput?.validationMessage || 'Signature must match the legal name provided');
+    }
+
     const requiredFields = Array.from(panel.querySelectorAll('input, select, textarea')).filter((field) => field.required);
     for (const field of requiredFields) {
-      if (!field.checkValidity()) {
-        field.reportValidity();
-        return false;
+      if (!field.checkValidity() && !flaggedFields.has(field)) {
+        const labelEl = document.querySelector(`label[for="${field.id}"]`) || panel.querySelector(`label[for="${field.id}"]`);
+        const fieldName = labelEl?.textContent?.trim().replace(/:$/, '') || field.placeholder || field.name || 'A required field';
+        const detail = field.validationMessage ? ': ' + field.validationMessage : ' is required';
+        flagField(field, fieldName + detail);
+      } else if (field.checkValidity() && !flaggedFields.has(field)) {
+        field.style.outline = '';
       }
     }
 
     if (stepIndex === 1) {
       const filesValid = runFileValidation();
       if (!filesValid) {
-        copyrightFilesInput?.reportValidity();
-        return false;
+        errors.push(copyrightFilesInput?.validationMessage || 'Files are required for this copyright request');
+        firstBad = firstBad || copyrightFilesInput;
       }
     }
 
-    if (stepIndex === 0 && fullNameInput && !validateFullLegalName(fullNameInput, { normalize: true })) {
-      fullNameInput.reportValidity();
+    if (errors.length > 0) {
+      showStepValidationError(panel, errors);
+      if (firstBad) {
+        firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstBad.focus({ preventScroll: true });
+      }
       return false;
     }
 
-    if (stepIndex === 2 && signatureInput && !validateFullLegalName(signatureInput, { normalize: true })) {
-      signatureInput.reportValidity();
-      return false;
-    }
-
+    clearStepValidationError(panel);
     return true;
   }
 

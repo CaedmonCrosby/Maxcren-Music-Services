@@ -20,7 +20,7 @@
         footer_contact: 'Contact',
         footer_mixing: 'Audio Mixing and Mastering',
         footer_copyright_service: 'Copyright Registration',
-        footer_copyright: 'Â© 2026 Maxcren Music Services. All rights reserved.',
+        footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
         footer_tagline: 'Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.'
       },
       fr: {
@@ -44,8 +44,8 @@
         footer_contact: 'Contact',
         footer_mixing: 'Mixage et mastering',
         footer_copyright_service: 'Enregistrement du copyright',
-        footer_copyright: 'Â© 2026 Maxcren Music Services. All rights reserved.',
-        footer_tagline: 'Mastering professionnel, mixage Ã  prix fixe et aide au copyright avec tarification claire et rÃ©visions flexibles.'
+        footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
+        footer_tagline: 'Mastering professionnel, mixage à prix fixe et aide au copyright avec tarification claire et révisions flexibles.'
       },
       es: {
         hero_h1: 'Maxcren Music Services',
@@ -68,7 +68,7 @@
         footer_contact: 'Contacto',
         footer_mixing: 'Mezcla y mastering',
         footer_copyright_service: 'Registro de copyright',
-        footer_copyright: 'Â© 2026 Maxcren Music Services. All rights reserved.',
+        footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
         footer_tagline: 'Mastering profesional, acabado de mezcla a precio fijo y apoyo de copyright con precios claros y flexibilidad en revisiones.'
       },
       de: {
@@ -92,8 +92,8 @@
         footer_contact: 'Kontakt',
         footer_mixing: 'Audio mixing und mastering',
         footer_copyright_service: 'Copyright-Registrierung',
-        footer_copyright: 'Â© 2026 Maxcren Music Services. All rights reserved.',
-        footer_tagline: 'Professionelles Mastering, Mix-Finishing zum Festpreis und Copyright-UnterstÃ¼tzung mit klarer Preisstruktur und flexiblen Revisionen.'
+        footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
+        footer_tagline: 'Professionelles Mastering, Mix-Finishing zum Festpreis und Copyright-Unterstützung mit klarer Preisstruktur und flexiblen Revisionen.'
       },
       it: {
         hero_h1: 'Maxcren Music Services',
@@ -116,7 +116,7 @@
         footer_contact: 'Contatto',
         footer_mixing: 'Mixing e mastering',
         footer_copyright_service: 'Registrazione copyright',
-        footer_copyright: 'Â© 2026 Maxcren Music Services. All rights reserved.',
+        footer_copyright: '© 2026 Maxcren Music Services. All rights reserved.',
         footer_tagline: 'Mastering professionale, finalizzazione del mix a prezzo fisso e supporto copyright con prezzi chiari e revisioni flessibili.'
       }
     };

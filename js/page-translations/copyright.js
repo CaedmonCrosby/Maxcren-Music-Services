@@ -45,7 +45,7 @@
       footer_contact: "Contact",
       footer_mixing: "Mixage & Mastering Audio",
       footer_copyright_service: "Enregistrement de droits d'auteur",
-      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering professionnel par Maxcren Music Services. RÃ©visions illimitÃ©es, aucun paiement Ã  l'avance.",    },
+      footer_copyright: "\u00a9 2026 Maxcren Music Services. All rights reserved.",footer_tagline: "Mastering professionnel par Maxcren Music Services. Révisions illimitées, aucun paiement à l'avance.",    },
     es: {
       hero_h1: "Maxcren Music Services",
       nav_home: "Inicio",

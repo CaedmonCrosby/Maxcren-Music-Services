@@ -1,4 +1,5 @@
-﻿    const selectedPlanLabel = document.getElementById('selected-plan-label');
+﻿    const selectedPlanInput = document.getElementById('selected-plan-input');
+    const selectedPlanLabel = document.getElementById('selected-plan-label');
     const selectedPlanCopy = document.getElementById('selected-plan-copy');
     const selectedPlanBanner = document.getElementById('selected-plan-banner');
     const intakePlanGrid = document.querySelector('.intake-plan-grid');
@@ -202,13 +203,13 @@
       if (mixSummaryRelease) {
         const artist = document.getElementById('artist-name')?.value.trim() || '';
         const title = document.getElementById('song-title')?.value.trim() || '';
-        mixSummaryRelease.textContent = title ? `${artist ? artist + ' Â· ' : ''}${title}` : (artist || 'No title yet');
+        mixSummaryRelease.textContent = title ? `${artist ? artist + ' · ' : ''}${title}` : (artist || 'No title yet');
       }
 
       if (mixSummaryScope) {
         const projectStage = projectStageSelect?.selectedOptions?.[0]?.textContent || '';
         const normalizedStage = projectStage && projectStage !== 'Select...' ? projectStage : 'Stage not set';
-        mixSummaryScope.textContent = `${getTrackCountLabel()} Â· ${normalizedStage}`;
+        mixSummaryScope.textContent = `${getTrackCountLabel()} · ${normalizedStage}`;
       }
 
       if (mixSummaryFiles) {
@@ -229,7 +230,7 @@
 
       if (mixingSubmitButton) {
         mixingSubmitButton.textContent = priceLabel
-          ? `Continue to secure payment Â· ${priceLabel}`
+          ? `Continue to secure payment · ${priceLabel}`
           : 'Send project for custom quote';
       }
 
@@ -359,7 +360,7 @@
       }
 
       if (mixingStepCopy) {
-        mixingStepCopy.textContent = `Step ${currentMixingStep + 1} of ${mixingStepPanels.length} Â· ${mixingStepLabels[currentMixingStep]}`;
+        mixingStepCopy.textContent = `Step ${currentMixingStep + 1} of ${mixingStepPanels.length} · ${mixingStepLabels[currentMixingStep]}`;
       }
     }
 
@@ -384,6 +385,25 @@
       }
     }
 
+    function showStepValidationError(panel, messages) {
+      let banner = panel.querySelector('.step-val-err');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.className = 'step-val-err';
+        banner.style.cssText = 'background:rgba(220,50,70,0.13);border-left:3px solid var(--accent-red,#e05);padding:0.75rem 1rem;border-radius:6px;margin-bottom:1rem;';
+        panel.insertBefore(banner, panel.firstChild);
+      }
+      banner.style.display = 'block';
+      banner.innerHTML = '<strong style="color:var(--accent-red,#e05);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
+        messages.map((m) => `<li>${m}</li>`).join('') + '</ul>';
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearStepValidationError(panel) {
+      const banner = panel?.querySelector('.step-val-err');
+      if (banner) banner.style.display = 'none';
+    }
+
     function validateMixingStep(stepIndex) {
       if (stepIndex === 0 && !validatePlanSelection()) {
         return false;
@@ -392,22 +412,39 @@
       const panel = mixingStepPanels[stepIndex];
       if (!panel) return true;
 
+      const errors = [];
+      let firstBad = null;
       const requiredFields = Array.from(panel.querySelectorAll('input, select, textarea')).filter((field) => field.required);
       for (const field of requiredFields) {
         if (!field.checkValidity()) {
-          field.reportValidity();
-          return false;
+          const labelEl = document.querySelector(`label[for="${field.id}"]`) || panel.querySelector(`label[for="${field.id}"]`);
+          const fieldName = labelEl?.textContent?.trim().replace(/:$/, '') || field.placeholder || field.name || 'A required field';
+          errors.push(fieldName + ' is required');
+          field.style.outline = '2px solid var(--accent-red,#e05)';
+          firstBad = firstBad || field;
+        } else {
+          field.style.outline = '';
         }
       }
 
       if (stepIndex === 1) {
         const filesValid = runFileValidation();
         if (!filesValid) {
-          audioFilesInput?.reportValidity();
-          return false;
+          errors.push(audioFilesInput?.validationMessage || 'Audio files are required for this request');
+          firstBad = firstBad || audioFilesInput;
         }
       }
 
+      if (errors.length > 0) {
+        showStepValidationError(panel, errors);
+        if (firstBad) {
+          firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstBad.focus({ preventScroll: true });
+        }
+        return false;
+      }
+
+      clearStepValidationError(panel);
       return true;
     }
 
@@ -446,7 +483,7 @@
         name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;';
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
-        removeBtn.textContent = 'Ã—';
+        removeBtn.textContent = '×';
         removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
         removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#e05);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
         removeBtn.addEventListener('click', () => {

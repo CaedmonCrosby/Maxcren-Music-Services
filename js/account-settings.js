@@ -78,6 +78,13 @@ const profileForm = document.getElementById("profile-form");
 const profileSaveBtn = document.getElementById("profile-save-btn");
 const profileFeedback = document.getElementById("profile-feedback");
 
+const notesInput = document.getElementById("notes-input");
+const saveNotesBtn = document.getElementById("save-notes-btn");
+const clearNotesBtn = document.getElementById("clear-notes-btn");
+const notesFeedback = document.getElementById("notes-feedback");
+const notesList = document.getElementById("notes-list");
+const notesCenterBtn = document.getElementById("notes-center-btn");
+
 const deleteModal = document.getElementById("delete-modal");
 const confirmEmailInput = document.getElementById("confirm-email");
 const confirmPasswordInput = document.getElementById("confirm-password");
@@ -1716,6 +1723,118 @@ function initMfa(userId) {
   });
 }
 
+async function loadNotes() {
+  if (!currentUserId) return;
+  const { data, error } = await supabase
+    .from("dashboard_notes")
+    .select("id, body, created_at")
+    .eq("user_id", currentUserId)
+    .order("created_at", { ascending: false });
+  if (error) {
+    setFeedback(notesFeedback, "Could not load notes. Try refreshing the page.", "error");
+    return;
+  }
+  renderNotes(data || []);
+}
+
+function renderNotes(notes) {
+  if (!notesList) return;
+  if (!notes.length) {
+    notesList.innerHTML = "<p style=\"text-align:center;opacity:0.5;padding:1rem 0;\">No notes yet. Write something above and hit Save.</p>";
+    return;
+  }
+  notesList.innerHTML = notes
+    .map((note) => {
+      const dateStr = new Date(note.created_at).toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      return (
+        `<div class="note-item" data-note-id="${esc(String(note.id))}">` +
+        `<div class="note-meta">` +
+        `<span style="font-size:0.78rem;opacity:0.55;">${esc(dateStr)}</span>` +
+        `<button class="note-delete-btn" aria-label="Delete note" data-delete-note="${esc(String(note.id))}">&#x2715;</button>` +
+        `</div>` +
+        `<p style="margin:0.4rem 0 0;white-space:pre-wrap;">${esc(note.body)}</p>` +
+        `</div>`
+      );
+    })
+    .join("");
+  notesList.querySelectorAll("[data-delete-note]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const noteId = btn.getAttribute("data-delete-note");
+      if (noteId) deleteNote(Number(noteId));
+    });
+  });
+}
+
+async function saveNote() {
+  if (!currentUserId || !notesInput) return;
+  const body = notesInput.value.trim();
+  if (!body) {
+    setFeedback(notesFeedback, "Write something before saving.", "error");
+    return;
+  }
+  if (saveNotesBtn) {
+    saveNotesBtn.disabled = true;
+    saveNotesBtn.textContent = "Saving\u2026";
+  }
+  const { error } = await supabase
+    .from("dashboard_notes")
+    .insert({ user_id: currentUserId, body });
+  if (error) {
+    setFeedback(notesFeedback, "Could not save note. Please try again.", "error");
+  } else {
+    notesInput.value = "";
+    setFeedback(notesFeedback, "Note saved.", "success");
+    await loadNotes();
+  }
+  if (saveNotesBtn) {
+    saveNotesBtn.disabled = false;
+    saveNotesBtn.textContent = "Save Note";
+  }
+}
+
+async function deleteNote(noteId) {
+  if (!currentUserId) return;
+  const { error } = await supabase
+    .from("dashboard_notes")
+    .delete()
+    .eq("id", noteId)
+    .eq("user_id", currentUserId);
+  if (error) {
+    setFeedback(notesFeedback, "Could not delete note. Please try again.", "error");
+    return;
+  }
+  await loadNotes();
+}
+
+async function clearAllNotes() {
+  if (!currentUserId) return;
+  if (!window.confirm("Delete all notes? This cannot be undone.")) return;
+  if (clearNotesBtn) {
+    clearNotesBtn.disabled = true;
+    clearNotesBtn.textContent = "Clearing\u2026";
+  }
+  const { error } = await supabase
+    .from("dashboard_notes")
+    .delete()
+    .eq("user_id", currentUserId);
+  if (error) {
+    setFeedback(notesFeedback, "Could not clear notes. Please try again.", "error");
+  } else {
+    setFeedback(notesFeedback, "All notes cleared.", "success");
+    renderNotes([]);
+  }
+  if (clearNotesBtn) {
+    clearNotesBtn.disabled = false;
+    clearNotesBtn.textContent = "Clear All";
+  }
+}
+
 async function init() {
   initAppearanceStudio();
 
@@ -1746,6 +1865,7 @@ async function init() {
     loadCommunicationPreferences(userId),
     loadHistorySnapshot(userId),
     loadProfileSection(userId),
+    loadNotes(),
   ]);
 
   handleAccountReturnState();
@@ -1860,6 +1980,13 @@ async function init() {
   shareFacebookBtn?.addEventListener("click", () => {
     const url = encodeURIComponent(referralLink?.value || '');
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+  });
+
+  saveNotesBtn?.addEventListener("click", saveNote);
+  clearNotesBtn?.addEventListener("click", clearAllNotes);
+  notesCenterBtn?.addEventListener("click", () => {
+    document.querySelector("#notes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("notes");
   });
 
   deleteAccountBtn.addEventListener("click", showModal);
