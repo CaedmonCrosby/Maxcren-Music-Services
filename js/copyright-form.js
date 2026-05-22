@@ -463,7 +463,7 @@
     if (copyrightSummaryRelease) {
       const artist = document.getElementById('artist-name')?.value.trim() || '';
       const title = document.getElementById('song-title')?.value.trim() || '';
-      copyrightSummaryRelease.textContent = title ? `${artist ? artist + ' Â· ' : ''}${title}` : (artist || 'No title yet');
+      copyrightSummaryRelease.textContent = title ? `${artist ? artist + ' · ' : ''}${title}` : (artist || 'No title yet');
     }
 
     if (copyrightSummaryRights) {
@@ -486,7 +486,7 @@
       if (publicationStatusSelect?.value === 'published' && firstPublicationNation) {
         summaryParts.push(firstPublicationNation);
       }
-      copyrightSummaryRights.textContent = summaryParts.join(' Â· ');
+      copyrightSummaryRights.textContent = summaryParts.join(' · ');
     }
 
     if (copyrightSummaryFiles) {
@@ -498,7 +498,7 @@
       if (categorizedFiles.compositionFiles.length > 0) {
         summaryParts.push(`${categorizedFiles.compositionFiles.length} composition file${categorizedFiles.compositionFiles.length === 1 ? '' : 's'}`);
       }
-      copyrightSummaryFiles.textContent = summaryParts.length > 0 ? summaryParts.join(' Â· ') : 'No files uploaded';
+      copyrightSummaryFiles.textContent = summaryParts.length > 0 ? summaryParts.join(' · ') : 'No files uploaded';
     }
 
     updateBundlePreloadNote();
@@ -761,7 +761,7 @@
     drawPageChrome();
 
     writeParagraph(
-      `This Copyright Registration Authorization Agreement (the â€œAgreementâ€) is made and entered into as of ${agreement.agreementDate}, by and between the following parties:`,
+      `This Copyright Registration Authorization Agreement (the “Agreement”) is made and entered into as of ${agreement.agreementDate}, by and between the following parties:`,
       { fontSize: 11.8, lineHeight: 17.2, after: 18, color: colors.ink }
     );
 
@@ -778,7 +778,7 @@
     ]);
 
     drawSectionHeading('Authorization');
-    writeParagraph('The Client owns or is the authorized claimant of the following work (the â€œWorkâ€):', {
+    writeParagraph('The Client owns or is the authorized claimant of the following work (the “Work”):', {
       after: 12,
       color: colors.ink,
     });
@@ -795,12 +795,12 @@
     ]);
 
     writeParagraph(
-      'The Client hereby authorizes Maxcren Music Services and any of its authorized representatives to act as the Clientâ€™s duly authorized agent to submit an application for copyright registration of the Work with the U.S. Copyright Office via the eCO system.',
+      'The Client hereby authorizes Maxcren Music Services and any of its authorized representatives to act as the Client’s duly authorized agent to submit an application for copyright registration of the Work with the U.S. Copyright Office via the eCO system.',
       { after: 14, color: colors.ink }
     );
     writeParagraph('The Agent is authorized to:', { bold: true, after: 8, color: colors.brand });
     writeBulletList([
-      'Complete and submit the copyright registration application on the Clientâ€™s behalf.',
+      'Complete and submit the copyright registration application on the Client’s behalf.',
       'Certify the application as the authorized agent.',
       'Provide the required deposit copy of the Work.',
       'Serve as the correspondent for all communications from the U.S. Copyright Office.',
@@ -854,7 +854,7 @@
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(9.5);
       pdf.setTextColor(...colors.muted);
-      pdf.text('Maxcren Music Services Â· Administrative filing support only Â· No legal advice', marginX, pageHeight - 18);
+      pdf.text('Maxcren Music Services · Administrative filing support only · No legal advice', marginX, pageHeight - 18);
       pdf.text(`Page ${page} of ${pdf.getNumberOfPages()}`, pageWidth - marginX, pageHeight - 18, { align: 'right' });
     }
 
@@ -984,7 +984,7 @@
       <div class="spinner" aria-hidden="true"></div>
       <strong>Opening browser PDF viewer...</strong>
     </div>
-    <p>The authorization agreement is being prepared and will open in the browserâ€™s native PDF viewer in this tab.</p>
+    <p>The authorization agreement is being prepared and will open in the browser’s native PDF viewer in this tab.</p>
   </div>
 </body>
 </html>`);
@@ -1064,7 +1064,7 @@
     }
 
     if (copyrightStepCopy) {
-      copyrightStepCopy.textContent = `Step ${currentCopyrightStep + 1} of ${copyrightStepPanels.length} Â· ${copyrightStepLabels[currentCopyrightStep]}`;
+      copyrightStepCopy.textContent = `Step ${currentCopyrightStep + 1} of ${copyrightStepPanels.length} · ${copyrightStepLabels[currentCopyrightStep]}`;
     }
   }
 
@@ -1239,7 +1239,7 @@
       name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;';
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
-      removeBtn.textContent = 'Ã—';
+      removeBtn.textContent = '×';
       removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
       removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#e05);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
       removeBtn.addEventListener('click', () => {
