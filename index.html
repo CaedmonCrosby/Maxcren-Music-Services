@@ -424,7 +424,7 @@
     .form-column-title { font-size:1.5rem; font-weight:700; color:#fff; margin-bottom:0.5rem; text-align:left; }
     .form-column-desc { font-size:0.95rem; color:var(--text-soft); line-height:1.6; margin-bottom:1rem; }
     .cta-link-group { display:flex; gap:1rem; flex-wrap:wrap; }
-    .form-column-box { background:rgba(20,20,20,0.4); border:1px solid #2a2a2a; border-radius:16px; padding:2rem; }
+    .form-column-box { background:rgba(20,20,20,0.4); border:1px solid #262626; border-radius:16px; padding:2rem; }
     .form-column-highlight { border-left:4px solid var(--accent-green); }
     .form-group { margin-bottom:1.5rem; }
     .form-group label { display:block; margin-bottom:0.5rem; color:var(--text); font-weight:500; font-size:clamp(0.9rem,2vw,0.95rem); }
@@ -447,7 +447,7 @@
     }
     .how-step {
       background: rgba(20, 20, 20, 0.75);
-      border: 1px solid #252525;
+      border: 1px solid #262626;
       border-radius: 16px;
       padding: 1.5rem;
       position: relative;
@@ -489,7 +489,7 @@
     }
     .service-card {
       background: linear-gradient(155deg, rgba(19, 19, 19, 0.96) 0%, rgba(15, 15, 15, 0.98) 100%);
-      border: 1px solid #292929;
+      border: 1px solid #262626;
       border-radius: 18px;
       padding: 1.9rem;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
@@ -605,7 +605,7 @@
     .split-cta {
       padding: 2rem;
       border-radius: 20px;
-      border: 1px solid #2a2a2a;
+      border: 1px solid #262626;
       background:
         radial-gradient(circle at 8% 10%, rgba(255, 45, 85, 0.16) 0%, transparent 35%),
         radial-gradient(circle at 92% 90%, rgba(0, 255, 157, 0.16) 0%, transparent 35%),
@@ -764,10 +764,7 @@
       .form-section { padding:2rem; }
       .form-container { grid-template-columns:1fr; gap:2rem; }
       iframe { height:1400px; }
-      .left-tab { width:48px; height:200px; gap:16px; }
-      .left-tab img { width:22px; height:22px; }
-      .left-tab a { width:38px; height:38px; }
-      .left-tab i { font-size:18px; }
+      .left-tab { display: none; }
       .feedback-btn { bottom:15px; right:15px; padding:10px 16px; font-size:0.9rem; }
       .hero-content { gap:1.4rem; }
       .hero-buttons { gap:0.8rem; }
@@ -838,7 +835,15 @@
         grid-template-columns:minmax(0, 1fr);
         gap:24px;
       }
+      .footer-newsletter-form { flex-direction: column; max-width: 100%; }
+      .footer-newsletter-form input,
+      .footer-newsletter-form button { width: 100%; min-width: unset; }
     }
+
+    /* Utility classes */
+    .text-center { text-align: center; }
+    .form-column-box ul li { margin-bottom: 0.6rem; }
+    .form-column-box h4 { color: #fff; margin: 0 0 0.7rem; }
 
     #netlify-identity-widget {
       .netlify-branding,
@@ -903,6 +908,37 @@
       background: rgba(255, 45, 85, 0.1);
       color: var(--accent-red);
       border: 1px solid var(--accent-red);
+    }
+    .footer-newsletter-form {
+      display: flex;
+      gap: 8px;
+      max-width: 320px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    .footer-newsletter-form input {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #161616;
+      color: #e0e0e0;
+      font-size: clamp(0.85rem, 2vw, 0.9rem);
+      outline: none;
+    }
+    .footer-newsletter-form button {
+      padding: 10px clamp(12px, 2vw, 16px);
+      background: var(--accent-red);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: clamp(0.8rem, 1vw, 0.9rem);
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
     }
     .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
     .footer-link:hover { color: white; }
@@ -1144,7 +1180,7 @@
 <section id="home" class="hero">
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
-    <p class="hero-subline" data-key="index.hero_subline">Mastering • Mixing • Copyright Filing</p>
+    <p class="hero-subline" data-key="index.hero_subline">Professional finishing and copyright filing for independent releases.</p>
     <p class="translate" data-key="hero_p">Human mastering, fixed-price mix finishing, and copyright support organized as one release-ready workflow for independent artists.</p>
     <div class="hero-buttons">
       <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Choose Your Service</a>
@@ -1162,33 +1198,29 @@
 
 <section class="section section-tight" id="how-it-works">
   <div class="section-shell">
-  <div style="text-align:center;">
+  <div class="text-center">
     <span class="section-kicker" data-key="index.kicker_how">Simple Workflow</span>
   </div>
   <h2 data-key="index.how_h2">How It Works</h2>
-  <p class="section-intro" data-key="index.how_intro">From first upload to final delivery, the same workflow handles notes, revisions, and release support so nothing disappears into scattered inbox threads.</p>
+  <p class="section-intro" data-key="index.how_intro">All feedback, revisions, and approvals live in one place from upload to delivery. You always know where your release stands and what comes next.</p>
   <div class="how-grid">
     <article class="how-step">
       <span class="step-index">1</span>
-      <i class="fas fa-upload step-icon"></i>
       <h3 data-key="index.step1_h3">Submit Your Track</h3>
       <p data-key="index.step1_p">Send your stems or final mix, references, and priorities so the request starts in the right lane.</p>
     </article>
     <article class="how-step">
       <span class="step-index">2</span>
-      <i class="fas fa-cogs step-icon"></i>
       <h3 data-key="index.step2_h3">Pick Your Service Path</h3>
       <p data-key="index.step2_p">Choose Master Only, Mix and Master, or copyright filing based on how close the release is and how much support it still needs.</p>
     </article>
     <article class="how-step">
       <span class="step-index">3</span>
-      <i class="fas fa-edit step-icon"></i>
       <h3 data-key="index.step3_h3">Review and Revise</h3>
       <p data-key="index.step3_p">Stay in one request flow for revisions, updates, and approvals instead of guessing what changed between passes.</p>
     </article>
     <article class="how-step">
       <span class="step-index">4</span>
-      <i class="fas fa-rocket step-icon"></i>
       <h3 data-key="index.step4_h3">Release with Confidence</h3>
       <p data-key="index.step4_p">Download final files, track progress in the dashboard, and keep copyright support tied to the same release when you bundle.</p>
     </article>
@@ -1198,7 +1230,7 @@
 
 <section class="section section-tight" id="services-overview">
   <div class="section-shell">
-  <div style="text-align:center;">
+  <div class="text-center">
     <span class="section-kicker" data-key="index.kicker_services">Release-Ready Workflow</span>
   </div>
   <h2 data-key="index.services_h2">Services and Pricing Overview</h2>
@@ -1209,7 +1241,7 @@
       <span class="service-pill" data-key="index.pill_mastering">Mastering</span>
       <h3 data-key="index.svc1_h3">Mastering</h3>
       <div class="price" data-key="index.svc1_price">Starting at $49 / song</div>
-      <p data-key="index.svc1_p">Human stereo mastering for mixes that are already close and need tone, loudness, width, and final polish without flattening the record.</p>
+      <p data-key="index.svc1_p">Professional mastering for finished mixes. We balance tone, loudness, and stereo width so your track sounds right across earbuds, headphones, cars, and streaming—without losing what makes it yours.</p>
       <ul>
         <li data-key="index.svc1_li1">Reference-led mastering with revision rounds</li>
         <li data-key="index.svc1_li2">Release-ready exports for streaming</li>
@@ -1269,7 +1301,7 @@
 
 <section class="section section-tight" id="service-guides">
   <div class="section-shell">
-    <div style="text-align:center;">
+    <div class="text-center">
       <span class="section-kicker" data-key="index.kicker_guides">Search By Need</span>
       <h2 data-key="index.guides_h2">Start from the exact release problem you need solved</h2>
       <p class="section-intro" data-key="index.guides_intro">These are the service paths artists usually search for before they are ready to book: one-song mastering, full mix and master support, and copyright registration that stays tied to the release timeline.</p>
@@ -1308,7 +1340,7 @@
 
 <section class="section section-tight" id="testimonials">
   <div class="section-shell">
-    <div style="text-align:center;">
+    <div class="text-center">
       <span class="section-kicker" data-key="index.kicker_testimonials">Proof, Not Hype</span>
     </div>
     <h2>Testimonials & Audio Proofs</h2>
@@ -1415,7 +1447,7 @@
 
 <section class="section" id="submit">
   <div class="section-shell">
-    <div style="text-align:center;">
+    <div class="text-center">
       <span class="section-kicker" data-key="index.kicker_submit">Before You Book</span>
     </div>
     <h2 data-key="index.submit_h2">Choose the right audio path before you upload</h2>
@@ -1429,31 +1461,31 @@
           </div>
 
           <div class="form-column-box" style="margin-top:1.4rem;">
-            <h4 data-key="index.mastering_box_h4" style="color:#fff; margin:0 0 0.7rem;">Mastering</h4>
+            <h4 data-key="index.mastering_box_h4">Mastering</h4>
             <p data-key="index.mastering_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when your mix is already finished and you need tonal balance, loudness translation, and release-ready polish.</p>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li data-key="index.mastering_li1" style="margin-bottom:0.6rem;">✓ Stereo mastering for finished mixes</li>
-              <li data-key="index.mastering_li2" style="margin-bottom:0.6rem;">✓ Revision rounds built into the workflow</li>
+              <li data-key="index.mastering_li1">✓ Stereo mastering for finished mixes</li>
+              <li data-key="index.mastering_li2">✓ Revision rounds built into the workflow</li>
               <li data-key="index.mastering_li3">✓ Release-ready WAV delivery with practical notes</li>
             </ul>
           </div>
 
           <div class="form-column-box" style="margin-top:1rem;">
-            <h4 data-key="index.mixing_box_h4" style="color:#fff; margin:0 0 0.7rem;">Mixing + Mastering</h4>
+            <h4 data-key="index.mixing_box_h4">Mixing + Mastering</h4>
             <p data-key="index.mixing_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when the record still needs vocal placement, low-end control, balance, depth, and then final mastering in one coordinated pass.</p>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li data-key="index.mixing_li1" style="margin-bottom:0.6rem;">✓ Reference-led mix direction and full finishing support</li>
-              <li data-key="index.mixing_li2" style="margin-bottom:0.6rem;">✓ One workflow from stems to final release master</li>
+              <li data-key="index.mixing_li1">✓ Reference-led mix direction and full finishing support</li>
+              <li data-key="index.mixing_li2">✓ One workflow from stems to final release master</li>
               <li data-key="index.mixing_li3">✓ Fixed-price single-song plans plus scope review for larger releases</li>
             </ul>
           </div>
 
           <div class="form-column-box" style="margin-top:1rem;">
-            <h4 data-key="index.prep_box_h4" style="color:#fff; margin:0 0 0.7rem;">What to prepare before booking</h4>
+            <h4 data-key="index.prep_box_h4">What to prepare before booking</h4>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li data-key="index.prep_li1" style="margin-bottom:0.6rem;">✓ Highest-quality exports you have, ideally 24-bit WAV files</li>
-              <li data-key="index.prep_li2" style="margin-bottom:0.6rem;">✓ Reference songs and notes on tone, punch, and vocal feel</li>
-              <li data-key="index.prep_li3" style="margin-bottom:0.6rem;">✓ Clear direction on whether the mix is finished or still needs work</li>
+              <li data-key="index.prep_li1">✓ Highest-quality exports you have, ideally 24-bit WAV files</li>
+              <li data-key="index.prep_li2">✓ Reference songs and notes on tone, punch, and vocal feel</li>
+              <li data-key="index.prep_li3">✓ Clear direction on whether the mix is finished or still needs work</li>
               <li data-key="index.prep_li4">✓ Ownership rights for every file and element you submit</li>
             </ul>
           </div>
@@ -1526,19 +1558,17 @@
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get the latest updates on our services and music production tips.
         </p>
-        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
+        <form id="footer-newsletter-form" onsubmit="return false;" class="footer-newsletter-form">
           <input
             type="email"
             id="footer-newsletter-email"
             placeholder="Enter your email"
             required
-            style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:6px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
           >
           <button
             type="submit"
             id="footer-newsletter-submit"
             data-key="footer.subscribe"
-            style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:6px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
           >
             Subscribe
           </button>

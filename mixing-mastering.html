@@ -138,8 +138,8 @@
       --bg: #0f0f0f;
       --bg-soft: #161616;
       --bg-panel: #1a1a1a;
-      --text: #e6e6e6;
-      --text-soft: #a5a5a5;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
       --accent-red: #ff2d55;
       --accent-red-dark: #d91e48;
       --accent-green: #00ff9d;
@@ -822,7 +822,7 @@
     }
     .form-group { margin-bottom:1.5rem; }
     .form-group label { display:block; margin-bottom:0.5rem; color:var(--text); font-weight:500; font-size:0.95rem; }
-    .form-group input, .form-group select, .form-group textarea { width:100%; padding:1rem; border-radius:8px; background:#1a1a1a; border:1px solid #333; color:var(--text); font-size:1rem; transition:border-color 0.3s; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; padding:clamp(0.8rem, 2vw, 1rem); border-radius:8px; background:#1a1a1a; border:1px solid #333; color:var(--text); font-size:clamp(0.9rem, 2vw, 1rem); transition:border-color 0.3s; }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent-green); }
     .form-group textarea { min-height:120px; resize:vertical; font-family:inherit; }
     .bundle-toggle {
@@ -832,8 +832,8 @@
     .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .bundle-toggle div { margin:0; font-weight:600; color:white; }
     .bundle-toggle small { display:block; color:var(--text-soft); margin-top:0.2rem; }
-    .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-green),var(--accent-green-dark)); color:#0f0f0f; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
-    .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,255,157,0.4); }
+    .form-submit { width:100%; padding:1.2rem; background:linear-gradient(90deg,var(--accent-red),#ff5577); color:white; border:none; border-radius:999px; font-weight:700; font-size:1.1rem; cursor:pointer; transition:var(--transition); }
+    .form-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(255,45,85,0.4); }
 
     .intake-shell {
       max-width: 1240px;
@@ -1121,7 +1121,7 @@
     }
     .intake-plan-card {
       text-align: left;
-      border: 1px solid #2a2a2a;
+      border: 1px solid #262626;
       background: #111;
       border-radius: 20px;
       padding: 1.1rem;
@@ -1175,7 +1175,7 @@
     .intake-note {
       padding: 1rem 1.1rem;
       border-radius: 18px;
-      border: 1px solid #292929;
+      border: 1px solid #262626;
       background: #111;
       color: var(--text-soft);
       line-height: 1.6;
@@ -1351,14 +1351,15 @@
     @media (max-width: 480px) {
       .hero { padding-top: 170px; }
       .intake-progress-bar span::before { display: none; }
+      .form-container { padding: 1.25rem 1rem; }
     }
 
     :root {
       --bg: #0f0f0f;
       --bg-soft: rgba(22, 22, 22, 0.9);
       --bg-panel: rgba(26, 26, 26, 0.96);
-      --text: #e6e6e6;
-      --text-soft: #a5a5a5;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
       --accent-red: #ff2d55;
       --accent-red-dark: #d91e48;
       --accent-green: #00ff9d;
@@ -1744,7 +1745,7 @@
       <div class="hero-inner">
         <div class="hero-copy">
           <h1>Mixing and mastering that keeps the <span>emotion</span> in the record.</h1>
-          <p>Work directly with Maxcren Music Services for human mix and mastering on singles, EPs, and albums. Fixed-price singles stay simple at $49 and $99, reference-led notes stay inside the brief, and copyright support can fold into the same release workflow.</p>
+          <p>Work directly with Maxcren Music Services for human mixing and mastering on singles, EPs, and albums. Singles start at $49 for mastering or $99 for full mix and master. All revision notes stay in one brief, and copyright filing can be added to the same release for 20% off.</p>
           <div class="hero-actions">
             <a href="#submission-form" class="cta-primary">Build Your Project Brief</a>
             <a href="/mixing-mastering?bundle=1#submission-form" class="cta-secondary">Bundle with Copyright and Save 20%</a>
