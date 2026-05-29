@@ -3,6 +3,7 @@
 .support-footer,
 .portal-footer {
   font-family: "Manrope", system-ui, sans-serif;
+  text-align: center;
 }
 
 .support-footer input,

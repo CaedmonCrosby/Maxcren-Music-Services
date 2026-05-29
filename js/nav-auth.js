@@ -156,6 +156,12 @@ function wireGlobalClose() {
       closeDropdown();
     }
   });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeDropdown();
+    }
+  });
 }
 
 function wireDirectLoginLinks() {

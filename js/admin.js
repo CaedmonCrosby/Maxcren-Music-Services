@@ -555,7 +555,7 @@ function buildNotificationReportContext(payload = {}, details = {}) {
   return {
     "Request ID": payload.request_id,
     "Notification type": payload.type || "status_update",
-    "Target status": payload.status || "",
+    "Target status": payload.status ? formatStatusLabel(payload.status) : "",
     "Progress update": payload.progress_update || "",
     Channel: details.channel || "",
     "Delivery status": details.delivery_status || "",
@@ -829,6 +829,7 @@ function renderRequests(items) {
     select.dataset.requestId = String(item.id);
 
     REQUEST_STATUS_OPTIONS.forEach(({ value, label }) => {
+      if (value === "pending_payment" && item.category === "technical") return;
       const option = document.createElement("option");
       option.value = value;
       option.textContent = label;

@@ -40,11 +40,11 @@
 
     nav {
       position:fixed; top:0; width:100%; background:rgba(15,15,15,0.92); backdrop-filter:blur(16px);
-      z-index:1000; padding:1.2rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center;
+      z-index:1000; padding:1.2rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center; gap:1.5rem;
     }
     nav.scrolled { padding:0.9rem 5%; background:rgba(15,15,15,0.98); }
 
-    .logo { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; color:white; text-decoration:none; position:relative; }
+    .logo { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; color:white; text-decoration:none; position:relative; white-space:nowrap; flex-shrink:0; }
     .logo::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:white; transition:width 0.4s ease; }
     .logo:hover::after { width:100%; }
 
@@ -130,7 +130,7 @@
   </style>
   <style>
     footer {
-      padding:60px 5% 40px; text-align:center; color:var(--text-soft); font-size:0.95rem;
+      padding:60px 5% 40px; color:var(--text-soft); font-size:0.95rem;
     }
 
     .support-footer-layout {
