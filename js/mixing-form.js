@@ -477,7 +477,9 @@
       const files = Array.from(audioFilesInput.files || []);
       files.forEach((file, index) => {
         const li = document.createElement('li');
-        li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.3rem 0;font-size:0.85rem;color:var(--text-soft);border-bottom:1px solid rgba(255,255,255,0.06);';
+        li.style.cssText = 'display:flex;flex-direction:column;gap:0;padding:0.4rem 0;font-size:0.85rem;color:var(--text-soft);border-bottom:1px solid rgba(255,255,255,0.06);';
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;';
         const name = document.createElement('span');
         name.textContent = file.name;
         name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;';
@@ -496,9 +498,14 @@
           runFileValidation();
           updateMixingSummary();
         });
-        li.append(name, removeBtn);
+        row.append(name, removeBtn);
+        li.appendChild(row);
         fileUploadList.appendChild(li);
       });
+      // Run quality analysis after all list items exist
+      if (window.MaxcrenFileValidator && files.length) {
+        window.MaxcrenFileValidator.analyzeFiles(files, fileUploadList);
+      }
     }
 
     trackCountSelect?.addEventListener('change', () => {
