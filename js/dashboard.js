@@ -1207,7 +1207,10 @@ async function loadProfile() {
     elements.profileForm.notify_by_email.checked = profile?.notify_by_email !== false;
   }
 
-  state.requestNotifyByEmailDefault = true;
+  state.requestNotifyByEmailDefault = profile?.notify_by_email !== false;
+  if (elements.ticketNotifyByEmail) {
+    elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
+  }
 
   if (elements.accountSummaryName) {
     elements.accountSummaryName.textContent = profile?.username || fallbackUsername;
@@ -1398,7 +1401,7 @@ async function handleTicketSubmit(event) {
   const title = String(formData.get("title") || "").trim();
   const category = String(formData.get("category") || "").trim();
   const description = String(formData.get("description") || "").trim();
-  const notifyByEmail = true;
+  const notifyByEmail = elements.ticketNotifyByEmail ? elements.ticketNotifyByEmail.checked : state.requestNotifyByEmailDefault;
   const file = elements.ticketAttachment?.files?.[0] || null;
 
   if (!title || !category || !description) {
@@ -1470,6 +1473,9 @@ async function handleTicketSubmit(event) {
     }
 
     elements.ticketForm.reset();
+    if (elements.ticketNotifyByEmail) {
+      elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
+    }
     setFeedback(elements.ticketFeedback, "Request submitted. Your history and status summary have been updated.");
     await loadRequests();
   } catch (error) {

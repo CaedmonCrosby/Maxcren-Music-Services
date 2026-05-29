@@ -2581,7 +2581,10 @@
                     <span class="field-hint" data-key="dash.hint_attachment">Add one supporting file when it helps the team understand the request faster.</span>
                   </div>
 
-                  <p class="field-hint" data-key="dash.hint_status_emails">Service status emails follow your communication settings below.</p>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="ticket-notify-by-email" name="ticket-notify-by-email" checked>
+                    <span data-key="dash.notify_by_email_label">Email me when this request status changes</span>
+                  </label>
 
                   <div>
                     <button id="ticket-submit-btn" class="button primary" type="submit" data-key="dash.submit_request_btn">Submit request</button>

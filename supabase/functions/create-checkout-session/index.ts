@@ -860,13 +860,27 @@ Deno.serve(async (request: Request) => {
       },
     }, { idempotencyKey });
 
-    // Store session ID and payment metadata in the DB
+    // Store session ID, payment metadata, and subscriber benefits in the DB
+    const benefits = sessionData.subscriber_benefits || {};
+    const benefitFields = benefits.active
+      ? {
+          "Subscription benefits applied": "Yes",
+          "Subscription plan": sessionData.subscription_plan_name || "",
+          "Subscriber discount percent": sessionData.subscriber_discount_percent || 0,
+          "Priority queue": benefits.priority_queue ? "Yes" : "No",
+          "Revision policy": benefits.revision_policy_label || "",
+          "Dedicated track manager": benefits.dedicated_track_manager ? "Yes" : "No",
+          "Guaranteed turnaround": benefits.guaranteed_turnaround_label || "",
+        }
+      : {};
+
     const nextDescription = upsertDescriptionFields(requestRow.description, {
       "Checkout session id": checkoutSession.id,
       "Draft payment amount cents": sessionData.amount_cents,
       "Draft payment currency": sessionData.currency,
       "Draft payment expires at": expiresAt,
       "Referral credit applied cents": sessionData.referral_credit_applied_cents || "",
+      ...benefitFields,
     });
 
     const updatePayload = isLegacyRequestRow(requestRow)
