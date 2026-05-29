@@ -131,7 +131,7 @@ function ensureSelectedFilesPanel(fileInput) {
   return { panel, summary, list, clearButton };
 }
 
-function renderSelectedFiles(fileInput, files, onClear) {
+function renderSelectedFiles(fileInput, files, onClear, onRemove) {
   const elements = ensureSelectedFilesPanel(fileInput);
   if (!elements) {
     return;
@@ -151,7 +151,7 @@ function renderSelectedFiles(fileInput, files, onClear) {
 
   summary.textContent = `${files.length} ${files.length === 1 ? "file" : "files"} selected (${formatFileSize(totalSize)} total). Reopen the picker to add more files if needed.`;
 
-  for (const file of files) {
+  files.forEach((file, index) => {
     const item = document.createElement("li");
     item.style.cssText = [
       "display: flex",
@@ -173,9 +173,32 @@ function renderSelectedFiles(fileInput, files, onClear) {
     size.textContent = formatFileSize(file.size || 0);
     size.style.cssText = "flex-shrink: 0; color: #9f9f9f;";
 
-    item.append(name, size);
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "\u00d7";
+    removeBtn.setAttribute("aria-label", `Remove ${file.name}`);
+    removeBtn.style.cssText = [
+      "background: none",
+      "border: none",
+      "color: var(--accent-red, #ff2d55)",
+      "cursor: pointer",
+      "font-size: 1.15rem",
+      "line-height: 1",
+      "padding: 0 0 0 0.4rem",
+      "flex-shrink: 0",
+      "opacity: 0.8",
+    ].join("; ");
+    removeBtn.addEventListener("mouseover", () => { removeBtn.style.opacity = "1"; });
+    removeBtn.addEventListener("mouseout", () => { removeBtn.style.opacity = "0.8"; });
+    if (onRemove) {
+      removeBtn.addEventListener("click", () => onRemove(index));
+    } else {
+      removeBtn.hidden = true;
+    }
+
+    item.append(name, size, removeBtn);
     list.appendChild(item);
-  }
+  });
 
   panel.hidden = false;
 }
@@ -847,14 +870,26 @@ export function initPublicRequestSubmission(config) {
     };
 
     const updateSelectedFilesUi = () => {
-      renderSelectedFiles(fileInput, selectedFiles, () => {
-        selectedFiles = [];
-        syncInputFiles(fileInput, selectedFiles);
-        renderSelectedFiles(fileInput, selectedFiles, updateSelectedFilesUi);
-        renderCurrentFileValidation();
-        isSyncingSelection = true;
-        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
-      });
+      renderSelectedFiles(
+        fileInput,
+        selectedFiles,
+        () => {
+          selectedFiles = [];
+          syncInputFiles(fileInput, selectedFiles);
+          renderSelectedFiles(fileInput, selectedFiles, updateSelectedFilesUi, null);
+          renderCurrentFileValidation();
+          isSyncingSelection = true;
+          fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+        },
+        (index) => {
+          selectedFiles = selectedFiles.filter((_, i) => i !== index);
+          syncInputFiles(fileInput, selectedFiles);
+          updateSelectedFilesUi();
+          renderCurrentFileValidation();
+          isSyncingSelection = true;
+          fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+        },
+      );
     };
 
     updateSelectedFilesUi();
