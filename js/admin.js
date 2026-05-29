@@ -415,14 +415,38 @@ function renderPatterns(patterns) {
   });
 }
 
+async function resolveNotification(id, rowEl) {
+  rowEl.style.opacity = "0.4";
+  rowEl.style.pointerEvents = "none";
+  const { error } = await supabase.from("notification_events").delete().eq("id", id);
+  if (error) {
+    rowEl.style.opacity = "";
+    rowEl.style.pointerEvents = "";
+    setFeedback(`Could not resolve notification: ${error.message}`);
+  } else {
+    rowEl.remove();
+    if (!notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
+      const row = document.createElement("tr");
+      row.className = "notif-empty-row";
+      const cell = document.createElement("td");
+      cell.colSpan = 6;
+      cell.className = "muted";
+      cell.textContent = "No notifications sent yet.";
+      row.appendChild(cell);
+      notificationsBody.appendChild(row);
+    }
+  }
+}
+
 function renderNotifications(items) {
   if (!notificationsBody) return;
   notificationsBody.innerHTML = "";
 
   if (!items.length) {
     const row = document.createElement("tr");
+    row.className = "notif-empty-row";
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = 6;
     cell.className = "muted";
     cell.textContent = "No notifications sent yet.";
     row.appendChild(cell);
@@ -471,7 +495,18 @@ function renderNotifications(items) {
     const dateCell = document.createElement("td");
     dateCell.textContent = formatDate(item.sent_at);
 
-    row.append(requestCell, channelCell, statusCell, summaryCell, dateCell);
+    const actionCell = document.createElement("td");
+    if (item.id) {
+      const resolveBtn = document.createElement("button");
+      resolveBtn.type = "button";
+      resolveBtn.className = "text-button";
+      resolveBtn.textContent = "Resolve";
+      resolveBtn.style.color = "#6ee7b7";
+      resolveBtn.addEventListener("click", () => resolveNotification(item.id, row));
+      actionCell.appendChild(resolveBtn);
+    }
+
+    row.append(requestCell, channelCell, statusCell, summaryCell, dateCell, actionCell);
     notificationsBody.appendChild(row);
   });
 }
@@ -1279,7 +1314,7 @@ async function loadRequestsAndNotifications() {
     fetchAdminRequests(),
     supabase
       .from("notification_events")
-      .select("service_request_id, channel, delivery_status, payload, sent_at")
+      .select("id, service_request_id, channel, delivery_status, payload, sent_at")
       .order("sent_at", { ascending: false })
       .limit(100),
   ]);

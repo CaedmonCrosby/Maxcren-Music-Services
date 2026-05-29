@@ -312,6 +312,12 @@ create policy "Admins can insert notifications"
   for insert
   with check (public.is_admin());
 
+drop policy if exists "Admins can delete notifications" on public.notification_events;
+create policy "Admins can delete notifications"
+  on public.notification_events
+  for delete
+  using (public.is_admin());
+
 drop policy if exists "Users can read own subscription preferences" on public.subscription_preferences;
 create policy "Users can read own subscription preferences"
   on public.subscription_preferences
