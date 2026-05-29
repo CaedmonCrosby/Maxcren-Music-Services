@@ -51,7 +51,7 @@
     }
 
     function getAllowedPlans(trackValue) {
-      if (trackValue === '1') return ['Master Only', 'Mix and Master'];
+      if (trackValue === '1') return ['Master Only', 'Mix and Master', 'Project Bundle'];
       if (getTrackCountQuantity(trackValue) >= 2) return ['Project Bundle'];
       return [];
     }

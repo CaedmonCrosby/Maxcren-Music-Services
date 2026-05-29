@@ -304,11 +304,18 @@
       headers.Authorization = `Bearer ${accessToken}`;
     }
 
-    const response = await fetch(`${config.url}/functions/v1/submit-feedback`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(requestBody),
-    });
+    const edgeFunctionUrl = `${config.url}/functions/v1/submit-feedback`;
+    const fetchOptions = { method: "POST", headers, body: JSON.stringify(requestBody) };
+
+    let response;
+    try {
+      response = await fetch(edgeFunctionUrl, fetchOptions);
+    } catch (networkErr) {
+      // Network-level failure (CORS, offline, edge function cold start).
+      // Wait 1.5 s and try once more before surfacing the error.
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      response = await fetch(edgeFunctionUrl, fetchOptions);
+    }
 
     const responseBody = await response.json().catch(() => ({}));
 

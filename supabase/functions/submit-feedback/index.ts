@@ -4,11 +4,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://maxcren.com",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const ALLOWED_ORIGINS = ["https://maxcren.com", "https://www.maxcren.com"];
+
+function getCorsHeaders(requestOrigin: string) {
+  const allowed =
+    ALLOWED_ORIGINS.includes(requestOrigin) ||
+    /^https:\/\/[a-z0-9-]+--maxcren\.netlify\.app$/.test(requestOrigin)
+      ? requestOrigin
+      : "https://maxcren.com";
+  return {
+    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+}
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.");
@@ -64,7 +73,7 @@ async function checkRateLimit(ip: string): Promise<boolean> {
 }
 const SUPPORTED_KINDS = new Set(["issue", "idea"]);
 
-function jsonResponse(body: Record<string, unknown>, status = 200) {
+function jsonResponse(body: Record<string, unknown>, status = 200, corsHeaders: Record<string, string> = getCorsHeaders("")) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -102,12 +111,15 @@ function normalizeReportContext(value: unknown) {
 }
 
 Deno.serve(async (request) => {
+  const origin = request.headers.get("origin") || "";
+  const corsHeaders = getCorsHeaders(origin);
+
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   if (request.method !== "POST") {
-    return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+    return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
   }
 
   // Rate-limit by source IP (effective within a single Deno worker instance).
@@ -118,21 +130,21 @@ Deno.serve(async (request) => {
     "unknown"
   ).trim();
   if (!await checkRateLimit(clientIp)) {
-    return jsonResponse({ ok: false, error: "Too many requests. Please wait a moment and try again." }, 429);
+    return jsonResponse({ ok: false, error: "Too many requests. Please wait a moment and try again." }, 429, corsHeaders);
   }
 
   let payload;
   try {
     payload = await request.json();
   } catch {
-    return jsonResponse({ ok: false, error: "Invalid JSON payload" }, 400);
+    return jsonResponse({ ok: false, error: "Invalid JSON payload" }, 400, corsHeaders);
   }
 
   const kind = normalizeKind(payload?.kind);
   const message = normalizeText(payload?.message, 5000);
 
   if (!message || message.length < 3) {
-    return jsonResponse({ ok: false, error: "Feedback must be at least 3 characters." }, 400);
+    return jsonResponse({ ok: false, error: "Feedback must be at least 3 characters." }, 400, corsHeaders);
   }
 
   const source = normalizeText(payload?.source, 200);
@@ -181,7 +193,7 @@ Deno.serve(async (request) => {
 
   if (error) {
     console.error("Unable to store feedback submission.", error);
-    return jsonResponse({ ok: false, error: "Unable to store feedback right now." }, 500);
+    return jsonResponse({ ok: false, error: "Unable to store feedback right now." }, 500, corsHeaders);
   }
 
   // Mirror into notification_events so the admin panel can surface user feedback
@@ -205,5 +217,5 @@ Deno.serve(async (request) => {
     console.warn("Unable to mirror feedback into notification_events.", notifError);
   }
 
-  return jsonResponse({ ok: true, submission: data });
+  return jsonResponse({ ok: true, submission: data }, 200, corsHeaders);
 });

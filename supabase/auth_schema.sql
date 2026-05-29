@@ -602,9 +602,9 @@ values
   ('business', 'Business', 'Team and high-volume support plan', 7900, true)
 on conflict (code) do nothing;
 
-insert into storage.buckets (id, name, public)
-values ('service-files', 'service-files', false)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('service-files', 'service-files', false, 524288000)
+on conflict (id) do update set file_size_limit = excluded.file_size_limit;
 
 drop policy if exists "Users can upload own files" on storage.objects;
 create policy "Users can upload own files"

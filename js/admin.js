@@ -430,8 +430,19 @@ function renderNotifications(items) {
     return;
   }
 
-  items.forEach((item) => {
+  // Error reports (feedback kind=issue) float to the top
+  const isErrorReport = (item) => item.channel === "feedback" && item.payload?.kind === "issue";
+  const sorted = [
+    ...items.filter(isErrorReport),
+    ...items.filter((item) => !isErrorReport(item)),
+  ];
+
+  sorted.forEach((item) => {
     const row = document.createElement("tr");
+    const errorReport = isErrorReport(item);
+    if (errorReport) {
+      row.className = "notif-error-report";
+    }
 
     const requestCell = document.createElement("td");
     if (item.channel === "feedback") {
@@ -441,8 +452,15 @@ function renderNotifications(items) {
     }
 
     const channelCell = document.createElement("td");
-    const channelLabels = { email: "Email", portal: "Portal", feedback: "Feedback" };
-    channelCell.textContent = channelLabels[item.channel] || item.channel || "-";
+    if (errorReport) {
+      const badge = document.createElement("span");
+      badge.className = "notif-error-badge";
+      badge.textContent = "⚠ Error Report";
+      channelCell.appendChild(badge);
+    } else {
+      const channelLabels = { email: "Email", portal: "Portal", feedback: "Feedback" };
+      channelCell.textContent = channelLabels[item.channel] || item.channel || "-";
+    }
 
     const statusCell = document.createElement("td");
     statusCell.textContent = item.delivery_status || "-";

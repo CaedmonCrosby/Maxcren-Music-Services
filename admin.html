@@ -220,6 +220,26 @@
     .muted { color: var(--muted); }
     .warn { color: var(--warning); }
 
+    .notif-error-report td {
+      background: rgba(255, 45, 85, 0.07);
+    }
+    .notif-error-report td:first-child {
+      border-left: 3px solid var(--accent-red, #ff2d55);
+    }
+    .notif-error-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 45, 85, 0.18);
+      color: #ff6b87;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
     .full { grid-column: 1 / -1; }
 
     .text-button {
