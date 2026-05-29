@@ -62,8 +62,9 @@
 
     const overflowBuffer = 24;
     const moved = [];
+    let effectiveWidth = availableWidth - overflowBuffer;
 
-    while (navLinks.scrollWidth > (availableWidth - overflowBuffer) && navLinks.children.length > 2) {
+    while (navLinks.scrollWidth > effectiveWidth && navLinks.children.length > 2) {
       const lastLink = navLinks.lastElementChild;
       if (!(lastLink instanceof HTMLAnchorElement)) {
         break;
@@ -72,6 +73,8 @@
       moved.unshift(lastLink);
       lastLink.remove();
       moreBtn.style.display = "inline-flex";
+      // Re-measure after More button appears so its width is subtracted
+      effectiveWidth = navLinksWrapper.clientWidth - moreBtn.offsetWidth - overflowBuffer;
     }
 
     if (moved.length > 0) {
