@@ -47,8 +47,6 @@
     }
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
-    .skip-link{position:absolute;top:-40px;left:6px;background:var(--accent-red);color:white;padding:8px;border-radius:4px;z-index:10000}
-    .skip-link:focus{top:6px}
     @keyframes gradient-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
     @keyframes gradient-flow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 
@@ -128,8 +126,6 @@
   </style>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to main content</a>
-
   <nav id="nav" role="navigation">
     <a href="/" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
     <div class="nav-links-wrapper">

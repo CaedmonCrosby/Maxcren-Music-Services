@@ -1622,6 +1622,15 @@
 </form>
 
 <script src="js/checkbox-escape.js"></script>
+<script>
+  document.querySelectorAll('audio').forEach(function(player) {
+    player.addEventListener('play', function() {
+      document.querySelectorAll('audio').forEach(function(other) {
+        if (other !== player) { other.pause(); }
+      });
+    });
+  });
+</script>
 
 
 </body>
