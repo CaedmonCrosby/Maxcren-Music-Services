@@ -502,9 +502,20 @@
       }, { rootMargin: '-20% 0px -70% 0px' });
       headings.forEach(h => activeObserver.observe(h));
 
-      // Hide TOC after scrolling 350px down
+      // Hide TOC after scrolling 350px down, collapsing space after fade
+      let tocVisible = true;
       window.addEventListener('scroll', function() {
-        toc.classList.toggle('toc-hidden', window.scrollY > 350);
+        const shouldHide = window.scrollY > 350;
+        if (shouldHide && tocVisible) {
+          tocVisible = false;
+          toc.classList.add('toc-hidden');
+          setTimeout(() => { if (!tocVisible) toc.style.display = 'none'; }, 420);
+        } else if (!shouldHide && !tocVisible) {
+          tocVisible = true;
+          toc.style.display = '';
+          toc.getBoundingClientRect(); // force reflow
+          toc.classList.remove('toc-hidden');
+        }
       }, { passive: true });
     })();
   </script>
