@@ -117,7 +117,8 @@
     .article-outer{max-width:1100px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:1fr 280px;gap:4rem;align-items:start}
 
     /* TOC */
-    .toc{position:sticky;top:calc(var(--nav-height) + 2rem)}
+    .toc{position:sticky;top:calc(var(--nav-height) + 2rem);transition:opacity 0.4s ease,visibility 0.4s ease}
+    .toc.toc-hidden{opacity:0;visibility:hidden;pointer-events:none}
     .toc-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#444;margin-bottom:1rem}
     .toc ol{list-style:none;padding:0;margin:0;border-left:2px solid #242424;padding-left:1rem;display:flex;flex-direction:column;gap:0.1rem}
     .toc ol li a{display:block;font-size:0.88rem;color:var(--text-soft);text-decoration:none;padding:0.35rem 0;transition:color 0.2s,padding-left 0.2s;line-height:1.4}
@@ -482,12 +483,15 @@
   <script src="/js/checkbox-escape.js"></script>
 
   <script>
-    // TOC active link tracking
+    // TOC active link tracking + auto-hide on scroll
     (function() {
       const headings = document.querySelectorAll('.article-prose h2[id]');
       const links = document.querySelectorAll('.toc a');
-      if (!headings.length || !links.length) return;
-      const observer = new IntersectionObserver(entries => {
+      const toc = document.querySelector('.toc');
+      if (!headings.length || !links.length || !toc) return;
+
+      // Active link tracking
+      const activeObserver = new IntersectionObserver(entries => {
         entries.forEach(e => {
           if (e.isIntersecting) {
             links.forEach(l => l.classList.remove('toc-active'));
@@ -496,7 +500,18 @@
           }
         });
       }, { rootMargin: '-20% 0px -70% 0px' });
-      headings.forEach(h => observer.observe(h));
+      headings.forEach(h => activeObserver.observe(h));
+
+      // Hide TOC after scrolling past the midpoint of the article
+      const prose = document.querySelector('.article-prose');
+      if (prose) {
+        const hideObserver = new IntersectionObserver(entries => {
+          entries.forEach(e => {
+            toc.classList.toggle('toc-hidden', !e.isIntersecting);
+          });
+        }, { rootMargin: '0px 0px -55% 0px' });
+        hideObserver.observe(prose);
+      }
     })();
   </script>
 </body>
