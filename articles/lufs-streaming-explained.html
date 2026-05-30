@@ -502,16 +502,10 @@
       }, { rootMargin: '-20% 0px -70% 0px' });
       headings.forEach(h => activeObserver.observe(h));
 
-      // Hide TOC after scrolling past the midpoint of the article
-      const prose = document.querySelector('.article-prose');
-      if (prose) {
-        const hideObserver = new IntersectionObserver(entries => {
-          entries.forEach(e => {
-            toc.classList.toggle('toc-hidden', !e.isIntersecting);
-          });
-        }, { rootMargin: '0px 0px -55% 0px' });
-        hideObserver.observe(prose);
-      }
+      // Hide TOC after scrolling 350px down
+      window.addEventListener('scroll', function() {
+        toc.classList.toggle('toc-hidden', window.scrollY > 350);
+      }, { passive: true });
     })();
   </script>
 </body>
