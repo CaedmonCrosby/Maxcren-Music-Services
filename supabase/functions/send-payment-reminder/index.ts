@@ -65,7 +65,7 @@ async function sendReminderEmail(toEmail: string, requestTitle: string, requestI
   const html = buildBrandedEmail(`
     <h2 style="margin:0 0 12px;color:#ffffff;">Friendly reminder: Payment is still required</h2>
     <p style="margin:0 0 14px;color:#dbe4ef;">This is a reminder that your service request is waiting on payment before work can begin.</p>
-    <div style="background:rgba(120,53,15,0.6);padding:16px 18px;border-radius:12px;margin:16px 0;border:1px solid rgba(245,158,11,0.35);">
+    <div style="background:rgba(120,53,15,0.6);padding:16px 18px;border-radius:16px;margin:16px 0;border:1px solid rgba(245,158,11,0.35);">
       <h3 style="margin:0 0 10px;color:#fcd34d;">Payment Required</h3>
       <p style="margin:0 0 8px;color:#fde68a;"><strong>Request:</strong> ${escapeHtml(requestTitle)}</p>
       <p style="margin:0;color:#fde68a;">Please complete your payment to get your project started. Your request has been approved and is ready to proceed as soon as payment is received.</p>

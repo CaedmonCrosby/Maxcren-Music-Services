@@ -88,7 +88,7 @@ function buildBrandedEmail(contentHtml: string) {
 
 function buildCancellationContent(dashboardUrl: string) {
   return `
-    <div style="background:rgba(127,29,29,0.6);padding:16px 18px;border-radius:12px;margin:15px 0;border:1px solid rgba(239,68,68,0.3);">
+    <div style="background:rgba(127,29,29,0.6);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(239,68,68,0.3);">
       <h3 style="margin:0 0 10px;color:#fca5a5;">Request Not Approved</h3>
       <p style="margin:0 0 8px;color:#fecaca;">Unfortunately, your service request could not be approved at this time.</p>
       <p style="margin:0;color:#fecaca;">If you have questions or believe this was in error, please reach out to our team. You may also <a href="${escapeHtml(dashboardUrl)}" style="color:#fca5a5;text-decoration:underline;">submit a new request</a> from your dashboard at any time.</p>
@@ -98,7 +98,7 @@ function buildCancellationContent(dashboardUrl: string) {
 
 function buildPaymentRequiredContent(dashboardUrl: string) {
   return `
-    <div style="background:rgba(120,53,15,0.6);padding:16px 18px;border-radius:12px;margin:15px 0;border:1px solid rgba(245,158,11,0.35);">
+    <div style="background:rgba(120,53,15,0.6);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(245,158,11,0.35);">
       <h3 style="margin:0 0 10px;color:#fcd34d;">Action Required: Complete Your Payment</h3>
       <p style="margin:0 0 8px;color:#fde68a;">Your service request has been reviewed and approved. To get started, please complete the payment through your secure client dashboard.</p>
       <p style="margin:0;color:#fde68a;">Once payment is confirmed your project will be moved to active status and work will begin promptly.</p>
@@ -113,7 +113,7 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
   switch (category) {
     case "copyright":
       return `
-        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+        <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Copyright Registration Complete</h3>
           <p style="margin:0 0 8px;color:#ffffff;">Your copyright application has been successfully filed with the U.S. Copyright Office.</p>
           <p style="margin:0 0 8px;color:#ffffff;">You will receive your official certificate via mail within 6-8 weeks.</p>
@@ -122,7 +122,7 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
       `;
     case "mixing":
       return `
-        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+        <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Mixing &amp; Mastering Complete</h3>
           <p style="margin:0 0 8px;color:#ffffff;">Your tracks have been professionally mixed and mastered to industry standards.</p>
           <p style="margin:0 0 8px;color:#ffffff;">All final files are ready for download in multiple formats.</p>
@@ -131,7 +131,7 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
       `;
     case "technical":
       return `
-        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+        <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Technical Support Complete</h3>
           <p style="margin:0 0 8px;color:#ffffff;">Your technical issue has been resolved and all systems are functioning properly.</p>
           <p style="margin:0 0 8px;color:#ffffff;">If you encounter any further issues, please do not hesitate to reach out.</p>
@@ -140,7 +140,7 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
       `;
     case "distribution":
       return `
-        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+        <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Distribution Complete</h3>
           <p style="margin:0 0 8px;color:#ffffff;">Your music has been successfully distributed to all selected platforms.</p>
           <p style="margin:0 0 8px;color:#ffffff;">Track your performance and streaming data from your dashboard.</p>
@@ -149,7 +149,7 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
       `;
     default:
       return `
-        <div style="background:#10b981;padding:15px;border-radius:8px;margin:15px 0;">
+        <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Service Complete</h3>
           <p style="margin:0 0 8px;color:#ffffff;">Your service request has been completed successfully.</p>
           <p style="margin:0;color:#ffffff;">All deliverables and documentation are available in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
