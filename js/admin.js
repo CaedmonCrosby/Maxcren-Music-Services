@@ -85,11 +85,15 @@ let showFinishedRequests = false;
 let feedbackTimer = null;
 
 const REQUEST_STATUS_OPTIONS = [
-  { value: "pending_payment", label: "Pending payment" },
-  { value: "pending_approval", label: "Pending approval" },
-  { value: "active", label: "Active" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "pending_payment",       label: "Pending payment" },
+  { value: "pending_approval",      label: "Pending approval" },
+  { value: "active",                label: "Active" },
+  { value: "rejected",              label: "Rejected — pending correction" },
+  { value: "correction_in_progress", label: "Correction in progress" },
+  { value: "resubmitted",           label: "Resubmitted" },
+  { value: "uncorrectable",         label: "Uncorrectable — pending refund" },
+  { value: "completed",             label: "Completed" },
+  { value: "cancelled",             label: "Cancelled" },
 ];
 
 const ACCOUNT_THEME_STORAGE_KEY = "maxcren-account-theme-v1";
@@ -737,11 +741,86 @@ async function advanceCheckpoint(requestId, currentCheckpoint, maxStage, current
   return { checkpoint: newCheckpoint, status: nextStatus, completed: willComplete };
 }
 
+async function saveRejectionData(requestId, reason) {
+  const { error } = await supabase
+    .from("service_requests")
+    .update({
+      rejection_reason: reason,
+      rejection_date: new Date().toISOString(),
+    })
+    .eq("id", requestId);
+  if (error) throw error;
+}
+
+async function invokeIssueRefund(requestId, amountCents = null) {
+  const body = { request_id: requestId };
+  if (amountCents && amountCents > 0) body.amount_cents = amountCents;
+  const { data, error } = await supabase.functions.invoke("issue-refund", { body });
+  if (error) throw error;
+  return data;
+}
+
+function ensureRejectionModal() {
+  let modal = document.getElementById("rejection-reason-modal");
+  if (modal) return modal;
+
+  modal = document.createElement("dialog");
+  modal.id = "rejection-reason-modal";
+  modal.innerHTML = `
+    <form method="dialog" class="rejection-modal-form" novalidate>
+      <h3 class="rejection-modal-title">Mark as Rejected</h3>
+      <p class="rejection-modal-desc">Enter the rejection reason from the U.S. Copyright Office. This will be included in the notification email sent to the client.</p>
+      <textarea
+        id="rejection-reason-textarea"
+        class="rejection-modal-textarea"
+        placeholder="e.g., Deposit copy does not match the work described in the application."
+        rows="5"
+        required
+      ></textarea>
+      <div class="rejection-modal-actions">
+        <button type="button" id="rejection-modal-cancel-btn">Cancel</button>
+        <button type="submit"  id="rejection-modal-confirm-btn">Mark Rejected &amp; Notify Client</button>
+      </div>
+    </form>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+}
+
+function showRejectionModal(requestTitle) {
+  return new Promise((resolve) => {
+    const modal    = ensureRejectionModal();
+    const textarea = document.getElementById("rejection-reason-textarea");
+    const cancelBtn = document.getElementById("rejection-modal-cancel-btn");
+    const form     = modal.querySelector("form");
+
+    textarea.value = "";
+
+    const onCancel = () => { modal.close(); resolve(null); };
+    const onSubmit = (e) => {
+      e.preventDefault();
+      const reason = textarea.value.trim();
+      if (!reason) { textarea.focus(); return; }
+      modal.close();
+      resolve(reason);
+    };
+
+    cancelBtn.addEventListener("click",  onCancel, { once: true });
+    form.addEventListener("submit",       onSubmit, { once: true });
+    modal.addEventListener("cancel", () => resolve(null), { once: true });
+
+    modal.showModal();
+    textarea.focus();
+  });
+}
+
 // Make all async functions globally available for event handlers
-window.updateStatus = updateStatus;
-window.advanceCheckpoint = advanceCheckpoint;
+window.updateStatus       = updateStatus;
+window.advanceCheckpoint  = advanceCheckpoint;
 window.sendProgressUpdate = sendProgressUpdate;
-window.sendStatusUpdate = sendStatusUpdate;
+window.sendStatusUpdate   = sendStatusUpdate;
+window.saveRejectionData  = saveRejectionData;
+window.invokeIssueRefund  = invokeIssueRefund;
 
 function getStagesForRequest(request) {
   const workflowKey = resolveRequestWorkflowKey(request);
@@ -847,6 +926,17 @@ function renderRequests(items) {
 
     actionsDiv.appendChild(select);
     actionsDiv.appendChild(progressBtn);
+
+    if (item.status === "uncorrectable") {
+      const refundBtn = document.createElement("button");
+      refundBtn.type = "button";
+      refundBtn.className = "text-button refund-btn";
+      refundBtn.textContent = item.payment_intent_id ? "Issue Refund" : "Refund (manual)";
+      refundBtn.dataset.requestId  = String(item.id);
+      refundBtn.dataset.hasPayment = item.payment_intent_id ? "1" : "0";
+      actionsDiv.appendChild(refundBtn);
+    }
+
     statusCell.appendChild(actionsDiv);
 
     const benefitsCell = document.createElement("td");
@@ -944,6 +1034,26 @@ function renderRequests(items) {
       controls.appendChild(done);
     }
 
+    // Rejection deadline countdown (90-day Copyright Office correction window)
+    if (item.rejection_date) {
+      const deadline = new Date(item.rejection_date);
+      deadline.setDate(deadline.getDate() + 90);
+      const msLeft   = deadline.getTime() - Date.now();
+      const daysLeft = Math.ceil(msLeft / (1000 * 86400));
+      const deadlineEl = document.createElement("div");
+      deadlineEl.className = [
+        "rejection-deadline",
+        daysLeft <= 0  ? "deadline-expired" :
+        daysLeft <= 14 ? "deadline-urgent"  :
+        daysLeft <= 30 ? "deadline-soon"    : "",
+      ].filter(Boolean).join(" ");
+      deadlineEl.textContent = daysLeft > 0
+        ? `⏱ ${daysLeft}d to refile`
+        : "⚠ Window closed";
+      deadlineEl.title = `Copyright Office 90-day correction deadline: ${deadline.toLocaleDateString()}`;
+      controls.appendChild(deadlineEl);
+    }
+
     checkpointCell.appendChild(controls);
 
     const notifyCell = document.createElement("td");
@@ -982,8 +1092,47 @@ function renderRequests(items) {
   // Status change handlers
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
-      const requestId = Number(select.dataset.requestId);
+      const requestId   = Number(select.dataset.requestId);
       const previousValue = select.value;
+
+      // ── Rejection flow: gather reason before touching the DB ──────────────
+      if (select.value === "rejected") {
+        const item       = currentRequests.find((r) => Number(r.id) === requestId) || {};
+        const priorStatus = item.status || "";
+        select.value = priorStatus; // reset visually until admin confirms
+
+        const reason = await showRejectionModal(item.title || `Request #${requestId}`);
+        if (!reason) return; // admin cancelled
+
+        try {
+          await Promise.all([
+            window.updateStatus(requestId, "rejected"),
+            window.saveRejectionData(requestId, reason),
+          ]);
+          const updateResult = await window.sendStatusUpdate(requestId, "rejected", reason);
+          setFeedback(
+            updateResult?.ok === false
+              ? updateResult.error || "Marked as rejected, but the client notification could not be delivered."
+              : updateResult?.message || "Marked as rejected and client notified.",
+            {
+              isError: updateResult?.ok === false,
+              reportContext: updateResult?.reportContext,
+            }
+          );
+          await loadRequestsAndNotifications();
+        } catch (error) {
+          setFeedback(error.message || "Unable to mark request as rejected.", {
+            isError: true,
+            reportContext: buildNotificationReportContext(
+              { request_id: requestId, status: "rejected", type: "status_update" },
+              { error: error.message || "Unable to mark request as rejected." }
+            ),
+          });
+        }
+        return;
+      }
+
+      // ── Standard status change ────────────────────────────────────────────
       try {
         await window.updateStatus(requestId, select.value);
         const statusLabel = formatStatusLabel(select.value).toLowerCase();
@@ -1167,6 +1316,59 @@ function renderRequests(items) {
       }
     });
   });
+
+  // Issue Refund handlers
+  requestsBody.querySelectorAll(".refund-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const requestId  = Number(btn.dataset.requestId);
+      const hasPayment = btn.dataset.hasPayment === "1";
+
+      if (!hasPayment) {
+        setFeedback(
+          "No Stripe payment is on record for this request. Issue the refund manually in the Stripe Dashboard, then set the status to Cancelled here.",
+          { isError: true }
+        );
+        return;
+      }
+
+      const confirmed = confirm(
+        `Issue a full refund for request #${requestId}?\n\nThis will process the Stripe refund immediately and change the request status to Cancelled.`
+      );
+      if (!confirmed) return;
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Processing\u2026";
+
+        const result = await window.invokeIssueRefund(requestId);
+
+        if (!result?.ok) {
+          throw new Error(result?.error || "Refund failed.");
+        }
+
+        // Auto-notify client with refund confirmation
+        const notifyResult = await window.sendStatusUpdate(
+          requestId,
+          "cancelled",
+          `Your refund has been processed. ${result.amount_formatted || ""} will appear on your original payment method within 5\u201310 business days.`.trim()
+        );
+
+        setFeedback(
+          `${result.message}${
+            notifyResult?.ok === false
+              ? " Client notification could not be delivered automatically."
+              : " Client has been notified."
+          }`,
+          { isError: false }
+        );
+        await loadRequestsAndNotifications();
+      } catch (error) {
+        setFeedback(error.message || "Unable to process refund.", { isError: true });
+        btn.disabled = false;
+        btn.textContent = "Issue Refund";
+      }
+    });
+  });
 }
 
 function shouldFallbackAdminRequests(error) {
@@ -1210,7 +1412,7 @@ async function fetchAdminRequests() {
 
   const fallbackResult = await supabase
     .from("service_requests")
-    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at")
+    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents")
     .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
     .order("created_at", { ascending: false })
     .limit(150);

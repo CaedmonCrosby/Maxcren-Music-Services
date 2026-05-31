@@ -134,6 +134,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
+    html { scroll-behavior: smooth; }
     :root {
       --bg: #0f0f0f;
       --bg-soft: #161616;
@@ -1244,6 +1245,61 @@
     .bundle-toggle {
       margin-bottom: 0;
     }
+    .delivery-formats {
+      margin-bottom: 1.6rem;
+    }
+    .delivery-formats h4 {
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 0.3rem;
+    }
+    .delivery-formats > p {
+      color: var(--text-soft);
+      font-size: 0.88rem;
+      margin: 0 0 0.9rem;
+      line-height: 1.5;
+    }
+    .format-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .format-option.format-included { border: 1px solid #2a2a2a; }
+    .format-option.format-addon    { border: 1px solid #2b2420; }
+    .format-option input[type="checkbox"] {
+      margin-top: 0.22rem;
+      flex-shrink: 0;
+      accent-color: var(--accent-green);
+      width: 16px;
+      height: 16px;
+    }
+    .format-option.format-addon input[type="checkbox"] { accent-color: var(--accent-red); }
+    .format-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      flex: 1;
+    }
+    .format-info strong { color: white; font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+    .format-info > span:not(.format-badge) { color: var(--text-soft); font-size: 0.82rem; line-height: 1.4; }
+    .format-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-radius: 6px;
+      padding: 0.15em 0.6em;
+      width: fit-content;
+      margin-top: 0.25rem;
+    }
+    .format-badge.included { background: rgba(0,255,157,0.1); color: var(--accent-green); border: 1px solid rgba(0,255,157,0.18); }
+    .format-badge.addon    { background: rgba(255,45,85,0.1);  color: var(--accent-red);   border: 1px solid rgba(255,45,85,0.18);  }
     .step-actions {
       display: flex;
       align-items: center;
@@ -2187,6 +2243,7 @@
           <div class="intake-summary-row"><span>Scope</span><strong id="mix-summary-scope">Choose song count</strong></div>
           <div class="intake-summary-row"><span>Files</span><strong id="mix-summary-files">0 uploaded</strong></div>
           <div class="intake-summary-row"><span>Bundle</span><strong id="mix-summary-bundle">Mixing only</strong></div>
+          <div class="intake-summary-row"><span>Formats</span><strong id="mix-summary-formats">Hi-Res WAV · 16-bit · MP3</strong></div>
         </div>
 
         <div class="intake-panel">
@@ -2398,6 +2455,45 @@
               <div class="form-group">
                 <label for="email">Email Address *</label>
                 <input type="email" id="email" name="email" required>
+              </div>
+            </div>
+
+            <div class="delivery-formats">
+              <h4>Delivery Formats</h4>
+              <p>Standard formats are included at no extra charge. Premium formats are add-ons billed per track.</p>
+              <div class="stacked-checks">
+                <label class="format-option format-included">
+                  <input type="checkbox" id="format-hires-wav" name="format[]" value="hires-wav" checked>
+                  <div class="format-info">
+                    <strong>Hi-Res Digital Master</strong>
+                    <span>24-bit WAV &middot; native project sample rate (44.1 kHz or 48 kHz)</span>
+                    <span class="format-badge included">Included</span>
+                  </div>
+                </label>
+                <label class="format-option format-included">
+                  <input type="checkbox" id="format-standard-master" name="format[]" value="standard-master" checked>
+                  <div class="format-info">
+                    <strong>Standard Digital Master</strong>
+                    <span>16-bit &middot; 44.1 kHz or 48 kHz</span>
+                    <span class="format-badge included">Included</span>
+                  </div>
+                </label>
+                <label class="format-option format-included">
+                  <input type="checkbox" id="format-ref-mp3" name="format[]" value="ref-mp3" checked>
+                  <div class="format-info">
+                    <strong>Reference MP3</strong>
+                    <span>320 kbps &middot; for client review, sharing, and approvals</span>
+                    <span class="format-badge included">Included</span>
+                  </div>
+                </label>
+                <label class="format-option format-addon">
+                  <input type="checkbox" id="format-stems-return" name="format[]" value="stems-return">
+                  <div class="format-info">
+                    <strong>Separate Stems Return</strong>
+                    <span>Mixed or mastered stems delivered individually</span>
+                    <span class="format-badge addon">+$35 / track</span>
+                  </div>
+                </label>
               </div>
             </div>
 

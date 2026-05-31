@@ -22,14 +22,18 @@ import {
   stripRequestInternalFields,
 } from "./request-benefits.js";
 
-const STATUS_ORDER = ["pending_payment", "active", "pending_approval", "completed", "cancelled"];
+const STATUS_ORDER = ["pending_payment", "pending_approval", "active", "rejected", "correction_in_progress", "resubmitted", "uncorrectable", "completed", "cancelled"];
 
 const STATUS_META = {
-  pending_payment: { label: "Awaiting payment" },
-  pending_approval: { label: "Pending approval" },
-  active: { label: "Active" },
-  completed: { label: "Completed" },
-  cancelled: { label: "Cancelled" },
+  pending_payment:       { label: "Awaiting payment" },
+  pending_approval:      { label: "Pending approval" },
+  active:                { label: "Active" },
+  rejected:              { label: "Rejected — pending correction" },
+  correction_in_progress: { label: "Correction in progress" },
+  resubmitted:           { label: "Resubmitted" },
+  uncorrectable:         { label: "Uncorrectable — pending refund" },
+  completed:             { label: "Completed" },
+  cancelled:             { label: "Cancelled" },
 };
 
 const CATEGORY_LABELS = {
@@ -779,7 +783,8 @@ function buildStageTracker(request) {
     : Number.parseInt(request.current_checkpoint ?? "0", 10) || 0;
   const checkpoint = Math.min(Math.max(rawCheckpoint, 0), Math.max(stages.length - 1, 0));
   const isCompleted = request.status === "completed";
-  const isActive = request.status === "active";
+  const ACTIVE_LIKE_STATUSES = new Set(["active", "rejected", "correction_in_progress", "resubmitted", "uncorrectable"]);
+  const isActive = ACTIVE_LIKE_STATUSES.has(request.status);
 
   const tracker = document.createElement("div");
   tracker.className = "stage-tracker";
@@ -846,16 +851,11 @@ function buildStageTracker(request) {
 function renderStatusSummary(requests) {
   if (!elements.statusCounts) return;
 
-  const counts = {
-    pending_payment: 0,
-    active: 0,
-    pending_approval: 0,
-    completed: 0,
-    cancelled: 0,
-  };
+  const counts = {};
+  STATUS_ORDER.forEach((s) => { counts[s] = 0; });
 
   requests.forEach((request) => {
-    if (counts[request.status] !== undefined) {
+    if (Object.prototype.hasOwnProperty.call(counts, request.status)) {
       counts[request.status] += 1;
     }
   });
@@ -863,6 +863,7 @@ function renderStatusSummary(requests) {
   elements.statusCounts.innerHTML = "";
 
   STATUS_ORDER.forEach((status) => {
+    if (!counts[status]) return; // skip zero-count entries to keep the grid compact
     const card = document.createElement("div");
     card.className = "status-card";
 
@@ -969,6 +970,14 @@ function renderRequestList(requests) {
     description.className = "request-description";
     description.textContent = getDisplayRequestDescription(request);
 
+    // Rejection reason callout
+    let rejectionNotice = null;
+    if ((request.status === "rejected" || request.status === "uncorrectable") && request.rejection_reason) {
+      rejectionNotice = document.createElement("div");
+      rejectionNotice.className = "request-rejection-callout";
+      rejectionNotice.innerHTML = `<strong>Copyright Office reason:</strong> ${escapeTrackerText(request.rejection_reason)}`;
+    }
+
     const actions = document.createElement("div");
     actions.className = "request-actions";
 
@@ -980,11 +989,16 @@ function renderRequestList(requests) {
     actions.append(historyLink, createRequestAttachmentControls(request));
 
     if (benefitPills) {
-      item.append(header, benefitPills, description, actions);
+      item.append(header, benefitPills, description);
     } else {
-      item.append(header, description, actions);
+      item.append(header, description);
     }
 
+    if (rejectionNotice) {
+      item.appendChild(rejectionNotice);
+    }
+
+    item.appendChild(actions);
     elements.requestList.appendChild(item);
   });
 }
@@ -1063,6 +1077,18 @@ function renderServiceTrackerSection(requests) {
     const wrapper = document.createElement("div");
     wrapper.className = "tracker-item";
 
+    // Rejection notice banner
+    if (request.status === "rejected" || request.status === "uncorrectable") {
+      const notice = document.createElement("div");
+      notice.className = "tracker-rejection-notice";
+      if (request.status === "rejected") {
+        notice.innerHTML = `<strong>Filing rejected by the Copyright Office.</strong> Our team will contact you with next steps. ${request.rejection_reason ? `<br><em>${escapeTrackerText(request.rejection_reason)}</em>` : ""}`;
+      } else {
+        notice.innerHTML = "<strong>This filing cannot be completed.</strong> A refund review has been initiated and you will be notified when processed.";
+      }
+      wrapper.appendChild(notice);
+    }
+
     // Header row: title + status pill
     const header = document.createElement("div");
     header.className = "tracker-item-header";
@@ -1084,6 +1110,13 @@ function renderServiceTrackerSection(requests) {
 
     container.appendChild(wrapper);
   });
+}
+
+function escapeTrackerText(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function renderRequests(requests) {
@@ -1227,7 +1260,7 @@ async function loadRequests() {
   if (!state.currentUser) return;
 
   // Try with attachment_paths first; if column doesn't exist yet (migration pending), fall back to attachment_path
-  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, created_at, updated_at";
+  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, rejection_reason, created_at, updated_at";
 
   let { data, error } = await supabase
     .from("service_requests")

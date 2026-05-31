@@ -3,7 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 interface NotifyPayload {
   request_id: number;
-  status?: "pending_payment" | "active" | "pending_approval" | "completed" | "cancelled";
+  status?: "pending_payment" | "active" | "pending_approval" | "completed" | "cancelled"
+    | "rejected" | "correction_in_progress" | "resubmitted" | "uncorrectable";
   progress_update?: string;
   type?: "status_update" | "progress_update";
 }
@@ -18,11 +19,15 @@ const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
 const STATUS_LABELS: Record<string, string> = {
-  pending_payment: "Pending payment",
-  pending_approval: "Pending approval",
-  active: "Active",
-  completed: "Completed",
-  cancelled: "Cancelled",
+  pending_payment:       "Pending payment",
+  pending_approval:      "Pending approval",
+  active:                "Active",
+  completed:             "Completed",
+  cancelled:             "Cancelled",
+  rejected:              "Rejected — pending correction",
+  correction_in_progress: "Correction in progress",
+  resubmitted:           "Resubmitted",
+  uncorrectable:         "Uncorrectable — pending refund",
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -82,6 +87,29 @@ function buildBrandedEmail(contentHtml: string) {
         <img src="${escapeHtml(brandedImageUrl)}" alt="Maxcren Music Services" style="display:block;width:100%;max-width:580px;height:auto;border-radius:14px;margin:0 auto 18px;" />
         ${contentHtml}
       </div>
+    </div>
+  `;
+}
+
+function buildRejectionContent(reason: string, dashboardUrl: string) {
+  return `
+    <div style="background:rgba(127,29,29,0.6);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(239,68,68,0.3);">
+      <h3 style="margin:0 0 10px;color:#fca5a5;">Copyright Registration — Filing Rejected</h3>
+      <p style="margin:0 0 10px;color:#fecaca;">Your copyright registration application was not accepted by the U.S. Copyright Office. The reason provided is:</p>
+      <p style="margin:0 0 14px;color:#fff;background:rgba(0,0,0,0.3);padding:12px 14px;border-radius:10px;font-style:italic;">&ldquo;${escapeHtml(reason)}&rdquo;</p>
+      <p style="margin:0 0 8px;color:#fecaca;"><strong>What happens next:</strong> Our team will review the issue and contact you within 1&#8202;–&#8202;2 business days with corrective options. In most cases, errors can be corrected and resubmitted to the Copyright Office within the allowed window at no additional service charge.</p>
+      <p style="margin:0;color:#fca5a5;">View your request and all correspondence in your <a href="${escapeHtml(dashboardUrl)}" style="color:#fca5a5;text-decoration:underline;">dashboard</a>.</p>
+    </div>
+  `;
+}
+
+function buildUncorrectableContent(dashboardUrl: string) {
+  return `
+    <div style="background:rgba(127,29,29,0.6);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(239,68,68,0.3);">
+      <h3 style="margin:0 0 10px;color:#fca5a5;">Copyright Filing — Unable to Complete</h3>
+      <p style="margin:0 0 8px;color:#fecaca;">After review, your copyright registration filing cannot be corrected or completed under the original submission. This may be due to eligibility issues, conflicting ownership details, or other matters that require decisions beyond the scope of our filing service.</p>
+      <p style="margin:0 0 8px;color:#fecaca;">A refund review has been initiated per our service agreement. You will receive a separate notification once the refund has been processed.</p>
+      <p style="margin:0;color:#fca5a5;">Questions? Reply to this email or contact support. You can also track your request status from your <a href="${escapeHtml(dashboardUrl)}" style="color:#fca5a5;text-decoration:underline;">dashboard</a>.</p>
     </div>
   `;
 }
@@ -345,8 +373,8 @@ Deno.serve(async (request: Request) => {
 
     // Only send email for terminal/notable statuses. Intermediate status changes
     // (active, pending_approval) go to portal only to reduce noise.
-    // pending_payment gets an email so clients know action is required.
-    const EMAIL_WORTHY_STATUSES = new Set(["completed", "cancelled", "pending_payment"]);
+    // pending_payment, rejected, and uncorrectable get emails since they require client awareness.
+    const EMAIL_WORTHY_STATUSES = new Set(["completed", "cancelled", "pending_payment", "rejected", "uncorrectable"]);
     const statusIsEmailWorthy = !payload.status || EMAIL_WORTHY_STATUSES.has(payload.status);
 
     let channel: "email" | "portal" = "portal";
@@ -398,6 +426,9 @@ Deno.serve(async (request: Request) => {
       try {
         let subject = `Service update: ${requestRow.title}`;
         let heading = "Your service request was updated";
+        // For rejection, the reason is passed via progress_update — suppress the
+        // generic "Update:" line since buildRejectionContent renders it inline.
+        let suppressUpdateLine = false;
         let statusLine = payload.status
           ? `<p style=\"margin:0 0 10px;\"><strong>Status:</strong> ${escapeHtml(statusLabel)}</p>`
           : "";
@@ -425,9 +456,22 @@ Deno.serve(async (request: Request) => {
           customContent = buildPaymentRequiredContent(dashboardUrl);
           statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#f59e0b;">Awaiting payment</span></p>`;
           ctaLine = "";
+        } else if (payload.status === "rejected") {
+          subject = `Action needed: ${requestRow.title} — registration rejected`;
+          heading = "Your copyright filing was rejected";
+          customContent = buildRejectionContent(payload.progress_update || "", dashboardUrl);
+          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#ef4444;">Rejected — pending correction</span></p>`;
+          ctaLine = "";
+          suppressUpdateLine = true;
+        } else if (payload.status === "uncorrectable") {
+          subject = `Important update: ${requestRow.title} — filing cannot be completed`;
+          heading = "Your copyright filing cannot be completed";
+          customContent = buildUncorrectableContent(dashboardUrl);
+          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#ef4444;">Uncorrectable — pending refund</span></p>`;
+          ctaLine = "";
         }
 
-        const updateLine = payload.progress_update
+        const updateLine = payload.progress_update && !suppressUpdateLine
           ? `<p style=\"margin:0 0 10px;\"><strong>Update:</strong> ${escapeHtml(payload.progress_update)}</p>`
           : "";
 

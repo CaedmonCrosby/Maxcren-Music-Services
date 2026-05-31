@@ -11,6 +11,7 @@
     const audioFilesInput = document.getElementById('file-upload');
     const fullNameInput = document.getElementById('fullname');
     const bundleCheckbox = document.getElementById('bundle-checkbox');
+    const formatStemsReturn  = document.getElementById('format-stems-return');
     const projectStageSelect = document.getElementById('project-stage');
     const mixSummaryPlan = document.getElementById('mix-summary-plan');
     const mixSummaryRelease = document.getElementById('mix-summary-release');
@@ -36,6 +37,21 @@
       'Master Only': '$49',
       'Mix and Master': '$99',
     };
+
+    // Numeric base prices for add-on total calculation
+    const fixedPlanBaseNum = {
+      'Master Only': 49,
+      'Mix and Master': 99,
+    };
+
+    // Add-on prices per track
+    const ADDON_STEMS_RETURN = 35;
+
+    function getAddonTotal() {
+      let n = 0;
+      if (formatStemsReturn?.checked) n += ADDON_STEMS_RETURN;
+      return n;
+    }
 
     function getPlanCardKey(planName) {
       if (planName === 'Master Only') return 'master-only';
@@ -221,28 +237,41 @@
         mixSummaryBundle.textContent = bundleCheckbox?.checked ? 'Discounted copyright follow-up' : 'Mixing only';
       }
 
+      const mixSummaryFormats = document.getElementById('mix-summary-formats');
+      if (mixSummaryFormats) {
+        const parts = ['Hi-Res WAV', '16-bit', 'MP3'];
+        if (formatStemsReturn?.checked) parts.push('Stems');
+        mixSummaryFormats.textContent = parts.join(' · ');
+      }
+
       updateMixingSubmitCopy();
     }
 
     function updateMixingSubmitCopy() {
       const selectedPlan = selectedPlanInput?.value || '';
-      const priceLabel = fixedPlanPricing[selectedPlan];
+      const addonTotal = getAddonTotal();
+      const baseNum     = fixedPlanBaseNum[selectedPlan];
+      const totalLabel  = baseNum != null
+        ? `$${baseNum + addonTotal}`
+        : null;
 
       if (mixingSubmitButton) {
-        mixingSubmitButton.textContent = priceLabel
-          ? `Continue to secure payment · ${priceLabel}`
+        mixingSubmitButton.textContent = totalLabel
+          ? `Continue to secure payment · ${totalLabel}`
           : 'Send project for custom quote';
       }
 
       if (mixPaymentHint) {
-        if (priceLabel) {
+        if (totalLabel) {
+          const addonNote = addonTotal > 0 ? ` (includes $${addonTotal} in format add-ons)` : '';
           mixPaymentHint.textContent = bundleCheckbox?.checked
-            ? `${selectedPlan} is a fixed-price plan. You will upload your files first, complete payment for ${priceLabel}, then continue into discounted Standard copyright checkout.`
-            : `${selectedPlan} is a fixed-price plan. You will upload your files first, then open the secure payment form for ${priceLabel}.`;
+            ? `${selectedPlan} is a fixed-price plan. You will upload your files first, complete payment for ${totalLabel}${addonNote}, then continue into discounted Standard copyright checkout.`
+            : `${selectedPlan} is a fixed-price plan. You will upload your files first, then open the secure payment form for ${totalLabel}${addonNote}.`;
         } else {
+          const addonNote = addonTotal > 0 ? ' Add-on formats will be included in your quote.' : '';
           mixPaymentHint.textContent = bundleCheckbox?.checked
-            ? 'Project Bundle stays quote-based. After the brief is saved, we can continue into discounted Standard copyright checkout.'
-            : 'Project Bundle stays quote-based. We will review the scope and send the next step in your dashboard.';
+            ? `Project Bundle stays quote-based. After the brief is saved, we can continue into discounted Standard copyright checkout.${addonNote}`
+            : `Project Bundle stays quote-based. We will review the scope and send the next step in your dashboard.${addonNote}`;
         }
       }
     }
@@ -519,6 +548,8 @@
       updateMixingSummary();
     });
     bundleCheckbox?.addEventListener('change', updateMixingSummary);
+    formatAppleDigital?.addEventListener('change', updateMixingSummary);
+    formatStemsReturn?.addEventListener('change', updateMixingSummary);
     document.getElementById('artist-name')?.addEventListener('input', updateMixingSummary);
     document.getElementById('song-title')?.addEventListener('input', updateMixingSummary);
     projectStageSelect?.addEventListener('change', updateMixingSummary);
