@@ -152,6 +152,7 @@
 
   let applying = false;
   let refreshScheduled = false;
+  let hadMissedMutations = false;
   let currentLang = normalizeLang(readStoredLanguage());
 
   const entries = [];
@@ -273,7 +274,10 @@
   }
 
   function handleMutations(mutations) {
-    if (applying) return;
+    if (applying) {
+      hadMissedMutations = true;
+      return;
+    }
 
     let shouldRefresh = false;
     mutations.forEach((mutation) => {
@@ -304,6 +308,54 @@
   function scanKeyedNodes(node) {
     if (!(node instanceof Element) && !(node instanceof DocumentFragment)) return;
     registerExplicitEntries(node);
+  }
+
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "TEMPLATE", "INPUT", "TEXTAREA", "SELECT", "OPTION", "OPTGROUP"]);
+
+  function generateAutoKey(text) {
+    const s = text.trim().replace(/\s+/g, " ").slice(0, 72);
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) {
+      h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    }
+    return `_auto.${(h >>> 0).toString(36)}`;
+  }
+
+  function scanPageContent() {
+    const root = document.querySelector("main") || document.body;
+
+    function walk(node) {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = /** @type {HTMLElement} */ (node);
+        if (SKIP_TAGS.has(el.tagName)) return;
+        if (el.classList && el.classList.contains("notranslate")) return;
+        if (el.hasAttribute("aria-hidden") && el.getAttribute("aria-hidden") === "true") return;
+        for (const child of Array.from(el.childNodes)) {
+          walk(child);
+        }
+        return;
+      }
+
+      if (node.nodeType !== Node.TEXT_NODE) return;
+      if (textNodeEntries.has(node)) return; // already registered by scanKeyedNodes
+
+      const text = (node.textContent || "").trim();
+      if (text.length < 3) return;
+      // Skip pure numbers, prices, codes
+      if (/^[\d\s$€£¥.,\-+%:/#()]+$/.test(text)) return;
+
+      const key = generateAutoKey(text);
+      const entry = {
+        type: "text",
+        node,
+        key,
+        original: node.textContent
+      };
+      entries.push(entry);
+      textNodeEntries.set(node, entry);
+    }
+
+    walk(root);
   }
 
   function registerExplicitEntries(root) {
@@ -579,6 +631,9 @@
         return;
       }
 
+      // Scan all unkeyed page text so non-[data-key] content is also translated
+      scanPageContent();
+
       const cache = getCache(normalizedLang);
       const pending = [];
 
@@ -605,6 +660,10 @@
       }
     } finally {
       applying = false;
+      if (hadMissedMutations && currentLang !== "en") {
+        hadMissedMutations = false;
+        scheduleRefresh();
+      }
     }
 
     window.dispatchEvent(new CustomEvent("i18n:languagechange", { detail: { language: normalizedLang } }));
