@@ -226,6 +226,35 @@
     .notif-error-report td:first-child {
       border-left: 3px solid var(--accent-red, #ff2d55);
     }
+
+    .notif-message-cell {
+      max-width: 280px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .notif-message-cell .notif-message-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+    .notif-message-cell.is-expanded .notif-message-text {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+      white-space: pre-wrap;
+    }
+    .notif-message-toggle {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.75rem;
+      color: #8ed0ff;
+      text-align: left;
+    }
+    .notif-message-cell:not([data-expandable]) .notif-message-toggle {
+      display: none;
+    }
     .notif-error-badge {
       display: inline-flex;
       align-items: center;

@@ -11,8 +11,8 @@
     const audioFilesInput = document.getElementById('file-upload');
     const fullNameInput = document.getElementById('fullname');
     const bundleCheckbox = document.getElementById('bundle-checkbox');
+    const formatAppleDigital = document.getElementById('format-apple-digital');
     const formatStemsReturn  = document.getElementById('format-stems-return');
-    const projectStageSelect = document.getElementById('project-stage');
     const mixSummaryPlan = document.getElementById('mix-summary-plan');
     const mixSummaryRelease = document.getElementById('mix-summary-release');
     const mixSummaryScope = document.getElementById('mix-summary-scope');
@@ -223,9 +223,7 @@
       }
 
       if (mixSummaryScope) {
-        const projectStage = projectStageSelect?.selectedOptions?.[0]?.textContent || '';
-        const normalizedStage = projectStage && projectStage !== 'Select...' ? projectStage : 'Stage not set';
-        mixSummaryScope.textContent = `${getTrackCountLabel()} · ${normalizedStage}`;
+        mixSummaryScope.textContent = getTrackCountLabel();
       }
 
       if (mixSummaryFiles) {
@@ -552,7 +550,6 @@
     formatStemsReturn?.addEventListener('change', updateMixingSummary);
     document.getElementById('artist-name')?.addEventListener('input', updateMixingSummary);
     document.getElementById('song-title')?.addEventListener('input', updateMixingSummary);
-    projectStageSelect?.addEventListener('change', updateMixingSummary);
 
     fullNameInput?.addEventListener('blur', function() {
       if (!this.value.trim()) return;

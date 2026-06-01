@@ -357,8 +357,7 @@ function getNotificationSummary(item) {
   }
 
   if (item.channel === "feedback" && typeof payload.message === "string" && payload.message.trim()) {
-    const msg = payload.message.trim();
-    return msg.length > 120 ? `${msg.slice(0, 120)}…` : msg;
+    return payload.message.trim();
   }
 
   if (typeof payload.progress_update === "string" && payload.progress_update.trim()) {
@@ -494,7 +493,23 @@ function renderNotifications(items) {
     statusCell.textContent = item.delivery_status || "-";
 
     const summaryCell = document.createElement("td");
-    summaryCell.textContent = getNotificationSummary(item);
+    summaryCell.className = "notif-message-cell";
+    const msgText = document.createElement("span");
+    msgText.className = "notif-message-text";
+    msgText.textContent = getNotificationSummary(item);
+    const toggleLink = document.createElement("span");
+    toggleLink.className = "notif-message-toggle";
+    summaryCell.appendChild(msgText);
+    summaryCell.appendChild(toggleLink);
+    // Only make expandable if the text is long enough to be clipped
+    if (msgText.textContent.length > 80) {
+      summaryCell.dataset.expandable = "true";
+      toggleLink.textContent = "Show more";
+      summaryCell.addEventListener("click", () => {
+        const expanded = summaryCell.classList.toggle("is-expanded");
+        toggleLink.textContent = expanded ? "Show less" : "Show more";
+      });
+    }
 
     const dateCell = document.createElement("td");
     dateCell.textContent = formatDate(item.sent_at);
@@ -1227,6 +1242,7 @@ function renderRequests(items) {
       try {
         btn.disabled = true;
         btn.textContent = "Starting...";
+        setFeedback("");
         await window.updateStatus(requestId, "active");
         const notificationResult = await window.sendStatusUpdate(
           requestId,
