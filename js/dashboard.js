@@ -1940,15 +1940,17 @@ function bindEvents() {
 
     try {
       const formData = new FormData(elements.dashboardFeedbackForm);
-      const encoded = new URLSearchParams(formData).toString();
-
-      await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: encoded,
+      await window.MaxcrenFeedback.submitFeedback({
+        kind: formData.get("kind"),
+        message,
+        source: "Dashboard feedback",
+        page: "/dashboard",
       });
 
       elements.dashboardFeedbackForm.reset();
+      const kindField = elements.dashboardFeedbackForm.querySelector('input[name="kind"]');
+      if (kindField) kindField.value = "issue";
+      window.MaxcrenFeedback?.initKindPickers?.(elements.dashboardFeedbackForm);
       setDashboardFeedback("Thanks for the feedback.");
 
       setTimeout(() => {

@@ -1591,6 +1591,14 @@ async function init() {
     }
   });
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!adminFeedbackForm || !adminFeedbackForm.classList.contains("active")) return;
+    adminFeedbackForm.classList.remove("active");
+    adminFeedbackToggle?.setAttribute("aria-expanded", "false");
+    adminFeedbackToggle?.focus();
+  });
+
   adminFeedbackMessage?.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
