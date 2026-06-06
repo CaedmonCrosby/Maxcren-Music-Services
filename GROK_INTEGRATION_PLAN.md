@@ -41,7 +41,10 @@ Browser                 Supabase Edge Function              xAI Grok API
 - **SDK compatibility:** OpenAI-compatible — body schema is identical to OpenAI Chat Completions
 - **Model names to consider (2026):**
 
-  See the detailed "Grok Model Options" section below (includes recommendation for grok-4.3 vs grok-4.20 Reasoning for hallucination/calibration on the copyright page).
+  | Model | Notes |
+  |---|---|
+  | `grok-4.3` | Newest flagship. Leads in overall intelligence, agentic tool calling, and non-hallucination rate. Recommended for the copyright page where accuracy and reliability on eligibility/procedure questions matter most. |
+  | `grok-4.20` (esp. Reasoning variants) | Excellent calibration and among the lowest hallucination rates on key benchmarks. Strong choice for mixing/mastering FAQs or when minimizing confident errors is priority. Faster/cheaper variants available in the 4.x line. |
 
 - **Streaming:** Set `"stream": true` in the request body. The API returns `text/event-stream` SSE. The edge function must pipe this directly to the client response.
 - **Auth header:** `Authorization: Bearer $GROK_API_KEY`
@@ -232,3 +235,7 @@ Recommendation: No blocking modal. Use strong permanent inline text near the wid
 The full current thinking, model comparison table, exact rate limit recommendations, verification steps, and updated pros/cons live in the session planning document. Re-read that document before starting implementation.
 
 (Older May 2026 content preserved where still relevant; Client-Side Widget, rate limiting, models, and Open Questions sections have been refreshed with 2026 decisions and the floating bottom-left button approach.)
+
+## Grok Model Options (as of ~May/June 2026)
+
+(For the simple comparison table, see Section 3 above. More detail is available in the session plan document.)
