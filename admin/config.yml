@@ -1,0 +1,37 @@
+backend:
+  name: github
+  repo: CaedmonCrosby/Maxcren-Music-Services
+  branch: main
+  base_url: https://oauth.maxcren.com
+
+media_folder: "audio"
+public_folder: "/audio"
+
+collections:
+  - name: "articles"
+    label: "Articles"
+    folder: "content/articles"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - label: "Publish Date"
+        name: "date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+      - label: "Tag"
+        name: "tag"
+        widget: "select"
+        options: ["Mastering", "Mixing", "Copyright", "Business", "Distribution"]
+      - { label: "Read Time", name: "read_time", widget: "string", hint: "e.g. 7 min read" }
+      - { label: "Description (used for meta tag and article card)", name: "description", widget: "text" }
+      - { label: "Keywords (comma-separated)", name: "keywords", widget: "string", required: false }
+      - { label: "CTA Heading", name: "cta_heading", widget: "string", default: "Ready to release?", required: false }
+      - { label: "CTA Body", name: "cta_body", widget: "string", default: "Submit your mix and we'll handle the rest.", required: false }
+      - { label: "CTA Link Label", name: "cta_link_label", widget: "string", default: "See mastering services", required: false }
+      - { label: "CTA Link URL", name: "cta_link_url", widget: "string", default: "/mixing-mastering", required: false }
+      - { label: "Skip Build (leave checked for manually crafted HTML articles)", name: "skip_build", widget: "boolean", default: false, required: false }
+      - { label: "Body", name: "body", widget: "markdown" }

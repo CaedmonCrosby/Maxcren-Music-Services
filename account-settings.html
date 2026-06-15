@@ -890,7 +890,7 @@
 
     .plan-comparison {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 0.85rem;
       margin-top: 0.85rem;
     }
@@ -908,6 +908,38 @@
     .plan-tier--pro {
       border-color: var(--accent);
       background: var(--accent-soft);
+    }
+
+    .plan-tier--studio {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.07);
+      position: relative;
+    }
+
+    .plan-tier--studio::before {
+      content: "Most Popular";
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f59e0b;
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .plan-tier--studio .plan-feature-list li::before {
+      color: #f59e0b;
+    }
+
+    .plan-tier--studio .plan-tier-price {
+      color: #f59e0b;
+      font-weight: 700;
     }
 
     .plan-tier-head {
@@ -958,6 +990,10 @@
       font-style: italic;
       margin-top: auto;
       padding-top: 0.35rem;
+    }
+
+    @media (max-width: 860px) {
+      .plan-comparison { grid-template-columns: 1fr 1fr; }
     }
 
     @media (max-width: 640px) {
@@ -1289,7 +1325,7 @@
         <div class="card-head">
           <div>
             <h2 data-key="settings.subscription_h2">Subscription</h2>
-            <p data-key="settings.subscription_p">Compare your current Free plan with what Pro unlocks.</p>
+            <p data-key="settings.subscription_p">Start free. Upgrade when your release schedule needs it.</p>
           </div>
           <span id="plan-badge" class="plan-badge">Free</span>
         </div>
@@ -1303,12 +1339,31 @@
             <ul class="plan-feature-list">
               <li data-key="settings.free_li1">Your current plan</li>
               <li data-key="settings.free_li2">Submit service requests</li>
-              <li data-key="settings.free_li3">Unlimited revisions per project</li>
+              <li data-key="settings.free_li3">1 revision per project</li>
               <li data-key="settings.free_li4">Email status updates</li>
               <li data-key="settings.free_li5">7–10 business day turnaround</li>
               <li data-key="settings.free_li6">Community support</li>
             </ul>
             <span id="free-plan-status" class="plan-tier-label">Active now</span>
+          </div>
+
+          <div class="plan-tier plan-tier--studio">
+            <div class="plan-tier-head">
+              <strong data-key="settings.plan_studio">Studio</strong>
+              <span class="plan-tier-price">$49 / mo</span>
+            </div>
+            <ul class="plan-feature-list">
+              <li data-key="settings.studio_li1">Everything in Free, plus:</li>
+              <li data-key="settings.studio_li2">2 Master Only credits / month</li>
+              <li data-key="settings.studio_li3">Credits roll over up to 1 month</li>
+              <li data-key="settings.studio_li4">Priority processing queue</li>
+              <li data-key="settings.studio_li5">3–5 day turnaround</li>
+              <li data-key="settings.studio_li6">15% off additional projects</li>
+              <li data-key="settings.studio_li7">20% copyright bundle discount</li>
+            </ul>
+            <span id="studio-plan-status" class="plan-tier-label" style="display:none;">Available</span>
+            <p style="font-size:0.78rem; color:#a38040; margin:0.5rem 0 0.3rem; text-align:center;">2 masters/mo ≈ $24.50 each &mdash; vs $49 individually</p>
+            <a id="upgrade-studio-btn" href="mailto:support@maxcren.com?subject=Studio%20Plan%20Interest&body=Hi%2C%20I%27d%20like%20to%20upgrade%20to%20the%20Studio%20plan." class="button" style="margin-top:auto; border-color:#f59e0b; color:#f59e0b; text-align:center; text-decoration:none; display:block;" data-key="settings.upgrade_studio_btn">Get Studio Plan</a>
           </div>
 
           <div class="plan-tier plan-tier--pro">
@@ -1399,11 +1454,23 @@
           </label>
           <label class="checkbox-row">
             <input id="marketing-emails" type="checkbox">
-            <span data-key="settings.comms_marketing">Marketing emails about new service features, launch promos, and offers.</span>
+            <span class="checkbox-copy">
+              <span data-key="settings.comms_marketing">Marketing emails about new service features, launch promos, and offers.</span>
+              <span class="info-note">
+                <span class="info-note-badge" title="Your preference is saved and will be respected when promotional emails are configured.">i</span>
+                Your preference is saved. Promotional sends are not yet active — this setting will take effect when launched.
+              </span>
+            </span>
           </label>
           <label class="checkbox-row">
             <input id="newsletter-subscription" type="checkbox">
-            <span data-key="settings.comms_newsletter">Weekly newsletter with production insights and release strategy tips.</span>
+            <span class="checkbox-copy">
+              <span data-key="settings.comms_newsletter">Weekly newsletter with production insights and release strategy tips.</span>
+              <span class="info-note">
+                <span class="info-note-badge" title="Your subscription preference is saved to your account.">i</span>
+                Subscription state is stored. Newsletter delivery will begin once the send schedule is configured.
+              </span>
+            </span>
           </label>
         </div>
 

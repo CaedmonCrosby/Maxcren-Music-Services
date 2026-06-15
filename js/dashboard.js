@@ -1108,6 +1108,65 @@ function renderServiceTrackerSection(requests) {
     header.append(titleGroup, createStatusPill(request.status));
     wrapper.append(header, buildStageTracker(request));
 
+    // Post-delivery actions for completed mixing/mastering requests
+    if (request.status === "completed" && request.category === "mixing") {
+      const deliveryActions = document.createElement("div");
+      deliveryActions.className = "tracker-delivery-actions";
+      deliveryActions.style.cssText = "margin-top:0.9rem; padding:0.85rem 1rem; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); display:flex; flex-direction:column; gap:0.65rem;";
+
+      // Feedback prompt
+      const feedbackRow = document.createElement("div");
+      feedbackRow.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;";
+      feedbackRow.innerHTML = `
+        <span style="font-size:0.85rem; color:var(--text-soft);">How did this one turn out?</span>
+        <button class="tracker-feedback-btn text-button" data-request-id="${request.id}" style="font-size:0.82rem; color:var(--accent); border:1px solid rgba(255,45,85,0.3); padding:4px 12px; border-radius:999px;">Leave feedback</button>
+      `;
+
+      // Showcase opt-in
+      const showcaseKey = `showcase_opted_${request.id}`;
+      const alreadyChose = localStorage.getItem(showcaseKey);
+      const showcaseRow = document.createElement("div");
+      showcaseRow.style.cssText = "display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;";
+
+      if (alreadyChose) {
+        showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:var(--text-soft);">${alreadyChose === "yes" ? "✓ You opted in to showcase this track." : "✗ Showcase declined for this release."}</span>`;
+      } else {
+        showcaseRow.innerHTML = `
+          <span style="font-size:0.82rem; color:var(--text-soft);">Can we feature this as a before/after sample?</span>
+          <button class="showcase-yes-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:#00ff9d; border:1px solid rgba(0,255,157,0.3); padding:3px 10px; border-radius:999px;">Yes, showcase it</button>
+          <button class="showcase-no-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:var(--text-soft); padding:3px 10px; border-radius:999px;">No thanks</button>
+        `;
+      }
+
+      deliveryActions.append(feedbackRow, showcaseRow);
+      wrapper.appendChild(deliveryActions);
+
+      // Wire showcase buttons
+      const yesBtn = showcaseRow.querySelector(".showcase-yes-btn");
+      const noBtn = showcaseRow.querySelector(".showcase-no-btn");
+      if (yesBtn) {
+        yesBtn.addEventListener("click", () => {
+          localStorage.setItem(showcaseKey, "yes");
+          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:#00ff9d;">✓ Thanks! We may feature this release as a proof sample.</span>`;
+        });
+      }
+      if (noBtn) {
+        noBtn.addEventListener("click", () => {
+          localStorage.setItem(showcaseKey, "no");
+          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:var(--text-soft);">✗ No problem — this release stays private.</span>`;
+        });
+      }
+
+      // Wire feedback button to open the existing feedback modal
+      const fbBtn = feedbackRow.querySelector(".tracker-feedback-btn");
+      if (fbBtn) {
+        fbBtn.addEventListener("click", () => {
+          const trigger = document.getElementById("dashboard-feedback-toggle");
+          if (trigger) trigger.click();
+        });
+      }
+    }
+
     container.appendChild(wrapper);
   });
 }

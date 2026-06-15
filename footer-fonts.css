@@ -2,10 +2,40 @@
 
 html { scroll-behavior: smooth; }
 
+footer,
 .support-footer,
 .portal-footer {
-  font-family: "Manrope", system-ui, sans-serif;
-  text-align: center;
+  font-family: "Manrope", system-ui, sans-serif !important;
+  text-align: center !important;
+}
+
+.support-footer,
+.portal-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.support-footer-layout,
+.portal-footer {
+  width: 100% !important;
+  max-width: 1240px !important;
+}
+
+.support-footer-layout {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 2rem !important;
+  align-items: flex-start !important;
+}
+
+.support-footer-links,
+.footer-column,
+.footer-social,
+.support-footer-brand {
+  text-align: center !important;
 }
 
 .support-footer input,

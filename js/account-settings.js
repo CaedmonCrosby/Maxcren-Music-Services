@@ -32,6 +32,7 @@ const planBadge = document.getElementById("plan-badge");
 const freePlanStatus = document.getElementById("free-plan-status");
 const proPlanStatus = document.getElementById("pro-plan-status");
 const manageSubscriptionBtn = document.getElementById("manage-subscription-btn");
+const upgradeStudioBtn = document.getElementById("upgrade-studio-btn");
 const paymentMethodBtn = document.getElementById("payment-method-btn");
 const billingOpenBtn = document.getElementById("billing-open-btn");
 const billingRefreshBtn = document.getElementById("billing-refresh-btn");
@@ -1902,6 +1903,10 @@ async function init() {
 
   startSubscriptionBtn?.addEventListener("click", async () => {
     await startSubscriptionCheckout(startSubscriptionBtn, "pro");
+  });
+
+  upgradeStudioBtn?.addEventListener("click", async () => {
+    await startSubscriptionCheckout(upgradeStudioBtn, "studio");
   });
 
   strategyConsultationBtn?.addEventListener("click", () => {
