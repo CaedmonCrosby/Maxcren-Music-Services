@@ -1145,10 +1145,10 @@
 <section id="home" class="hero">
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
-    <p class="hero-subline" data-key="index.hero_subline">Mastering • Mixing • Copyright Filing</p>
+    <p class="hero-subline" data-key="index.hero_subline">Mastering from $49 &nbsp;·&nbsp; Mixing from $99 &nbsp;·&nbsp; Copyright Filing</p>
     <div class="hero-buttons">
       <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Start My Release</a>
-      <a href="about" class="btn btn-learn translate" data-key="btn_about">About us</a>
+      <a href="#how-it-works" class="btn btn-learn translate" data-key="btn_about">See how it works</a>
     </div>
     <div class="hero-highlights">
       <span class="hero-highlight" data-key="index.hl1">✓ Human review on every request</span>
@@ -1157,6 +1157,7 @@
       <span class="hero-highlight" data-key="index.hl4">✓ Dashboard tracking built in</span>
       <span class="hero-highlight" data-key="index.hl5">✓ Copyright bundle available</span>
     </div>
+    <p style="margin-top:1.6rem; font-size:0.88rem; color:var(--text-soft); font-style:italic; max-width:520px;">&#8220;My mix was already close, but Maxcren gave it the width and impact it needed without stripping out the emotion.&#8221; &mdash; <strong style="color:var(--text); font-style:normal;">Sarah K., Indie R&amp;B</strong></p>
   </div>
 </section>
 
@@ -1340,7 +1341,7 @@
         </div>
         <div class="audio-proof">
           <h4 data-key="index.demo2_label">Alt-Metal Mix + Master Demo</h4>
-          <audio controls>
+          <audio controls preload="metadata">
             <source src="audio/before-after-mike.mp3" type="audio/mpeg">
             Your browser does not support the audio element.
           </audio>
@@ -1623,11 +1624,25 @@
 
 <script src="js/checkbox-escape.js"></script>
 <script>
+  // One audio at a time
   document.querySelectorAll('audio').forEach(function(player) {
     player.addEventListener('play', function() {
       document.querySelectorAll('audio').forEach(function(other) {
         if (other !== player) { other.pause(); }
       });
+    });
+  });
+
+  // CTA redirect: if user clicks "Start My Release" while not signed in, send them to auth
+  document.addEventListener('DOMContentLoaded', function() {
+    var cta = document.querySelector('.btn-submit');
+    if (!cta) return;
+    cta.addEventListener('click', function(e) {
+      // nav-auth.js sets data-authed="true" on body when session is active
+      if (document.body.dataset.authed !== 'true') {
+        e.preventDefault();
+        window.location.href = '/auth?next=%2F%23submit';
+      }
     });
   });
 </script>

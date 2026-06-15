@@ -2024,6 +2024,7 @@
       <div class="section-wrapper">
         <h2 class="section-title">How the process works</h2>
         <p class="section-copy">Simple workflow, clear communication, and fast turnaround.</p>
+        <p style="text-align:center; font-size:0.88rem; color:#f59e0b; font-weight:600; margin-top:-0.5rem; margin-bottom:1.5rem; letter-spacing:0.02em;">&#x26A1; Most single-track projects are returned within 2&ndash;4 business days.</p>
         <div class="process-grid">
           <article class="process-step">
             <strong>1</strong>
@@ -2210,6 +2211,19 @@
       </div>
     </section>
   <!-- Submission Form -->
+  </section>
+
+  <!-- Inline email capture -->
+  <section style="background:rgba(255,45,85,0.06); border-top:1px solid rgba(255,45,85,0.15); border-bottom:1px solid rgba(255,45,85,0.15); padding:2.5rem 5%; text-align:center;">
+    <p style="font-size:1.05rem; font-weight:700; color:white; margin-bottom:0.4rem;">Not ready to submit? Get the mix prep checklist.</p>
+    <p style="font-size:0.9rem; color:var(--text-soft); margin-bottom:1.2rem;">A short guide on headroom, export settings, and what to send so your session starts right.</p>
+    <form id="inline-email-capture" onsubmit="return false;" style="display:flex; gap:8px; max-width:380px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
+      <input type="email" id="inline-capture-email" placeholder="Your email" required style="flex:1; min-width:160px; padding:10px 14px; border:1px solid rgba(255,255,255,0.12); border-radius:8px; background:#161616; color:#e0e0e0; font-size:0.92rem; outline:none;">
+      <button type="submit" id="inline-capture-btn" style="padding:10px 20px; background:var(--accent-red); color:white; border:none; border-radius:8px; font-size:0.9rem; font-weight:600; cursor:pointer; white-space:nowrap;">Send me the guide</button>
+    </form>
+    <p id="inline-capture-msg" style="display:none; margin-top:10px; font-size:0.85rem; color:var(--accent-green);"></p>
+  </section>
+
   <section class="registration-form" id="submission-form">
     <div class="intake-shell">
       <aside class="intake-sidebar">
@@ -2617,6 +2631,37 @@
 <script type="module" src="js/footer-newsletter.js"></script>
 <script src="js/footer-feedback.js"></script>
 <script src="js/checkbox-escape.js"></script>
+<script>
+(function() {
+  var form = document.getElementById('inline-email-capture');
+  var msg  = document.getElementById('inline-capture-msg');
+  if (!form || !msg) return;
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var email = (document.getElementById('inline-capture-email').value || '').trim();
+    if (!email) return;
+    var btn = document.getElementById('inline-capture-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+      // Mirror the email into the footer newsletter form and submit it
+      var footerEmail = document.getElementById('footer-newsletter-email');
+      if (footerEmail) footerEmail.value = email;
+      var footerBtn = document.getElementById('footer-newsletter-submit');
+      if (footerBtn) footerBtn.click();
+      msg.style.display = 'block';
+      msg.textContent = 'Done! Check your inbox shortly.';
+      form.style.display = 'none';
+    } catch(err) {
+      btn.disabled = false;
+      btn.textContent = 'Send me the guide';
+      msg.style.display = 'block';
+      msg.style.color = 'var(--accent-red)';
+      msg.textContent = 'Something went wrong. Try again.';
+    }
+  });
+})();
+</script>
 
 </body>
 </html>

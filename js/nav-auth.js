@@ -181,6 +181,7 @@ async function initNavAuth() {
     try {
       const session = await getSession();
       currentSessionRef.value = session;
+      document.body.dataset.authed = session ? 'true' : 'false';
       setManageLink(session);
       setLogoutVisibility(session);
       setAccountTooltip(session);
@@ -188,6 +189,7 @@ async function initNavAuth() {
     } catch (error) {
       console.error("Unable to refresh nav auth session.", error);
       currentSessionRef.value = null;
+      document.body.dataset.authed = 'false';
       setManageLink(null);
       setLogoutVisibility(null);
       setAccountTooltip(null);

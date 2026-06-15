@@ -1274,9 +1274,12 @@ async function loadProfile() {
     elements.email.textContent = state.currentUser.email || "Not set";
   }
 
+  // Show email immediately so the header never flashes "—"
+  const emailFallback = state.currentUser.email || "";
   const fallbackUsername =
     state.currentUser.user_metadata?.username ||
     state.currentUser.user_metadata?.full_name ||
+    emailFallback ||
     "Not set";
 
   if (elements.username) {
