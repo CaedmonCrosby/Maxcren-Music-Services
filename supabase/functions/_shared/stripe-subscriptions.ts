@@ -16,6 +16,13 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
     active: true,
   },
   {
+    code: "studio",
+    name: "Studio",
+    description: "2 Master Only credits per month with priority processing and 15% off additional projects",
+    monthly_amount_cents: 4900,
+    active: true,
+  },
+  {
     code: "pro",
     name: "Pro",
     description: "Growing artist support plan",
@@ -60,6 +67,16 @@ const STARTER_BENEFITS = {
   revision_policy_label: "Standard revisions",
 };
 
+const STUDIO_BENEFITS = {
+  active: true,
+  discount_percent: 15,
+  priority_queue: true,
+  dedicated_track_manager: false,
+  monthly_strategy_consultation: false,
+  guaranteed_turnaround_label: "3-5 business days",
+  revision_policy_label: "2 credits/mo included",
+};
+
 const PRO_BENEFITS = {
   active: true,
   discount_percent: 10,
@@ -73,6 +90,7 @@ const PRO_BENEFITS = {
 const SUBSCRIPTION_BENEFITS_BY_PLAN: Record<string, Record<string, unknown>> = {
   free: FREE_BENEFITS,
   starter: STARTER_BENEFITS,
+  studio: STUDIO_BENEFITS,
   pro: PRO_BENEFITS,
   business: PRO_BENEFITS,
 };
