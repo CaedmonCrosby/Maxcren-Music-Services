@@ -1624,14 +1624,42 @@
 
 <script src="js/checkbox-escape.js"></script>
 <script>
-  // One audio at a time
-  document.querySelectorAll('audio').forEach(function(player) {
-    player.addEventListener('play', function() {
-      document.querySelectorAll('audio').forEach(function(other) {
-        if (other !== player) { other.pause(); }
+  // One audio at a time (testimonials & audio proofs cards).
+  // Robust: capture-phase listener (survives re-renders by i18n etc) + direct listeners + re-attach on DOMContentLoaded + delayed.
+  function enforceSingleAudioPlayback() {
+    // Use capture to catch 'play' on any <audio> (media events don't bubble)
+    document.addEventListener('play', function(e) {
+      if (e.target && e.target.tagName === 'AUDIO') {
+        document.querySelectorAll('audio').forEach(function(other) {
+          if (other !== e.target) {
+            other.pause();
+          }
+        });
+      }
+    }, true); // capture phase
+
+    // Direct listeners on current audios (for the 3 proof cards)
+    document.querySelectorAll('audio').forEach(function(player) {
+      // play event
+      player.addEventListener('play', function() {
+        document.querySelectorAll('audio').forEach(function(other) {
+          if (other !== player) { other.pause(); }
+        });
+      });
+      // playing event for broader browser compatibility
+      player.addEventListener('playing', function() {
+        document.querySelectorAll('audio').forEach(function(other) {
+          if (other !== player) { other.pause(); }
+        });
       });
     });
-  });
+  }
+
+  enforceSingleAudioPlayback();
+  document.addEventListener('DOMContentLoaded', enforceSingleAudioPlayback);
+  // Late re-attach in case translations / other late scripts recreate or strip nodes
+  setTimeout(enforceSingleAudioPlayback, 1200);
+  setTimeout(enforceSingleAudioPlayback, 3000);
 
   // CTA redirect: if user clicks "Start My Release" while not signed in, send them to auth
   document.addEventListener('DOMContentLoaded', function() {
