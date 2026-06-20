@@ -87,7 +87,7 @@
               }
             ]
           },
-          "priceRange": "$49\u2013$199",
+          "priceRange": "$49–$199",
           "paymentAccepted": "Credit Card",
           "currenciesAccepted": "USD",
           "openingHoursSpecification": {
@@ -275,7 +275,6 @@
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
     .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
-    .account-btn:hover { color:white; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
     .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
@@ -789,7 +788,7 @@
       }
     }
 
-@media (max-width: 992px) {
+    @media (max-width: 992px) {
       .form-container { grid-template-columns:1fr; }
     }
     @media (max-width: 768px) {
@@ -1157,7 +1156,7 @@
       <span class="hero-highlight" data-key="index.hl4">✓ Dashboard tracking built in</span>
       <span class="hero-highlight" data-key="index.hl5">✓ Copyright bundle available</span>
     </div>
-    <p style="margin-top:1.6rem; font-size:0.88rem; color:var(--text-soft); font-style:italic; max-width:520px;">&#8220;My mix was already close, but Maxcren gave it the width and impact it needed without stripping out the emotion.&#8221; &mdash; <strong style="color:var(--text); font-style:normal;">Sarah K., Indie R&amp;B</strong></p>
+    <p style="margin-top:1.6rem; font-size:0.88rem; color:var(--text-soft); font-style:italic; max-width:520px;">“My mix was already close, but Maxcren gave it the width and impact it needed without stripping out the emotion.” — <strong style="color:var(--text); font-style:normal;">Sarah K., Indie R&amp;B</strong></p>
   </div>
 </section>
 
@@ -1268,9 +1267,9 @@
   <div class="section-shell">
     <div style="text-align:center;">
       <span class="section-kicker" data-key="index.kicker_guides">Search By Need</span>
-      <h2 data-key="index.guides_h2">Start from the exact release problem you need solved</h2>
-      <p class="section-intro" data-key="index.guides_intro">These are the service paths artists usually search for before they are ready to book: one-song mastering, full mix and master support, and copyright registration that stays tied to the release timeline.</p>
     </div>
+    <h2 data-key="index.guides_h2">Start from the exact release problem you need solved</h2>
+    <p class="section-intro" data-key="index.guides_intro">These are the service paths artists usually search for before they are ready to book: one-song mastering, full mix and master support, and copyright registration that stays tied to the release timeline.</p>
     <div class="services-grid">
       <article class="service-card">
         <span class="service-pill" data-key="index.guide1_pill">Singles</span>
@@ -1624,42 +1623,14 @@
 
 <script src="js/checkbox-escape.js"></script>
 <script>
-  // One audio at a time (testimonials & audio proofs cards).
-  // Robust: capture-phase listener (survives re-renders by i18n etc) + direct listeners + re-attach on DOMContentLoaded + delayed.
-  function enforceSingleAudioPlayback() {
-    // Use capture to catch 'play' on any <audio> (media events don't bubble)
-    document.addEventListener('play', function(e) {
-      if (e.target && e.target.tagName === 'AUDIO') {
-        document.querySelectorAll('audio').forEach(function(other) {
-          if (other !== e.target) {
-            other.pause();
-          }
-        });
-      }
-    }, true); // capture phase
-
-    // Direct listeners on current audios (for the 3 proof cards)
-    document.querySelectorAll('audio').forEach(function(player) {
-      // play event
-      player.addEventListener('play', function() {
-        document.querySelectorAll('audio').forEach(function(other) {
-          if (other !== player) { other.pause(); }
-        });
-      });
-      // playing event for broader browser compatibility
-      player.addEventListener('playing', function() {
-        document.querySelectorAll('audio').forEach(function(other) {
-          if (other !== player) { other.pause(); }
-        });
+  // One audio at a time
+  document.querySelectorAll('audio').forEach(function(player) {
+    player.addEventListener('play', function() {
+      document.querySelectorAll('audio').forEach(function(other) {
+        if (other !== player) { other.pause(); }
       });
     });
-  }
-
-  enforceSingleAudioPlayback();
-  document.addEventListener('DOMContentLoaded', enforceSingleAudioPlayback);
-  // Late re-attach in case translations / other late scripts recreate or strip nodes
-  setTimeout(enforceSingleAudioPlayback, 1200);
-  setTimeout(enforceSingleAudioPlayback, 3000);
+  });
 
   // CTA redirect: if user clicks "Start My Release" while not signed in, send them to auth
   document.addEventListener('DOMContentLoaded', function() {
