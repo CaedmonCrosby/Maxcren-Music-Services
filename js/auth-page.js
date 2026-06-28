@@ -362,13 +362,6 @@ async function requiresSecondFactor() {
 }
 
 async function continueAfterPrimarySignIn(session = null) {
-  // Fire login-alert in background — non-blocking, must not delay redirect
-  if (session?.access_token) {
-    supabase.functions.invoke("notify-login-alert", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-    }).catch(() => {});
-  }
-
   let needsMfa = false;
   try {
     needsMfa = await requiresSecondFactor();
@@ -529,6 +522,22 @@ async function handleLogin(event) {
     // refreshSession call that can race with the SIGNED_IN event.
     setMessage(loginSuccess, "Login successful. Redirecting...");
     redirectInProgress = true;
+
+    // Fire login-alert with keepalive so it survives the navigation
+    try {
+      const fnUrl = `${(window.__SUPABASE_CONFIG__?.url || "").replace(/\/$/, "")}/functions/v1/notify-login-alert`;
+      fetch(fnUrl, {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+          apikey: window.__SUPABASE_CONFIG__?.anonKey || "",
+        },
+        body: "{}",
+      }).catch(() => {});
+    } catch (_) {}
+
     window.location.replace(getNextPath());
 
   } catch (error) {
