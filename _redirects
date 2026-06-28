@@ -10,9 +10,10 @@
 /careers /jobs 301
 /privacy-policy.html /privacy-policy 301
 /terms-of-service.html /terms-of-service 301
-
-# Removed conflicting 301 redirects for dashboard/auth pages (causing redirect loop after Cloudflare migration)
-# The 200 rewrites below handle clean URLs
+/dashboard.html /dashboard 301
+/account-settings.html /account-settings 301
+/admin.html /admin 301
+/auth.html /auth 301
 
 # Block sensitive source files from public access
 /supabase/* 404!
