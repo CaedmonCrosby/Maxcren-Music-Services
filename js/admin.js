@@ -427,24 +427,27 @@ async function resolveNotification(id, rowEl) {
     rowEl.style.pointerEvents = "";
     setFeedback(`Could not resolve notification: ${error.message}`);
   } else {
-    // Show undo toast for 6 seconds, then remove the row
+    // Hide row immediately
+    rowEl.style.display = "none";
+
+    // Show undo toast for 6 seconds
     let undone = false;
     const toast = document.createElement("div");
     toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:12px;font-size:0.88rem;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.4);";
     toast.innerHTML = `<span>Notification resolved.</span><button style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#93c5fd;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;">Undo</button>`;
     document.body.appendChild(toast);
 
-    const undoBtn = toast.querySelector("button");
-    undoBtn.addEventListener("click", async () => {
+    toast.querySelector("button").addEventListener("click", () => {
       undone = true;
       toast.remove();
+      rowEl.style.display = "";
       rowEl.style.opacity = "";
       rowEl.style.pointerEvents = "";
     });
 
     setTimeout(() => {
+      toast.remove();
       if (!undone) {
-        toast.remove();
         rowEl.remove();
         if (!notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
           const row = document.createElement("tr");
