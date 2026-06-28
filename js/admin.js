@@ -1711,15 +1711,8 @@ async function init() {
 
   const refreshBtn = document.getElementById("refresh-btn");
   if (refreshBtn) {
-    refreshBtn.addEventListener("click", async () => {
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = "Refreshing...";
-      try {
-        await loadRequestsAndNotifications();
-      } finally {
-        refreshBtn.disabled = false;
-        refreshBtn.textContent = "↻ Refresh";
-      }
+    refreshBtn.addEventListener("click", () => {
+      window.location.reload();
     });
   }
 
