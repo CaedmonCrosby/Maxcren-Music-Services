@@ -88,7 +88,7 @@ Deno.serve(async (request) => {
             <p style="margin:0;font-size:0.9rem;"><strong>Browser:</strong> ${escapeHtml(userAgent.slice(0, 100))}</p>
           </div>
           <p style="margin:0 0 10px;font-size:0.88rem;color:#94a3b8;line-height:1.55;">If this was you, no action is needed.</p>
-          <p style="margin:0;font-size:0.88rem;color:#94a3b8;line-height:1.55;">If you don't recognise this sign-in, please <a href="${siteUrl}/account-settings" style="color:#60a5fa;text-decoration:underline;">change your password</a> immediately.</p>
+          <p style="margin:0;font-size:0.88rem;color:#94a3b8;line-height:1.55;">If you don't recognise this sign-in, please <a href="${siteUrl}/account-settings#security" style="color:#60a5fa;text-decoration:underline;">change your password</a> immediately.</p>
         </div>
       `;
 
