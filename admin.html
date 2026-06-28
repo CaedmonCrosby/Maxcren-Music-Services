@@ -244,8 +244,10 @@
       white-space: normal;
     }
     .notif-message-cell.is-expanded .notif-message-text {
-      max-height: none;
-      overflow: visible;
+      display: block;
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
+      overflow: hidden;
       white-space: pre-wrap;
     }
     .notif-message-toggle {

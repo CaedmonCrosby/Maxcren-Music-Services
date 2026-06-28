@@ -501,14 +501,12 @@ function renderNotifications(items) {
     toggleLink.className = "notif-message-toggle";
     summaryCell.appendChild(msgText);
     summaryCell.appendChild(toggleLink);
-    if (msgText.textContent.length > 80) {
-      summaryCell.dataset.expandable = "true";
-      toggleLink.textContent = "Show more";
-      summaryCell.addEventListener("click", () => {
-        const expanded = summaryCell.classList.toggle("is-expanded");
-        toggleLink.textContent = expanded ? "Show less" : "Show more";
-      });
-    }
+    // Wire click handler unconditionally; data-expandable controls visibility
+    summaryCell.addEventListener("click", () => {
+      if (!summaryCell.dataset.expandable) return;
+      const expanded = summaryCell.classList.toggle("is-expanded");
+      toggleLink.textContent = expanded ? "Show less" : "Show more";
+    });
 
     const dateCell = document.createElement("td");
     dateCell.textContent = formatDate(item.sent_at);
@@ -527,15 +525,13 @@ function renderNotifications(items) {
     row.append(requestCell, channelCell, statusCell, summaryCell, dateCell, actionCell);
     notificationsBody.appendChild(row);
 
-    // After insertion, verify text is actually clipped before showing toggle
-    if (summaryCell.dataset.expandable === "true") {
-      requestAnimationFrame(() => {
-        if (msgText.scrollHeight <= msgText.clientHeight + 2) {
-          delete summaryCell.dataset.expandable;
-          toggleLink.textContent = "";
-        }
-      });
-    }
+    // After render: check ACTUAL overflow using scrollHeight (handles narrow columns)
+    requestAnimationFrame(() => {
+      if (msgText.scrollHeight > msgText.clientHeight + 2) {
+        summaryCell.dataset.expandable = "true";
+        toggleLink.textContent = "Show more";
+      }
+    });
   });
 }
 
