@@ -34,19 +34,3 @@
 /.env 404!
 /.env.* 404!
 
-/about /about.html 200
-/copyright /copyright.html 200
-/mixing-mastering /mixing-mastering.html 200
-/FAQ /FAQ.html 200
-/jobs /jobs.html 200
-/job-details /job-details.html 200
-/privacy-policy /privacy-policy.html 200
-/terms-of-service /terms-of-service.html 200
-/dashboard /dashboard.html 200
-/account-settings /account-settings.html 200
-/admin /admin.html 200
-/auth /auth.html 200
-/payment /payment.html 200
-/articles /articles/index.html 200
-/articles/how-to-prepare-stems-for-mastering /articles/how-to-prepare-stems-for-mastering.html 200
-/articles/lufs-streaming-explained /articles/lufs-streaming-explained.html 200
