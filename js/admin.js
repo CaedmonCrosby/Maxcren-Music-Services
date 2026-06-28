@@ -1677,8 +1677,6 @@ async function init() {
   const session = await requireAuth("/auth");
   if (!session) return;
 
-  document.body.classList.add("auth-ready");
-
   const admin = await isAdmin();
   if (!admin) {
     window.location.href = "/dashboard";

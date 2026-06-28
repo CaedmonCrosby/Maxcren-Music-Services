@@ -398,7 +398,6 @@ ${bodyHtml}
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="/about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
             <li><a href="/articles/" class="footer-link">Articles</a></li>
-            <li><a href="/jobs" class="footer-link" data-key="footer_jobs">Jobs</a></li>
           </ul>
         </div>
         <div>

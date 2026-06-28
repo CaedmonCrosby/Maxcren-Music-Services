@@ -362,6 +362,13 @@ async function requiresSecondFactor() {
 }
 
 async function continueAfterPrimarySignIn(session = null) {
+  // Fire login-alert in background — non-blocking, must not delay redirect
+  if (session?.access_token) {
+    supabase.functions.invoke("notify-login-alert", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    }).catch(() => {});
+  }
+
   let needsMfa = false;
   try {
     needsMfa = await requiresSecondFactor();
