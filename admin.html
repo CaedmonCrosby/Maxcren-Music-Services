@@ -233,6 +233,7 @@
       user-select: none;
     }
     .notif-message-cell .notif-message-text {
+      display: block;
       overflow: hidden;
       max-height: 3em;
       white-space: pre-wrap;
@@ -566,6 +567,7 @@
   </style>
 </head>
 <body>
+  <style>body:not(.auth-ready){visibility:hidden}</style>
   <header>
     <div>
       <h1>Admin Portal</h1>
@@ -651,6 +653,7 @@
           <input type="checkbox" id="show-finished-toggle" style="accent-color:var(--accent,#58d0ff); width:16px; height:16px; cursor:pointer;">
           Show completed &amp; cancelled
         </label>
+        <button id="refresh-btn" type="button" style="margin-left:0; padding:5px 12px; font-size:0.82rem; border-radius:6px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.05); color:var(--text-soft,#aaa); cursor:pointer;" title="Refresh requests and notifications">↻ Refresh</button>
         <span id="requests-count" style="font-size:0.82rem; color:var(--text-soft,#aaa); margin-left:auto;"></span>
       </div>
       <div class="table-shell">

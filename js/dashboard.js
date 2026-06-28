@@ -2044,6 +2044,7 @@ async function init() {
   const session = await requireAuth("/auth");
   if (!session) return;
 
+  document.body.classList.add("auth-ready");
   state.currentUser = session.user;
 
   try {

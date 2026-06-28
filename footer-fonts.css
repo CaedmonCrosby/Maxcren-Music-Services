@@ -17,10 +17,10 @@ footer,
   justify-content: center !important;
 }
 
-.support-footer-layout,
-.portal-footer {
+.support-footer-layout {
   width: 100% !important;
   max-width: 1240px !important;
+  margin: 0 auto !important;
 }
 
 .support-footer-layout {
@@ -29,6 +29,13 @@ footer,
   justify-content: center !important;
   gap: 2rem !important;
   align-items: flex-start !important;
+}
+
+/* Constrain the copyright/gradient bar row to match the columns section */
+.support-footer > div:last-child {
+  max-width: 1240px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
 }
 
 .support-footer-links,

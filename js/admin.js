@@ -501,7 +501,6 @@ function renderNotifications(items) {
     toggleLink.className = "notif-message-toggle";
     summaryCell.appendChild(msgText);
     summaryCell.appendChild(toggleLink);
-    // Only make expandable if the text is long enough to be clipped
     if (msgText.textContent.length > 80) {
       summaryCell.dataset.expandable = "true";
       toggleLink.textContent = "Show more";
@@ -527,6 +526,16 @@ function renderNotifications(items) {
 
     row.append(requestCell, channelCell, statusCell, summaryCell, dateCell, actionCell);
     notificationsBody.appendChild(row);
+
+    // After insertion, verify text is actually clipped before showing toggle
+    if (summaryCell.dataset.expandable === "true") {
+      requestAnimationFrame(() => {
+        if (msgText.scrollHeight <= msgText.clientHeight + 2) {
+          delete summaryCell.dataset.expandable;
+          toggleLink.textContent = "";
+        }
+      });
+    }
   });
 }
 
@@ -1668,6 +1677,8 @@ async function init() {
   const session = await requireAuth("/auth");
   if (!session) return;
 
+  document.body.classList.add("auth-ready");
+
   const admin = await isAdmin();
   if (!admin) {
     window.location.href = "/dashboard";
@@ -1695,6 +1706,20 @@ async function init() {
     showFinishedToggle.addEventListener("change", async () => {
       showFinishedRequests = showFinishedToggle.checked;
       await loadRequestsAndNotifications();
+    });
+  }
+
+  const refreshBtn = document.getElementById("refresh-btn");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Refreshing...";
+      try {
+        await loadRequestsAndNotifications();
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "↻ Refresh";
+      }
     });
   }
 
