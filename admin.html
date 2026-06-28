@@ -565,9 +565,10 @@
       color: var(--muted);
     }
   </style>
+  <style id="auth-guard-style">body:not(.auth-ready){visibility:hidden}</style>
+  <script>setTimeout(function(){document.body.classList.add('auth-ready')},5000)</script>
 </head>
 <body>
-  <style>body:not(.auth-ready){visibility:hidden}</style>
   <header>
     <div>
       <h1>Admin Portal</h1>
@@ -700,6 +701,6 @@
   <script src="js/vendor/supabase-js.umd.min.js"></script>
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
-  <script type="module" src="js/admin.js"></script>
+  <script type="module" crossorigin src="js/admin.js"></script>
 </body>
 </html>

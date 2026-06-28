@@ -757,7 +757,13 @@ async function handleSignup(event) {
     setMessage(signupSuccess, verificationMessage);
     signupForm.reset();
   } catch (error) {
-    setMessage(signupError, error.message || "Signup failed. Please try again.");
+    const msg = String(error?.message || "").toLowerCase();
+    const isDuplicate = msg.includes("already registered") || msg.includes("already exists") || msg.includes("user already");
+    if (isDuplicate) {
+      setMessage(signupError, "An account with this email already exists. Try logging in, or use Forgot password to reset your password.");
+    } else {
+      setMessage(signupError, error.message || "Signup failed. Please try again.");
+    }
   } finally {
     authSubmissionInProgress = false;
     setFormBusy(signupSubmitBtn, false);

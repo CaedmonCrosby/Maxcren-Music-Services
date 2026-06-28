@@ -391,10 +391,21 @@
 
       <section class="panel" aria-label="Authentication panel">
       <div class="panel-utility">
-        <a class="panel-home-link" href="/">
+        <a class="panel-home-link" href="/" id="auth-back-link">
           <i class="fas fa-arrow-left" aria-hidden="true"></i>
-          <span data-key="auth.back_home">Back to homepage</span>
+          <span id="auth-back-label" data-key="auth.back_home">Back to homepage</span>
         </a>
+        <script>
+          (function() {
+            var ref = document.referrer;
+            var link = document.getElementById('auth-back-link');
+            var label = document.getElementById('auth-back-label');
+            if (ref && !ref.includes('/auth') && ref.includes(location.hostname)) {
+              link.href = ref;
+              if (label) label.textContent = 'Go back';
+            }
+          })();
+        </script>
       </div>
       <div class="tabs" role="tablist" aria-label="Authentication modes">
         <button type="button" class="tab active" data-auth-tab="login" data-key="auth.tab_login">Login</button>

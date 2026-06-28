@@ -1194,9 +1194,10 @@
       .feedback-popdown-shortcut { display: none; }
     }
   </style>
+  <style id="auth-guard-style">body:not(.auth-ready){visibility:hidden}</style>
+  <script>setTimeout(function(){document.body.classList.add('auth-ready')},5000)</script>
 </head>
 <body data-i18n-hide-selector>
-  <style>body:not(.auth-ready){visibility:hidden}</style>
   <header class="topbar">
     <div class="brand">
       <a class="brand-logo" href="/">Maxcren</a>
@@ -1536,7 +1537,7 @@
   <script src="js/vendor/supabase-js.umd.min.js"></script>
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
-  <script type="module" src="js/dashboard.js"></script>
+  <script type="module" crossorigin src="js/dashboard.js"></script>
   <script src="js/checkbox-escape.js"></script>
 
 </body>
