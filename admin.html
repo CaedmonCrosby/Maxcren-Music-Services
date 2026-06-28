@@ -104,6 +104,8 @@
         radial-gradient(circle at 86% 16%, var(--bg-accent-2), transparent 32%),
         linear-gradient(180deg, var(--bg), var(--bg-deep));
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     header {
@@ -143,6 +145,7 @@
       display: grid;
       gap: 1rem;
       grid-template-columns: 1fr 1fr;
+      flex: 1;
     }
 
     .card {
