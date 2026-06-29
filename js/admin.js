@@ -1562,6 +1562,7 @@ async function loadRequestsAndNotifications() {
     supabase
       .from("notification_events")
       .select("id, service_request_id, channel, delivery_status, payload, sent_at")
+      .in("channel", ["Feedback", "Error Report"])
       .order("sent_at", { ascending: false })
       .limit(100),
   ]);

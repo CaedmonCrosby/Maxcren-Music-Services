@@ -185,7 +185,8 @@ Deno.serve(async (request: Request) => {
     const notifyByEmail = Boolean(
       userEmail &&
       preferredContact !== "portal" &&
-      profile?.notify_by_email !== false,
+      profile?.notify_by_email !== false &&
+      requestRow.notify_by_email !== false,
     );
     const dashboardUrl = `${siteUrl}/dashboard#request-feed`;
     const isCopyrightRequest = requestRow.category === "copyright";

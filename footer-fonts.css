@@ -31,12 +31,10 @@ footer,
   align-items: flex-start !important;
 }
 
-/* Gradient bar row: span full footer width (matches original behavior) */
+/* Gradient bar row: respect footer padding, same width as columns */
 .support-footer > div:last-child {
-  width: 100% !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
-  align-self: stretch !important;
 }
 
 .support-footer-links,

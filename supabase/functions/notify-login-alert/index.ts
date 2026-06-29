@@ -80,6 +80,7 @@ Deno.serve(async (request) => {
 
       const emailHtml = `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:28px;background:#0f172a;color:#e2e8f0;border-radius:14px;">
+          <img src="${siteUrl}/og-image-rect.png" alt="Maxcren Music Services" style="display:block;width:100%;max-width:560px;height:auto;border-radius:10px;margin:0 auto 20px;" />
           <h2 style="margin:0 0 16px;color:#f97316;font-size:1.25rem;">New Sign-In Detected</h2>
           <p style="margin:0 0 14px;line-height:1.55;">Your <strong>Maxcren Music Services</strong> account was signed in from an IP address we haven't seen before.</p>
           <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:16px 18px;margin:0 0 18px;">

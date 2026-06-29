@@ -571,6 +571,10 @@
       margin: 0;
       color: var(--muted);
     }
+
+    /* Prevent feedback popdown flash on load */
+    .feedback-popdown { display: none !important; }
+    .feedback-popdown.active { display: block !important; }
   </style>
   <script>!function(){var c=document.cookie;if(!c.includes('sb-access-token=')){var n=encodeURIComponent(location.pathname+location.search);location.replace('/auth?next='+n)}}()</script>
 </head>
