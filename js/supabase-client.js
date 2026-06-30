@@ -1,4 +1,4 @@
-const { createClient } = window.supabase;
+﻿const { createClient } = window.supabase;
 
 const config = window.__SUPABASE_CONFIG__ || {};
 const authRedirectUrl = window.__AUTH_REDIRECT_URL__ || window.AUTH_REDIRECT_URL || null;
@@ -42,7 +42,7 @@ function hasFreshAccessTokenCookie() {
 }
 
 function syncAccessTokenCookie(session) {
-  // Never write an expired JWT — the edge-function auth-guard would reject
+  // Never write an expired JWT ΓÇö the edge-function auth-guard would reject
   // it and redirect back to /auth, starting an infinite reload loop.
   if (session?.access_token && !isAccessTokenExpired(session.access_token)) {
     const maxAge = session.expires_in ?? 3600;

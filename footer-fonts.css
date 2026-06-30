@@ -17,10 +17,10 @@ footer,
   justify-content: center !important;
 }
 
-.support-footer-layout,
-.portal-footer {
+.support-footer-layout {
   width: 100% !important;
   max-width: 1240px !important;
+  margin: 0 auto !important;
 }
 
 .support-footer-layout {
@@ -29,6 +29,12 @@ footer,
   justify-content: center !important;
   gap: 2rem !important;
   align-items: flex-start !important;
+}
+
+/* Gradient bar row: respect footer padding, same width as columns */
+.support-footer > div:last-child {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 .support-footer-links,

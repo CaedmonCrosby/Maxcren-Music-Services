@@ -9,7 +9,8 @@ const ALLOWED_ORIGINS = ["https://maxcren.com", "https://www.maxcren.com"];
 function getCorsHeaders(requestOrigin: string) {
   const allowed =
     ALLOWED_ORIGINS.includes(requestOrigin) ||
-    /^https:\/\/[a-z0-9-]+--maxcren\.netlify\.app$/.test(requestOrigin)
+    /^https:\/\/[a-z0-9-]+--maxcren\.netlify\.app$/.test(requestOrigin) ||
+    /^https:\/\/[a-z0-9-]+\.maxcren-music-services\.pages\.dev$/.test(requestOrigin)
       ? requestOrigin
       : "https://maxcren.com";
   return {

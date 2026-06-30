@@ -14,6 +14,10 @@
 /account-settings.html /account-settings 301
 /admin.html /admin 301
 /auth.html /auth 301
+/payment.html /payment 301
+/articles/index.html /articles 301
+/articles/how-to-prepare-stems-for-mastering.html /articles/how-to-prepare-stems-for-mastering 301
+/articles/lufs-streaming-explained.html /articles/lufs-streaming-explained 301
 
 # Block sensitive source files from public access
 /supabase/* 404!
@@ -30,15 +34,3 @@
 /.env 404!
 /.env.* 404!
 
-/about /about.html 200
-/copyright /copyright.html 200
-/mixing-mastering /mixing-mastering.html 200
-/FAQ /FAQ.html 200
-/jobs /jobs.html 200
-/job-details /job-details.html 200
-/privacy-policy /privacy-policy.html 200
-/terms-of-service /terms-of-service.html 200
-/dashboard /dashboard.html 200
-/account-settings /account-settings.html 200
-/admin /admin.html 200
-/auth /auth.html 200

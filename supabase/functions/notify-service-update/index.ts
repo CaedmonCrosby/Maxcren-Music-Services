@@ -375,6 +375,7 @@ Deno.serve(async (request: Request) => {
     const profile = await resolveProfile(requestRow.user_id);
 
     const profileAllowsEmail = profile?.notify_by_email !== false && profile?.preferred_contact !== "portal";
+    const requestAllowsEmail = requestRow.notify_by_email !== false;
     const isProgressUpdate = payload.type === "progress_update";
     const dashboardUrl = getDashboardUrl();
     const statusLabel = formatStatusLabel(payload.status);
@@ -387,7 +388,7 @@ Deno.serve(async (request: Request) => {
     const statusIsEmailWorthy = !payload.status || EMAIL_WORTHY_STATUSES.has(payload.status);
 
     let channel: "email" | "portal" = "portal";
-    if (profileAllowsEmail && (isProgressUpdate || statusIsEmailWorthy)) {
+    if (profileAllowsEmail && requestAllowsEmail && (isProgressUpdate || statusIsEmailWorthy)) {
       channel = "email";
     }
     let deliveryStatus: "queued" | "sent" | "failed" = channel === "portal" ? "sent" : "queued";

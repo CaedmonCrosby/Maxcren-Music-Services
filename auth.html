@@ -391,10 +391,21 @@
 
       <section class="panel" aria-label="Authentication panel">
       <div class="panel-utility">
-        <a class="panel-home-link" href="/">
+        <a class="panel-home-link" href="/" id="auth-back-link">
           <i class="fas fa-arrow-left" aria-hidden="true"></i>
-          <span data-key="auth.back_home">Back to homepage</span>
+          <span id="auth-back-label" data-key="auth.back_home">Back to homepage</span>
         </a>
+        <script>
+          (function() {
+            var ref = document.referrer;
+            var link = document.getElementById('auth-back-link');
+            var label = document.getElementById('auth-back-label');
+            if (ref && !ref.includes('/auth') && ref.includes(location.hostname)) {
+              link.href = ref;
+              if (label) label.textContent = 'Go back';
+            }
+          })();
+        </script>
       </div>
       <div class="tabs" role="tablist" aria-label="Authentication modes">
         <button type="button" class="tab active" data-auth-tab="login" data-key="auth.tab_login">Login</button>
@@ -421,6 +432,11 @@
           <button class="btn" type="submit" data-key="auth.btn_login">Login</button>
           <p id="login-error" class="message error" role="alert"></p>
           <p id="login-success" class="message success"></p>
+          <div id="resend-verification-section" style="display:none; margin-top:0.75rem; padding:0.9rem 1rem; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); text-align:center;">
+            <p style="margin:0 0 0.6rem; font-size:0.85rem; color:#aaa;">Didn't receive a verification email, or the link expired?</p>
+            <button id="resend-verification-btn" type="button" style="padding:7px 16px; font-size:0.85rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#e2e8f0; cursor:pointer;">Resend verification email</button>
+            <p id="resend-verification-message" class="message" style="margin-top:0.5rem; font-size:0.82rem;"></p>
+          </div>
         </form>
       </div>
 

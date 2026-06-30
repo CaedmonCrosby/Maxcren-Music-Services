@@ -72,6 +72,8 @@
     body {
       margin: 0;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       font-family: 'Manrope', system-ui, sans-serif;
       font-size: 15px;
       color: var(--text);
@@ -223,6 +225,7 @@
       padding: 2rem 1.25rem 4rem;
       display: grid;
       gap: 1.8rem;
+      flex: 1;
     }
 
     /* ── Profile strip ────────────────────────────── */
@@ -1194,6 +1197,7 @@
       .feedback-popdown-shortcut { display: none; }
     }
   </style>
+  <script>!function(){var c=document.cookie;if(!c.includes('sb-access-token=')){var n=encodeURIComponent(location.pathname+location.search);location.replace('/auth?next='+n)}}()</script>
 </head>
 <body data-i18n-hide-selector>
   <header class="topbar">
@@ -1535,7 +1539,7 @@
   <script src="js/vendor/supabase-js.umd.min.js"></script>
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
-  <script type="module" src="js/dashboard.js"></script>
+  <script type="module" crossorigin src="js/dashboard.js"></script>
   <script src="js/checkbox-escape.js"></script>
 
 </body>

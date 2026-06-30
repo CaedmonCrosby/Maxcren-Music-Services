@@ -8,7 +8,7 @@
  * Front matter fields:
  *   title, date, tag, read_time, description, keywords,
  *   cta_heading, cta_body, cta_link_label, cta_link_url,
- *   skip_build (boolean — if true, skips HTML generation but still updates index/sitemap)
+ *   skip_build (boolean ΓÇö if true, skips HTML generation but still updates index/sitemap)
  */
 
 'use strict';
@@ -18,7 +18,7 @@ const path = require('path');
 const matter = require('gray-matter');
 const { marked } = require('marked');
 
-// ─── Paths ───────────────────────────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ Paths ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 const ROOT        = path.join(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'articles');
@@ -27,7 +27,7 @@ const INDEX_PATH  = path.join(ARTICLES_DIR, 'index.html');
 const SITEMAP_PATH = path.join(ROOT, 'sitemap.xml');
 const SITE_URL    = 'https://maxcren.com';
 
-// ─── marked: auto-generate heading IDs ───────────────────────────────────────
+// ΓöÇΓöÇΓöÇ marked: auto-generate heading IDs ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 marked.use({
   renderer: {
@@ -47,7 +47,7 @@ marked.use({
   breaks: false,
 });
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ Helpers ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 function esc(str) {
   return String(str || '')
@@ -98,7 +98,7 @@ ${links}
     </aside>`;
 }
 
-// ─── Full CSS block (matches lufs-streaming-explained.html canonical template) ─
+// ΓöÇΓöÇΓöÇ Full CSS block (matches lufs-streaming-explained.html canonical template) ΓöÇ
 
 const ARTICLE_CSS = `
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -227,7 +227,7 @@ const ARTICLE_CSS = `
       .article-hero h1{font-size:1.75rem}
     }`;
 
-// ─── HTML template ────────────────────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ HTML template ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 function buildArticleHtml(slug, fm, bodyHtml) {
   const url        = `${SITE_URL}/articles/${slug}`;
@@ -257,7 +257,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   <meta name="keywords" content="${esc(keywords)}">
   <meta name="application-name" content="Maxcren Music Services">
   <meta name="apple-mobile-web-app-title" content="Maxcren Music Services">
-  <meta property="og:title" content="${esc(title)} — Maxcren">
+  <meta property="og:title" content="${esc(title)} ΓÇö Maxcren">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:image" content="https://maxcren.com/og-image-rect.png">
   <meta property="og:url" content="${url}">
@@ -274,7 +274,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   <link rel="canonical" href="${url}">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <title>${esc(title)} — Maxcren Music Services</title>
+  <title>${esc(title)} ΓÇö Maxcren Music Services</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -317,8 +317,8 @@ function buildArticleHtml(slug, fm, bodyHtml) {
     <div class="nav-right">
       <select id="lang-select" class="lang-select" autocomplete="off">
         <option value="en">English</option>
-        <option value="fr">Français</option>
-        <option value="es">Español</option>
+        <option value="fr">Fran├ºais</option>
+        <option value="es">Espa├▒ol</option>
         <option value="de">Deutsch</option>
         <option value="it">Italiano</option>
       </select>
@@ -341,9 +341,9 @@ function buildArticleHtml(slug, fm, bodyHtml) {
       <h1>${esc(title)}</h1>
       <div class="article-byline">
         <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
-        <span class="byline-divider">·</span>
+        <span class="byline-divider">┬╖</span>
         <span><i class="fa-regular fa-clock"></i> ${esc(readTime)}</span>
-        <span class="byline-divider">·</span>
+        <span class="byline-divider">┬╖</span>
         <span>By Maxcren Music Services</span>
       </div>
     </header>
@@ -398,7 +398,6 @@ ${bodyHtml}
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="/about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
             <li><a href="/articles/" class="footer-link">Articles</a></li>
-            <li><a href="/jobs" class="footer-link" data-key="footer_jobs">Jobs</a></li>
           </ul>
         </div>
         <div>
@@ -413,7 +412,7 @@ ${bodyHtml}
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
       <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
-        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
+        <p class="translate" data-key="footer_copyright" style="margin:0;">┬⌐ 2026 Maxcren Music Services. All rights reserved.</p>
       </div>
     </div>
   </footer>
@@ -457,7 +456,7 @@ ${bodyHtml}
 </html>`;
 }
 
-// ─── Articles index card generator ───────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ Articles index card generator ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 function buildIndexCard(slug, fm) {
   const dateHuman = formatDate(fm.date);
@@ -500,7 +499,7 @@ function findMatchingClosingDiv(html, afterIndex) {
 
 function updateIndexHtml(articles) {
   if (!fs.existsSync(INDEX_PATH)) {
-    console.warn('  ⚠  articles/index.html not found — skipping index update');
+    console.warn('  ΓÜá  articles/index.html not found ΓÇö skipping index update');
     return;
   }
 
@@ -510,14 +509,14 @@ function updateIndexHtml(articles) {
 
   const start = html.indexOf(gridOpen);
   if (start === -1) {
-    console.warn('  ⚠  Could not find .articles-grid in index.html — skipping');
+    console.warn('  ΓÜá  Could not find .articles-grid in index.html ΓÇö skipping');
     return;
   }
 
   const afterOpen = start + gridOpen.length;
   const end = findMatchingClosingDiv(html, afterOpen);
   if (end === -1) {
-    console.warn('  ⚠  Could not find matching </div> for .articles-grid — skipping');
+    console.warn('  ΓÜá  Could not find matching </div> for .articles-grid ΓÇö skipping');
     return;
   }
 
@@ -533,14 +532,14 @@ function updateIndexHtml(articles) {
     html.substring(end);
 
   fs.writeFileSync(INDEX_PATH, newHtml, 'utf8');
-  console.log(`  ✓  articles/index.html updated (${sorted.length} cards)`);
+  console.log(`  Γ£ô  articles/index.html updated (${sorted.length} cards)`);
 }
 
-// ─── Sitemap patcher ──────────────────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ Sitemap patcher ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 function updateSitemap(articles) {
   if (!fs.existsSync(SITEMAP_PATH)) {
-    console.warn('  ⚠  sitemap.xml not found — skipping');
+    console.warn('  ΓÜá  sitemap.xml not found ΓÇö skipping');
     return;
   }
 
@@ -566,13 +565,13 @@ function updateSitemap(articles) {
 
   if (added > 0) {
     fs.writeFileSync(SITEMAP_PATH, xml, 'utf8');
-    console.log(`  ✓  sitemap.xml — added ${added} new URL(s)`);
+    console.log(`  Γ£ô  sitemap.xml ΓÇö added ${added} new URL(s)`);
   } else {
-    console.log('  ✓  sitemap.xml — all URLs already present');
+    console.log('  Γ£ô  sitemap.xml ΓÇö all URLs already present');
   }
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ Main ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 function main() {
   if (!fs.existsSync(CONTENT_DIR)) {
@@ -583,11 +582,11 @@ function main() {
   const files = fs.readdirSync(CONTENT_DIR).filter(f => f.endsWith('.md'));
 
   if (!files.length) {
-    console.log('No markdown files found in content/articles/ — nothing to build.');
+    console.log('No markdown files found in content/articles/ ΓÇö nothing to build.');
     return;
   }
 
-  console.log(`\nBuilding ${files.length} article(s)…\n`);
+  console.log(`\nBuilding ${files.length} article(s)ΓÇª\n`);
 
   const allArticles = [];
 
@@ -599,7 +598,7 @@ function main() {
     allArticles.push({ slug, fm });
 
     if (fm.skip_build) {
-      console.log(`  —  ${slug}  (skip_build: true — HTML not regenerated)`);
+      console.log(`  ΓÇö  ${slug}  (skip_build: true ΓÇö HTML not regenerated)`);
       continue;
     }
 
@@ -608,7 +607,7 @@ function main() {
     const outPath  = path.join(ARTICLES_DIR, `${slug}.html`);
 
     fs.writeFileSync(outPath, html, 'utf8');
-    console.log(`  ✓  articles/${slug}.html`);
+    console.log(`  Γ£ô  articles/${slug}.html`);
   }
 
   console.log('');

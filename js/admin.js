@@ -427,17 +427,40 @@ async function resolveNotification(id, rowEl) {
     rowEl.style.pointerEvents = "";
     setFeedback(`Could not resolve notification: ${error.message}`);
   } else {
-    rowEl.remove();
-    if (!notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
-      const row = document.createElement("tr");
-      row.className = "notif-empty-row";
-      const cell = document.createElement("td");
-      cell.colSpan = 6;
-      cell.className = "muted";
-      cell.textContent = "No notifications sent yet.";
-      row.appendChild(cell);
-      notificationsBody.appendChild(row);
-    }
+    // Hide row immediately
+    rowEl.style.display = "none";
+
+    // Show undo toast for 6 seconds
+    let undone = false;
+    const toast = document.createElement("div");
+    toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:12px;font-size:0.88rem;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.4);";
+    toast.innerHTML = `<span>Notification resolved.</span><button style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#93c5fd;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;">Undo</button>`;
+    document.body.appendChild(toast);
+
+    toast.querySelector("button").addEventListener("click", () => {
+      undone = true;
+      toast.remove();
+      rowEl.style.display = "";
+      rowEl.style.opacity = "";
+      rowEl.style.pointerEvents = "";
+    });
+
+    setTimeout(() => {
+      toast.remove();
+      if (!undone) {
+        rowEl.remove();
+        if (!notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
+          const row = document.createElement("tr");
+          row.className = "notif-empty-row";
+          const cell = document.createElement("td");
+          cell.colSpan = 6;
+          cell.className = "muted";
+          cell.textContent = "No notifications sent yet.";
+          row.appendChild(cell);
+          notificationsBody.appendChild(row);
+        }
+      }
+    }, 6000);
   }
 }
 
@@ -501,15 +524,12 @@ function renderNotifications(items) {
     toggleLink.className = "notif-message-toggle";
     summaryCell.appendChild(msgText);
     summaryCell.appendChild(toggleLink);
-    // Only make expandable if the text is long enough to be clipped
-    if (msgText.textContent.length > 80) {
-      summaryCell.dataset.expandable = "true";
-      toggleLink.textContent = "Show more";
-      summaryCell.addEventListener("click", () => {
-        const expanded = summaryCell.classList.toggle("is-expanded");
-        toggleLink.textContent = expanded ? "Show less" : "Show more";
-      });
-    }
+    // Wire click handler unconditionally; data-expandable controls visibility
+    summaryCell.addEventListener("click", () => {
+      if (!summaryCell.dataset.expandable) return;
+      const expanded = summaryCell.classList.toggle("is-expanded");
+      toggleLink.textContent = expanded ? "Show less" : "Show more";
+    });
 
     const dateCell = document.createElement("td");
     dateCell.textContent = formatDate(item.sent_at);
@@ -527,6 +547,14 @@ function renderNotifications(items) {
 
     row.append(requestCell, channelCell, statusCell, summaryCell, dateCell, actionCell);
     notificationsBody.appendChild(row);
+
+    // After render: check ACTUAL overflow using scrollHeight (handles narrow columns)
+    requestAnimationFrame(() => {
+      if (msgText.scrollHeight > msgText.clientHeight + 2) {
+        summaryCell.dataset.expandable = "true";
+        toggleLink.textContent = "Show more";
+      }
+    });
   });
 }
 
@@ -1534,6 +1562,7 @@ async function loadRequestsAndNotifications() {
     supabase
       .from("notification_events")
       .select("id, service_request_id, channel, delivery_status, payload, sent_at")
+      .in("channel", ["Feedback", "Error Report"])
       .order("sent_at", { ascending: false })
       .limit(100),
   ]);
@@ -1695,6 +1724,13 @@ async function init() {
     showFinishedToggle.addEventListener("change", async () => {
       showFinishedRequests = showFinishedToggle.checked;
       await loadRequestsAndNotifications();
+    });
+  }
+
+  const refreshBtn = document.getElementById("refresh-btn");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", () => {
+      window.location.reload();
     });
   }
 

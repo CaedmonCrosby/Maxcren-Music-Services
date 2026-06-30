@@ -6,6 +6,9 @@ const signupForm = document.getElementById("signup-form");
 const forgotLink = document.getElementById("forgot-link");
 const loginError = document.getElementById("login-error");
 const loginSuccess = document.getElementById("login-success");
+const resendVerificationSection = document.getElementById("resend-verification-section");
+const resendVerificationBtn = document.getElementById("resend-verification-btn");
+const resendVerificationMessage = document.getElementById("resend-verification-message");
 const signupError = document.getElementById("signup-error");
 const signupSuccess = document.getElementById("signup-success");
 const logoutSuccess = document.getElementById("logout-success");
@@ -480,6 +483,7 @@ async function handleLogin(event) {
   event.preventDefault();
   setMessage(loginError, "");
   setMessage(loginSuccess, "");
+  if (resendVerificationSection) resendVerificationSection.style.display = "none";
 
   const formData = new FormData(loginForm);
   const email = String(formData.get("email") || "").trim();
@@ -518,11 +522,32 @@ async function handleLogin(event) {
     // refreshSession call that can race with the SIGNED_IN event.
     setMessage(loginSuccess, "Login successful. Redirecting...");
     redirectInProgress = true;
+
+    // Fire login-alert with keepalive so it survives the navigation
+    try {
+      const fnUrl = `${(window.__SUPABASE_CONFIG__?.url || "").replace(/\/$/, "")}/functions/v1/notify-login-alert`;
+      fetch(fnUrl, {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+          apikey: window.__SUPABASE_CONFIG__?.anonKey || "",
+        },
+        body: "{}",
+      }).catch(() => {});
+    } catch (_) {}
+
     window.location.replace(getNextPath());
 
   } catch (error) {
     redirectInProgress = false;
-    setMessage(loginError, error.message || "Login failed. Please try again.");
+    const errMsg = error.message || "Login failed. Please try again.";
+    setMessage(loginError, errMsg);
+    // Show resend verification option if the account is unconfirmed
+    if (resendVerificationSection && /email.*not.*confirm|not.*confirm|confirm.*email/i.test(errMsg)) {
+      resendVerificationSection.style.display = "block";
+    }
   } finally {
     authSubmissionInProgress = false;
     setFormBusy(loginSubmitBtn, false);
@@ -748,7 +773,13 @@ async function handleSignup(event) {
     setMessage(signupSuccess, verificationMessage);
     signupForm.reset();
   } catch (error) {
-    setMessage(signupError, error.message || "Signup failed. Please try again.");
+    const msg = String(error?.message || "").toLowerCase();
+    const isDuplicate = msg.includes("already registered") || msg.includes("already exists") || msg.includes("user already");
+    if (isDuplicate) {
+      setMessage(signupError, "An account with this email already exists. Try logging in, or use Forgot password to reset your password.");
+    } else {
+      setMessage(signupError, error.message || "Signup failed. Please try again.");
+    }
   } finally {
     authSubmissionInProgress = false;
     setFormBusy(signupSubmitBtn, false);
@@ -770,6 +801,39 @@ function init() {
 
   if (loginForm) {
     loginForm.addEventListener("submit", handleLogin);
+  }
+
+  if (resendVerificationBtn) {
+    resendVerificationBtn.addEventListener("click", async () => {
+      const emailInput = document.getElementById("login-email");
+      const email = emailInput?.value?.trim() || "";
+      if (!email) {
+        if (resendVerificationMessage) {
+          resendVerificationMessage.textContent = "Enter your email in the login form first.";
+          resendVerificationMessage.style.color = "#f87171";
+        }
+        return;
+      }
+      resendVerificationBtn.disabled = true;
+      resendVerificationBtn.textContent = "Sending...";
+      if (resendVerificationMessage) resendVerificationMessage.textContent = "";
+      try {
+        const { error } = await supabase.auth.resend({ type: "signup", email });
+        if (error) throw error;
+        if (resendVerificationMessage) {
+          resendVerificationMessage.textContent = "Verification email sent — check your inbox and spam folder.";
+          resendVerificationMessage.style.color = "#6ee7b7";
+        }
+      } catch (err) {
+        if (resendVerificationMessage) {
+          resendVerificationMessage.textContent = err.message || "Could not resend the verification email.";
+          resendVerificationMessage.style.color = "#f87171";
+        }
+      } finally {
+        resendVerificationBtn.disabled = false;
+        resendVerificationBtn.textContent = "Resend verification email";
+      }
+    });
   }
 
   if (forgotLink) {
