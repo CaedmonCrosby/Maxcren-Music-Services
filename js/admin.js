@@ -1590,10 +1590,10 @@ async function loadRequestsAndNotifications() {
       setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
       renderNotifications([]);
     } else {
-      // Hide notifications for completed/cancelled requests; keep feedback rows (no service_request_id).
+      // Always show Feedback and Error Report; filter others by active request status
       const activeIds = new Set(currentRequests.map((r) => Number(r.id)));
       const visible = (notifications || []).filter(
-        (n) => !n.service_request_id || activeIds.has(Number(n.service_request_id))
+        (n) => n.channel === "Feedback" || n.channel === "Error Report" || !n.service_request_id || activeIds.has(Number(n.service_request_id))
       );
       renderNotifications(visible);
     }

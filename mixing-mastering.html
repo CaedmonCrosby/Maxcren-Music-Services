@@ -2643,14 +2643,22 @@
     btn.disabled = true;
     btn.textContent = 'Sending...';
     try {
-      // Mirror the email into the footer newsletter form and submit it
-      var footerEmail = document.getElementById('footer-newsletter-email');
-      if (footerEmail) footerEmail.value = email;
-      var footerBtn = document.getElementById('footer-newsletter-submit');
-      if (footerBtn) footerBtn.click();
-      msg.style.display = 'block';
-      msg.textContent = 'Done! Check your inbox shortly.';
-      form.style.display = 'none';
+      var supabaseUrl = (window.__SUPABASE_CONFIG__?.url || window.SUPABASE_URL || '').replace(/\/$/, '');
+      var anonKey = window.__SUPABASE_CONFIG__?.anonKey || window.SUPABASE_ANON_KEY || '';
+      var res = await fetch(supabaseUrl + '/functions/v1/send-mix-guide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': anonKey },
+        body: JSON.stringify({ email: email }),
+      });
+      var data = await res.json();
+      if (data.ok) {
+        msg.style.display = 'block';
+        msg.style.color = 'var(--accent-green)';
+        msg.textContent = 'Done! Check your inbox for the guide.';
+        form.style.display = 'none';
+      } else {
+        throw new Error(data.error || 'Send failed');
+      }
     } catch(err) {
       btn.disabled = false;
       btn.textContent = 'Send me the guide';

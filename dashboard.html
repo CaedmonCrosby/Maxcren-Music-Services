@@ -1197,7 +1197,7 @@
       .feedback-popdown-shortcut { display: none; }
     }
   </style>
-  <script>!function(){var c=document.cookie;if(!c.includes('sb-access-token=')){var n=encodeURIComponent(location.pathname+location.search);location.replace('/auth?next='+n)}}()</script>
+  <script>!function(){try{var t=document.cookie.split(';').map(function(c){return c.trim()}).filter(function(c){return c.indexOf('sb-access-token=')===0})[0];if(!t){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var v=decodeURIComponent(t.slice(16));var p=v.split('.');if(p.length!==3){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var d=JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/')));if(!d.exp||d.exp<Date.now()/1000+30){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){}}()</script>
 </head>
 <body data-i18n-hide-selector>
   <header class="topbar">
