@@ -460,40 +460,85 @@ async function resolveNotification(id, rowEl) {
 
 function showNotificationDetails(item) {
   const p = item.payload || {};
-  const rows = [
-    ["Message", p.message || "—"],
-    ["Kind", p.kind || "—"],
-    ["Page", p.page || "—"],
-    ["URL", p.url || "—"],
-    ["Source", p.source || p.title || "—"],
-    ["Language", p.browser_language || "—"],
-    ["User agent", p.user_agent || "—"],
-    ["User email", p.user_email || "—"],
-    ["Report context", p.report_context ? JSON.stringify(p.report_context, null, 2) : "—"],
-    ["Sent at", item.sent_at || "—"],
-  ].filter(([, v]) => v && v !== "—");
+  const rc = p.report_context || {};
+
+  // Build a structured context object for LLM/human readability
+  const ctx = {
+    "— Feedback —": null,
+    "Message": p.message || "—",
+    "Kind": p.kind === "issue" ? "Error / Issue" : (p.kind || "—"),
+    "Sent at": item.sent_at || "—",
+    "— Origin —": null,
+    "Page title": p.title || p.source || "—",
+    "Page path": p.page || "—",
+    "Full URL": p.url || "—",
+    "— User context —": null,
+    "User email": p.user_email || rc.user_email || "—",
+    "Browser language": p.browser_language || "—",
+    "User agent": p.user_agent || "—",
+  };
+
+  // Merge in any extra report_context fields
+  if (rc && typeof rc === "object") {
+    const knownKeys = new Set(["user_email"]);
+    Object.entries(rc).forEach(([k, v]) => {
+      if (!knownKeys.has(k) && v !== undefined && v !== null) {
+        ctx[`rc.${k}`] = typeof v === "object" ? JSON.stringify(v, null, 2) : String(v);
+      }
+    });
+  }
+
+  const rows = Object.entries(ctx).filter(([, v]) => v !== "—" && v !== null);
+
+  // Build plain-text copy string
+  const copyText = `ERROR REPORT — ${item.sent_at || ""}\n` +
+    rows.map(([k, v]) => v === null ? `\n${k}` : `${k}: ${v}`).join("\n");
 
   const overlay = document.createElement("div");
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
 
   const box = document.createElement("div");
-  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:560px;width:100%;max-height:80vh;overflow-y:auto;padding:24px;color:#e2e8f0;";
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;";
 
-  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+  const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
     <h3 style="margin:0;font-size:1rem;color:#f87171;">⚠ Error Report Details</h3>
-    <button id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0;">✕</button>
-  </div>
-  <dl style="margin:0;display:grid;gap:10px;">
-    ${rows.map(([k, v]) => `<div style="display:grid;grid-template-columns:130px 1fr;gap:8px;border-bottom:1px solid rgba(255,255,255,0.07);padding-bottom:8px;">
-      <dt style="color:#94a3b8;font-size:0.82rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">${k}</dt>
-      <dd style="margin:0;font-size:0.88rem;word-break:break-word;white-space:pre-wrap;">${String(v).replace(/</g,"&lt;")}</dd>
-    </div>`).join("")}
-  </dl>`;
+    <div style="display:flex;gap:8px;">
+      <button id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Copy</button>
+      <button id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0 4px;">✕</button>
+    </div>
+  </div>`;
+
+  const tableRows = rows.map(([k, v]) => {
+    if (v === null) {
+      return `<tr><td colspan="2" style="padding:8px 0 4px;color:#60a5fa;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;border:none;">${k.replace("— ", "").replace(" —", "")}</td></tr>`;
+    }
+    return `<tr>
+      <td style="padding:6px 8px 6px 0;color:#94a3b8;font-size:0.8rem;font-weight:600;white-space:nowrap;vertical-align:top;width:140px;">${k}</td>
+      <td style="padding:6px 0;font-size:0.85rem;word-break:break-word;white-space:pre-wrap;vertical-align:top;">${String(v).replace(/</g, "&lt;")}</td>
+    </tr>`;
+  }).join("");
+
+  box.innerHTML = headerHtml + `<table style="width:100%;border-collapse:collapse;">${tableRows}</table>
+    <p style="margin:16px 0 0;font-size:0.75rem;color:#475569;border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;">Press Escape or click outside to close. Use Copy to share with an LLM for diagnosis.</p>`;
 
   overlay.appendChild(box);
   document.body.appendChild(overlay);
-  overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
-  box.querySelector("#notif-details-close").addEventListener("click", () => overlay.remove());
+
+  const closeModal = () => { overlay.remove(); document.removeEventListener("keydown", onEsc); };
+  const onEsc = (e) => { if (e.key === "Escape") closeModal(); };
+  document.addEventListener("keydown", onEsc);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+  box.querySelector("#notif-details-close").addEventListener("click", closeModal);
+
+  box.querySelector("#notif-details-copy").addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(copyText);
+      e.target.textContent = "Copied!";
+      setTimeout(() => { e.target.textContent = "Copy"; }, 2000);
+    } catch {
+      e.target.textContent = "Error";
+    }
+  });
 }
 
 function renderNotifications(items) {
