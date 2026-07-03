@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg version="1.2" baseProfile="tiny" xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 100 100" width="100" height="100">
-  <circle cx="50" cy="50" r="50" fill="#0f172a"/>
-  <text x="50" y="66" font-family="Arial,sans-serif" font-size="52" font-weight="bold"
-    fill="#ff2d55" text-anchor="middle">M</text>
+  viewBox="0 0 200 200" width="200" height="200">
+  <!-- Dark background circle matching the Maxcren favicon -->
+  <circle cx="100" cy="100" r="100" fill="#0d1117"/>
+  <!-- Stylised M mark in brand red -->
+  <path d="M44 140 L44 68 L76 68 L100 110 L124 68 L156 68 L156 140 L136 140 L136 100 L108 140 L92 140 L64 100 L64 140 Z"
+        fill="#ff2d55"/>
 </svg>
