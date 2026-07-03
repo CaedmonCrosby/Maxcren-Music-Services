@@ -419,17 +419,13 @@ function renderPatterns(patterns) {
 }
 
 async function resolveNotification(id, rowEl) {
-  rowEl.style.opacity = "0.4";
-  rowEl.style.pointerEvents = "none";
+  // Hide immediately, before the async delete
+  rowEl.style.display = "none";
   const { error } = await supabase.from("notification_events").delete().eq("id", id);
   if (error) {
-    rowEl.style.opacity = "";
-    rowEl.style.pointerEvents = "";
+    rowEl.style.display = "";
     setFeedback(`Could not resolve notification: ${error.message}`);
   } else {
-    // Hide row immediately
-    rowEl.style.display = "none";
-
     // Show undo toast for 6 seconds
     let undone = false;
     const toast = document.createElement("div");
@@ -441,8 +437,6 @@ async function resolveNotification(id, rowEl) {
       undone = true;
       toast.remove();
       rowEl.style.display = "";
-      rowEl.style.opacity = "";
-      rowEl.style.pointerEvents = "";
     });
 
     setTimeout(() => {
@@ -462,6 +456,44 @@ async function resolveNotification(id, rowEl) {
       }
     }, 6000);
   }
+}
+
+function showNotificationDetails(item) {
+  const p = item.payload || {};
+  const rows = [
+    ["Message", p.message || "—"],
+    ["Kind", p.kind || "—"],
+    ["Page", p.page || "—"],
+    ["URL", p.url || "—"],
+    ["Source", p.source || p.title || "—"],
+    ["Language", p.browser_language || "—"],
+    ["User agent", p.user_agent || "—"],
+    ["User email", p.user_email || "—"],
+    ["Report context", p.report_context ? JSON.stringify(p.report_context, null, 2) : "—"],
+    ["Sent at", item.sent_at || "—"],
+  ].filter(([, v]) => v && v !== "—");
+
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
+
+  const box = document.createElement("div");
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:560px;width:100%;max-height:80vh;overflow-y:auto;padding:24px;color:#e2e8f0;";
+
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h3 style="margin:0;font-size:1rem;color:#f87171;">⚠ Error Report Details</h3>
+    <button id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0;">✕</button>
+  </div>
+  <dl style="margin:0;display:grid;gap:10px;">
+    ${rows.map(([k, v]) => `<div style="display:grid;grid-template-columns:130px 1fr;gap:8px;border-bottom:1px solid rgba(255,255,255,0.07);padding-bottom:8px;">
+      <dt style="color:#94a3b8;font-size:0.82rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">${k}</dt>
+      <dd style="margin:0;font-size:0.88rem;word-break:break-word;white-space:pre-wrap;">${String(v).replace(/</g,"&lt;")}</dd>
+    </div>`).join("")}
+  </dl>`;
+
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+  box.querySelector("#notif-details-close").addEventListener("click", () => overlay.remove());
 }
 
 function renderNotifications(items) {
@@ -536,6 +568,15 @@ function renderNotifications(items) {
 
     const actionCell = document.createElement("td");
     if (item.id) {
+      if (errorReport) {
+        const detailsBtn = document.createElement("button");
+        detailsBtn.type = "button";
+        detailsBtn.className = "text-button";
+        detailsBtn.textContent = "Details";
+        detailsBtn.style.cssText = "color:#93c5fd;margin-right:8px;";
+        detailsBtn.addEventListener("click", () => showNotificationDetails(item));
+        actionCell.appendChild(detailsBtn);
+      }
       const resolveBtn = document.createElement("button");
       resolveBtn.type = "button";
       resolveBtn.className = "text-button";
@@ -1562,7 +1603,7 @@ async function loadRequestsAndNotifications() {
     supabase
       .from("notification_events")
       .select("id, service_request_id, channel, delivery_status, payload, sent_at")
-      .in("channel", ["Feedback", "Error Report"])
+      .eq("channel", "feedback")
       .order("sent_at", { ascending: false })
       .limit(100),
   ]);
@@ -1590,10 +1631,10 @@ async function loadRequestsAndNotifications() {
       setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
       renderNotifications([]);
     } else {
-      // Always show Feedback and Error Report; filter others by active request status
+      // Always show feedback (error reports + feedback); filter service-update notifications by active request
       const activeIds = new Set(currentRequests.map((r) => Number(r.id)));
       const visible = (notifications || []).filter(
-        (n) => n.channel === "Feedback" || n.channel === "Error Report" || !n.service_request_id || activeIds.has(Number(n.service_request_id))
+        (n) => n.channel === "feedback" || !n.service_request_id || activeIds.has(Number(n.service_request_id))
       );
       renderNotifications(visible);
     }

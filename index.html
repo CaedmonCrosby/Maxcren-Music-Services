@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -1622,12 +1622,17 @@
 
 <script src="js/checkbox-escape.js"></script>
 <script>
-  // One audio at a time
+  // One audio at a time — debounced to prevent iOS from pausing the active player
+  var _audioTimer;
   document.querySelectorAll('audio').forEach(function(player) {
     player.addEventListener('play', function() {
-      document.querySelectorAll('audio').forEach(function(other) {
-        if (other !== player) { other.pause(); }
-      });
+      var self = this;
+      clearTimeout(_audioTimer);
+      _audioTimer = setTimeout(function() {
+        document.querySelectorAll('audio').forEach(function(other) {
+          if (other !== self && !other.paused) { other.pause(); }
+        });
+      }, 80);
     });
   });
 

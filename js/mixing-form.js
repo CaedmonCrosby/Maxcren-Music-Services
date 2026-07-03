@@ -193,6 +193,16 @@
       selectedPlanCopy.style.color = '';
       selectedPlanBanner?.classList.remove('error');
 
+      // Show stems return only for plans that include mixing
+      const stemsOption = document.getElementById('stems-return-option');
+      if (stemsOption) {
+        stemsOption.style.display = planName === 'Master Only' ? 'none' : '';
+        if (planName === 'Master Only') {
+          const stemsCheck = document.getElementById('format-stems-return');
+          if (stemsCheck) stemsCheck.checked = false;
+        }
+      }
+
       if (trackCountSelect && trackValue) {
         trackCountSelect.value = trackValue;
       }
