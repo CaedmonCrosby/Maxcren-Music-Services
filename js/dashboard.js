@@ -2044,6 +2044,8 @@ async function init() {
   const session = await requireAuth("/auth");
   if (!session) return;
 
+  // Reveal main content now that auth is confirmed
+  document.querySelector(".page-shell")?.classList.add("auth-visible");
   state.currentUser = session.user;
 
   try {

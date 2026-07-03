@@ -226,7 +226,11 @@
       display: grid;
       gap: 1.8rem;
       flex: 1;
+      /* Hidden until auth resolves — prevents dashboard flash before auth redirect */
+      visibility: hidden;
+      transition: visibility 0s;
     }
+    .page-shell.auth-visible { visibility: visible; }
 
     /* ── Profile strip ────────────────────────────── */
     .profile-strip {
@@ -1197,7 +1201,9 @@
       .feedback-popdown-shortcut { display: none; }
     }
   </style>
-  <script>!function(){try{var t=document.cookie.split(';').map(function(c){return c.trim()}).filter(function(c){return c.indexOf('sb-access-token=')===0})[0];if(!t){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var v=decodeURIComponent(t.slice(16));var p=v.split('.');if(p.length!==3){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+=Array(((4-b.length%4)%4)+1).join('=');var d=JSON.parse(atob(b));if(!d.exp||d.exp<Date.now()/1000+30){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){if(!document.cookie.includes('sb-access-token=')){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}}()</script>
+  <script>!function(){try{var t=document.cookie.split(';').map(function(c){return c.trim()}).filter(function(c){return c.indexOf('sb-access-token=')===0})[0];if(!t){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var v=decodeURIComponent(t.slice(16));var p=v.split('.');if(p.length!==3){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+=Array(((4-b.length%4)%4)+1).join('=');var d=JSON.parse(atob(b));if(!d.exp||d.exp<Date.now()/1000+30){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){if(!document.cookie.includes('sb-access-token=')){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}}()
+  // Fallback: reveal content after 2s if module auth check hasn't already done it
+  setTimeout(function(){var s=document.querySelector('.page-shell');if(s)s.classList.add('auth-visible');},2000);</script>
 </head>
 <body data-i18n-hide-selector>
   <header class="topbar">
