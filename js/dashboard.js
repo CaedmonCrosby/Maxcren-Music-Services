@@ -1122,40 +1122,37 @@ function renderServiceTrackerSection(requests) {
         <button class="tracker-feedback-btn text-button" data-request-id="${request.id}" style="font-size:0.82rem; color:var(--accent); border:1px solid rgba(255,45,85,0.3); padding:4px 12px; border-radius:999px;">Leave feedback</button>
       `;
 
-      // Showcase opt-in
-      const showcaseKey = `showcase_opted_${request.id}`;
-      const alreadyChose = localStorage.getItem(showcaseKey);
+      // Showcase opt-in — backed by Supabase
       const showcaseRow = document.createElement("div");
       showcaseRow.style.cssText = "display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;";
 
-      if (alreadyChose) {
-        showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:var(--text-soft);">${alreadyChose === "yes" ? "✓ You opted in to showcase this track." : "✗ Showcase declined for this release."}</span>`;
-      } else {
-        showcaseRow.innerHTML = `
-          <span style="font-size:0.82rem; color:var(--text-soft);">Can we feature this as a before/after sample?</span>
-          <button class="showcase-yes-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:#00ff9d; border:1px solid rgba(0,255,157,0.3); padding:3px 10px; border-radius:999px;">Yes, showcase it</button>
-          <button class="showcase-no-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:var(--text-soft); padding:3px 10px; border-radius:999px;">No thanks</button>
-        `;
-      }
+      const renderShowcaseState = (opted) => {
+        if (opted === true) {
+          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:#00ff9d;">✓ You opted in to showcase this track.</span>`;
+        } else if (opted === false) {
+          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:var(--text-soft);">✗ Showcase declined for this release.</span>`;
+        } else {
+          showcaseRow.innerHTML = `
+            <span style="font-size:0.82rem; color:var(--text-soft);">Can we feature this as a before/after sample?</span>
+            <button class="showcase-yes-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:#00ff9d; border:1px solid rgba(0,255,157,0.3); padding:3px 10px; border-radius:999px;">Yes, showcase it</button>
+            <button class="showcase-no-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:var(--text-soft); padding:3px 10px; border-radius:999px;">No thanks</button>
+          `;
+          showcaseRow.querySelector(".showcase-yes-btn")?.addEventListener("click", async () => {
+            await supabase.from("service_requests").update({ showcase_opted: true }).eq("id", request.id);
+            request.showcase_opted = true;
+            renderShowcaseState(true);
+          });
+          showcaseRow.querySelector(".showcase-no-btn")?.addEventListener("click", async () => {
+            await supabase.from("service_requests").update({ showcase_opted: false }).eq("id", request.id);
+            request.showcase_opted = false;
+            renderShowcaseState(false);
+          });
+        }
+      };
+      renderShowcaseState(request.showcase_opted ?? null);
 
       deliveryActions.append(feedbackRow, showcaseRow);
       wrapper.appendChild(deliveryActions);
-
-      // Wire showcase buttons
-      const yesBtn = showcaseRow.querySelector(".showcase-yes-btn");
-      const noBtn = showcaseRow.querySelector(".showcase-no-btn");
-      if (yesBtn) {
-        yesBtn.addEventListener("click", () => {
-          localStorage.setItem(showcaseKey, "yes");
-          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:#00ff9d;">✓ Thanks! We may feature this release as a proof sample.</span>`;
-        });
-      }
-      if (noBtn) {
-        noBtn.addEventListener("click", () => {
-          localStorage.setItem(showcaseKey, "no");
-          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:var(--text-soft);">✗ No problem — this release stays private.</span>`;
-        });
-      }
 
       // Wire feedback button to open the existing feedback modal
       const fbBtn = feedbackRow.querySelector(".tracker-feedback-btn");
@@ -1165,6 +1162,32 @@ function renderServiceTrackerSection(requests) {
           if (trigger) trigger.click();
         });
       }
+    }
+
+    // ── 30-second preview player ─────────────────────────────────────────────
+    if (request.preview_path) {
+      const previewCard = document.createElement("div");
+      previewCard.style.cssText = "margin-top:0.9rem;padding:0.85rem 1rem;border-radius:12px;background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2);";
+      previewCard.innerHTML = `
+        <p style="margin:0 0 0.55rem;font-size:0.82rem;font-weight:600;color:#a78bfa;">🎧 30-Second Preview Ready</p>
+        <p style="margin:0 0 0.7rem;font-size:0.8rem;color:var(--text-soft);">Listen to the first 30 seconds of your master. Approve it to receive the full delivery.</p>
+        <audio id="preview-audio-${request.id}" style="width:100%;border-radius:8px;" controls preload="none"></audio>
+        <p style="margin:0.45rem 0 0;font-size:0.72rem;color:var(--text-soft);">Preview stops at 30 seconds. Full file delivered on approval.</p>
+      `;
+      wrapper.appendChild(previewCard);
+
+      // Fetch signed URL for the private preview file
+      (async () => {
+        const { data, error } = await supabase.storage.from("previews").createSignedUrl(request.preview_path, 3600);
+        if (error || !data?.signedUrl) return;
+        const audio = previewCard.querySelector(`#preview-audio-${request.id}`);
+        if (audio) {
+          audio.src = data.signedUrl;
+          audio.addEventListener("timeupdate", () => {
+            if (audio.currentTime >= 30) { audio.pause(); audio.currentTime = 30; }
+          });
+        }
+      })();
     }
 
     container.appendChild(wrapper);
@@ -1322,7 +1345,7 @@ async function loadRequests() {
   if (!state.currentUser) return;
 
   // Try with attachment_paths first; if column doesn't exist yet (migration pending), fall back to attachment_path
-  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, rejection_reason, created_at, updated_at";
+  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, rejection_reason, created_at, updated_at, preview_path, showcase_opted";
 
   let { data, error } = await supabase
     .from("service_requests")

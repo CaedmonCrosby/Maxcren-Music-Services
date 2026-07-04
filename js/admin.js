@@ -494,9 +494,8 @@ function showNotificationDetails(item) {
   const copyText = `ERROR REPORT — ${item.sent_at || ""}\n` +
     rows.map(([k, v]) => v === null ? `\n${k}` : `${k}: ${v}`).join("\n");
 
-  // Load any saved note for this item
-  const noteKey = `admin-notif-note-${item.id}`;
-  const savedNote = (() => { try { return localStorage.getItem(noteKey) || ""; } catch { return ""; } })();
+  // Load any saved note for this item (shared across all admins via Supabase)
+  const savedNote = String(item.admin_note || "");
 
   const overlay = document.createElement("div");
   overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
@@ -534,7 +533,12 @@ function showNotificationDetails(item) {
 
   const closeModal = () => {
     const note = box.querySelector("#notif-details-note");
-    try { if (note) localStorage.setItem(noteKey, note.value); } catch {}
+    if (note && item.id && note.value !== savedNote) {
+      // Save to Supabase so all admins see the note
+      supabase.from("notification_events").update({ admin_note: note.value }).eq("id", item.id)
+        .then(({ error }) => { if (error) console.warn("Failed to save note:", error.message); });
+      item.admin_note = note.value; // update in-memory so re-open is correct
+    }
     overlay.remove();
     document.removeEventListener("keydown", onEsc);
   };
@@ -1273,6 +1277,55 @@ function renderRequests(items) {
 
     createdCell.appendChild(createdStack);
 
+    // ── Preview upload (for active/completed mixing+mastering requests) ──────
+    const isMixingReq = ["mixing", "mastering", "project_bundle"].includes(item.category);
+    if (isMixingReq && ["active", "completed"].includes(item.status)) {
+      const previewDiv = document.createElement("div");
+      previewDiv.style.cssText = "margin-top:0.35rem;";
+      const previewBtn = document.createElement("button");
+      previewBtn.type = "button";
+      previewBtn.className = "text-button";
+      previewBtn.style.cssText = "color:#a78bfa;font-size:0.75rem;";
+      previewBtn.textContent = item.preview_path ? "↻ Replace 30s Preview" : "⬆ Upload 30s Preview";
+      const previewInput = document.createElement("input");
+      previewInput.type = "file";
+      previewInput.accept = "audio/*";
+      previewInput.style.display = "none";
+      previewInput.addEventListener("change", async () => {
+        const file = previewInput.files?.[0];
+        if (!file) return;
+        previewBtn.disabled = true;
+        previewBtn.textContent = "Uploading...";
+        try {
+          const ext = file.name.split(".").pop() || "mp3";
+          const path = `requests/${item.id}/preview.${ext}`;
+          const { error: upErr } = await supabase.storage.from("previews").upload(path, file, { upsert: true });
+          if (upErr) throw upErr;
+          const { error: dbErr } = await supabase.from("service_requests").update({ preview_path: path }).eq("id", item.id);
+          if (dbErr) throw dbErr;
+          item.preview_path = path;
+          previewBtn.textContent = "✓ Preview uploaded";
+          setTimeout(() => { previewBtn.disabled = false; previewBtn.textContent = "↻ Replace 30s Preview"; }, 2000);
+        } catch (err) {
+          previewBtn.disabled = false;
+          previewBtn.textContent = "Upload failed";
+          setTimeout(() => { previewBtn.textContent = "⬆ Upload 30s Preview"; }, 2000);
+          setFeedback("Preview upload failed: " + (err.message || "Unknown error"), { isError: true });
+        }
+        previewInput.value = "";
+      });
+      previewDiv.append(previewBtn, previewInput);
+      previewBtn.addEventListener("click", () => previewInput.click());
+      checkpointCell.appendChild(previewDiv);
+    }
+
+    // ── Showcase status pill ──────────────────────────────────────────────────
+    if (item.showcase_opted === true) {
+      benefitsCell.appendChild(buildBenefitPill("✓ Showcase", "discount"));
+    } else if (item.showcase_opted === false) {
+      benefitsCell.appendChild(buildBenefitPill("✗ No showcase", "pending"));
+    }
+
     row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, notifyCell, createdCell);
 
     requestsBody.appendChild(row);
@@ -1602,7 +1655,7 @@ async function fetchAdminRequests() {
 
   const fallbackResult = await supabase
     .from("service_requests")
-    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents")
+    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents, preview_path, showcase_opted")
     .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
     .order("created_at", { ascending: false })
     .limit(150);
@@ -1707,7 +1760,7 @@ async function loadRequestsAndNotifications() {
     fetchAdminRequests(),
     supabase
       .from("notification_events")
-      .select("id, service_request_id, channel, delivery_status, payload, sent_at")
+      .select("id, service_request_id, channel, delivery_status, payload, sent_at, admin_note")
       .eq("channel", "feedback")
       .order("sent_at", { ascending: false })
       .limit(100),
