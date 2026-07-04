@@ -1277,48 +1277,6 @@ function renderRequests(items) {
 
     createdCell.appendChild(createdStack);
 
-    // ── Preview upload (for active/completed mixing+mastering requests) ──────
-    const isMixingReq = ["mixing", "mastering", "project_bundle"].includes(item.category);
-    if (isMixingReq && ["active", "completed"].includes(item.status)) {
-      const previewDiv = document.createElement("div");
-      previewDiv.style.cssText = "margin-top:0.35rem;";
-      const previewBtn = document.createElement("button");
-      previewBtn.type = "button";
-      previewBtn.className = "text-button";
-      previewBtn.style.cssText = "color:#a78bfa;font-size:0.75rem;";
-      previewBtn.textContent = item.preview_path ? "↻ Replace 30s Preview" : "⬆ Upload 30s Preview";
-      const previewInput = document.createElement("input");
-      previewInput.type = "file";
-      previewInput.accept = "audio/*";
-      previewInput.style.display = "none";
-      previewInput.addEventListener("change", async () => {
-        const file = previewInput.files?.[0];
-        if (!file) return;
-        previewBtn.disabled = true;
-        previewBtn.textContent = "Uploading...";
-        try {
-          const ext = file.name.split(".").pop() || "mp3";
-          const path = `requests/${item.id}/preview.${ext}`;
-          const { error: upErr } = await supabase.storage.from("previews").upload(path, file, { upsert: true });
-          if (upErr) throw upErr;
-          const { error: dbErr } = await supabase.from("service_requests").update({ preview_path: path }).eq("id", item.id);
-          if (dbErr) throw dbErr;
-          item.preview_path = path;
-          previewBtn.textContent = "✓ Preview uploaded";
-          setTimeout(() => { previewBtn.disabled = false; previewBtn.textContent = "↻ Replace 30s Preview"; }, 2000);
-        } catch (err) {
-          previewBtn.disabled = false;
-          previewBtn.textContent = "Upload failed";
-          setTimeout(() => { previewBtn.textContent = "⬆ Upload 30s Preview"; }, 2000);
-          setFeedback("Preview upload failed: " + (err.message || "Unknown error"), { isError: true });
-        }
-        previewInput.value = "";
-      });
-      previewDiv.append(previewBtn, previewInput);
-      previewBtn.addEventListener("click", () => previewInput.click());
-      checkpointCell.appendChild(previewDiv);
-    }
-
     // ── Showcase status pill ──────────────────────────────────────────────────
     if (item.showcase_opted === true) {
       benefitsCell.appendChild(buildBenefitPill("✓ Showcase", "discount"));
@@ -1942,6 +1900,86 @@ async function init() {
   if (tablesResult.status === "rejected") {
     setFeedback(tablesResult.reason?.message || "Admin data failed to load.");
   }
+
+  loadPreviewRequests();
+}
+
+async function loadPreviewRequests() {
+  const tbody = document.getElementById("preview-requests-body");
+  if (!tbody) return;
+
+  const { data, error } = await supabase
+    .from("preview_submissions")
+    .select("id, access_token, email, name, track_path, preview_path, status, client_notes, created_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) { tbody.innerHTML = `<tr><td colspan="5" class="muted">Failed to load: ${error.message}</td></tr>`; return; }
+  if (!data?.length) { tbody.innerHTML = `<tr><td colspan="5" class="muted">No preview requests yet.</td></tr>`; return; }
+
+  tbody.innerHTML = "";
+  data.forEach((row) => {
+    const tr = document.createElement("tr");
+
+    const nameCell = document.createElement("td");
+    nameCell.innerHTML = `<div style="font-weight:600;font-size:0.88rem;">${row.name || "—"}</div><div style="font-size:0.78rem;color:var(--muted);">${row.email}</div>`;
+
+    const notesCell = document.createElement("td");
+    notesCell.style.maxWidth = "200px";
+    notesCell.style.fontSize = "0.82rem";
+    notesCell.textContent = row.client_notes || "—";
+
+    const statusCell = document.createElement("td");
+    const statusColors = { pending: "#fbbf24", processing: "#60a5fa", delivered: "#34d399" };
+    statusCell.innerHTML = `<span style="color:${statusColors[row.status] || "#94a3b8"};font-weight:600;font-size:0.82rem;">${row.status}</span>`;
+
+    const dateCell = document.createElement("td");
+    dateCell.style.fontSize = "0.8rem";
+    dateCell.textContent = formatDate(row.created_at);
+
+    const actionCell = document.createElement("td");
+    const previewLink = `/free-preview?t=${row.access_token}`;
+
+    if (row.track_path) {
+      const dlBtn = document.createElement("button");
+      dlBtn.className = "text-button"; dlBtn.textContent = "⬇ Track"; dlBtn.style.marginRight = "8px";
+      dlBtn.addEventListener("click", async () => {
+        const { data: sd } = await supabase.storage.from("preview-tracks").createSignedUrl(row.track_path, 3600);
+        if (sd?.signedUrl) window.open(sd.signedUrl, "_blank");
+      });
+      actionCell.appendChild(dlBtn);
+    }
+
+    const uploadBtn = document.createElement("button");
+    uploadBtn.className = "text-button";
+    uploadBtn.style.cssText = "color:#a78bfa;margin-right:8px;";
+    uploadBtn.textContent = row.preview_path ? "↻ Preview" : "⬆ Upload Preview";
+    const fileInput = document.createElement("input");
+    fileInput.type = "file"; fileInput.accept = "audio/*"; fileInput.style.display = "none";
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files?.[0]; if (!file) return;
+      uploadBtn.disabled = true; uploadBtn.textContent = "Uploading…";
+      const ext = file.name.split(".").pop() || "mp3";
+      const path = `previews/${row.id}/preview.${ext}`;
+      const { error: upErr } = await supabase.storage.from("previews").upload(path, file, { upsert: true });
+      if (upErr) { uploadBtn.disabled = false; uploadBtn.textContent = "Upload failed"; return; }
+      await supabase.from("preview_submissions").update({ preview_path: path, status: "delivered" }).eq("id", row.id);
+      row.preview_path = path; row.status = "delivered";
+      uploadBtn.textContent = "✓ Uploaded"; setTimeout(() => { uploadBtn.disabled = false; uploadBtn.textContent = "↻ Preview"; }, 1500);
+      statusCell.innerHTML = `<span style="color:#34d399;font-weight:600;font-size:0.82rem;">delivered</span>`;
+      fileInput.value = "";
+    });
+    uploadBtn.addEventListener("click", () => fileInput.click());
+    actionCell.append(uploadBtn, fileInput);
+
+    const linkBtn = document.createElement("a");
+    linkBtn.className = "text-button"; linkBtn.textContent = "Preview link"; linkBtn.href = previewLink;
+    linkBtn.target = "_blank"; linkBtn.style.cssText = "color:#60a5fa;font-size:0.82rem;";
+    actionCell.appendChild(linkBtn);
+
+    tr.append(nameCell, notesCell, statusCell, dateCell, actionCell);
+    tbody.appendChild(tr);
+  });
 }
 
 init().catch((error) => {

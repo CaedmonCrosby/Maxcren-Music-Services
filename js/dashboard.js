@@ -1164,32 +1164,6 @@ function renderServiceTrackerSection(requests) {
       }
     }
 
-    // ── 30-second preview player ─────────────────────────────────────────────
-    if (request.preview_path) {
-      const previewCard = document.createElement("div");
-      previewCard.style.cssText = "margin-top:0.9rem;padding:0.85rem 1rem;border-radius:12px;background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2);";
-      previewCard.innerHTML = `
-        <p style="margin:0 0 0.55rem;font-size:0.82rem;font-weight:600;color:#a78bfa;">🎧 30-Second Preview Ready</p>
-        <p style="margin:0 0 0.7rem;font-size:0.8rem;color:var(--text-soft);">Listen to the first 30 seconds of your master. Approve it to receive the full delivery.</p>
-        <audio id="preview-audio-${request.id}" style="width:100%;border-radius:8px;" controls preload="none"></audio>
-        <p style="margin:0.45rem 0 0;font-size:0.72rem;color:var(--text-soft);">Preview stops at 30 seconds. Full file delivered on approval.</p>
-      `;
-      wrapper.appendChild(previewCard);
-
-      // Fetch signed URL for the private preview file
-      (async () => {
-        const { data, error } = await supabase.storage.from("previews").createSignedUrl(request.preview_path, 3600);
-        if (error || !data?.signedUrl) return;
-        const audio = previewCard.querySelector(`#preview-audio-${request.id}`);
-        if (audio) {
-          audio.src = data.signedUrl;
-          audio.addEventListener("timeupdate", () => {
-            if (audio.currentTime >= 30) { audio.pause(); audio.currentTime = 30; }
-          });
-        }
-      })();
-    }
-
     container.appendChild(wrapper);
   });
 }

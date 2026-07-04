@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Free Mix Preview | Maxcren Music Services</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    :root { --bg:#0f0f0f; --text:#e2e8f0; --muted:#94a3b8; --accent-red:#ff2d55; --accent-green:#00ff9d; --border:rgba(255,255,255,0.1); }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
+    .card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:18px;padding:2.5rem 2rem;max-width:520px;width:100%;text-align:center;}
+    .logo{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:2rem;letter-spacing:-0.3px;}
+    .status-pending{padding:2rem 0;}
+    .status-pending h1{font-size:1.4rem;margin-bottom:0.75rem;color:#fff;}
+    .status-pending p{color:var(--muted);line-height:1.6;font-size:0.95rem;}
+    .status-ready h1{font-size:1.4rem;margin-bottom:0.5rem;color:#fff;}
+    .status-ready .subtitle{color:var(--muted);margin-bottom:1.5rem;font-size:0.92rem;line-height:1.55;}
+    audio{width:100%;border-radius:10px;margin:0.75rem 0;accent-color:var(--accent-red);}
+    .preview-note{font-size:0.78rem;color:var(--muted);margin-bottom:1.5rem;}
+    .cta-box{background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-top:1.25rem;}
+    .cta-box p{font-size:0.9rem;color:var(--text);margin-bottom:0.85rem;line-height:1.5;}
+    .btn{display:inline-block;padding:0.7rem 1.6rem;background:var(--accent-red);color:#fff;text-decoration:none;border-radius:999px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;}
+    .btn:hover{opacity:0.88;}
+    .error-msg{color:#f87171;font-size:0.9rem;margin-top:1rem;}
+    .spinner{display:inline-block;width:28px;height:28px;border:3px solid rgba(255,255,255,0.15);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;margin-bottom:1rem;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="logo"><a href="/" style="color:inherit;text-decoration:none;">Maxcren Music Services</a></div>
+    <div style="text-align:center;padding:2rem 0;"><div class="spinner"></div><p style="color:var(--muted);font-size:0.9rem;">Loading your preview…</p></div>
+  </div>
+
+  <script src="env.js"></script>
+  <script src="js/supabase-env.js"></script>
+  <script src="js/vendor/supabase-js.umd.min.js"></script>
+  <script>
+  (async function() {
+    const card = document.getElementById("card");
+    const logo = card.querySelector(".logo").outerHTML;
+
+    // Get token from URL: /free-preview?t=UUID or /free-preview#UUID
+    const params = new URLSearchParams(location.search);
+    const token = params.get("t") || location.hash.replace("#", "");
+
+    if (!token) {
+      card.innerHTML = logo + `<div class="status-pending"><h1>No preview found</h1><p>The link you followed is invalid or has expired. Please contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a> if you think this is an error.</p></div>`;
+      return;
+    }
+
+    try {
+      const { createClient } = window.supabase;
+      const config = window.__SUPABASE_CONFIG__ || {};
+      const sb = createClient(config.url, config.anonKey);
+      const { data, error } = await sb.rpc("get_preview_by_token", { p_token: token });
+
+      if (error || !data || data.length === 0) {
+        card.innerHTML = logo + `<div class="status-pending"><h1>Preview not found</h1><p>Your link may have expired or the preview hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
+        return;
+      }
+
+      const row = data[0];
+      const firstName = (row.name || "").split(" ")[0] || "there";
+
+      if (row.status === "pending" || !row.preview_path) {
+        card.innerHTML = logo + `<div class="status-pending">
+          <h1>We're working on it, ${firstName}!</h1>
+          <p>Your track is in the queue. You'll receive an email at the address you submitted when your 30-second preview is ready — usually within 1–2 business days.</p>
+          <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Questions? <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a></p>
+        </div>`;
+        return;
+      }
+
+      // Preview is ready — get public URL
+      const { data: urlData } = sb.storage.from("previews").getPublicUrl(row.preview_path);
+      const previewUrl = urlData?.publicUrl;
+
+      card.innerHTML = logo + `<div class="status-ready">
+        <h1>Your preview is ready, ${firstName}!</h1>
+        <p class="subtitle">Here's the first 30 seconds of what your track sounds like after mastering. Listen and let us know what you think.</p>
+        <audio id="preview-audio" controls preload="auto" src="${previewUrl}"></audio>
+        <p class="preview-note">Preview ends at 30 seconds. The full master is ready whenever you are.</p>
+        <div class="cta-box">
+          <p>Love what you hear? Book the full mix/master and get the complete file delivered to your dashboard.</p>
+          <a href="/mixing-mastering" class="btn">Get the full master →</a>
+        </div>
+      </div>`;
+
+      // Enforce 30-second limit
+      const audio = document.getElementById("preview-audio");
+      audio.addEventListener("timeupdate", () => {
+        if (audio.currentTime >= 30) { audio.pause(); audio.currentTime = 30; }
+      });
+
+    } catch(e) {
+      card.innerHTML = logo + `<p class="error-msg">Something went wrong loading your preview. Try refreshing, or email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p>`;
+    }
+  })();
+  </script>
+</body>
+</html>
