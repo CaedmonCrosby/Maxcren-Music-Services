@@ -494,6 +494,10 @@ function showNotificationDetails(item) {
   const copyText = `ERROR REPORT — ${item.sent_at || ""}\n` +
     rows.map(([k, v]) => v === null ? `\n${k}` : `${k}: ${v}`).join("\n");
 
+  // Load any saved note for this item
+  const noteKey = `admin-notif-note-${item.id}`;
+  const savedNote = (() => { try { return localStorage.getItem(noteKey) || ""; } catch { return ""; } })();
+
   const overlay = document.createElement("div");
   overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
 
@@ -519,12 +523,21 @@ function showNotificationDetails(item) {
   }).join("");
 
   box.innerHTML = headerHtml + `<table style="width:100%;border-collapse:collapse;">${tableRows}</table>
-    <p style="margin:16px 0 0;font-size:0.75rem;color:#475569;border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;">Press Escape or click outside to close. Use Copy to share with an LLM for diagnosis.</p>`;
+    <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
+      <label style="display:block;font-size:0.78rem;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Admin Note</label>
+      <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a private note about this report (saved in your browser)...">${savedNote.replace(/</g,"&lt;")}</textarea>
+    </div>
+    <p style="margin:12px 0 0;font-size:0.75rem;color:#475569;border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;">Press Escape or click outside to close. Use Copy to share with an LLM for diagnosis. Notes are saved locally.</p>`;
 
   overlay.appendChild(box);
   document.body.appendChild(overlay);
 
-  const closeModal = () => { overlay.remove(); document.removeEventListener("keydown", onEsc); };
+  const closeModal = () => {
+    const note = box.querySelector("#notif-details-note");
+    try { if (note) localStorage.setItem(noteKey, note.value); } catch {}
+    overlay.remove();
+    document.removeEventListener("keydown", onEsc);
+  };
   const onEsc = (e) => { if (e.key === "Escape") closeModal(); };
   document.addEventListener("keydown", onEsc);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
@@ -898,11 +911,12 @@ function ensureRejectionModal() {
   modal.innerHTML = `
     <form method="dialog" class="rejection-modal-form" novalidate>
       <h3 class="rejection-modal-title">Mark as Rejected</h3>
-      <p class="rejection-modal-desc">Enter the rejection reason from the U.S. Copyright Office. This will be included in the notification email sent to the client.</p>
+      <p class="rejection-modal-desc">You must provide a rejection reason. This is sent directly to the client in a notification email.</p>
+      <div id="rejection-templates" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
       <textarea
         id="rejection-reason-textarea"
         class="rejection-modal-textarea"
-        placeholder="e.g., Deposit copy does not match the work described in the application."
+        placeholder="Describe why this request is being rejected so the client understands what happened and what they need to do next."
         rows="5"
         required
       ></textarea>
@@ -916,12 +930,58 @@ function ensureRejectionModal() {
   return modal;
 }
 
-function showRejectionModal(requestTitle) {
+function showRejectionModal(requestTitle, category = "") {
+  const TEMPLATES = {
+    copyright: [
+      "Deposit copy does not match the work described in the application.",
+      "Application is incomplete — missing required author or claimant information.",
+      "The submitted work does not meet the minimum requirements for copyright protection.",
+      "Incorrect filing fee submitted. Please resubmit with the correct fee.",
+      "The deposit copy format is not acceptable — please resubmit in the required format.",
+    ],
+    mixing: [
+      "Uploaded files do not meet the minimum technical requirements (24-bit WAV/AIFF required).",
+      "Files are clipping or have excessive limiting — please re-export with headroom.",
+      "Incomplete stems submission — all required tracks must be uploaded.",
+      "The uploaded files appear corrupted or cannot be opened.",
+    ],
+    mastering: [
+      "The mix requires additional work before mastering can begin.",
+      "Uploaded file is below the minimum quality threshold for mastering.",
+      "Files are clipping or have excessive limiting — please re-export with headroom.",
+      "The uploaded files appear corrupted or cannot be opened.",
+    ],
+    general: [
+      "This request falls outside the scope of services currently offered.",
+      "Duplicate request — this work is already being handled under a separate request.",
+      "Insufficient information provided to begin work. Please resubmit with full details.",
+      "This request has been inactive and is being closed. Please resubmit if still needed.",
+    ],
+  };
+
   return new Promise((resolve) => {
     const modal    = ensureRejectionModal();
     const textarea = document.getElementById("rejection-reason-textarea");
     const cancelBtn = document.getElementById("rejection-modal-cancel-btn");
     const form     = modal.querySelector("form");
+    const tplContainer = document.getElementById("rejection-templates");
+
+    textarea.value = "";
+
+    // Populate templates
+    const cat = String(category || "").toLowerCase();
+    const templates = [
+      ...(TEMPLATES[cat] || []),
+      ...(cat !== "general" ? TEMPLATES.general : []),
+    ];
+    if (tplContainer) {
+      tplContainer.innerHTML = templates.map((t) =>
+        `<button type="button" class="text-button" style="font-size:0.75rem;border:1px solid var(--border,rgba(255,255,255,0.12));padding:3px 8px;border-radius:6px;white-space:normal;text-align:left;max-width:100%;color:var(--muted);" data-template="${t.replace(/"/g,'&quot;')}">${t}</button>`
+      ).join("");
+      tplContainer.querySelectorAll("[data-template]").forEach((btn) => {
+        btn.addEventListener("click", () => { textarea.value = btn.dataset.template; textarea.focus(); });
+      });
+    }
 
     textarea.value = "";
 
@@ -1230,7 +1290,7 @@ function renderRequests(items) {
         const priorStatus = item.status || "";
         select.value = priorStatus; // reset visually until admin confirms
 
-        const reason = await showRejectionModal(item.title || `Request #${requestId}`);
+        const reason = await showRejectionModal(item.title || `Request #${requestId}`, item.category || "");
         if (!reason) return; // admin cancelled
 
         try {

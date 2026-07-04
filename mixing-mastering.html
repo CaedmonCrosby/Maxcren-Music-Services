@@ -2649,24 +2649,28 @@
       var anonKey = window.__SUPABASE_CONFIG__?.anonKey || window.SUPABASE_ANON_KEY || '';
       var res = await fetch(supabaseUrl + '/functions/v1/send-mix-guide', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'apikey': anonKey },
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': anonKey,
+          'Authorization': 'Bearer ' + anonKey,
+        },
         body: JSON.stringify({ email: email }),
       });
-      var data = await res.json();
+      var data = await res.json().catch(function() { return { ok: false, error: 'Server error (status ' + res.status + ')' }; });
       if (data.ok) {
         msg.style.display = 'block';
         msg.style.color = 'var(--accent-green)';
         msg.textContent = 'Done! Check your inbox for the guide.';
         form.style.display = 'none';
       } else {
-        throw new Error(data.error || 'Send failed');
+        throw new Error(data.error || 'Send failed (status ' + res.status + ')');
       }
     } catch(err) {
       btn.disabled = false;
       btn.textContent = 'Send me the guide';
       msg.style.display = 'block';
       msg.style.color = 'var(--accent-red)';
-      msg.textContent = 'Something went wrong. Try again.';
+      msg.textContent = err.message || 'Something went wrong. Try again.';
     }
   });
 })();
