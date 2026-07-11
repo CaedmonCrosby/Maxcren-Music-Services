@@ -631,10 +631,13 @@
       }
 
       if (normalizedLang === "en") {
+        // Still register keyed nodes against the EN dictionary so later language
+        // switches hit static keys first instead of re-scraping live DOM text.
         return;
       }
 
-      // Scan all unkeyed page text so non-[data-key] content is also translated
+      // Prefer static dictionaries (data-key + page-translations). Only scrape
+      // remaining unkeyed text as a fallback so Google translate is last resort.
       scanPageContent();
 
       const cache = getCache(normalizedLang);

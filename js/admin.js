@@ -532,20 +532,66 @@ function showNotificationDetails(item) {
     <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
       <label style="display:block;font-size:0.78rem;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Admin Note</label>
       <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a note about this report (shared with all admins)…">${savedNote.replace(/</g,"&lt;")}</textarea>
-    </div>
-    <p style="margin:12px 0 0;font-size:0.75rem;color:#475569;border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;">Press Escape or click outside to close. Use Copy to share for diagnosis. Notes are saved for all admins.</p>`;
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+        <button type="button" id="notif-details-save-note" style="background:rgba(96,165,250,0.18);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save note</button>
+        <span id="notif-details-note-status" style="font-size:0.78rem;color:#64748b;"></span>
+      </div>
+    </div>`;
 
   overlay.appendChild(box);
   document.body.appendChild(overlay);
 
-  const closeModal = () => {
-    const note = box.querySelector("#notif-details-note");
-    if (note && item.id && note.value !== savedNote) {
-      // Save to Supabase so all admins see the note
-      supabase.from("notification_events").update({ admin_note: note.value }).eq("id", item.id)
-        .then(({ error }) => { if (error) console.warn("Failed to save note:", error.message); });
-      item.admin_note = note.value; // update in-memory so re-open is correct
+  const noteEl = box.querySelector("#notif-details-note");
+  const noteStatus = box.querySelector("#notif-details-note-status");
+  const saveNoteBtn = box.querySelector("#notif-details-save-note");
+
+  async function persistAdminNote({ quiet = false } = {}) {
+    if (!noteEl || !item.id) return true;
+    const nextNote = noteEl.value;
+    if (nextNote === String(item.admin_note || "")) {
+      if (!quiet && noteStatus) noteStatus.textContent = "No changes to save.";
+      return true;
     }
+
+    if (saveNoteBtn) {
+      saveNoteBtn.disabled = true;
+      saveNoteBtn.textContent = "Saving…";
+    }
+    if (noteStatus) noteStatus.textContent = "";
+
+    const { error } = await supabase
+      .from("notification_events")
+      .update({ admin_note: nextNote })
+      .eq("id", item.id);
+
+    if (saveNoteBtn) {
+      saveNoteBtn.disabled = false;
+      saveNoteBtn.textContent = "Save note";
+    }
+
+    if (error) {
+      if (noteStatus) {
+        noteStatus.style.color = "#f87171";
+        noteStatus.textContent = error.message || "Unable to save note.";
+      }
+      console.warn("Failed to save note:", error.message);
+      return false;
+    }
+
+    item.admin_note = nextNote;
+    if (noteStatus) {
+      noteStatus.style.color = "#34d399";
+      noteStatus.textContent = quiet ? "" : "Saved for all admins.";
+    }
+    return true;
+  }
+
+  saveNoteBtn?.addEventListener("click", () => {
+    persistAdminNote({ quiet: false });
+  });
+
+  const closeModal = async () => {
+    await persistAdminNote({ quiet: true });
     overlay.remove();
     document.removeEventListener("keydown", onEsc);
   };
@@ -878,6 +924,181 @@ async function updateStatus(requestId, newStatus) {
     .eq("id", requestId);
 
   if (error) throw error;
+}
+
+function normalizePathList(value) {
+  if (Array.isArray(value)) {
+    return value.map((entry) => String(entry || "").trim()).filter(Boolean);
+  }
+  if (typeof value === "string" && value.trim()) {
+    return [value.trim()];
+  }
+  return [];
+}
+
+function buildRequestFilesControls(item) {
+  const wrap = document.createElement("div");
+  wrap.className = "request-files-stack";
+  wrap.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:140px;";
+
+  const sourcePaths = normalizePathList(item.attachment_paths);
+  const deliverablePaths = normalizePathList(item.deliverable_paths);
+
+  if (sourcePaths.length) {
+    const sourceLabel = document.createElement("div");
+    sourceLabel.style.cssText = "font-size:0.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;";
+    sourceLabel.textContent = "Client files";
+    wrap.appendChild(sourceLabel);
+    sourcePaths.forEach((path, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "text-button open-source-file-btn";
+      btn.dataset.path = path;
+      btn.textContent = sourcePaths.length === 1 ? "Open source" : `Source ${index + 1}`;
+      wrap.appendChild(btn);
+    });
+  } else {
+    const empty = document.createElement("span");
+    empty.className = "request-empty";
+    empty.textContent = "No source files";
+    wrap.appendChild(empty);
+  }
+
+  const deliverableLabel = document.createElement("div");
+  deliverableLabel.style.cssText = "font-size:0.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;margin-top:4px;";
+  deliverableLabel.textContent = "Finished masters";
+  wrap.appendChild(deliverableLabel);
+
+  if (deliverablePaths.length) {
+    deliverablePaths.forEach((path, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "text-button open-deliverable-file-btn";
+      btn.dataset.path = path;
+      btn.textContent = deliverablePaths.length === 1 ? "Open master" : `Master ${index + 1}`;
+      wrap.appendChild(btn);
+    });
+  }
+
+  const uploadBtn = document.createElement("button");
+  uploadBtn.type = "button";
+  uploadBtn.className = "text-button upload-deliverable-btn";
+  uploadBtn.dataset.requestId = String(item.id);
+  uploadBtn.dataset.userId = String(item.user_id || "");
+  uploadBtn.textContent = deliverablePaths.length ? "Add master" : "Upload master";
+  uploadBtn.title = "Upload finished mix/master for the client to download";
+  wrap.appendChild(uploadBtn);
+
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "audio/*,.wav,.mp3,.aiff,.aif,.flac,.zip";
+  fileInput.hidden = true;
+  fileInput.className = "upload-deliverable-input";
+  fileInput.dataset.requestId = String(item.id);
+  fileInput.dataset.userId = String(item.user_id || "");
+  wrap.appendChild(fileInput);
+
+  return wrap;
+}
+
+async function openStoragePath(path, button) {
+  if (!path) return;
+  const idle = button?.textContent || "Open";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Opening…";
+  }
+  try {
+    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 120);
+    if (error) throw error;
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  } catch (error) {
+    setFeedback(error.message || "Unable to open file.", { isError: true });
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = idle;
+    }
+  }
+}
+
+async function uploadDeliverableForRequest(requestId, userId, file) {
+  if (!requestId || !file) throw new Error("Missing request or file.");
+  const ownerId = String(userId || "").trim();
+  if (!ownerId) throw new Error("This request has no user id, so files cannot be stored yet.");
+
+  const safeName = String(file.name || "master")
+    .replace(/[^\w.\-()+ ]+/g, "_")
+    .replace(/\s+/g, "-")
+    .slice(0, 120);
+  const path = `${ownerId}/deliverables/${requestId}/${Date.now()}-${safeName}`;
+
+  const { error: uploadError } = await supabase.storage.from("service-files").upload(path, file, {
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (uploadError) throw uploadError;
+
+  const { data: row, error: readError } = await supabase
+    .from("service_requests")
+    .select("deliverable_paths")
+    .eq("id", requestId)
+    .single();
+  if (readError) throw readError;
+
+  const nextPaths = [...normalizePathList(row?.deliverable_paths), path];
+  const { error: updateError } = await supabase
+    .from("service_requests")
+    .update({ deliverable_paths: nextPaths })
+    .eq("id", requestId);
+  if (updateError) throw updateError;
+
+  return nextPaths;
+}
+
+function bindRequestFileControls(root) {
+  root.querySelectorAll(".open-source-file-btn, .open-deliverable-file-btn").forEach((button) => {
+    button.addEventListener("click", () => openStoragePath(button.dataset.path, button));
+  });
+
+  root.querySelectorAll(".upload-deliverable-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = button.parentElement?.querySelector(
+        `.upload-deliverable-input[data-request-id="${button.dataset.requestId}"]`
+      );
+      input?.click();
+    });
+  });
+
+  root.querySelectorAll(".upload-deliverable-input").forEach((input) => {
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const requestId = Number(input.dataset.requestId);
+      const userId = input.dataset.userId || "";
+      const button = input.parentElement?.querySelector(
+        `.upload-deliverable-btn[data-request-id="${requestId}"]`
+      );
+      const idle = button?.textContent || "Upload master";
+      try {
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Uploading…";
+        }
+        await uploadDeliverableForRequest(requestId, userId, file);
+        setFeedback("Finished master uploaded. The client can download it from their dashboard.");
+        await loadRequestsAndNotifications();
+      } catch (error) {
+        setFeedback(error.message || "Unable to upload finished master.", { isError: true });
+        if (button) {
+          button.disabled = false;
+          button.textContent = idle;
+        }
+      } finally {
+        input.value = "";
+      }
+    });
+  });
 }
 
 async function advanceCheckpoint(requestId, currentCheckpoint, maxStage, currentStatus = "active") {
@@ -1291,16 +1512,23 @@ function renderRequests(items) {
       benefitsCell.appendChild(buildBenefitPill("✗ No showcase", "pending"));
     }
 
-    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, checkpointCell, notifyCell, createdCell);
+    // Files: client source downloads + finished master upload/download
+    const filesCell = document.createElement("td");
+    filesCell.appendChild(buildRequestFilesControls(item));
+
+    row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, filesCell, checkpointCell, notifyCell, createdCell);
 
     requestsBody.appendChild(row);
   });
+
+  bindRequestFileControls(requestsBody);
 
   // Status change handlers
   requestsBody.querySelectorAll(".status-select").forEach((select) => {
     select.addEventListener("change", async () => {
       const requestId   = Number(select.dataset.requestId);
-      const previousValue = select.value;
+      const item = currentRequests.find((r) => Number(r.id) === requestId) || {};
+      const previousValue = item.status || select.value;
 
       // ── Rejection flow: gather reason before touching the DB ──────────────
       if (select.value === "rejected") {
@@ -1620,7 +1848,7 @@ async function fetchAdminRequests() {
 
   const fallbackResult = await supabase
     .from("service_requests")
-    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents, preview_path, showcase_opted")
+    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents, preview_path, showcase_opted, attachment_paths, deliverable_paths")
     .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
     .order("created_at", { ascending: false })
     .limit(150);

@@ -740,10 +740,40 @@ function createCopyrightRecordUploadControls(request) {
   return wrapper;
 }
 
+function createDeliverableControls(request) {
+  const paths = Array.isArray(request?.deliverable_paths)
+    ? request.deliverable_paths.filter(Boolean)
+    : [];
+  if (!paths.length) return null;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "attachment-button-group";
+  wrapper.style.marginTop = "0.35rem";
+
+  const label = document.createElement("span");
+  label.style.cssText = "display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.25rem;font-weight:600;";
+  label.textContent = "Finished masters";
+  wrapper.appendChild(label);
+
+  paths.forEach((path, index) => {
+    const button = createAttachmentButton(path);
+    button.textContent = paths.length === 1 ? "Download master" : `Download master ${index + 1}`;
+    button.classList.add("deliverable-download-btn");
+    wrapper.appendChild(button);
+  });
+
+  return wrapper;
+}
+
 function createRequestAttachmentControls(request) {
   const wrapper = document.createElement("div");
   wrapper.className = "request-attachment-stack";
   wrapper.appendChild(createAttachmentControls(request));
+
+  const deliverables = createDeliverableControls(request);
+  if (deliverables) {
+    wrapper.appendChild(deliverables);
+  }
 
   const resumePaymentLink = createResumePaymentLink(request);
   if (resumePaymentLink) {
@@ -1319,7 +1349,7 @@ async function loadRequests() {
   if (!state.currentUser) return;
 
   // Try with attachment_paths first; if column doesn't exist yet (migration pending), fall back to attachment_path
-  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, rejection_reason, created_at, updated_at, preview_path, showcase_opted, payment_expires_at";
+  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, deliverable_paths, rejection_reason, created_at, updated_at, preview_path, showcase_opted, payment_expires_at";
 
   let { data, error } = await supabase
     .from("service_requests")
