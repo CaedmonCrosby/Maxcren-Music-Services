@@ -1,11 +1,12 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resolveFromEmail } from "../_shared/from-email.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
-const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <no-reply@maxcren.com>";
+const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 
 const corsHeaders = {
@@ -40,15 +41,17 @@ Deno.serve(async (request) => {
 
     if (insertErr) throw insertErr;
 
-    // Route free previews into admin Notifications (no separate admin table UI)
+    // Route free previews into Admin → Notifications (channel=feedback is what the admin panel lists)
     try {
-      await admin.from("notification_events").insert({
-        channel: "admin",
-        status: "pending",
-        message: `Free preview request from ${name || email}`,
+      const { error: notifErr } = await admin.from("notification_events").insert({
+        channel: "feedback",
+        delivery_status: "sent",
         payload: {
           kind: "free_preview",
+          type: "free_preview",
           source: "submit-preview-request",
+          title: "Free 30s preview request",
+          message: `Free preview request from ${name || email}`,
           email,
           name: name || null,
           notes: notes || null,
@@ -60,6 +63,7 @@ Deno.serve(async (request) => {
         },
         sent_at: new Date().toISOString(),
       });
+      if (notifErr) console.warn("notification_events insert failed for preview:", notifErr.message);
     } catch (notifErr) {
       console.warn("notification_events insert failed for preview:", notifErr);
     }

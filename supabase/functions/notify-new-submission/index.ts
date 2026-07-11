@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resolveFromEmail } from "../_shared/from-email.ts";
 
 interface NewSubmissionPayload {
   request_id: number;
@@ -11,7 +12,7 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "admin@maxcren.com";
 const copyrightNotificationEmail = Deno.env.get("COPYRIGHT_NOTIFICATION_EMAIL") || "";
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
-const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <no-reply@maxcren.com>";
+const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://maxcren.com",

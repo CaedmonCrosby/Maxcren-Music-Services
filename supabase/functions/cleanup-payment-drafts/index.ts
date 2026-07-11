@@ -8,6 +8,7 @@ import {
   isDraftExpired,
   SERVICE_PAYMENT_HOLD_HOURS,
 } from "../_shared/service-payment-drafts.ts";
+import { resolveFromEmail } from "../_shared/from-email.ts";
 
 interface CleanupPayload {
   hold_hours?: number;
@@ -23,7 +24,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
-const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <no-reply@maxcren.com>";
+const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
