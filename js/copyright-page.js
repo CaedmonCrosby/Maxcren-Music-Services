@@ -7,7 +7,7 @@ const COPYRIGHT_PLAN_PRICES = {
   Premium: 19900,
 };
 
-const PAYMENT_DRAFT_HOLD_MS = 24 * 60 * 60 * 1000;
+const PAYMENT_DRAFT_HOLD_MS = 48 * 60 * 60 * 1000;
 
 function getCopyrightPagePath() {
   const pathname = window.location.pathname || '/copyright';

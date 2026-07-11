@@ -40,7 +40,31 @@ Deno.serve(async (request) => {
 
     if (insertErr) throw insertErr;
 
-    // Notify admin
+    // Route free previews into admin Notifications (no separate admin table UI)
+    try {
+      await admin.from("notification_events").insert({
+        channel: "admin",
+        status: "pending",
+        message: `Free preview request from ${name || email}`,
+        payload: {
+          kind: "free_preview",
+          source: "submit-preview-request",
+          email,
+          name: name || null,
+          notes: notes || null,
+          track_path: trackPath || null,
+          preview_submission_id: row.id,
+          access_token: row.access_token,
+          page: "/mixing-mastering#free-preview-form",
+          url: `${siteUrl}/mixing-mastering#free-preview-form`,
+        },
+        sent_at: new Date().toISOString(),
+      });
+    } catch (notifErr) {
+      console.warn("notification_events insert failed for preview:", notifErr);
+    }
+
+    // Notify admin email
     if (adminEmail && resendApiKey) {
       const previewLink = `${siteUrl}/free-preview?t=${row.access_token}`;
       await fetch("https://api.resend.com/emails", {
@@ -55,7 +79,7 @@ Deno.serve(async (request) => {
             <p><strong>Name:</strong> ${name || "—"}</p>
             <p><strong>Email:</strong> ${email}</p>
             <p><strong>Notes:</strong> ${notes || "—"}</p>
-            <p style="margin-top:16px;"><a href="${siteUrl}/admin" style="color:#60a5fa;">View in Admin Panel →</a></p>
+            <p style="margin-top:16px;"><a href="${siteUrl}/admin" style="color:#60a5fa;">Open Notifications in Admin →</a></p>
           </div>`,
         }),
       });

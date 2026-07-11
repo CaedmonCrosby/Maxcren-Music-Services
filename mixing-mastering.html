@@ -1855,6 +1855,13 @@
               </div>
               <div class="price-value">Custom</div>
             </div>
+            <div class="price-row" style="border:1px solid rgba(255,45,85,0.28);border-radius:12px;padding:0.75rem 0.85rem;margin-top:0.35rem;background:rgba(255,45,85,0.06);">
+              <div>
+                <strong>Release Director (high-touch)</strong>
+                <span>Album finishing + priority queue + copyright strategy</span>
+              </div>
+              <div class="price-value" style="font-size:1rem;">From $1,200</div>
+            </div>
           </div>
           <div class="hero-card-footer">
             <strong>Bundle-ready workflow</strong>
@@ -2078,7 +2085,7 @@
         </article>
         <article class="package-card" data-plan-card="project-bundle">
           <h3>Project Bundle</h3>
-          <div class="package-price">Custom <span>EP or album</span></div>
+          <div class="package-price">Custom <span>EP, album, or high-touch release</span></div>
           <p>For multi-track releases that need cohesion, sequencing context, and coordinated finishing across the whole project.</p>
           <ul class="package-list">
             <li>Project-level consistency</li>
@@ -2086,6 +2093,18 @@
             <li>Custom quote by scope</li>
           </ul>
           <button type="button" class="plan-select" data-plan="Project Bundle" data-track="">Request a custom quote</button>
+        </article>
+        <article class="package-card" data-plan-card="release-director" style="border-color:rgba(255,45,85,0.35);box-shadow:0 0 0 1px rgba(255,45,85,0.12);">
+          <h3>Release Director</h3>
+          <div class="package-price">From $1,200 <span>high-ticket package</span></div>
+          <p>For artists who want one accountable lane for finishing, priority scheduling, and release admin — not a DIY checklist.</p>
+          <ul class="package-list">
+            <li>Priority queue + dedicated review rounds</li>
+            <li>Multi-song cohesion + delivery package</li>
+            <li>Copyright strategy consult included (filing billed separately if needed)</li>
+            <li>Scoped quote before work starts — no surprise scope creep</li>
+          </ul>
+          <a class="plan-select" href="mailto:hello@maxcren.com?subject=Release%20Director%20inquiry" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">Request Release Director</a>
         </article>
       </div>
       <div class="bundle-banner">
@@ -2268,17 +2287,30 @@
         var upRes = await fetch(sbUrl + '/storage/v1/object/preview-tracks/' + trackPath, {
           method: 'POST', headers: { apikey: anonKey, Authorization: 'Bearer ' + anonKey }, body: file,
         });
-        if (!upRes.ok) { var ud = await upRes.json().catch(()=>{}); throw new Error(ud?.error || 'Upload failed'); }
+        if (!upRes.ok) {
+          var ud = await upRes.json().catch(function(){ return {}; });
+          var detail = ud?.error || ud?.message || ud?.statusCode || ('HTTP ' + upRes.status);
+          throw new Error(String(detail).indexOf('Bucket') >= 0
+            ? 'Upload storage is not ready (bucket missing). Please email hello@maxcren.com with your track.'
+            : ('Upload failed: ' + detail));
+        }
         btn.textContent = 'Submitting…';
         var res = await fetch(sbUrl + '/functions/v1/submit-preview-request', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: 'Bearer ' + anonKey },
           body: JSON.stringify({ email: email, name: name, notes: notes, track_path: trackPath }),
         });
-        var data = await res.json().catch(()=>({ ok: false, error: 'Server error' }));
+        var data = await res.json().catch(function(){ return { ok: false, error: 'Server error' }; });
         if (!data.ok) throw new Error(data.error || 'Submission failed');
         msg.style.color = '#00ff9d'; msg.style.display = 'block';
-        msg.textContent = '✓ Got it! Check your inbox — your preview will arrive within 1–2 business days.';
+        msg.innerHTML = '✓ Got it! Check your inbox — your preview will arrive within 1–2 business days.'
+          + '<div style="margin-top:1rem;padding:1rem;border-radius:12px;border:1px solid rgba(0,255,157,0.25);background:rgba(0,255,157,0.06);text-align:left;">'
+          + '<strong style="color:#fff;display:block;margin-bottom:0.35rem;">Want the full mix/master next?</strong>'
+          + '<span style="color:#c4c4c4;font-size:0.88rem;line-height:1.5;">Join the Maxcren list for release tips and a first-order discount — not a free full master (labor is limited). Or book Master Only / Mix and Master below.</span>'
+          + '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.75rem;">'
+          + '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:#00ff9d;color:#04140e;font-weight:700;text-decoration:none;font-size:0.85rem;">Join newsletter</a>'
+          + '<a href="#submission-form" style="padding:0.55rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,0.2);color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Book full service</a>'
+          + '</div></div>';
         form.style.display = 'none';
       } catch(err) {
         btn.disabled = false; btn.textContent = 'Get my free 30s preview — $0.00';
@@ -2581,7 +2613,7 @@
             </div>
 
             <div class="intake-note">
-              <strong>Storage &amp; files:</strong> files are stored securely and automatically cleaned up after 30 days for completed or cancelled requests. Maximum 500 MB per file. Contact us for larger projects.
+              <strong>Storage &amp; files:</strong> project files and delivered masters are retained for <strong>24 months</strong> after delivery or final project closure (see Terms of Service §8) so we can support revisions and re-downloads. Maximum <strong>500 MB</strong> per file. Contact us for larger projects. Unpaid payment drafts may be removed after 48 hours.
             </div>
 
             <button type="submit" class="form-submit">Continue to secure payment</button>

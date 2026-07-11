@@ -556,6 +556,13 @@
     }
 
     @media (max-width: 980px) {
+      table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .card { padding: 1rem !important; }
+      .topbar, header.topbar { flex-wrap: wrap; gap: 0.6rem; }
+      .topbar-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+      #requests-count { margin-left: 0 !important; }
+      .text-button { white-space: nowrap; }
+
       .layout { grid-template-columns: 1fr; }
       .kpis { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
     }
@@ -679,19 +686,9 @@
     </section>
 
     <section class="card">
-      <h2>Free Preview Requests</h2>
+      <h2>Notifications</h2>
+      <p class="muted" style="margin:0 0 0.75rem;font-size:0.85rem;">Free preview requests, form errors, and system alerts all land here.</p>
       <table>
-        <thead>
-          <tr><th>Name / Email</th><th>Notes</th><th>Status</th><th>Submitted</th><th>Actions</th></tr>
-        </thead>
-        <tbody id="preview-requests-body">
-          <tr><td colspan="5" class="muted">Loading…</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="card">
-      <h2>Notifications</h2>      <table>
         <thead>
           <tr>
             <th>Request</th>

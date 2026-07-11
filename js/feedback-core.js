@@ -282,6 +282,17 @@
       throw new Error("You've sent several feedback messages in a short time. Please wait a moment before sending more.");
     }
 
+    const autoContext = {
+      viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
+      path: String(window.location.pathname || ""),
+      hash: String(window.location.hash || ""),
+      referrer: String(document.referrer || ""),
+      timestamp: new Date().toISOString(),
+      online: typeof navigator.onLine === "boolean" ? navigator.onLine : null,
+      last_click: String(document.body?.dataset?.lastUiAction || ""),
+      form_step: String(document.querySelector("[data-mixing-step].is-active, .intake-step.is-active")?.textContent || "").trim().slice(0, 120),
+    };
+
     const requestBody = {
       kind: normalizeKind(payload.kind),
       source: String(payload.source || document.title || "").trim(),
@@ -289,7 +300,10 @@
       url: String(payload.url || window.location.href || "").trim(),
       title: String(payload.title || document.title || "").trim(),
       message,
-      report_context: payload.reportContext || null,
+      report_context: {
+        ...autoContext,
+        ...(payload.reportContext && typeof payload.reportContext === "object" ? payload.reportContext : {}),
+      },
       browser_language: String(payload.browserLanguage || navigator.language || "").trim(),
       user_agent: String(payload.userAgent || navigator.userAgent || "").trim(),
     };
@@ -333,6 +347,19 @@
     submitFeedback,
     getShortcutLabel,
   };
+
+  // Capture last UI action for richer error/feedback context
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target.closest("button, a, [role='button'], input[type='submit']") : null;
+    if (!target || !document.body) return;
+    const label = (target.getAttribute("aria-label")
+      || target.getAttribute("data-plan")
+      || target.textContent
+      || target.id
+      || target.tagName
+      || "").replace(/\s+/g, " ").trim().slice(0, 100);
+    document.body.dataset.lastUiAction = label;
+  }, true);
 
   ensureStyles();
   initKindPickers();

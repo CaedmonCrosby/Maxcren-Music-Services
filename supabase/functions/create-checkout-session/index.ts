@@ -747,7 +747,7 @@ Deno.serve(async (request: Request) => {
       return jsonResponse(
         {
           error:
-            "This payment draft expired after 24 hours. Start a new request when you are ready.",
+            "This payment draft expired after 48 hours. Start a new request when you are ready.",
           redirect_url: sessionData.cancel_redirect_url,
           expired: true,
         },

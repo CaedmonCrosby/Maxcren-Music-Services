@@ -6,7 +6,7 @@ const PAID_MIXING_PLANS = {
   'Mix and Master': 9900,
 };
 
-const PAYMENT_DRAFT_HOLD_MS = 24 * 60 * 60 * 1000;
+const PAYMENT_DRAFT_HOLD_MS = 48 * 60 * 60 * 1000;
 
 function getMixingPagePath() {
   const pathname = window.location.pathname || '/mixing-mastering';
@@ -139,6 +139,7 @@ initPublicRequestSubmission({
     }
 
     try {
+      const contactEmail = String(formData.get('email') || session.user.email || '').trim().toLowerCase();
       const createdRequest = await createPortalRequest({
         user_id: session.user.id,
         title,
@@ -152,6 +153,7 @@ initPublicRequestSubmission({
         payment_amount_cents: isPaidPlan ? PAID_MIXING_PLANS[selectedPlan] : null,
         payment_currency: 'usd',
         payment_expires_at: isPaidPlan ? new Date(Date.now() + PAYMENT_DRAFT_HOLD_MS).toISOString() : null,
+        contact_email: contactEmail || null,
       });
 
       const draftRequestId = createdRequest?.id || null;

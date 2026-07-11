@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-export const SERVICE_PAYMENT_HOLD_HOURS = 24;
+export const SERVICE_PAYMENT_HOLD_HOURS = 48;
 
 export function getAttachmentPaths(source: unknown) {
   if (Array.isArray(source)) {

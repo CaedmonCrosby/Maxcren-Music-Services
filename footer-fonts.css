@@ -31,10 +31,28 @@ footer,
   align-items: flex-start !important;
 }
 
-/* Gradient bar row: respect footer padding, same width as columns */
+/* Gradient bar: match footer content width (not full viewport bleed) */
 .support-footer > div:last-child {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  max-width: 1200px !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+}
+
+.support-footer > div:last-child > div[style*="position:absolute"],
+.support-footer .footer-gradient-bar,
+footer .footer-gradient-bar {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 2px !important;
+  margin: 0 auto 1.25rem !important;
 }
 
 .support-footer-links,

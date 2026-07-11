@@ -155,9 +155,20 @@
       .nav-links {
         width: 100%;
         gap: 0.8rem !important;
-        flex-wrap: wrap;
+        flex-wrap: nowrap !important;
         justify-content: flex-start;
         min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar { display: none; }
+
+      /* Prevent double underlines / stacked "More" collision on small screens */
+      .nav-links a::after,
+      .more-btn::after {
+        display: none !important;
       }
 
       nav[data-mobile-overflow-nav="true"] .nav-links-wrapper {
@@ -165,12 +176,38 @@
         align-items: center;
         justify-content: flex-start;
         gap: 0.65rem;
+        width: 100%;
       }
 
       nav[data-mobile-overflow-nav="true"] .nav-links {
         flex: 1 1 auto;
         width: auto !important;
         flex-wrap: nowrap !important;
+      }
+
+      @media (max-width: 640px) {
+        .nav-links-wrapper {
+          order: 3;
+          width: 100%;
+        }
+        .nav-right {
+          order: 2;
+          width: auto;
+        }
+        .lang-select,
+        #lang-select {
+          max-width: 118px;
+          font-size: 0.8rem !important;
+        }
+        .hero-card,
+        .price-card,
+        .intake-shell {
+          max-width: 100%;
+        }
+        .hero .hero-grid,
+        .split-layout {
+          grid-template-columns: 1fr !important;
+        }
       }
 
       nav[data-mobile-overflow-nav="true"] .nav-links a {

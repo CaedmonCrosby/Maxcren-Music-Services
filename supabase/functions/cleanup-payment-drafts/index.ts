@@ -6,19 +6,25 @@ import {
   archiveAndDeletePaymentDraft,
   getDraftExpiryIso,
   isDraftExpired,
+  SERVICE_PAYMENT_HOLD_HOURS,
 } from "../_shared/service-payment-drafts.ts";
 
 interface CleanupPayload {
   hold_hours?: number;
+  warning_hours_before_expiry?: number;
   limit?: number;
 }
 
-const DEFAULT_HOLD_HOURS = 24;
+const DEFAULT_HOLD_HOURS = SERVICE_PAYMENT_HOLD_HOURS; // 48
+const DEFAULT_WARNING_HOURS_BEFORE = 12; // warn when ~12h remain
 const DEFAULT_LIMIT = 100;
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
+const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
+const fromEmail = Deno.env.get("FROM_EMAIL") || "Maxcren Music Services <no-reply@maxcren.com>";
+const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
@@ -50,6 +56,80 @@ async function inspectPaymentIntent(paymentIntentId: string) {
   }
 }
 
+async function resolveRecipientEmail(requestRow: Record<string, unknown>) {
+  const contact = String(requestRow.contact_email || "").trim();
+  if (contact.includes("@")) return contact.toLowerCase();
+
+  if (!requestRow.user_id) return "";
+
+  try {
+    const { data, error } = await admin.auth.admin.getUserById(String(requestRow.user_id));
+    if (error) return "";
+    return String(data?.user?.email || "").trim().toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+async function sendPaymentWarningEmail(requestRow: Record<string, unknown>, expiresAtIso: string) {
+  if (!resendApiKey) return false;
+
+  const email = await resolveRecipientEmail(requestRow);
+  if (!email) return false;
+
+  // Respect notify_by_email when a profile exists
+  if (requestRow.user_id) {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("notify_by_email, preferred_contact")
+      .eq("id", requestRow.user_id)
+      .maybeSingle();
+
+    if (profile?.notify_by_email === false || profile?.preferred_contact === "portal") {
+      return false;
+    }
+  }
+
+  const title = String(requestRow.title || "your service request");
+  const expiresAt = new Date(expiresAtIso);
+  const hoursLeft = Math.max(1, Math.ceil((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)));
+  const payUrl = `${siteUrl}/payment?request_id=${encodeURIComponent(String(requestRow.id))}`;
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:28px;background:#0f172a;color:#e2e8f0;border-radius:14px;">
+      <img src="${siteUrl}/og-image-rect.png" alt="Maxcren Music Services" style="display:block;width:100%;max-width:520px;height:auto;border-radius:10px;margin:0 auto 18px;" />
+      <h1 style="margin:0 0 12px;font-size:1.25rem;color:#fff;">Complete payment to keep your request</h1>
+      <p style="margin:0 0 14px;line-height:1.6;color:#cbd5e1;">
+        Your request <strong style="color:#fff;">${title.replace(/</g, "&lt;")}</strong> is still awaiting payment.
+        We hold unpaid drafts for <strong>${DEFAULT_HOLD_HOURS} hours</strong>. About <strong>${hoursLeft} hour${hoursLeft === 1 ? "" : "s"}</strong> remain before it is cancelled and uploaded files for the draft are removed.
+      </p>
+      <p style="margin:0 0 20px;">
+        <a href="${payUrl}" style="display:inline-block;padding:12px 20px;background:#ff2d55;color:#fff;text-decoration:none;border-radius:999px;font-weight:700;">Complete payment</a>
+      </p>
+      <p style="margin:0;font-size:0.85rem;color:#94a3b8;line-height:1.55;">
+        You can also resume from your <a href="${siteUrl}/dashboard" style="color:#60a5fa;">dashboard</a>.
+        If you no longer need this request, you can ignore this email and the draft will close automatically.
+      </p>
+    </div>
+  `;
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: email,
+      subject: `Payment reminder: ${title} expires soon`,
+      html,
+    }),
+  });
+
+  return response.ok;
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -66,11 +146,12 @@ Deno.serve(async (request: Request) => {
 
     const payload = (await request.json().catch(() => ({}))) as CleanupPayload;
     const holdHours = Math.max(1, Number(payload?.hold_hours || DEFAULT_HOLD_HOURS));
+    const warningHoursBefore = Math.max(1, Number(payload?.warning_hours_before_expiry || DEFAULT_WARNING_HOURS_BEFORE));
     const limit = Math.min(Math.max(1, Number(payload?.limit || DEFAULT_LIMIT)), 500);
 
     const { data: pendingDrafts, error: fetchError } = await admin
       .from("service_requests")
-      .select("id, user_id, title, category, description, status, attachment_paths, created_at, updated_at, payment_plan_code, payment_bundle_requested, bundle_source_request_id, payment_amount_cents, payment_currency, payment_intent_id, payment_attempt_count, payment_last_error, payment_expires_at, payment_finalized_at")
+      .select("id, user_id, title, category, description, status, attachment_paths, created_at, updated_at, payment_plan_code, payment_bundle_requested, bundle_source_request_id, payment_amount_cents, payment_currency, payment_intent_id, payment_attempt_count, payment_last_error, payment_expires_at, payment_finalized_at, payment_warning_sent_at, contact_email, notify_by_email")
       .eq("status", "pending_payment")
       .order("created_at", { ascending: true })
       .limit(limit);
@@ -82,10 +163,32 @@ Deno.serve(async (request: Request) => {
     let cleanedDrafts = 0;
     let skippedPaidDrafts = 0;
     let deletedAttachments = 0;
+    let warningsSent = 0;
+
+    const now = Date.now();
 
     for (const requestRow of pendingDrafts || []) {
       try {
         const expiresAt = getDraftExpiryIso(requestRow, holdHours);
+        const expiresMs = new Date(expiresAt).getTime();
+        const msLeft = expiresMs - now;
+
+        // Warning window: inside the last warningHoursBefore hours, and not already warned
+        if (
+          msLeft > 0
+          && msLeft <= warningHoursBefore * 60 * 60 * 1000
+          && !requestRow.payment_warning_sent_at
+        ) {
+          const sent = await sendPaymentWarningEmail(requestRow, expiresAt);
+          if (sent) {
+            await admin
+              .from("service_requests")
+              .update({ payment_warning_sent_at: new Date().toISOString() })
+              .eq("id", requestRow.id);
+            warningsSent += 1;
+          }
+        }
+
         if (!isDraftExpired({ ...requestRow, payment_expires_at: expiresAt })) {
           continue;
         }
@@ -109,9 +212,11 @@ Deno.serve(async (request: Request) => {
 
     return jsonResponse({
       ok: true,
+      hold_hours: holdHours,
       cleaned_drafts: cleanedDrafts,
       deleted_attachments: deletedAttachments,
       skipped_paid_drafts: skippedPaidDrafts,
+      warnings_sent: warningsSent,
     });
   } catch (error) {
     return jsonResponse({

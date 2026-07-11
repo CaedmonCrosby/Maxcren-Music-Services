@@ -379,6 +379,12 @@ async function continueAfterPrimarySignIn(session = null) {
     return;
   }
 
+  try {
+    await supabase.rpc("claim_guest_service_requests");
+  } catch {
+    // Best-effort: attach guest submissions that used this verified email.
+  }
+
   await redirectToNextPath(session);
 }
 
@@ -759,6 +765,11 @@ async function handleSignup(event) {
     if (result.session) {
       if (result.referralFailed) {
         try { sessionStorage.setItem('signup:referral-failed', '1'); } catch { /* ignore */ }
+      }
+      try {
+        await supabase.rpc("claim_guest_service_requests");
+      } catch {
+        // Best-effort claim of guest submissions by verified email
       }
       await continueAfterPrimarySignIn(result.session);
       return;

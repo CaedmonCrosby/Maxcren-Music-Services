@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-allow-account-theme="true">
 <head>
   <meta charset="UTF-8">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="footer-fonts.css">
   <script src="js/theme-loader.js"></script>
   <style>
-    /* ── Variables ──────────────────────────────────────── */
+    /* -- Variables ---------------------------------------- */
     :root {
       --bg: #08080e;
       --panel: rgba(255, 255, 255, 0.04);
@@ -62,7 +62,7 @@
       --shadow:     0 2px 12px rgba(0, 0, 0, 0.08);
     }
 
-    /* ── Base ─────────────────────────────────────── */
+    /* -- Base --------------------------------------- */
     *, *::before, *::after { box-sizing: border-box; }
 
     [hidden] { display: none !important; }
@@ -82,7 +82,7 @@
 
     a { color: inherit; }
 
-    /* ── Topbar ───────────────────────────────────── */
+    /* -- Topbar ------------------------------------- */
     .topbar {
       position: sticky;
       top: 0;
@@ -127,7 +127,7 @@
       position: relative;
     }
 
-    /* ── Feedback popdown ─────────────────────────── */
+    /* -- Feedback popdown --------------------------- */
     .feedback-popdown-wrapper { position: relative; }
 
     .feedback-popdown {
@@ -170,7 +170,7 @@
 
     .feedback-popdown-feedback.error { color: #ffd7dc; }
 
-    /* ── Buttons ──────────────────────────────────── */
+    /* -- Buttons ------------------------------------ */
     .button, button, input, select, textarea { font: inherit; }
 
     .button {
@@ -218,7 +218,7 @@
       color: #ffd9de;
     }
 
-    /* ── Page shell ───────────────────────────────── */
+    /* -- Page shell --------------------------------- */
     .page-shell {
       width: min(1020px, 100%);
       margin: 0 auto;
@@ -226,13 +226,13 @@
       display: grid;
       gap: 1.8rem;
       flex: 1;
-      /* Hidden until auth resolves — prevents dashboard flash before auth redirect */
+      /* Hidden until auth resolves � prevents dashboard flash before auth redirect */
       visibility: hidden;
       transition: visibility 0s;
     }
     .page-shell.auth-visible { visibility: visible; }
 
-    /* ── Profile strip ────────────────────────────── */
+    /* -- Profile strip ------------------------------ */
     .profile-strip {
       display: flex;
       flex-wrap: wrap;
@@ -296,7 +296,7 @@
       align-items: center;
     }
 
-    /* ── Status bar ───────────────────────────────── */
+    /* -- Status bar --------------------------------- */
     .status-bar {
       display: flex;
       flex-wrap: wrap;
@@ -329,7 +329,7 @@
       color: var(--text);
     }
 
-    /* ── Progress slim ────────────────────────────── */
+    /* -- Progress slim ------------------------------ */
     .progress-slim-wrap { display: grid; gap: 0.52rem; }
 
     .progress-slim-track {
@@ -371,7 +371,7 @@
       text-align: right;
     }
 
-    /* ── Section ──────────────────────────────────── */
+    /* -- Section ------------------------------------ */
     .dash-section { display: grid; gap: 1rem; }
 
     .section-row {
@@ -398,7 +398,7 @@
 
     .section-link:hover { color: var(--accent); }
 
-    /* ── Card ─────────────────────────────────────── */
+    /* -- Card --------------------------------------- */
     .card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -427,7 +427,7 @@
 
     .card-body.collapsed { display: none; }
 
-    /* ── Work grid ────────────────────────────────── */
+    /* -- Work grid ---------------------------------- */
     .work-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -435,7 +435,7 @@
       align-items: start;
     }
 
-    /* ── Request grid ─────────────────────────────── */
+    /* -- Request grid ------------------------------- */
     .request-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
@@ -443,7 +443,7 @@
       align-items: start;
     }
 
-    /* ── Launch stack ─────────────────────────────── */
+    /* -- Launch stack ------------------------------- */
     .launch-stack { display: grid; gap: 0.65rem; }
 
     .launch-card {
@@ -491,7 +491,7 @@
 
     .launch-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
-    /* ── Request list ─────────────────────────────── */
+    /* -- Request list ------------------------------- */
     .request-list {
       display: grid;
       gap: 0.7rem;
@@ -560,7 +560,7 @@
       align-items: center;
     }
 
-    /* ── Status pills ─────────────────────────────── */
+    /* -- Status pills ------------------------------- */
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -585,7 +585,7 @@
     .status-pill.completed        { background: rgba(57,211,168,0.14); border-color: rgba(57,211,168,0.26);  color: #a8f5de; }
     .status-pill.cancelled        { background: rgba(255,109,121,0.12);border-color: rgba(255,109,121,0.26); color: #ffccd2; }
 
-    /* ── Rejection UI ─────────────────────────────── */
+    /* -- Rejection UI ------------------------------- */
     .request-rejection-callout {
       margin: 0.25rem 0;
       padding: 0.6rem 0.8rem;
@@ -608,7 +608,7 @@
       line-height: 1.5;
     }
 
-    /* ── Stage tracker ────────────────────────────── */
+    /* -- Stage tracker ------------------------------ */
     .progress-section {
       padding: 0.85rem 0.95rem 0.7rem;
     }
@@ -798,7 +798,7 @@
       padding: 0.5rem 0;
     }
 
-    /* ── Tracker items ────────────────────────────── */
+    /* -- Tracker items ------------------------------ */
     #service-tracker-list {
       max-height: 480px;
       overflow-y: auto;
@@ -828,7 +828,7 @@
     .tracker-item-title  { font-size: 0.9rem; font-weight: 700; color: var(--text); }
     .tracker-item-category { font-size: 0.75rem; color: var(--muted); }
 
-    /* ── Empty state ──────────────────────────────── */
+    /* -- Empty state -------------------------------- */
     .empty-state {
       display: grid;
       place-items: center;
@@ -851,7 +851,7 @@
       font-size: 0.84rem;
     }
 
-    /* ── Forms ────────────────────────────────────── */
+    /* -- Forms -------------------------------------- */
     .form-grid { display: grid; gap: 0.8rem; }
 
     .two-up {
@@ -923,7 +923,7 @@
       accent-color: var(--accent-2);
     }
 
-    /* ── Feedback banners ─────────────────────────── */
+    /* -- Feedback banners --------------------------- */
     .feedback {
       display: none;
       margin-top: 0.75rem;
@@ -942,7 +942,7 @@
       color: #ffd7dc;
     }
 
-    /* ── Table ────────────────────────────────────── */
+    /* -- Table -------------------------------------- */
     .table-wrap {
       overflow-x: auto;
       overflow-y: auto;
@@ -995,7 +995,7 @@
 
     .loading-copy { color: var(--muted); }
 
-    /* ── Account summary ──────────────────────────── */
+    /* -- Account summary ---------------------------- */
     .account-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1024,7 +1024,7 @@
 
     .account-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
-    /* ── Notes list ───────────────────────────────── */
+    /* -- Notes list --------------------------------- */
     .notes-list { display: grid; gap: 0.65rem; }
 
     .note-item {
@@ -1047,7 +1047,7 @@
       font-size: 0.8rem;
     }
 
-    /* ── Dev banner ───────────────────────────────── */
+    /* -- Dev banner --------------------------------- */
     @keyframes devBannerSlideIn {
       from { opacity: 0; transform: translateY(-8px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -1129,7 +1129,7 @@
       outline-offset: 2px;
     }
 
-    /* ── Portal footer ────────────────────────────── */
+    /* -- Portal footer ------------------------------ */
     .portal-footer {
       padding: 0 1rem 2rem;
       text-align: center;
@@ -1139,7 +1139,7 @@
 
     .portal-footer p { margin: 0; }
 
-    /* ── Responsive ───────────────────────────────── */
+    /* -- Responsive --------------------------------- */
     @media (max-width: 820px) {
       .work-grid,
       .request-grid {
@@ -1201,15 +1201,47 @@
       .feedback-popdown-shortcut { display: none; }
     }
   </style>
-  <script>!function(){try{var t=document.cookie.split(';').map(function(c){return c.trim()}).filter(function(c){return c.indexOf('sb-access-token=')===0})[0];if(!t){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var v=decodeURIComponent(t.slice(16));var p=v.split('.');if(p.length!==3){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+=Array(((4-b.length%4)%4)+1).join('=');var d=JSON.parse(atob(b));if(!d.exp||d.exp<Date.now()/1000+30){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){if(!document.cookie.includes('sb-access-token=')){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}}()
-  // Fallback: reveal content after 2s if module auth check hasn't already done it
-  setTimeout(function(){var s=document.querySelector('.page-shell');if(s)s.classList.add('auth-visible');},2000);</script>
+  <script>!function(){try{var t=document.cookie.split(';').map(function(c){return c.trim()}).filter(function(c){return c.indexOf('sb-access-token=')===0})[0];if(!t){/* Cookie may be absent when session is in localStorage; module requireAuth handles that. */}else{var v=decodeURIComponent(t.slice(16));var p=v.split('.');if(p.length===3){var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+=Array(((4-b.length%4)%4)+1).join('=');var d=JSON.parse(atob(b));if(d.exp&&d.exp<Date.now()/1000+30){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}}}catch(e){}}()</script>
+  <style>
+    /* Never paint dashboard chrome until requireAuth succeeds (prevents auth flash) */
+    body.dashboard-auth-pending .topbar,
+    body.dashboard-auth-pending .page-shell { visibility: hidden !important; }
+    body.dashboard-auth-ready .topbar { visibility: visible; }
+    .payment-pending-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1.25rem;
+      background: linear-gradient(90deg, rgba(249,191,75,0.16), rgba(255,45,85,0.10));
+      border-bottom: 1px solid rgba(249,191,75,0.35);
+      color: #ffe29e;
+      font-size: 0.92rem;
+    }
+    body.dashboard-auth-ready .payment-pending-banner.is-visible { display: flex; }
+    .payment-pending-banner a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: #ff2d55;
+      color: #fff !important;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+  </style>
 </head>
-<body data-i18n-hide-selector>
+<body class="dashboard-auth-pending" data-i18n-hide-selector>
+  <div id="payment-pending-banner" class="payment-pending-banner" role="status" aria-live="polite">
+    <span id="payment-pending-banner-copy">You have a request awaiting payment.</span>
+    <a id="payment-pending-banner-link" href="/payment">Complete payment</a>
+  </div>
   <header class="topbar">
     <div class="brand">
       <a class="brand-logo" href="/">Maxcren</a>
-      <span class="brand-user">Signed in as <strong id="dashboard-email">—</strong></span>
+      <span class="brand-user">Signed in as <strong id="dashboard-email">�</strong></span>
     </div>
 
     <div class="topbar-actions">
@@ -1247,8 +1279,8 @@
     <!-- Profile strip: name, stats, CTAs -->
     <div class="profile-strip">
       <div class="profile-strip-name">
-        <h1 id="dashboard-username">—</h1>
-        <p data-key="dash.artist_workspace">Artist workspace · Maxcren Music Services</p>
+        <h1 id="dashboard-username">�</h1>
+        <p data-key="dash.artist_workspace">Artist workspace � Maxcren Music Services</p>
       </div>
       <div class="profile-strip-stats">
         <div class="stat-chip">
@@ -1257,11 +1289,11 @@
         </div>
         <div class="stat-chip">
           <span data-key="dash.stat_latest">Last update</span>
-          <strong id="hero-last-update">—</strong>
+          <strong id="hero-last-update">�</strong>
         </div>
         <div class="stat-chip">
           <span data-key="dash.stat_review">Review target</span>
-          <strong>24 hours</strong>
+          <strong>48 hours</strong>
         </div>
       </div>
       <div class="profile-strip-actions">
@@ -1521,7 +1553,7 @@
   </div><!-- .page-shell -->
 
   <footer class="portal-footer">
-    <p>© 2026 Maxcren Music Services. All rights reserved.</p>
+    <p>� 2026 Maxcren Music Services. All rights reserved.</p>
   </footer>
 
   <!-- Dev banner (shown/hidden by JS) -->
@@ -1536,7 +1568,7 @@
         <p class="dev-banner-eyebrow">Development Mode</p>
         <p class="dev-banner-message" id="dev-banner-text">You are on a development or staging version of the Maxcren dashboard.</p>
       </div>
-      <button class="dev-banner-close" aria-label="Dismiss" title="Dismiss">×</button>
+      <button class="dev-banner-close" aria-label="Dismiss" title="Dismiss">�</button>
     </div>
   </div>
 

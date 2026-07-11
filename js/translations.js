@@ -297,12 +297,15 @@
     if (refreshScheduled) return;
     refreshScheduled = true;
 
+    // Debounce mutation-driven re-translates so page navigations / DOM churn
+    // do not spam the translate API.
     window.setTimeout(() => {
       refreshScheduled = false;
+      if (currentLang === "en") return;
       syncLanguage(currentLang).catch((error) => {
         console.error("Unable to refresh translations.", error);
       });
-    }, 0);
+    }, 120);
   }
 
   function scanKeyedNodes(node) {
@@ -682,7 +685,9 @@
       uniqueEntries.push({ key: entry.key, original: entry.original });
     });
 
-    const chunkSize = 20;
+    // Larger batches + fewer sequential network round-trips (major nav lag fix)
+    const chunkSize = 40;
+    const cache = getCache(normalizedLang);
     for (let index = 0; index < uniqueEntries.length; index += chunkSize) {
       const chunk = uniqueEntries.slice(index, index + chunkSize);
 
@@ -691,20 +696,17 @@
         translated.forEach((value, translatedIndex) => {
           const entry = chunk[translatedIndex];
           const resolved = value || entry.original;
-          const cache = getCache(normalizedLang);
           cache[entry.key] = resolved;
-          saveCache(normalizedLang, cache);
         });
+        saveCache(normalizedLang, cache);
       } catch {
         for (const entry of chunk) {
           try {
             const [single] = await fetchTranslations(normalizedLang, [entry.original]);
             const resolved = single || entry.original;
-            const cache = getCache(normalizedLang);
             cache[entry.key] = resolved;
             saveCache(normalizedLang, cache);
           } catch {
-            const cache = getCache(normalizedLang);
             cache[entry.key] = entry.original;
             saveCache(normalizedLang, cache);
           }

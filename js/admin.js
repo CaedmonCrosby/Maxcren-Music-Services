@@ -476,6 +476,13 @@ function showNotificationDetails(item) {
     "User email": p.user_email || rc.user_email || "—",
     "Browser language": p.browser_language || "—",
     "User agent": p.user_agent || "—",
+    "— What led here —": null,
+    "Last UI action": rc.last_click || rc.last_ui_action || "—",
+    "Form step": rc.form_step || "—",
+    "Viewport": rc.viewport || "—",
+    "Referrer": rc.referrer || "—",
+    "Client timestamp": rc.timestamp || "—",
+    "Online": rc.online == null ? "—" : String(rc.online),
   };
 
   // Merge in any extra report_context fields
@@ -524,9 +531,9 @@ function showNotificationDetails(item) {
   box.innerHTML = headerHtml + `<table style="width:100%;border-collapse:collapse;">${tableRows}</table>
     <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
       <label style="display:block;font-size:0.78rem;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Admin Note</label>
-      <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a private note about this report (saved in your browser)...">${savedNote.replace(/</g,"&lt;")}</textarea>
+      <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a note about this report (shared with all admins)…">${savedNote.replace(/</g,"&lt;")}</textarea>
     </div>
-    <p style="margin:12px 0 0;font-size:0.75rem;color:#475569;border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;">Press Escape or click outside to close. Use Copy to share with an LLM for diagnosis. Notes are saved locally.</p>`;
+    <p style="margin:12px 0 0;font-size:0.75rem;color:#475569;border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;">Press Escape or click outside to close. Use Copy to share for diagnosis. Notes are saved for all admins.</p>`;
 
   overlay.appendChild(box);
   document.body.appendChild(overlay);
@@ -1901,85 +1908,6 @@ async function init() {
     setFeedback(tablesResult.reason?.message || "Admin data failed to load.");
   }
 
-  loadPreviewRequests();
-}
-
-async function loadPreviewRequests() {
-  const tbody = document.getElementById("preview-requests-body");
-  if (!tbody) return;
-
-  const { data, error } = await supabase
-    .from("preview_submissions")
-    .select("id, access_token, email, name, track_path, preview_path, status, client_notes, created_at")
-    .order("created_at", { ascending: false })
-    .limit(50);
-
-  if (error) { tbody.innerHTML = `<tr><td colspan="5" class="muted">Failed to load: ${error.message}</td></tr>`; return; }
-  if (!data?.length) { tbody.innerHTML = `<tr><td colspan="5" class="muted">No preview requests yet.</td></tr>`; return; }
-
-  tbody.innerHTML = "";
-  data.forEach((row) => {
-    const tr = document.createElement("tr");
-
-    const nameCell = document.createElement("td");
-    nameCell.innerHTML = `<div style="font-weight:600;font-size:0.88rem;">${row.name || "—"}</div><div style="font-size:0.78rem;color:var(--muted);">${row.email}</div>`;
-
-    const notesCell = document.createElement("td");
-    notesCell.style.maxWidth = "200px";
-    notesCell.style.fontSize = "0.82rem";
-    notesCell.textContent = row.client_notes || "—";
-
-    const statusCell = document.createElement("td");
-    const statusColors = { pending: "#fbbf24", processing: "#60a5fa", delivered: "#34d399" };
-    statusCell.innerHTML = `<span style="color:${statusColors[row.status] || "#94a3b8"};font-weight:600;font-size:0.82rem;">${row.status}</span>`;
-
-    const dateCell = document.createElement("td");
-    dateCell.style.fontSize = "0.8rem";
-    dateCell.textContent = formatDate(row.created_at);
-
-    const actionCell = document.createElement("td");
-    const previewLink = `/free-preview?t=${row.access_token}`;
-
-    if (row.track_path) {
-      const dlBtn = document.createElement("button");
-      dlBtn.className = "text-button"; dlBtn.textContent = "⬇ Track"; dlBtn.style.marginRight = "8px";
-      dlBtn.addEventListener("click", async () => {
-        const { data: sd } = await supabase.storage.from("preview-tracks").createSignedUrl(row.track_path, 3600);
-        if (sd?.signedUrl) window.open(sd.signedUrl, "_blank");
-      });
-      actionCell.appendChild(dlBtn);
-    }
-
-    const uploadBtn = document.createElement("button");
-    uploadBtn.className = "text-button";
-    uploadBtn.style.cssText = "color:#a78bfa;margin-right:8px;";
-    uploadBtn.textContent = row.preview_path ? "↻ Preview" : "⬆ Upload Preview";
-    const fileInput = document.createElement("input");
-    fileInput.type = "file"; fileInput.accept = "audio/*"; fileInput.style.display = "none";
-    fileInput.addEventListener("change", async () => {
-      const file = fileInput.files?.[0]; if (!file) return;
-      uploadBtn.disabled = true; uploadBtn.textContent = "Uploading…";
-      const ext = file.name.split(".").pop() || "mp3";
-      const path = `previews/${row.id}/preview.${ext}`;
-      const { error: upErr } = await supabase.storage.from("previews").upload(path, file, { upsert: true });
-      if (upErr) { uploadBtn.disabled = false; uploadBtn.textContent = "Upload failed"; return; }
-      await supabase.from("preview_submissions").update({ preview_path: path, status: "delivered" }).eq("id", row.id);
-      row.preview_path = path; row.status = "delivered";
-      uploadBtn.textContent = "✓ Uploaded"; setTimeout(() => { uploadBtn.disabled = false; uploadBtn.textContent = "↻ Preview"; }, 1500);
-      statusCell.innerHTML = `<span style="color:#34d399;font-weight:600;font-size:0.82rem;">delivered</span>`;
-      fileInput.value = "";
-    });
-    uploadBtn.addEventListener("click", () => fileInput.click());
-    actionCell.append(uploadBtn, fileInput);
-
-    const linkBtn = document.createElement("a");
-    linkBtn.className = "text-button"; linkBtn.textContent = "Preview link"; linkBtn.href = previewLink;
-    linkBtn.target = "_blank"; linkBtn.style.cssText = "color:#60a5fa;font-size:0.82rem;";
-    actionCell.appendChild(linkBtn);
-
-    tr.append(nameCell, notesCell, statusCell, dateCell, actionCell);
-    tbody.appendChild(tr);
-  });
 }
 
 init().catch((error) => {

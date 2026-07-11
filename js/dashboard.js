@@ -1319,7 +1319,7 @@ async function loadRequests() {
   if (!state.currentUser) return;
 
   // Try with attachment_paths first; if column doesn't exist yet (migration pending), fall back to attachment_path
-  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, rejection_reason, created_at, updated_at, preview_path, showcase_opted";
+  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, rejection_reason, created_at, updated_at, preview_path, showcase_opted, payment_expires_at";
 
   let { data, error } = await supabase
     .from("service_requests")
@@ -1349,6 +1349,7 @@ async function loadRequests() {
   if (error) throw error;
 
   renderRequests(data || []);
+  updatePendingPaymentBanner();
 }
 
 async function uploadAttachment(file, options = {}) {
@@ -1387,6 +1388,27 @@ async function openAttachment(path, button) {
   }
 
   try {
+    // Optional showcase opt-in when downloading completed master files
+    const related = (state.requests || []).find((r) => {
+      const paths = Array.isArray(r.attachment_paths) ? r.attachment_paths : [];
+      return r.status === "completed" && paths.includes(path);
+    });
+    if (related && related.showcase_opted == null) {
+      const allow = window.confirm(
+        "Optional: allow Maxcren to use an anonymized before/after clip of this release in public demos? Click OK to allow, Cancel to decline. You can change this later on the request card."
+      );
+      try {
+        await supabase
+          .from("service_requests")
+          .update({ showcase_opted: allow, showcase_opted_at: new Date().toISOString() })
+          .eq("id", related.id);
+        related.showcase_opted = allow;
+        related.showcase_opted_at = new Date().toISOString();
+      } catch (optErr) {
+        console.warn("showcase opt-in save failed:", optErr?.message || optErr);
+      }
+    }
+
     const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60);
     if (error) throw error;
     window.open(data.signedUrl, "_blank", "noopener,noreferrer");
@@ -2041,9 +2063,18 @@ async function init() {
   const session = await requireAuth("/auth");
   if (!session) return;
 
-  // Reveal main content now that auth is confirmed
+  // Reveal main content only after auth is confirmed (no timed fallback)
+  document.body.classList.remove("dashboard-auth-pending");
+  document.body.classList.add("dashboard-auth-ready");
   document.querySelector(".page-shell")?.classList.add("auth-visible");
   state.currentUser = session.user;
+
+  // Link any guest submissions that used this verified email
+  try {
+    await supabase.rpc("claim_guest_service_requests");
+  } catch (claimErr) {
+    console.warn("claim_guest_service_requests:", claimErr?.message || claimErr);
+  }
 
   try {
     if (sessionStorage.getItem('signup:referral-failed')) {
@@ -2097,6 +2128,54 @@ async function init() {
   }
 
   maybeApplyPresetFromUrl();
+  updatePendingPaymentBanner();
+  maybeShowReferralPrompt();
+}
+
+function maybeShowReferralPrompt() {
+  const completed = (state.requests || []).some((r) => r.status === "completed");
+  if (!completed) return;
+  try {
+    if (sessionStorage.getItem("maxcren:referral-prompted")) return;
+    sessionStorage.setItem("maxcren:referral-prompted", "1");
+  } catch {
+    // ignore
+  }
+  const host = document.querySelector(".profile-strip") || document.querySelector(".page-shell");
+  if (!host || document.getElementById("referral-nudge")) return;
+  const nudge = document.createElement("div");
+  nudge.id = "referral-nudge";
+  nudge.style.cssText = "margin:0.75rem 1.25rem 0;padding:0.85rem 1rem;border-radius:12px;border:1px solid rgba(124,106,255,0.3);background:rgba(124,106,255,0.1);color:var(--text);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;";
+  nudge.innerHTML = `<span>Finished a release? Share Maxcren and earn <strong>20% on their first service</strong>.</span>
+    <a href="/account-settings#referrals" style="padding:0.45rem 0.9rem;border-radius:999px;background:#7c6aff;color:#fff;text-decoration:none;font-weight:700;font-size:0.84rem;">Open referral link</a>`;
+  host.parentNode?.insertBefore(nudge, host.nextSibling);
+}
+
+function updatePendingPaymentBanner() {
+  const banner = document.getElementById("payment-pending-banner");
+  const copy = document.getElementById("payment-pending-banner-copy");
+  const link = document.getElementById("payment-pending-banner-link");
+  if (!banner || !copy || !link) return;
+
+  const pending = (state.requests || []).filter((r) => r.status === "pending_payment");
+  if (!pending.length) {
+    banner.classList.remove("is-visible");
+    return;
+  }
+
+  const first = pending[0];
+  const expiresAt = first.payment_expires_at ? new Date(first.payment_expires_at) : null;
+  const hoursLeft = expiresAt
+    ? Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)))
+    : null;
+  const title = first.title || "your request";
+  const more = pending.length > 1 ? ` (+${pending.length - 1} more)` : "";
+  copy.textContent = hoursLeft != null
+    ? `Payment pending for “${title}”${more}. Hold window: about ${hoursLeft} hour${hoursLeft === 1 ? "" : "s"} left (48-hour max).`
+    : `Payment pending for “${title}”${more}. Complete payment to keep this request in the queue.`;
+  link.href = `/payment?request_id=${encodeURIComponent(first.id)}`;
+  link.textContent = pending.length > 1 ? "Pay now" : "Complete payment";
+  banner.classList.add("is-visible");
 }
 
 init().catch((error) => {

@@ -29,6 +29,7 @@ interface CreateRequestPayload {
   payment_amount_cents?: number | null;
   payment_currency?: string | null;
   payment_expires_at?: string | null;
+  contact_email?: string | null;
 }
 
 const LEGACY_PAYMENT_DRAFT_COLUMNS = [
@@ -200,6 +201,8 @@ function buildInsertPayload(userId: string, payload: CreateRequestPayload, subsc
     ? "pending_payment"
     : "pending_approval";
 
+  const contactEmail = String(payload?.contact_email || "").trim().toLowerCase();
+
   const insertPayload: Record<string, unknown> = {
     user_id: userId,
     title,
@@ -209,6 +212,10 @@ function buildInsertPayload(userId: string, payload: CreateRequestPayload, subsc
     notify_by_email: payload?.notify_by_email !== false,
     attachment_paths: normalizeAttachmentPaths(payload?.attachment_paths),
   };
+
+  if (contactEmail.includes("@")) {
+    insertPayload.contact_email = contactEmail;
+  }
 
   if (status === "pending_payment") {
     insertPayload.payment_plan_code = payload?.payment_plan_code || null;

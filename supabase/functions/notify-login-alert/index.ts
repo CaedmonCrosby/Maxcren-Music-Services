@@ -70,8 +70,20 @@ Deno.serve(async (request) => {
     // Store this login event
     await admin.from("login_events").insert({ user_id: userId, ip_address: ip, user_agent: userAgent });
 
-    // Send alert email only for new IPs
-    if (isNewIp && userEmail && resendApiKey) {
+    // Send alert email only for new IPs when the user allows email notifications
+    let allowEmail = true;
+    if (isNewIp && userId) {
+      const { data: profile } = await admin
+        .from("profiles")
+        .select("notify_by_email, preferred_contact")
+        .eq("id", userId)
+        .maybeSingle();
+      if (profile?.notify_by_email === false || profile?.preferred_contact === "portal") {
+        allowEmail = false;
+      }
+    }
+
+    if (isNewIp && allowEmail && userEmail && resendApiKey) {
       const now = new Date().toLocaleString("en-US", {
         timeZone: "America/New_York",
         dateStyle: "full",

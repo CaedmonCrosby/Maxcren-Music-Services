@@ -8,7 +8,7 @@
  * Front matter fields:
  *   title, date, tag, read_time, description, keywords,
  *   cta_heading, cta_body, cta_link_label, cta_link_url,
- *   skip_build (boolean ΓÇö if true, skips HTML generation but still updates index/sitemap)
+ *   skip_build (boolean — if true, skips HTML generation but still updates index/sitemap)
  */
 
 'use strict';
@@ -257,7 +257,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   <meta name="keywords" content="${esc(keywords)}">
   <meta name="application-name" content="Maxcren Music Services">
   <meta name="apple-mobile-web-app-title" content="Maxcren Music Services">
-  <meta property="og:title" content="${esc(title)} ΓÇö Maxcren">
+  <meta property="og:title" content="${esc(title)} — Maxcren">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:image" content="https://maxcren.com/og-image-rect.png">
   <meta property="og:url" content="${url}">
@@ -274,7 +274,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   <link rel="canonical" href="${url}">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <title>${esc(title)} ΓÇö Maxcren Music Services</title>
+  <title>${esc(title)} — Maxcren Music Services</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -499,7 +499,7 @@ function findMatchingClosingDiv(html, afterIndex) {
 
 function updateIndexHtml(articles) {
   if (!fs.existsSync(INDEX_PATH)) {
-    console.warn('  ΓÜá  articles/index.html not found ΓÇö skipping index update');
+    console.warn('  ΓÜá  articles/index.html not found — skipping index update');
     return;
   }
 
@@ -509,14 +509,14 @@ function updateIndexHtml(articles) {
 
   const start = html.indexOf(gridOpen);
   if (start === -1) {
-    console.warn('  ΓÜá  Could not find .articles-grid in index.html ΓÇö skipping');
+    console.warn('  ΓÜá  Could not find .articles-grid in index.html — skipping');
     return;
   }
 
   const afterOpen = start + gridOpen.length;
   const end = findMatchingClosingDiv(html, afterOpen);
   if (end === -1) {
-    console.warn('  ΓÜá  Could not find matching </div> for .articles-grid ΓÇö skipping');
+    console.warn('  ΓÜá  Could not find matching </div> for .articles-grid — skipping');
     return;
   }
 
@@ -539,7 +539,7 @@ function updateIndexHtml(articles) {
 
 function updateSitemap(articles) {
   if (!fs.existsSync(SITEMAP_PATH)) {
-    console.warn('  ΓÜá  sitemap.xml not found ΓÇö skipping');
+    console.warn('  ΓÜá  sitemap.xml not found — skipping');
     return;
   }
 
@@ -565,9 +565,9 @@ function updateSitemap(articles) {
 
   if (added > 0) {
     fs.writeFileSync(SITEMAP_PATH, xml, 'utf8');
-    console.log(`  Γ£ô  sitemap.xml ΓÇö added ${added} new URL(s)`);
+    console.log(`  Γ£ô  sitemap.xml — added ${added} new URL(s)`);
   } else {
-    console.log('  Γ£ô  sitemap.xml ΓÇö all URLs already present');
+    console.log('  Γ£ô  sitemap.xml — all URLs already present');
   }
 }
 
@@ -582,7 +582,7 @@ function main() {
   const files = fs.readdirSync(CONTENT_DIR).filter(f => f.endsWith('.md'));
 
   if (!files.length) {
-    console.log('No markdown files found in content/articles/ ΓÇö nothing to build.');
+    console.log('No markdown files found in content/articles/ — nothing to build.');
     return;
   }
 
@@ -598,7 +598,7 @@ function main() {
     allArticles.push({ slug, fm });
 
     if (fm.skip_build) {
-      console.log(`  ΓÇö  ${slug}  (skip_build: true ΓÇö HTML not regenerated)`);
+      console.log(`  —  ${slug}  (skip_build: true — HTML not regenerated)`);
       continue;
     }
 
