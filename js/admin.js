@@ -458,35 +458,113 @@ async function resolveNotification(id, rowEl) {
   }
 }
 
+function isFreePreviewNotification(item) {
+  const kind = String(item?.payload?.kind || item?.payload?.type || "").toLowerCase();
+  return kind === "free_preview";
+}
+
+function isErrorReportNotification(item) {
+  return item?.channel === "feedback" && item?.payload?.kind === "issue";
+}
+
+async function openPreviewBucketFile(bucket, path, button) {
+  if (!path) {
+    setFeedback("No file path is stored for this preview request.", { isError: true });
+    return;
+  }
+  const idle = button?.textContent || "Open";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Opening…";
+  }
+  try {
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
+    if (error) throw error;
+    if (!data?.signedUrl) throw new Error("Unable to create a download link.");
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  } catch (error) {
+    setFeedback(error.message || "Unable to open that file.", { isError: true });
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = idle;
+    }
+  }
+}
+
+async function uploadDeliveredPreview(previewSubmissionId, file, button) {
+  if (!previewSubmissionId || !file) throw new Error("Missing preview submission or file.");
+  const idle = button?.textContent || "Upload 30s preview";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Uploading…";
+  }
+  try {
+    const ext = (file.name.split(".").pop() || "mp3").toLowerCase();
+    const path = `previews/${previewSubmissionId}/preview.${ext}`;
+    const { error: upErr } = await supabase.storage.from("previews").upload(path, file, { upsert: true });
+    if (upErr) throw upErr;
+    const { error: rowErr } = await supabase
+      .from("preview_submissions")
+      .update({ preview_path: path, status: "delivered" })
+      .eq("id", previewSubmissionId);
+    if (rowErr) throw rowErr;
+    setFeedback("Delivered preview uploaded. Client link is ready.");
+    return path;
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = idle;
+    }
+  }
+}
+
 function showNotificationDetails(item) {
   const p = item.payload || {};
   const rc = p.report_context || {};
+  const freePreview = isFreePreviewNotification(item);
+  const errorReport = isErrorReportNotification(item);
 
   // Build a structured context object for LLM/human readability
-  const ctx = {
-    "— Feedback —": null,
-    "Message": p.message || "—",
-    "Kind": p.kind === "issue" ? "Error / Issue" : (p.kind || "—"),
-    "Sent at": item.sent_at || "—",
-    "— Origin —": null,
-    "Page title": p.title || p.source || "—",
-    "Page path": p.page || "—",
-    "Full URL": p.url || "—",
-    "— User context —": null,
-    "User email": p.user_email || rc.user_email || "—",
-    "Browser language": p.browser_language || "—",
-    "User agent": p.user_agent || "—",
-    "— What led here —": null,
-    "Last UI action": rc.last_click || rc.last_ui_action || "—",
-    "Form step": rc.form_step || "—",
-    "Viewport": rc.viewport || "—",
-    "Referrer": rc.referrer || "—",
-    "Client timestamp": rc.timestamp || "—",
-    "Online": rc.online == null ? "—" : String(rc.online),
-  };
+  const ctx = freePreview
+    ? {
+        "— Free preview —": null,
+        "Message": p.message || "—",
+        "Email": p.email || p.user_email || "—",
+        "Name": p.name || "—",
+        "Notes": p.notes || "—",
+        "Status": p.status || "pending",
+        "Track path": p.track_path || "—",
+        "Preview path": p.preview_path || "—",
+        "Submission id": p.preview_submission_id || "—",
+        "Access token": p.access_token || "—",
+        "Client page": p.page || "—",
+        "Sent at": item.sent_at || "—",
+      }
+    : {
+        "— Feedback —": null,
+        "Message": p.message || "—",
+        "Kind": p.kind === "issue" ? "Error / Issue" : (p.kind || "—"),
+        "Sent at": item.sent_at || "—",
+        "— Origin —": null,
+        "Page title": p.title || p.source || "—",
+        "Page path": p.page || "—",
+        "Full URL": p.url || "—",
+        "— User context —": null,
+        "User email": p.user_email || rc.user_email || "—",
+        "Browser language": p.browser_language || "—",
+        "User agent": p.user_agent || "—",
+        "— What led here —": null,
+        "Last UI action": rc.last_click || rc.last_ui_action || "—",
+        "Form step": rc.form_step || "—",
+        "Viewport": rc.viewport || "—",
+        "Referrer": rc.referrer || "—",
+        "Client timestamp": rc.timestamp || "—",
+        "Online": rc.online == null ? "—" : String(rc.online),
+      };
 
   // Merge in any extra report_context fields
-  if (rc && typeof rc === "object") {
+  if (!freePreview && rc && typeof rc === "object") {
     const knownKeys = new Set(["user_email"]);
     Object.entries(rc).forEach(([k, v]) => {
       if (!knownKeys.has(k) && v !== undefined && v !== null) {
@@ -498,20 +576,26 @@ function showNotificationDetails(item) {
   const rows = Object.entries(ctx).filter(([, v]) => v !== "—" && v !== null);
 
   // Build plain-text copy string
-  const copyText = `ERROR REPORT — ${item.sent_at || ""}\n` +
+  const copyText = `${freePreview ? "FREE PREVIEW" : "ERROR REPORT"} — ${item.sent_at || ""}\n` +
     rows.map(([k, v]) => v === null ? `\n${k}` : `${k}: ${v}`).join("\n");
 
   // Load any saved note for this item (shared across all admins via Supabase)
   const savedNote = String(item.admin_note || "");
+  const previewLink = p.access_token ? `/free-preview?t=${encodeURIComponent(p.access_token)}` : "";
+  const trackPath = String(p.track_path || "").trim();
+  const previewSubmissionId = String(p.preview_submission_id || "").trim();
 
   const overlay = document.createElement("div");
   overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
 
   const box = document.createElement("div");
-  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;";
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;";
+
+  const titleColor = freePreview ? "#a78bfa" : "#f87171";
+  const titleText = freePreview ? "Free Preview Request" : "⚠ Error Report Details";
 
   const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
-    <h3 style="margin:0;font-size:1rem;color:#f87171;">⚠ Error Report Details</h3>
+    <h3 style="margin:0;font-size:1rem;color:${titleColor};">${titleText}</h3>
     <div style="display:flex;gap:8px;">
       <button id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Copy</button>
       <button id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0 4px;">✕</button>
@@ -528,12 +612,26 @@ function showNotificationDetails(item) {
     </tr>`;
   }).join("");
 
+  const freePreviewActions = freePreview
+    ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download client track</button>
+        <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload 30s preview</button>
+        ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client link</a>` : ""}
+        <input type="file" id="notif-preview-file" accept="audio/*" hidden>
+        <span id="notif-preview-status" style="font-size:0.78rem;color:#64748b;"></span>
+      </div>`
+    : "";
+
+  const shortcutHint = navigator.platform?.toLowerCase().includes("mac") ? "⌘ + Enter" : "Ctrl + Enter";
+
   box.innerHTML = headerHtml + `<table style="width:100%;border-collapse:collapse;">${tableRows}</table>
+    ${freePreviewActions}
     <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
       <label style="display:block;font-size:0.78rem;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Admin Note</label>
-      <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a note about this report (shared with all admins)…">${savedNote.replace(/</g,"&lt;")}</textarea>
+      <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a note (shared with all admins)…">${savedNote.replace(/</g,"&lt;")}</textarea>
       <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
         <button type="button" id="notif-details-save-note" style="background:rgba(96,165,250,0.18);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save note</button>
+        <span style="font-size:0.75rem;color:#64748b;">${shortcutHint} to save</span>
         <span id="notif-details-note-status" style="font-size:0.78rem;color:#64748b;"></span>
       </div>
     </div>`;
@@ -590,6 +688,89 @@ function showNotificationDetails(item) {
     persistAdminNote({ quiet: false });
   });
 
+  noteEl?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      persistAdminNote({ quiet: false });
+    }
+  });
+
+  if (freePreview) {
+    const downloadBtn = box.querySelector("#notif-download-track");
+    const uploadBtn = box.querySelector("#notif-upload-preview");
+    const fileInput = box.querySelector("#notif-preview-file");
+    const previewStatus = box.querySelector("#notif-preview-status");
+
+    downloadBtn?.addEventListener("click", async () => {
+      let path = trackPath;
+      // If notification payload is missing the path, load it from preview_submissions
+      if (!path && previewSubmissionId) {
+        const { data, error } = await supabase
+          .from("preview_submissions")
+          .select("track_path")
+          .eq("id", previewSubmissionId)
+          .maybeSingle();
+        if (error) {
+          setFeedback(error.message || "Unable to load preview submission.", { isError: true });
+          return;
+        }
+        path = data?.track_path || "";
+        if (path) p.track_path = path;
+      }
+      if (!path && p.email) {
+        const { data, error } = await supabase
+          .from("preview_submissions")
+          .select("track_path, id, access_token, preview_path, status")
+          .eq("email", String(p.email).toLowerCase())
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (!error && data) {
+          path = data.track_path || "";
+          if (data.id) p.preview_submission_id = data.id;
+          if (data.access_token) p.access_token = data.access_token;
+          if (data.preview_path) p.preview_path = data.preview_path;
+        }
+      }
+      await openPreviewBucketFile("preview-tracks", path, downloadBtn);
+    });
+
+    uploadBtn?.addEventListener("click", () => fileInput?.click());
+    fileInput?.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      try {
+        let submissionId = previewSubmissionId;
+        if (!submissionId && p.email) {
+          const { data } = await supabase
+            .from("preview_submissions")
+            .select("id")
+            .eq("email", String(p.email).toLowerCase())
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          submissionId = data?.id || "";
+        }
+        if (!submissionId) throw new Error("Could not find the free preview submission row.");
+        const path = await uploadDeliveredPreview(submissionId, file, uploadBtn);
+        p.preview_path = path;
+        p.status = "delivered";
+        if (previewStatus) {
+          previewStatus.style.color = "#34d399";
+          previewStatus.textContent = "Preview delivered.";
+        }
+      } catch (error) {
+        if (previewStatus) {
+          previewStatus.style.color = "#f87171";
+          previewStatus.textContent = error.message || "Upload failed.";
+        }
+        setFeedback(error.message || "Unable to upload delivered preview.", { isError: true });
+      } finally {
+        fileInput.value = "";
+      }
+    });
+  }
+
   const closeModal = async () => {
     await persistAdminNote({ quiet: true });
     overlay.remove();
@@ -627,23 +808,24 @@ function renderNotifications(items) {
     return;
   }
 
-  // Error reports (feedback kind=issue) float to the top
-  const isErrorReport = (item) => item.channel === "feedback" && item.payload?.kind === "issue";
+  // Error reports and free previews float to the top
   const sorted = [
-    ...items.filter(isErrorReport),
-    ...items.filter((item) => !isErrorReport(item)),
+    ...items.filter(isErrorReportNotification),
+    ...items.filter(isFreePreviewNotification),
+    ...items.filter((item) => !isErrorReportNotification(item) && !isFreePreviewNotification(item)),
   ];
 
   sorted.forEach((item) => {
     const row = document.createElement("tr");
-    const errorReport = isErrorReport(item);
+    const errorReport = isErrorReportNotification(item);
+    const freePreview = isFreePreviewNotification(item);
     if (errorReport) {
       row.className = "notif-error-report";
     }
 
     const requestCell = document.createElement("td");
     if (item.channel === "feedback") {
-      requestCell.textContent = item.payload?.user_email || "—";
+      requestCell.textContent = item.payload?.user_email || item.payload?.email || "—";
     } else {
       requestCell.textContent = item.service_request_id ? `#${item.service_request_id}` : "—";
     }
@@ -653,6 +835,12 @@ function renderNotifications(items) {
       const badge = document.createElement("span");
       badge.className = "notif-error-badge";
       badge.textContent = "⚠ Error Report";
+      channelCell.appendChild(badge);
+    } else if (freePreview) {
+      const badge = document.createElement("span");
+      badge.className = "notif-error-badge";
+      badge.style.cssText = "background:rgba(167,139,250,0.16);color:#c4b5fd;border:1px solid rgba(167,139,250,0.3);";
+      badge.textContent = "Free preview";
       channelCell.appendChild(badge);
     } else {
       const channelLabels = { email: "Email", portal: "Portal", feedback: "Feedback" };
@@ -682,15 +870,47 @@ function renderNotifications(items) {
     dateCell.textContent = formatDate(item.sent_at);
 
     const actionCell = document.createElement("td");
+    actionCell.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;";
     if (item.id) {
-      if (errorReport) {
+      if (errorReport || freePreview || item.channel === "feedback") {
         const detailsBtn = document.createElement("button");
         detailsBtn.type = "button";
         detailsBtn.className = "text-button";
-        detailsBtn.textContent = "Details";
-        detailsBtn.style.cssText = "color:#93c5fd;margin-right:8px;";
+        detailsBtn.textContent = freePreview ? "Open" : "Details";
+        detailsBtn.style.cssText = "color:#93c5fd;";
         detailsBtn.addEventListener("click", () => showNotificationDetails(item));
         actionCell.appendChild(detailsBtn);
+      }
+      if (freePreview) {
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "text-button";
+        dlBtn.textContent = "Track";
+        dlBtn.style.color = "#c4b5fd";
+        dlBtn.title = "Download client source track";
+        dlBtn.addEventListener("click", async () => {
+          let path = String(item.payload?.track_path || "").trim();
+          if (!path) {
+            const email = String(item.payload?.email || "").toLowerCase();
+            if (email) {
+              const { data } = await supabase
+                .from("preview_submissions")
+                .select("track_path, id, access_token")
+                .eq("email", email)
+                .order("created_at", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+              path = data?.track_path || "";
+              if (data && item.payload) {
+                item.payload.track_path = data.track_path;
+                item.payload.preview_submission_id = data.id;
+                item.payload.access_token = data.access_token;
+              }
+            }
+          }
+          await openPreviewBucketFile("preview-tracks", path, dlBtn);
+        });
+        actionCell.appendChild(dlBtn);
       }
       const resolveBtn = document.createElement("button");
       resolveBtn.type = "button";
