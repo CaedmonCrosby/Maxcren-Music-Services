@@ -1,11 +1,18 @@
-// Cloudflare Pages Functions _middleware.js
-// Replicates Netlify auth-guard as a non-breaking UX layer.
-// On any error or missing/invalid token, falls back to next() so pages always load.
-// Client-side requireAuth() in dashboard.js etc. provides authoritative session check.
+/**
+ * Cloudflare Pages Functions middleware.
+ * Auth guard for portal routes (replaces Netlify edge auth-guard).
+ *
+ * UX-only: JWT expiry check on sb-access-token cookie.
+ * Supabase RLS remains the real data boundary; client requireAuth() still runs.
+ */
+
+const PROTECTED = ["/admin", "/dashboard", "/account-settings", "/payment"];
 
 function getCookie(cookieHeader, name) {
   try {
-    const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
+    const match = String(cookieHeader || "").match(
+      new RegExp(`(?:^|;\\s*)${name}=([^;]*)`)
+    );
     return match ? decodeURIComponent(match[1]) : null;
   } catch {
     return null;
@@ -14,48 +21,54 @@ function getCookie(cookieHeader, name) {
 
 function hasValidExpiry(token) {
   try {
-    if (!token || typeof token !== 'string') return false;
-    const parts = token.split('.');
+    if (!token || typeof token !== "string") return false;
+    const parts = token.split(".");
     if (parts.length !== 3) return false;
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
     const payload = JSON.parse(atob(padded));
-    return typeof payload.exp === 'number' && payload.exp > Math.floor(Date.now() / 1000);
+    return typeof payload.exp === "number" && payload.exp > Math.floor(Date.now() / 1000);
   } catch {
     return false;
   }
 }
 
-function isTokenValid(token) {
-  return hasValidExpiry(token);
+function normalizePath(pathname) {
+  let path = String(pathname || "/").replace(/\/+$/, "") || "/";
+  path = path.replace(/\.html$/i, "");
+  if (path === "/index") return "/";
+  return path;
+}
+
+function isProtected(pathname) {
+  const normalized = normalizePath(pathname);
+  return PROTECTED.some(
+    (p) => normalized === p || normalized.startsWith(`${p}/`)
+  );
 }
 
 export async function onRequest(context) {
   try {
     const { request, next } = context;
     const url = new URL(request.url);
-    let pathname = url.pathname.replace(/\/+$/, '');
-    const normalized = pathname.replace(/\.html$/i, '');
 
-    const protectedPaths = ['/admin', '/dashboard', '/account-settings', '/payment'];
-    const isProtected = protectedPaths.some(p => normalized === p || normalized.startsWith(p + '/'));
-
-    if (!isProtected) {
+    if (!isProtected(url.pathname)) {
       return next();
     }
 
-    const cookies = request.headers.get('cookie') ?? '';
-    const token = getCookie(cookies, 'sb-access-token');
+    const cookies = request.headers.get("cookie") ?? "";
+    const token = getCookie(cookies, "sb-access-token");
 
-    if (!token || !isTokenValid(token)) {
-      // Invalid or no token: proceed (client-side requireAuth() will redirect if needed)
-      return next();
+    if (!token || !hasValidExpiry(token)) {
+      const nextPath = normalizePath(url.pathname);
+      const redirectUrl = `${url.origin}/auth?next=${encodeURIComponent(nextPath)}`;
+      return Response.redirect(redirectUrl, 302);
     }
 
     return next();
-  } catch (e) {
-    // Any unexpected error in guard: do not break the page
-    if (context.next) return context.next();
-    return new Response('Service temporarily unavailable', { status: 503 });
+  } catch {
+    // Never hard-break static serving if middleware throws
+    if (context?.next) return context.next();
+    return new Response("Service temporarily unavailable", { status: 503 });
   }
 }

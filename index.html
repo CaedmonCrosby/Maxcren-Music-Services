@@ -841,40 +841,7 @@
       }
     }
 
-    #netlify-identity-widget {
-      .netlify-branding,
-      [data-netlify-branding],
-      footer,
-      .powered-by,
-      .netlify-powered-by {
-        display: none !important;
-      }
-    }
-
-    #netlify-identity-modal {
-      max-width: 420px !important;
-      border-radius: 12px !important;
-    }
-
-    #netlify-identity-modal,
-    #netlify-identity-widget {
-      z-index: 10001 !important;
-    }
-
-    #netlify-identity-modal .modal-overlay {
-      z-index: 10000 !important;
-      background: rgba(0,0,0,0.7) !important;
-    }
-
-    #netlify-identity-modal .modal {
-      top: 50% !important;
-      transform: translate(-50%, -50%) !important;
-      max-height: 90vh !important;
-      overflow-y: auto !important;
-      border-radius: 16px !important;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.8) !important;
-    }
-        .footer-column a {
+    .footer-column a {
       color: var(--text-soft);
       text-decoration: none;
       display: block;
@@ -1646,7 +1613,7 @@
 <script type="module" src="js/footer-newsletter.js"></script>
 <script src="js/footer-feedback.js"></script>
 
-<form name="footer-feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+<form name="footer-feedback" method="POST" hidden aria-hidden="true">
   <input type="hidden" name="form-name" value="footer-feedback">
   <input type="text" name="bot-field">
   <input type="text" name="page">

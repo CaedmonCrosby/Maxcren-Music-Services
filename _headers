@@ -38,3 +38,11 @@
 /auth*
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
+
+/free-preview*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
+/api/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow

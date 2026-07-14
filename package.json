@@ -1,9 +1,16 @@
 {
+  "name": "maxcren-music-services",
+  "private": true,
+  "description": "Maxcren Music Services — Cloudflare Pages static site + Pages Functions",
   "scripts": {
-    "build": "node scripts/build-articles.js"
+    "build": "node scripts/build-articles.js",
+    "dev": "node server.js",
+    "pages:dev": "npx wrangler pages dev . --compatibility-date=2026-05-16",
+    "check:utf8": "node scripts/check-utf8.js"
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",
-    "marked": "^14.0.0"
+    "marked": "^14.0.0",
+    "wrangler": "^4.0.0"
   }
 }

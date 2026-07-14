@@ -1,3 +1,6 @@
+# Cloudflare Pages redirects (static asset root = repo root)
+# Clean URLs + block non-public paths
+
 /home / 301
 /index / 301
 /index.html / 301
@@ -21,18 +24,24 @@
 /articles/how-to-prepare-stems-for-mastering.html /articles/how-to-prepare-stems-for-mastering 301
 /articles/lufs-streaming-explained.html /articles/lufs-streaming-explained 301
 
-# Block sensitive source files from public access
-/supabase/* 404!
-/netlify/* 404!
-/wrangler.jsonc 404!
-/server.js 404!
-/package.json 404!
-/GROK_INTEGRATION_PLAN.md 404!
-/PLUGIN_PLAN.md 404!
-/SIMPLE_SETUP.md 404!
-/SUPABASE_SETUP.md 404!
-/README.md 404!
-/LICENSE 404!
-/.env 404!
-/.env.* 404!
-
+# Block sensitive / non-public sources
+/supabase/* 404
+/netlify/* 404
+/scripts/* 404
+/content/* 404
+/wrangler.jsonc 404
+/server.js 404
+/package.json 404
+/package-lock.json 404
+/GROK_INTEGRATION_PLAN.md 404
+/PLUGIN_PLAN.md 404
+/SIMPLE_SETUP.md 404
+/SUPABASE_SETUP.md 404
+/CLOUDFLARE.md 404
+/README.md 404
+/LICENSE 404
+/.env 404
+/.env.* 404
+/.git/* 404
+/.gitignore 404
+/netlify.toml 404
