@@ -488,6 +488,7 @@
       gap: 1.3rem;
     }
     .service-card {
+      position: relative;
       background: linear-gradient(155deg, rgba(19, 19, 19, 0.96) 0%, rgba(15, 15, 15, 0.98) 100%);
       border: 1px solid #292929;
       border-radius: 18px;
@@ -1144,19 +1145,26 @@
 <section id="home" class="hero">
   <div class="hero-content">
     <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
-    <p class="hero-subline" data-key="index.hero_subline">Mastering from $49 &nbsp;·&nbsp; Mixing from $99 &nbsp;·&nbsp; Copyright Filing</p>
+    <p class="hero-subline" data-key="index.hero_subline">Master Only <strong>$49</strong> · Mix + Master <strong>$99</strong> · Copyright from <strong>$79</strong></p>
     <div class="hero-buttons">
-      <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Start My Release</a>
-      <a href="#how-it-works" class="btn btn-learn translate" data-key="btn_about">See how it works</a>
+      <a href="#submit" class="btn btn-submit translate" data-key="btn_submit">Get a release-ready master</a>
+      <a href="/mixing-mastering#free-preview-form" class="btn btn-learn translate" data-key="btn_about">Hear a $0.00 preview</a>
     </div>
     <div class="hero-highlights">
-      <span class="hero-highlight" data-key="index.hl1">? Human review on every request</span>
-      <span class="hero-highlight" data-key="index.hl2">? Reference-led finishing</span>
-      <span class="hero-highlight" data-key="index.hl3">? Revision rounds included</span>
-      <span class="hero-highlight" data-key="index.hl4">? Dashboard tracking built in</span>
-      <span class="hero-highlight" data-key="index.hl5">? Copyright bundle available</span>
+      <span class="hero-highlight" data-key="index.hl1">✓ Human review on every request</span>
+      <span class="hero-highlight" data-key="index.hl2">✓ Reference-led finishing</span>
+      <span class="hero-highlight" data-key="index.hl3">✓ 1 revision round standard · 3 with Pro</span>
+      <span class="hero-highlight" data-key="index.hl4">✓ Dashboard tracking built in</span>
+      <span class="hero-highlight" data-key="index.hl5">✓ Copyright bundle · save 20%</span>
     </div>
     <p style="margin-top:1.6rem; font-size:0.88rem; color:var(--text-soft); font-style:italic; max-width:520px;">“Clean, musical master — and the revision notes actually made sense.” — <strong style="color:var(--text); font-style:normal;">Indie release client</strong></p>
+    <div id="proof-bar" style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.65rem 1.25rem;justify-content:center;font-size:0.86rem;color:var(--text-soft);">
+      <span><strong style="color:var(--text);">2–4 day</strong> typical single-track turnaround</span>
+      <span aria-hidden="true">·</span>
+      <span><strong style="color:var(--text);">Human</strong> review — not a generic AI chain</span>
+      <span aria-hidden="true">·</span>
+      <span><strong style="color:var(--text);">$49 / $99</strong> fixed singles</span>
+    </div>
   </div>
 </section>
 
@@ -1204,10 +1212,10 @@
       <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop" alt="Mastering Studio" class="service-image">
       <span class="service-pill" data-key="index.pill_mastering">Mastering</span>
       <h3 data-key="index.svc1_h3">Mastering</h3>
-      <div class="price" data-key="index.svc1_price">Starting at $49 / song</div>
+      <div class="price" data-key="index.svc1_price">$49 / song · fixed</div>
       <p data-key="index.svc1_p">Human stereo mastering for mixes that are already close and need tone, loudness, width, and final polish without flattening the record.</p>
       <ul>
-        <li data-key="index.svc1_li1">Reference-led mastering with revision rounds</li>
+        <li data-key="index.svc1_li1">1 revision round on standard single-song orders; Pro includes 3 rounds. Bundle notes each round for fastest turnaround.</li>
         <li data-key="index.svc1_li2">Release-ready exports for streaming</li>
         <li data-key="index.svc1_li3">Strong fit for singles and final EP passes</li>
       </ul>
@@ -1227,12 +1235,12 @@
           <strong data-key="index.svc2_price1val">$49 / song</strong>
         </div>
         <div class="service-price-line">
-          <span data-key="index.svc2_price2">Mix and Master</span>
+          <span data-key="index.svc2_price2">Mix and Master · most artists choose this</span>
           <strong data-key="index.svc2_price2val">$99 / song</strong>
         </div>
       </div>
       <ul>
-        <li data-key="index.svc2_li1">Reference-led direction and mix-readiness feedback</li>
+        <li data-key="index.svc2_li1">Studios often charge $150–$400+ · Maxcren from $49 fixed</li>
         <li data-key="index.svc2_li2">Vocal balance, low-end control, and release-focused finishing</li>
         <li data-key="index.svc2_li3">Built to pair with copyright filing in one release brief</li>
       </ul>
@@ -1251,7 +1259,7 @@
       <ul>
         <li data-key="index.svc3_li1">Single and group filing options</li>
         <li data-key="index.svc3_li2">Review before submission</li>
-        <li data-key="index.svc3_li3">20% bundle savings with audio work</li>
+        <li data-key="index.svc3_li3">Bundle with audio &amp; save ~$30 on Standard filing (20%)</li>
       </ul>
       <div class="service-actions">
         <a href="copyright#registration-form" class="service-link" data-key="index.svc3_link1">Start copyright filing</a>
@@ -1429,7 +1437,7 @@
             <p data-key="index.mastering_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">Best when your mix is already finished and you need tonal balance, loudness translation, and release-ready polish.</p>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
               <li data-key="index.mastering_li1" style="margin-bottom:0.6rem;">? Stereo mastering for finished mixes</li>
-              <li data-key="index.mastering_li2" style="margin-bottom:0.6rem;">? Revision rounds built into the workflow</li>
+              <li data-key="index.mastering_li2" style="margin-bottom:0.6rem;">✓ 1 revision round standard · 3 with Pro</li>
               <li data-key="index.mastering_li3">? Release-ready WAV delivery with practical notes</li>
             </ul>
           </div>
@@ -1507,7 +1515,7 @@
 <!-- -- Free 30s Preview Offer ------------------------------------------------ -->
 <section id="free-preview-offer" style="padding:5.5rem 5%;background:linear-gradient(135deg,rgba(124,58,237,0.18) 0%,rgba(109,40,217,0.10) 50%,rgba(79,70,229,0.14) 100%);border-top:1px solid rgba(139,92,246,0.2);border-bottom:1px solid rgba(139,92,246,0.12);">
   <div style="max-width:760px;margin:0 auto;text-align:center;">
-    <span style="display:inline-block;background:rgba(139,92,246,0.18);border:1px solid rgba(139,92,246,0.4);color:#c4b5fd;border-radius:999px;padding:4px 16px;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.1rem;">Limited spots · No card · No account</span>
+    <span style="display:inline-block;background:rgba(139,92,246,0.18);border:1px solid rgba(139,92,246,0.4);color:#c4b5fd;border-radius:999px;padding:4px 16px;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.1rem;">1–2 business days · No card · No account</span>
 
     <div style="margin-bottom:1.1rem;">
       <span style="font-size:1rem;color:#9ca3af;text-decoration:line-through;margin-right:10px;">$49</span>
@@ -1518,14 +1526,14 @@
     <p style="font-size:clamp(0.95rem,2.2vw,1.1rem);color:#c4b5fd;max-width:540px;margin:0 auto 0.9rem;line-height:1.65;">Upload your track. We'll master a 30-second preview and send it straight to your inbox — on us.</p>
 
     <ul style="list-style:none;padding:0;margin:0 auto 2rem;max-width:400px;text-align:left;display:inline-block;">
-      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">? Your actual track, not a demo</li>
-      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">? Personally reviewed — not automated</li>
-      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">? No card, no account, no obligation</li>
-      <li style="color:#d1d5db;font-size:0.92rem;">? Most artists book the full service after hearing it</li>
+      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">✓ Your actual track, not a demo</li>
+      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">✓ Personally reviewed — not automated</li>
+      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">✓ No card, no account, no obligation</li>
+      <li style="color:#d1d5db;font-size:0.92rem;">✓ Most artists book the full master after hearing it</li>
     </ul>
 
     <div>
-      <a href="/mixing-mastering#free-preview-form" style="display:inline-block;padding:1rem 2.4rem;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;text-decoration:none;border-radius:999px;font-weight:800;font-size:1.05rem;letter-spacing:-0.2px;box-shadow:0 0 32px rgba(124,58,237,0.45);transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 0 48px rgba(124,58,237,0.65)'" onmouseout="this.style.boxShadow='0 0 32px rgba(124,58,237,0.45)'">Get my free 30s preview — $0.00 →</a>
+      <a href="/mixing-mastering#free-preview-form" style="display:inline-block;padding:1rem 2.4rem;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;text-decoration:none;border-radius:999px;font-weight:800;font-size:1.05rem;letter-spacing:-0.2px;box-shadow:0 0 32px rgba(124,58,237,0.45);transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 0 48px rgba(124,58,237,0.65)'" onmouseout="this.style.boxShadow='0 0 32px rgba(124,58,237,0.45)'">Get my 30s master preview — $0.00 →</a>
     </div>
     <p style="margin-top:0.9rem;font-size:0.78rem;color:#9ca3af;">Delivered to your inbox within 1–2 business days. Zero spam.</p>
   </div>

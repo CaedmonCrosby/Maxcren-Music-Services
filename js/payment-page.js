@@ -181,7 +181,7 @@ function applyCheckoutCopy(checkout) {
   refs.pageCopy.textContent =
     checkout.bundle_requested && checkout.category === "mixing"
       ? "Pay for this " + requestNoun + " here. Once it finalizes, we will send you straight into the linked discounted copyright flow."
-      : "Your request draft is saved. Pay now, or leave this page and resume payment from your dashboard before the 48-hour hold expires.";
+      : "Draft saved. Pay now to lock your place—or resume from your dashboard before the 48-hour hold expires (then the draft may be removed).";
 
   refs.summaryAmount.textContent = formatAmount(amountCents, checkout.currency);
 
