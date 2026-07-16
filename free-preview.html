@@ -63,11 +63,13 @@
       }
 
       const row = data[0];
-      const firstName = (row.name || "").split(" ")[0] || "there";
+      const firstName = (row.name || "").split(" ")[0].trim();
+      const pendingTitle = firstName ? `We're working on it, ${firstName}!` : "We're working on your preview!";
+      const readyTitle = firstName ? `Your preview is ready, ${firstName}!` : "Your preview is ready!";
 
       if (row.status === "pending" || !row.preview_path) {
         card.innerHTML = logo + `<div class="status-pending">
-          <h1>We're working on it, ${firstName}!</h1>
+          <h1>${pendingTitle}</h1>
           <p>Your track is in the queue. You'll receive an email at the address you submitted when your 30-second preview is ready — usually within 1–2 business days.</p>
           <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Questions? <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a></p>
         </div>`;
@@ -79,7 +81,7 @@
       const previewUrl = urlData?.publicUrl;
 
       card.innerHTML = logo + `<div class="status-ready">
-        <h1>Your preview is ready, ${firstName}!</h1>
+        <h1>${readyTitle}</h1>
         <p class="subtitle">Here's the first 30 seconds of what your track sounds like after mastering. Listen and let us know what you think.</p>
         <audio id="preview-audio" controls preload="auto" src="${previewUrl}"></audio>
         <p class="preview-note">Preview ends at 30 seconds. The full master is ready whenever you are.</p>

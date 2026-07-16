@@ -101,7 +101,7 @@ Deno.serve(async (request) => {
           subject: "We got your track — your 30-second preview is on the way",
           html: `<div style="font-family:sans-serif;max-width:540px;margin:0 auto;padding:28px;background:#0f172a;color:#e2e8f0;border-radius:14px;">
             <img src="${siteUrl}/og-image-rect.png" alt="Maxcren" style="width:100%;border-radius:10px;margin-bottom:20px;">
-            <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">We got it, ${name ? name.split(" ")[0] : "there"}!</h1>
+            <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">${name ? `We got it, ${name.split(" ")[0]}!` : "We got your track!"}</h1>
             <p style="color:#94a3b8;line-height:1.6;margin-bottom:16px;">Your track is in the queue. We'll mix/master a 30-second preview and send it to you — usually within 1–2 business days.</p>
             <p style="color:#94a3b8;line-height:1.6;margin-bottom:20px;">When it's ready, use this link to listen:<br><a href="${previewLink}" style="color:#ff2d55;">${previewLink}</a></p>
             <p style="font-size:0.82rem;color:#64748b;">Questions? Reply to this email or contact hello@maxcren.com.</p>
