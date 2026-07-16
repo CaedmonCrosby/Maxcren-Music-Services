@@ -501,15 +501,37 @@ async function uploadDeliveredPreview(previewSubmissionId, file, button) {
   }
   try {
     const ext = (file.name.split(".").pop() || "mp3").toLowerCase();
-    const path = `previews/${previewSubmissionId}/preview.${ext}`;
-    const { error: upErr } = await supabase.storage.from("previews").upload(path, file, { upsert: true });
+    // Store under delivered/… inside the public "previews" bucket (avoid double "previews/" confusion)
+    const path = `delivered/${previewSubmissionId}/preview.${ext}`;
+    const { error: upErr } = await supabase.storage.from("previews").upload(path, file, {
+      upsert: true,
+      contentType: file.type || (ext === "wav" ? "audio/wav" : "audio/mpeg"),
+    });
     if (upErr) throw upErr;
     const { error: rowErr } = await supabase
       .from("preview_submissions")
       .update({ preview_path: path, status: "delivered" })
       .eq("id", previewSubmissionId);
     if (rowErr) throw rowErr;
-    setFeedback("Delivered preview uploaded. Client link is ready.");
+
+    // Email the client that their preview is ready
+    let emailNote = "";
+    try {
+      const { data: mailData, error: mailError } = await supabase.functions.invoke("notify-preview-ready", {
+        body: { preview_submission_id: previewSubmissionId },
+      });
+      if (mailError) {
+        emailNote = ` Upload saved, but ready-email failed: ${mailError.message || "unknown error"}.`;
+      } else if (mailData?.ok === false) {
+        emailNote = ` Upload saved, but ready-email failed: ${mailData.error || "unknown error"}.`;
+      } else {
+        emailNote = " Client emailed with their listen link.";
+      }
+    } catch (mailErr) {
+      emailNote = ` Upload saved, but ready-email failed: ${mailErr?.message || "unknown error"}.`;
+    }
+
+    setFeedback(`Delivered preview uploaded.${emailNote}`);
     return path;
   } finally {
     if (button) {

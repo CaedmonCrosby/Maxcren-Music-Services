@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Free Mix Preview | Maxcren Music Services</title>
+  <title>Your Mix Preview | Maxcren Music Services</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <style>
@@ -13,10 +13,9 @@
     .card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:18px;padding:2.5rem 2rem;max-width:520px;width:100%;text-align:center;}
     .logo{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:2rem;letter-spacing:-0.3px;}
     .status-pending{padding:2rem 0;}
-    .status-pending h1{font-size:1.4rem;margin-bottom:0.75rem;color:#fff;}
-    .status-pending p{color:var(--muted);line-height:1.6;font-size:0.95rem;}
-    .status-ready h1{font-size:1.4rem;margin-bottom:0.5rem;color:#fff;}
-    .status-ready .subtitle{color:var(--muted);margin-bottom:1.5rem;font-size:0.92rem;line-height:1.55;}
+    .status-pending h1,.status-ready h1{font-size:1.4rem;margin-bottom:0.75rem;color:#fff;}
+    .status-pending p,.status-ready .subtitle{color:var(--muted);line-height:1.6;font-size:0.95rem;}
+    .status-ready .subtitle{margin-bottom:1.5rem;}
     audio{width:100%;border-radius:10px;margin:0.75rem 0;accent-color:var(--accent-red);}
     .preview-note{font-size:0.78rem;color:var(--muted);margin-bottom:1.5rem;}
     .cta-box{background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-top:1.25rem;}
@@ -42,7 +41,28 @@
     const card = document.getElementById("card");
     const logo = card.querySelector(".logo").outerHTML;
 
-    // Get token from URL: /free-preview?t=UUID or /free-preview#UUID
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function mimeFromPath(path) {
+      const ext = String(path || "").split(".").pop().toLowerCase();
+      if (ext === "wav") return "audio/wav";
+      if (ext === "ogg") return "audio/ogg";
+      if (ext === "m4a" || ext === "mp4") return "audio/mp4";
+      if (ext === "flac") return "audio/flac";
+      return "audio/mpeg";
+    }
+
+    function firstNameFrom(name) {
+      return String(name || "").trim().split(/\s+/).filter(Boolean)[0] || "";
+    }
+
     const params = new URLSearchParams(location.search);
     const token = params.get("t") || location.hash.replace("#", "");
 
@@ -54,18 +74,26 @@
     try {
       const { createClient } = window.supabase;
       const config = window.__SUPABASE_CONFIG__ || {};
+      if (!config.url || !config.anonKey) {
+        throw new Error("Missing Supabase config");
+      }
       const sb = createClient(config.url, config.anonKey);
       const { data, error } = await sb.rpc("get_preview_by_token", { p_token: token });
 
-      if (error || !data || data.length === 0) {
+      const rows = Array.isArray(data) ? data : (data ? [data] : []);
+      if (error || !rows.length) {
         card.innerHTML = logo + `<div class="status-pending"><h1>Preview not found</h1><p>Your link may have expired or the preview hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
         return;
       }
 
-      const row = data[0];
-      const firstName = (row.name || "").split(" ")[0].trim();
-      const pendingTitle = firstName ? `We're working on it, ${firstName}!` : "We're working on your preview!";
-      const readyTitle = firstName ? `Your preview is ready, ${firstName}!` : "Your preview is ready!";
+      const row = rows[0];
+      const firstName = firstNameFrom(row.name);
+      const pendingTitle = firstName
+        ? `We're working on it, ${escapeHtml(firstName)}!`
+        : "We're working on your preview!";
+      const readyTitle = firstName
+        ? `Your preview is ready, ${escapeHtml(firstName)}!`
+        : "Your preview is ready!";
 
       if (row.status === "pending" || !row.preview_path) {
         card.innerHTML = logo + `<div class="status-pending">
@@ -76,28 +104,93 @@
         return;
       }
 
-      // Preview is ready — get public URL
-      const { data: urlData } = sb.storage.from("previews").getPublicUrl(row.preview_path);
-      const previewUrl = urlData?.publicUrl;
+      // Resolve a playable URL (public first, then signed fallback)
+      let objectPath = String(row.preview_path || "").replace(/^\/+/, "");
+      // Legacy rows may have stored "previews/..." which is correct as the object key inside the previews bucket
+      let previewUrl = "";
+      const { data: publicData } = sb.storage.from("previews").getPublicUrl(objectPath);
+      previewUrl = publicData?.publicUrl || "";
+
+      // Prefer signed URL so private/misconfigured buckets still play
+      try {
+        const { data: signedData, error: signedErr } = await sb.storage
+          .from("previews")
+          .createSignedUrl(objectPath, 3600);
+        if (!signedErr && signedData?.signedUrl) {
+          previewUrl = signedData.signedUrl;
+        }
+      } catch (_) {
+        // keep public URL
+      }
+
+      if (!previewUrl) {
+        card.innerHTML = logo + `<div class="status-pending"><h1>${readyTitle}</h1><p class="error-msg">We marked this preview ready, but the audio file could not be loaded. Please email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
+        return;
+      }
+
+      const mime = mimeFromPath(objectPath);
 
       card.innerHTML = logo + `<div class="status-ready">
         <h1>${readyTitle}</h1>
         <p class="subtitle">Here's the first 30 seconds of what your track sounds like after mastering. Listen and let us know what you think.</p>
-        <audio id="preview-audio" controls preload="auto" src="${previewUrl}"></audio>
-        <p class="preview-note">Preview ends at 30 seconds. The full master is ready whenever you are.</p>
+        <audio id="preview-audio" controls playsinline preload="metadata" controlslist="nodownload" src="${previewUrl}"></audio>
+        <p id="audio-status" class="preview-note">Preview ends at 30 seconds. The full master is ready whenever you are.</p>
         <div class="cta-box">
           <p>Love what you hear? Book the full mix/master and get the complete file delivered to your dashboard.</p>
-          <a href="/mixing-mastering" class="btn">Get the full master →</a>
+          <a href="/mixing-mastering#submission-form" class="btn">Get the full master →</a>
         </div>
       </div>`;
 
-      // Enforce 30-second limit
       const audio = document.getElementById("preview-audio");
-      audio.addEventListener("timeupdate", () => {
-        if (audio.currentTime >= 30) { audio.pause(); audio.currentTime = 30; }
-      });
+      const statusEl = document.getElementById("audio-status");
+      let blobTried = false;
 
-    } catch(e) {
+      async function tryBlobFallback() {
+        if (blobTried) return false;
+        blobTried = true;
+        try {
+          const res = await fetch(previewUrl, { mode: "cors" });
+          if (!res.ok) throw new Error("fetch failed " + res.status);
+          const blob = await res.blob();
+          const objectUrl = URL.createObjectURL(blob.slice(0, blob.size, mime || blob.type || "audio/mpeg"));
+          audio.src = objectUrl;
+          audio.load();
+          return true;
+        } catch (err) {
+          console.error("Blob fallback failed", err);
+          return false;
+        }
+      }
+
+      function showAudioError() {
+        if (statusEl) {
+          statusEl.style.color = "#f87171";
+          statusEl.textContent = "Audio failed to load. Try another browser, or email hello@maxcren.com with this link.";
+        }
+      }
+
+      if (audio) {
+        audio.addEventListener("error", async () => {
+          const recovered = await tryBlobFallback();
+          if (!recovered) showAudioError();
+        });
+        audio.addEventListener("loadedmetadata", () => {
+          if (statusEl && audio.duration && isFinite(audio.duration)) {
+            statusEl.style.color = "";
+            statusEl.textContent = `Preview ready (${Math.min(30, Math.round(audio.duration))}s max). The full master is ready whenever you are.`;
+          }
+        });
+        audio.addEventListener("timeupdate", () => {
+          if (audio.currentTime >= 30) {
+            audio.pause();
+            audio.currentTime = 30;
+          }
+        });
+        // Kick load; if CSP blocked media-src previously, blob path may still work after deploy
+        audio.load();
+      }
+    } catch (e) {
+      console.error(e);
       card.innerHTML = logo + `<p class="error-msg">Something went wrong loading your preview. Try refreshing, or email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p>`;
     }
   })();
