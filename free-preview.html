@@ -95,7 +95,8 @@
         ? `Your preview is ready, ${escapeHtml(firstName)}!`
         : "Your preview is ready!";
 
-      if (row.status === "pending" || !row.preview_path) {
+      // Show the player whenever a file path exists (status may be processing or delivered)
+      if (!row.preview_path) {
         card.innerHTML = logo + `<div class="status-pending">
           <h1>${pendingTitle}</h1>
           <p>Your track is in the queue. You'll receive an email at the address you submitted when your 30-second preview is ready — usually within 1–2 business days.</p>

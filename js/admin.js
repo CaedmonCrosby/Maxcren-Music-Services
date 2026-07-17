@@ -492,6 +492,64 @@ async function openPreviewBucketFile(bucket, path, button) {
   }
 }
 
+/**
+ * Resolve the exact free-preview submission for a notification payload.
+ * Prefer access_token, then submission id, then pending-by-email (never steal another request).
+ */
+async function resolvePreviewSubmission(payload = {}) {
+  const token = String(payload.access_token || "").trim();
+  const id = String(payload.preview_submission_id || "").trim();
+  const email = String(payload.email || payload.user_email || "").trim().toLowerCase();
+  const cols = "id, access_token, email, name, track_path, preview_path, status, created_at";
+
+  if (token) {
+    const { data, error } = await supabase
+      .from("preview_submissions")
+      .select(cols)
+      .eq("access_token", token)
+      .maybeSingle();
+    if (error) throw error;
+    if (data) return data;
+  }
+
+  if (id) {
+    const { data, error } = await supabase
+      .from("preview_submissions")
+      .select(cols)
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw error;
+    if (data) return data;
+  }
+
+  if (email) {
+    // Prefer an undelivered row for this email (most common when admin is fulfilling a new request)
+    const { data: pending, error: pendingErr } = await supabase
+      .from("preview_submissions")
+      .select(cols)
+      .eq("email", email)
+      .in("status", ["pending", "processing"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (pendingErr) throw pendingErr;
+    if (pending) return pending;
+
+    const { data: latest, error: latestErr } = await supabase
+      .from("preview_submissions")
+      .select(cols)
+      .eq("email", email)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (latestErr) throw latestErr;
+    return latest || null;
+  }
+
+  return null;
+}
+
+/** Upload the 30s file only — does NOT email the client. */
 async function uploadDeliveredPreview(previewSubmissionId, file, button) {
   if (!previewSubmissionId || !file) throw new Error("Missing preview submission or file.");
   const idle = button?.textContent || "Upload 30s preview";
@@ -501,38 +559,55 @@ async function uploadDeliveredPreview(previewSubmissionId, file, button) {
   }
   try {
     const ext = (file.name.split(".").pop() || "mp3").toLowerCase();
-    // Store under delivered/… inside the public "previews" bucket (avoid double "previews/" confusion)
+    // Store under delivered/… inside the public "previews" bucket
     const path = `delivered/${previewSubmissionId}/preview.${ext}`;
     const { error: upErr } = await supabase.storage.from("previews").upload(path, file, {
       upsert: true,
       contentType: file.type || (ext === "wav" ? "audio/wav" : "audio/mpeg"),
     });
     if (upErr) throw upErr;
+    // "processing" = file ready on the client link, but ready-email not sent yet
     const { error: rowErr } = await supabase
       .from("preview_submissions")
-      .update({ preview_path: path, status: "delivered" })
+      .update({ preview_path: path, status: "processing" })
       .eq("id", previewSubmissionId);
     if (rowErr) throw rowErr;
 
-    // Email the client that their preview is ready
-    let emailNote = "";
-    try {
-      const { data: mailData, error: mailError } = await supabase.functions.invoke("notify-preview-ready", {
-        body: { preview_submission_id: previewSubmissionId },
-      });
-      if (mailError) {
-        emailNote = ` Upload saved, but ready-email failed: ${mailError.message || "unknown error"}.`;
-      } else if (mailData?.ok === false) {
-        emailNote = ` Upload saved, but ready-email failed: ${mailData.error || "unknown error"}.`;
-      } else {
-        emailNote = " Client emailed with their listen link.";
-      }
-    } catch (mailErr) {
-      emailNote = ` Upload saved, but ready-email failed: ${mailErr?.message || "unknown error"}.`;
-    }
-
-    setFeedback(`Delivered preview uploaded.${emailNote}`);
+    setFeedback("Preview uploaded. Client link works now — use “Email client” when you’re ready to notify them.");
     return path;
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = idle;
+    }
+  }
+}
+
+/** Confirm + send the ready email (does not re-upload). */
+async function emailPreviewReady(previewSubmissionId, button) {
+  if (!previewSubmissionId) throw new Error("Missing preview submission id.");
+  const idle = button?.textContent || "Email client";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Sending…";
+  }
+  try {
+    // Ensure status is delivered before/while notifying (function requires delivered)
+    const { error: statusErr } = await supabase
+      .from("preview_submissions")
+      .update({ status: "delivered" })
+      .eq("id", previewSubmissionId)
+      .not("preview_path", "is", null);
+    if (statusErr) throw statusErr;
+
+    const { data: mailData, error: mailError } = await supabase.functions.invoke("notify-preview-ready", {
+      body: { preview_submission_id: previewSubmissionId },
+    });
+    if (mailError) throw new Error(mailError.message || "Ready-email failed.");
+    if (mailData?.ok === false) throw new Error(mailData.error || "Ready-email failed.");
+
+    setFeedback(`Ready email sent to ${mailData.email || "client"}.`);
+    return mailData;
   } finally {
     if (button) {
       button.disabled = false;
@@ -635,12 +710,16 @@ function showNotificationDetails(item) {
   }).join("");
 
   const freePreviewActions = freePreview
-    ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download client track</button>
-        <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload 30s preview</button>
-        ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client link</a>` : ""}
-        <input type="file" id="notif-preview-file" accept="audio/*" hidden>
-        <span id="notif-preview-status" style="font-size:0.78rem;color:#64748b;"></span>
+    ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
+        <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the 30s file (client link becomes playable). 2) When it sounds right, confirm and email the client.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download client track</button>
+          <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload 30s preview</button>
+          <button type="button" id="notif-email-preview" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Email client</button>
+          ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client link</a>` : ""}
+          <input type="file" id="notif-preview-file" accept="audio/*" hidden>
+        </div>
+        <span id="notif-preview-status" style="display:block;margin-top:8px;font-size:0.78rem;color:#64748b;"></span>
       </div>`
     : "";
 
@@ -720,41 +799,61 @@ function showNotificationDetails(item) {
   if (freePreview) {
     const downloadBtn = box.querySelector("#notif-download-track");
     const uploadBtn = box.querySelector("#notif-upload-preview");
+    const emailBtn = box.querySelector("#notif-email-preview");
     const fileInput = box.querySelector("#notif-preview-file");
     const previewStatus = box.querySelector("#notif-preview-status");
+    const clientLinkEl = box.querySelector("#notif-client-link");
+
+    const applyResolvedRow = (row) => {
+      if (!row) return;
+      p.preview_submission_id = row.id;
+      p.access_token = row.access_token;
+      p.track_path = row.track_path || p.track_path;
+      p.preview_path = row.preview_path || "";
+      p.status = row.status || p.status;
+      p.email = row.email || p.email;
+      if (clientLinkEl && row.access_token) {
+        clientLinkEl.href = `/free-preview?t=${encodeURIComponent(row.access_token)}`;
+      }
+      if (previewStatus) {
+        const hasFile = Boolean(row.preview_path);
+        if (row.status === "delivered" && hasFile) {
+          previewStatus.style.color = "#34d399";
+          previewStatus.textContent = "Delivered — ready email already marked sent / completed.";
+        } else if (hasFile) {
+          previewStatus.style.color = "#fbbf24";
+          previewStatus.textContent = "Preview file on the client link. Email not sent yet — click “Email client” to confirm.";
+        } else {
+          previewStatus.style.color = "#64748b";
+          previewStatus.textContent = "No preview file yet. Upload a 30s file first.";
+        }
+      }
+      if (emailBtn) {
+        emailBtn.disabled = !row.preview_path;
+        emailBtn.style.opacity = row.preview_path ? "1" : "0.45";
+      }
+    };
+
+    // Load live row so status / buttons match the real submission for this token
+    resolvePreviewSubmission(p)
+      .then((row) => applyResolvedRow(row))
+      .catch((err) => {
+        if (previewStatus) {
+          previewStatus.style.color = "#f87171";
+          previewStatus.textContent = err.message || "Could not load submission.";
+        }
+      });
 
     downloadBtn?.addEventListener("click", async () => {
-      let path = trackPath;
-      // If notification payload is missing the path, load it from preview_submissions
-      if (!path && previewSubmissionId) {
-        const { data, error } = await supabase
-          .from("preview_submissions")
-          .select("track_path")
-          .eq("id", previewSubmissionId)
-          .maybeSingle();
-        if (error) {
-          setFeedback(error.message || "Unable to load preview submission.", { isError: true });
-          return;
-        }
-        path = data?.track_path || "";
-        if (path) p.track_path = path;
+      try {
+        const row = await resolvePreviewSubmission(p);
+        applyResolvedRow(row);
+        const path = String(row?.track_path || trackPath || "").trim();
+        if (!path) throw new Error("No client track path on this submission.");
+        await openPreviewBucketFile("preview-tracks", path, downloadBtn);
+      } catch (error) {
+        setFeedback(error.message || "Unable to download client track.", { isError: true });
       }
-      if (!path && p.email) {
-        const { data, error } = await supabase
-          .from("preview_submissions")
-          .select("track_path, id, access_token, preview_path, status")
-          .eq("email", String(p.email).toLowerCase())
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (!error && data) {
-          path = data.track_path || "";
-          if (data.id) p.preview_submission_id = data.id;
-          if (data.access_token) p.access_token = data.access_token;
-          if (data.preview_path) p.preview_path = data.preview_path;
-        }
-      }
-      await openPreviewBucketFile("preview-tracks", path, downloadBtn);
     });
 
     uploadBtn?.addEventListener("click", () => fileInput?.click());
@@ -762,24 +861,16 @@ function showNotificationDetails(item) {
       const file = fileInput.files?.[0];
       if (!file) return;
       try {
-        let submissionId = previewSubmissionId;
-        if (!submissionId && p.email) {
-          const { data } = await supabase
-            .from("preview_submissions")
-            .select("id")
-            .eq("email", String(p.email).toLowerCase())
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          submissionId = data?.id || "";
-        }
-        if (!submissionId) throw new Error("Could not find the free preview submission row.");
-        const path = await uploadDeliveredPreview(submissionId, file, uploadBtn);
+        const row = await resolvePreviewSubmission(p);
+        if (!row?.id) throw new Error("Could not find the free preview submission row for this notification.");
+        applyResolvedRow(row);
+        const path = await uploadDeliveredPreview(row.id, file, uploadBtn);
         p.preview_path = path;
-        p.status = "delivered";
+        p.status = "processing";
+        applyResolvedRow({ ...row, preview_path: path, status: "processing" });
         if (previewStatus) {
           previewStatus.style.color = "#34d399";
-          previewStatus.textContent = "Preview delivered.";
+          previewStatus.textContent = "Uploaded. Open client link to listen, then “Email client” when ready.";
         }
       } catch (error) {
         if (previewStatus) {
@@ -789,6 +880,34 @@ function showNotificationDetails(item) {
         setFeedback(error.message || "Unable to upload delivered preview.", { isError: true });
       } finally {
         fileInput.value = "";
+      }
+    });
+
+    emailBtn?.addEventListener("click", async () => {
+      try {
+        const row = await resolvePreviewSubmission(p);
+        applyResolvedRow(row);
+        if (!row?.id) throw new Error("Could not find the free preview submission row.");
+        if (!row.preview_path) throw new Error("Upload a 30s preview first, then email the client.");
+
+        const to = String(row.email || p.email || "").trim() || "the client";
+        const ok = window.confirm(
+          `Send the “preview is ready” email to ${to}?\n\nThey will get their listen link. Only send when the audio sounds right.`
+        );
+        if (!ok) return;
+
+        await emailPreviewReady(row.id, emailBtn);
+        applyResolvedRow({ ...row, status: "delivered" });
+        if (previewStatus) {
+          previewStatus.style.color = "#34d399";
+          previewStatus.textContent = `Ready email sent to ${to}.`;
+        }
+      } catch (error) {
+        if (previewStatus) {
+          previewStatus.style.color = "#f87171";
+          previewStatus.textContent = error.message || "Email failed.";
+        }
+        setFeedback(error.message || "Unable to email client.", { isError: true });
       }
     });
   }
@@ -911,26 +1030,21 @@ function renderNotifications(items) {
         dlBtn.style.color = "#c4b5fd";
         dlBtn.title = "Download client source track";
         dlBtn.addEventListener("click", async () => {
-          let path = String(item.payload?.track_path || "").trim();
-          if (!path) {
-            const email = String(item.payload?.email || "").toLowerCase();
-            if (email) {
-              const { data } = await supabase
-                .from("preview_submissions")
-                .select("track_path, id, access_token")
-                .eq("email", email)
-                .order("created_at", { ascending: false })
-                .limit(1)
-                .maybeSingle();
-              path = data?.track_path || "";
-              if (data && item.payload) {
-                item.payload.track_path = data.track_path;
-                item.payload.preview_submission_id = data.id;
-                item.payload.access_token = data.access_token;
-              }
+          try {
+            const row = await resolvePreviewSubmission(item.payload || {});
+            if (row && item.payload) {
+              item.payload.track_path = row.track_path;
+              item.payload.preview_submission_id = row.id;
+              item.payload.access_token = row.access_token;
+              item.payload.preview_path = row.preview_path;
+              item.payload.status = row.status;
             }
+            const path = String(row?.track_path || item.payload?.track_path || "").trim();
+            if (!path) throw new Error("No client track path on this submission.");
+            await openPreviewBucketFile("preview-tracks", path, dlBtn);
+          } catch (error) {
+            setFeedback(error.message || "Unable to download client track.", { isError: true });
           }
-          await openPreviewBucketFile("preview-tracks", path, dlBtn);
         });
         actionCell.appendChild(dlBtn);
       }
