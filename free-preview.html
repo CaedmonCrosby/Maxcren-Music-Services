@@ -10,21 +10,28 @@
     :root { --bg:#0f0f0f; --text:#e2e8f0; --muted:#94a3b8; --accent-red:#ff2d55; --accent-green:#00ff9d; --border:rgba(255,255,255,0.1); }
     *{box-sizing:border-box;margin:0;padding:0}
     body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
-    .card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:18px;padding:2.5rem 2rem;max-width:520px;width:100%;text-align:center;}
+    .card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:18px;padding:2.5rem 2rem;max-width:560px;width:100%;text-align:center;}
     .logo{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:2rem;letter-spacing:-0.3px;}
     .status-pending{padding:2rem 0;}
     .status-pending h1,.status-ready h1{font-size:1.4rem;margin-bottom:0.75rem;color:#fff;}
     .status-pending p,.status-ready .subtitle{color:var(--muted);line-height:1.6;font-size:0.95rem;}
     .status-ready .subtitle{margin-bottom:1.5rem;}
     audio{width:100%;border-radius:10px;margin:0.75rem 0;accent-color:var(--accent-red);}
-    .preview-note{font-size:0.78rem;color:var(--muted);margin-bottom:1.5rem;}
-    .cta-box{background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-top:1.25rem;}
+    .preview-note{font-size:0.78rem;color:var(--muted);margin-bottom:1.25rem;}
+    .cta-box{background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-top:1rem;text-align:left;}
     .cta-box p{font-size:0.9rem;color:var(--text);margin-bottom:0.85rem;line-height:1.5;}
-    .btn{display:inline-block;padding:0.7rem 1.6rem;background:var(--accent-red);color:#fff;text-decoration:none;border-radius:999px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;}
+    .cta-box label{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.84rem;color:var(--muted);line-height:1.45;margin:0.75rem 0 1rem;cursor:pointer;}
+    .cta-box input[type=checkbox]{margin-top:0.2rem;accent-color:var(--accent-red);}
+    .btn-row{display:flex;flex-wrap:wrap;gap:0.6rem;}
+    .btn{display:inline-block;padding:0.7rem 1.25rem;background:var(--accent-red);color:#fff;text-decoration:none;border:none;border-radius:999px;font-weight:700;font-size:0.92rem;cursor:pointer;transition:opacity 0.2s;font-family:inherit;}
     .btn:hover{opacity:0.88;}
+    .btn:disabled{opacity:0.45;cursor:not-allowed;}
+    .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;}
     .error-msg{color:#f87171;font-size:0.9rem;margin-top:1rem;}
+    .ok-msg{color:#6ee7b7;font-size:0.88rem;margin-top:0.75rem;}
     .spinner{display:inline-block;width:28px;height:28px;border:3px solid rgba(255,255,255,0.15);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;margin-bottom:1rem;}
     @keyframes spin{to{transform:rotate(360deg)}}
+    .warn-box{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:10px;padding:0.85rem 1rem;font-size:0.82rem;color:#fde68a;line-height:1.45;margin-bottom:0.85rem;}
   </style>
 </head>
 <body>
@@ -40,6 +47,7 @@
   (async function() {
     const card = document.getElementById("card");
     const logo = card.querySelector(".logo").outerHTML;
+    const PREVIEW_WINDOW = 30;
 
     function escapeHtml(value) {
       return String(value || "")
@@ -63,8 +71,13 @@
       return String(name || "").trim().split(/\s+/).filter(Boolean)[0] || "";
     }
 
+    function authNextUrl() {
+      return "/auth?next=" + encodeURIComponent(location.pathname + location.search);
+    }
+
     const params = new URLSearchParams(location.search);
     const token = params.get("t") || location.hash.replace("#", "");
+    const preferredPlan = params.get("plan") === "mix" ? "Mix and Master" : "Master Only";
 
     if (!token) {
       card.innerHTML = logo + `<div class="status-pending"><h1>No preview found</h1><p>The link you followed is invalid or has expired. Please contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a> if you think this is an error.</p></div>`;
@@ -74,12 +87,10 @@
     try {
       const { createClient } = window.supabase;
       const config = window.__SUPABASE_CONFIG__ || {};
-      if (!config.url || !config.anonKey) {
-        throw new Error("Missing Supabase config");
-      }
+      if (!config.url || !config.anonKey) throw new Error("Missing Supabase config");
       const sb = createClient(config.url, config.anonKey);
-      const { data, error } = await sb.rpc("get_preview_by_token", { p_token: token });
 
+      const { data, error } = await sb.rpc("get_preview_by_token", { p_token: token });
       const rows = Array.isArray(data) ? data : (data ? [data] : []);
       if (error || !rows.length) {
         card.innerHTML = logo + `<div class="status-pending"><h1>Preview not found</h1><p>Your link may have expired or the preview hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
@@ -95,100 +106,260 @@
         ? `Your preview is ready, ${escapeHtml(firstName)}!`
         : "Your preview is ready!";
 
-      // Show the player whenever a file path exists (status may be processing or delivered)
+      // Queue state — no auth required
       if (!row.preview_path) {
         card.innerHTML = logo + `<div class="status-pending">
           <h1>${pendingTitle}</h1>
-          <p>Your track is in the queue. You'll receive an email at the address you submitted when your 30-second preview is ready — usually within 1–2 business days.</p>
+          <p>Your track is in the queue. You'll receive an email when your 30-second preview is ready — usually within 1–2 business days.</p>
           <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Questions? <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a></p>
         </div>`;
         return;
       }
 
-      // Resolve a playable URL (public first, then signed fallback)
+      // Finished preview — require signed-in owner (matching email)
+      const { data: sessionData } = await sb.auth.getSession();
+      let user = sessionData?.session?.user || null;
+
+      if (!user) {
+        card.innerHTML = logo + `<div class="status-pending">
+          <h1>Sign in to listen</h1>
+          <p>Your preview is ready. Sign in with <strong style="color:#fff;">${escapeHtml(row.email)}</strong> to listen securely.</p>
+          <p style="margin:1.25rem 0 0;"><a class="btn" href="${authNextUrl()}">Sign in to listen →</a></p>
+        </div>`;
+        return;
+      }
+
+      const sessionEmail = String(user.email || "").trim().toLowerCase();
+      const ownerEmail = String(row.email || "").trim().toLowerCase();
+      if (!sessionEmail || sessionEmail !== ownerEmail) {
+        card.innerHTML = logo + `<div class="status-pending">
+          <h1>Wrong account</h1>
+          <p>This preview belongs to <strong style="color:#fff;">${escapeHtml(row.email)}</strong>. You're signed in as ${escapeHtml(user.email || "another account")}.</p>
+          <p style="margin:1.25rem 0 0;"><a class="btn" href="${authNextUrl()}">Switch account →</a></p>
+        </div>`;
+        return;
+      }
+
+      // Claim ownership (sets user_id if empty)
+      try {
+        await sb.rpc("claim_preview_by_token", { p_token: token });
+      } catch (_) { /* non-fatal */ }
+
       let objectPath = String(row.preview_path || "").replace(/^\/+/, "");
-      // Legacy rows may have stored "previews/..." which is correct as the object key inside the previews bucket
       let previewUrl = "";
       const { data: publicData } = sb.storage.from("previews").getPublicUrl(objectPath);
       previewUrl = publicData?.publicUrl || "";
-
-      // Prefer signed URL so private/misconfigured buckets still play
       try {
         const { data: signedData, error: signedErr } = await sb.storage
           .from("previews")
           .createSignedUrl(objectPath, 3600);
-        if (!signedErr && signedData?.signedUrl) {
-          previewUrl = signedData.signedUrl;
-        }
-      } catch (_) {
-        // keep public URL
-      }
+        if (!signedErr && signedData?.signedUrl) previewUrl = signedData.signedUrl;
+      } catch (_) {}
 
       if (!previewUrl) {
-        card.innerHTML = logo + `<div class="status-pending"><h1>${readyTitle}</h1><p class="error-msg">We marked this preview ready, but the audio file could not be loaded. Please email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
+        card.innerHTML = logo + `<div class="status-pending"><h1>${readyTitle}</h1><p class="error-msg">We marked this preview ready, but the audio file could not be loaded. Email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
         return;
       }
 
-      const mime = mimeFromPath(objectPath);
+      const startSec = Math.max(0, Number(row.preview_start_seconds) || 0);
+      const shortSource = row.track_duration_seconds != null && Number(row.track_duration_seconds) > 0 && Number(row.track_duration_seconds) <= PREVIEW_WINDOW + 2;
+      const alreadyFullAttested = row.source_is_full_track === true;
 
       card.innerHTML = logo + `<div class="status-ready">
         <h1>${readyTitle}</h1>
-        <p class="subtitle">Here's the first 30 seconds of what your track sounds like after mastering. Listen and let us know what you think.</p>
-        <audio id="preview-audio" controls playsinline preload="metadata" controlslist="nodownload" src="${previewUrl}"></audio>
-        <p id="audio-status" class="preview-note">Preview ends at 30 seconds. The full master is ready whenever you are.</p>
+        <p class="subtitle">Here's a 30-second window of your mastered preview. This is how the finish can feel on your record.</p>
+        <audio id="preview-audio" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" src="${previewUrl}"></audio>
+        <p id="audio-status" class="preview-note">30-second preview window. Playback stops at the end — it won't restart automatically.</p>
         <div class="cta-box">
-          <p>Love what you hear? Book the full mix/master and get the complete file delivered to your dashboard.</p>
-          <a href="/mixing-mastering#submission-form" class="btn">Get the full master →</a>
+          <p style="font-weight:700;color:#fff;margin-bottom:0.4rem;">Love it? Unlock the full master here.</p>
+          <p style="margin-bottom:0.65rem;">Pay once and we deliver the complete mastered file to your dashboard. No re-upload if this is already your full song.</p>
+          ${shortSource || !alreadyFullAttested ? `<div class="warn-box">Protect yourself: only pay if the file you sent for free preview is the <strong>entire song</strong>, not a short demo clip. Masters are priced for a full track.</div>` : ""}
+          <label>
+            <input type="checkbox" id="full-track-attest" ${alreadyFullAttested ? "checked" : ""}>
+            <span>I confirm I uploaded my <strong>full song</strong> for this free preview (not just a 30s snippet). I understand payment is for mastering that complete track.</span>
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn" id="buy-master" data-plan="Master Only">Unlock full master — $49</button>
+            <button type="button" class="btn btn-secondary" id="buy-mix" data-plan="Mix and Master">Mix + master — $99</button>
+          </div>
+          <p id="checkout-status" class="preview-note" style="margin:0.85rem 0 0;"></p>
         </div>
       </div>`;
 
       const audio = document.getElementById("preview-audio");
       const statusEl = document.getElementById("audio-status");
-      let blobTried = false;
+      const attestEl = document.getElementById("full-track-attest");
+      const checkoutStatus = document.getElementById("checkout-status");
+      let endSec = startSec + PREVIEW_WINDOW;
+      let hitEnd = false;
+      let seeking = false;
 
-      async function tryBlobFallback() {
-        if (blobTried) return false;
-        blobTried = true;
-        try {
-          const res = await fetch(previewUrl, { mode: "cors" });
-          if (!res.ok) throw new Error("fetch failed " + res.status);
-          const blob = await res.blob();
-          const objectUrl = URL.createObjectURL(blob.slice(0, blob.size, mime || blob.type || "audio/mpeg"));
-          audio.src = objectUrl;
-          audio.load();
-          return true;
-        } catch (err) {
-          console.error("Blob fallback failed", err);
-          return false;
-        }
-      }
-
-      function showAudioError() {
+      function syncWindowFromDuration() {
+        if (!audio.duration || !isFinite(audio.duration)) return;
+        endSec = Math.min(audio.duration, startSec + PREVIEW_WINDOW);
         if (statusEl) {
-          statusEl.style.color = "#f87171";
-          statusEl.textContent = "Audio failed to load. Try another browser, or email hello@maxcren.com with this link.";
+          statusEl.style.color = "";
+          statusEl.textContent = `Preview window ${Math.round(startSec)}s–${Math.round(endSec)}s (${Math.max(1, Math.round(endSec - startSec))}s). Stops at the end — press play again to re-listen.`;
         }
       }
 
       if (audio) {
-        audio.addEventListener("error", async () => {
-          const recovered = await tryBlobFallback();
-          if (!recovered) showAudioError();
-        });
         audio.addEventListener("loadedmetadata", () => {
-          if (statusEl && audio.duration && isFinite(audio.duration)) {
-            statusEl.style.color = "";
-            statusEl.textContent = `Preview ready (${Math.min(30, Math.round(audio.duration))}s max). The full master is ready whenever you are.`;
+          syncWindowFromDuration();
+          if (startSec > 0 && startSec < (audio.duration || Infinity)) {
+            seeking = true;
+            audio.currentTime = startSec;
+            seeking = false;
           }
         });
+
+        audio.addEventListener("seeking", () => {
+          if (seeking || !audio.duration) return;
+          // Keep scrubbing inside the allowed window
+          if (audio.currentTime < startSec) {
+            seeking = true;
+            audio.currentTime = startSec;
+            seeking = false;
+          } else if (audio.currentTime > endSec) {
+            seeking = true;
+            audio.currentTime = Math.max(startSec, endSec - 0.05);
+            seeking = false;
+          }
+        });
+
         audio.addEventListener("timeupdate", () => {
-          if (audio.currentTime >= 30) {
+          if (seeking || hitEnd) return;
+          if (audio.currentTime >= endSec - 0.03) {
+            hitEnd = true;
             audio.pause();
-            audio.currentTime = 30;
+            seeking = true;
+            // Stay parked at end of window — do NOT jump to 0
+            audio.currentTime = Math.max(startSec, endSec - 0.05);
+            seeking = false;
+            if (statusEl) {
+              statusEl.style.color = "#fbbf24";
+              statusEl.textContent = "Preview ended. Press play to hear the 30s window again, or unlock the full master below.";
+            }
           }
         });
-        // Kick load; if CSP blocked media-src previously, blob path may still work after deploy
+
+        audio.addEventListener("play", () => {
+          // Only reset to window start if we already finished the window
+          if (hitEnd || audio.currentTime >= endSec - 0.1 || audio.currentTime < startSec) {
+            seeking = true;
+            audio.currentTime = startSec;
+            seeking = false;
+            hitEnd = false;
+            if (statusEl) {
+              statusEl.style.color = "";
+              statusEl.textContent = `Playing preview window (${Math.round(startSec)}s–${Math.round(endSec)}s).`;
+            }
+          }
+        });
+
+        audio.addEventListener("ended", () => {
+          // Native ended (short files) — don't loop
+          hitEnd = true;
+          audio.pause();
+          if (statusEl) {
+            statusEl.style.color = "#fbbf24";
+            statusEl.textContent = "Preview ended. Press play to re-listen, or unlock the full master below.";
+          }
+        });
+
         audio.load();
+      }
+
+      async function startCheckout(plan) {
+        if (!attestEl?.checked) {
+          if (checkoutStatus) {
+            checkoutStatus.style.color = "#f87171";
+            checkoutStatus.textContent = "Check the full-song confirmation before paying. This protects you if only a partial clip was uploaded.";
+          }
+          return;
+        }
+        const btnMaster = document.getElementById("buy-master");
+        const btnMix = document.getElementById("buy-mix");
+        [btnMaster, btnMix].forEach((b) => { if (b) b.disabled = true; });
+        if (checkoutStatus) {
+          checkoutStatus.style.color = "#94a3b8";
+          checkoutStatus.textContent = "Creating your order…";
+        }
+
+        try {
+          // Persist attestation
+          await sb.from("preview_submissions").update({
+            source_is_full_track: true,
+            user_id: user.id,
+          }).eq("id", row.id);
+
+          const title = firstName
+            ? `Full master from free preview (${firstName})`
+            : "Full master from free preview";
+          const description = [
+            "Created from free 30s preview checkout.",
+            `preview_submission_id: ${row.id}`,
+            `access_token: ${row.access_token}`,
+            `source_track_bucket: preview-tracks`,
+            `source_track_path: ${row.track_path || ""}`,
+            `preview_path: ${row.preview_path || ""}`,
+            `full_track_attested: true`,
+            `plan: ${plan}`,
+          ].join("\n");
+
+          const { data: created, error: createErr } = await sb.functions.invoke("create-service-request", {
+            body: {
+              title,
+              category: "mixing",
+              description,
+              notify_by_email: true,
+              status: "pending_payment",
+              attachment_paths: row.track_path ? [`preview-tracks/${row.track_path}`] : [],
+              payment_plan_code: plan === "Mix and Master" ? "mix_master" : "master_only",
+              payment_amount_cents: plan === "Mix and Master" ? 9900 : 4900,
+              payment_currency: "usd",
+              contact_email: row.email,
+            },
+          });
+          if (createErr) throw new Error(createErr.message || "Could not create order.");
+          if (created?.error) throw new Error(created.error);
+          const requestId = created?.request?.id || created?.id;
+          if (!requestId) throw new Error("Order created but no request id returned.");
+
+          await sb.from("preview_submissions").update({
+            service_request_id: requestId,
+            source_is_full_track: true,
+          }).eq("id", row.id);
+
+          const { data: checkout, error: payErr } = await sb.functions.invoke("create-mixing-checkout", {
+            body: { request_id: Number(requestId), plan, bundle: false },
+          });
+          if (payErr) throw new Error(payErr.message || "Checkout failed.");
+          if (checkout?.error) throw new Error(checkout.error);
+          const url = checkout?.url || checkout?.session_url || checkout?.checkout_url;
+          if (!url) {
+            // Fallback: payment page for this request
+            location.href = `/payment?request_id=${encodeURIComponent(requestId)}&plan=${encodeURIComponent(plan)}`;
+            return;
+          }
+          location.href = url;
+        } catch (err) {
+          console.error(err);
+          if (checkoutStatus) {
+            checkoutStatus.style.color = "#f87171";
+            checkoutStatus.textContent = err.message || "Checkout failed. Try again or email hello@maxcren.com.";
+          }
+          [btnMaster, btnMix].forEach((b) => { if (b) b.disabled = false; });
+        }
+      }
+
+      document.getElementById("buy-master")?.addEventListener("click", () => startCheckout("Master Only"));
+      document.getElementById("buy-mix")?.addEventListener("click", () => startCheckout("Mix and Master"));
+
+      // Deep-link plan preference from emails
+      if (preferredPlan === "Mix and Master" && params.get("checkout") === "1") {
+        // wait for user attestation — just focus CTA
+        attestEl?.focus();
       }
     } catch (e) {
       console.error(e);

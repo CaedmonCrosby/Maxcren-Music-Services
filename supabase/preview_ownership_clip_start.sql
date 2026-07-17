@@ -1,0 +1,2 @@
+-- Free preview ownership, clip start, full-track attestation (applied via MCP)
+-- See also claim_preview_by_token + get_preview_by_token updates in Supabase.

@@ -145,6 +145,7 @@ Deno.serve(async (request) => {
 
     const firstName = String(row.name || "").trim().split(/\s+/).filter(Boolean)[0] || "";
     const previewLink = `${siteUrl}/free-preview?t=${encodeURIComponent(row.access_token)}`;
+    const masterLink = `${previewLink}&plan=master&checkout=1`;
     const greeting = firstName
       ? `Your preview is ready, ${escapeHtml(firstName)}!`
       : "Your preview is ready!";
@@ -157,18 +158,20 @@ Deno.serve(async (request) => {
         <img src="${escapeHtml(brandedImageUrl)}" alt="Maxcren" style="width:100%;border-radius:10px;margin-bottom:20px;">
         <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">${greeting}</h1>
         <p style="color:#94a3b8;line-height:1.6;margin-bottom:16px;">
-          Your 30-second master preview is ready. Open the link below to listen — no account required.
+          Your 30-second master preview is ready. Sign in with this email address to listen securely, then unlock the full master in one step if you love it.
         </p>
-        <p style="margin:0 0 20px;">
+        <p style="margin:0 0 12px;">
           <a href="${escapeHtml(previewLink)}" style="display:inline-block;padding:12px 20px;background:#ff2d55;color:#fff;text-decoration:none;border-radius:999px;font-weight:700;">
             Listen to your preview
           </a>
         </p>
-        <p style="color:#94a3b8;line-height:1.6;margin-bottom:12px;font-size:0.92rem;">
-          Like what you hear? Book the full master for <strong style="color:#fff;">$49</strong> or mix + master for <strong style="color:#fff;">$99</strong>.
-        </p>
         <p style="margin:0 0 16px;">
-          <a href="${escapeHtml(siteUrl)}/mixing-mastering#submission-form" style="color:#60a5fa;">Get the full master →</a>
+          <a href="${escapeHtml(masterLink)}" style="display:inline-block;padding:12px 20px;background:transparent;color:#fff;text-decoration:none;border-radius:999px;font-weight:700;border:1px solid rgba(255,255,255,0.25);">
+            Unlock full master — $49
+          </a>
+        </p>
+        <p style="color:#94a3b8;line-height:1.6;margin-bottom:12px;font-size:0.92rem;">
+          Checkout only if you uploaded your <strong style="color:#fff;">entire song</strong> for the free preview (not a short clip). Mix + master is also available from the same page for $99.
         </p>
         <p style="font-size:0.82rem;color:#64748b;">Questions? Contact hello@maxcren.com.</p>
       </div>

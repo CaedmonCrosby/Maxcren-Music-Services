@@ -1163,6 +1163,53 @@
       font-size: 1rem;
       margin-bottom: 0.3rem;
     }
+    .help-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin-left: 0.35rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      vertical-align: middle;
+      cursor: help;
+      position: relative;
+      top: -1px;
+      background: rgba(255,255,255,0.06);
+    }
+    .help-tip:hover,
+    .help-tip:focus {
+      color: #fff;
+      border-color: rgba(255,45,85,0.7);
+      background: rgba(255,45,85,0.18);
+      outline: none;
+    }
+    .help-tip:hover::after,
+    .help-tip:focus::after {
+      content: attr(title);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      width: min(280px, 70vw);
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.45;
+      text-align: left;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      z-index: 20;
+      white-space: normal;
+      pointer-events: none;
+    }
     .intake-plan-price {
       color: var(--accent-green);
       font-size: 1.5rem;
@@ -2397,12 +2444,12 @@
 
             <div class="intake-plan-grid">
               <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="1" data-plan-card="master-only">
-                <strong>Master Only</strong>
+                <strong>Master Only <span class="help-tip" tabindex="0" role="img" aria-label="What is mastering?" title="Mastering is the final polish on an already-balanced mix: loudness, width, tone, and translation across speakers/streaming. Choose this when the song already sounds finished and only needs release polish." onclick="event.stopPropagation(); event.preventDefault();">?</span></strong>
                 <div class="intake-plan-price">$49</div>
                 <span>For final mixes that only need release mastering.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="1" data-plan-card="mix-and-master">
-                <strong>Mix and Master</strong>
+                <strong>Mix and Master <span class="help-tip" tabindex="0" role="img" aria-label="What is mixing vs mastering?" title="Mixing balances individual instruments/vocals (levels, EQ, space, punch). Mastering is the final release polish after the mix. Choose Mix and Master if balance, vocals, low end, or width still need work before polish." onclick="event.stopPropagation(); event.preventDefault();">?</span></strong>
                 <div class="intake-plan-price">$99</div>
                 <span>For songs that still need balance work before mastering.</span>
               </button>

@@ -550,7 +550,7 @@ async function resolvePreviewSubmission(payload = {}) {
 }
 
 /** Upload the 30s file only — does NOT email the client. */
-async function uploadDeliveredPreview(previewSubmissionId, file, button) {
+async function uploadDeliveredPreview(previewSubmissionId, file, button, { startSeconds = 0 } = {}) {
   if (!previewSubmissionId || !file) throw new Error("Missing preview submission or file.");
   const idle = button?.textContent || "Upload 30s preview";
   if (button) {
@@ -566,14 +566,15 @@ async function uploadDeliveredPreview(previewSubmissionId, file, button) {
       contentType: file.type || (ext === "wav" ? "audio/wav" : "audio/mpeg"),
     });
     if (upErr) throw upErr;
+    const start = Math.max(0, Number(startSeconds) || 0);
     // "processing" = file ready on the client link, but ready-email not sent yet
     const { error: rowErr } = await supabase
       .from("preview_submissions")
-      .update({ preview_path: path, status: "processing" })
+      .update({ preview_path: path, status: "processing", preview_start_seconds: start })
       .eq("id", previewSubmissionId);
     if (rowErr) throw rowErr;
 
-    setFeedback("Preview uploaded. Client link works now — use “Email client” when you’re ready to notify them.");
+    setFeedback("Preview uploaded. Client link works now — set the best 30s start if needed, then “Email client”.");
     return path;
   } finally {
     if (button) {
@@ -581,6 +582,87 @@ async function uploadDeliveredPreview(previewSubmissionId, file, button) {
       button.textContent = idle;
     }
   }
+}
+
+async function savePreviewClipStart(previewSubmissionId, startSeconds) {
+  const start = Math.max(0, Number(startSeconds) || 0);
+  const { error } = await supabase
+    .from("preview_submissions")
+    .update({ preview_start_seconds: start })
+    .eq("id", previewSubmissionId);
+  if (error) throw error;
+  return start;
+}
+
+/** Map free-preview rows into the Manage Requests table shape */
+function mapPreviewSubmissionToRequestRow(row) {
+  const statusMap = {
+    pending: "pending_approval",
+    processing: "active",
+    delivered: "completed",
+    cancelled: "cancelled",
+  };
+  return {
+    id: `fp-${row.id}`,
+    _free_preview: true,
+    _preview_row: row,
+    user_id: row.user_id || null,
+    user_email: row.email || null,
+    title: row.name ? `Free 30s preview — ${row.name}` : "Free 30s preview",
+    category: "mastering",
+    description: [
+      row.client_notes || "",
+      `email: ${row.email || ""}`,
+      `access_token: ${row.access_token || ""}`,
+      `preview_submission_id: ${row.id}`,
+      `track_path: ${row.track_path || ""}`,
+      `preview_path: ${row.preview_path || ""}`,
+      `preview_start_seconds: ${row.preview_start_seconds ?? 0}`,
+    ].filter(Boolean).join("\n"),
+    status: statusMap[row.status] || "pending_approval",
+    notify_by_email: true,
+    current_checkpoint: row.status === "delivered" ? 3 : row.status === "processing" ? 1 : 0,
+    created_at: row.created_at,
+    preview_path: row.preview_path || null,
+    attachment_paths: row.track_path ? [row.track_path] : [],
+    deliverable_paths: [],
+  };
+}
+
+async function fetchFreePreviewRequests() {
+  const { data, error } = await supabase
+    .from("preview_submissions")
+    .select("id, access_token, email, name, client_notes, track_path, preview_path, status, created_at, updated_at, user_id, preview_start_seconds, source_is_full_track, track_duration_seconds, service_request_id")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data || []).map(mapPreviewSubmissionToRequestRow);
+}
+
+function openFreePreviewFromRequest(item) {
+  const row = item?._preview_row || {};
+  const synthetic = {
+    id: null,
+    channel: "feedback",
+    delivery_status: row.status || "pending",
+    sent_at: row.created_at,
+    admin_note: "",
+    payload: {
+      kind: "free_preview",
+      type: "free_preview",
+      message: `Free preview request from ${row.name || row.email || "client"}`,
+      email: row.email,
+      name: row.name,
+      notes: row.client_notes,
+      track_path: row.track_path,
+      preview_path: row.preview_path,
+      preview_submission_id: row.id,
+      access_token: row.access_token,
+      status: row.status,
+      preview_start_seconds: row.preview_start_seconds ?? 0,
+    },
+  };
+  showNotificationDetails(synthetic);
 }
 
 /** Confirm + send the ready email (does not re-upload). */
@@ -711,13 +793,21 @@ function showNotificationDetails(item) {
 
   const freePreviewActions = freePreview
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
-        <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the 30s file (client link becomes playable). 2) When it sounds right, confirm and email the client.</p>
+        <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the mastered file. 2) Optionally pick where the client’s 30s window starts. 3) Listen, then email the client when ready.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download client track</button>
-          <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload 30s preview</button>
+          <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload preview audio</button>
           <button type="button" id="notif-email-preview" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Email client</button>
           ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client link</a>` : ""}
           <input type="file" id="notif-preview-file" accept="audio/*" hidden>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
+          <label style="font-size:0.78rem;color:#94a3b8;display:flex;align-items:center;gap:6px;">
+            Best 30s starts at
+            <input type="number" id="notif-clip-start" min="0" step="0.1" value="${Number(p.preview_start_seconds) || 0}" style="width:5.5rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#e2e8f0;padding:5px 8px;font-size:0.82rem;">
+            sec
+          </label>
+          <button type="button" id="notif-save-clip-start" style="background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save clip start</button>
         </div>
         <span id="notif-preview-status" style="display:block;margin-top:8px;font-size:0.78rem;color:#64748b;"></span>
       </div>`
@@ -803,6 +893,8 @@ function showNotificationDetails(item) {
     const fileInput = box.querySelector("#notif-preview-file");
     const previewStatus = box.querySelector("#notif-preview-status");
     const clientLinkEl = box.querySelector("#notif-client-link");
+    const clipStartInput = box.querySelector("#notif-clip-start");
+    const saveClipBtn = box.querySelector("#notif-save-clip-start");
 
     const applyResolvedRow = (row) => {
       if (!row) return;
@@ -864,13 +956,15 @@ function showNotificationDetails(item) {
         const row = await resolvePreviewSubmission(p);
         if (!row?.id) throw new Error("Could not find the free preview submission row for this notification.");
         applyResolvedRow(row);
-        const path = await uploadDeliveredPreview(row.id, file, uploadBtn);
+        const startSeconds = Number(clipStartInput?.value || 0) || 0;
+        const path = await uploadDeliveredPreview(row.id, file, uploadBtn, { startSeconds });
         p.preview_path = path;
         p.status = "processing";
-        applyResolvedRow({ ...row, preview_path: path, status: "processing" });
+        p.preview_start_seconds = startSeconds;
+        applyResolvedRow({ ...row, preview_path: path, status: "processing", preview_start_seconds: startSeconds });
         if (previewStatus) {
           previewStatus.style.color = "#34d399";
-          previewStatus.textContent = "Uploaded. Open client link to listen, then “Email client” when ready.";
+          previewStatus.textContent = `Uploaded (window from ${startSeconds}s). Listen, adjust clip start if needed, then email.`;
         }
       } catch (error) {
         if (previewStatus) {
@@ -880,6 +974,26 @@ function showNotificationDetails(item) {
         setFeedback(error.message || "Unable to upload delivered preview.", { isError: true });
       } finally {
         fileInput.value = "";
+      }
+    });
+
+    saveClipBtn?.addEventListener("click", async () => {
+      try {
+        const row = await resolvePreviewSubmission(p);
+        if (!row?.id) throw new Error("Could not find the free preview submission row.");
+        const start = await savePreviewClipStart(row.id, clipStartInput?.value);
+        p.preview_start_seconds = start;
+        if (previewStatus) {
+          previewStatus.style.color = "#34d399";
+          previewStatus.textContent = `Client will hear from ${start}s for up to 30 seconds.`;
+        }
+        setFeedback(`Clip start saved at ${start}s.`);
+      } catch (error) {
+        if (previewStatus) {
+          previewStatus.style.color = "#f87171";
+          previewStatus.textContent = error.message || "Could not save clip start.";
+        }
+        setFeedback(error.message || "Could not save clip start.", { isError: true });
       }
     });
 
@@ -1022,32 +1136,7 @@ function renderNotifications(items) {
         detailsBtn.addEventListener("click", () => showNotificationDetails(item));
         actionCell.appendChild(detailsBtn);
       }
-      if (freePreview) {
-        const dlBtn = document.createElement("button");
-        dlBtn.type = "button";
-        dlBtn.className = "text-button";
-        dlBtn.textContent = "Track";
-        dlBtn.style.color = "#c4b5fd";
-        dlBtn.title = "Download client source track";
-        dlBtn.addEventListener("click", async () => {
-          try {
-            const row = await resolvePreviewSubmission(item.payload || {});
-            if (row && item.payload) {
-              item.payload.track_path = row.track_path;
-              item.payload.preview_submission_id = row.id;
-              item.payload.access_token = row.access_token;
-              item.payload.preview_path = row.preview_path;
-              item.payload.status = row.status;
-            }
-            const path = String(row?.track_path || item.payload?.track_path || "").trim();
-            if (!path) throw new Error("No client track path on this submission.");
-            await openPreviewBucketFile("preview-tracks", path, dlBtn);
-          } catch (error) {
-            setFeedback(error.message || "Unable to download client track.", { isError: true });
-          }
-        });
-        actionCell.appendChild(dlBtn);
-      }
+      // Free previews are managed under Service Requests — no Track shortcut here
       const resolveBtn = document.createElement("button");
       resolveBtn.type = "button";
       resolveBtn.className = "text-button";
@@ -1629,9 +1718,17 @@ function renderRequests(items) {
 
   items.forEach((item) => {
     const row = document.createElement("tr");
+    if (item._free_preview) {
+      row.style.background = "rgba(167,139,250,0.05)";
+    }
 
     const idCell = document.createElement("td");
-    idCell.textContent = String(item.id);
+    idCell.textContent = item._free_preview ? "FP" : String(item.id);
+    if (item._free_preview) {
+      idCell.title = String(item._preview_row?.id || item.id);
+      idCell.style.color = "#c4b5fd";
+      idCell.style.fontWeight = "700";
+    }
 
     const userCell = document.createElement("td");
     const userStack = document.createElement("div");
@@ -1673,13 +1770,40 @@ function renderRequests(items) {
     const categoryCell = document.createElement("td");
     const categoryPill = document.createElement("span");
     categoryPill.className = "category-pill";
-    categoryPill.textContent = resolveAudioRequestCategoryLabel(item) || item.category || "-";
+    categoryPill.textContent = item._free_preview
+      ? "Free preview"
+      : (resolveAudioRequestCategoryLabel(item) || item.category || "-");
+    if (item._free_preview) {
+      categoryPill.style.background = "rgba(167,139,250,0.16)";
+      categoryPill.style.color = "#c4b5fd";
+    }
     categoryCell.appendChild(categoryPill);
 
     const statusCell = document.createElement("td");
     const actionsDiv = document.createElement("div");
     actionsDiv.className = "status-actions";
 
+    if (item._free_preview) {
+      const openFp = document.createElement("button");
+      openFp.type = "button";
+      openFp.className = "text-button";
+      openFp.textContent = "Manage preview";
+      openFp.style.color = "#c4b5fd";
+      openFp.addEventListener("click", () => openFreePreviewFromRequest(item));
+      actionsDiv.appendChild(openFp);
+
+      const statusLabel = document.createElement("span");
+      statusLabel.className = "muted";
+      statusLabel.style.fontSize = "0.8rem";
+      const fpStatus = item._preview_row?.status || "pending";
+      statusLabel.textContent = fpStatus === "delivered"
+        ? "Delivered (hidden when finished filter off)"
+        : fpStatus === "processing"
+          ? "Preview ready — email pending"
+          : "Awaiting preview";
+      actionsDiv.appendChild(statusLabel);
+      statusCell.appendChild(actionsDiv);
+    } else {
     const select = document.createElement("select");
     select.className = "status-select";
     select.dataset.requestId = String(item.id);
@@ -1715,8 +1839,15 @@ function renderRequests(items) {
     }
 
     statusCell.appendChild(actionsDiv);
+    } // end non-free-preview status actions
 
     const benefitsCell = document.createElement("td");
+    if (item._free_preview) {
+      const emptyState = document.createElement("span");
+      emptyState.className = "request-empty";
+      emptyState.textContent = item._preview_row?.source_is_full_track ? "Full-track attested" : "Free preview lead";
+      benefitsCell.appendChild(emptyState);
+    } else {
     const benefitSnapshot = parseRequestBenefitSnapshot(item.description || "");
 
     if (benefitSnapshot.subscriptionBenefitsApplied) {
@@ -1769,9 +1900,21 @@ function renderRequests(items) {
       emptyState.textContent = "Standard request";
       benefitsCell.appendChild(emptyState);
     }
+    } // end non-free-preview benefits
 
     // Checkpoint / Progress column
     const checkpointCell = document.createElement("td");
+    if (item._free_preview) {
+      const fpNote = document.createElement("div");
+      fpNote.className = "checkpoint-label";
+      const st = item._preview_row?.status || "pending";
+      fpNote.innerHTML = st === "delivered"
+        ? "<strong>Client notified</strong>"
+        : st === "processing"
+          ? "<strong>Ready to email</strong>"
+          : "<strong>Needs preview</strong>";
+      checkpointCell.appendChild(fpNote);
+    } else {
     const stages = getStagesForRequest(item);
     const checkpoint = item.current_checkpoint ?? 0;
     const maxStage = stages.length - 1;
@@ -1832,12 +1975,18 @@ function renderRequests(items) {
     }
 
     checkpointCell.appendChild(controls);
+    } // end non-free-preview checkpoint
 
     const notifyCell = document.createElement("td");
     const notifyPill = document.createElement("span");
+    if (item._free_preview) {
+      notifyPill.className = "notify-pill on";
+      notifyPill.textContent = "Email on ready";
+    } else {
     const emailUpdatesEnabled = requestAllowsEmailUpdates(item);
     notifyPill.className = `notify-pill ${emailUpdatesEnabled ? "on" : "off"}`;
     notifyPill.textContent = emailUpdatesEnabled ? "Email updates on" : "Portal only";
+    }
     notifyCell.appendChild(notifyPill);
 
     const createdCell = document.createElement("td");
@@ -2305,8 +2454,9 @@ async function loadAdminAnalytics() {
 }
 
 async function loadRequestsAndNotifications() {
-  const [requestsResult, notificationsResult] = await Promise.allSettled([
+  const [requestsResult, freePreviewResult, notificationsResult] = await Promise.allSettled([
     fetchAdminRequests(),
+    fetchFreePreviewRequests(),
     supabase
       .from("notification_events")
       .select("id, service_request_id, channel, delivery_status, payload, sent_at, admin_note")
@@ -2315,6 +2465,13 @@ async function loadRequestsAndNotifications() {
       .limit(100),
   ]);
 
+  let freePreviewRows = [];
+  if (freePreviewResult.status === "fulfilled") {
+    freePreviewRows = freePreviewResult.value || [];
+  } else {
+    console.warn("Free previews failed to load:", freePreviewResult.reason);
+  }
+
   if (requestsResult.status === "fulfilled") {
     const { data: requests, error: requestError } = requestsResult.value;
     if (requestError) {
@@ -2322,14 +2479,24 @@ async function loadRequestsAndNotifications() {
       renderRequests([]);
     } else {
       const FINISHED = new Set(["completed", "cancelled"]);
-      const filtered = showFinishedRequests
+      // Fulfilled work is dismissed from the active board (toggle to show again)
+      const serviceFiltered = showFinishedRequests
         ? (requests || [])
         : (requests || []).filter((r) => !FINISHED.has(r.status));
-      renderRequests(await hydrateAdminRequests(filtered));
+      const fpFiltered = showFinishedRequests
+        ? freePreviewRows
+        : freePreviewRows.filter((r) => !FINISHED.has(r.status));
+      const hydrated = await hydrateAdminRequests(serviceFiltered);
+      // Free previews float to the top of Manage Requests
+      renderRequests([...fpFiltered, ...hydrated]);
     }
   } else {
     setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`);
-    renderRequests([]);
+    // Still show free previews if service requests fail
+    const fpFiltered = showFinishedRequests
+      ? freePreviewRows
+      : freePreviewRows.filter((r) => !["completed", "cancelled"].includes(r.status));
+    renderRequests(fpFiltered);
   }
 
   if (notificationsResult.status === "fulfilled") {
@@ -2338,11 +2505,16 @@ async function loadRequestsAndNotifications() {
       setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
       renderNotifications([]);
     } else {
-      // Always show feedback (error reports + feedback); filter service-update notifications by active request
-      const activeIds = new Set(currentRequests.map((r) => Number(r.id)));
-      const visible = (notifications || []).filter(
-        (n) => n.channel === "feedback" || !n.service_request_id || activeIds.has(Number(n.service_request_id))
+      // Free previews no longer live in Notifications — only true feedback/error reports
+      const activeIds = new Set(
+        currentRequests.filter((r) => !r._free_preview).map((r) => Number(r.id))
       );
+      const visible = (notifications || []).filter((n) => {
+        if (isFreePreviewNotification(n)) return false;
+        if (n.channel === "feedback") return true;
+        if (!n.service_request_id) return true;
+        return activeIds.has(Number(n.service_request_id));
+      });
       renderNotifications(visible);
     }
   } else {

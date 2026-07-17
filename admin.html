@@ -223,11 +223,26 @@
     .muted { color: var(--muted); }
     .warn { color: var(--warning); }
 
+    /* Red accent only on the left / message side — not into Action */
     .notif-error-report td {
-      background: rgba(255, 45, 85, 0.07);
+      background: transparent;
     }
     .notif-error-report td:first-child {
       border-left: 3px solid var(--accent-red, #ff2d55);
+      background: linear-gradient(90deg, rgba(255, 45, 85, 0.14), rgba(255, 45, 85, 0.03) 70%, transparent);
+    }
+    .notif-error-report td:nth-child(2),
+    .notif-error-report td:nth-child(3),
+    .notif-error-report td:nth-child(4) {
+      background: rgba(255, 45, 85, 0.05);
+    }
+    .notif-error-report td:last-child {
+      background: transparent;
+    }
+    #notifications-body td:last-child {
+      white-space: nowrap;
+      min-width: 5.5rem;
+      background-clip: padding-box;
     }
 
     .notif-message-cell {
