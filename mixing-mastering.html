@@ -1167,29 +1167,35 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 1.15rem;
-      height: 1.15rem;
+      width: 1.2rem;
+      height: 1.2rem;
       margin-left: 0.4rem;
       border-radius: 999px;
-      border: 1.5px solid rgba(148, 163, 184, 0.65);
-      color: #e2e8f0;
-      font-size: 0.7rem;
-      font-weight: 700;
-      font-style: italic;
-      font-family: Georgia, "Times New Roman", serif;
-      line-height: 1;
+      border: 1.5px solid rgba(148, 163, 184, 0.7);
+      color: #f1f5f9;
       vertical-align: middle;
       cursor: help;
       position: relative;
       top: -1px;
-      background: rgba(15, 23, 42, 0.9);
+      background: #111827;
       flex-shrink: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    .help-tip::before {
+      content: "?";
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.72rem;
+      line-height: 1;
+      color: inherit;
     }
     .help-tip:hover,
     .help-tip:focus {
       color: #fff;
       border-color: #ff2d55;
-      background: rgba(255, 45, 85, 0.22);
+      background: rgba(255, 45, 85, 0.25);
       outline: none;
     }
     .help-tip:hover::after,
@@ -2461,12 +2467,12 @@
 
             <div class="intake-plan-grid">
               <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="1" data-plan-card="master-only">
-                <strong>Master Only <span class="help-tip" tabindex="0" role="button" aria-label="What is mastering?" data-help="Mastering: your song is already one finished stereo file. We polish that single track for loudness, clarity, and streaming. Pick this when instruments are already balanced." onclick="event.stopPropagation(); event.preventDefault();">i</span></strong>
+                <strong>Master Only <span class="help-tip" tabindex="0" role="button" aria-label="What is mastering?" data-help="Mastering: your song is already one finished stereo file. We polish that single track for loudness, clarity, and streaming. Pick this when instruments are already balanced." onclick="event.stopPropagation(); event.preventDefault();"></span></strong>
                 <div class="intake-plan-price">$49</div>
                 <span>Song is already mixed — final polish only.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="1" data-plan-card="mix-and-master">
-                <strong>Mix and Master <span class="help-tip" tabindex="0" role="button" aria-label="What is mixing?" data-help="Mixing: we balance separate tracks (vocals, drums, bass, etc.) first. Mastering: then we polish the combined song. Pick this when the parts still need balancing." onclick="event.stopPropagation(); event.preventDefault();">i</span></strong>
+                <strong>Mix and Master <span class="help-tip" tabindex="0" role="button" aria-label="What is mixing?" data-help="Mixing: we balance separate tracks (vocals, drums, bass, etc.) first. Mastering: then we polish the combined song. Pick this when the parts still need balancing." onclick="event.stopPropagation(); event.preventDefault();"></span></strong>
                 <div class="intake-plan-price">$99</div>
                 <span>Balance the parts, then polish the final song.</span>
               </button>
@@ -2760,10 +2766,11 @@
   <script src="js/public-language.js"></script>
   <script src="js/public-nav.js"></script>
 <script src="js/file-validator.js"></script>
-<script src="js/mixing-form.js?v=3"></script>
 <script src="env.js"></script>
 <script src="js/supabase-env.js"></script>
 <script src="js/vendor/supabase-js.umd.min.js"></script>
+<script src="js/form-memory.js"></script>
+<script src="js/mixing-form.js?v=4"></script>
 <script src="js/feedback-core.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>

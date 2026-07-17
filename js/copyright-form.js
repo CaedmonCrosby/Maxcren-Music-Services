@@ -1649,27 +1649,19 @@
     });
   });
 
-  // Autofill contact fields when the client is already signed in
-  (async function autofillCopyrightProfile() {
-    try {
-      const sbLib = window.supabase;
-      const config = window.__SUPABASE_CONFIG__ || {};
-      if (!sbLib?.createClient || !config.url || !config.anonKey) return;
-      const client = sbLib.createClient(config.url, config.anonKey);
-      const { data: { user } } = await client.auth.getUser();
-      if (!user) return;
-      const emailInput = document.getElementById('email');
-      if (emailInput && !String(emailInput.value || '').trim() && user.email) {
-        emailInput.value = user.email;
-      }
-      const nameInput = document.getElementById('fullname') || document.getElementById('name');
-      const metaName = user.user_metadata?.full_name || user.user_metadata?.name || '';
-      if (nameInput && !String(nameInput.value || '').trim() && metaName) {
-        nameInput.value = metaName;
-      }
-      const { data: profile } = await client.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
-      if (profile?.full_name && nameInput && !String(nameInput.value || '').trim()) {
-        nameInput.value = profile.full_name;
-      }
-    } catch (_) { /* non-fatal */ }
+  // Sticky identity/contact autofill from last form + last copyright request
+  (async function hydrateCopyrightFormMemory() {
+    const form = copyrightForm || document.querySelector('form[name="copyright-registration"]');
+    if (!form || !window.MaxcrenFormMemory?.hydrateForm) return;
+    await window.MaxcrenFormMemory.hydrateForm({
+      form,
+      formName: 'copyright-registration',
+      category: 'copyright',
+      onFilled: () => {
+        // Re-run country UI if present after restoring address
+        try {
+          clientCountryInput?.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (_) { /* ignore */ }
+      },
+    });
   })();

@@ -599,30 +599,7 @@
       });
     });
 
-    async function autofillLoggedInProfile() {
-      try {
-        const sbLib = window.supabase;
-        const config = window.__SUPABASE_CONFIG__ || {};
-        if (!sbLib?.createClient || !config.url || !config.anonKey) return;
-        const client = sbLib.createClient(config.url, config.anonKey);
-        const { data: { user } } = await client.auth.getUser();
-        if (!user) return;
-        const emailEl = document.getElementById('email');
-        if (emailEl && !String(emailEl.value || '').trim() && user.email) emailEl.value = user.email;
-        const fullNameEl = document.getElementById('full-name') || document.getElementById('name');
-        const metaName = user.user_metadata?.full_name || user.user_metadata?.name || '';
-        if (fullNameEl && !String(fullNameEl.value || '').trim() && metaName) fullNameEl.value = metaName;
-        const artistEl = document.getElementById('artist-name');
-        if (artistEl && !String(artistEl.value || '').trim() && metaName) artistEl.value = metaName;
-        const { data: profile } = await client.from('profiles').select('full_name, username').eq('id', user.id).maybeSingle();
-        if (profile?.full_name) {
-          if (fullNameEl && !String(fullNameEl.value || '').trim()) fullNameEl.value = profile.full_name;
-          if (artistEl && !String(artistEl.value || '').trim()) artistEl.value = profile.full_name;
-        }
-      } catch (_) { /* non-fatal */ }
-    }
-
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const plan = urlParams.get('plan');
       if (plan === 'master-only') {
@@ -637,11 +614,31 @@
         bundleCheckbox.checked = true;
       }
 
+      // Restore sticky identity/contact fields from last visit / last request
+      if (window.MaxcrenFormMemory?.hydrateForm && mixingForm) {
+        await window.MaxcrenFormMemory.hydrateForm({
+          form: mixingForm,
+          formName: 'mixing-mastering-submission',
+          category: 'mixing',
+          onFilled: ({ data }) => {
+            // Re-apply plan from memory if URL didn't set one
+            if (!plan && data?.['selected-plan']) {
+              const remembered = String(data['selected-plan']);
+              if (remembered === 'Master Only') selectPlan('Master Only', '1');
+              else if (remembered === 'Mix and Master') selectPlan('Mix and Master', '1');
+              else if (remembered === 'Project Bundle') selectPlan('Project Bundle', '');
+            }
+            if (data?.['track-count'] && trackCountSelect && !trackCountSelect.value) {
+              trackCountSelect.value = data['track-count'];
+            }
+          },
+        });
+      }
+
       updatePlanAvailability();
       syncMixingFileSelectionMode();
       updateMixingSummary();
       setMixingStep(0);
-      autofillLoggedInProfile();
     });
 
     mixingForm?.addEventListener('submit', function(event) {
