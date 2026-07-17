@@ -180,8 +180,8 @@
           </label>
           <div class="btn-row">
             <button type="button" class="btn" id="buy-master" data-plan="Master Only">Unlock full master — $49</button>
-            <button type="button" class="btn btn-secondary" id="buy-mix" data-plan="Mix and Master">Mix + master — $99</button>
           </div>
+          <p class="preview-note" style="margin:0.75rem 0 0;">Need a full mix first? <a href="/mixing-mastering#submission-form" style="color:#93c5fd;">Start a Mix + Master request</a> (best if this free preview was stems/unmixed).</p>
           <p id="checkout-status" class="preview-note" style="margin:0.85rem 0 0;"></p>
         </div>
       </div>`;
@@ -279,8 +279,7 @@
           return;
         }
         const btnMaster = document.getElementById("buy-master");
-        const btnMix = document.getElementById("buy-mix");
-        [btnMaster, btnMix].forEach((b) => { if (b) b.disabled = true; });
+        if (btnMaster) btnMaster.disabled = true;
         if (checkoutStatus) {
           checkoutStatus.style.color = "#94a3b8";
           checkoutStatus.textContent = "Creating your order…";
@@ -307,58 +306,48 @@
             `plan: ${plan}`,
           ].join("\n");
 
-          const { data: created, error: createErr } = await sb.functions.invoke("create-service-request", {
-            body: {
-              title,
-              category: "mixing",
-              description,
-              notify_by_email: true,
-              status: "pending_payment",
-              attachment_paths: row.track_path ? [`preview-tracks/${row.track_path}`] : [],
-              payment_plan_code: plan === "Mix and Master" ? "mix_master" : "master_only",
-              payment_amount_cents: plan === "Mix and Master" ? 9900 : 4900,
-              payment_currency: "usd",
-              contact_email: row.email,
-            },
-          });
-          if (createErr) throw new Error(createErr.message || "Could not create order.");
-          if (created?.error) throw new Error(created.error);
-          const requestId = created?.request?.id || created?.id;
-          if (!requestId) throw new Error("Order created but no request id returned.");
+          // Reuse existing pending draft for this preview when possible
+          let requestId = row.service_request_id ? Number(row.service_request_id) : 0;
+          if (!requestId) {
+            const { data: created, error: createErr } = await sb.functions.invoke("create-service-request", {
+              body: {
+                title,
+                category: "mixing",
+                description,
+                notify_by_email: true,
+                status: "pending_payment",
+                attachment_paths: row.track_path ? [String(row.track_path)] : [],
+                payment_plan_code: "Master Only",
+                payment_amount_cents: 4900,
+                payment_currency: "usd",
+                contact_email: row.email,
+              },
+            });
+            if (createErr) throw new Error(createErr.message || "Could not create order.");
+            if (created?.error) throw new Error(created.error);
+            requestId = Number(created?.request?.id || created?.id || 0);
+            if (!requestId) throw new Error("Order created but no request id returned.");
 
-          await sb.from("preview_submissions").update({
-            service_request_id: requestId,
-            source_is_full_track: true,
-          }).eq("id", row.id);
-
-          const { data: checkout, error: payErr } = await sb.functions.invoke("create-mixing-checkout", {
-            body: { request_id: Number(requestId), plan, bundle: false },
-          });
-          if (payErr) throw new Error(payErr.message || "Checkout failed.");
-          if (checkout?.error) throw new Error(checkout.error);
-          const url = checkout?.url || checkout?.session_url || checkout?.checkout_url;
-          if (!url) {
-            // Fallback: payment page for this request
-            location.href = `/payment?request_id=${encodeURIComponent(requestId)}&plan=${encodeURIComponent(plan)}`;
-            return;
+            await sb.from("preview_submissions").update({
+              service_request_id: requestId,
+              source_is_full_track: true,
+            }).eq("id", row.id);
           }
-          location.href = url;
+
+          // Payment page expects request_id (create-mixing-checkout only returns client_secret)
+          location.href = `/payment?request_id=${encodeURIComponent(String(requestId))}&plan=${encodeURIComponent(plan)}&from_preview=1`;
         } catch (err) {
           console.error(err);
           if (checkoutStatus) {
             checkoutStatus.style.color = "#f87171";
             checkoutStatus.textContent = err.message || "Checkout failed. Try again or email hello@maxcren.com.";
           }
-          [btnMaster, btnMix].forEach((b) => { if (b) b.disabled = false; });
+          if (btnMaster) btnMaster.disabled = false;
         }
       }
 
       document.getElementById("buy-master")?.addEventListener("click", () => startCheckout("Master Only"));
-      document.getElementById("buy-mix")?.addEventListener("click", () => startCheckout("Mix and Master"));
-
-      // Deep-link plan preference from emails
-      if (preferredPlan === "Mix and Master" && params.get("checkout") === "1") {
-        // wait for user attestation — just focus CTA
+      if (params.get("checkout") === "1") {
         attestEl?.focus();
       }
     } catch (e) {

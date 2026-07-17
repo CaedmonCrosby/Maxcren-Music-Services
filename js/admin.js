@@ -108,13 +108,23 @@ const ACCOUNT_THEME_PRESETS = {
 function setFeedback(message, options = {}) {
   if (!feedback) return;
   clearTimeout(feedbackTimer);
+  const looksLikeError = Boolean(options.isError)
+    || /failed|error|unable|could not|cannot|denied|unauthorized|missing/i.test(String(message || ""));
   renderFeedbackMessage(feedback, message, {
-    isError: Boolean(options.isError),
-    reportable: options.reportable ?? "auto",
+    isError: looksLikeError,
+    // Yellow admin banner errors should always offer Report error
+    reportable: options.reportable ?? (looksLikeError ? true : "auto"),
     source: "Admin dashboard",
-    reportContext: options.reportContext || null,
+    reportContext: {
+      path: window.location.pathname,
+      href: window.location.href,
+      last_click: document.body?.dataset?.lastUiAction || "",
+      click_trail: document.body?.dataset?.clickTrail || "",
+      ...(options.reportContext || {}),
+    },
   });
-  if (message && !options.isError) {
+  // Keep errors visible so the report button stays available
+  if (message && !looksLikeError) {
     feedbackTimer = setTimeout(() => {
       renderFeedbackMessage(feedback, "");
     }, 5000);

@@ -109,8 +109,6 @@ initPublicRequestSubmission({
     const trackCountLabel = trackCount === '6plus'
       ? '6+ songs'
       : (/^\d+$/.test(trackCount) ? `${trackCount} song${trackCount === '1' ? '' : 's'}` : trackCount);
-    const mixStatus = String(formData.get('mix-status') || '').trim();
-    const releaseGoal = String(formData.get('release-goal') || '').trim();
     const referenceArtists = String(formData.get('reference-artists') || '').trim();
     const referenceNotes = String(formData.get('reference-notes') || '').trim();
     const bundle = formData.get('bundle') ? 'Yes' : 'No';
@@ -120,8 +118,6 @@ initPublicRequestSubmission({
       `Contact email: ${email || 'Not provided'}`,
       `Artist name: ${artistName || 'Not provided'}`,
       `Song count: ${trackCountLabel || 'Not provided'}`,
-      `Priority need: ${mixStatus || 'Not provided'}`,
-      `Release goal: ${releaseGoal || 'Not provided'}`,
       `Reference artists: ${referenceArtists || 'None'}`,
       `Reference notes: ${referenceNotes || 'None'}`,
       `Bundle selected: ${bundle}`,

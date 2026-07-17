@@ -717,8 +717,8 @@
       gap: 0.75rem;
       margin: 1.3rem 0 1.4rem;
     }
-    .package-list li { color: var(--text-soft); }
-    .package-list li::before { content: '✓'; color: var(--accent-green); font-weight: 800; margin-right: 0.55rem; }
+    .package-list li { color: var(--text-soft); display: flex; align-items: flex-start; gap: 0; }
+    /* bullet style set with .package-list li::before near help-tip styles */
     .package-link {
       display: inline-flex;
       width: 100%;
@@ -1167,48 +1167,65 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 1.05rem;
-      height: 1.05rem;
-      margin-left: 0.35rem;
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-left: 0.4rem;
       border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.35);
-      color: #cbd5e1;
-      font-size: 0.72rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.65);
+      color: #e2e8f0;
+      font-size: 0.7rem;
       font-weight: 700;
+      font-style: italic;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1;
       vertical-align: middle;
       cursor: help;
       position: relative;
       top: -1px;
-      background: rgba(255,255,255,0.06);
+      background: rgba(15, 23, 42, 0.9);
+      flex-shrink: 0;
     }
     .help-tip:hover,
     .help-tip:focus {
       color: #fff;
-      border-color: rgba(255,45,85,0.7);
-      background: rgba(255,45,85,0.18);
+      border-color: #ff2d55;
+      background: rgba(255, 45, 85, 0.22);
       outline: none;
     }
     .help-tip:hover::after,
     .help-tip:focus::after {
-      content: attr(title);
+      content: attr(data-help);
       position: absolute;
       left: 50%;
-      bottom: calc(100% + 8px);
+      bottom: calc(100% + 10px);
       transform: translateX(-50%);
-      width: min(280px, 70vw);
-      padding: 0.7rem 0.85rem;
+      width: min(260px, 72vw);
+      padding: 0.75rem 0.9rem;
       border-radius: 10px;
       background: #0b1220;
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
       color: #e2e8f0;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 500;
+      font-style: normal;
+      font-family: system-ui, sans-serif;
       line-height: 1.45;
       text-align: left;
       box-shadow: 0 12px 28px rgba(0,0,0,0.45);
-      z-index: 20;
+      z-index: 30;
       white-space: normal;
       pointer-events: none;
+    }
+    .package-list li::before {
+      content: "";
+      display: inline-block;
+      width: 0.55rem;
+      height: 0.55rem;
+      margin-right: 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-green);
+      box-shadow: 0 0 0 2px rgba(0, 255, 157, 0.18);
+      vertical-align: 0.1rem;
     }
     .intake-plan-price {
       color: var(--accent-green);
@@ -2444,14 +2461,14 @@
 
             <div class="intake-plan-grid">
               <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="1" data-plan-card="master-only">
-                <strong>Master Only <span class="help-tip" tabindex="0" role="img" aria-label="What is mastering?" title="Mastering is the final polish on an already-balanced mix: loudness, width, tone, and translation across speakers/streaming. Choose this when the song already sounds finished and only needs release polish." onclick="event.stopPropagation(); event.preventDefault();">?</span></strong>
+                <strong>Master Only <span class="help-tip" tabindex="0" role="button" aria-label="What is mastering?" data-help="Mastering: your song is already one finished stereo file. We polish that single track for loudness, clarity, and streaming. Pick this when instruments are already balanced." onclick="event.stopPropagation(); event.preventDefault();">i</span></strong>
                 <div class="intake-plan-price">$49</div>
-                <span>For final mixes that only need release mastering.</span>
+                <span>Song is already mixed — final polish only.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="1" data-plan-card="mix-and-master">
-                <strong>Mix and Master <span class="help-tip" tabindex="0" role="img" aria-label="What is mixing vs mastering?" title="Mixing balances individual instruments/vocals (levels, EQ, space, punch). Mastering is the final release polish after the mix. Choose Mix and Master if balance, vocals, low end, or width still need work before polish." onclick="event.stopPropagation(); event.preventDefault();">?</span></strong>
+                <strong>Mix and Master <span class="help-tip" tabindex="0" role="button" aria-label="What is mixing?" data-help="Mixing: we balance separate tracks (vocals, drums, bass, etc.) first. Mastering: then we polish the combined song. Pick this when the parts still need balancing." onclick="event.stopPropagation(); event.preventDefault();">i</span></strong>
                 <div class="intake-plan-price">$99</div>
-                <span>For songs that still need balance work before mastering.</span>
+                <span>Balance the parts, then polish the final song.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Project Bundle" data-track="" data-plan-card="project-bundle">
                 <strong>Project Bundle</strong>
@@ -2534,29 +2551,7 @@
               </div>
             </div>
 
-            <div class="field-grid two-up">
-              <div class="form-group">
-                <label for="mix-status">What do you need most?</label>
-                <select id="mix-status" name="mix-status">
-                  <option value="">Select...</option>
-                  <option value="final-master">Final mastering and loudness translation</option>
-                  <option value="mix-balance">Mix balance and vocal clarity</option>
-                  <option value="low-end">Low-end control and punch</option>
-                  <option value="cohesion">Track-to-track cohesion for a project</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="release-goal">Release Goal</label>
-                <select id="release-goal" name="release-goal">
-                  <option value="">Select...</option>
-                  <option value="dsp-release">DSP release master</option>
-                  <option value="content-rollout">Short-form content rollout</option>
-                  <option value="ep-sequencing">EP or album release prep</option>
-                  <option value="not-sure">Not sure yet</option>
-                </select>
-              </div>
-            </div>
-
+            <!-- Package choice + Special Notes cover “what you need”; release goal is optional noise for most singles. -->
             <div class="field-grid">
               <div class="form-group">
                 <label for="reference-track-links">Reference Track Links</label>

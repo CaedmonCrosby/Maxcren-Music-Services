@@ -171,7 +171,7 @@ Deno.serve(async (request) => {
           </a>
         </p>
         <p style="color:#94a3b8;line-height:1.6;margin-bottom:12px;font-size:0.92rem;">
-          Checkout only if you uploaded your <strong style="color:#fff;">entire song</strong> for the free preview (not a short clip). Mix + master is also available from the same page for $99.
+          Checkout only if you uploaded your <strong style="color:#fff;">entire song</strong> for the free preview (not a short clip). The unlock button starts Master Only ($49) for that full track.
         </p>
         <p style="font-size:0.82rem;color:#64748b;">Questions? Contact hello@maxcren.com.</p>
       </div>

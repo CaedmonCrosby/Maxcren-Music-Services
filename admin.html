@@ -136,7 +136,27 @@
       text-decoration: none;
       font-weight: 600;
       font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      line-height: 1.2;
+      white-space: nowrap;
     }
+    #refresh-btn {
+      min-width: auto;
+      font-size: 0.9rem;
+      letter-spacing: 0;
+    }
+    #admin-feedback {
+      min-height: 1.25rem;
+    }
+    #admin-feedback button {
+      color: var(--warning) !important;
+      border-color: rgba(255, 209, 102, 0.55) !important;
+    }
+    /* Load error-reporting for yellow banner report buttons */
+
 
     .layout {
       width: min(1300px, 100%);
@@ -670,7 +690,7 @@
       </div>
       <a class="button" href="dashboard">Customer Dashboard</a>
       <a class="button" href="/">Main Site</a>
-      <button id="refresh-btn" type="button" class="button" title="Reload the entire admin panel">↻ Refresh</button>
+      <button id="refresh-btn" type="button" class="button" title="Reload the entire admin panel">Refresh</button>
     </div>
   </header>
 
@@ -774,6 +794,7 @@
   <script src="js/vendor/supabase-js.umd.min.js"></script>
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
+  <!-- admin.js imports error-reporting (Report error on yellow banners) -->
   <script type="module" crossorigin src="js/admin.js"></script>
 </body>
 </html>

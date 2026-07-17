@@ -42,7 +42,14 @@ begin
     sr.notify_by_email::boolean,
     sr.current_checkpoint::integer,
     sr.created_at::timestamptz,
-    coalesce(sr.attachment_paths, '{}'::text[]),
+    case
+      when sr.attachment_paths is null then '{}'::text[]
+      when jsonb_typeof(sr.attachment_paths::jsonb) = 'array' then coalesce(
+        array(select jsonb_array_elements_text(sr.attachment_paths::jsonb)),
+        '{}'::text[]
+      )
+      else '{}'::text[]
+    end,
     coalesce(sr.deliverable_paths, '{}'::text[]),
     sr.rejection_reason::text,
     sr.rejection_date::timestamptz,

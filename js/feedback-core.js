@@ -282,15 +282,23 @@
       throw new Error("You've sent several feedback messages in a short time. Please wait a moment before sending more.");
     }
 
+    let pathTrail = "";
+    try { pathTrail = sessionStorage.getItem("maxcren_path_trail") || ""; } catch (_) { /* ignore */ }
+
     const autoContext = {
       viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
       path: String(window.location.pathname || ""),
+      search: String(window.location.search || ""),
       hash: String(window.location.hash || ""),
+      full_url: String(window.location.href || ""),
       referrer: String(document.referrer || ""),
       timestamp: new Date().toISOString(),
       online: typeof navigator.onLine === "boolean" ? navigator.onLine : null,
       last_click: String(document.body?.dataset?.lastUiAction || ""),
-      form_step: String(document.querySelector("[data-mixing-step].is-active, .intake-step.is-active")?.textContent || "").trim().slice(0, 120),
+      click_trail: String(document.body?.dataset?.clickTrail || ""),
+      path_trail: pathTrail || String(document.body?.dataset?.pathTrail || ""),
+      form_step: String(document.querySelector("[data-mixing-step].is-active, .intake-step.is-active, .step-panel.is-active h3")?.textContent || "").trim().slice(0, 160),
+      console_hint: "Include last UI actions and path trail above when debugging.",
     };
 
     const requestBody = {
@@ -348,18 +356,39 @@
     getShortcutLabel,
   };
 
-  // Capture last UI action for richer error/feedback context
+  // Capture click trail for richer error/feedback debugging
+  const clickTrail = [];
   document.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target.closest("button, a, [role='button'], input[type='submit']") : null;
+    const target = event.target instanceof Element
+      ? event.target.closest("button, a, [role='button'], input[type='submit'], input[type='checkbox'], select, label, .intake-plan-card, .step-tab")
+      : null;
     if (!target || !document.body) return;
-    const label = (target.getAttribute("aria-label")
+    const label = (
+      target.getAttribute("aria-label")
       || target.getAttribute("data-plan")
-      || target.textContent
+      || target.getAttribute("data-mixing-step-tab")
       || target.id
+      || target.textContent
       || target.tagName
-      || "").replace(/\s+/g, " ").trim().slice(0, 100);
+      || ""
+    ).replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!label) return;
+    const step = `${new Date().toISOString().slice(11, 19)} ${label}`;
+    clickTrail.push(step);
+    while (clickTrail.length > 12) clickTrail.shift();
     document.body.dataset.lastUiAction = label;
+    document.body.dataset.clickTrail = clickTrail.join(" → ");
   }, true);
+
+  // Path breadcrumbs: record major navigations within SPA-ish flows
+  try {
+    const pathKey = `${location.pathname}${location.search}${location.hash}`;
+    const prev = sessionStorage.getItem("maxcren_path_trail") || "";
+    const next = prev ? `${prev} → ${pathKey}` : pathKey;
+    const clipped = next.length > 500 ? next.slice(-500) : next;
+    sessionStorage.setItem("maxcren_path_trail", clipped);
+    if (document.body) document.body.dataset.pathTrail = clipped;
+  } catch (_) { /* ignore */ }
 
   ensureStyles();
   initKindPickers();

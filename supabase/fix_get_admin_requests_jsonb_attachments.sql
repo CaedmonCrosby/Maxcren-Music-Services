@@ -1,0 +1,3 @@
+-- Fix: attachment_paths is jsonb; COALESCE with text[] caused
+-- "COALESCE types jsonb and text[] cannot be matched"
+-- Applied via Supabase MCP migration fix_get_admin_requests_jsonb_attachments
