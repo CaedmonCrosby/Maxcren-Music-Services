@@ -70,36 +70,47 @@
       transition: transform 0.35s ease !important;
     }
 
-    .nav-links a:hover,
-    .nav-links a:focus-visible,
-    .nav-links a:active,
-    .nav-links a.nav-hovered,
-    .more-btn:hover,
-    .more-btn:focus-visible,
-    .more-btn:active,
-    .more-btn.nav-hovered,
-    .more-btn[aria-expanded="true"],
-    .more-dropdown a:hover,
-    .more-dropdown a:focus-visible,
-    .more-dropdown a:active,
-    .more-dropdown a.nav-hovered {
-      color: white !important;
+    /* Desktop only: hover underlines. Touch sticks :hover and looks "stuck on". */
+    @media (hover: hover) and (pointer: fine) {
+      .nav-links a:hover,
+      .nav-links a:focus-visible,
+      .more-btn:hover,
+      .more-btn:focus-visible,
+      .more-dropdown a:hover,
+      .more-dropdown a:focus-visible {
+        color: white !important;
+      }
+
+      .nav-links a:hover::after,
+      .nav-links a:focus-visible::after,
+      .more-btn:hover::after,
+      .more-btn:focus-visible::after,
+      .more-dropdown a:hover::after,
+      .more-dropdown a:focus-visible::after {
+        transform: scaleX(1);
+      }
     }
 
-    .nav-links a:hover::after,
-    .nav-links a:focus-visible::after,
-    .nav-links a:active::after,
-    .nav-links a.nav-hovered::after,
-    .more-btn:hover::after,
-    .more-btn:focus-visible::after,
-    .more-btn:active::after,
-    .more-btn.nav-hovered::after,
-    .more-btn[aria-expanded="true"]::after,
-    .more-dropdown a:hover::after,
-    .more-dropdown a:focus-visible::after,
-    .more-dropdown a:active::after,
-    .more-dropdown a.nav-hovered::after {
-      transform: scaleX(1);
+    @media (hover: none), (pointer: coarse) {
+      .nav-links a:active,
+      .more-btn:active,
+      .more-dropdown a:active {
+        color: white !important;
+      }
+
+      .more-btn[aria-expanded="true"] {
+        color: white !important;
+      }
+
+      /* Kill sticky hover underlines on touch devices */
+      .nav-links a:hover::after,
+      .more-btn:hover::after,
+      .more-dropdown a:hover::after,
+      .nav-links a.nav-hovered::after,
+      .more-btn.nav-hovered::after,
+      .more-dropdown a.nav-hovered::after {
+        transform: scaleX(0) !important;
+      }
     }
 
     @media (max-width: 1024px) {
@@ -165,9 +176,10 @@
 
       .nav-links::-webkit-scrollbar { display: none; }
 
-      /* Prevent double underlines / stacked "More" collision on small screens */
+      /* Prevent double/sticky underlines on small screens (More menu included) */
       .nav-links a::after,
-      .more-btn::after {
+      .more-btn::after,
+      .more-dropdown a::after {
         display: none !important;
       }
 
@@ -227,12 +239,26 @@
       }
 
       #account-dropdown,
-      .account-dropdown,
-      #more-dropdown,
-      .more-dropdown {
+      .account-dropdown {
         right: 0;
         min-width: min(86vw, 260px);
         max-width: 90vw;
+      }
+
+      /* Keep More menu fully on-screen (was clipping off the right edge) */
+      #more-dropdown,
+      .more-dropdown {
+        position: fixed !important;
+        top: auto !important;
+        right: 12px !important;
+        left: 12px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: min(70vh, 420px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        z-index: 10050 !important;
       }
 
       .hero-buttons,

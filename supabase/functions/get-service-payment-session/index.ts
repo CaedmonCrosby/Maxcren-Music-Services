@@ -461,12 +461,27 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
 
   if (category === "mixing") {
     const knownPlans = Object.keys(MIXING_PLAN_PRICES);
-    const planCode = String(requestRow.payment_plan_code || "").trim()
+    const rawPlan = String(requestRow.payment_plan_code || "").trim()
       || extractKnownPlanFromTitle(requestRow.title, knownPlans)
-      || getDescriptionFieldValue(requestRow.description, "Selected plan");
+      || getDescriptionFieldValue(requestRow.description, "Selected plan")
+      || getDescriptionFieldValue(requestRow.description, "plan")
+      || getDescriptionFieldValue(requestRow.description, "Plan");
+    const planAliases: Record<string, string> = {
+      "master only": "Master Only",
+      master_only: "Master Only",
+      "master-only": "Master Only",
+      mastering: "Master Only",
+      "mix and master": "Mix and Master",
+      mix_and_master: "Mix and Master",
+      "mix-and-master": "Mix and Master",
+      "mix + master": "Mix and Master",
+    };
+    const planCode = MIXING_PLAN_PRICES[rawPlan]
+      ? rawPlan
+      : (planAliases[rawPlan.toLowerCase()] || rawPlan);
 
     if (!MIXING_PLAN_PRICES[planCode]) {
-      throw new Error("This mixing request does not have a valid fixed-price plan saved for checkout.");
+      throw new Error("This mixing request does not have a valid fixed-price plan saved for checkout. Unlock again from free preview, or start a new Master Only request.");
     }
 
     const bundleRequested = Boolean(requestRow.payment_bundle_requested)

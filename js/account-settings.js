@@ -156,8 +156,11 @@ let currentSubscriptionSnapshot = { ...DEFAULT_SUBSCRIPTION_SNAPSHOT };
 
 function setFeedback(element, message, type = "success") {
   if (!element) return;
+  const text = String(message || "");
+  const isSoftValidation = /write something before saving|there are no notes to clear/i.test(text);
   renderFeedbackMessage(element, message, {
     isError: type === "error",
+    reportable: isSoftValidation ? false : "auto",
     source: "Account settings",
   });
   element.style.display = message ? "block" : "none";

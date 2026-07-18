@@ -285,8 +285,18 @@
     let pathTrail = "";
     try { pathTrail = sessionStorage.getItem("maxcren_path_trail") || ""; } catch (_) { /* ignore */ }
 
+    let storageKeys = "";
+    try {
+      storageKeys = Object.keys(localStorage || {})
+        .filter((k) => /maxcren|sb-|supabase|form-memory/i.test(k))
+        .slice(0, 20)
+        .join(", ");
+    } catch (_) { /* ignore */ }
+
     const autoContext = {
       viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
+      screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+      dpr: String(window.devicePixelRatio || 1),
       path: String(window.location.pathname || ""),
       search: String(window.location.search || ""),
       hash: String(window.location.hash || ""),
@@ -294,11 +304,17 @@
       referrer: String(document.referrer || ""),
       timestamp: new Date().toISOString(),
       online: typeof navigator.onLine === "boolean" ? navigator.onLine : null,
+      connection: String(navigator.connection?.effectiveType || ""),
       last_click: String(document.body?.dataset?.lastUiAction || ""),
       click_trail: String(document.body?.dataset?.clickTrail || ""),
       path_trail: pathTrail || String(document.body?.dataset?.pathTrail || ""),
-      form_step: String(document.querySelector("[data-mixing-step].is-active, .intake-step.is-active, .step-panel.is-active h3")?.textContent || "").trim().slice(0, 160),
-      console_hint: "Include last UI actions and path trail above when debugging.",
+      form_step: String(document.querySelector("[data-mixing-step].is-active, .intake-step.is-active, .step-panel.is-active h3, [data-copyright-step].is-active h3")?.textContent || "").trim().slice(0, 160),
+      selected_plan: String(document.getElementById("selected-plan-input")?.value || ""),
+      request_id_param: String(new URLSearchParams(window.location.search).get("request_id") || new URLSearchParams(window.location.search).get("draft_id") || ""),
+      visible_banner: String(document.querySelector(".banner, .feedback.error, #payment-banner, #admin-feedback")?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 220),
+      storage_keys: storageKeys,
+      language: String(navigator.language || ""),
+      timezone: String(Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
     };
 
     const requestBody = {

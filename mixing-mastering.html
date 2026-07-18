@@ -1198,6 +1198,7 @@
       background: rgba(255, 45, 85, 0.25);
       outline: none;
     }
+    .help-tip.is-open::after,
     .help-tip:hover::after,
     .help-tip:focus::after {
       content: attr(data-help);
@@ -1218,9 +1219,38 @@
       line-height: 1.45;
       text-align: left;
       box-shadow: 0 12px 28px rgba(0,0,0,0.45);
-      z-index: 30;
+      z-index: 40;
       white-space: normal;
       pointer-events: none;
+    }
+    @media (max-width: 720px) {
+      .help-tip.is-open::after,
+      .help-tip:hover::after,
+      .help-tip:focus::after {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        top: auto;
+        transform: none;
+        width: auto;
+        max-width: none;
+        z-index: 10060;
+      }
+      /* Keep help control from fighting card selection */
+      .intake-plan-card .help-tip {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        margin: 0;
+      }
+      .intake-plan-card {
+        position: relative;
+        padding-right: 2.2rem;
+      }
+      .intake-plan-card strong {
+        padding-right: 0.25rem;
+      }
     }
     .package-list li::before {
       content: "";
@@ -2781,6 +2811,21 @@
 <script src="js/checkbox-escape.js"></script>
 <script>
 (function() {
+  // Mobile-friendly help tips: tap to toggle (hover tooltips fight the cards)
+  document.addEventListener('click', function(e) {
+    var tip = e.target && e.target.closest ? e.target.closest('.help-tip') : null;
+    document.querySelectorAll('.help-tip.is-open').forEach(function(el) {
+      if (el !== tip) el.classList.remove('is-open');
+    });
+    if (!tip) return;
+    e.preventDefault();
+    e.stopPropagation();
+    tip.classList.toggle('is-open');
+  }, true);
+})();
+</script>
+<script>
+(function() {
   var form = document.getElementById('inline-email-capture');
   var msg  = document.getElementById('inline-capture-msg');
   if (!form || !msg) return;
@@ -2792,36 +2837,3 @@
     btn.disabled = true;
     btn.textContent = 'Sending...';
     try {
-      var supabaseUrl = (window.__SUPABASE_CONFIG__?.url || window.SUPABASE_URL || '').replace(/\/$/, '');
-      var anonKey = window.__SUPABASE_CONFIG__?.anonKey || window.SUPABASE_ANON_KEY || '';
-      var res = await fetch(supabaseUrl + '/functions/v1/send-mix-guide', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': anonKey,
-          'Authorization': 'Bearer ' + anonKey,
-        },
-        body: JSON.stringify({ email: email }),
-      });
-      var data = await res.json().catch(function() { return { ok: false, error: 'Server error (status ' + res.status + ')' }; });
-      if (data.ok) {
-        msg.style.display = 'block';
-        msg.style.color = 'var(--accent-green)';
-        msg.textContent = 'Done! Check your inbox for the guide.';
-        form.style.display = 'none';
-      } else {
-        throw new Error(data.error || 'Send failed (status ' + res.status + ')');
-      }
-    } catch(err) {
-      btn.disabled = false;
-      btn.textContent = 'Send me the guide';
-      msg.style.display = 'block';
-      msg.style.color = 'var(--accent-red)';
-      msg.textContent = err.message || 'Something went wrong. Try again.';
-    }
-  });
-})();
-</script>
-
-</body>
-</html>

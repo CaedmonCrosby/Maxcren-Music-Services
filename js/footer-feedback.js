@@ -120,12 +120,28 @@
       @media (max-width: 640px) {
         .footer-feedback-row {
           flex-direction: column;
-          align-items: flex-start;
+          align-items: stretch;
+          gap: 10px;
+        }
+
+        .footer-feedback-hint {
+          font-size: 0.82rem;
+          line-height: 1.4;
         }
 
         .footer-feedback-submit {
-          width: 100%;
+          width: auto;
+          align-self: flex-end;
           justify-content: center;
+          min-height: 40px;
+          padding: 7px 16px;
+          font-size: 0.88rem;
+          border-radius: 999px;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .footer-feedback-keys {
+          display: none;
         }
       }
     `;

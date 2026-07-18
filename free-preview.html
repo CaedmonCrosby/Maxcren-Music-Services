@@ -297,13 +297,18 @@
             : "Full master from free preview";
           const description = [
             "Created from free 30s preview checkout.",
+            "Source form: Free preview unlock",
+            `Selected plan: ${plan}`,
+            `plan: ${plan}`,
+            `Contact email: ${row.email || ""}`,
             `preview_submission_id: ${row.id}`,
             `access_token: ${row.access_token}`,
             `source_track_bucket: preview-tracks`,
             `source_track_path: ${row.track_path || ""}`,
             `preview_path: ${row.preview_path || ""}`,
-            `full_track_attested: true`,
-            `plan: ${plan}`,
+            "full_track_attested: true",
+            "Draft payment amount cents: 4900",
+            "Draft payment currency: usd",
           ].join("\n");
 
           // Reuse existing pending draft for this preview when possible
@@ -311,14 +316,14 @@
           if (!requestId) {
             const { data: created, error: createErr } = await sb.functions.invoke("create-service-request", {
               body: {
-                title,
+                title: `${title} — ${plan}`,
                 category: "mixing",
                 description,
                 notify_by_email: true,
                 status: "pending_payment",
                 attachment_paths: row.track_path ? [String(row.track_path)] : [],
-                payment_plan_code: "Master Only",
-                payment_amount_cents: 4900,
+                payment_plan_code: plan, // must be exact "Master Only" / "Mix and Master"
+                payment_amount_cents: plan === "Mix and Master" ? 9900 : 4900,
                 payment_currency: "usd",
                 contact_email: row.email,
               },
@@ -326,7 +331,7 @@
             if (createErr) throw new Error(createErr.message || "Could not create order.");
             if (created?.error) throw new Error(created.error);
             requestId = Number(created?.request?.id || created?.id || 0);
-            if (!requestId) throw new Error("Order created but no request id returned.");
+            if (!requestId) throw new Error("Order created but no request id returned. Please open your dashboard and pay from the pending request.");
 
             await sb.from("preview_submissions").update({
               service_request_id: requestId,
@@ -334,8 +339,9 @@
             }).eq("id", row.id);
           }
 
-          // Payment page expects request_id (create-mixing-checkout only returns client_secret)
-          location.href = `/payment?request_id=${encodeURIComponent(String(requestId))}&plan=${encodeURIComponent(plan)}&from_preview=1`;
+          // Always land on payment with request_id (the payment page draft id)
+          const payUrl = `/payment?request_id=${encodeURIComponent(String(requestId))}&plan=${encodeURIComponent(plan)}&from_preview=1`;
+          location.assign(payUrl);
         } catch (err) {
           console.error(err);
           if (checkoutStatus) {
@@ -346,15 +352,4 @@
         }
       }
 
-      document.getElementById("buy-master")?.addEventListener("click", () => startCheckout("Master Only"));
-      if (params.get("checkout") === "1") {
-        attestEl?.focus();
-      }
-    } catch (e) {
-      console.error(e);
-      card.innerHTML = logo + `<p class="error-msg">Something went wrong loading your preview. Try refreshing, or email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p>`;
-    }
-  })();
-  </script>
-</body>
-</html>
+      document.getElementById("buy-master")?.addEventListener("click", () => startCh

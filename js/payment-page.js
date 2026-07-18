@@ -39,7 +39,13 @@ function getPaymentPagePath() {
 }
 
 function getRequestIdFromSearch() {
-  return Number(new URLSearchParams(window.location.search).get("request_id") || "0");
+  const params = new URLSearchParams(window.location.search);
+  return Number(
+    params.get("request_id")
+      || params.get("draft_id")
+      || params.get("id")
+      || "0",
+  );
 }
 
 function getCheckoutSessionIdFromSearch() {
@@ -467,7 +473,10 @@ async function init() {
 
   if (!state.requestId) {
     setStatusPill("Unavailable", "error");
-    setBanner("Payment draft id is missing from the URL.", "error");
+    setBanner(
+      "Payment draft id is missing from the URL. Open payment from your dashboard (Pending payment) or unlock again from your free-preview page.",
+      "error",
+    );
     setElementStatus("");
     showFallbackActions(
       "/dashboard",

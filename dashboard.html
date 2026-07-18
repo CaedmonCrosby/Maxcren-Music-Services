@@ -1166,6 +1166,43 @@
       .account-grid {
         grid-template-columns: 1fr;
       }
+
+      /* Mobile: Active Work is one column; collapse milestones by default */
+      #request-feed .work-grid > .card:last-child {
+        order: 2;
+      }
+      #request-feed details.mobile-collapsible {
+        border: 1px solid var(--border, rgba(255,255,255,0.1));
+        border-radius: 14px;
+        background: rgba(255,255,255,0.02);
+        overflow: hidden;
+      }
+      #request-feed details.mobile-collapsible > summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 0.9rem 1rem;
+        font-weight: 700;
+        color: var(--text, #e8edf2);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      #request-feed details.mobile-collapsible > summary::-webkit-details-marker { display: none; }
+      #request-feed details.mobile-collapsible > summary::after {
+        content: "Show";
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted, #94a3b8);
+      }
+      #request-feed details.mobile-collapsible[open] > summary::after {
+        content: "Hide";
+      }
+      #request-feed .request-list {
+        max-height: min(55vh, 420px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
     }
 
     @media (max-width: 600px) {
@@ -1195,6 +1232,14 @@
       .stage-node { width: 36px; height: 36px; border-radius: 11px; }
 
       .stage-connector { min-width: 28px; }
+
+      #request-feed .section-row {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      #request-feed .card-head h2 {
+        font-size: 1rem;
+      }
     }
 
     @media (hover: none) and (pointer: coarse) {
@@ -1345,8 +1390,8 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
+        <div class="card" id="milestones-card">
+          <div class="card-head mobile-milestones-head">
             <h2 data-key="dash.milestone_h2">Milestones</h2>
           </div>
           <div class="card-body" style="padding: 0;">
@@ -1359,6 +1404,35 @@
           </div>
         </div>
       </div>
+      <script>
+        (function wrapMilestonesForMobile() {
+          function apply() {
+            var card = document.getElementById("milestones-card");
+            if (!card || card.dataset.mobileWrapped === "1") return;
+            if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) {
+              var details = document.createElement("details");
+              details.className = "mobile-collapsible";
+              details.id = "milestones-mobile";
+              var summary = document.createElement("summary");
+              summary.textContent = "Milestones";
+              summary.setAttribute("data-key", "dash.milestone_h2");
+              // Move card content into details
+              var parent = card.parentNode;
+              var body = card.querySelector(".card-body");
+              if (!body || !parent) return;
+              details.appendChild(summary);
+              details.appendChild(body);
+              parent.replaceChild(details, card);
+              details.dataset.mobileWrapped = "1";
+            }
+          }
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", apply);
+          } else {
+            apply();
+          }
+        })();
+      </script>
     </section>
 
     <!-- New Request -->
