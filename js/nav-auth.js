@@ -89,6 +89,25 @@ function closeDropdown() {
   if (!dropdown) return;
   dropdown.style.display = "none";
   dropdown.classList.remove("open");
+  dropdown.setAttribute("aria-hidden", "true");
+  const trigger = firstAccountTrigger();
+  if (trigger) trigger.setAttribute("aria-expanded", "false");
+}
+
+function ensureAccountMenuPositioning() {
+  const dropdown = byId("account-dropdown");
+  const trigger = firstAccountTrigger();
+  if (!dropdown || !trigger) return;
+
+  // Dropdown is a sibling of the button; pin positioning to nav-right (or button parent).
+  const host = dropdown.parentElement;
+  if (host && host instanceof HTMLElement) {
+    const style = window.getComputedStyle(host);
+    if (style.position === "static") {
+      host.style.position = "relative";
+    }
+  }
+  dropdown.style.zIndex = dropdown.style.zIndex || "1100";
 }
 
 function wireOpenAccount(currentSessionRef) {
@@ -97,6 +116,12 @@ function wireOpenAccount(currentSessionRef) {
 
   if (!trigger) return;
 
+  ensureAccountMenuPositioning();
+  trigger.setAttribute("aria-haspopup", "menu");
+  trigger.setAttribute("aria-expanded", "false");
+  if (dropdown) dropdown.setAttribute("aria-hidden", "true");
+
+  // Single owner for open/close — do not also toggle in page-interactions.js.
   trigger.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -111,9 +136,12 @@ function wireOpenAccount(currentSessionRef) {
       closeDropdown();
       return;
     }
+    ensureAccountMenuPositioning();
     dropdown.style.display = "block";
     dropdown.classList.add("open");
-  }, { capture: true });
+    dropdown.setAttribute("aria-hidden", "false");
+    trigger.setAttribute("aria-expanded", "true");
+  });
 }
 
 function wireLogout(currentSessionRef) {

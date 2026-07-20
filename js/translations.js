@@ -1,11 +1,15 @@
 (function initLanguageKeys() {
   const STORAGE_KEY = "lang";
-  const CACHE_KEY_PREFIX = "i18n_key_cache_v3_";
+  // v4: invalidate caches that may hold corrupt machine translations / pre-key era
+  const CACHE_KEY_PREFIX = "i18n_key_cache_v4_";
   const SUPPORTED_LANGS = ["en", "fr", "es", "de", "it"];
   const SUPPORTED_LANG_SET = new Set(SUPPORTED_LANGS);
   const BUTTON_VALUE_TYPES = new Set(["button", "submit", "reset"]);
   const SELECT_SELECTOR = "#lang-select, [data-lang-select]";
   const GOOGLE_TRANSLATE_ENDPOINT = "https://translate.googleapis.com/translate_a/single";
+  const Core = (typeof globalThis !== "undefined" && globalThis.MaxcrenI18nCore) || null;
+  const deferredLoaded = new Set(["en"]);
+  const deferredLoading = new Map();
 
   const SHARED_TRANSLATIONS = {
     en: {
@@ -152,7 +156,8 @@
 
   let applying = false;
   let refreshScheduled = false;
-  let hadMissedMutations = false;
+  /** Monotonic generation so a slow FR/ES Google pass cannot overwrite a later EN switch. */
+  let syncGeneration = 0;
   let currentLang = normalizeLang(readStoredLanguage());
 
   const entries = [];
@@ -192,6 +197,15 @@
       registerDynamicKey(key, fallbackText);
       const translated = await resolveStringTranslation(key, fallbackText, currentLang);
       return interpolate(translated, vars);
+    },
+    ingestDeferredPack(lang, pack) {
+      ingestDeferredPack(lang, pack);
+    },
+    ensureDeferredLanguagePack(lang) {
+      return ensureDeferredLanguagePack(lang);
+    },
+    resolveKey(key, fallbackText, lang) {
+      return resolveFromDictionary(lang || currentLang, key, fallbackText);
     }
   };
 
@@ -259,7 +273,7 @@
     const target = event.target;
     if (!(target instanceof HTMLSelectElement)) return;
     if (!target.matches(SELECT_SELECTOR)) return;
-    if (applying) return;
+    // Never ignore while applying — in-flight work is cancelled via syncGeneration.
 
     syncLanguage(target.value).catch((error) => {
       console.error("Unable to change language.", error);
@@ -274,10 +288,8 @@
   }
 
   function handleMutations(mutations) {
-    if (applying) {
-      hadMissedMutations = true;
-      return;
-    }
+    // Ignore mutations caused by our own apply path (textContent / text node updates).
+    if (applying) return;
 
     let shouldRefresh = false;
     mutations.forEach((mutation) => {
@@ -298,14 +310,180 @@
     refreshScheduled = true;
 
     // Debounce mutation-driven re-translates so page navigations / DOM churn
-    // do not spam the translate API.
+    // do not spam the translate API. Re-apply EN from keys too (authoritative).
     window.setTimeout(() => {
       refreshScheduled = false;
-      if (currentLang === "en") return;
       syncLanguage(currentLang).catch((error) => {
         console.error("Unable to refresh translations.", error);
       });
     }, 120);
+  }
+
+  function scriptBasePath() {
+    try {
+      const scripts = document.getElementsByTagName("script");
+      for (let i = scripts.length - 1; i >= 0; i -= 1) {
+        const src = scripts[i].src || "";
+        if (src.includes("/js/translations.js") || src.endsWith("translations.js")) {
+          return src.replace(/\/translations\.js(?:\?.*)?$/, "");
+        }
+      }
+    } catch {
+      // fall through
+    }
+    return "js";
+  }
+
+  function ensureDeferredLanguagePack(lang) {
+    const normalized = normalizeLang(lang);
+    if (normalized === "en" || deferredLoaded.has(normalized)) {
+      return Promise.resolve();
+    }
+    if (window.__I18N_DEFERRED && window.__I18N_DEFERRED[normalized]) {
+      ingestDeferredPack(normalized, window.__I18N_DEFERRED[normalized]);
+      return Promise.resolve();
+    }
+    if (deferredLoading.has(normalized)) {
+      return deferredLoading.get(normalized);
+    }
+
+    const promise = new Promise((resolve) => {
+      const script = document.createElement("script");
+      const base = scriptBasePath();
+      script.src = `${base}/i18n/packs/${normalized}.js`;
+      script.async = true;
+      script.onload = () => {
+        if (window.__I18N_DEFERRED && window.__I18N_DEFERRED[normalized]) {
+          ingestDeferredPack(normalized, window.__I18N_DEFERRED[normalized]);
+        } else {
+          deferredLoaded.add(normalized);
+        }
+        deferredLoading.delete(normalized);
+        resolve();
+      };
+      script.onerror = () => {
+        // Missing pack is non-fatal; Google Translate remains fallback.
+        deferredLoaded.add(normalized);
+        deferredLoading.delete(normalized);
+        resolve();
+      };
+      (document.head || document.documentElement).appendChild(script);
+    });
+
+    deferredLoading.set(normalized, promise);
+    return promise;
+  }
+
+  function ingestDeferredPack(lang, pack) {
+    const normalized = normalizeLang(lang);
+    if (!pack || typeof pack !== "object") {
+      deferredLoaded.add(normalized);
+      return;
+    }
+    window.translations = window.translations || {};
+    window.translations[normalized] = Object.assign(
+      {},
+      window.translations[normalized] || {},
+      pack
+    );
+    deferredLoaded.add(normalized);
+  }
+
+  function resolveFromDictionary(lang, key, fallbackText) {
+    const normalized = normalizeLang(lang);
+    if (Core && typeof Core.resolveKey === "function") {
+      return Core.resolveKey(window.translations || {}, normalized, key, fallbackText || "");
+    }
+    if (hasTranslation(normalized, key)) {
+      return getManualTranslation(normalized, key);
+    }
+    if (normalized !== "en" && hasTranslation("en", key)) {
+      return getManualTranslation("en", key);
+    }
+    return fallbackText || getManualTranslation("en", key) || "";
+  }
+
+  /**
+   * Apply dictionary values to all registered keyed entries (text + attributes).
+   * English keys are authoritative when present. Non-EN only applies exact lang hits
+   * here; missing keys are left for cache / Google fallback in syncLanguage.
+   */
+  function applyKeyedEntriesFromDictionary(lang) {
+    const normalized = normalizeLang(lang);
+    entries.forEach((entry) => {
+      if (!entry || !entry.key) return;
+
+      // Multi-part text nodes: element-level apply handles whole-element keys
+      if (/\.__part\d+$/.test(entry.key) && !hasTranslation(normalized, entry.key)) {
+        return;
+      }
+
+      if (normalized === "en") {
+        const value = resolveFromDictionary("en", entry.key, entry.original);
+        if (value) applyEntryValue(entry, value);
+        return;
+      }
+
+      if (hasTranslation(normalized, entry.key)) {
+        applyEntryValue(entry, getManualTranslation(normalized, entry.key));
+      }
+    });
+  }
+
+  /**
+   * Element-level apply for [data-key] nodes (covers nodes Core prefers as whole elements).
+   * Uses text-node-in-place when a single direct text child exists (preserves nav underline transitions).
+   */
+  function applyDataKeyElements(lang) {
+    const root = document.body;
+    if (!root || typeof root.querySelectorAll !== "function") return;
+
+    const normalized = normalizeLang(lang);
+    const nodes = Array.from(root.querySelectorAll("[data-key]"));
+
+    nodes.forEach((element) => {
+      if (!(element instanceof HTMLElement) || shouldSkipElement(element)) return;
+      const key = element.dataset.key || element.getAttribute("data-key");
+      if (!key) return;
+
+      const value = resolveFromDictionary(normalized, key, "");
+      if (!value) return;
+
+      if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {
+        if (element.hasAttribute("placeholder") || element.placeholder !== undefined) {
+          if (element.placeholder !== value) element.placeholder = value;
+        }
+        return;
+      }
+
+      if (element.hasAttribute("data-i18n-html")) {
+        if (element.innerHTML !== value) element.innerHTML = value;
+        return;
+      }
+
+      const directTextNodes = Array.from(element.childNodes).filter(
+        (child) => child.nodeType === Node.TEXT_NODE && child.textContent && child.textContent.trim()
+      );
+
+      if (directTextNodes.length === 1 && element.children.length === 0) {
+        if (directTextNodes[0].textContent !== value) {
+          directTextNodes[0].textContent = value;
+        }
+        return;
+      }
+
+      if (directTextNodes.length === 1 && element.children.length > 0) {
+        // Mixed content: only replace the single text node if value is plain
+        if (directTextNodes[0].textContent !== value && !value.includes("<")) {
+          directTextNodes[0].textContent = value;
+        }
+        return;
+      }
+
+      if (element.children.length === 0) {
+        if (element.textContent !== value) element.textContent = value;
+      }
+    });
   }
 
   function scanKeyedNodes(node) {
@@ -559,7 +737,7 @@
   }
 
   function resolveInlineTranslation(key, fallbackText) {
-    const baseText = getManualTranslation("en", key) || fallbackText;
+    const baseText = resolveFromDictionary("en", key, fallbackText);
     if (currentLang === "en") return baseText;
 
     if (hasTranslation(currentLang, key)) {
@@ -578,7 +756,7 @@
 
   async function resolveStringTranslation(key, fallbackText, lang) {
     const normalizedLang = normalizeLang(lang);
-    const baseText = getManualTranslation("en", key) || fallbackText || "";
+    const baseText = resolveFromDictionary("en", key, fallbackText || "");
     if (normalizedLang === "en" || !baseText) return baseText;
 
     if (hasTranslation(normalizedLang, key)) {
@@ -587,6 +765,12 @@
 
     const cache = getCache(normalizedLang);
     if (cache[key]) return cache[key];
+
+    // Ensure deferred pack is loaded before falling back to Google.
+    await ensureDeferredLanguagePack(normalizedLang);
+    if (hasTranslation(normalizedLang, key)) {
+      return getManualTranslation(normalizedLang, key);
+    }
 
     const pendingKey = `${normalizedLang}:${key}`;
     if (!pendingTranslations.has(pendingKey)) {
@@ -611,19 +795,34 @@
   }
 
   async function syncLanguage(lang) {
+    const myGen = ++syncGeneration;
     const normalizedLang = normalizeLang(lang);
     currentLang = normalizedLang;
     applying = true;
 
+    const stillCurrent = () => myGen === syncGeneration && currentLang === normalizedLang;
+
     try {
+      // Lazy-load non-EN dictionary packs before apply (not on EN critical path).
+      if (normalizedLang !== "en") {
+        await ensureDeferredLanguagePack(normalizedLang);
+        if (!stillCurrent()) return;
+      }
+
       mergeSharedTranslations();
       pruneDisconnectedEntries();
       restoreOriginals();
+      if (!stillCurrent()) return;
 
       document.documentElement.lang = normalizedLang;
       persistLanguage(normalizedLang);
       syncSelectElements(Array.from(document.querySelectorAll(SELECT_SELECTOR)), normalizedLang);
 
+      // Instant path: apply dictionary + cache for all keyed nodes first.
+      applyKeyedEntriesFromDictionary(normalizedLang);
+      applyDataKeyElements(normalizedLang);
+
+      // Page helper: text-node-in-place for .translate (nav underline transitions).
       const pageSetLanguage = window.__pageSetLanguage;
       if (typeof pageSetLanguage === "function") {
         pageSetLanguage(normalizedLang);
@@ -631,14 +830,13 @@
       }
 
       if (normalizedLang === "en") {
-        // Still register keyed nodes against the EN dictionary so later language
-        // switches hit static keys first instead of re-scraping live DOM text.
+        // English is fully key-driven; no Google scrape on the critical path.
         return;
       }
 
-      // Prefer static dictionaries (data-key + page-translations). Only scrape
-      // remaining unkeyed text as a fallback so Google translate is last resort.
+      // Prefer static dictionaries. Scrape remaining unkeyed text as last resort.
       scanPageContent();
+      if (!stillCurrent()) return;
 
       const cache = getCache(normalizedLang);
       const pending = [];
@@ -654,28 +852,35 @@
           return;
         }
 
+        // Prefer EN dictionary text as the Google source over possibly stale DOM originals.
+        if (hasTranslation("en", entry.key)) {
+          entry.original = getManualTranslation("en", entry.key);
+        }
+
         pending.push(entry);
       });
 
+      // Dictionary/cache already painted — only remaining work is optional Google fill-in.
       if (pending.length) {
-        await translateAndCacheEntries(pending, normalizedLang);
+        await translateAndCacheEntries(pending, normalizedLang, stillCurrent);
+        if (!stillCurrent()) return;
         const nextCache = getCache(normalizedLang);
         pending.forEach((entry) => {
           applyEntryValue(entry, nextCache[entry.key] || entry.original);
         });
       }
     } finally {
-      applying = false;
-      if (hadMissedMutations && currentLang !== "en") {
-        hadMissedMutations = false;
-        scheduleRefresh();
+      // Only the latest sync generation may clear the applying flag / emit events.
+      if (myGen === syncGeneration) {
+        applying = false;
+        if (currentLang === normalizedLang) {
+          window.dispatchEvent(new CustomEvent("i18n:languagechange", { detail: { language: normalizedLang } }));
+        }
       }
     }
-
-    window.dispatchEvent(new CustomEvent("i18n:languagechange", { detail: { language: normalizedLang } }));
   }
 
-  async function translateAndCacheEntries(inputEntries, lang) {
+  async function translateAndCacheEntries(inputEntries, lang, isCurrent) {
     const normalizedLang = normalizeLang(lang);
     if (normalizedLang === "en" || !inputEntries.length) return;
 
@@ -692,10 +897,13 @@
     const chunkSize = 40;
     const cache = getCache(normalizedLang);
     for (let index = 0; index < uniqueEntries.length; index += chunkSize) {
+      if (typeof isCurrent === "function" && !isCurrent()) return;
+
       const chunk = uniqueEntries.slice(index, index + chunkSize);
 
       try {
         const translated = await fetchTranslations(normalizedLang, chunk.map((entry) => entry.original));
+        if (typeof isCurrent === "function" && !isCurrent()) return;
         translated.forEach((value, translatedIndex) => {
           const entry = chunk[translatedIndex];
           const resolved = value || entry.original;
@@ -704,8 +912,10 @@
         saveCache(normalizedLang, cache);
       } catch {
         for (const entry of chunk) {
+          if (typeof isCurrent === "function" && !isCurrent()) return;
           try {
             const [single] = await fetchTranslations(normalizedLang, [entry.original]);
+            if (typeof isCurrent === "function" && !isCurrent()) return;
             const resolved = single || entry.original;
             cache[entry.key] = resolved;
             saveCache(normalizedLang, cache);

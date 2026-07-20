@@ -2336,27 +2336,23 @@
   <!-- Free 30s Preview Form -->
   <section id="free-preview-form" style="background:linear-gradient(135deg,rgba(255,45,85,0.10),rgba(0,255,157,0.06));border-top:1px solid rgba(255,45,85,0.18);border-bottom:1px solid rgba(0,255,157,0.10);padding:4rem 5%;">
     <div style="max-width:560px;margin:0 auto;text-align:center;">
-      <span style="display:inline-block;background:rgba(255,45,85,0.14);border:1px solid rgba(255,45,85,0.35);color:#ff8fa3;border-radius:999px;padding:3px 14px;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.8rem;">Free — No account needed</span>
+      <span style="display:inline-block;background:rgba(255,45,85,0.14);border:1px solid rgba(255,45,85,0.35);color:#ff8fa3;border-radius:999px;padding:3px 14px;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.8rem;">$0.00 teaser — no card</span>
       <div style="margin-bottom:0.8rem;"><span style="font-size:0.9rem;color:#a5a5a5;text-decoration:line-through;margin-right:8px;">$49</span><span style="font-size:1.6rem;font-weight:900;color:#00ff9d;">$0.00</span></div>
-      <h2 style="font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:#fff;margin-bottom:0.65rem;letter-spacing:-0.5px;">Not ready to book? Hear a 30s master preview for $0.00—then unlock the full file for $49.</h2>
-      <p style="font-size:0.95rem;color:#c4c4c4;margin-bottom:1.75rem;line-height:1.6;">Upload your track, we'll master a 30-second preview and email it back. No card, no obligation.</p>
+      <h2 style="font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:#fff;margin-bottom:0.65rem;letter-spacing:-0.5px;">Not ready to book? Hear 30 seconds of proof — then unlock the full master for $49.</h2>
+      <p style="font-size:0.95rem;color:#c4c4c4;margin-bottom:1.75rem;line-height:1.6;">Upload your track. We’ll master a 30-second preview and email it back. No card. No obligation. (It’s a teaser, not a free full master — we also like dinner.)</p>
 
       <form id="mm-preview-form" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.75rem;text-align:left;" onsubmit="return false;">
         <div style="margin-bottom:0.9rem;">
-          <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;">Your email *</label>
-          <input type="email" id="mm-email" required placeholder="you@example.com" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#e8edf2;font-size:0.92rem;outline:none;box-sizing:border-box;">
+          <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;" for="mm-email">Your email *</label>
+          <input type="email" id="mm-email" name="email" required autocomplete="email" placeholder="you@example.com" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#e8edf2;font-size:0.92rem;outline:none;box-sizing:border-box;">
         </div>
         <div style="margin-bottom:0.9rem;">
-          <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;">Your name (optional)</label>
-          <input type="text" id="mm-name" placeholder="Artist or stage name" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#e8edf2;font-size:0.92rem;outline:none;box-sizing:border-box;">
-        </div>
-        <div style="margin-bottom:0.9rem;">
-          <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;">Upload your track * <span style="font-weight:400;color:#a5a5a5;">(WAV or MP3, up to 150 MB)</span></label>
-          <input type="file" id="mm-track" required accept=".wav,.mp3,.aiff,.aif,.flac" style="width:100%;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#c4c4c4;font-size:0.88rem;box-sizing:border-box;">
+          <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;" for="mm-name">Name or artist name *</label>
+          <input type="text" id="mm-name" name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Artist or stage name" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#e8edf2;font-size:0.92rem;outline:none;box-sizing:border-box;">
         </div>
         <div style="margin-bottom:1.3rem;">
-          <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;">Notes <span style="font-weight:400;color:#a5a5a5;">(reference tracks, direction, anything we should know)</span></label>
-          <textarea id="mm-notes" rows="3" placeholder="e.g. Reference: Billie Eilish — Happier Than Ever. Needs warmth, keep the dynamics." style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#e8edf2;font-size:0.88rem;outline:none;resize:vertical;box-sizing:border-box;font-family:inherit;"></textarea>
+          <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;" for="mm-track">Upload your track * <span style="font-weight:400;color:#a5a5a5;">(WAV or MP3, up to 150 MB)</span></label>
+          <input type="file" id="mm-track" name="track" required accept=".wav,.mp3,.aiff,.aif,.flac" style="width:100%;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#c4c4c4;font-size:0.88rem;box-sizing:border-box;">
         </div>
         <button type="submit" id="mm-submit" style="width:100%;padding:0.9rem;background:linear-gradient(90deg,#ff2d55,#ff5577);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 8px 24px rgba(255,45,85,0.25);">Get my 30s master preview — $0.00</button>
         <p id="mm-msg" style="display:none;margin-top:0.85rem;text-align:center;font-size:0.88rem;"></p>
@@ -2372,12 +2368,26 @@
     form.addEventListener('submit', async function(e) {
       e.preventDefault();
       var email = (document.getElementById('mm-email').value || '').trim();
-      var name = (document.getElementById('mm-name').value || '').trim();
+      var name = (document.getElementById('mm-name').value || '').trim().replace(/\s+/g, ' ');
       var file = document.getElementById('mm-track').files[0];
-      var notes = (document.getElementById('mm-notes').value || '').trim();
       var btn = document.getElementById('mm-submit');
       var msg = document.getElementById('mm-msg');
-      if (!email || !file) return;
+      if (!email || !email.includes('@')) {
+        msg.style.color = '#f87171'; msg.style.display = 'block';
+        msg.textContent = 'Enter a valid email address.';
+        return;
+      }
+      if (!name || name.length < 2) {
+        msg.style.color = '#f87171'; msg.style.display = 'block';
+        msg.textContent = 'Enter your name or artist name (at least 2 characters).';
+        document.getElementById('mm-name').focus();
+        return;
+      }
+      if (!file) {
+        msg.style.color = '#f87171'; msg.style.display = 'block';
+        msg.textContent = 'Choose a track file to upload.';
+        return;
+      }
       btn.disabled = true; btn.textContent = 'Uploading…';
       msg.style.display = 'none';
       try {
@@ -2399,12 +2409,13 @@
         var res = await fetch(sbUrl + '/functions/v1/submit-preview-request', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: 'Bearer ' + anonKey },
-          body: JSON.stringify({ email: email, name: name, notes: notes, track_path: trackPath }),
+          body: JSON.stringify({ email: email, name: name, track_path: trackPath }),
         });
         var data = await res.json().catch(function(){ return { ok: false, error: 'Server error' }; });
         if (!data.ok) throw new Error(data.error || 'Submission failed');
+        var first = name.split(/\s+/)[0].replace(/[<>&]/g, '');
         msg.style.color = '#00ff9d'; msg.style.display = 'block';
-        msg.innerHTML = '✓ Got it! Check your inbox — your preview will arrive within 1–2 business days.'
+        msg.innerHTML = '✓ Got it, ' + first + '! Check your inbox — your preview will arrive within 1–2 business days.'
           + '<div style="margin-top:1rem;padding:1rem;border-radius:12px;border:1px solid rgba(0,255,157,0.25);background:rgba(0,255,157,0.06);text-align:left;">'
           + '<strong style="color:#fff;display:block;margin-bottom:0.35rem;">Want the full mix/master next?</strong>'
           + '<span style="color:#c4c4c4;font-size:0.88rem;line-height:1.5;">Join the Maxcren list for release tips and a first-order discount — not a free full master (labor is limited). Or book Master Only / Mix and Master below.</span>'
@@ -2802,6 +2813,7 @@
 <script src="js/form-memory.js"></script>
 <script src="js/mixing-form.js?v=4"></script>
 <script src="js/feedback-core.js"></script>
+<script src="js/i18n-core.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/mobile-optimizations.js"></script>
 <script type="module" src="js/mixing-mastering-page.js"></script>

@@ -147,8 +147,8 @@ Deno.serve(async (request) => {
     const previewLink = `${siteUrl}/free-preview?t=${encodeURIComponent(row.access_token)}`;
     const masterLink = `${previewLink}&plan=master&checkout=1`;
     const greeting = firstName
-      ? `Your preview is ready, ${escapeHtml(firstName)}!`
-      : "Your preview is ready!";
+      ? `${escapeHtml(firstName)}, your preview is ready`
+      : "Your preview is ready";
     const subject = firstName
       ? `${firstName}, your Maxcren preview is ready`
       : "Your Maxcren master preview is ready";
@@ -158,7 +158,7 @@ Deno.serve(async (request) => {
         <img src="${escapeHtml(brandedImageUrl)}" alt="Maxcren" style="width:100%;border-radius:10px;margin-bottom:20px;">
         <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">${greeting}</h1>
         <p style="color:#94a3b8;line-height:1.6;margin-bottom:16px;">
-          Your 30-second master preview is ready. Sign in with this email address to listen securely, then unlock the full master in one step if you love it.
+          Thirty seconds of proof — human ears, not a generic chain. Sign in with this email to listen, then unlock the full master if it hits.
         </p>
         <p style="margin:0 0 12px;">
           <a href="${escapeHtml(previewLink)}" style="display:inline-block;padding:12px 20px;background:#ff2d55;color:#fff;text-decoration:none;border-radius:999px;font-weight:700;">
@@ -171,9 +171,9 @@ Deno.serve(async (request) => {
           </a>
         </p>
         <p style="color:#94a3b8;line-height:1.6;margin-bottom:12px;font-size:0.92rem;">
-          Checkout only if you uploaded your <strong style="color:#fff;">entire song</strong> for the free preview (not a short clip). The unlock button starts Master Only ($49) for that full track.
+          Checkout only if you uploaded your <strong style="color:#fff;">entire song</strong> for the free preview (not a short clip). Unlock starts Master Only ($49) for that full track.
         </p>
-        <p style="font-size:0.82rem;color:#64748b;">Questions? Contact hello@maxcren.com.</p>
+        <p style="font-size:0.82rem;color:#64748b;">Questions? Contact hello@maxcren.com — real people on the other end.</p>
       </div>
     `;
 

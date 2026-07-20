@@ -33,18 +33,6 @@ document.getElementById('footer-feedback')?.addEventListener('click', (event) =>
   if (fm) fm.classList.add('active');
 });
 
-// Account dropdown toggle
-(function initAccountDropdown() {
-  const btn = document.getElementById('account-btn');
-  const dd = document.getElementById('account-dropdown');
-  if (!btn || !dd) return;
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#account-btn') && !e.target.closest('#account-dropdown')) {
-      dd.style.display = 'none';
-    }
-  });
-})();
+// Account dropdown is owned exclusively by js/nav-auth.js (capture-phase open +
+// session-aware links). A second toggle here races nav-auth and closes the menu
+// on the same click once the module has loaded — which felt intermittent.

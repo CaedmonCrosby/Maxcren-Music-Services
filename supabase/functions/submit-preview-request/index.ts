@@ -23,7 +23,8 @@ Deno.serve(async (request) => {
   try {
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();
-    const name = String(body.name || "").trim();
+    const name = String(body.name || "").trim().replace(/\s+/g, " ");
+    // Notes removed from the public free-preview form; still accept empty for legacy callers.
     const notes = String(body.notes || "").trim();
     const trackPath = String(body.track_path || "").trim(); // set after client-side upload
 
@@ -33,9 +34,23 @@ Deno.serve(async (request) => {
       });
     }
 
+    if (!name || name.length < 2) {
+      return new Response(JSON.stringify({ ok: false, error: "Name or artist name is required." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (name.length > 80) {
+      return new Response(JSON.stringify({ ok: false, error: "Name is too long (max 80 characters)." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const firstName = name.split(/\s+/).filter(Boolean)[0] || name;
+
     const { data: row, error: insertErr } = await admin
       .from("preview_submissions")
-      .insert({ email, name: name || null, client_notes: notes || null, track_path: trackPath || null, status: "pending" })
+      .insert({ email, name, client_notes: notes || null, track_path: trackPath || null, status: "pending" })
       .select("id, access_token")
       .single();
 
@@ -51,9 +66,9 @@ Deno.serve(async (request) => {
           type: "free_preview",
           source: "submit-preview-request",
           title: "Free 30s preview request",
-          message: `Free preview request from ${name || email}`,
+          message: `Free preview request from ${name} (${email})`,
           email,
-          name: name || null,
+          name,
           notes: notes || null,
           track_path: trackPath || null,
           preview_submission_id: row.id,
@@ -70,26 +85,24 @@ Deno.serve(async (request) => {
 
     // Notify admin email
     if (adminEmail && resendApiKey) {
-      const previewLink = `${siteUrl}/free-preview?t=${row.access_token}`;
       await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: fromEmail,
           to: adminEmail,
-          subject: `New free preview request from ${name || email}`,
+          subject: `New free preview request from ${name}`,
           html: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:12px;">
             <h2 style="margin:0 0 16px;color:#fff;">New Free Preview Request</h2>
-            <p><strong>Name:</strong> ${name || "—"}</p>
+            <p><strong>Name:</strong> ${name}</p>
             <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Notes:</strong> ${notes || "—"}</p>
             <p style="margin-top:16px;"><a href="${siteUrl}/admin" style="color:#60a5fa;">Open Notifications in Admin →</a></p>
           </div>`,
         }),
       });
     }
 
-    // Confirm to client
+    // Confirm to client (personalized — name required)
     if (resendApiKey) {
       const previewLink = `${siteUrl}/free-preview?t=${row.access_token}`;
       await fetch("https://api.resend.com/emails", {
@@ -98,11 +111,11 @@ Deno.serve(async (request) => {
         body: JSON.stringify({
           from: fromEmail,
           to: email,
-          subject: "We got your track — your 30-second preview is on the way",
+          subject: `${firstName}, we got your track — preview on the way`,
           html: `<div style="font-family:sans-serif;max-width:540px;margin:0 auto;padding:28px;background:#0f172a;color:#e2e8f0;border-radius:14px;">
             <img src="${siteUrl}/og-image-rect.png" alt="Maxcren" style="width:100%;border-radius:10px;margin-bottom:20px;">
-            <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">${name ? `We got it, ${name.split(" ")[0]}!` : "We got your track!"}</h1>
-            <p style="color:#94a3b8;line-height:1.6;margin-bottom:16px;">Your track is in the queue. We'll mix/master a 30-second preview and send it to you — usually within 1–2 business days.</p>
+            <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">We got it, ${firstName}!</h1>
+            <p style="color:#94a3b8;line-height:1.6;margin-bottom:16px;">Your track is in the queue at a real studio — not a black hole. We'll mix/master a 30-second preview and send it over, usually within 1–2 business days. (Thirty seconds of proof, not a free full master.)</p>
             <p style="color:#94a3b8;line-height:1.6;margin-bottom:20px;">When it's ready, use this link to listen:<br><a href="${previewLink}" style="color:#ff2d55;">${previewLink}</a></p>
             <p style="font-size:0.82rem;color:#64748b;">Questions? Reply to this email or contact hello@maxcren.com.</p>
           </div>`,
