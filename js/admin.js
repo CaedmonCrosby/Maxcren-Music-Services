@@ -430,42 +430,47 @@ function renderPatterns(patterns) {
 
 async function resolveNotification(id, rowEl) {
   // Hide immediately, before the async delete
-  rowEl.style.display = "none";
+  if (rowEl) rowEl.style.display = "none";
   const { error } = await supabase.from("notification_events").delete().eq("id", id);
   if (error) {
-    rowEl.style.display = "";
-    setFeedback(`Could not resolve notification: ${error.message}`);
-  } else {
-    // Show undo toast for 6 seconds
-    let undone = false;
-    const toast = document.createElement("div");
-    toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:12px;font-size:0.88rem;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.4);";
-    toast.innerHTML = `<span>Notification resolved.</span><button style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#93c5fd;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;">Undo</button>`;
-    document.body.appendChild(toast);
-
-    toast.querySelector("button").addEventListener("click", () => {
-      undone = true;
-      toast.remove();
-      rowEl.style.display = "";
-    });
-
-    setTimeout(() => {
-      toast.remove();
-      if (!undone) {
-        rowEl.remove();
-        if (!notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
-          const row = document.createElement("tr");
-          row.className = "notif-empty-row";
-          const cell = document.createElement("td");
-          cell.colSpan = 6;
-          cell.className = "muted";
-          cell.textContent = "No notifications sent yet.";
-          row.appendChild(cell);
-          notificationsBody.appendChild(row);
-        }
-      }
-    }, 6000);
+    if (rowEl) rowEl.style.display = "";
+    setFeedback(`Could not resolve notification: ${error.message}`, { isError: true });
+    return false;
   }
+
+  // Show undo toast for 6 seconds (row reappear only — row was already deleted server-side)
+  let undone = false;
+  const toast = document.createElement("div");
+  toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:12px;font-size:0.88rem;z-index:10001;box-shadow:0 8px 32px rgba(0,0,0,0.4);";
+  toast.innerHTML = `<span>Notification resolved.</span><button type="button" style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#93c5fd;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;">Undo</button>`;
+  document.body.appendChild(toast);
+
+  toast.querySelector("button")?.addEventListener("click", () => {
+    undone = true;
+    toast.remove();
+    // Note: server row is already deleted; Undo only restores the list row in this session
+    // until the next full refresh (same behavior as the table-row Resolve control).
+    if (rowEl) rowEl.style.display = "";
+  });
+
+  setTimeout(() => {
+    toast.remove();
+    if (!undone) {
+      if (rowEl) rowEl.remove();
+      if (notificationsBody && !notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
+        const row = document.createElement("tr");
+        row.className = "notif-empty-row";
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.className = "muted";
+        cell.textContent = "No notifications sent yet.";
+        row.appendChild(cell);
+        notificationsBody.appendChild(row);
+      }
+    }
+  }, 6000);
+
+  return true;
 }
 
 function isFreePreviewNotification(item) {
@@ -841,11 +846,16 @@ function showNotificationDetails(item) {
   const titleColor = freePreview ? "#a78bfa" : "#f87171";
   const titleText = freePreview ? "Free Preview Request" : "⚠ Error Report Details";
 
+  const resolveInHeader = !freePreview && item.id
+    ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">Resolve</button>`
+    : "";
+
   const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
     <h3 style="margin:0;font-size:1rem;color:${titleColor};">${titleText}</h3>
-    <div style="display:flex;gap:8px;">
-      <button id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Copy</button>
-      <button id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0 4px;">✕</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      ${resolveInHeader}
+      <button type="button" id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Copy</button>
+      <button type="button" id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0 4px;" aria-label="Close">✕</button>
     </div>
   </div>`;
 
@@ -883,6 +893,13 @@ function showNotificationDetails(item) {
 
   const shortcutHint = navigator.platform?.toLowerCase().includes("mac") ? "⌘ + Enter" : "Ctrl + Enter";
 
+  const errorResolveFooter = !freePreview && item.id
+    ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+        <p style="margin:0;font-size:0.8rem;color:#94a3b8;line-height:1.45;max-width:28rem;">Mark this report handled. It leaves the notifications list (same as Resolve on the table row).</p>
+        <button type="button" id="notif-details-resolve-footer" style="background:rgba(52,211,153,0.16);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:700;">Resolve report</button>
+      </div>`
+    : "";
+
   box.innerHTML = headerHtml + `<table style="width:100%;border-collapse:collapse;">${tableRows}</table>
     ${freePreviewActions}
     <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
@@ -893,7 +910,8 @@ function showNotificationDetails(item) {
         <span style="font-size:0.75rem;color:#64748b;">${shortcutHint} to save</span>
         <span id="notif-details-note-status" style="font-size:0.78rem;color:#64748b;"></span>
       </div>
-    </div>`;
+    </div>
+    ${errorResolveFooter}`;
 
   overlay.appendChild(box);
   document.body.appendChild(overlay);
@@ -1102,9 +1120,9 @@ function showNotificationDetails(item) {
   const onEsc = (e) => { if (e.key === "Escape") closeModal(); };
   document.addEventListener("keydown", onEsc);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
-  box.querySelector("#notif-details-close").addEventListener("click", closeModal);
+  box.querySelector("#notif-details-close")?.addEventListener("click", closeModal);
 
-  box.querySelector("#notif-details-copy").addEventListener("click", async (e) => {
+  box.querySelector("#notif-details-copy")?.addEventListener("click", async (e) => {
     try {
       await navigator.clipboard.writeText(copyText);
       e.target.textContent = "Copied!";
@@ -1112,6 +1130,35 @@ function showNotificationDetails(item) {
     } catch {
       e.target.textContent = "Error";
     }
+  });
+
+  async function handleResolveFromDetails(btn) {
+    if (!item.id) return;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Resolving…";
+    }
+    // Best-effort: keep the note if they typed one before resolving
+    await persistAdminNote({ quiet: true }).catch(() => {});
+    const rowEl =
+      notificationsBody?.querySelector(`tr[data-notification-id="${CSS.escape(String(item.id))}"]`)
+      || null;
+    const ok = await resolveNotification(item.id, rowEl);
+    if (ok) {
+      overlay.remove();
+      document.removeEventListener("keydown", onEsc);
+      setFeedback("Error report resolved.");
+    } else if (btn) {
+      btn.disabled = false;
+      btn.textContent = btn.id === "notif-details-resolve-footer" ? "Resolve report" : "Resolve";
+    }
+  }
+
+  box.querySelector("#notif-details-resolve")?.addEventListener("click", (event) => {
+    handleResolveFromDetails(event.currentTarget);
+  });
+  box.querySelector("#notif-details-resolve-footer")?.addEventListener("click", (event) => {
+    handleResolveFromDetails(event.currentTarget);
   });
 }
 
@@ -1140,6 +1187,7 @@ function renderNotifications(items) {
 
   sorted.forEach((item) => {
     const row = document.createElement("tr");
+    if (item.id != null) row.dataset.notificationId = String(item.id);
     const errorReport = isErrorReportNotification(item);
     const freePreview = isFreePreviewNotification(item);
     if (errorReport) {
