@@ -293,6 +293,17 @@
         .join(", ");
     } catch (_) { /* ignore */ }
 
+    let pendingPaymentId = "";
+    try {
+      pendingPaymentId = sessionStorage.getItem("maxcren_pending_payment_request_id") || "";
+    } catch (_) { /* ignore */ }
+
+    let consoleHints = "";
+    try {
+      consoleHints = String(window.__MAXCREN_LAST_ERRORS__ || []).slice(0, 3).join(" || ");
+    } catch (_) { /* ignore */ }
+
+    const params = new URLSearchParams(window.location.search);
     const autoContext = {
       viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
       screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
@@ -309,12 +320,20 @@
       click_trail: String(document.body?.dataset?.clickTrail || ""),
       path_trail: pathTrail || String(document.body?.dataset?.pathTrail || ""),
       form_step: String(document.querySelector("[data-mixing-step].is-active, .intake-step.is-active, .step-panel.is-active h3, [data-copyright-step].is-active h3")?.textContent || "").trim().slice(0, 160),
-      selected_plan: String(document.getElementById("selected-plan-input")?.value || ""),
-      request_id_param: String(new URLSearchParams(window.location.search).get("request_id") || new URLSearchParams(window.location.search).get("draft_id") || ""),
-      visible_banner: String(document.querySelector(".banner, .feedback.error, #payment-banner, #admin-feedback")?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 220),
+      selected_plan: String(document.getElementById("selected-plan-input")?.value || params.get("plan") || ""),
+      request_id_param: String(params.get("request_id") || params.get("draft_id") || params.get("id") || ""),
+      checkout_session_id: String(params.get("checkout_session_id") || ""),
+      from_preview: String(params.get("from_preview") || ""),
+      preview_token: String(params.get("t") || "").slice(0, 12),
+      pending_payment_session_id: pendingPaymentId,
+      authed: String(document.body?.dataset?.authed || ""),
+      status_pill: String(document.getElementById("payment-status-pill")?.textContent || "").trim().slice(0, 80),
+      visible_banner: String(document.querySelector(".banner, .feedback.error, #payment-banner, #admin-feedback, #payment-pending-banner.is-visible")?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 280),
+      console_hints: consoleHints.slice(0, 400),
       storage_keys: storageKeys,
       language: String(navigator.language || ""),
       timezone: String(Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
+      build_hint: String(document.documentElement?.dataset?.build || document.querySelector("meta[name='build']")?.content || ""),
     };
 
     const requestBody = {
@@ -364,6 +383,25 @@
     submissionTimestamps.push(Date.now());
     return responseBody;
   }
+
+  // Capture a few recent console errors for the next feedback payload
+  try {
+    if (!window.__MAXCREN_LAST_ERRORS__) window.__MAXCREN_LAST_ERRORS__ = [];
+    const pushErr = (msg) => {
+      try {
+        const list = window.__MAXCREN_LAST_ERRORS__;
+        list.unshift(String(msg || "").slice(0, 200));
+        window.__MAXCREN_LAST_ERRORS__ = list.slice(0, 5);
+      } catch (_) { /* ignore */ }
+    };
+    window.addEventListener("error", (ev) => {
+      pushErr(ev?.message || ev?.error?.message || "window.error");
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const r = ev?.reason;
+      pushErr(r?.message || String(r || "unhandledrejection"));
+    });
+  } catch (_) { /* ignore */ }
 
   window.MaxcrenFeedback = {
     ensureStyles,

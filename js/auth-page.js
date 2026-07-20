@@ -343,8 +343,8 @@ function showMfaPanel(session = null) {
 
 function getPrimaryTotpFactor(factorData) {
   const totpFactors = Array.isArray(factorData?.totp) ? factorData.totp : [];
+  // Never challenge an unfinished enrollment factor — only verified TOTP.
   return totpFactors.find((factor) => String(factor?.status || "").toLowerCase() === "verified")
-    || totpFactors[0]
     || null;
 }
 
@@ -594,16 +594,23 @@ async function handleMfaChallenge(event) {
     });
     if (challengeError) throw challengeError;
 
-    const { error: verifyError } = await supabase.auth.mfa.verify({
+    const { data: verifyData, error: verifyError } = await supabase.auth.mfa.verify({
       factorId: factor.id,
       challengeId: challengeData?.id,
       code,
     });
     if (verifyError) throw verifyError;
 
+    // Prefer session from verify response when Supabase returns it (AAL2).
+    let session = verifyData?.session || null;
+    if (!session) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      session = refreshed?.session || (await getSession());
+    }
+
     setMessage(mfaSuccess, "Verification successful. Redirecting...");
     autoRedirectSuppressed = false;
-    await redirectToNextPath(await getSession());
+    await redirectToNextPath(session);
   } catch (error) {
     setMessage(mfaError, error.message || "Two-factor verification failed. Please try again.");
   } finally {
@@ -627,15 +634,30 @@ async function handleBackupCodeChallenge() {
     if (!session) throw new Error("No active session found. Please sign in again.");
 
     // Look up a stored backup code for this user and mark it used
-    const { data: codeRow, error: lookupError } = await supabase
+    // Codes are stored uppercase without dashes (see account-settings generateAndShowBackupCodes).
+    // Try exact match first, then case-insensitive fallback for older rows.
+    let codeRow = null;
+    let lookupError = null;
+    ({ data: codeRow, error: lookupError } = await supabase
       .from("mfa_backup_codes")
       .select("id")
       .eq("user_id", session.user.id)
       .eq("code_hash", rawCode)
       .eq("used", false)
-      .maybeSingle();
-
+      .maybeSingle());
     if (lookupError) throw lookupError;
+    if (!codeRow) {
+      const { data: rows, error: listErr } = await supabase
+        .from("mfa_backup_codes")
+        .select("id, code_hash")
+        .eq("user_id", session.user.id)
+        .eq("used", false);
+      if (listErr) throw listErr;
+      codeRow = (rows || []).find(
+        (row) => String(row.code_hash || "").replace(/-/g, "").toUpperCase() === rawCode,
+      ) || null;
+    }
+
     if (!codeRow) {
       throw new Error("Invalid or already-used backup code. Check the code and try again.");
     }

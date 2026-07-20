@@ -1655,7 +1655,7 @@ async function generateAndShowBackupCodes(userId, feedbackEl, isFirstTime = fals
     await supabase.from("mfa_backup_codes").delete().eq("user_id", userId);
     const rows = codes.map((code) => ({
       user_id: userId,
-      code_hash: code.replace(/-/g, ""),
+      code_hash: String(code || "").replace(/-/g, "").toUpperCase(),
       used: false,
     }));
     const { error: insertError } = await supabase.from("mfa_backup_codes").insert(rows);

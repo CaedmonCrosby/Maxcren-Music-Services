@@ -477,9 +477,36 @@ function isErrorReportNotification(item) {
   return item?.channel === "feedback" && item?.payload?.kind === "issue";
 }
 
+function normalizeStorageObjectPath(path, bucket) {
+  let p = String(path || "").trim().replace(/^\/+/, "");
+  if (!p) return "";
+  // Strip accidental bucket prefix if it was stored into track_path
+  const bucketPrefix = `${bucket}/`;
+  if (p.startsWith(bucketPrefix)) p = p.slice(bucketPrefix.length);
+  return p;
+}
+
+function storagePathCandidates(path, bucket) {
+  const base = normalizeStorageObjectPath(path, bucket);
+  if (!base) return [];
+  const set = new Set([base]);
+  // Free-preview form stores tracks/… ; some rows may omit or double the segment.
+  if (!base.startsWith("tracks/") && !base.startsWith("previews/")) {
+    set.add(`tracks/${base}`);
+  }
+  if (base.startsWith("tracks/tracks/")) {
+    set.add(base.replace(/^tracks\//, ""));
+  }
+  return Array.from(set);
+}
+
 async function openPreviewBucketFile(bucket, path, button) {
   if (!path) {
-    setFeedback("No file path is stored for this preview request.", { isError: true });
+    setFeedback("No file path is stored for this preview request.", {
+      isError: true,
+      reportable: false,
+      reportContext: { action: "open_preview_file", bucket, path: "" },
+    });
     return;
   }
   const idle = button?.textContent || "Open";
@@ -487,13 +514,44 @@ async function openPreviewBucketFile(bucket, path, button) {
     button.disabled = true;
     button.textContent = "Opening…";
   }
+  const candidates = storagePathCandidates(path, bucket);
+  let lastError = null;
   try {
-    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
-    if (error) throw error;
-    if (!data?.signedUrl) throw new Error("Unable to create a download link.");
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    for (const candidate of candidates) {
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(candidate, 3600);
+      if (error) {
+        lastError = error;
+        continue;
+      }
+      if (!data?.signedUrl) {
+        lastError = new Error("Unable to create a download link.");
+        continue;
+      }
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    const raw = String(lastError?.message || lastError || "Unable to open that file.");
+    const notFound = /object not found|not found|404/i.test(raw);
+    const friendly = notFound
+      ? "The track file is missing from storage (it may never have uploaded, or was cleaned up). Re-ask the client to submit, or check the preview-tracks bucket path."
+      : raw;
+    setFeedback(friendly, {
+      isError: true,
+      reportable: true,
+      reportContext: {
+        action: "open_preview_file",
+        bucket,
+        stored_path: String(path),
+        tried_paths: candidates.join(" | "),
+        storage_error: raw,
+      },
+    });
   } catch (error) {
-    setFeedback(error.message || "Unable to open that file.", { isError: true });
+    setFeedback(error.message || "Unable to open that file.", {
+      isError: true,
+      reportable: true,
+      reportContext: { action: "open_preview_file", bucket, stored_path: String(path) },
+    });
   } finally {
     if (button) {
       button.disabled = false;

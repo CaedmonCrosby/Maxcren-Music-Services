@@ -703,8 +703,21 @@ function createAttachmentControls(requestOrValue) {
   return wrapper;
 }
 
+function isPendingPaymentRequest(request) {
+  return request && request.status === "pending_payment" && request.id;
+}
+
+/** True when a pending_payment draft is still within its hold window (or has no expiry set). */
+function isPaymentHoldActive(request) {
+  if (!isPendingPaymentRequest(request)) return false;
+  if (!request.payment_expires_at) return true;
+  const expiresMs = new Date(request.payment_expires_at).getTime();
+  if (Number.isNaN(expiresMs)) return true;
+  return expiresMs > Date.now();
+}
+
 function createResumePaymentLink(request) {
-  if (!request?.id || request.status !== "pending_payment") {
+  if (!isPaymentHoldActive(request)) {
     return null;
   }
 
@@ -712,6 +725,11 @@ function createResumePaymentLink(request) {
   link.className = "text-button request-payment-link";
   link.href = `/payment?request_id=${encodeURIComponent(request.id)}`;
   link.textContent = "Resume payment";
+  try {
+    sessionStorage.setItem("maxcren_pending_payment_request_id", String(request.id));
+  } catch {
+    /* ignore */
+  }
   return link;
 }
 
@@ -2187,16 +2205,25 @@ function updatePendingPaymentBanner() {
   const link = document.getElementById("payment-pending-banner-link");
   if (!banner || !copy || !link) return;
 
-  const pending = (state.requests || []).filter((r) => r.status === "pending_payment");
+  // Only show for drafts still inside the 48h hold — expired rows must not keep nagging.
+  const pending = (state.requests || []).filter((r) => isPaymentHoldActive(r));
   if (!pending.length) {
     banner.classList.remove("is-visible");
+    banner.hidden = true;
     return;
   }
 
+  // Prefer the draft that expires soonest
+  pending.sort((a, b) => {
+    const aT = a.payment_expires_at ? new Date(a.payment_expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+    const bT = b.payment_expires_at ? new Date(b.payment_expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+    return aT - bT;
+  });
+
   const first = pending[0];
   const expiresAt = first.payment_expires_at ? new Date(first.payment_expires_at) : null;
-  const hoursLeft = expiresAt
-    ? Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)))
+  const hoursLeft = expiresAt && !Number.isNaN(expiresAt.getTime())
+    ? Math.max(1, Math.ceil((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)))
     : null;
   const title = first.title || "your request";
   const more = pending.length > 1 ? ` (+${pending.length - 1} more)` : "";
@@ -2205,6 +2232,12 @@ function updatePendingPaymentBanner() {
     : `Payment pending for “${title}”${more}. Complete payment to keep this request in the queue.`;
   link.href = `/payment?request_id=${encodeURIComponent(first.id)}`;
   link.textContent = pending.length > 1 ? "Pay now" : "Complete payment";
+  try {
+    sessionStorage.setItem("maxcren_pending_payment_request_id", String(first.id));
+  } catch {
+    /* ignore */
+  }
+  banner.hidden = false;
   banner.classList.add("is-visible");
 }
 

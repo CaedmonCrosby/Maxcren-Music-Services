@@ -340,6 +340,9 @@
           }
 
           // Always land on payment with request_id (the payment page draft id)
+          try {
+            sessionStorage.setItem("maxcren_pending_payment_request_id", String(requestId));
+          } catch (_) { /* ignore */ }
           const payUrl = `/payment?request_id=${encodeURIComponent(String(requestId))}&plan=${encodeURIComponent(plan)}&from_preview=1`;
           location.assign(payUrl);
         } catch (err) {

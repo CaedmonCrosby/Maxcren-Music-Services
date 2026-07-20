@@ -40,12 +40,27 @@ function getPaymentPagePath() {
 
 function getRequestIdFromSearch() {
   const params = new URLSearchParams(window.location.search);
-  return Number(
+  const fromUrl = Number(
     params.get("request_id")
       || params.get("draft_id")
       || params.get("id")
       || "0",
   );
+  if (fromUrl > 0) return fromUrl;
+
+  // Recovery: free-preview / dashboard may have stashed the latest pending draft.
+  try {
+    const stored = Number(sessionStorage.getItem("maxcren_pending_payment_request_id") || "0");
+    if (stored > 0) {
+      const next = new URL(window.location.href);
+      next.searchParams.set("request_id", String(stored));
+      window.history.replaceState({}, "", next.pathname + next.search + next.hash);
+      return stored;
+    }
+  } catch {
+    /* ignore */
+  }
+  return 0;
 }
 
 function getCheckoutSessionIdFromSearch() {
@@ -118,7 +133,7 @@ function getAudioRequestNoun(checkout) {
 
 // ─── UI helpers ───────────────────────────────────────────────────────────────
 
-function setBanner(message, tone = "info") {
+function setBanner(message, tone = "info", options = {}) {
   if (!refs.banner) return;
   if (!message) {
     refs.banner.hidden = true;
@@ -127,9 +142,23 @@ function setBanner(message, tone = "info") {
     return;
   }
   refs.banner.hidden = false;
-  renderFeedbackMessage(refs.banner, message, {
+  const text = String(message || "");
+  // Expected UX states (expired draft, missing id) — don't solicit "Report error".
+  const expectedUx =
+    /draft expired after 48 hours/i.test(text)
+    || /draft id is missing/i.test(text)
+    || /start a new request when you are ready/i.test(text);
+  renderFeedbackMessage(refs.banner, text, {
     isError: tone === "error",
+    reportable: options.reportable ?? (expectedUx ? false : "auto"),
     source: "Payment page",
+    reportContext: {
+      request_id: state.requestId || null,
+      checkout_session_id: getCheckoutSessionIdFromSearch() || null,
+      path: window.location.pathname,
+      search: window.location.search,
+      ...(options.reportContext || {}),
+    },
   });
   refs.banner.className = "banner " + tone;
 }
@@ -392,9 +421,19 @@ async function loadCheckoutSession() {
     setBanner("", "info");
   } catch (error) {
     state.checkoutUrl = null;
-    setStatusPill("Unavailable", "error");
+    setStatusPill(error.expired ? "Expired" : "Unavailable", "error");
     setElementStatus("");
-    setBanner(error.message || "Unable to load the payment draft.", "error");
+    setBanner(error.message || "Unable to load the payment draft.", "error", {
+      reportable: error.expired ? false : "auto",
+      reportContext: { expired: Boolean(error.expired), request_id: state.requestId },
+    });
+    if (error.expired) {
+      try {
+        sessionStorage.removeItem("maxcren_pending_payment_request_id");
+      } catch {
+        /* ignore */
+      }
+    }
     const secondaryHref = error.redirectUrl || "/mixing-mastering";
     const secondaryLabel = error.expired ? "Start a new request" : "Back to request page";
     showFallbackActions("/dashboard", "Go to dashboard", secondaryHref, secondaryLabel);
@@ -476,6 +515,7 @@ async function init() {
     setBanner(
       "Payment draft id is missing from the URL. Open payment from your dashboard (Pending payment) or unlock again from your free-preview page.",
       "error",
+      { reportable: false },
     );
     setElementStatus("");
     showFallbackActions(
@@ -486,6 +526,12 @@ async function init() {
     );
     updateButtons();
     return;
+  }
+
+  try {
+    sessionStorage.setItem("maxcren_pending_payment_request_id", String(state.requestId));
+  } catch {
+    /* ignore */
   }
 
   await requireAuth("/auth");
