@@ -108,11 +108,22 @@ const ACCOUNT_THEME_PRESETS = {
 function setFeedback(message, options = {}) {
   if (!feedback) return;
   clearTimeout(feedbackTimer);
-  const looksLikeError = Boolean(options.isError)
-    || /failed|error|unable|could not|cannot|denied|unauthorized|missing/i.test(String(message || ""));
+  const text = String(message || "");
+  // Explicit isError wins. Avoid treating success copy like "Error report resolved." as an error
+  // just because it contains the word "error".
+  let looksLikeError;
+  if (typeof options.isError === "boolean") {
+    looksLikeError = options.isError;
+  } else {
+    const successy = /resolved|saved|uploaded|sent to|no changes/i.test(text);
+    looksLikeError = !successy && (
+      /failed|unable|could not|cannot|denied|unauthorized|missing/i.test(text)
+      || /\berror\b/i.test(text)
+    );
+  }
   renderFeedbackMessage(feedback, message, {
     isError: looksLikeError,
-    // Yellow admin banner errors should always offer Report error
+    // Yellow admin banner errors should offer Report error unless explicitly suppressed
     reportable: options.reportable ?? (looksLikeError ? true : "auto"),
     source: "Admin dashboard",
     reportContext: {
@@ -1147,7 +1158,7 @@ function showNotificationDetails(item) {
     if (ok) {
       overlay.remove();
       document.removeEventListener("keydown", onEsc);
-      setFeedback("Error report resolved.");
+      setFeedback("Report resolved.", { isError: false, reportable: false });
     } else if (btn) {
       btn.disabled = false;
       btn.textContent = btn.id === "notif-details-resolve-footer" ? "Resolve report" : "Resolve";
