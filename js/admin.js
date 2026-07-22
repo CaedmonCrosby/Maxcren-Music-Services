@@ -377,6 +377,16 @@ function getNotificationSummary(item) {
     return "-";
   }
 
+  if (isInboundEmailNotification(item)) {
+    const from = String(payload.from || payload.email || "").trim();
+    const subject = String(payload.subject || payload.title || "").trim();
+    if (from && subject) return `${from} — ${subject}`;
+    if (subject) return subject;
+    if (from) return `Inbound from ${from}`;
+    if (typeof payload.message === "string" && payload.message.trim()) return payload.message.trim();
+    return "Inbound email";
+  }
+
   if (item.channel === "feedback" && typeof payload.message === "string" && payload.message.trim()) {
     return payload.message.trim();
   }
@@ -494,8 +504,12 @@ function isErrorReportNotification(item) {
 }
 
 function isInboundEmailNotification(item) {
-  const kind = String(item?.payload?.kind || item?.payload?.type || "").toLowerCase();
-  return item?.channel === "feedback" && kind === "inbound_email";
+  const p = item?.payload && typeof item.payload === "object" ? item.payload : {};
+  const kind = String(p.kind || p.type || "").toLowerCase();
+  if (kind === "inbound_email") return true;
+  if (String(p.source || "").toLowerCase() === "resend-webhook") return true;
+  if (typeof p.message === "string" && /^inbound from\b/i.test(p.message.trim())) return true;
+  return false;
 }
 
 function normalizeStorageObjectPath(path, bucket) {
@@ -795,69 +809,81 @@ function showNotificationDetails(item) {
   const inboundEmail = isInboundEmailNotification(item);
 
   // Build a structured context object for LLM/human readability
-  const ctx = freePreview
-    ? {
-        "— Free preview —": null,
-        "Message": p.message || "—",
-        "Email": p.email || p.user_email || "—",
-        "Name": p.name || "—",
-        "Notes": p.notes || "—",
-        "Status": p.status || "pending",
-        "Track path": p.track_path || "—",
-        "Preview path": p.preview_path || "—",
-        "Submission id": p.preview_submission_id || "—",
-        "Access token": p.access_token || "—",
-        "Client page": p.page || "—",
-        "Sent at": item.sent_at || "—",
-      }
-    : inboundEmail
-    ? {
-        "— Inbound email —": null,
-        "From": p.from || p.email || "—",
-        "To": p.to || "—",
-        "Subject": p.subject || p.title || "—",
-        "Preview": p.preview || p.body_text || p.message || "—",
-        "Attachments": p.attachment_count != null ? String(p.attachment_count) : "—",
-        "Resend email id": p.email_id || "—",
-        "Message-Id": p.message_id || "—",
-        "Received at": p.resend_created_at || item.sent_at || "—",
-      }
-    : {
-        "— Feedback —": null,
-        "Message": p.message || "—",
-        "Kind": p.kind === "issue" ? "Error / Issue" : (p.kind || "—"),
-        "Sent at": item.sent_at || "—",
-        "— Origin —": null,
-        "Page title": p.title || p.source || "—",
-        "Page path": p.page || "—",
-        "Full URL": p.url || "—",
-        "— User context —": null,
-        "User email": p.user_email || rc.user_email || "—",
-        "Browser language": p.browser_language || "—",
-        "User agent": p.user_agent || "—",
-        "— What led here —": null,
-        "Last UI action": rc.last_click || rc.last_ui_action || "—",
-        "Form step": rc.form_step || "—",
-        "Viewport": rc.viewport || "—",
-        "Referrer": rc.referrer || "—",
-        "Client timestamp": rc.timestamp || "—",
-        "Online": rc.online == null ? "—" : String(rc.online),
-      };
+  let ctx;
+  if (freePreview) {
+    ctx = {
+      "— Free preview —": null,
+      "Message": p.message || "—",
+      "Email": p.email || p.user_email || "—",
+      "Name": p.name || "—",
+      "Notes": p.notes || "—",
+      "Status": p.status || "pending",
+      "Track path": p.track_path || "—",
+      "Preview path": p.preview_path || "—",
+      "Submission id": p.preview_submission_id || "—",
+      "Access token": p.access_token || "—",
+      "Client page": p.page || "—",
+      "Sent at": item.sent_at || "—",
+    };
+  } else if (inboundEmail) {
+    const attList = Array.isArray(p.attachments) && p.attachments.length
+      ? p.attachments.map((a) => a?.filename || a?.name || a?.id || "file").filter(Boolean).join(", ")
+      : "";
+    const body = String(p.body_text || p.preview || "").trim();
+    ctx = {
+      "— Message —": null,
+      "From": p.from || p.email || "—",
+      "To": p.to || "—",
+      "Subject": p.subject || (p.title && p.title !== "Inbound email" ? p.title : "") || "—",
+      "Received": p.resend_created_at || item.sent_at || "—",
+      "— Body —": null,
+      "Body": body || "(No body text loaded — set RESEND_API_KEY on the webhook function to fetch full content.)",
+      "— Meta —": null,
+      "Attachments": p.attachment_count != null
+        ? `${p.attachment_count}${attList ? ` (${attList})` : ""}`
+        : (attList || "—"),
+      "Resend id": p.email_id || "—",
+      "Message-Id": p.message_id || "—",
+    };
+  } else {
+    ctx = {
+      "— Feedback —": null,
+      "Message": p.message || "—",
+      "Kind": p.kind === "issue" ? "Error / Issue" : (p.kind || "—"),
+      "Sent at": item.sent_at || "—",
+      "— Origin —": null,
+      "Page title": p.title || p.source || "—",
+      "Page path": p.page || "—",
+      "Full URL": p.url || "—",
+      "— User context —": null,
+      "User email": p.user_email || rc.user_email || "—",
+      "Browser language": p.browser_language || "—",
+      "User agent": p.user_agent || "—",
+      "— What led here —": null,
+      "Last UI action": rc.last_click || rc.last_ui_action || "—",
+      "Form step": rc.form_step || "—",
+      "Viewport": rc.viewport || "—",
+      "Referrer": rc.referrer || "—",
+      "Client timestamp": rc.timestamp || "—",
+      "Online": rc.online == null ? "—" : String(rc.online),
+    };
+  }
 
-  // Merge in any extra report_context fields
-  if (!freePreview && rc && typeof rc === "object") {
+  // Merge extra report_context only for real error/feedback reports (not mail / free preview)
+  if (!freePreview && !inboundEmail && rc && typeof rc === "object") {
     const knownKeys = new Set(["user_email"]);
     Object.entries(rc).forEach(([k, v]) => {
-      if (!knownKeys.has(k) && v !== undefined && v !== null) {
+      if (!knownKeys.has(k) && v !== undefined && v !== null && String(v).trim() !== "") {
         ctx[`rc.${k}`] = typeof v === "object" ? JSON.stringify(v, null, 2) : String(v);
       }
     });
   }
 
-  const rows = Object.entries(ctx).filter(([, v]) => v !== "—" && v !== null);
+  const rows = Object.entries(ctx).filter(([, v]) => v !== "—" && v !== null && String(v).trim() !== "");
 
   // Build plain-text copy string
-  const copyText = `${freePreview ? "FREE PREVIEW" : "ERROR REPORT"} — ${item.sent_at || ""}\n` +
+  const copyLabel = freePreview ? "FREE PREVIEW" : inboundEmail ? "INBOUND EMAIL" : "ERROR REPORT";
+  const copyText = `${copyLabel} — ${item.sent_at || ""}\n` +
     rows.map(([k, v]) => v === null ? `\n${k}` : `${k}: ${v}`).join("\n");
 
   // Load any saved note for this item (shared across all admins via Supabase)
@@ -876,11 +902,11 @@ function showNotificationDetails(item) {
   const titleText = freePreview
     ? "Free Preview Request"
     : inboundEmail
-      ? "Inbound email"
+      ? "✉ Inbound email"
       : "⚠ Error Report Details";
 
   const resolveInHeader = !freePreview && item.id
-    ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">Resolve</button>`
+    ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">${inboundEmail ? "Done" : "Resolve"}</button>`
     : "";
 
   const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
@@ -896,9 +922,10 @@ function showNotificationDetails(item) {
     if (v === null) {
       return `<tr><td colspan="2" style="padding:8px 0 4px;color:#60a5fa;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;border:none;">${k.replace("— ", "").replace(" —", "")}</td></tr>`;
     }
+    const isBody = k === "Body" || k === "Preview";
     return `<tr>
       <td style="padding:6px 8px 6px 0;color:#94a3b8;font-size:0.8rem;font-weight:600;white-space:nowrap;vertical-align:top;width:140px;">${k}</td>
-      <td style="padding:6px 0;font-size:0.85rem;word-break:break-word;white-space:pre-wrap;vertical-align:top;">${String(v).replace(/</g, "&lt;")}</td>
+      <td style="padding:6px 0;font-size:0.85rem;word-break:break-word;white-space:pre-wrap;vertical-align:top;${isBody ? "line-height:1.55;color:#e2e8f0;" : ""}">${String(v).replace(/</g, "&lt;")}</td>
     </tr>`;
   }).join("");
 
@@ -926,10 +953,15 @@ function showNotificationDetails(item) {
 
   const shortcutHint = navigator.platform?.toLowerCase().includes("mac") ? "⌘ + Enter" : "Ctrl + Enter";
 
+  const resolveFooterHelp = inboundEmail
+    ? "Mark this email handled. It leaves the notifications list."
+    : "Mark this report handled. It leaves the notifications list (same as Resolve on the table row).";
+  const resolveFooterLabel = inboundEmail ? "Mark handled" : "Resolve report";
+
   const errorResolveFooter = !freePreview && item.id
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
-        <p style="margin:0;font-size:0.8rem;color:#94a3b8;line-height:1.45;max-width:28rem;">Mark this report handled. It leaves the notifications list (same as Resolve on the table row).</p>
-        <button type="button" id="notif-details-resolve-footer" style="background:rgba(52,211,153,0.16);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:700;">Resolve report</button>
+        <p style="margin:0;font-size:0.8rem;color:#94a3b8;line-height:1.45;max-width:28rem;">${resolveFooterHelp}</p>
+        <button type="button" id="notif-details-resolve-footer" style="background:rgba(52,211,153,0.16);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:700;">${resolveFooterLabel}</button>
       </div>`
     : "";
 
@@ -1180,10 +1212,17 @@ function showNotificationDetails(item) {
     if (ok) {
       overlay.remove();
       document.removeEventListener("keydown", onEsc);
-      setFeedback("Report resolved.", { isError: false, reportable: false });
+      setFeedback(inboundEmail ? "Inbound email marked handled." : "Report resolved.", {
+        isError: false,
+        reportable: false,
+      });
     } else if (btn) {
       btn.disabled = false;
-      btn.textContent = btn.id === "notif-details-resolve-footer" ? "Resolve report" : "Resolve";
+      if (btn.id === "notif-details-resolve-footer") {
+        btn.textContent = inboundEmail ? "Mark handled" : "Resolve report";
+      } else {
+        btn.textContent = inboundEmail ? "Done" : "Resolve";
+      }
     }
   }
 
