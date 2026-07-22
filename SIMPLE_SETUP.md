@@ -44,6 +44,19 @@ With the Supabase CLI:
 
 ```bash
 supabase secrets set RESEND_API_KEY=your-resend-api-key
+
+### Resend inbound webhook (receiving email)
+
+1. Deploy / ensure function `resend-webhook` is live (`verify_jwt` off).
+2. In Resend → **Webhooks** → **Add webhook**:
+   - **Endpoint URL:** `https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook`
+   - **Events:** `email.received`
+3. Copy the webhook **signing secret** (`whsec_…`) into Supabase:
+   ```bash
+   supabase secrets set RESEND_WEBHOOK_SECRET=whsec_your_secret
+   ```
+4. Domain receiving: enable inbound / MX for a **subdomain** if possible (e.g. `inbound.maxcren.com`) so root mail is not hijacked.
+5. Inbound mail appears in **Admin → Notifications** as **Inbound email** (and optionally emails `ADMIN_EMAIL` if set).
 supabase secrets set ADMIN_EMAIL=you@example.com
 supabase secrets set FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
 supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co

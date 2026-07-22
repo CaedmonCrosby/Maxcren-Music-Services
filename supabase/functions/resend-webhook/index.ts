@@ -1,0 +1,220 @@
+// @ts-nocheck
+/**
+ * Resend inbound / event webhook.
+ *
+ * Register in Resend Dashboard → Webhooks → Add webhook:
+ *   URL: https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook
+ *   Events: email.received  (add delivery events later if you want)
+ *
+ * After creating the webhook, copy the signing secret into Supabase secrets:
+ *   RESEND_WEBHOOK_SECRET=whsec_...
+ *
+ * Optional secrets:
+ *   RESEND_API_KEY   — fetch full received body/text for admin notifications
+ *   ADMIN_EMAIL      — also email a short alert on email.received
+ *   FROM_EMAIL       — sender for that alert (defaults via shared helper)
+ *   SITE_URL         — links in admin alert (default https://maxcren.com)
+ *
+ * JWT verification must be OFF for this function (Resend cannot send a Supabase JWT).
+ */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { Webhook } from "https://esm.sh/svix@1.37.0";
+import { resolveFromEmail } from "../_shared/from-email.ts";
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const webhookSecret = Deno.env.get("RESEND_WEBHOOK_SECRET") || "";
+const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
+const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
+const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
+const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+
+const admin = createClient(supabaseUrl, serviceRoleKey);
+
+function jsonResponse(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function asString(value: unknown, max = 2000) {
+  const s = String(value ?? "").trim();
+  return s.length > max ? `${s.slice(0, max)}…` : s;
+}
+
+function verifyResendWebhook(rawBody: string, headers: Headers) {
+  if (!webhookSecret) {
+    // Allow first-time setup before secret is configured, but log loudly.
+    console.warn("resend-webhook: RESEND_WEBHOOK_SECRET not set — skipping signature verification.");
+    return JSON.parse(rawBody);
+  }
+
+  const wh = new Webhook(webhookSecret);
+  const payload = wh.verify(rawBody, {
+    "svix-id": headers.get("svix-id") || "",
+    "svix-timestamp": headers.get("svix-timestamp") || "",
+    "svix-signature": headers.get("svix-signature") || "",
+  });
+  return payload;
+}
+
+async function fetchReceivedEmail(emailId: string) {
+  if (!resendApiKey || !emailId) return null;
+  try {
+    const res = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`, {
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.warn("resend-webhook: failed to fetch received email body", res.status, errText.slice(0, 200));
+      return null;
+    }
+    return await res.json();
+  } catch (err) {
+    console.warn("resend-webhook: fetch received email error", err?.message || err);
+    return null;
+  }
+}
+
+async function notifyAdminEmail(summary: {
+  from: string;
+  to: string;
+  subject: string;
+  emailId: string;
+  preview: string;
+}) {
+  if (!adminEmail || !resendApiKey) return;
+  const html = `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:12px;">
+    <h2 style="margin:0 0 12px;color:#fff;">Inbound email received</h2>
+    <p style="margin:0 0 8px;"><strong>From:</strong> ${escapeHtml(summary.from)}</p>
+    <p style="margin:0 0 8px;"><strong>To:</strong> ${escapeHtml(summary.to)}</p>
+    <p style="margin:0 0 8px;"><strong>Subject:</strong> ${escapeHtml(summary.subject || "(no subject)")}</p>
+    <p style="margin:12px 0 0;color:#94a3b8;white-space:pre-wrap;font-size:0.9rem;">${escapeHtml(summary.preview || "")}</p>
+    <p style="margin:16px 0 0;font-size:0.82rem;color:#64748b;">Resend email id: ${escapeHtml(summary.emailId)}</p>
+    <p style="margin:8px 0 0;"><a href="${siteUrl}/admin" style="color:#60a5fa;">Open Admin →</a></p>
+  </div>`;
+
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: adminEmail,
+      subject: `Inbound: ${summary.subject || "(no subject)"} — ${summary.from}`,
+      html,
+    }),
+  }).catch((err) => console.warn("resend-webhook: admin alert email failed", err?.message || err));
+}
+
+function escapeHtml(value: string) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+async function handleEmailReceived(data: Record<string, unknown>) {
+  const emailId = asString(data.email_id || data.id, 120);
+  const from = asString(data.from, 500);
+  const toList = Array.isArray(data.to) ? data.to.map((t) => asString(t, 200)).filter(Boolean) : [asString(data.to, 200)];
+  const to = toList.join(", ");
+  const subject = asString(data.subject, 500);
+  const messageId = asString(data.message_id, 300);
+  const attachments = Array.isArray(data.attachments) ? data.attachments : [];
+
+  // Webhook metadata only — pull body when API key is available
+  const full = await fetchReceivedEmail(emailId);
+  const textBody = asString(
+    full?.text || full?.html?.replace(/<[^>]+>/g, " ") || full?.body || "",
+    4000,
+  );
+  const preview = textBody
+    ? textBody.replace(/\s+/g, " ").trim().slice(0, 500)
+    : `(metadata only — subject: ${subject || "—"})`;
+
+  const payload = {
+    kind: "inbound_email",
+    type: "inbound_email",
+    source: "resend-webhook",
+    title: subject || "Inbound email",
+    message: `Inbound from ${from || "unknown"}: ${subject || "(no subject)"}`,
+    email: from,
+    from,
+    to,
+    subject,
+    email_id: emailId,
+    message_id: messageId,
+    attachment_count: attachments.length,
+    attachments: attachments.slice(0, 20),
+    preview,
+    body_text: textBody || null,
+    resend_created_at: data.created_at || null,
+    received_for: data.received_for || null,
+    page: "/admin",
+    url: `${siteUrl}/admin`,
+  };
+
+  const { error: notifErr } = await admin.from("notification_events").insert({
+    channel: "feedback",
+    delivery_status: "sent",
+    payload,
+    sent_at: new Date().toISOString(),
+  });
+
+  if (notifErr) {
+    console.error("resend-webhook: notification_events insert failed", notifErr.message);
+    throw notifErr;
+  }
+
+  await notifyAdminEmail({ from, to, subject, emailId, preview });
+  return { ok: true, email_id: emailId };
+}
+
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204 });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  }
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return jsonResponse({ ok: false, error: "Server misconfigured." }, 500);
+  }
+
+  const rawBody = await request.text();
+
+  let event: Record<string, unknown>;
+  try {
+    event = verifyResendWebhook(rawBody, request.headers);
+  } catch (err) {
+    console.warn("resend-webhook: signature verification failed", err?.message || err);
+    return jsonResponse({ ok: false, error: "Invalid webhook signature." }, 400);
+  }
+
+  const type = String(event?.type || "");
+  const data = (event?.data && typeof event.data === "object" ? event.data : {}) as Record<string, unknown>;
+
+  try {
+    if (type === "email.received") {
+      const result = await handleEmailReceived(data);
+      return jsonResponse({ ok: true, handled: type, ...result });
+    }
+
+    // Acknowledge other events so Resend does not retry forever if subscribed later.
+    console.log("resend-webhook: ignored event type", type);
+    return jsonResponse({ ok: true, handled: false, type });
+  } catch (err) {
+    console.error("resend-webhook: handler error", err?.message || err);
+    return jsonResponse({ ok: false, error: err?.message || "Handler failed." }, 500);
+  }
+});

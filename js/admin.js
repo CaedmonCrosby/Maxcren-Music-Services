@@ -493,6 +493,11 @@ function isErrorReportNotification(item) {
   return item?.channel === "feedback" && item?.payload?.kind === "issue";
 }
 
+function isInboundEmailNotification(item) {
+  const kind = String(item?.payload?.kind || item?.payload?.type || "").toLowerCase();
+  return item?.channel === "feedback" && kind === "inbound_email";
+}
+
 function normalizeStorageObjectPath(path, bucket) {
   let p = String(path || "").trim().replace(/^\/+/, "");
   if (!p) return "";
@@ -787,6 +792,7 @@ function showNotificationDetails(item) {
   const rc = p.report_context || {};
   const freePreview = isFreePreviewNotification(item);
   const errorReport = isErrorReportNotification(item);
+  const inboundEmail = isInboundEmailNotification(item);
 
   // Build a structured context object for LLM/human readability
   const ctx = freePreview
@@ -803,6 +809,18 @@ function showNotificationDetails(item) {
         "Access token": p.access_token || "—",
         "Client page": p.page || "—",
         "Sent at": item.sent_at || "—",
+      }
+    : inboundEmail
+    ? {
+        "— Inbound email —": null,
+        "From": p.from || p.email || "—",
+        "To": p.to || "—",
+        "Subject": p.subject || p.title || "—",
+        "Preview": p.preview || p.body_text || p.message || "—",
+        "Attachments": p.attachment_count != null ? String(p.attachment_count) : "—",
+        "Resend email id": p.email_id || "—",
+        "Message-Id": p.message_id || "—",
+        "Received at": p.resend_created_at || item.sent_at || "—",
       }
     : {
         "— Feedback —": null,
@@ -854,8 +872,12 @@ function showNotificationDetails(item) {
   const box = document.createElement("div");
   box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;";
 
-  const titleColor = freePreview ? "#a78bfa" : "#f87171";
-  const titleText = freePreview ? "Free Preview Request" : "⚠ Error Report Details";
+  const titleColor = freePreview ? "#a78bfa" : inboundEmail ? "#7dd3fc" : "#f87171";
+  const titleText = freePreview
+    ? "Free Preview Request"
+    : inboundEmail
+      ? "Inbound email"
+      : "⚠ Error Report Details";
 
   const resolveInHeader = !freePreview && item.id
     ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">Resolve</button>`
@@ -1189,11 +1211,17 @@ function renderNotifications(items) {
     return;
   }
 
-  // Error reports and free previews float to the top
+  // Error reports, inbound mail, and free previews float to the top
   const sorted = [
     ...items.filter(isErrorReportNotification),
+    ...items.filter(isInboundEmailNotification),
     ...items.filter(isFreePreviewNotification),
-    ...items.filter((item) => !isErrorReportNotification(item) && !isFreePreviewNotification(item)),
+    ...items.filter(
+      (item) =>
+        !isErrorReportNotification(item)
+        && !isInboundEmailNotification(item)
+        && !isFreePreviewNotification(item),
+    ),
   ];
 
   sorted.forEach((item) => {
@@ -1201,6 +1229,7 @@ function renderNotifications(items) {
     if (item.id != null) row.dataset.notificationId = String(item.id);
     const errorReport = isErrorReportNotification(item);
     const freePreview = isFreePreviewNotification(item);
+    const inboundEmail = isInboundEmailNotification(item);
     if (errorReport) {
       row.className = "notif-error-report";
     }
@@ -1217,6 +1246,12 @@ function renderNotifications(items) {
       const badge = document.createElement("span");
       badge.className = "notif-error-badge";
       badge.textContent = "⚠ Error Report";
+      channelCell.appendChild(badge);
+    } else if (inboundEmail) {
+      const badge = document.createElement("span");
+      badge.className = "notif-error-badge";
+      badge.style.cssText = "background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);";
+      badge.textContent = "Inbound email";
       channelCell.appendChild(badge);
     } else if (freePreview) {
       const badge = document.createElement("span");
@@ -1254,7 +1289,7 @@ function renderNotifications(items) {
     const actionCell = document.createElement("td");
     actionCell.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;";
     if (item.id) {
-      if (errorReport || freePreview || item.channel === "feedback") {
+      if (errorReport || freePreview || inboundEmail || item.channel === "feedback") {
         const detailsBtn = document.createElement("button");
         detailsBtn.type = "button";
         detailsBtn.className = "text-button";
