@@ -122,6 +122,9 @@
     #account-dropdown.open,
     .account-dropdown.open {
       display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
     }
 
     .nav-links a::after,
@@ -256,7 +259,7 @@
         width: auto !important;
         gap: 0.85rem !important;
         justify-content: flex-start !important;
-        /* overflow handled by public-nav More menu — hide stray scrollbars */
+        /* overflow handled by public-nav More menu â€” hide stray scrollbars */
         overflow: hidden !important;
       }
 
@@ -359,7 +362,7 @@
       }
     }
 
-    /* ── Footer layout classes (global, no media query) ── */
+    /* â”€â”€ Footer layout classes (global, no media query) â”€â”€ */
     .support-footer-layout {
       max-width: 1200px;
       margin: 0 auto;
@@ -420,13 +423,13 @@
         flex-basis: 100%;
       }
 
-      /* Content pages — nav stacks to ~3 rows on small phones */
+      /* Content pages â€” nav stacks to ~3 rows on small phones */
       main.content,
       main.main-content {
         padding-top: calc(var(--mobile-nav-offset) + 16px) !important;
       }
 
-      /* Footer responsive — 2-column link grid at phone width */
+      /* Footer responsive â€” 2-column link grid at phone width */
       .support-footer-layout { gap: 40px; }
       .support-footer-brand { flex-basis: 100%; max-width: none; }
       .support-footer-links {
@@ -447,13 +450,13 @@
         min-width: 0;
       }
 
-      /* Content pages — extra padding for very small nav heights */
+      /* Content pages â€” extra padding for very small nav heights */
       main.content,
       main.main-content {
         padding-top: calc(var(--mobile-nav-offset) + 12px) !important;
       }
 
-      /* Footer responsive — single column on tiny screens */
+      /* Footer responsive â€” single column on tiny screens */
       .support-footer-layout { gap: 32px; }
       .support-footer-links {
         grid-template-columns: minmax(0, 1fr);
@@ -493,7 +496,7 @@
     }
 
     /* Suppress the ::after transition during initial style injection so the
-       transform going from none→scaleX(0) does not play as a visible animation. */
+       transform going from noneâ†’scaleX(0) does not play as a visible animation. */
     html.nav-underline-init .nav-links a::after,
     html.nav-underline-init .more-btn::after,
     html.nav-underline-init .more-dropdown a::after {

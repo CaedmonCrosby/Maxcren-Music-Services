@@ -1,5 +1,11 @@
 import { getSession, isAdmin, onAuthStateChange, signOut } from "./supabase-client.js";
 
+/**
+ * Session-aware account menu enhancements.
+ * Open/close UI is owned by js/account-menu.js (plain script) so the button
+ * still works if this module fails to load.
+ */
+
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;
 }
@@ -31,7 +37,6 @@ function showLogoutMessage() {
     transition: opacity 0.3s ease, transform 0.3s ease;
   `;
   document.body.appendChild(message);
-  // Trigger animation
   setTimeout(() => {
     message.style.opacity = "1";
     message.style.transform = "translateY(0)";
@@ -43,6 +48,20 @@ function showLogoutMessage() {
   }, 2000);
 }
 
+function closeDropdown() {
+  if (window.MaxcrenAccountMenu?.close) {
+    window.MaxcrenAccountMenu.close();
+    return;
+  }
+  const dropdown = byId("account-dropdown");
+  if (!dropdown) return;
+  dropdown.style.display = "none";
+  dropdown.classList.remove("open");
+  dropdown.setAttribute("aria-hidden", "true");
+  const trigger = firstAccountTrigger();
+  if (trigger) trigger.setAttribute("aria-expanded", "false");
+}
+
 function setManageLink(session) {
   const manageLink = byId("manage-account-link");
   if (!manageLink) return;
@@ -50,13 +69,10 @@ function setManageLink(session) {
   manageLink.textContent = t("nav.manage.dashboard", "Dashboard");
   manageLink.href = "/dashboard";
 
-  // Absolute paths — relative "dashboard" breaks on nested routes.
   const adminLink = byId("nav-admin-link");
-  if (adminLink && !adminLink.getAttribute("href")?.startsWith("/")) {
-    adminLink.setAttribute("href", "/admin");
-  }
-  if (!manageLink.getAttribute("href")?.startsWith("/")) {
-    manageLink.setAttribute("href", "/dashboard");
+  if (adminLink) {
+    const href = adminLink.getAttribute("href") || "";
+    if (!href.startsWith("/")) adminLink.setAttribute("href", "/admin");
   }
 }
 
@@ -75,8 +91,13 @@ async function setAdminLinkVisibility(session) {
     adminLink.style.display = "none";
     return;
   }
-  const admin = await isAdmin();
-  adminLink.style.display = admin ? "block" : "none";
+  try {
+    const admin = await isAdmin();
+    adminLink.style.display = admin ? "block" : "none";
+  } catch (error) {
+    console.warn("Unable to resolve admin link visibility.", error);
+    adminLink.style.display = "none";
+  }
 }
 
 function setAccountTooltip(session) {
@@ -84,7 +105,10 @@ function setAccountTooltip(session) {
   if (!trigger) return;
 
   if (session) {
-    trigger.setAttribute("title", t("nav.account.signed_in_title", "Signed in as {email}", { email: session.user.email }));
+    trigger.setAttribute(
+      "title",
+      t("nav.account.signed_in_title", "Signed in as {email}", { email: session.user.email })
+    );
     trigger.setAttribute("aria-label", t("nav.account.default_aria", "Account"));
   } else {
     const guestTitle = t("nav.manage.dashboard", "Dashboard");
@@ -93,154 +117,38 @@ function setAccountTooltip(session) {
   }
 }
 
-function closeDropdown() {
-  const dropdown = byId("account-dropdown");
-  if (!dropdown) return;
-  dropdown.style.display = "none";
-  dropdown.classList.remove("open");
-  dropdown.setAttribute("aria-hidden", "true");
-  const trigger = firstAccountTrigger();
-  if (trigger) trigger.setAttribute("aria-expanded", "false");
-}
-
-function ensureAccountMenuPositioning() {
-  const dropdown = byId("account-dropdown");
-  const trigger = firstAccountTrigger();
-  if (!dropdown || !trigger) return;
-
-  // Dropdown is a sibling of the button; pin positioning to nav-right (or button parent).
-  const host = dropdown.parentElement;
-  if (host && host instanceof HTMLElement) {
-    const style = window.getComputedStyle(host);
-    if (style.position === "static") {
-      host.style.position = "relative";
-    }
-    host.style.zIndex = host.style.zIndex || "10050";
-  }
-  // Fixed coords so nothing in the page layout (overflow, order, wrap) clips it.
-  const rect = trigger.getBoundingClientRect();
-  dropdown.style.position = "fixed";
-  dropdown.style.top = `${Math.round(rect.bottom + 8)}px`;
-  dropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
-  dropdown.style.left = "auto";
-  dropdown.style.zIndex = "10070";
-}
-
-function wireOpenAccount(currentSessionRef) {
-  const trigger = firstAccountTrigger();
-  const dropdown = byId("account-dropdown");
-
-  if (!trigger) return;
-
-  // Hit target + clickability even if page CSS is weird.
-  trigger.style.pointerEvents = "auto";
-  trigger.style.cursor = "pointer";
-  trigger.style.position = trigger.style.position || "relative";
-  trigger.style.zIndex = "10055";
-
-  ensureAccountMenuPositioning();
-  trigger.setAttribute("aria-haspopup", "menu");
-  trigger.setAttribute("aria-expanded", "false");
-  if (dropdown) dropdown.setAttribute("aria-hidden", "true");
-
-  // Capture phase so page handlers / Rocket Loader leftovers cannot swallow the click.
-  trigger.addEventListener(
-    "click",
-    (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-
-      if (!dropdown) {
-        window.location.href = currentSessionRef.value ? "/dashboard" : "/auth";
-        return;
-      }
-
-      const isOpen = dropdown.style.display === "block" || dropdown.classList.contains("open");
-      if (isOpen) {
-        closeDropdown();
-        return;
-      }
-      ensureAccountMenuPositioning();
-      dropdown.style.display = "block";
-      dropdown.classList.add("open");
-      dropdown.setAttribute("aria-hidden", "false");
-      trigger.setAttribute("aria-expanded", "true");
-    },
-    true
-  );
-
-  window.addEventListener(
-    "resize",
-    () => {
-      if (dropdown && (dropdown.style.display === "block" || dropdown.classList.contains("open"))) {
-        ensureAccountMenuPositioning();
-      }
-    },
-    { passive: true }
-  );
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (dropdown && (dropdown.style.display === "block" || dropdown.classList.contains("open"))) {
-        ensureAccountMenuPositioning();
-      }
-    },
-    { passive: true }
-  );
-}
-
 function wireLogout(currentSessionRef) {
   const oldLogout = byId("logout-link");
   if (!oldLogout) return;
 
-  // Clone to remove any old inline listeners that were doing mock sign-out behavior.
+  // Clone to drop any stale listeners.
   const logoutLink = oldLogout.cloneNode(true);
   oldLogout.replaceWith(logoutLink);
 
-  logoutLink.addEventListener(
-    "click",
-    async (event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
+  logoutLink.addEventListener("click", async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
 
-      if (!currentSessionRef.value) {
-        window.location.href = "/auth";
-        return;
-      }
-
-      try {
-        await signOut();
-        showLogoutMessage();
-        setTimeout(() => {
-          window.location.href = "/auth?logout=success";
-        }, 500);
-      } catch (error) {
-        // eslint-disable-next-line no-alert
-        alert(error.message || t("nav.logout_error", "Unable to sign out right now."));
-      }
-    },
-    { capture: true }
-  );
-}
-
-function wireGlobalClose() {
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest("#account-btn") && !event.target.closest("#user-btn") && !event.target.closest("#login-btn") && !event.target.closest("#account-dropdown")) {
-      closeDropdown();
+    if (!currentSessionRef.value) {
+      window.location.href = "/auth";
+      return;
     }
-  });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeDropdown();
+    try {
+      await signOut();
+      showLogoutMessage();
+      setTimeout(() => {
+        window.location.href = "/auth?logout=success";
+      }, 500);
+    } catch (error) {
+      // eslint-disable-next-line no-alert
+      alert(error.message || t("nav.logout_error", "Unable to sign out right now."));
     }
   });
 }
 
 function wireDirectLoginLinks() {
-  const loginLikeButtons = document.querySelectorAll("[id='login-btn'], .login-link");
-  loginLikeButtons.forEach((button) => {
+  document.querySelectorAll("[id='login-btn'], .login-link").forEach((button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
       window.location.href = "/auth";
@@ -255,15 +163,15 @@ async function initNavAuth() {
     try {
       const session = await getSession();
       currentSessionRef.value = session;
-      document.body.dataset.authed = session ? 'true' : 'false';
+      document.body.dataset.authed = session ? "true" : "false";
       setManageLink(session);
       setLogoutVisibility(session);
       setAccountTooltip(session);
-      setAdminLinkVisibility(session);
+      await setAdminLinkVisibility(session);
     } catch (error) {
       console.error("Unable to refresh nav auth session.", error);
       currentSessionRef.value = null;
-      document.body.dataset.authed = 'false';
+      document.body.dataset.authed = "false";
       setManageLink(null);
       setLogoutVisibility(null);
       setAccountTooltip(null);
@@ -271,8 +179,7 @@ async function initNavAuth() {
     }
   };
 
-  wireOpenAccount(currentSessionRef);
-  wireGlobalClose();
+  // Menu open/close is handled by account-menu.js. Only wire auth-dependent bits here.
   wireDirectLoginLinks();
   wireLogout(currentSessionRef);
 
@@ -280,6 +187,7 @@ async function initNavAuth() {
 
   onAuthStateChange((session) => {
     currentSessionRef.value = session;
+    document.body.dataset.authed = session ? "true" : "false";
     setManageLink(session);
     setLogoutVisibility(session);
     setAccountTooltip(session);
@@ -288,4 +196,6 @@ async function initNavAuth() {
   });
 }
 
-initNavAuth();
+initNavAuth().catch((error) => {
+  console.error("nav-auth failed to initialize.", error);
+});
