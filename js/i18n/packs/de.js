@@ -4,8 +4,9 @@
   const pack = {
   "hero_h1": "Maxcren Music Services",
   "nav_home": "Startseite",
-  "nav_submit": "Fur mastering einreichen",
-  "nav_why": "Uber uns",
+  "nav_submit": "Mixing/Mastering",
+  "nav_why": "Über uns",
+  "nav_articles": "Artikel",
   "contact_support": "Support kontaktieren",
   "feedback_btn": "Feedback",
   "faq_btn": "FAQ",
@@ -68,7 +69,7 @@
   "btn_about": "Über uns",
   "account_btn": "Konto",
   "upload_h2": "Deinen Track hochladen",
-  "nav_copyright": "Copyright-Registrierung",
+  "nav_copyright": "Copyright",
   "policy_btn": "Einreichungsrichtlinien ansehen",
   "footer_contact_support": "Support kontaktieren",
   "footer_faq": "FAQ"

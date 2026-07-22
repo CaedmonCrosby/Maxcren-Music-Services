@@ -75,6 +75,17 @@
     }
   }
 
+  function forceSingleRow() {
+    // Page CSS often sets flex-wrap:wrap at tablet widths; that stacks links
+    // over content and makes overflow measurement meaningless.
+    navLinks.style.flexWrap = "nowrap";
+    navLinks.style.whiteSpace = "nowrap";
+    navLinks.style.flexDirection = "row";
+    navLinksWrapper.style.flexWrap = "nowrap";
+    navLinksWrapper.style.display = "flex";
+    navLinksWrapper.style.alignItems = "center";
+  }
+
   function handleNavOverflow() {
     // Critical: never tear down an open More menu mid-interaction.
     // Remeasure only when the menu is closed.
@@ -88,21 +99,22 @@
     moreBtn.setAttribute("aria-expanded", "false");
     moreDropdown.classList.remove("open");
     moreDropdown.style.display = "none";
+    forceSingleRow();
 
     const availableWidth = navLinksWrapper.clientWidth;
     if (availableWidth <= 0) {
       return;
     }
 
-    // Force nowrap measurement so wrap CSS cannot hide the need for overflow.
-    const prevWrap = navLinks.style.flexWrap;
-    const prevWhiteSpace = navLinks.style.whiteSpace;
-    navLinks.style.flexWrap = "nowrap";
-    navLinks.style.whiteSpace = "nowrap";
-
-    const overflowBuffer = 28;
+    const overflowBuffer = 32;
     const moved = [];
-    let effectiveWidth = availableWidth - overflowBuffer;
+    // Reserve room for the More control before measuring, so the last
+    // visible link never collides with it when it appears.
+    moreBtn.style.display = "inline-flex";
+    moreBtn.style.visibility = "hidden";
+    let effectiveWidth = availableWidth - moreBtn.offsetWidth - overflowBuffer;
+    moreBtn.style.visibility = "";
+    moreBtn.style.display = "none";
 
     while (navLinks.scrollWidth > effectiveWidth + 1 && navLinks.children.length > 1) {
       const lastLink = navLinks.lastElementChild;
@@ -115,8 +127,7 @@
       effectiveWidth = navLinksWrapper.clientWidth - moreBtn.offsetWidth - overflowBuffer;
     }
 
-    navLinks.style.flexWrap = prevWrap;
-    navLinks.style.whiteSpace = prevWhiteSpace;
+    forceSingleRow();
 
     if (moved.length > 0) {
       moved.forEach((link) => moreDropdown.appendChild(link));

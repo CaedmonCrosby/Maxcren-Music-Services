@@ -20,7 +20,8 @@
 /admin.html /admin 301
 /auth.html /auth 301
 /payment.html /payment 301
-/articles/index.html /articles 301
+/articles/index.html /articles/ 301
+/articles /articles/ 301
 /articles/how-to-prepare-stems-for-mastering.html /articles/how-to-prepare-stems-for-mastering 301
 /articles/lufs-streaming-explained.html /articles/lufs-streaming-explained 301
 

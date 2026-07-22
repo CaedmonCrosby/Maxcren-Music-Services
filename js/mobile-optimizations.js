@@ -34,6 +34,36 @@
       overflow: visible !important;
     }
 
+    /* Sitewide: single-row overflow nav. Page CSS used flex-wrap:wrap at
+       ~768px which stacked links over content and broke the More menu. */
+    nav .nav-links,
+    .nav-links {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      white-space: nowrap !important;
+      align-items: center !important;
+      min-width: 0 !important;
+    }
+
+    nav .nav-links a,
+    .nav-links a {
+      display: inline-flex !important;
+      align-items: center !important;
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+    }
+
+    nav .nav-links-wrapper,
+    .nav-links-wrapper {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      min-width: 0 !important;
+      position: relative;
+    }
+
     .nav-links a,
     .more-btn,
     .more-dropdown a {
@@ -42,17 +72,25 @@
       padding-bottom: 6px;
     }
 
-    .nav-links a {
-      display: inline-flex !important;
-      align-items: center;
-    }
-
     .more-btn {
+      display: none;
       align-items: center;
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+      cursor: pointer;
     }
 
     .more-dropdown a {
       display: block !important;
+      white-space: nowrap !important;
+    }
+
+    #more-dropdown,
+    .more-dropdown {
+      z-index: 10060 !important;
+      max-width: min(320px, calc(100vw - 16px));
+      max-height: min(70vh, 420px);
+      overflow-y: auto;
     }
 
     .nav-links a::after,
@@ -123,7 +161,9 @@
       white-space: nowrap;
     }
 
-    @media (max-width: 1024px) {
+    /* Narrow desktop + tablet: logo + lang on row 1, links + More on row 2.
+       Never let page-level wrap stack individual nav links over content. */
+    @media (max-width: 1100px) {
       html {
         scroll-padding-top: calc(var(--mobile-nav-offset) + 20px);
       }
@@ -134,21 +174,25 @@
 
       nav {
         padding: 0.9rem 4% !important;
-        flex-wrap: wrap;
-        row-gap: 0.65rem;
-        align-items: center;
+        flex-wrap: wrap !important;
+        row-gap: 0.55rem !important;
+        align-items: center !important;
+        column-gap: 0.75rem !important;
       }
 
       .logo {
         font-size: clamp(1.05rem, 3.8vw, 1.3rem) !important;
+        flex: 0 1 auto;
+        min-width: 0;
       }
 
       .nav-right {
         margin-left: auto !important;
         gap: 0.6rem !important;
-        flex-wrap: wrap;
+        flex-wrap: nowrap !important;
         align-items: center;
         min-width: 0;
+        order: 2;
       }
 
       #lang-select,
@@ -168,23 +212,22 @@
       }
 
       .nav-links-wrapper {
-        width: 100%;
-        order: 3;
-        min-width: 0;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        order: 3 !important;
+        min-width: 0 !important;
+        justify-content: flex-start !important;
+        gap: 0.5rem !important;
       }
 
       .nav-links {
-        width: 100%;
-        gap: 0.8rem !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-start;
-        min-width: 0;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        gap: 0.85rem !important;
+        justify-content: flex-start !important;
+        /* overflow handled by public-nav More menu — hide stray scrollbars */
+        overflow: hidden !important;
       }
-
-      .nav-links::-webkit-scrollbar { display: none; }
 
       /* Prevent double/sticky underlines on small screens (More menu included) */
       .nav-links a::after,
@@ -193,29 +236,31 @@
         display: none !important;
       }
 
-      nav[data-mobile-overflow-nav="true"] .nav-links-wrapper {
-        display: flex;
+      .more-btn {
+        min-height: 40px;
         align-items: center;
-        justify-content: flex-start;
-        gap: 0.65rem;
-        width: 100%;
+        justify-content: center;
+        padding-inline: 0.85rem !important;
+        margin-left: auto;
       }
 
-      nav[data-mobile-overflow-nav="true"] .nav-links {
-        flex: 1 1 auto;
-        width: auto !important;
-        flex-wrap: nowrap !important;
+      #account-dropdown,
+      .account-dropdown {
+        right: 0;
+        min-width: min(86vw, 260px);
+        max-width: 90vw;
+      }
+
+      #more-dropdown,
+      .more-dropdown {
+        max-width: min(320px, calc(100vw - 16px)) !important;
+        max-height: min(70vh, 420px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        z-index: 10060 !important;
       }
 
       @media (max-width: 640px) {
-        .nav-links-wrapper {
-          order: 3;
-          width: 100%;
-        }
-        .nav-right {
-          order: 2;
-          width: auto;
-        }
         .lang-select,
         #lang-select {
           max-width: 118px;
@@ -230,40 +275,9 @@
         .split-layout {
           grid-template-columns: 1fr !important;
         }
-      }
-
-      nav[data-mobile-overflow-nav="true"] .nav-links a {
-        flex: 0 0 auto;
-      }
-
-      .more-btn {
-        min-height: 40px;
-        align-items: center;
-        justify-content: center;
-        padding-inline: 0.9rem !important;
-      }
-
-      nav[data-mobile-overflow-nav="true"] .more-btn {
-        flex: 0 0 auto;
-        margin-left: auto;
-      }
-
-      #account-dropdown,
-      .account-dropdown {
-        right: 0;
-        min-width: min(86vw, 260px);
-        max-width: 90vw;
-      }
-
-      /* More menu positioning is handled in JS (fixed to the button).
-         Keep size/overflow safe on narrow viewports. */
-      #more-dropdown,
-      .more-dropdown {
-        max-width: min(320px, calc(100vw - 16px)) !important;
-        max-height: min(70vh, 420px);
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        z-index: 10060 !important;
+        .nav-links {
+          gap: 0.65rem !important;
+        }
       }
 
       .hero-buttons,

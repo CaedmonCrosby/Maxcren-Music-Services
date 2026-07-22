@@ -12,6 +12,7 @@
   "nav_home": "Home",
   "nav_submit": "Mixing/Mastering",
   "nav_why": "About us",
+  "nav_articles": "Articles",
   "nav_copyright": "Copyright Registration",
   "feedback_title": "Submit Feedback",
   "feedback_placeholder": "Share your thoughts, suggestions, or experience...",

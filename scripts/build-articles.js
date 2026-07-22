@@ -310,6 +310,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
         <a href="/mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
         <a href="/copyright" class="translate" data-key="nav_copyright">Copyright Registration</a>
         <a href="/about" class="translate" data-key="nav_why">About us</a>
+        <a href="/articles/" class="translate" data-key="nav_articles">Articles</a>
       </div>
       <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" aria-controls="more-dropdown" type="button">More &#9660;</button>
       <div class="more-dropdown" id="more-dropdown"></div>
@@ -317,8 +318,8 @@ function buildArticleHtml(slug, fm, bodyHtml) {
     <div class="nav-right">
       <select id="lang-select" class="lang-select" autocomplete="off">
         <option value="en">English</option>
-        <option value="fr">Fran├ºais</option>
-        <option value="es">Espa├▒ol</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
         <option value="de">Deutsch</option>
         <option value="it">Italiano</option>
       </select>
@@ -341,9 +342,9 @@ function buildArticleHtml(slug, fm, bodyHtml) {
       <h1>${esc(title)}</h1>
       <div class="article-byline">
         <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
-        <span class="byline-divider">┬╖</span>
+        <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-clock"></i> ${esc(readTime)}</span>
-        <span class="byline-divider">┬╖</span>
+        <span class="byline-divider">&middot;</span>
         <span>By Maxcren Music Services</span>
       </div>
     </header>

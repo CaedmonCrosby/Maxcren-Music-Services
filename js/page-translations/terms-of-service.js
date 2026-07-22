@@ -7,6 +7,7 @@
   "nav_submit": "Mixing/Mastering",
   "nav_copyright": "Copyright Registration",
   "nav_why": "About us",
+  "nav_articles": "Articles",
   "tos.h1": "Terms of Service",
   "tos.meta": "Effective Date: March 16, 2026 Last Updated: March 16, 2026",
   "tos.note": "These Terms of Service form a legally binding agreement between you and Maxcren Music Services regarding use of this website and our services. If you do not agree, do not use the website or services. This document is a comprehensive business terms template and is not legal advice. For legal guidance specific to your situation, consult qualified counsel in your jurisdiction.",
