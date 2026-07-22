@@ -1167,41 +1167,56 @@
         grid-template-columns: 1fr;
       }
 
-      /* Mobile: Active Work is one column; collapse milestones by default */
-      #request-feed .work-grid > .card:last-child {
+      #request-feed .work-grid > .card:last-child,
+      #request-feed .work-grid > details.dash-collapsible:last-child {
         order: 2;
       }
-      #request-feed details.mobile-collapsible {
-        border: 1px solid var(--border, rgba(255,255,255,0.1));
-        border-radius: 14px;
-        background: rgba(255,255,255,0.02);
-        overflow: hidden;
+    }
+
+    /* Collapsible Active Work cards — mobile + desktop */
+    #request-feed details.dash-collapsible {
+      border: 1px solid var(--border, rgba(255,255,255,0.1));
+      border-radius: 14px;
+      background: rgba(255,255,255,0.02);
+      overflow: hidden;
+      min-width: 0;
+    }
+    #request-feed details.dash-collapsible > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.9rem 1.1rem;
+      font-weight: 700;
+      color: var(--text, #e8edf2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      user-select: none;
+    }
+    #request-feed details.dash-collapsible > summary::-webkit-details-marker { display: none; }
+    #request-feed details.dash-collapsible > summary::after {
+      content: "Show";
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted, #94a3b8);
+      flex: 0 0 auto;
+    }
+    #request-feed details.dash-collapsible[open] > summary::after {
+      content: "Hide";
+    }
+    #request-feed .request-list,
+    #request-feed #service-tracker-list {
+      max-height: min(48vh, 380px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (min-width: 821px) {
+      #request-feed .work-grid {
+        align-items: start;
       }
-      #request-feed details.mobile-collapsible > summary {
-        list-style: none;
-        cursor: pointer;
-        padding: 0.9rem 1rem;
-        font-weight: 700;
-        color: var(--text, #e8edf2);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-      }
-      #request-feed details.mobile-collapsible > summary::-webkit-details-marker { display: none; }
-      #request-feed details.mobile-collapsible > summary::after {
-        content: "Show";
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--muted, #94a3b8);
-      }
-      #request-feed details.mobile-collapsible[open] > summary::after {
-        content: "Hide";
-      }
-      #request-feed .request-list {
-        max-height: min(55vh, 420px);
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+      #request-feed .request-list,
+      #request-feed #service-tracker-list {
+        max-height: min(42vh, 360px);
       }
     }
 
@@ -1405,14 +1420,14 @@
         </div>
       </div>
       <script>
-        (function wrapDashCardsForMobile() {
+        (function wrapDashCardsCollapsible() {
           function wrapCard(card, summaryLabel, summaryKey, openByDefault) {
-            if (!card || card.dataset.mobileWrapped === "1") return;
+            if (!card || card.dataset.dashWrapped === "1") return;
             var body = card.querySelector(".card-body");
             var parent = card.parentNode;
             if (!body || !parent) return;
             var details = document.createElement("details");
-            details.className = "mobile-collapsible";
+            details.className = "dash-collapsible";
             if (openByDefault) details.open = true;
             var summary = document.createElement("summary");
             summary.textContent = summaryLabel;
@@ -1420,14 +1435,13 @@
             details.appendChild(summary);
             details.appendChild(body);
             parent.replaceChild(details, card);
-            details.dataset.mobileWrapped = "1";
+            details.dataset.dashWrapped = "1";
           }
           function apply() {
-            if (!(window.matchMedia && window.matchMedia("(max-width: 820px)").matches)) return;
             var grid = document.querySelector("#request-feed .work-grid");
             if (!grid) return;
             var cards = grid.querySelectorAll(":scope > .card");
-            // Both start collapsed so mobile users jump past long lists to New Request / history.
+            // Collapsed by default on all viewports so Start a Request / history stay reachable.
             if (cards[0]) wrapCard(cards[0], "Active Requests", "dash.requests_h2", false);
             var milestones = document.getElementById("milestones-card");
             wrapCard(milestones || cards[1], "Milestones", "dash.milestone_h2", false);

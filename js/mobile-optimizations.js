@@ -255,28 +255,15 @@
         max-width: 90vw;
       }
 
-      /* Keep More menu fully on-screen (was clipping off the right edge) */
+      /* More menu positioning is handled in JS (fixed to the button).
+         Keep size/overflow safe on narrow viewports. */
       #more-dropdown,
       .more-dropdown {
-        position: fixed !important;
-        top: auto !important;
-        right: 12px !important;
-        left: 12px !important;
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: calc(100vw - 24px) !important;
+        max-width: min(320px, calc(100vw - 16px)) !important;
         max-height: min(70vh, 420px);
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        z-index: 10050 !important;
-        /* Sit below sticky nav but above page content */
-        margin-top: 0.35rem;
-      }
-
-      /* Ensure More button stays visible once overflow nav is active */
-      nav[data-mobile-overflow-nav="true"] .more-btn[style*="inline-flex"],
-      nav[data-mobile-overflow-nav="true"] #more-btn {
-        visibility: visible;
+        z-index: 10060 !important;
       }
 
       .hero-buttons,
