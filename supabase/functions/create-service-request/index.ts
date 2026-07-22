@@ -211,6 +211,8 @@ function buildInsertPayload(userId: string, payload: CreateRequestPayload, subsc
     status,
     notify_by_email: payload?.notify_by_email !== false,
     attachment_paths: normalizeAttachmentPaths(payload?.attachment_paths),
+    // Always set explicitly — some DBs have NOT NULL without a reliable default path on insert.
+    current_checkpoint: 0,
   };
 
   if (contactEmail.includes("@")) {

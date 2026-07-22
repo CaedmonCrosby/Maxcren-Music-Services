@@ -1564,9 +1564,14 @@ async function sendStatusUpdate(requestId, status, message = "") {
 }
 
 async function updateStatus(requestId, newStatus) {
+  const patch = { status: newStatus };
+  // Ensure checkpoint is never left null when a request becomes active.
+  if (String(newStatus) === "active") {
+    patch.current_checkpoint = 0;
+  }
   const { error } = await supabase
     .from("service_requests")
-    .update({ status: newStatus })
+    .update(patch)
     .eq("id", requestId);
 
   if (error) throw error;
@@ -1748,8 +1753,13 @@ function bindRequestFileControls(root) {
 }
 
 async function advanceCheckpoint(requestId, currentCheckpoint, maxStage, currentStatus = "active") {
-  const newCheckpoint = Math.min(currentCheckpoint + 1, maxStage);
-  const willComplete = newCheckpoint >= maxStage;
+  const safeCurrent = Number.isFinite(Number(currentCheckpoint)) ? Number(currentCheckpoint) : 0;
+  const safeMax = Number.isFinite(Number(maxStage)) ? Number(maxStage) : 0;
+  const newCheckpoint = Math.min(safeCurrent + 1, safeMax);
+  if (!Number.isFinite(newCheckpoint) || newCheckpoint < 0) {
+    throw new Error("Invalid checkpoint value.");
+  }
+  const willComplete = newCheckpoint >= safeMax;
   const nextStatus = willComplete ? "completed" : currentStatus;
 
   const { error } = await supabase

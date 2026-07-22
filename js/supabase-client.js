@@ -584,6 +584,10 @@ export async function createServiceRequest(payload = {}) {
     fallbackPayload.user_id = user.id;
   }
 
+  if (fallbackPayload.current_checkpoint == null) {
+    fallbackPayload.current_checkpoint = 0;
+  }
+
   let { data, error } = await supabase
     .from("service_requests")
     .insert(fallbackPayload)
@@ -594,6 +598,10 @@ export async function createServiceRequest(payload = {}) {
     const legacyPayload = { ...fallbackPayload };
     for (const columnName of LEGACY_PAYMENT_DRAFT_COLUMNS) {
       delete legacyPayload[columnName];
+    }
+    // Older schemas may lack current_checkpoint; drop it and retry.
+    if (String(error.message || "").includes("current_checkpoint")) {
+      delete legacyPayload.current_checkpoint;
     }
 
     const retry = await supabase
