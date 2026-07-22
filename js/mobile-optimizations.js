@@ -93,6 +93,37 @@
       overflow-y: auto;
     }
 
+    /* Account control must stay clickable above nav overflow / page layers */
+    .nav-right {
+      position: relative !important;
+      z-index: 10050 !important;
+      pointer-events: auto !important;
+    }
+
+    #account-btn,
+    .account-btn {
+      position: relative !important;
+      z-index: 10055 !important;
+      pointer-events: auto !important;
+      cursor: pointer !important;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #account-dropdown,
+    .account-dropdown {
+      z-index: 10070 !important;
+      pointer-events: auto !important;
+    }
+
+    #account-dropdown.open,
+    .account-dropdown.open {
+      display: block !important;
+    }
+
     .nav-links a::after,
     .more-btn::after,
     .more-dropdown a::after {

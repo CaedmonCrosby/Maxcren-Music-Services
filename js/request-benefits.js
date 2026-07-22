@@ -10,6 +10,27 @@ export const REQUEST_BENEFIT_FIELDS = [
   "Monthly strategy consultation",
 ];
 
+/** Internal/ops fields that should never appear as plain user-facing notes. */
+export const REQUEST_INTERNAL_FIELDS = [
+  ...REQUEST_BENEFIT_FIELDS,
+  "Authorization agreement PDF",
+  "Checkout session id",
+  "Draft payment amount cents",
+  "Draft payment currency",
+  "Draft payment expires at",
+  "Stripe checkout session id",
+  "Stripe payment status",
+  "Stripe payment intent id",
+  "Stripe payment amount",
+  "Stripe payment currency",
+  "Payment finalized at",
+  "Bundle source mixing request id",
+  "Agent authorization confirmed",
+  "Electronic signature",
+  "Contact email",
+  "Source form",
+];
+
 export function getDescriptionFieldValue(description, label) {
   const normalizedDescription = String(description || "");
   const normalizedLabel = String(label || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -58,17 +79,81 @@ export function upsertDescriptionFields(description, fields) {
 }
 
 export function stripRequestInternalFields(description) {
-  return String(description || "")
-    .split(/\r?\n/)
-    .filter((line) => {
-      const trimmed = String(line || "").trim();
-      if (!trimmed) {
-        return false;
-      }
+  // Some historical rows jammed many "Label: value" pairs onto one line.
+  // Split on known labels first so each field can be filtered cleanly.
+  let text = String(description || "").replace(/\r\n/g, "\n");
+  const labels = REQUEST_INTERNAL_FIELDS
+    .slice()
+    .sort((a, b) => b.length - a.length)
+    .map((label) => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 
-      return !REQUEST_BENEFIT_FIELDS.some((label) => trimmed.startsWith(`${label}:`));
+  if (labels.length) {
+    const labelPattern = new RegExp(`\\s+(?=(?:${labels.join("|")}):\\s*)`, "g");
+    text = text.replace(labelPattern, "\n");
+  }
+
+  return text
+    .split("\n")
+    .map((line) => String(line || "").trim())
+    .filter((trimmed) => {
+      if (!trimmed) return false;
+      return !REQUEST_INTERNAL_FIELDS.some((label) => {
+        const prefix = `${label}:`;
+        return trimmed.startsWith(prefix) || trimmed.toLowerCase().startsWith(prefix.toLowerCase());
+      });
     })
-    .join("\n");
+    .join("\n")
+    .trim();
+}
+
+/**
+ * Extract known Label: value pairs from a request description (multi-line or jammed).
+ * Returns a map of label -> value for structured UI display.
+ */
+export function parseDescriptionFields(description) {
+  const fields = {};
+  let text = String(description || "").replace(/\r\n/g, "\n");
+  const allLabels = [
+    ...REQUEST_INTERNAL_FIELDS,
+    "Notes",
+    "Selected plan",
+    "Song count",
+    "Project stage",
+    "Priority need",
+    "Artist name",
+    "Filing scope",
+    "Registration path",
+    "Nature of authorship",
+    "Work made for hire",
+    "Publication status",
+    "Year of creation / completion",
+    "First publication date",
+    "Nation of first publication",
+    "Author citizenship / domicile",
+    "Claimant setup",
+    "Co-writers / producers",
+    "Derivative / sampled work",
+    "Bundle pricing requested",
+  ];
+  const sorted = allLabels
+    .slice()
+    .sort((a, b) => b.length - a.length)
+    .map((label) => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+  if (sorted.length) {
+    const labelPattern = new RegExp(`\\s+(?=(?:${sorted.join("|")}):\\s*)`, "g");
+    text = text.replace(labelPattern, "\n");
+  }
+
+  for (const line of text.split("\n")) {
+    const trimmed = String(line || "").trim();
+    if (!trimmed) continue;
+    const match = trimmed.match(/^([^:]{2,80}):\s*(.+)$/);
+    if (match) {
+      fields[match[1].trim()] = match[2].trim();
+    }
+  }
+  return fields;
 }
 
 export function parseRequestBenefitSnapshot(description) {

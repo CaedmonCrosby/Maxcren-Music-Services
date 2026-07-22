@@ -49,6 +49,15 @@ function setManageLink(session) {
 
   manageLink.textContent = t("nav.manage.dashboard", "Dashboard");
   manageLink.href = "/dashboard";
+
+  // Absolute paths — relative "dashboard" breaks on nested routes.
+  const adminLink = byId("nav-admin-link");
+  if (adminLink && !adminLink.getAttribute("href")?.startsWith("/")) {
+    adminLink.setAttribute("href", "/admin");
+  }
+  if (!manageLink.getAttribute("href")?.startsWith("/")) {
+    manageLink.setAttribute("href", "/dashboard");
+  }
 }
 
 function setLogoutVisibility(session) {
@@ -106,8 +115,15 @@ function ensureAccountMenuPositioning() {
     if (style.position === "static") {
       host.style.position = "relative";
     }
+    host.style.zIndex = host.style.zIndex || "10050";
   }
-  dropdown.style.zIndex = dropdown.style.zIndex || "1100";
+  // Fixed coords so nothing in the page layout (overflow, order, wrap) clips it.
+  const rect = trigger.getBoundingClientRect();
+  dropdown.style.position = "fixed";
+  dropdown.style.top = `${Math.round(rect.bottom + 8)}px`;
+  dropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
+  dropdown.style.left = "auto";
+  dropdown.style.zIndex = "10070";
 }
 
 function wireOpenAccount(currentSessionRef) {
@@ -116,32 +132,62 @@ function wireOpenAccount(currentSessionRef) {
 
   if (!trigger) return;
 
+  // Hit target + clickability even if page CSS is weird.
+  trigger.style.pointerEvents = "auto";
+  trigger.style.cursor = "pointer";
+  trigger.style.position = trigger.style.position || "relative";
+  trigger.style.zIndex = "10055";
+
   ensureAccountMenuPositioning();
   trigger.setAttribute("aria-haspopup", "menu");
   trigger.setAttribute("aria-expanded", "false");
   if (dropdown) dropdown.setAttribute("aria-hidden", "true");
 
-  // Single owner for open/close — do not also toggle in page-interactions.js.
-  trigger.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
+  // Capture phase so page handlers / Rocket Loader leftovers cannot swallow the click.
+  trigger.addEventListener(
+    "click",
+    (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
 
-    if (!dropdown) {
-      window.location.href = currentSessionRef.value ? "/dashboard" : "/auth";
-      return;
-    }
+      if (!dropdown) {
+        window.location.href = currentSessionRef.value ? "/dashboard" : "/auth";
+        return;
+      }
 
-    const isOpen = dropdown.style.display === "block" || dropdown.classList.contains("open");
-    if (isOpen) {
-      closeDropdown();
-      return;
-    }
-    ensureAccountMenuPositioning();
-    dropdown.style.display = "block";
-    dropdown.classList.add("open");
-    dropdown.setAttribute("aria-hidden", "false");
-    trigger.setAttribute("aria-expanded", "true");
-  });
+      const isOpen = dropdown.style.display === "block" || dropdown.classList.contains("open");
+      if (isOpen) {
+        closeDropdown();
+        return;
+      }
+      ensureAccountMenuPositioning();
+      dropdown.style.display = "block";
+      dropdown.classList.add("open");
+      dropdown.setAttribute("aria-hidden", "false");
+      trigger.setAttribute("aria-expanded", "true");
+    },
+    true
+  );
+
+  window.addEventListener(
+    "resize",
+    () => {
+      if (dropdown && (dropdown.style.display === "block" || dropdown.classList.contains("open"))) {
+        ensureAccountMenuPositioning();
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (dropdown && (dropdown.style.display === "block" || dropdown.classList.contains("open"))) {
+        ensureAccountMenuPositioning();
+      }
+    },
+    { passive: true }
+  );
 }
 
 function wireLogout(currentSessionRef) {

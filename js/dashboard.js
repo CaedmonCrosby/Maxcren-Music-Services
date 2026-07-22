@@ -16,6 +16,7 @@ import {
 } from "./supabase-client.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
+  parseDescriptionFields,
   parseRequestBenefitSnapshot,
   resolveAudioRequestCategoryLabel,
   resolveRequestWorkflowKey,
@@ -465,7 +466,90 @@ function maybeApplyPresetFromUrl() {
 
 function getDisplayRequestDescription(request) {
   const cleanedDescription = stripRequestInternalFields(request.description).trim();
-  return cleanedDescription || "No request notes were saved for this item.";
+  // Prefer explicit Notes field when present
+  const fields = parseDescriptionFields(request.description);
+  const notes = String(fields.Notes || "").trim();
+  if (notes && notes.toLowerCase() !== "none") {
+    return notes;
+  }
+  // Strip remaining Label: value lines for freeform notes only
+  const freeform = cleanedDescription
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !/^[^:]{2,80}:\s*/.test(l))
+    .join(" ")
+    .trim();
+  return freeform || cleanedDescription || "";
+}
+
+function formatCents(cents, currency = "usd") {
+  const amount = Number(cents);
+  if (!Number.isFinite(amount)) return "";
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: String(currency || "usd").toUpperCase(),
+    }).format(amount / 100);
+  } catch {
+    return `$${(amount / 100).toFixed(2)}`;
+  }
+}
+
+function buildRequestDetailGrid(request) {
+  const fields = parseDescriptionFields(request.description);
+  const rows = [];
+
+  const plan = fields["Selected plan"] || resolveAudioRequestCategoryLabel(request);
+  if (plan) rows.push({ label: "Plan", value: plan });
+
+  const artist = fields["Artist name"];
+  if (artist && artist.toLowerCase() !== "not provided") {
+    rows.push({ label: "Artist", value: artist });
+  }
+
+  const amountCents = fields["Draft payment amount cents"] || fields["Stripe payment amount"];
+  const currency = fields["Draft payment currency"] || fields["Stripe payment currency"] || "usd";
+  if (amountCents) {
+    const pretty = formatCents(amountCents, currency);
+    if (pretty) rows.push({ label: "Amount", value: pretty });
+  }
+
+  if (fields["Stripe payment status"]) {
+    rows.push({ label: "Payment", value: fields["Stripe payment status"] });
+  } else if (request.status === "pending_payment") {
+    rows.push({ label: "Payment", value: "Awaiting checkout" });
+  }
+
+  if (fields["Payment finalized at"]) {
+    rows.push({ label: "Paid", value: formatDate(fields["Payment finalized at"]) });
+  }
+
+  if (fields["Source form"]) {
+    rows.push({ label: "Source", value: fields["Source form"] });
+  }
+
+  if (!rows.length) return null;
+
+  const grid = document.createElement("div");
+  grid.className = "request-detail-grid";
+  rows.forEach((row) => {
+    const cell = document.createElement("div");
+    cell.className = "request-detail-cell";
+    const lab = document.createElement("span");
+    lab.className = "request-detail-label";
+    lab.textContent = row.label;
+    const val = document.createElement("span");
+    val.className = "request-detail-value";
+    val.textContent = row.value;
+    cell.append(lab, val);
+    grid.appendChild(cell);
+  });
+  return grid;
+}
+
+function categoryIconLetter(request) {
+  const label = getDisplayCategory(request) || "R";
+  return String(label).trim().charAt(0).toUpperCase() || "R";
 }
 
 function buildRequestBenefitPills(request) {
@@ -837,62 +921,74 @@ function buildStageTracker(request) {
   const tracker = document.createElement("div");
   tracker.className = "stage-tracker";
 
+  // Resend-style horizontal milestone rail: line + dots + labels underneath.
+  const rail = document.createElement("div");
+  rail.className = "milestone-rail";
+  rail.setAttribute("role", "list");
+
   stages.forEach((stage, index) => {
-    const step = document.createElement("div");
-    step.className = "stage-step";
-
     const completed = isCompleted || (isActive && index < checkpoint);
-    const current = (isActive && index === checkpoint) || (!isActive && !isCompleted && index === 0);
+    // On completed requests every stage is done; current only applies when still open.
+    const current = !isCompleted && ((isActive && index === checkpoint) || (!isActive && index === 0));
+    const pending = !completed && !current;
 
+    const step = document.createElement("div");
+    step.className = "milestone-step";
+    step.setAttribute("role", "listitem");
+    if (completed) step.classList.add("is-completed");
+    if (current) step.classList.add("is-current");
+    if (pending) step.classList.add("is-pending");
+
+    const dotWrap = document.createElement("div");
+    dotWrap.className = "milestone-dot-wrap";
+
+    if (index > 0) {
+      const lineBefore = document.createElement("span");
+      lineBefore.className = "milestone-line milestone-line-before";
+      // Path up to the current stage is filled.
+      if (isCompleted || index <= checkpoint) lineBefore.classList.add("is-filled");
+      dotWrap.appendChild(lineBefore);
+    }
+
+    const dot = document.createElement("span");
+    dot.className = "milestone-dot";
     if (completed) {
-      step.classList.add("is-completed");
+      dot.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M6.2 11.4L2.8 8l1.1-1.1 2.3 2.3 5-5L12.3 5.3z"/></svg>';
     }
+    dotWrap.appendChild(dot);
 
-    if (current) {
-      step.classList.add("is-current");
+    if (index < stages.length - 1) {
+      const lineAfter = document.createElement("span");
+      lineAfter.className = "milestone-line milestone-line-after";
+      if (isCompleted || index < checkpoint) lineAfter.classList.add("is-filled");
+      dotWrap.appendChild(lineAfter);
     }
-
-    const node = document.createElement("div");
-    node.className = "stage-node";
-    node.innerHTML = STAGE_ICONS[stage.icon] || STAGE_ICONS.globe;
-    step.appendChild(node);
 
     const label = document.createElement("div");
-    label.className = "stage-label";
+    label.className = "milestone-label";
     label.textContent = stage.label;
-    step.appendChild(label);
 
     const date = document.createElement("div");
-    date.className = "stage-date";
+    date.className = "milestone-date";
     if (index === 0) {
       date.textContent = formatDate(request.created_at, {
         month: "short",
         day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
       });
-    } else if (current || isCompleted) {
+    } else if (completed || current) {
       date.textContent = formatDate(request.updated_at, {
         month: "short",
         day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
       });
     } else {
-      date.textContent = "";
+      date.textContent = "\u00a0";
     }
-    step.appendChild(date);
 
-    tracker.appendChild(step);
-
-    if (index < stages.length - 1) {
-      const conn = document.createElement("div");
-      conn.className = "stage-connector";
-      if (completed) conn.classList.add("is-active");
-      tracker.appendChild(conn);
-    }
+    step.append(dotWrap, label, date);
+    rail.appendChild(step);
   });
 
+  tracker.appendChild(rail);
   return tracker;
 }
 
@@ -982,43 +1078,62 @@ function renderRequestList(requests) {
 
   requests.forEach((request) => {
     const item = document.createElement("article");
-    item.className = "request-item";
+    item.className = "request-item request-card";
     item.setAttribute("aria-label", `Request: ${request.title}, status: ${getStatusLabel(request.status)}`);
 
-    const header = document.createElement("div");
-    header.className = "request-item-header";
+    // Left art / category monogram (TuneCore-style row identity)
+    const art = document.createElement("div");
+    art.className = "request-card-art";
+    art.setAttribute("aria-hidden", "true");
+    art.textContent = categoryIconLetter(request);
+
+    const body = document.createElement("div");
+    body.className = "request-card-body";
+
+    const topRow = document.createElement("div");
+    topRow.className = "request-card-top";
 
     const titleGroup = document.createElement("div");
+    titleGroup.className = "request-card-title-group";
+
     const title = document.createElement("h3");
     title.className = "request-title";
     title.textContent = request.title;
 
+    const subtitle = document.createElement("div");
+    subtitle.className = "request-card-subtitle";
+    subtitle.textContent = `${getDisplayCategory(request)} · #${request.id}`;
+
+    titleGroup.append(title, subtitle);
+
+    const statusWrap = document.createElement("div");
+    statusWrap.className = "request-card-status";
+    statusWrap.appendChild(createStatusPill(request.status));
+
+    topRow.append(titleGroup, statusWrap);
+
     const meta = document.createElement("div");
-    meta.className = "request-meta";
-
-    const idMeta = document.createElement("span");
-    idMeta.textContent = `#${request.id}`;
-
-    const categoryMeta = document.createElement("span");
-    categoryMeta.textContent = getDisplayCategory(request);
+    meta.className = "request-meta request-card-meta";
 
     const createdMeta = document.createElement("span");
-    createdMeta.textContent = `Created ${formatDate(request.created_at)}`;
+    createdMeta.innerHTML = `<span class="request-meta-label">Created</span> ${formatDate(request.created_at)}`;
 
     const updatedMeta = document.createElement("span");
-    updatedMeta.textContent = `Updated ${formatDate(request.updated_at)}`;
+    updatedMeta.innerHTML = `<span class="request-meta-label">Updated</span> ${formatDate(request.updated_at)}`;
 
-    meta.append(idMeta, categoryMeta, createdMeta, updatedMeta);
+    meta.append(createdMeta, updatedMeta);
 
-    titleGroup.append(title, meta);
-    header.append(titleGroup, createStatusPill(request.status));
+    const detailGrid = buildRequestDetailGrid(request);
+    const notesText = getDisplayRequestDescription(request);
+    let notesEl = null;
+    if (notesText) {
+      notesEl = document.createElement("p");
+      notesEl.className = "request-description";
+      notesEl.textContent = notesText;
+    }
 
     const benefitPills = buildRequestBenefitPills(request);
-    const description = document.createElement("p");
-    description.className = "request-description";
-    description.textContent = getDisplayRequestDescription(request);
 
-    // Rejection reason callout
     let rejectionNotice = null;
     if ((request.status === "rejected" || request.status === "uncorrectable") && request.rejection_reason) {
       rejectionNotice = document.createElement("div");
@@ -1027,26 +1142,23 @@ function renderRequestList(requests) {
     }
 
     const actions = document.createElement("div");
-    actions.className = "request-actions";
+    actions.className = "request-actions request-card-actions";
 
     const historyLink = document.createElement("a");
-    historyLink.className = "text-button";
+    historyLink.className = "request-action-btn";
     historyLink.href = `#request-row-${request.id}`;
     historyLink.textContent = "View in history";
 
     actions.append(historyLink, createRequestAttachmentControls(request));
 
-    if (benefitPills) {
-      item.append(header, benefitPills, description);
-    } else {
-      item.append(header, description);
-    }
+    body.append(topRow, meta);
+    if (detailGrid) body.appendChild(detailGrid);
+    if (benefitPills) body.appendChild(benefitPills);
+    if (notesEl) body.appendChild(notesEl);
+    if (rejectionNotice) body.appendChild(rejectionNotice);
+    body.appendChild(actions);
 
-    if (rejectionNotice) {
-      item.appendChild(rejectionNotice);
-    }
-
-    item.appendChild(actions);
+    item.append(art, body);
     elements.requestList.appendChild(item);
   });
 }

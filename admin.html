@@ -688,7 +688,7 @@
           <p id="admin-feedback-status" class="feedback-popdown-feedback" role="status"></p>
         </form>
       </div>
-      <a class="button" href="dashboard">Customer Dashboard</a>
+      <a class="button" href="/dashboard">Customer Dashboard</a>
       <a class="button" href="/">Main Site</a>
       <button id="refresh-btn" type="button" class="button" title="Reload the entire admin panel"><span aria-hidden="true" style="font-family:system-ui,sans-serif;font-size:1.05rem;line-height:1;">↻</span> Refresh</button>
     </div>
@@ -795,6 +795,6 @@
   <script src="js/feedback-core.js"></script>
   <script src="js/translations.js"></script>
   <!-- admin.js imports error-reporting (Report error on yellow banners) -->
-  <script type="module" crossorigin src="js/admin.js"></script>
+  <script data-cfasync="false" type="module" crossorigin src="js/admin.js"></script>
 </body>
 </html>
