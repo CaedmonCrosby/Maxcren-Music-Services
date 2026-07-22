@@ -177,7 +177,7 @@
     { key: "index.svc2_price2val", mustInclude: ["$99"] },
     { key: "index.hl1", mustNotMatch: /^\?\s/ },
     { key: "index.hl2", mustNotMatch: /^\?\s/ },
-    { key: "btn_about", mustInclude: ["$0.00"] },
+    { key: "btn_about", mustInclude: ["$0.00", "preview"] },
     { key: "index.cta_btn1", mustInclude: ["Submit"] },
   ];
 

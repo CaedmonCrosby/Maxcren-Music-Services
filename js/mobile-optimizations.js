@@ -113,6 +113,16 @@
       }
     }
 
+    /* Keep currency glyphs visible (some mobile font stacks drop "$" next to digits). */
+    .price-literal,
+    .btn .price-literal {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+      font-variant-numeric: normal;
+      font-feature-settings: normal;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
     @media (max-width: 1024px) {
       html {
         scroll-padding-top: calc(var(--mobile-nav-offset) + 20px);
@@ -259,6 +269,14 @@
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         z-index: 10050 !important;
+        /* Sit below sticky nav but above page content */
+        margin-top: 0.35rem;
+      }
+
+      /* Ensure More button stays visible once overflow nav is active */
+      nav[data-mobile-overflow-nav="true"] .more-btn[style*="inline-flex"],
+      nav[data-mobile-overflow-nav="true"] #more-btn {
+        visibility: visible;
       }
 
       .hero-buttons,

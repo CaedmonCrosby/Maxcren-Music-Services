@@ -5,7 +5,7 @@
   "hero_h1": "Maxcren Music Services",
   "hero_p": "A small studio for independent artists: human mastering, fixed-price mix finishing, and copyright support — clear prices, straight talk.",
   "btn_submit": "Get a release-ready master",
-  "btn_about": "Hear a $0.00 preview",
+  "btn_about": "Hear a free preview — $0.00",
   "account_btn": "Account",
   "upload_h2": "Upload Your Track",
   "feedback_btn": "Feedback",
