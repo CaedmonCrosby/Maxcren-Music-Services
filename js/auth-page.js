@@ -945,6 +945,8 @@ function init() {
       }
     });
   });
+
+  window.__AUTH_PAGE_READY = true;
 }
 
 init();

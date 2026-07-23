@@ -1,4 +1,14 @@
-const { createClient } = window.supabase;
+// Rocket Loader / late script order can leave window.supabase undefined at
+// first module evaluation. Resolve createClient defensively.
+function resolveCreateClient() {
+  const sdk = window.supabase;
+  if (sdk && typeof sdk.createClient === "function") {
+    return sdk.createClient;
+  }
+  throw new Error(
+    "Supabase browser SDK is not loaded. Hard-refresh the page (Ctrl+F5). If this keeps happening, disable Cloudflare Rocket Loader for maxcren.com."
+  );
+}
 
 const config = window.__SUPABASE_CONFIG__ || {};
 const authRedirectUrl = window.__AUTH_REDIRECT_URL__ || window.AUTH_REDIRECT_URL || null;
@@ -88,8 +98,10 @@ async function invokeCustomPasswordReset(email, redirectUrl) {
 }
 
 if (!config.url || !config.anonKey) {
-  throw new Error("Missing Supabase configuration. Ensure js/supabase-env.js loads first.");
+  throw new Error("Missing Supabase configuration. Ensure env.js and js/supabase-env.js load before this module.");
 }
+
+const createClient = resolveCreateClient();
 
 export const supabase = createClient(config.url, config.anonKey, {
   auth: {

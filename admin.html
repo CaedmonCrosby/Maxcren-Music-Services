@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="footer-fonts.css">
-  <script src="js/theme-loader.js"></script>
+  <script data-cfasync="false" src="js/theme-loader.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -657,7 +657,7 @@
     .feedback-popdown { display: none !important; }
     .feedback-popdown.active { display: block !important; }
   </style>
-  <script>!function(){try{var t=document.cookie.split(';').map(function(c){return c.trim()}).filter(function(c){return c.indexOf('sb-access-token=')===0})[0];if(!t){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var v=decodeURIComponent(t.slice(16));var p=v.split('.');if(p.length!==3){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+=Array(((4-b.length%4)%4)+1).join('=');var d=JSON.parse(atob(b));if(!d.exp||d.exp<Date.now()/1000+30){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){if(!document.cookie.includes('sb-access-token=')){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}}()</script>
+  <script data-cfasync="false">!function(){try{var t=document.cookie.split(';').map(function(c){return c.trim()}).filter(function(c){return c.indexOf('sb-access-token=')===0})[0];if(!t){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var v=decodeURIComponent(t.slice(16));var p=v.split('.');if(p.length!==3){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));return;}var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+=Array(((4-b.length%4)%4)+1).join('=');var d=JSON.parse(atob(b));if(!d.exp||d.exp<Date.now()/1000+30){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){if(!document.cookie.includes('sb-access-token=')){location.replace('/auth?next='+encodeURIComponent(location.pathname+location.search));}}}()</script>
 </head>
 <body>
   <header>
@@ -789,11 +789,11 @@
     <p>© 2026 Maxcren Music Services. All rights reserved.</p>
   </footer>
 
-  <script src="env.js"></script>
-  <script src="js/supabase-env.js"></script>
-  <script src="js/vendor/supabase-js.umd.min.js"></script>
-  <script src="js/feedback-core.js"></script>
-  <script src="js/translations.js"></script>
+  <script data-cfasync="false" src="env.js"></script>
+  <script data-cfasync="false" src="js/supabase-env.js"></script>
+  <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
+  <script data-cfasync="false" src="js/feedback-core.js"></script>
+  <script data-cfasync="false" src="js/translations.js"></script>
   <!-- admin.js imports error-reporting (Report error on yellow banners) -->
   <script data-cfasync="false" type="module" crossorigin src="js/admin.js"></script>
 </body>

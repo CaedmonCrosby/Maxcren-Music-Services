@@ -395,7 +395,7 @@
           <i class="fas fa-arrow-left" aria-hidden="true"></i>
           <span id="auth-back-label" data-key="auth.back_home">Back to homepage</span>
         </a>
-        <script>
+        <script data-cfasync="false">
           (function() {
             var ref = document.referrer;
             var link = document.getElementById('auth-back-link');
@@ -518,14 +518,26 @@
     <p><span data-key="footer_copyright">© 2026 Maxcren Music Services. All rights reserved.</span></p>
   </footer>
 
-  <script src="env.js"></script>
-  <script src="js/supabase-env.js"></script>
-  <script src="js/vendor/supabase-js.umd.min.js"></script>
-  <script src="js/feedback-core.js"></script>
-  <script src="js/page-translations/auth.js"></script>
-<script src="js/translations.js"></script>
-<script src="js/referral-capture.js"></script>
+  <script data-cfasync="false" src="env.js"></script>
+  <script data-cfasync="false" src="js/supabase-env.js"></script>
+  <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
+  <script data-cfasync="false" src="js/feedback-core.js"></script>
+  <script data-cfasync="false" src="js/page-translations/auth.js"></script>
+<script data-cfasync="false" src="js/translations.js"></script>
+<script data-cfasync="false" src="js/referral-capture.js"></script>
   <script data-cfasync="false" type="module" src="js/auth-page.js"></script>
 
+
+  <script data-cfasync="false">
+    // Visible error if auth module fails (e.g. Rocket Loader / missing SDK).
+    window.setTimeout(function () {
+      if (window.__AUTH_PAGE_READY) return;
+      var el = document.getElementById("login-error");
+      if (el && !el.textContent) {
+        el.textContent = "Sign-in failed to load. Hard-refresh with Ctrl+F5. If this continues, disable Cloudflare Rocket Loader for this site.";
+        el.style.display = "block";
+      }
+    }, 2500);
+  </script>
 </body>
 </html>
