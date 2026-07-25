@@ -829,15 +829,17 @@ function showNotificationDetails(item) {
     const attList = Array.isArray(p.attachments) && p.attachments.length
       ? p.attachments.map((a) => a?.filename || a?.name || a?.id || "file").filter(Boolean).join(", ")
       : "";
-    const body = String(p.body_text || p.preview || "").trim();
+    // Prefer real body_text; only fall back to preview when it is not the metadata stub.
+    const rawBody = String(p.body_text || "").trim();
+    const rawPreview = String(p.preview || "").trim();
+    const isMetaStub = !rawBody && (/^\(metadata only/i.test(rawPreview) || /^\(no body text/i.test(rawPreview) || /^\(body not loaded/i.test(rawPreview));
+    const body = rawBody || (isMetaStub ? "" : rawPreview);
     ctx = {
       "— Message —": null,
       "From": p.from || p.email || "—",
       "To": p.to || "—",
       "Subject": p.subject || (p.title && p.title !== "Inbound email" ? p.title : "") || "—",
       "Received": p.resend_created_at || item.sent_at || "—",
-      "— Body —": null,
-      "Body": body || "(No body text loaded — set RESEND_API_KEY on the webhook function to fetch full content.)",
       "— Meta —": null,
       "Attachments": p.attachment_count != null
         ? `${p.attachment_count}${attList ? ` (${attList})` : ""}`
@@ -845,6 +847,9 @@ function showNotificationDetails(item) {
       "Resend id": p.email_id || "—",
       "Message-Id": p.message_id || "—",
     };
+    // Body is rendered in a dedicated panel below (not a cramped table cell).
+    p.__display_body = body;
+    p.__body_missing = !body;
   } else {
     ctx = {
       "— Feedback —": null,
@@ -883,8 +888,10 @@ function showNotificationDetails(item) {
 
   // Build plain-text copy string
   const copyLabel = freePreview ? "FREE PREVIEW" : inboundEmail ? "INBOUND EMAIL" : "ERROR REPORT";
+  const inboundBodyForCopy = inboundEmail ? String(p.__display_body || p.body_text || p.preview || "").trim() : "";
   const copyText = `${copyLabel} — ${item.sent_at || ""}\n` +
-    rows.map(([k, v]) => v === null ? `\n${k}` : `${k}: ${v}`).join("\n");
+    rows.map(([k, v]) => v === null ? `\n${k}` : `${k}: ${v}`).join("\n") +
+    (inboundBodyForCopy ? `\n\nBody:\n${inboundBodyForCopy}` : "");
 
   // Load any saved note for this item (shared across all admins via Supabase)
   const savedNote = String(item.admin_note || "");
@@ -929,6 +936,27 @@ function showNotificationDetails(item) {
     </tr>`;
   }).join("");
 
+  const inboundBodyPanel = inboundEmail
+    ? (() => {
+      const bodyText = String(p.__display_body || "").trim();
+      const emailId = String(p.email_id || "").trim();
+      const missing = Boolean(p.__body_missing);
+      const emptyHint = missing
+        ? (emailId
+          ? "No body text was stored for this message. Automated reports (like Google DMARC) often have no real body — only an attachment. Click Load body to re-fetch from Resend."
+          : "No body text available for this message.")
+        : "";
+      return `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <label style="display:block;font-size:0.78rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0;">Body</label>
+          ${emailId ? `<button type="button" id="notif-load-inbound-body" style="background:rgba(125,211,252,0.12);border:1px solid rgba(125,211,252,0.35);color:#7dd3fc;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Load body</button>` : ""}
+        </div>
+        <pre id="notif-inbound-body" style="margin:0;padding:12px 14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:0.86rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;max-height:min(50vh,420px);overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${(bodyText || emptyHint).replace(/</g, "&lt;")}</pre>
+        <span id="notif-inbound-body-status" style="display:block;margin-top:8px;font-size:0.75rem;color:#64748b;"></span>
+      </div>`;
+    })()
+    : "";
+
   const freePreviewActions = freePreview
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
         <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the mastered file. 2) Optionally pick where the client’s 30s window starts. 3) Listen, then email the client when ready.</p>
@@ -966,6 +994,7 @@ function showNotificationDetails(item) {
     : "";
 
   box.innerHTML = headerHtml + `<table style="width:100%;border-collapse:collapse;">${tableRows}</table>
+    ${inboundBodyPanel}
     ${freePreviewActions}
     <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
       <label style="display:block;font-size:0.78rem;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Admin Note</label>
@@ -1034,6 +1063,53 @@ function showNotificationDetails(item) {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       persistAdminNote({ quiet: false });
+    }
+  });
+
+  const loadBodyBtn = box.querySelector("#notif-load-inbound-body");
+  const bodyPre = box.querySelector("#notif-inbound-body");
+  const bodyStatus = box.querySelector("#notif-inbound-body-status");
+  loadBodyBtn?.addEventListener("click", async () => {
+    const emailId = String(p.email_id || "").trim();
+    if (!emailId) return;
+    loadBodyBtn.disabled = true;
+    loadBodyBtn.textContent = "Loading…";
+    if (bodyStatus) {
+      bodyStatus.style.color = "#64748b";
+      bodyStatus.textContent = "Fetching full body from Resend…";
+    }
+    try {
+      const { data, error } = await supabase.functions.invoke("fetch-received-email", {
+        body: {
+          email_id: emailId,
+          notification_id: item.id || null,
+        },
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.error || "Unable to load body.");
+      const next = String(data.body_text || "").trim();
+      p.body_text = next || null;
+      p.preview = data.preview || p.preview;
+      p.__display_body = next;
+      p.__body_missing = !next;
+      if (bodyPre) {
+        bodyPre.textContent = next
+          || "Resend returned no body text for this message (common for automated DMARC reports with only an attachment).";
+      }
+      if (bodyStatus) {
+        bodyStatus.style.color = next ? "#34d399" : "#fbbf24";
+        bodyStatus.textContent = next
+          ? "Body loaded and saved on this notification."
+          : "Loaded — this message has no plain-text body.";
+      }
+    } catch (err) {
+      if (bodyStatus) {
+        bodyStatus.style.color = "#f87171";
+        bodyStatus.textContent = err?.message || "Failed to load body from Resend.";
+      }
+    } finally {
+      loadBodyBtn.disabled = false;
+      loadBodyBtn.textContent = "Load body";
     }
   });
 

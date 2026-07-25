@@ -43,6 +43,41 @@ function asString(value: unknown, max = 2000) {
   return s.length > max ? `${s.slice(0, max)}…` : s;
 }
 
+function htmlToPlainText(html: string) {
+  return String(html || "")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<\/div>/gi, "\n")
+    .replace(/<\/tr>/gi, "\n")
+    .replace(/<\/li>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function extractBodyFromReceived(full: Record<string, unknown> | null) {
+  if (!full || typeof full !== "object") {
+    return { text: "", html: "", source: "none" as const };
+  }
+  // Resend may return the payload at the top level or nested under data.
+  const root = (full.data && typeof full.data === "object" ? full.data : full) as Record<string, unknown>;
+  const textRaw = asString(root.text ?? root.plain_text ?? root.body_text ?? "", 20000);
+  const htmlRaw = asString(root.html ?? root.body_html ?? root.body ?? "", 50000);
+  if (textRaw) return { text: textRaw, html: htmlRaw, source: "text" as const };
+  if (htmlRaw) return { text: htmlToPlainText(htmlRaw), html: htmlRaw, source: "html" as const };
+  return { text: "", html: "", source: "empty" as const };
+}
+
 function verifyResendWebhook(rawBody: string, headers: Headers) {
   if (!webhookSecret) {
     // Allow first-time setup before secret is configured, but log loudly.
@@ -60,17 +95,25 @@ function verifyResendWebhook(rawBody: string, headers: Headers) {
 }
 
 async function fetchReceivedEmail(emailId: string) {
-  if (!resendApiKey || !emailId) return null;
+  if (!resendApiKey || !emailId) {
+    console.warn("resend-webhook: skip body fetch — missing RESEND_API_KEY or email_id", {
+      hasKey: Boolean(resendApiKey),
+      emailId: emailId || null,
+    });
+    return null;
+  }
   try {
-    const res = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`, {
+    // Official Received Email API (includes text + html).
+    const url = `https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`;
+    const res = await fetch(url, {
       headers: {
         Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
+        Accept: "application/json",
       },
     });
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
-      console.warn("resend-webhook: failed to fetch received email body", res.status, errText.slice(0, 200));
+      console.warn("resend-webhook: failed to fetch received email body", res.status, errText.slice(0, 300));
       return null;
     }
     return await res.json();
@@ -130,15 +173,17 @@ async function handleEmailReceived(data: Record<string, unknown>) {
   const messageId = asString(data.message_id, 300);
   const attachments = Array.isArray(data.attachments) ? data.attachments : [];
 
-  // Webhook metadata only — pull body when API key is available
+  // Webhook metadata has no body — pull full content via Received Email API.
   const full = await fetchReceivedEmail(emailId);
-  const textBody = asString(
-    full?.text || full?.html?.replace(/<[^>]+>/g, " ") || full?.body || "",
-    4000,
-  );
+  const extracted = extractBodyFromReceived(full);
+  const textBody = asString(extracted.text, 12000);
   const preview = textBody
-    ? textBody.replace(/\s+/g, " ").trim().slice(0, 500)
-    : `(metadata only — subject: ${subject || "—"})`;
+    ? textBody.replace(/\s+/g, " ").trim().slice(0, 800)
+    : attachments.length
+      ? `(no body text — ${attachments.length} attachment(s); subject: ${subject || "—"})`
+      : resendApiKey
+        ? `(no body text returned by Resend for this message; subject: ${subject || "—"})`
+        : `(body not loaded — RESEND_API_KEY missing on resend-webhook; subject: ${subject || "—"})`;
 
   const payload = {
     kind: "inbound_email",
@@ -156,6 +201,8 @@ async function handleEmailReceived(data: Record<string, unknown>) {
     attachments: attachments.slice(0, 20),
     preview,
     body_text: textBody || null,
+    body_source: extracted.source,
+    body_fetch_ok: Boolean(full),
     resend_created_at: data.created_at || null,
     received_for: data.received_for || null,
     page: "/admin",
