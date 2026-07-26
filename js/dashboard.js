@@ -184,6 +184,7 @@ const state = {
   lastNewsletterToggleAt: 0,
   subscriptionSnapshot: null,
   requestNotifyByEmailDefault: true,
+  deliveryReviewsByRequestId: {},
 };
 
 function isApplePlatform() {
@@ -861,6 +862,19 @@ function createDeliverableControls(request) {
     const button = createAttachmentButton(path);
     button.textContent = paths.length === 1 ? "Download master" : `Download master ${index + 1}`;
     button.classList.add("deliverable-download-btn");
+    button.addEventListener("click", () => {
+      // Soft prompt after download — review lives on the milestones card for this request.
+      const reviewEl = document.getElementById(`delivery-review-${request?.id}`);
+      if (reviewEl && !state.deliveryReviewsByRequestId?.[String(request.id)]) {
+        window.setTimeout(() => {
+          reviewEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          reviewEl.style.boxShadow = "0 0 0 1px rgba(0,255,157,0.35), 0 12px 36px rgba(0,0,0,0.35)";
+          window.setTimeout(() => {
+            reviewEl.style.boxShadow = "";
+          }, 2600);
+        }, 600);
+      }
+    });
     wrapper.appendChild(button);
   });
 
@@ -1268,60 +1282,9 @@ function renderServiceTrackerSection(requests) {
     header.append(titleGroup, createStatusPill(request.status));
     wrapper.append(header, buildStageTracker(request));
 
-    // Post-delivery actions for completed mixing/mastering requests
+    // Post-delivery: review + NPS + showcase for completed mixing/mastering
     if (request.status === "completed" && request.category === "mixing") {
-      const deliveryActions = document.createElement("div");
-      deliveryActions.className = "tracker-delivery-actions";
-      deliveryActions.style.cssText = "margin-top:0.9rem; padding:0.85rem 1rem; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); display:flex; flex-direction:column; gap:0.65rem;";
-
-      // Feedback prompt
-      const feedbackRow = document.createElement("div");
-      feedbackRow.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;";
-      feedbackRow.innerHTML = `
-        <span style="font-size:0.85rem; color:var(--text-soft);">How did this one turn out?</span>
-        <button class="tracker-feedback-btn text-button" data-request-id="${request.id}" style="font-size:0.82rem; color:var(--accent); border:1px solid rgba(255,45,85,0.3); padding:4px 12px; border-radius:999px;">Leave feedback</button>
-      `;
-
-      // Showcase opt-in — backed by Supabase
-      const showcaseRow = document.createElement("div");
-      showcaseRow.style.cssText = "display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;";
-
-      const renderShowcaseState = (opted) => {
-        if (opted === true) {
-          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:#00ff9d;">✓ You opted in to showcase this track.</span>`;
-        } else if (opted === false) {
-          showcaseRow.innerHTML = `<span style="font-size:0.8rem; color:var(--text-soft);">✗ Showcase declined for this release.</span>`;
-        } else {
-          showcaseRow.innerHTML = `
-            <span style="font-size:0.82rem; color:var(--text-soft);">Can we feature this as a before/after sample?</span>
-            <button class="showcase-yes-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:#00ff9d; border:1px solid rgba(0,255,157,0.3); padding:3px 10px; border-radius:999px;">Yes, showcase it</button>
-            <button class="showcase-no-btn text-button" data-request-id="${request.id}" style="font-size:0.8rem; color:var(--text-soft); padding:3px 10px; border-radius:999px;">No thanks</button>
-          `;
-          showcaseRow.querySelector(".showcase-yes-btn")?.addEventListener("click", async () => {
-            await supabase.from("service_requests").update({ showcase_opted: true }).eq("id", request.id);
-            request.showcase_opted = true;
-            renderShowcaseState(true);
-          });
-          showcaseRow.querySelector(".showcase-no-btn")?.addEventListener("click", async () => {
-            await supabase.from("service_requests").update({ showcase_opted: false }).eq("id", request.id);
-            request.showcase_opted = false;
-            renderShowcaseState(false);
-          });
-        }
-      };
-      renderShowcaseState(request.showcase_opted ?? null);
-
-      deliveryActions.append(feedbackRow, showcaseRow);
-      wrapper.appendChild(deliveryActions);
-
-      // Wire feedback button to open the existing feedback modal
-      const fbBtn = feedbackRow.querySelector(".tracker-feedback-btn");
-      if (fbBtn) {
-        fbBtn.addEventListener("click", () => {
-          const trigger = document.getElementById("dashboard-feedback-toggle");
-          if (trigger) trigger.click();
-        });
-      }
+      wrapper.appendChild(buildDeliveryReviewPanel(request));
     }
 
     container.appendChild(wrapper);
@@ -1333,6 +1296,191 @@ function escapeTrackerText(text) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function npsBucketLabel(score) {
+  if (score >= 9) return "Promoter";
+  if (score >= 7) return "Passive";
+  return "Detractor";
+}
+
+function buildDeliveryReviewPanel(request) {
+  const panel = document.createElement("div");
+  panel.className = "delivery-review-panel";
+  panel.id = `delivery-review-${request.id}`;
+  panel.style.cssText = "margin-top:0.9rem;padding:1rem 1.05rem;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:0.85rem;";
+
+  const existing = state.deliveryReviewsByRequestId?.[String(request.id)] || null;
+
+  const title = document.createElement("div");
+  title.innerHTML = existing
+    ? `<strong style="font-size:0.92rem;color:var(--text);">Thanks — your review is saved</strong>
+       <p style="margin:0.25rem 0 0;font-size:0.8rem;color:var(--muted);">You can update it anytime. NPS ${existing.nps_score}/10 (${npsBucketLabel(Number(existing.nps_score))})</p>`
+    : `<strong style="font-size:0.92rem;color:var(--text);">How did the finished mix / master turn out?</strong>
+       <p style="margin:0.25rem 0 0;font-size:0.8rem;color:var(--muted);">Takes about a minute. Honest notes help us improve — and NPS tells us if you’d recommend Maxcren.</p>`;
+  panel.appendChild(title);
+
+  // NPS 0–10
+  const npsWrap = document.createElement("div");
+  npsWrap.innerHTML = `
+    <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:0.45rem;letter-spacing:0.03em;text-transform:uppercase;">
+      How likely are you to recommend Maxcren to another artist? (0 = not at all, 10 = extremely)
+    </label>
+    <div class="nps-scale" role="radiogroup" aria-label="Net Promoter Score" style="display:flex;flex-wrap:wrap;gap:0.35rem;"></div>
+  `;
+  const scale = npsWrap.querySelector(".nps-scale");
+  let selectedNps = existing?.nps_score != null ? Number(existing.nps_score) : null;
+  for (let i = 0; i <= 10; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = String(i);
+    btn.dataset.nps = String(i);
+    btn.setAttribute("aria-pressed", selectedNps === i ? "true" : "false");
+    btn.style.cssText = `min-width:2.1rem;min-height:2.1rem;border-radius:8px;border:1px solid ${selectedNps === i ? "rgba(0,255,157,0.55)" : "rgba(255,255,255,0.12)"};background:${selectedNps === i ? "rgba(0,255,157,0.16)" : "rgba(255,255,255,0.04)"};color:${selectedNps === i ? "#b8ffe4" : "var(--text)"};font-weight:700;font-size:0.82rem;cursor:pointer;`;
+    btn.addEventListener("click", () => {
+      selectedNps = i;
+      scale.querySelectorAll("button").forEach((b) => {
+        const on = Number(b.dataset.nps) === selectedNps;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.style.borderColor = on ? "rgba(0,255,157,0.55)" : "rgba(255,255,255,0.12)";
+        b.style.background = on ? "rgba(0,255,157,0.16)" : "rgba(255,255,255,0.04)";
+        b.style.color = on ? "#b8ffe4" : "var(--text)";
+      });
+    });
+    scale.appendChild(btn);
+  }
+  panel.appendChild(npsWrap);
+
+  const goodLabel = document.createElement("label");
+  goodLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;";
+  goodLabel.innerHTML = `What worked well?
+    <textarea class="delivery-review-good" rows="3" placeholder="Tone, balance, loudness, communication, turnaround…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+  goodLabel.querySelector("textarea").value = existing?.what_worked || "";
+  panel.appendChild(goodLabel);
+
+  const improveLabel = document.createElement("label");
+  improveLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;";
+  improveLabel.innerHTML = `What still needs improvement?
+    <textarea class="delivery-review-improve" rows="3" placeholder="Anything you’d change next time — mix, master, process, communication…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+  improveLabel.querySelector("textarea").value = existing?.what_to_improve || "";
+  panel.appendChild(improveLabel);
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;";
+  const submitBtn = document.createElement("button");
+  submitBtn.type = "button";
+  submitBtn.textContent = existing ? "Update review" : "Submit review";
+  submitBtn.style.cssText = "min-height:36px;padding:0.45rem 1rem;border-radius:999px;border:1px solid rgba(0,255,157,0.35);background:rgba(0,255,157,0.12);color:#b8ffe4;font-weight:700;font-size:0.84rem;cursor:pointer;";
+  const status = document.createElement("span");
+  status.style.cssText = "font-size:0.78rem;color:var(--muted);";
+  actions.append(submitBtn, status);
+  panel.appendChild(actions);
+
+  submitBtn.addEventListener("click", async () => {
+    if (selectedNps == null || Number.isNaN(selectedNps)) {
+      status.style.color = "#f87171";
+      status.textContent = "Pick an NPS score from 0–10 first.";
+      return;
+    }
+    const whatWorked = goodLabel.querySelector("textarea").value.trim();
+    const whatToImprove = improveLabel.querySelector("textarea").value.trim();
+    if (!whatWorked && !whatToImprove) {
+      status.style.color = "#f87171";
+      status.textContent = "Add at least a short note on what worked or what to improve.";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saving…";
+    status.style.color = "var(--muted)";
+    status.textContent = "";
+
+    try {
+      const payload = {
+        request_id: request.id,
+        user_id: state.currentUser.id,
+        nps_score: selectedNps,
+        what_worked: whatWorked,
+        what_to_improve: whatToImprove,
+        updated_at: new Date().toISOString(),
+      };
+      const { data, error } = await supabase
+        .from("delivery_reviews")
+        .upsert(payload, { onConflict: "request_id" })
+        .select("request_id, nps_score, what_worked, what_to_improve, created_at, updated_at")
+        .single();
+      if (error) throw error;
+
+      state.deliveryReviewsByRequestId = state.deliveryReviewsByRequestId || {};
+      state.deliveryReviewsByRequestId[String(request.id)] = data;
+
+      // Soft-notify admin stream (non-blocking)
+      try {
+        await supabase.from("notification_events").insert({
+          channel: "feedback",
+          delivery_status: "sent",
+          payload: {
+            kind: "delivery_review",
+            type: "delivery_review",
+            title: `Delivery review: ${request.title}`,
+            message: `NPS ${selectedNps}/10 — ${request.title}`,
+            request_id: request.id,
+            nps_score: selectedNps,
+            what_worked: whatWorked,
+            what_to_improve: whatToImprove,
+            user_email: state.currentUser?.email || "",
+            page: "/dashboard",
+          },
+          sent_at: new Date().toISOString(),
+        });
+      } catch {
+        /* ignore */
+      }
+
+      status.style.color = "#34d399";
+      status.textContent = "Saved. Thank you.";
+      submitBtn.textContent = "Update review";
+      title.innerHTML = `<strong style="font-size:0.92rem;color:var(--text);">Thanks — your review is saved</strong>
+        <p style="margin:0.25rem 0 0;font-size:0.8rem;color:var(--muted);">You can update it anytime. NPS ${selectedNps}/10 (${npsBucketLabel(selectedNps)})</p>`;
+    } catch (err) {
+      status.style.color = "#f87171";
+      status.textContent = err?.message || "Could not save review.";
+      submitBtn.textContent = existing ? "Update review" : "Submit review";
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Showcase opt-in
+  const showcaseRow = document.createElement("div");
+  showcaseRow.style.cssText = "display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.06);";
+  const renderShowcaseState = (opted) => {
+    if (opted === true) {
+      showcaseRow.innerHTML = `<span style="font-size:0.8rem;color:#00ff9d;">✓ You opted in to showcase this track.</span>`;
+    } else if (opted === false) {
+      showcaseRow.innerHTML = `<span style="font-size:0.8rem;color:var(--text-soft);">✗ Showcase declined for this release.</span>`;
+    } else {
+      showcaseRow.innerHTML = `
+        <span style="font-size:0.82rem;color:var(--text-soft);">Can we feature this as a before/after sample?</span>
+        <button type="button" class="showcase-yes-btn" style="font-size:0.8rem;color:#00ff9d;border:1px solid rgba(0,255,157,0.3);padding:3px 10px;border-radius:999px;background:transparent;cursor:pointer;">Yes, showcase it</button>
+        <button type="button" class="showcase-no-btn" style="font-size:0.8rem;color:var(--text-soft);padding:3px 10px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,0.1);cursor:pointer;">No thanks</button>
+      `;
+      showcaseRow.querySelector(".showcase-yes-btn")?.addEventListener("click", async () => {
+        await supabase.from("service_requests").update({ showcase_opted: true }).eq("id", request.id);
+        request.showcase_opted = true;
+        renderShowcaseState(true);
+      });
+      showcaseRow.querySelector(".showcase-no-btn")?.addEventListener("click", async () => {
+        await supabase.from("service_requests").update({ showcase_opted: false }).eq("id", request.id);
+        request.showcase_opted = false;
+        renderShowcaseState(false);
+      });
+    }
+  };
+  renderShowcaseState(request.showcase_opted ?? null);
+  panel.appendChild(showcaseRow);
+
+  return panel;
 }
 
 function renderRequests(requests) {
@@ -1475,6 +1623,23 @@ async function loadProfile() {
   }
 }
 
+async function loadDeliveryReviews() {
+  state.deliveryReviewsByRequestId = {};
+  if (!state.currentUser) return;
+  try {
+    const { data, error } = await supabase
+      .from("delivery_reviews")
+      .select("request_id, nps_score, what_worked, what_to_improve, created_at, updated_at")
+      .eq("user_id", state.currentUser.id);
+    if (error) throw error;
+    (data || []).forEach((row) => {
+      state.deliveryReviewsByRequestId[String(row.request_id)] = row;
+    });
+  } catch (err) {
+    console.warn("Unable to load delivery reviews.", err?.message || err);
+  }
+}
+
 async function loadRequests() {
   if (!state.currentUser) return;
 
@@ -1508,8 +1673,26 @@ async function loadRequests() {
 
   if (error) throw error;
 
+  await loadDeliveryReviews();
   renderRequests(data || []);
   updatePendingPaymentBanner();
+
+  // Deep-link from completion email: /dashboard#delivery-review or ?review=1
+  const wantsReview = window.location.hash.includes("delivery-review")
+    || new URLSearchParams(window.location.search).get("review") === "1";
+  if (wantsReview) {
+    const firstUnreviewed = (data || []).find(
+      (r) => r.status === "completed"
+        && r.category === "mixing"
+        && !state.deliveryReviewsByRequestId?.[String(r.id)],
+    );
+    const targetId = firstUnreviewed
+      ? `delivery-review-${firstUnreviewed.id}`
+      : "request-feed";
+    window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 250);
+  }
 }
 
 async function uploadAttachment(file, options = {}) {

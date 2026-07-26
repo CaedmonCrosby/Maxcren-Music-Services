@@ -79,31 +79,85 @@
 
     function getPlanGuidance(trackValue) {
       if (trackValue === '1') {
-        return 'Single-song requests can use Master Only or Mix and Master.';
+        return 'Song count = finished songs in the release — not how many stem files you upload. One song with many stems still counts as 1 song.';
       }
       if (/^[2-5]$/.test(trackValue)) {
-        return trackValue + '-song releases use Project Bundle so we can quote the whole release correctly.';
+        return trackValue + '-song releases use Project Bundle so we can quote the whole release correctly. Stems for each song can be multiple files.';
       }
       if (trackValue === '6plus') {
-        return '6+ song releases use Project Bundle so we can scope the full project together.';
+        return '6+ song releases use Project Bundle so we can scope the full project together. Stems for each song can be multiple files.';
       }
-      return 'Choose how many songs are in this release, then select the matching package below.';
+      return 'Choose how many finished songs are in this release (not the number of stem files), then select the matching package below.';
     }
 
     function getFileUploadGuidance(trackValue, planName) {
       if (trackValue === '1' && planName === 'Master Only') {
-        return 'Upload 1 final stereo mix or pre-master in Step 2 for mastering.';
+        return 'Upload exactly 1 final stereo mix or pre-master (WAV/AIFF). This is one song — not stems.';
       }
       if (trackValue === '1' && planName === 'Mix and Master') {
-        return 'Upload the full stem set or production files for the song in Step 2. You can select multiple files or reopen the picker to add more.';
+        return 'Upload all stems / production tracks for this one song (vocals, drums, bass, etc.). Multiple files = stems for 1 song, not multiple songs. You can reopen the picker to add more.';
       }
       if (/^[2-5]$/.test(trackValue)) {
-        return 'Upload the full set of files for the release in Step 2. Include all stems or mixes needed for each song.';
+        return 'Upload every file needed for the full release. Name files by song + stem (e.g. Track01_Kick.wav). Song count above is how many songs — not how many files.';
       }
       if (trackValue === '6plus') {
-        return 'Upload the full set of files for the release in Step 2. Include all stems or mixes needed across the project.';
+        return 'Upload every file needed across the project. Name files by song + stem so we can group them. Song count is songs, not file count.';
       }
-      return 'Upload the files needed for the release. Single-song mix requests can include multiple stems, and larger releases can include all files for every song.';
+      return 'Song count = songs. File count = stems/mixes for those songs. Single-song Mix + Master can include many stem files.';
+    }
+
+    function getFileUploadLabel(trackValue, planName) {
+      if (trackValue === '1' && planName === 'Master Only') {
+        return 'Upload stereo mix / pre-master *';
+      }
+      if (trackValue === '1' && planName === 'Mix and Master') {
+        return 'Upload stems for this song *';
+      }
+      if (getTrackCountQuantity(trackValue) >= 2) {
+        return 'Upload files for this release *';
+      }
+      return 'Upload audio files *';
+    }
+
+    function getStemReminder(trackValue, planName) {
+      if (trackValue === '1' && planName === 'Mix and Master') {
+        return 'Reminder: you selected 1 song. Every file you upload is treated as a stem or production track for that same song — not as separate songs.';
+      }
+      if (trackValue === '1' && planName === 'Master Only') {
+        return 'Master Only needs one stereo export. If you have separate stems, choose Mix and Master instead.';
+      }
+      if (getTrackCountQuantity(trackValue) >= 2) {
+        return 'Tip: name files like SongTitle_StemName.wav so we never mix up songs and stems.';
+      }
+      return '';
+    }
+
+    function syncFileUploadLabels() {
+      const trackValue = trackCountSelect?.value || '';
+      const planName = selectedPlanInput?.value || '';
+      const labelEl = document.querySelector('label[for="file-upload"]');
+      const reminderEl = document.getElementById('file-stem-reminder');
+      if (labelEl) {
+        labelEl.textContent = getFileUploadLabel(trackValue, planName);
+      }
+      if (fileUploadGuidance) {
+        fileUploadGuidance.textContent = getFileUploadGuidance(trackValue, planName);
+      }
+      if (reminderEl) {
+        const text = getStemReminder(trackValue, planName);
+        reminderEl.textContent = text;
+        reminderEl.hidden = !text;
+      }
+      if (mixSummaryFiles && audioFilesInput) {
+        const fileCount = audioFilesInput.files?.length || 0;
+        if (trackValue === '1' && planName === 'Mix and Master' && fileCount > 1) {
+          mixSummaryFiles.textContent = `${fileCount} stems for 1 song`;
+        } else if (trackValue === '1' && planName === 'Master Only') {
+          mixSummaryFiles.textContent = fileCount === 1 ? '1 stereo mix' : `${fileCount} files uploaded`;
+        } else {
+          mixSummaryFiles.textContent = fileCount === 1 ? '1 file uploaded' : `${fileCount} files uploaded`;
+        }
+      }
     }
 
     function syncMixingFileSelectionMode() {
@@ -114,6 +168,7 @@
       const trackValue = trackCountSelect?.value || '';
       const selectedPlan = selectedPlanInput?.value || '';
       audioFilesInput.multiple = !(trackValue === '1' && selectedPlan === 'Master Only');
+      syncFileUploadLabels();
     }
 
     function focusFirstAvailablePlanButton() {
@@ -237,8 +292,7 @@
       }
 
       if (mixSummaryFiles) {
-        const fileCount = audioFilesInput?.files?.length || 0;
-        mixSummaryFiles.textContent = fileCount === 1 ? '1 file uploaded' : `${fileCount} files uploaded`;
+        syncFileUploadLabels();
       }
 
       if (mixSummaryBundle) {

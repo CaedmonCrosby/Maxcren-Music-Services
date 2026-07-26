@@ -159,8 +159,8 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
         </div>
         <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:14px 16px;border-radius:14px;margin:12px 0;">
           <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">How did it turn out?</p>
-          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">Leave a quick note from your dashboard — it takes 30 seconds and helps us stay sharp.</p>
-          <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,0.1);color:#e2e8f0;text-decoration:none;font-size:0.88rem;font-weight:600;">Leave feedback →</a>
+          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">After you download your masters, leave a short review and a 0–10 score on your dashboard — about a minute, and it helps us stay sharp.</p>
+          <a href="${escapeHtml(dashboardUrl)}?review=1#delivery-review" style="display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,0.1);color:#e2e8f0;text-decoration:none;font-size:0.88rem;font-weight:600;">Leave a review →</a>
         </div>
         <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:14px 16px;border-radius:14px;margin:12px 0;">
           <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">If this release turned out how you hoped&nbsp;&mdash;</p>
