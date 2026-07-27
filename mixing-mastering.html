@@ -1163,6 +1163,27 @@
       font-size: 1rem;
       margin-bottom: 0.3rem;
     }
+    .intake-plan-card > span {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .intake-plan-card .intake-plan-detail {
+      display: block;
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      color: #c5cdd8;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .intake-plan-card .intake-plan-detail strong {
+      display: inline;
+      font-size: inherit;
+      margin: 0;
+      color: #e8eef7;
+    }
     .help-tip {
       display: inline-flex;
       align-items: center;
@@ -2508,19 +2529,22 @@
 
             <div class="intake-plan-grid">
               <button type="button" class="intake-plan-card plan-select" data-plan="Master Only" data-track="1" data-plan-card="master-only">
-                <strong>Master Only <span class="help-tip" tabindex="0" role="button" aria-label="What is mastering?" data-help="Mastering: your song is already one finished stereo file. We polish that single track for loudness, clarity, and streaming. Pick this when instruments are already balanced." onclick="event.stopPropagation(); event.preventDefault();"></span></strong>
+                <strong>Master Only</strong>
                 <div class="intake-plan-price">$49</div>
                 <span>Song is already mixed — final polish only.</span>
+                <span class="intake-plan-detail">You send <strong>one stereo mix</strong>. We polish loudness, clarity, and streaming — no stem balancing.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Mix and Master" data-track="1" data-plan-card="mix-and-master">
-                <strong>Mix and Master <span class="help-tip" tabindex="0" role="button" aria-label="What is mixing?" data-help="Mixing: we balance separate tracks (vocals, drums, bass, etc.) first. Mastering: then we polish the combined song. Pick this when the parts still need balancing." onclick="event.stopPropagation(); event.preventDefault();"></span></strong>
+                <strong>Mix and Master</strong>
                 <div class="intake-plan-price">$99</div>
                 <span>Balance the parts, then polish the final song.</span>
+                <span class="intake-plan-detail">You send <strong>separate stems</strong> (vocals, drums, bass…). We balance them, then master.</span>
               </button>
               <button type="button" class="intake-plan-card plan-select" data-plan="Project Bundle" data-track="" data-plan-card="project-bundle">
                 <strong>Project Bundle</strong>
                 <div class="intake-plan-price">Custom</div>
-                <span>For EPs, albums, or rollout planning across multiple tracks.</span>
+                <span>For EPs, albums, or rollout planning across multiple songs.</span>
+                <span class="intake-plan-detail">Quoted by scope for multi-song releases and coordinated finishing.</span>
               </button>
             </div>
 
@@ -2534,7 +2558,7 @@
                 <input type="text" id="song-title" name="song-title" required>
               </div>
               <div class="form-group">
-                <label for="track-count">Number of Songs / Tracks *</label>
+                <label for="track-count">How many songs are in this release? *</label>
                 <select id="track-count" name="track-count" required>
                   <option value="">Select...</option>
                   <option value="1">1 song</option>
@@ -2544,7 +2568,7 @@
                   <option value="5">5 songs</option>
                   <option value="6plus">6+ songs</option>
                 </select>
-                <small id="track-package-guidance">Song count = finished songs in the release — not how many stem files you will upload. One mix job with many stems still counts as 1 song. Single-song requests can use Master Only or Mix and Master; 2+ songs route into Project Bundle.</small>
+                <small id="track-package-guidance">Count finished songs only — not stem files. One mix with many stems still = 1 song. Singles can use Master Only or Mix and Master; 2+ songs use Project Bundle.</small>
               </div>
 
               <div class="form-group">
@@ -2600,20 +2624,16 @@
               </div>
             </div>
 
-            <!-- Package choice + Special Notes cover “what you need”; release goal is optional noise for most singles. -->
             <div class="field-grid">
               <div class="form-group">
-                <label for="reference-track-links">Reference Track Links</label>
-                <textarea id="reference-track-links" name="reference-track-links" placeholder="Paste links to songs on Spotify, YouTube, SoundCloud, etc. that match the sound you're looking for. One link per line."></textarea>
-                <small>Help us understand your vision by sharing tracks with similar production, mixing, or mastering styles.</small>
+                <label for="reference-track-links">Reference track links</label>
+                <textarea id="reference-track-links" name="reference-track-links" placeholder="Paste links to songs on Spotify, YouTube, SoundCloud, etc. One link per line."></textarea>
+                <small>Optional. Tracks with similar tone, width, punch, or vocal feel help us match your target sound faster.</small>
               </div>
               <div class="form-group">
-                <label for="reference-notes">Reference Notes</label>
-                <textarea id="reference-notes" name="reference-notes" placeholder="Describe the tone, width, punch, vocal position, or specific records you want us to reference."></textarea>
-              </div>
-              <div class="form-group">
-                <label for="message">Special Notes</label>
-                <textarea id="message" name="message" placeholder="Tell us about revisions, arrangement concerns, deadlines, or anything else we should know before reviewing."></textarea>
+                <label for="message">Notes</label>
+                <textarea id="message" name="message" rows="5" placeholder="What you want (tone, punch, vocal position), what to avoid, deadlines, arrangement concerns, stem layout, or anything else we should know."></textarea>
+                <small>Optional. One place for sonic direction, deadlines, and special instructions.</small>
               </div>
             </div>
 
@@ -2679,7 +2699,7 @@
                   <div class="format-info">
                     <strong>Separate Stems Return</strong>
                     <span>Mixed or mastered stems delivered individually</span>
-                    <span class="format-badge addon">+$35 / track</span>
+                    <span class="format-badge addon">+$25 / track</span>
                   </div>
                 </label>
                 </div>

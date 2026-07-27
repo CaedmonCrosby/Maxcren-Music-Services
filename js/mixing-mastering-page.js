@@ -110,7 +110,10 @@ initPublicRequestSubmission({
       ? '6+ songs'
       : (/^\d+$/.test(trackCount) ? `${trackCount} song${trackCount === '1' ? '' : 's'}` : trackCount);
     const referenceArtists = String(formData.get('reference-artists') || '').trim();
-    const referenceNotes = String(formData.get('reference-notes') || '').trim();
+    const referenceLinks = String(formData.get('reference-track-links') || '').trim();
+    // Legacy field (removed from form) — still accept if present in saved drafts
+    const legacyReferenceNotes = String(formData.get('reference-notes') || '').trim();
+    const combinedNotes = [notes, legacyReferenceNotes].filter(Boolean).join('\n\n');
     const bundle = formData.get('bundle') ? 'Yes' : 'No';
     return [
       'Source form: Mixing/mastering page',
@@ -119,9 +122,9 @@ initPublicRequestSubmission({
       `Artist name: ${artistName || 'Not provided'}`,
       `Song count: ${trackCountLabel || 'Not provided'}`,
       `Reference artists: ${referenceArtists || 'None'}`,
-      `Reference notes: ${referenceNotes || 'None'}`,
+      `Reference track links: ${referenceLinks || 'None'}`,
       `Bundle selected: ${bundle}`,
-      notes ? `Notes: ${notes}` : 'Notes: None',
+      combinedNotes ? `Notes: ${combinedNotes}` : 'Notes: None',
     ].join('\n');
   },
   async onSubmit({ session, formData, title, description, notifyByEmail, attachmentPaths, createPortalRequest, deleteAttachments }) {

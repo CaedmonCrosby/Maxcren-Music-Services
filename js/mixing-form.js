@@ -45,7 +45,7 @@
     };
 
     // Add-on prices per track
-    const ADDON_STEMS_RETURN = 35;
+    const ADDON_STEMS_RETURN = 25;
 
     function getAddonTotal() {
       let n = 0;
@@ -273,7 +273,7 @@
 
     function getTrackCountLabel() {
       const label = trackCountSelect?.selectedOptions?.[0]?.textContent || '';
-      return label && label !== 'Select...' ? label : 'Choose song count';
+      return label && label !== 'Select...' ? label : 'How many songs?';
     }
 
     function updateMixingSummary() {
