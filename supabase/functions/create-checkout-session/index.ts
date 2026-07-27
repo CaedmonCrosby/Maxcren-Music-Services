@@ -19,6 +19,7 @@ import {
   extractKnownPlanFromTitle,
   getDescriptionFieldValue,
   getDraftExpiryIso,
+  getMixingStemsReturnAddonCents,
   getStoredReferralCreditAppliedCents,
   isDraftExpired,
   isLegacyServiceRequestsSchemaError,
@@ -520,7 +521,10 @@ async function resolveSessionData(
     const bundleRequested =
       Boolean(requestRow.payment_bundle_requested) ||
       descriptionFieldIsYes(requestRow.description, "Bundle selected");
-    const baseAmountCents = MIXING_PLAN_PRICES[planCode];
+    const planAmountCents = MIXING_PLAN_PRICES[planCode];
+    // Separate Stems Return: $9 per uploaded stem file (from description + attachments)
+    const stemsReturnAddonCents = getMixingStemsReturnAddonCents(requestRow);
+    const baseAmountCents = planAmountCents + stemsReturnAddonCents;
     const discountedAmountCents = subscription.active
       ? applyPercentageDiscount(baseAmountCents, discountPercent)
       : baseAmountCents;
@@ -535,7 +539,9 @@ async function resolveSessionData(
         discountedAmountCents - storedReferralCreditAppliedCents,
         MIN_STRIPE_PAYMENT_AMOUNT_CENTS,
       ),
-      [baseAmountCents, discountedAmountCents],
+      // Accept plan-only drafts as well as full base/discounted so legacy rows
+      // with stems-return metadata still charge the recomputed total.
+      [planAmountCents, baseAmountCents, discountedAmountCents],
     );
 
     return {
@@ -548,6 +554,7 @@ async function resolveSessionData(
       subscriber_discount_amount_cents: subscriberDiscountAmountCents,
       referral_credit_applied_cents: storedReferralCreditAppliedCents,
       discount_amount_cents: subscriberDiscountAmountCents + storedReferralCreditAppliedCents,
+      stems_return_addon_cents: stemsReturnAddonCents,
       currency,
       bundle_requested: bundleRequested,
       bundle_applied: false,

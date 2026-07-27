@@ -6,7 +6,31 @@ const PAID_MIXING_PLANS = {
   'Mix and Master': 9900,
 };
 
+/** Separate Stems Return: $9.00 per uploaded stem file */
+const STEMS_RETURN_CENTS_PER_FILE = 900;
+
 const PAYMENT_DRAFT_HOLD_MS = 48 * 60 * 60 * 1000;
+
+function getSelectedFormats(formData) {
+  return formData
+    .getAll('format[]')
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+}
+
+function wantsStemsReturn(formData) {
+  return getSelectedFormats(formData).includes('stems-return');
+}
+
+function getMixingAddonCents(formData, attachmentPaths) {
+  if (!wantsStemsReturn(formData)) return 0;
+  const selectedPlan = String(formData.get('selected-plan') || '').trim();
+  // Stems return is only offered on plans that include mixing
+  if (selectedPlan === 'Master Only') return 0;
+  const fileCount = Array.isArray(attachmentPaths) ? attachmentPaths.length : 0;
+  if (fileCount <= 0) return 0;
+  return fileCount * STEMS_RETURN_CENTS_PER_FILE;
+}
 
 function getMixingPagePath() {
   const pathname = window.location.pathname || '/mixing-mastering';
@@ -128,12 +152,16 @@ initPublicRequestSubmission({
     const legacyReferenceNotes = String(formData.get('reference-notes') || '').trim();
     const combinedNotes = [notes, legacyReferenceNotes].filter(Boolean).join('\n\n');
     const bundle = formData.get('bundle') ? 'Yes' : 'No';
+    const formats = getSelectedFormats(formData);
+    const stemsReturn = wantsStemsReturn(formData);
     return [
       'Source form: Mixing/mastering page',
       `Selected plan: ${selectedPlan || 'Not provided'}`,
       `Contact email: ${email || 'Not provided'}`,
       `Artist name: ${artistName || 'Not provided'}`,
       `Song count: ${trackCountLabel || 'Not provided'}`,
+      `Delivery formats: ${formats.length ? formats.join(', ') : 'Not provided'}`,
+      `Stems return: ${stemsReturn ? 'Yes' : 'No'}`,
       `Reference artists: ${referenceArtists || 'None'}`,
       `Reference track links: ${referenceLinks || 'None'}`,
       `Bundle selected: ${bundle}`,
@@ -152,17 +180,31 @@ initPublicRequestSubmission({
 
     try {
       const contactEmail = String(formData.get('email') || session.user.email || '').trim().toLowerCase();
+      const planBaseCents = isPaidPlan ? PAID_MIXING_PLANS[selectedPlan] : null;
+      const addonCents = isPaidPlan ? getMixingAddonCents(formData, attachmentPaths) : 0;
+      // Attachment path count is the authoritative stem count after upload
+      const stemFileCount = Array.isArray(attachmentPaths) ? attachmentPaths.length : 0;
+      const stemsReturn = wantsStemsReturn(formData) && selectedPlan !== 'Master Only';
+      const descriptionWithStemMeta = stemsReturn
+        ? [
+            description,
+            `Stems return file count: ${stemFileCount}`,
+            `Stems return amount cents: ${addonCents}`,
+            `Uploaded file count: ${stemFileCount}`,
+          ].join('\n')
+        : `${description}\nUploaded file count: ${stemFileCount}`;
+
       const createdRequest = await createPortalRequest({
         user_id: session.user.id,
         title,
         category: 'mixing',
-        description,
+        description: descriptionWithStemMeta,
         status: isPaidPlan ? 'pending_payment' : 'pending_approval',
         notify_by_email: notifyByEmail,
         attachment_paths: attachmentPaths,
         payment_plan_code: selectedPlan,
         payment_bundle_requested: bundleSelected,
-        payment_amount_cents: isPaidPlan ? PAID_MIXING_PLANS[selectedPlan] : null,
+        payment_amount_cents: planBaseCents != null ? planBaseCents + addonCents : null,
         payment_currency: 'usd',
         payment_expires_at: isPaidPlan ? new Date(Date.now() + PAYMENT_DRAFT_HOLD_MS).toISOString() : null,
         contact_email: contactEmail || null,

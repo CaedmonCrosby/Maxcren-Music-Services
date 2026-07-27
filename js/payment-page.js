@@ -222,6 +222,15 @@ function applyCheckoutCopy(checkout) {
 
   if (refs.summaryAmountMeta) {
     const discountNotes = [];
+    const stemsReturnAddonCents = Number(checkout.stems_return_addon_cents || 0);
+    if (stemsReturnAddonCents > 0) {
+      const stemCount = Math.round(stemsReturnAddonCents / 900);
+      discountNotes.push(
+        "Includes separate stems return: " +
+        formatAmount(stemsReturnAddonCents, checkout.currency) +
+        (stemCount > 0 ? ` (${stemCount} × $9/stem).` : "."),
+      );
+    }
     if (hasSubscriberDiscount) {
       discountNotes.push(
         (checkout.subscription_plan_name || "Subscriber") +

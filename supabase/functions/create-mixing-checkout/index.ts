@@ -10,6 +10,7 @@ import {
   resolvePlanCode,
   selectPrimarySubscription,
 } from "../_shared/stripe-subscriptions.ts";
+import { getMixingStemsReturnAddonCents } from "../_shared/service-payment-drafts.ts";
 
 interface CheckoutPayload {
   request_id: number;
@@ -166,9 +167,9 @@ Deno.serve(async (request: Request) => {
 
     const payload = (await request.json()) as CheckoutPayload;
     const normalizedPlan = String(payload?.plan || "").trim();
-    const amount = PLAN_PRICES[normalizedPlan];
+    const planAmount = PLAN_PRICES[normalizedPlan];
 
-    if (!payload?.request_id || !amount) {
+    if (!payload?.request_id || !planAmount) {
       return new Response(JSON.stringify({ error: "request_id and a fixed-price plan are required." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -177,7 +178,7 @@ Deno.serve(async (request: Request) => {
 
     const { data: requestRow, error: requestError } = await admin
       .from("service_requests")
-      .select("id, user_id, title, status, category")
+      .select("id, user_id, title, status, category, description, attachment_paths, payment_plan_code, payment_amount_cents")
       .eq("id", payload.request_id)
       .eq("user_id", userData.user.id)
       .single();
@@ -195,6 +196,12 @@ Deno.serve(async (request: Request) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const stemsReturnAddonCents = getMixingStemsReturnAddonCents({
+      ...requestRow,
+      payment_plan_code: requestRow.payment_plan_code || normalizedPlan,
+    });
+    const amount = planAmount + stemsReturnAddonCents;
 
     const subscription = await loadSubscriptionContext(userData.user);
     const discountPercent = Number(subscription?.benefits?.discount_percent || 0);
@@ -214,6 +221,7 @@ Deno.serve(async (request: Request) => {
         category: "mixing",
         plan: normalizedPlan,
         bundle: payload.bundle ? "1" : "0",
+        stems_return_addon_cents: String(stemsReturnAddonCents),
         subscription_plan_code: String(subscription.plan_code || ""),
         subscription_discount_percent: String(discountPercent || 0),
       },
@@ -232,6 +240,7 @@ Deno.serve(async (request: Request) => {
       base_amount: amount,
       amount: paymentIntent.amount,
       discount_amount: Math.max(amount - paymentIntent.amount, 0),
+      stems_return_addon_cents: stemsReturnAddonCents,
       currency: paymentIntent.currency,
     }), {
       status: 200,

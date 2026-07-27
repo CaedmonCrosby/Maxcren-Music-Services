@@ -1471,9 +1471,50 @@
       font-weight: 700;
       font-size: 0.85rem;
     }
+    .dashboard-flash-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.9rem 1.25rem;
+      background: linear-gradient(90deg, rgba(80,244,210,0.14), rgba(88,208,255,0.10));
+      border-bottom: 1px solid rgba(80,244,210,0.35);
+      color: #d8fff6;
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+    body.dashboard-auth-ready .dashboard-flash-banner.is-visible { display: flex; }
+    .dashboard-flash-banner strong { color: #fff; }
+    .dashboard-flash-banner a {
+      color: #9ef0ff;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .dashboard-flash-banner button {
+      border: 0;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    .dashboard-flash-banner button:hover { background: rgba(255,255,255,0.14); }
+    .request-card.is-just-submitted {
+      outline: 2px solid rgba(80, 244, 210, 0.55);
+      box-shadow: 0 0 0 6px rgba(80, 244, 210, 0.12);
+      transition: outline-color 0.3s ease, box-shadow 0.3s ease;
+    }
   </style>
 </head>
 <body class="dashboard-auth-pending" data-i18n-hide-selector>
+  <div id="dashboard-flash-banner" class="dashboard-flash-banner" role="status" aria-live="polite" hidden>
+    <span id="dashboard-flash-banner-copy"></span>
+    <button type="button" id="dashboard-flash-banner-dismiss">Got it</button>
+  </div>
   <div id="payment-pending-banner" class="payment-pending-banner" role="status" aria-live="polite">
     <span id="payment-pending-banner-copy">You have a request awaiting payment.</span>
     <a id="payment-pending-banner-link" href="/payment">Complete payment</a>

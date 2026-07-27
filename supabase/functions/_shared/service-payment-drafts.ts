@@ -47,6 +47,45 @@ export function descriptionFieldIsYes(description: unknown, label: string) {
   return getDescriptionFieldValue(description, label).toLowerCase() === "yes";
 }
 
+/** Separate Stems Return add-on: $9.00 per uploaded stem file */
+export const STEMS_RETURN_CENTS_PER_FILE = 900;
+
+/**
+ * True when the mixing request asked for separate stems return.
+ * Accepts structured description fields and format tokens.
+ */
+export function requestWantsStemsReturn(description: unknown): boolean {
+  if (descriptionFieldIsYes(description, "Stems return")) return true;
+  const formats = getDescriptionFieldValue(description, "Delivery formats").toLowerCase();
+  if (formats.includes("stems-return") || formats.includes("stems return")) return true;
+  const text = String(description || "").toLowerCase();
+  // Fallback for older drafts that only listed the format token
+  return /(^|\n)\s*delivery formats:.*\bstems-return\b/i.test(text)
+    || /(^|\n)\s*stems return:\s*yes\b/i.test(text);
+}
+
+/**
+ * Cents for Separate Stems Return based on description + uploaded attachments.
+ * Master Only never gets this add-on. Count prefers explicit description field,
+ * then attachment_paths length.
+ */
+export function getMixingStemsReturnAddonCents(requestRow: Record<string, unknown>): number {
+  const planCode = String(requestRow?.payment_plan_code || "").trim();
+  if (planCode === "Master Only") return 0;
+  if (!requestWantsStemsReturn(requestRow?.description)) return 0;
+
+  const explicitCount = Number(
+    getDescriptionFieldValue(requestRow?.description, "Stems return file count") || 0,
+  );
+  const pathCount = getAttachmentPaths(requestRow).length;
+  const fileCount = Number.isFinite(explicitCount) && explicitCount > 0
+    ? explicitCount
+    : pathCount;
+
+  if (!Number.isFinite(fileCount) || fileCount <= 0) return 0;
+  return Math.floor(fileCount) * STEMS_RETURN_CENTS_PER_FILE;
+}
+
 export function upsertDescriptionField(description: unknown, label: string, value: unknown) {
   const normalizedLabel = String(label || "").trim();
   const normalizedValue = value == null ? "" : String(value).trim();

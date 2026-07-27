@@ -142,6 +142,9 @@ const elements = {
   historyFeedback: document.getElementById("history-feedback"),
   historyCardBody: document.querySelector("#request-history .card-body"),
   historyToggleBtn: document.getElementById("history-toggle-btn"),
+  flashBanner: document.getElementById("dashboard-flash-banner"),
+  flashBannerCopy: document.getElementById("dashboard-flash-banner-copy"),
+  flashBannerDismiss: document.getElementById("dashboard-flash-banner-dismiss"),
   logoutButton: document.getElementById("dashboard-logout-btn"),
   newsletterFeedback: document.getElementById("newsletter-feedback"),
   newsletterStatus: document.getElementById("newsletter-status"),
@@ -1093,6 +1096,7 @@ function renderRequestList(requests) {
   requests.forEach((request) => {
     const item = document.createElement("article");
     item.className = "request-item request-card";
+    item.dataset.requestId = String(request.id);
     item.setAttribute("aria-label", `Request: ${request.title}, status: ${getStatusLabel(request.status)}`);
 
     // Left art / category monogram (TuneCore-style row identity)
@@ -2472,7 +2476,128 @@ async function init() {
 
   maybeApplyPresetFromUrl();
   updatePendingPaymentBanner();
+  consumeDashboardSuccessFlash();
   maybeShowReferralPrompt();
+}
+
+/**
+ * Show a clear confirmation when redirected from a successful public form submit
+ * (e.g. Project Bundle → /dashboard?success=submitted). Without this, users often
+ * think login "reloaded" the page and nothing was saved.
+ */
+function showDashboardFlash(message, options = {}) {
+  const { tone = "success", scrollToNewest = false } = options;
+  const banner = document.getElementById("dashboard-flash-banner");
+  const copyEl = document.getElementById("dashboard-flash-banner-copy");
+  const dismissBtn = document.getElementById("dashboard-flash-banner-dismiss");
+  if (banner && copyEl) {
+    copyEl.textContent = message;
+    banner.hidden = false;
+    banner.classList.add("is-visible");
+    if (tone === "warn") {
+      banner.style.background = "linear-gradient(90deg, rgba(249,191,75,0.16), rgba(255,45,85,0.08))";
+      banner.style.borderBottomColor = "rgba(249,191,75,0.4)";
+      banner.style.color = "#ffe29e";
+    } else {
+      banner.style.background = "";
+      banner.style.borderBottomColor = "";
+      banner.style.color = "";
+    }
+    dismissBtn?.addEventListener(
+      "click",
+      () => {
+        banner.hidden = true;
+        banner.classList.remove("is-visible");
+      },
+      { once: true },
+    );
+  } else {
+    setFeedback(elements.historyFeedback, message, tone === "warn");
+  }
+
+  if (scrollToNewest) {
+    const newest = (state.requests || [])[0];
+    if (newest?.id) {
+      window.setTimeout(() => {
+        const card =
+          document.querySelector(`[data-request-id="${newest.id}"]`)
+          || document.getElementById("request-feed")
+          || document.getElementById("service-tracker-list");
+        card?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (card?.classList) {
+          card.classList.add("is-just-submitted");
+          window.setTimeout(() => card.classList.remove("is-just-submitted"), 4000);
+        }
+      }, 300);
+    }
+  }
+}
+
+function consumeDashboardSuccessFlash() {
+  const params = new URLSearchParams(window.location.search);
+  const successKey = String(params.get("success") || "").trim().toLowerCase();
+
+  if (successKey) {
+    params.delete("success");
+    const nextUrl = `${window.location.pathname}${params.toString() ? `?${params}` : ""}${window.location.hash || ""}`;
+    window.history.replaceState({}, "", nextUrl);
+
+    const messages = {
+      submitted:
+        "Your project brief was received. It is listed below under Pending approval — we will review the scope and follow up.",
+      "mixing-submitted":
+        "Payment received and your mixing/mastering request is in. Track progress in Active Requests below.",
+      "copyright-submitted":
+        "Copyright registration payment received. Your filing request is listed below.",
+    };
+
+    showDashboardFlash(
+      messages[successKey]
+        || "Your request was submitted successfully. You can track it in Active Requests below.",
+      { scrollToNewest: true },
+    );
+    try {
+      sessionStorage.removeItem("maxcren-last-submit-attempt-v1");
+    } catch {
+      /* ignore */
+    }
+    return;
+  }
+
+  // Incomplete guest submit after login: warn so "I reloaded and nothing happened" is explained
+  try {
+    const raw = sessionStorage.getItem("maxcren-last-submit-attempt-v1");
+    if (!raw) return;
+    const attempt = JSON.parse(raw);
+    const phase = String(attempt?.phase || "");
+    const ageMs = attempt?.at ? Date.now() - new Date(attempt.at).getTime() : Infinity;
+    if (!Number.isFinite(ageMs) || ageMs > 2 * 60 * 60 * 1000) return; // only last 2 hours
+
+    if (phase === "succeeded") return;
+
+    const unfinished = [
+      "awaiting_auth",
+      "auth_cancelled",
+      "authenticated_continuing",
+      "uploading",
+      "creating_request",
+      "failed",
+      "failed_no_files",
+      "failed_validation",
+    ].includes(phase);
+
+    if (!unfinished) return;
+
+    const detail = attempt?.error
+      ? ` Last error: ${String(attempt.error).slice(0, 160)}`
+      : "";
+    showDashboardFlash(
+      `Your last project submit did not finish (status: ${phase.replace(/_/g, " ")}). Nothing was saved to Active Requests yet — open Mixing / Mastering, re-select your audio files if needed, and submit again while signed in.${detail}`,
+      { tone: "warn" },
+    );
+  } catch {
+    /* ignore */
+  }
 }
 
 function maybeShowReferralPrompt() {

@@ -461,21 +461,93 @@ function showDraftRestoredNotice(form, fileNames) {
       "margin:0 0 1rem",
       "padding:0.85rem 1rem",
       "border-radius:12px",
-      "border:1px solid rgba(0,255,157,0.28)",
-      "background:rgba(0,255,157,0.08)",
-      "color:#b8ffe4",
-      "font-size:0.9rem",
-      "line-height:1.5",
+      "border:1px solid rgba(249,191,75,0.45)",
+      "background:rgba(249,191,75,0.12)",
+      "color:#ffe29e",
+      "font-size:0.92rem",
+      "line-height:1.55",
     ].join(";");
     form.insertBefore(el, form.firstChild);
   }
   const fileNote = fileNames.length
-    ? ` Please re-select your audio file${fileNames.length === 1 ? "" : "s"} (browsers cannot restore uploads after login): ${fileNames.slice(0, 8).join(", ")}${fileNames.length > 8 ? "…" : ""}.`
-    : " If you had uploaded audio, please select those files again — browsers cannot restore uploads after login.";
-  el.textContent = `Welcome back — we restored your form from before sign-in.${fileNote}`;
+    ? ` Your brief was NOT submitted yet. Browsers clear file uploads after a full-page sign-in — re-select these ${fileNames.length} file${fileNames.length === 1 ? "" : "s"} then click submit again: ${fileNames.slice(0, 10).join(", ")}${fileNames.length > 10 ? "…" : ""}.`
+    : " Your brief was NOT submitted yet. Re-select your audio files, then click submit again.";
+  el.innerHTML = `<strong style="display:block;margin-bottom:0.35rem;color:#fff;">Sign-in restored your form — finish submit</strong>${fileNote}`;
 }
 
-function setSubmitState(form, isSubmitting) {
+function ensureSubmitStatusPanel(form) {
+  let el = form.querySelector(".form-submit-status");
+  if (el) return el;
+  el = document.createElement("div");
+  el.className = "form-submit-status";
+  el.setAttribute("role", "status");
+  el.setAttribute("aria-live", "polite");
+  el.hidden = true;
+  el.style.cssText = [
+    "margin:0 0 1rem",
+    "padding:0.85rem 1rem",
+    "border-radius:12px",
+    "border:1px solid rgba(88,208,255,0.35)",
+    "background:rgba(88,208,255,0.1)",
+    "color:#c8efff",
+    "font-size:0.92rem",
+    "line-height:1.5",
+    "display:none",
+  ].join(";");
+  form.insertBefore(el, form.firstChild);
+  return el;
+}
+
+function showSubmitStatusPanel(form, message, tone = "info") {
+  const el = ensureSubmitStatusPanel(form);
+  if (!message) {
+    el.hidden = true;
+    el.style.display = "none";
+    el.textContent = "";
+    return;
+  }
+  const colors = {
+    info: { border: "rgba(88,208,255,0.35)", bg: "rgba(88,208,255,0.1)", color: "#c8efff" },
+    success: { border: "rgba(0,255,157,0.35)", bg: "rgba(0,255,157,0.1)", color: "#b8ffe4" },
+    error: { border: "rgba(255,80,100,0.4)", bg: "rgba(255,80,100,0.12)", color: "#ffc9d0" },
+    warn: { border: "rgba(249,191,75,0.45)", bg: "rgba(249,191,75,0.12)", color: "#ffe29e" },
+  };
+  const palette = colors[tone] || colors.info;
+  el.style.borderColor = palette.border;
+  el.style.background = palette.bg;
+  el.style.color = palette.color;
+  el.hidden = false;
+  el.style.display = "block";
+  el.textContent = message;
+}
+
+const LAST_SUBMIT_ATTEMPT_KEY = "maxcren-last-submit-attempt-v1";
+
+function recordSubmitAttempt(payload) {
+  try {
+    sessionStorage.setItem(
+      LAST_SUBMIT_ATTEMPT_KEY,
+      JSON.stringify({
+        at: new Date().toISOString(),
+        ...payload,
+      }),
+    );
+  } catch {
+    /* ignore */
+  }
+}
+
+function readLastSubmitAttempt() {
+  try {
+    const raw = sessionStorage.getItem(LAST_SUBMIT_ATTEMPT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function setSubmitState(form, isSubmitting, statusText = "Creating portal request...") {
   const submitButton = form.querySelector('button[type="submit"]');
   if (!submitButton) return;
 
@@ -485,8 +557,31 @@ function setSubmitState(form, isSubmitting) {
 
   submitButton.disabled = isSubmitting;
   submitButton.textContent = isSubmitting
-    ? "Creating portal request..."
+    ? statusText
     : submitButton.dataset.originalText;
+
+  if (isSubmitting) {
+    showSubmitStatusPanel(form, statusText, "info");
+  } else {
+    // Keep error panels; clear neutral progress when idle
+    const status = form.querySelector(".form-submit-status");
+    if (status && !status.dataset.stickyError) {
+      showSubmitStatusPanel(form, "");
+    }
+  }
+}
+
+function setSubmitStatus(form, statusText, tone = "info") {
+  const submitButton = form.querySelector('button[type="submit"]');
+  if (submitButton && statusText) {
+    submitButton.disabled = true;
+    submitButton.textContent = statusText;
+  }
+  if (statusText) {
+    const status = form.querySelector(".form-submit-status");
+    if (status) delete status.dataset.stickyError;
+    showSubmitStatusPanel(form, statusText, tone);
+  }
 }
 
 async function createPortalRequest(payload) {
@@ -912,12 +1007,22 @@ async function validateMixingAudioFiles(files) {
   };
 }
 
-async function uploadAttachments(userId, files) {
+async function uploadAttachments(userId, files, onProgress) {
   if (!files || files.length === 0) return [];
 
   const paths = [];
   try {
-    for (const file of files) {
+    for (let index = 0; index < files.length; index += 1) {
+      const file = files[index];
+      if (typeof onProgress === "function") {
+        onProgress({
+          index,
+          total: files.length,
+          fileName: file.name,
+          phase: "uploading",
+        });
+      }
+
       if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
         const maxSizeMb = (MAX_ATTACHMENT_SIZE_BYTES / (1024 * 1024)).toFixed(0);
         throw new Error(`Attachment \"${file.name}\" exceeds ${maxSizeMb} MB.`);
@@ -987,6 +1092,12 @@ function showFormError(form, message) {
   }
   errorEl.textContent = message;
   errorEl.style.display = message ? "" : "none";
+  if (message) {
+    const status = ensureSubmitStatusPanel(form);
+    status.dataset.stickyError = "1";
+    showSubmitStatusPanel(form, message, "error");
+    errorEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 export function initPublicRequestSubmission(config) {
@@ -1014,11 +1125,18 @@ export function initPublicRequestSubmission(config) {
   // Add file validation on change
   const fileInput = config.fileInputSelector ? form.querySelector(config.fileInputSelector) : null;
   let runCurrentFileValidation = null;
+  /** Authoritative multi-file list (file inputs alone lose accumulated picks on some browsers). */
+  let selectedFiles = [];
   if (fileInput) {
     const supportsFileSync = syncInputFiles(fileInput, Array.from(fileInput.files || []));
-    let selectedFiles = Array.from(fileInput.files || []);
+    selectedFiles = Array.from(fileInput.files || []);
     let isSyncingSelection = false;
     let validationToken = 0;
+
+    // Keep selectedFiles in sync when other scripts (e.g. mixing-form remove buttons) mutate input.files
+    const pullFilesFromInput = () => {
+      selectedFiles = Array.from(fileInput.files || []);
+    };
 
     runCurrentFileValidation = async () => {
       const nextToken = ++validationToken;
@@ -1078,6 +1196,10 @@ export function initPublicRequestSubmission(config) {
     fileInput.addEventListener("change", (event) => {
       if (isSyncingSelection) {
         isSyncingSelection = false;
+        // Other code paths may have rewritten input.files; prefer the input as source of truth after sync events
+        if ((fileInput.files?.length || 0) > 0 && (fileInput.files?.length || 0) !== selectedFiles.length) {
+          pullFilesFromInput();
+        }
         updateSelectedFilesUi();
         renderCurrentFileValidation();
         return;
@@ -1086,8 +1208,12 @@ export function initPublicRequestSubmission(config) {
       const nextFiles = Array.from(event.target.files || []);
       const previousFileCount = selectedFiles.length;
       const canAccumulateFiles = supportsFileSync && fileInput.multiple;
-
-      if (canAccumulateFiles && nextFiles.length > 0) {
+      // mixing-form remove buttons set input.files then dispatch change with data-files-rewritten
+      const filesRewritten = fileInput.dataset.filesRewritten === "1";
+      if (filesRewritten) {
+        delete fileInput.dataset.filesRewritten;
+        pullFilesFromInput();
+      } else if (canAccumulateFiles && nextFiles.length > 0) {
         selectedFiles = mergeFiles(selectedFiles, nextFiles);
         syncInputFiles(fileInput, selectedFiles);
       } else {
@@ -1097,11 +1223,24 @@ export function initPublicRequestSubmission(config) {
       updateSelectedFilesUi();
       renderCurrentFileValidation();
 
-      if (canAccumulateFiles && selectedFiles.length > nextFiles.length && previousFileCount > 0) {
+      if (!filesRewritten && canAccumulateFiles && selectedFiles.length > nextFiles.length && previousFileCount > 0) {
         isSyncingSelection = true;
         fileInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
+  }
+
+  function resolveSubmitFiles() {
+    if (!fileInput) return [];
+    const inputFiles = Array.from(fileInput.files || []);
+    // Prefer the longer list: accumulation lives in selectedFiles when DataTransfer sync works;
+    // if another script rewrote input.files, input may be the truth.
+    if (selectedFiles.length >= inputFiles.length && selectedFiles.length > 0) {
+      syncInputFiles(fileInput, selectedFiles);
+      return [...selectedFiles];
+    }
+    selectedFiles = inputFiles;
+    return inputFiles;
   }
 
   form.addEventListener("submit", async (event) => {
@@ -1125,6 +1264,12 @@ export function initPublicRequestSubmission(config) {
           mixingStep: Number.isFinite(mixingStep) ? mixingStep : undefined,
           selectedPlan: form.querySelector('[name="selected-plan"]')?.value || "",
         });
+        recordSubmitAttempt({
+          phase: "awaiting_auth",
+          category: config.category,
+          plan: form.querySelector('[name="selected-plan"]')?.value || "",
+          fileCount: resolveSubmitFiles().length,
+        });
 
         const next = encodeURIComponent(buildNextPath());
         const fullAuthHref = `/auth?next=${next}`;
@@ -1141,7 +1286,7 @@ export function initPublicRequestSubmission(config) {
         }
 
         if (!session?.user?.id) {
-          // User cancelled modal — stay on form with fields intact.
+          // User cancelled modal — stay on form with fields intact. Keep draft for retry.
           showFormError(
             form,
             t(
@@ -1149,40 +1294,84 @@ export function initPublicRequestSubmission(config) {
               "Sign in is required to submit. Your form fields are still here — click submit again when ready."
             )
           );
+          recordSubmitAttempt({
+            phase: "auth_cancelled",
+            category: config.category,
+          });
           return;
         }
 
-        // Successful same-page sign-in — draft no longer needed for this attempt.
-        clearAuthFormDraft(form);
+        // Keep draft until the request is actually saved (upload can still fail).
         const notice = form.querySelector(".form-draft-restored");
         if (notice) notice.remove();
+        setSubmitStatus(form, "Signed in — continuing your submit…");
+        recordSubmitAttempt({
+          phase: "authenticated_continuing",
+          category: config.category,
+          userId: session.user.id,
+        });
       }
 
       // Only lock after we know we can proceed (avoids sticky lock if auth cancelled).
       form.dataset.portalSynced = "1";
 
-      // Validate files before submission
-      const files = fileInput ? Array.from(fileInput.files) : [];
+      // Validate files before submission (use accumulated selectedFiles, not only input.files)
+      const files = resolveSubmitFiles();
+      // Mixing/mastering always needs audio (empty was previously treated as valid).
+      if (config.category === "mixing" && files.length === 0) {
+        setSubmitState(form, false);
+        showFormError(
+          form,
+          t(
+            "public_request.validation.files_required",
+            "Audio files are required. If you just signed in on a full page, browsers clear uploads — please select your files again, then submit."
+          )
+        );
+        recordSubmitAttempt({
+          phase: "failed_no_files",
+          category: config.category,
+        });
+        return;
+      }
+
+      setSubmitStatus(form, files.length > 1
+        ? `Checking ${files.length} audio files…`
+        : "Checking audio files…");
+
+      // Keep selectedFiles aligned for validation
+      if (fileInput && selectedFiles.length !== files.length) {
+        selectedFiles = files;
+      }
+
       const validation = fileInput
         ? await runCurrentFileValidation()
         : validateFiles(files, "");
       if (!validation.valid) {
+        setSubmitState(form, false);
         showFormError(form, `${t("public_request.validation.fix_file_errors", "Please fix the file errors before submitting:")}\n${validation.errors.join("\n")}`);
+        recordSubmitAttempt({
+          phase: "failed_validation",
+          category: config.category,
+          errors: validation.errors?.slice?.(0, 5) || [],
+        });
         return;
       }
 
       try {
-        setSubmitState(form, true);
+        setSubmitState(form, true, files.length > 1
+          ? `Uploading 0 of ${files.length} files…`
+          : "Uploading files…");
+        recordSubmitAttempt({
+          phase: "uploading",
+          category: config.category,
+          fileCount: files.length,
+        });
 
         const formData = new FormData(form);
         const title = config.buildTitle(formData);
         const description = config.buildDescription(formData);
         const notifyByEmail = config.notifyByEmail !== false;
-
-        const fileInput = config.fileInputSelector
-          ? form.querySelector(config.fileInputSelector)
-          : null;
-        const files = fileInput?.files ? Array.from(fileInput.files) : [];
+        const submitFiles = resolveSubmitFiles();
 
         if (typeof config.beforeUpload === "function") {
           await config.beforeUpload({
@@ -1192,7 +1381,7 @@ export function initPublicRequestSubmission(config) {
             title,
             description,
             notifyByEmail,
-            files,
+            files: submitFiles,
             t,
           });
         }
@@ -1203,7 +1392,25 @@ export function initPublicRequestSubmission(config) {
         const extraFiles = Array.isArray(generatedAttachments)
           ? generatedAttachments.filter(Boolean)
           : [];
-        const attachmentPaths = await uploadAttachments(session.user.id, [...files, ...extraFiles]);
+        const attachmentPaths = await uploadAttachments(
+          session.user.id,
+          [...submitFiles, ...extraFiles],
+          ({ index, total, fileName }) => {
+            setSubmitStatus(
+              form,
+              total > 1
+                ? `Uploading file ${index + 1} of ${total}: ${fileName || "audio"}…`
+                : `Uploading ${fileName || "file"}…`
+            );
+          },
+        );
+
+        setSubmitStatus(form, "Saving your request to the portal…");
+        recordSubmitAttempt({
+          phase: "creating_request",
+          category: config.category,
+          fileCount: attachmentPaths.length,
+        });
 
         if (typeof config.onSubmit === "function") {
           const result = await config.onSubmit({
@@ -1221,12 +1428,21 @@ export function initPublicRequestSubmission(config) {
 
           if (result?.redirectTo) {
             clearAuthFormDraft(form);
+            recordSubmitAttempt({
+              phase: "succeeded",
+              category: config.category,
+              redirectTo: result.redirectTo,
+              fileCount: attachmentPaths.length,
+            });
+            setSubmitStatus(form, "Request saved — opening your dashboard…", "success");
             window.location.href = result.redirectTo;
             return;
           }
 
           clearAuthFormDraft(form);
+          recordSubmitAttempt({ phase: "succeeded", category: config.category });
           setSubmitState(form, false);
+          showSubmitStatusPanel(form, "Request saved.", "success");
           return;
         }
 
@@ -1261,11 +1477,22 @@ export function initPublicRequestSubmission(config) {
         }
 
         clearAuthFormDraft(form);
+        recordSubmitAttempt({
+          phase: "succeeded",
+          category: config.category,
+          requestId: createdRequest?.id || null,
+        });
         // Success - redirect to the protected dashboard entrypoint.
         window.location.href = "/dashboard?success=submitted";
       } catch (error) {
         setSubmitState(form, false);
-        showFormError(form, error.message || t("public_request.submit.error", "Unable to submit right now. Please try again."));
+        const msg = error.message || t("public_request.submit.error", "Unable to submit right now. Please try again.");
+        showFormError(form, msg);
+        recordSubmitAttempt({
+          phase: "failed",
+          category: config.category,
+          error: String(msg).slice(0, 300),
+        });
       }
     } finally {
       form.dataset.portalSynced = "";

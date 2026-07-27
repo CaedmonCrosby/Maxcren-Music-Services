@@ -18,6 +18,7 @@ import {
   extractKnownPlanFromTitle,
   getDescriptionFieldValue,
   getDraftExpiryIso,
+  getMixingStemsReturnAddonCents,
   getStoredReferralCreditAppliedCents,
   getStoredPaymentIntentId,
   isLegacyServiceRequestsSchemaError,
@@ -486,7 +487,10 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
 
     const bundleRequested = Boolean(requestRow.payment_bundle_requested)
       || descriptionFieldIsYes(requestRow.description, "Bundle selected");
-    const baseAmountCents = MIXING_PLAN_PRICES[planCode];
+    const planAmountCents = MIXING_PLAN_PRICES[planCode];
+    // Separate Stems Return: $9 per uploaded stem file (from description + attachments)
+    const stemsReturnAddonCents = getMixingStemsReturnAddonCents(requestRow);
+    const baseAmountCents = planAmountCents + stemsReturnAddonCents;
     const discountedAmountCents = subscription.active
       ? applyPercentageDiscount(baseAmountCents, discountPercent)
       : baseAmountCents;
@@ -498,7 +502,7 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
     const amountCents = resolveDraftAmountCents(
       requestRow,
       Math.max(discountedAmountCents - storedReferralCreditAppliedCents, MIN_STRIPE_PAYMENT_AMOUNT_CENTS),
-      [baseAmountCents, discountedAmountCents],
+      [planAmountCents, baseAmountCents, discountedAmountCents],
     );
 
     return {
@@ -511,6 +515,7 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
       subscriber_discount_amount_cents: subscriberDiscountAmountCents,
       referral_credit_applied_cents: storedReferralCreditAppliedCents,
       discount_amount_cents: subscriberDiscountAmountCents + storedReferralCreditAppliedCents,
+      stems_return_addon_cents: stemsReturnAddonCents,
       currency,
       bundle_requested: bundleRequested,
       bundle_applied: false,

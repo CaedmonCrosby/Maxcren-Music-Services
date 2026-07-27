@@ -62,6 +62,22 @@ const packs = {
       sharedStripe,
     ]),
   },
+  "get-service-payment-session": {
+    verify_jwt: true,
+    files: load([
+      "get-service-payment-session/index.ts",
+      sharedDrafts,
+      sharedStripe,
+    ]),
+  },
+  "create-mixing-checkout": {
+    verify_jwt: true,
+    files: load([
+      "create-mixing-checkout/index.ts",
+      sharedDrafts,
+      sharedStripe,
+    ]),
+  },
 };
 
 const outDir = "C:/Users/samak/.grok/edge-packs";

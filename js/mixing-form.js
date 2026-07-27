@@ -44,13 +44,34 @@
       'Mix and Master': 99,
     };
 
-    // Add-on prices per track
-    const ADDON_STEMS_RETURN = 9;
+    // Separate Stems Return: $9 per uploaded stem file (not per song)
+    const ADDON_STEMS_RETURN_PER_STEM = 9;
+
+    function getStemFileCount() {
+      const count = audioFilesInput?.files?.length || 0;
+      return count > 0 ? count : 0;
+    }
 
     function getAddonTotal() {
       let n = 0;
-      if (formatStemsReturn?.checked) n += ADDON_STEMS_RETURN;
+      if (formatStemsReturn?.checked) {
+        // Charge per stem file; show at least 1× while files are not chosen yet
+        const stemCount = Math.max(getStemFileCount(), 1);
+        n += ADDON_STEMS_RETURN_PER_STEM * stemCount;
+      }
       return n;
+    }
+
+    function syncStemsReturnBadge() {
+      const badge = document.querySelector('#stems-return-option .format-badge.addon');
+      if (!badge) return;
+      const stemCount = getStemFileCount();
+      if (formatStemsReturn?.checked && stemCount > 0) {
+        const total = ADDON_STEMS_RETURN_PER_STEM * stemCount;
+        badge.textContent = `+$${total} (${stemCount} × $9/stem)`;
+      } else {
+        badge.textContent = '+$9 / stem';
+      }
     }
 
     function getPlanCardKey(planName) {
@@ -302,10 +323,16 @@
       const mixSummaryFormats = document.getElementById('mix-summary-formats');
       if (mixSummaryFormats) {
         const parts = ['Hi-Res WAV', '16-bit', 'MP3'];
-        if (formatStemsReturn?.checked) parts.push('Stems');
+        if (formatStemsReturn?.checked) {
+          const stemCount = getStemFileCount();
+          parts.push(stemCount > 0
+            ? `Stems return (${stemCount} × $9)`
+            : 'Stems return ($9/stem)');
+        }
         mixSummaryFormats.textContent = parts.join(' · ');
       }
 
+      syncStemsReturnBadge();
       updateMixingSubmitCopy();
     }
 
@@ -316,6 +343,12 @@
       const totalLabel  = baseNum != null
         ? `$${baseNum + addonTotal}`
         : null;
+      const stemCount = getStemFileCount();
+      const stemsAddonNote = formatStemsReturn?.checked
+        ? (stemCount > 0
+          ? `includes $${addonTotal} stems return (${stemCount} × $9)`
+          : `includes stems return at $9 per stem file`)
+        : '';
 
       if (mixingSubmitButton) {
         mixingSubmitButton.textContent = totalLabel
@@ -325,12 +358,14 @@
 
       if (mixPaymentHint) {
         if (totalLabel) {
-          const addonNote = addonTotal > 0 ? ` (includes $${addonTotal} in format add-ons)` : '';
+          const addonNote = addonTotal > 0 ? ` (${stemsAddonNote})` : '';
           mixPaymentHint.textContent = bundleCheckbox?.checked
             ? `${selectedPlan} is a fixed-price plan. You will upload your files first, complete payment for ${totalLabel}${addonNote}, then continue into discounted Standard copyright checkout.`
             : `${selectedPlan} is a fixed-price plan. You will upload your files first, then open the secure payment form for ${totalLabel}${addonNote}.`;
         } else {
-          const addonNote = addonTotal > 0 ? ' Add-on formats will be included in your quote.' : '';
+          const addonNote = formatStemsReturn?.checked
+            ? ' Separate stems return ($9 per stem file) will be included in your quote.'
+            : '';
           mixPaymentHint.textContent = bundleCheckbox?.checked
             ? `Project Bundle stays quote-based. After the brief is saved, we can continue into discounted Standard copyright checkout.${addonNote}`
             : `Project Bundle stays quote-based. We will review the scope and send the next step in your dashboard.${addonNote}`;
@@ -585,6 +620,9 @@
             if (i !== index) dt.items.add(f);
           });
           audioFilesInput.files = dt.files;
+          // Let public-request-submit re-sync its selectedFiles list
+          audioFilesInput.dataset.filesRewritten = '1';
+          audioFilesInput.dispatchEvent(new Event('change', { bubbles: true }));
           renderFileList();
           runFileValidation();
           updateMixingSummary();
