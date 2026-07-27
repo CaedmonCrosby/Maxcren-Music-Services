@@ -89,6 +89,19 @@ initPublicRequestSubmission({
   formSelector: 'form[name="mixing-mastering-submission"]',
   category: 'mixing',
   fileInputSelector: '#file-upload',
+  onDraftRestored({ draft, result }) {
+    const plan = String(result?.extra?.selectedPlan || draft?.fields?.['selected-plan'] || '').trim();
+    const track = String(draft?.fields?.['track-count'] || '').trim();
+    if (plan && window.MaxcrenMixingForm?.selectPlan) {
+      window.MaxcrenMixingForm.selectPlan(plan, track || (plan === 'Project Bundle' ? '' : '1'));
+    }
+    window.MaxcrenMixingForm?.syncPlans?.();
+    window.MaxcrenMixingForm?.updateSummary?.();
+    const step = Number(result?.extra?.mixingStep ?? draft?.extra?.mixingStep);
+    if (Number.isFinite(step) && window.MaxcrenMixingForm?.setStep) {
+      window.MaxcrenMixingForm.setStep(step, { scroll: step > 0 });
+    }
+  },
   buildTitle(formData) {
     const songTitle = String(formData.get('song-title') || '').trim();
     const selectedPlan = String(formData.get('selected-plan') || '').trim();

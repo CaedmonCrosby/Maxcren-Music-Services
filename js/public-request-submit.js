@@ -307,7 +307,171 @@ function buildNextPath() {
     normalizedPath = "/";
   }
 
-  return `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`;
+  // Prefer returning to the submission form anchor when present.
+  let hash = window.location.hash || "";
+  if (!hash && document.querySelector('form[name="mixing-mastering-submission"]')) {
+    hash = "#submission-form";
+  }
+
+  return `${normalizedPath}${window.location.search || ""}${hash}`;
+}
+
+const AUTH_FORM_DRAFT_PREFIX = "maxcren-auth-form-draft-v1:";
+
+function formDraftKey(form) {
+  const name = form?.getAttribute("name") || form?.id || "form";
+  const path = (window.location.pathname || "/").replace(/\/+$/, "").replace(/\.html$/i, "") || "/";
+  return `${AUTH_FORM_DRAFT_PREFIX}${path}:${name}`;
+}
+
+/** Snapshot all non-file fields so login redirect does not wipe a filled brief. */
+function saveAuthFormDraft(form, extra = {}) {
+  if (!form) return;
+  const fields = {};
+  form.querySelectorAll("input, select, textarea").forEach((el) => {
+    const key = el.name || el.id;
+    if (!key || el.type === "file" || el.type === "password") return;
+    if (el.type === "checkbox") {
+      fields[key] = el.checked;
+      return;
+    }
+    if (el.type === "radio") {
+      if (el.checked) fields[key] = el.value;
+      return;
+    }
+    fields[key] = el.value;
+  });
+
+  // Multi-checkbox groups like format[] need array form
+  const multi = {};
+  form.querySelectorAll('input[type="checkbox"][name$="[]"]').forEach((el) => {
+    const key = el.name;
+    if (!multi[key]) multi[key] = [];
+    if (el.checked) multi[key].push(el.value);
+  });
+  Object.assign(fields, multi);
+
+  const draft = {
+    saved_at: new Date().toISOString(),
+    fields,
+    extra: extra && typeof extra === "object" ? extra : {},
+    file_names: (() => {
+      const fileInput = form.querySelector('input[type="file"]');
+      if (!fileInput?.files?.length) return [];
+      return Array.from(fileInput.files).map((f) => f.name);
+    })(),
+  };
+
+  try {
+    sessionStorage.setItem(formDraftKey(form), JSON.stringify(draft));
+  } catch (err) {
+    console.warn("Unable to save form draft before login.", err?.message || err);
+  }
+}
+
+function loadAuthFormDraft(form) {
+  if (!form) return null;
+  try {
+    const raw = sessionStorage.getItem(formDraftKey(form));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.fields || typeof parsed.fields !== "object") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function clearAuthFormDraft(form) {
+  if (!form) return;
+  try {
+    sessionStorage.removeItem(formDraftKey(form));
+  } catch {
+    /* ignore */
+  }
+}
+
+function applyAuthFormDraft(form, draft) {
+  if (!form || !draft?.fields) return { applied: 0, fileNames: [] };
+  let applied = 0;
+  Object.entries(draft.fields).forEach(([key, value]) => {
+    if (value == null) return;
+
+    if (Array.isArray(value)) {
+      const boxes = form.querySelectorAll(`input[type="checkbox"][name="${CSS.escape(key)}"]`);
+      boxes.forEach((box) => {
+        const next = value.includes(box.value);
+        if (box.checked !== next) {
+          box.checked = next;
+          applied += 1;
+          box.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+      return;
+    }
+
+    const el = form.elements?.namedItem?.(key)
+      || form.querySelector(`[name="${CSS.escape(key)}"]`)
+      || document.getElementById(key);
+    if (!el || el.type === "file") return;
+
+    if (el instanceof RadioNodeList) {
+      const radio = form.querySelector(`input[type="radio"][name="${CSS.escape(key)}"][value="${CSS.escape(String(value))}"]`);
+      if (radio && !radio.checked) {
+        radio.checked = true;
+        applied += 1;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    if (el.type === "checkbox") {
+      const next = value === true || value === "true" || value === "1" || value === el.value;
+      if (el.checked !== next) {
+        el.checked = next;
+        applied += 1;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    if (String(el.value) !== String(value)) {
+      el.value = String(value);
+      applied += 1;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+
+  return {
+    applied,
+    fileNames: Array.isArray(draft.file_names) ? draft.file_names : [],
+    extra: draft.extra || {},
+  };
+}
+
+function showDraftRestoredNotice(form, fileNames) {
+  let el = form.querySelector(".form-draft-restored");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "form-draft-restored";
+    el.setAttribute("role", "status");
+    el.style.cssText = [
+      "margin:0 0 1rem",
+      "padding:0.85rem 1rem",
+      "border-radius:12px",
+      "border:1px solid rgba(0,255,157,0.28)",
+      "background:rgba(0,255,157,0.08)",
+      "color:#b8ffe4",
+      "font-size:0.9rem",
+      "line-height:1.5",
+    ].join(";");
+    form.insertBefore(el, form.firstChild);
+  }
+  const fileNote = fileNames.length
+    ? ` Please re-select your audio file${fileNames.length === 1 ? "" : "s"} (browsers cannot restore uploads after login): ${fileNames.slice(0, 8).join(", ")}${fileNames.length > 8 ? "…" : ""}.`
+    : " If you had uploaded audio, please select those files again — browsers cannot restore uploads after login.";
+  el.textContent = `Welcome back — we restored your form from before sign-in.${fileNote}`;
 }
 
 function setSubmitState(form, isSubmitting) {
@@ -830,6 +994,22 @@ export function initPublicRequestSubmission(config) {
 
   form.dataset.portalSubmitReady = "1";
 
+  // Restore draft saved when guest was sent to /auth mid-submit
+  const pendingDraft = loadAuthFormDraft(form);
+  if (pendingDraft) {
+    const result = applyAuthFormDraft(form, pendingDraft);
+    showDraftRestoredNotice(form, result.fileNames);
+    if (typeof config.onDraftRestored === "function") {
+      try {
+        config.onDraftRestored({ draft: pendingDraft, result });
+      } catch (err) {
+        console.warn("onDraftRestored failed", err);
+      }
+    }
+    // Keep draft until successful submit so refresh still recovers; clear after success.
+    form.dataset.authDraftRestored = "1";
+  }
+
   // Add file validation on change
   const fileInput = config.fileInputSelector ? form.querySelector(config.fileInputSelector) : null;
   let runCurrentFileValidation = null;
@@ -929,7 +1109,6 @@ export function initPublicRequestSubmission(config) {
     if (form.dataset.portalSynced === "1") {
       return;
     }
-    form.dataset.portalSynced = "1";
 
     try {
       if (!form.checkValidity()) {
@@ -939,10 +1118,19 @@ export function initPublicRequestSubmission(config) {
 
       const session = await getSession();
       if (!session?.user?.id) {
+        // Save full brief before auth so Project Bundle / multi-song (and any guest submit) survive login.
+        const mixingStep = window.MaxcrenMixingForm?.getStep?.();
+        saveAuthFormDraft(form, {
+          mixingStep: Number.isFinite(mixingStep) ? mixingStep : undefined,
+          selectedPlan: form.querySelector('[name="selected-plan"]')?.value || "",
+        });
         const next = encodeURIComponent(buildNextPath());
         window.location.href = `/auth?next=${next}`;
         return;
       }
+
+      // Only lock after we know we can proceed (avoids sticky lock if auth redirect aborted).
+      form.dataset.portalSynced = "1";
 
       // Validate files before submission
       const files = fileInput ? Array.from(fileInput.files) : [];
@@ -1003,10 +1191,12 @@ export function initPublicRequestSubmission(config) {
           });
 
           if (result?.redirectTo) {
+            clearAuthFormDraft(form);
             window.location.href = result.redirectTo;
             return;
           }
 
+          clearAuthFormDraft(form);
           setSubmitState(form, false);
           return;
         }
@@ -1041,6 +1231,7 @@ export function initPublicRequestSubmission(config) {
           }
         }
 
+        clearAuthFormDraft(form);
         // Success - redirect to the protected dashboard entrypoint.
         window.location.href = "/dashboard?success=submitted";
       } catch (error) {

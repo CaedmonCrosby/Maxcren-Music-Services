@@ -653,6 +653,14 @@
       });
     });
 
+    window.MaxcrenMixingForm = {
+      getStep: () => currentMixingStep,
+      setStep: (step, options) => setMixingStep(step, options),
+      selectPlan,
+      updateSummary: updateMixingSummary,
+      syncPlans: updatePlanAvailability,
+    };
+
     window.addEventListener('load', async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const plan = urlParams.get('plan');
@@ -668,8 +676,32 @@
         bundleCheckbox.checked = true;
       }
 
-      // Restore sticky identity/contact fields from last visit / last request
-      if (window.MaxcrenFormMemory?.hydrateForm && mixingForm) {
+      // Draft restored by public-request-submit (after login) takes priority over sticky memory.
+      const draftRestored = mixingForm?.dataset?.authDraftRestored === '1';
+      let restoredStep = 0;
+
+      if (draftRestored) {
+        const planValue = selectedPlanInput?.value || '';
+        const trackValue = trackCountSelect?.value || '';
+        if (planValue) {
+          selectPlan(planValue, trackValue || (planValue === 'Project Bundle' ? '' : '1'));
+        }
+        // Try to recover step from session draft extra
+        try {
+          const path = (window.location.pathname || '/').replace(/\/+$/, '').replace(/\.html$/i, '') || '/';
+          const key = `maxcren-auth-form-draft-v1:${path}:mixing-mastering-submission`;
+          const raw = sessionStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Number.isFinite(parsed?.extra?.mixingStep)) {
+              restoredStep = Number(parsed.extra.mixingStep);
+            }
+          }
+        } catch {
+          /* ignore */
+        }
+      } else if (window.MaxcrenFormMemory?.hydrateForm && mixingForm) {
+        // Restore sticky identity/contact fields from last visit / last request
         await window.MaxcrenFormMemory.hydrateForm({
           form: mixingForm,
           formName: 'mixing-mastering-submission',
@@ -692,7 +724,7 @@
       updatePlanAvailability();
       syncMixingFileSelectionMode();
       updateMixingSummary();
-      setMixingStep(0);
+      setMixingStep(restoredStep, { scroll: draftRestored && restoredStep > 0 });
     });
 
     mixingForm?.addEventListener('submit', function(event) {
