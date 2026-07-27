@@ -61,7 +61,7 @@
   "learn_p13": "Submit your track today and experience the difference human expertise makes.",
   "about.eyebrow": "A small studio, on purpose",
   "about.h1": "Built by creators. For creators.",
-  "about.intro_p": "Maxcren is a small studio for independent artists who want their records finished by people who actually listen — not a faceless ticket queue. We mix, master, and help with U.S. copyright filing so you can stay in the creative lane. Clear fixed prices for singles. Straight talk when a mix isn’t ready. Human ears, not a generic AI chain. We’re small on purpose: your track isn’t ticket #4821.",
+  "about.intro_p": "Maxcren is a small studio for independent artists who want their records finished by people who actually listen — not a faceless ticket queue. We mix, master, and help with U.S. copyright filing so you can stay in the creative lane. Clear fixed prices for singles. Straight talk when a mix isn’t ready. Human ears, not a generic AI chain. We're small on purpose so every song gets real ears, not a factory pass.",
   "about.svc1_label": "Audio Service 1",
   "about.svc1_h3": "Mastering",
   "about.svc1_p": "Mastering is for mixes that are complete and ready for final enhancement. We handle tonal balance, loudness optimization, stereo width, and multi-format delivery so your track translates across earbuds, headphones, car systems, clubs, streaming, and broadcast. Every decision made in your service is driven by critical listening and genre context.",
