@@ -45,7 +45,7 @@
     };
 
     // Add-on prices per track
-    const ADDON_STEMS_RETURN = 25;
+    const ADDON_STEMS_RETURN = 9;
 
     function getAddonTotal() {
       let n = 0;
