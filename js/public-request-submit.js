@@ -1,4 +1,5 @@
 import { createServiceRequest, getSession, supabase } from "./supabase-client.js";
+import { ensureSessionWithModal } from "./auth-gate-modal.js";
 
 const MAX_ATTACHMENT_SIZE_BYTES = 500 * 1024 * 1024;
 const WARN_SIZE_BYTES = 100 * 1024 * 1024; // Warn at 100MB
@@ -1116,20 +1117,48 @@ export function initPublicRequestSubmission(config) {
         return;
       }
 
-      const session = await getSession();
+      let session = await getSession();
       if (!session?.user?.id) {
-        // Save full brief before auth so Project Bundle / multi-song (and any guest submit) survive login.
+        // Backup draft (for MFA / full-page auth fallback). Prefer same-page modal so files stay selected.
         const mixingStep = window.MaxcrenMixingForm?.getStep?.();
         saveAuthFormDraft(form, {
           mixingStep: Number.isFinite(mixingStep) ? mixingStep : undefined,
           selectedPlan: form.querySelector('[name="selected-plan"]')?.value || "",
         });
+
         const next = encodeURIComponent(buildNextPath());
-        window.location.href = `/auth?next=${next}`;
-        return;
+        const fullAuthHref = `/auth?next=${next}`;
+
+        try {
+          session = await ensureSessionWithModal({
+            message: "Sign in here to keep your form and selected audio files. You will not lose your brief.",
+            fullAuthHref,
+          });
+        } catch (authModalError) {
+          console.warn("Auth modal failed; falling back to full auth page.", authModalError);
+          window.location.href = fullAuthHref;
+          return;
+        }
+
+        if (!session?.user?.id) {
+          // User cancelled modal — stay on form with fields intact.
+          showFormError(
+            form,
+            t(
+              "public_request.auth.required",
+              "Sign in is required to submit. Your form fields are still here — click submit again when ready."
+            )
+          );
+          return;
+        }
+
+        // Successful same-page sign-in — draft no longer needed for this attempt.
+        clearAuthFormDraft(form);
+        const notice = form.querySelector(".form-draft-restored");
+        if (notice) notice.remove();
       }
 
-      // Only lock after we know we can proceed (avoids sticky lock if auth redirect aborted).
+      // Only lock after we know we can proceed (avoids sticky lock if auth cancelled).
       form.dataset.portalSynced = "1";
 
       // Validate files before submission
