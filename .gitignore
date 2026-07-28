@@ -35,4 +35,5 @@ yarn-error.log*
 .wrangler
 .dev.vars*
 !.dev.vars.example
-!.env.example
+!.env.example# i18n build-time machine-translate cache (runtime packs are committed)
+scripts/.i18n-mt-cache.json

@@ -201,6 +201,69 @@ check("index.html loads core before translations.js", () => {
   assert.ok(coreIdx < tIdx, "i18n-core must load before translations.js");
 });
 
+// --- 8) Full offline pack coverage for public EN keys ---
+check("every public EN key has non-empty FR/ES/DE/IT offline pack entry", () => {
+  const inv = require(path.join(root, "scripts/lib/i18n-inventory.js"));
+  const { en } = inv.collectPublicEnglishDictionary();
+  const enKeys = Object.keys(en);
+  assert.ok(enKeys.length > 100, `expected substantial EN dict, got ${enKeys.length}`);
+  for (const lang of inv.LANGS) {
+    const combined = inv.combinedOfflineLang(lang);
+    const missing = enKeys.filter((k) => !combined[k] || !String(combined[k]).trim());
+    assert.strictEqual(
+      missing.length,
+      0,
+      `${lang} missing ${missing.length} keys e.g. ${missing.slice(0, 8).join(", ")}`,
+    );
+  }
+});
+
+// --- 9) resolveKey hits pack values for non-EN (not silent EN-only for covered keys) ---
+check("resolveKey returns pack FR/ES for covered homepage keys", () => {
+  const inv = require(path.join(root, "scripts/lib/i18n-inventory.js"));
+  const { en } = inv.collectPublicEnglishDictionary();
+  const keys = ["index.hero_subline", "nav_home", "footer_privacy", "faq_btn"].filter((k) => en[k]);
+  assert.ok(keys.length >= 3, "sample keys present");
+  for (const lang of ["fr", "es"]) {
+    const pack = inv.combinedOfflineLang(lang);
+    const dicts = { en, [lang]: pack };
+    for (const key of keys) {
+      const resolved = Core.resolveKey(dicts, lang, key, "");
+      assert.ok(pack[key], `pack missing ${lang} ${key}`);
+      assert.strictEqual(resolved, pack[key], `${lang} ${key}`);
+      // Prefer real translation when EN and pack differ; allow identical brand tokens
+      if (en[key] !== pack[key]) {
+        assert.notStrictEqual(resolved, en[key], `${lang} ${key} should not be EN when pack differs`);
+      }
+    }
+  }
+});
+
+// --- 10) Live Google path is hard-disabled by default ---
+check("LIVE_MACHINE_TRANSLATE is false and offline path is gated", () => {
+  const code = fs.readFileSync(path.join(root, "js/translations.js"), "utf8");
+  assert.ok(/LIVE_MACHINE_TRANSLATE\s*=\s*false/.test(code), "flag must default false");
+  assert.ok(
+    code.includes("Offline dictionary path only") || /if\s*\(\s*!LIVE_MACHINE_TRANSLATE\s*\)/.test(code),
+    "offline gate required",
+  );
+  // fetchTranslations must short-circuit when disabled
+  assert.ok(
+    /if\s*\(\s*!LIVE_MACHINE_TRANSLATE\s*\)\s*\{[\s\S]*?return texts\.map/.test(code)
+      || /if\s*\(\s*!LIVE_MACHINE_TRANSLATE\s*\)\s*\{[\s\S]*?return baseText/.test(code),
+    "fetch/resolve must no-op network when disabled",
+  );
+});
+
+// --- 11) High-traffic pages still wire i18n scripts ---
+check("high-traffic public pages load i18n scripts", () => {
+  for (const page of ["index.html", "mixing-mastering.html", "about.html", "FAQ.html"]) {
+    const html = fs.readFileSync(path.join(root, page), "utf8");
+    assert.ok(html.includes("translations.js"), `${page} missing translations.js`);
+    assert.ok(html.includes("i18n-core.js") || html.includes("public-language.js"), `${page} missing i18n helpers`);
+  }
+});
+
 if (failures.length) {
   console.error("\n" + failures.length + " failure(s)");
   process.exit(1);

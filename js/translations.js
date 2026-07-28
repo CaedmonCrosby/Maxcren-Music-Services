@@ -6,6 +6,9 @@
   const SUPPORTED_LANG_SET = new Set(SUPPORTED_LANGS);
   const BUTTON_VALUE_TYPES = new Set(["button", "submit", "reset"]);
   const SELECT_SELECTOR = "#lang-select, [data-lang-select]";
+  // Live machine translation is disabled. Non-EN UI comes from offline packs only
+  // (js/i18n/packs/{lang}.js + SHARED_TRANSLATIONS). Missing keys fall back to EN.
+  const LIVE_MACHINE_TRANSLATE = false;
   const GOOGLE_TRANSLATE_ENDPOINT = "https://translate.googleapis.com/translate_a/single";
   const Core = (typeof globalThis !== "undefined" && globalThis.MaxcrenI18nCore) || null;
   const deferredLoaded = new Set(["en"]);
@@ -766,10 +769,15 @@
     const cache = getCache(normalizedLang);
     if (cache[key]) return cache[key];
 
-    // Ensure deferred pack is loaded before falling back to Google.
+    // Ensure deferred pack is loaded before resolving offline-only.
     await ensureDeferredLanguagePack(normalizedLang);
     if (hasTranslation(normalizedLang, key)) {
       return getManualTranslation(normalizedLang, key);
+    }
+
+    // Offline-only: never call live machine translation for keyed UI.
+    if (!LIVE_MACHINE_TRANSLATE) {
+      return baseText;
     }
 
     const pendingKey = `${normalizedLang}:${key}`;
@@ -830,11 +838,28 @@
       }
 
       if (normalizedLang === "en") {
-        // English is fully key-driven; no Google scrape on the critical path.
+        // English is fully key-driven; no network path.
         return;
       }
 
-      // Prefer static dictionaries. Scrape remaining unkeyed text as last resort.
+      // Offline dictionary path only. Re-apply pack/cache hits for any remaining entries.
+      // Do not scrape unkeyed body text or call live machine translation.
+      if (!LIVE_MACHINE_TRANSLATE) {
+        entries.forEach((entry) => {
+          if (!entry || !entry.key) return;
+          if (hasTranslation(normalizedLang, entry.key)) {
+            applyEntryValue(entry, getManualTranslation(normalizedLang, entry.key));
+            return;
+          }
+          const cache = getCache(normalizedLang);
+          if (cache[entry.key]) {
+            applyEntryValue(entry, cache[entry.key]);
+          }
+        });
+        return;
+      }
+
+      // Legacy path (disabled): scrape + Google fill-in. Kept only if flag is re-enabled.
       scanPageContent();
       if (!stillCurrent()) return;
 
@@ -852,7 +877,6 @@
           return;
         }
 
-        // Prefer EN dictionary text as the Google source over possibly stale DOM originals.
         if (hasTranslation("en", entry.key)) {
           entry.original = getManualTranslation("en", entry.key);
         }
@@ -860,7 +884,6 @@
         pending.push(entry);
       });
 
-      // Dictionary/cache already painted — only remaining work is optional Google fill-in.
       if (pending.length) {
         await translateAndCacheEntries(pending, normalizedLang, stillCurrent);
         if (!stillCurrent()) return;
@@ -929,6 +952,9 @@
   }
 
   async function fetchTranslations(lang, texts) {
+    if (!LIVE_MACHINE_TRANSLATE) {
+      return texts.map((text) => text);
+    }
     return Promise.all(
       texts.map(async (text) => {
         const params = new URLSearchParams({
