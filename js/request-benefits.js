@@ -29,6 +29,10 @@ export const REQUEST_INTERNAL_FIELDS = [
   "Electronic signature",
   "Contact email",
   "Source form",
+  "Revision rounds used",
+  "Latest revision requested at",
+  "Latest revision notes",
+  "Revision over allowance",
 ];
 
 export function getDescriptionFieldValue(description, label) {

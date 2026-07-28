@@ -16,11 +16,13 @@ import {
 } from "./supabase-client.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
+  getDescriptionFieldValue,
   parseDescriptionFields,
   parseRequestBenefitSnapshot,
   resolveAudioRequestCategoryLabel,
   resolveRequestWorkflowKey,
   stripRequestInternalFields,
+  upsertDescriptionFields,
 } from "./request-benefits.js";
 
 const STATUS_ORDER = ["pending_payment", "pending_approval", "active", "rejected", "correction_in_progress", "resubmitted", "uncorrectable", "completed", "cancelled"];
@@ -1286,13 +1288,201 @@ function renderServiceTrackerSection(requests) {
     header.append(titleGroup, createStatusPill(request.status));
     wrapper.append(header, buildStageTracker(request));
 
-    // Post-delivery: review + NPS + showcase for completed mixing/mastering
+    // Post-delivery: revision request + review/NPS for mixing/mastering
+    if (request.category === "mixing" && canShowRevisionPanel(request)) {
+      wrapper.appendChild(buildRevisionRequestPanel(request));
+    }
     if (request.status === "completed" && request.category === "mixing") {
       wrapper.appendChild(buildDeliveryReviewPanel(request));
     }
 
     container.appendChild(wrapper);
   });
+}
+
+function getRevisionRoundsUsed(description) {
+  const n = Number(getDescriptionFieldValue(description, "Revision rounds used") || 0);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+function getIncludedRevisionRounds(request) {
+  const benefits = parseRequestBenefitSnapshot(request?.description);
+  const policy = String(benefits.revisionPolicy || "").toLowerCase();
+  if (/\bunlimited\b/.test(policy)) return 99;
+  const fromPolicy = policy.match(/(\d+)\s*(round|revision)/i);
+  if (fromPolicy) return Math.max(1, Number(fromPolicy[1]) || 1);
+
+  const planCode = String(
+    state.subscriptionSnapshot?.plan_code
+    || state.subscriptionSnapshot?.subscription?.plan_code
+    || benefits.subscriptionPlan
+    || "",
+  ).toLowerCase();
+  if (planCode === "pro" || planCode === "business") return 3;
+  if (planCode === "studio") return 2;
+  return 1;
+}
+
+function canShowRevisionPanel(request) {
+  if (!request || request.category !== "mixing") return false;
+  if (["cancelled", "pending_payment", "pending_approval"].includes(request.status)) return false;
+  // Show after work has deliverables or is completed / in active revision
+  const hasDeliverables = Array.isArray(request.deliverable_paths)
+    && request.deliverable_paths.filter(Boolean).length > 0;
+  return request.status === "completed"
+    || request.status === "active"
+    || request.status === "resubmitted"
+    || hasDeliverables;
+}
+
+function buildRevisionRequestPanel(request) {
+  const panel = document.createElement("div");
+  panel.className = "revision-request-panel";
+  panel.id = `revision-request-${request.id}`;
+  panel.style.cssText = "margin-top:0.9rem;padding:1rem 1.05rem;border-radius:14px;background:rgba(88,208,255,0.06);border:1px solid rgba(88,208,255,0.2);display:flex;flex-direction:column;gap:0.75rem;";
+
+  const used = getRevisionRoundsUsed(request.description);
+  const included = getIncludedRevisionRounds(request);
+  const remaining = Math.max(0, included - used);
+  const overAllowance = used >= included;
+  const pending = ["active", "resubmitted", "correction_in_progress"].includes(request.status)
+    && used > 0
+    && getDescriptionFieldValue(request.description, "Latest revision notes");
+
+  const title = document.createElement("div");
+  title.innerHTML = pending
+    ? `<strong style="font-size:0.92rem;color:var(--text);">Revision in progress</strong>
+       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">We have your notes. Status is open again so the studio can revise. Rounds used: <strong style="color:#e2e8f0;">${used}</strong> of ${included === 99 ? "unlimited" : included} included.</p>`
+    : `<strong style="font-size:0.92rem;color:var(--text);">Need a change?</strong>
+       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">Request a revision in one step. Included rounds left: <strong style="color:#e2e8f0;">${remaining === 99 || included === 99 ? "unlimited" : remaining}</strong> (${used} used of ${included === 99 ? "∞" : included}).</p>`;
+  panel.appendChild(title);
+
+  if (pending) {
+    const lastNotes = getDescriptionFieldValue(request.description, "Latest revision notes");
+    if (lastNotes) {
+      const noteBox = document.createElement("p");
+      noteBox.style.cssText = "margin:0;font-size:0.84rem;color:#c8efff;line-height:1.5;padding:0.65rem 0.75rem;border-radius:10px;background:rgba(0,0,0,0.22);";
+      noteBox.textContent = `Your notes: ${lastNotes}`;
+      panel.appendChild(noteBox);
+    }
+    return panel;
+  }
+
+  if (overAllowance) {
+    const warn = document.createElement("p");
+    warn.style.cssText = "margin:0;font-size:0.82rem;color:#fde68a;line-height:1.45;";
+    warn.textContent = "You have used your included revision rounds. You can still send notes — we will reply with a short paid quote before more work, unless we waive it.";
+    panel.appendChild(warn);
+  }
+
+  const label = document.createElement("label");
+  label.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;";
+  label.innerHTML = `What should we change?
+    <textarea rows="3" maxlength="2000" placeholder="Example: vocal a bit quieter in the chorus, more low-end on kick, match the reference more from 0:45…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+  const textarea = label.querySelector("textarea");
+  panel.appendChild(label);
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = overAllowance ? "Request paid revision quote" : "Request revision";
+  btn.style.cssText = "min-height:36px;padding:0.45rem 1.05rem;border-radius:999px;border:1px solid rgba(88,208,255,0.4);background:rgba(88,208,255,0.14);color:#c8efff;font-weight:700;font-size:0.84rem;cursor:pointer;";
+  const status = document.createElement("span");
+  status.style.cssText = "font-size:0.78rem;color:var(--muted);";
+  actions.append(btn, status);
+  panel.appendChild(actions);
+
+  btn.addEventListener("click", async () => {
+    const notes = String(textarea?.value || "").trim();
+    if (notes.length < 8) {
+      status.style.color = "#f87171";
+      status.textContent = "Add a short note (at least a few words) so we know what to change.";
+      textarea?.focus();
+      return;
+    }
+    btn.disabled = true;
+    const idle = btn.textContent;
+    btn.textContent = "Sending…";
+    status.style.color = "var(--muted)";
+    status.textContent = "Opening your request for revision…";
+
+    try {
+      await submitMixingRevisionRequest(request, notes, { used, included, overAllowance });
+      status.style.color = "#6ee7b7";
+      status.textContent = "Revision requested. Your request is open again — we’ll work from your notes.";
+      await loadRequests();
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = idle;
+      status.style.color = "#f87171";
+      status.textContent = err?.message || "Could not send revision request. Try again or email hello@maxcren.com.";
+    }
+  });
+
+  return panel;
+}
+
+async function submitMixingRevisionRequest(request, notes, meta = {}) {
+  if (!state.currentUser?.id || !request?.id) {
+    throw new Error("Sign in again to request a revision.");
+  }
+
+  const used = Number(meta.used || 0);
+  const nextUsed = used + 1;
+  const included = Number(meta.included || 1);
+  const overAllowance = Boolean(meta.overAllowance) || nextUsed > included;
+  const stamp = new Date().toISOString();
+
+  const nextDescription = upsertDescriptionFields(request.description || "", {
+    "Revision rounds used": String(nextUsed),
+    "Latest revision requested at": stamp,
+    "Latest revision notes": notes.slice(0, 2000),
+    "Revision over allowance": overAllowance ? "Yes" : "No",
+  });
+
+  // Reopen for studio work (keeps deliverables; admin sees active + notes)
+  const { data, error } = await supabase
+    .from("service_requests")
+    .update({
+      status: "active",
+      description: nextDescription,
+      updated_at: stamp,
+    })
+    .eq("id", request.id)
+    .eq("user_id", state.currentUser.id)
+    .select("id, status, description, updated_at")
+    .maybeSingle();
+
+  if (error) throw new Error(error.message || "Unable to update request.");
+  if (!data?.id) throw new Error("Request not found or you do not own it.");
+
+  // Surface in admin notification center (feedback channel)
+  try {
+    if (window.MaxcrenFeedback?.submitFeedback) {
+      await window.MaxcrenFeedback.submitFeedback({
+        kind: "idea",
+        source: "Dashboard revision request",
+        page: "/dashboard",
+        message: [
+          `REVISION REQUEST for service request #${request.id}`,
+          `Title: ${request.title || ""}`,
+          `Round: ${nextUsed} of ${included === 99 ? "unlimited" : included}${overAllowance ? " (over included allowance — quote if needed)" : ""}`,
+          `Notes: ${notes}`,
+        ].join("\n"),
+        reportContext: {
+          revision_request: true,
+          request_id: request.id,
+          revision_round: nextUsed,
+          over_allowance: overAllowance,
+        },
+      });
+    }
+  } catch (notifyErr) {
+    console.warn("Revision admin notify failed (request still updated):", notifyErr?.message || notifyErr);
+  }
+
+  return data;
 }
 
 function escapeTrackerText(text) {
