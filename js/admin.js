@@ -653,7 +653,7 @@ async function resolvePreviewSubmission(payload = {}) {
 }
 
 /** Upload the 30s file only — does NOT email the client. */
-async function uploadDeliveredPreview(previewSubmissionId, file, button, { startSeconds = 0 } = {}) {
+async function uploadDeliveredPreview(previewSubmissionId, file, button, { startSeconds = 0, sourceIsFullTrack = null } = {}) {
   if (!previewSubmissionId || !file) throw new Error("Missing preview submission or file.");
   const idle = button?.textContent || "Upload 30s preview";
   if (button) {
@@ -670,14 +670,26 @@ async function uploadDeliveredPreview(previewSubmissionId, file, button, { start
     });
     if (upErr) throw upErr;
     const start = Math.max(0, Number(startSeconds) || 0);
+    const patch = {
+      preview_path: path,
+      status: "processing",
+      preview_start_seconds: start,
+    };
+    if (sourceIsFullTrack === true || sourceIsFullTrack === false) {
+      patch.source_is_full_track = sourceIsFullTrack;
+    }
     // "processing" = file ready on the client link, but ready-email not sent yet
     const { error: rowErr } = await supabase
       .from("preview_submissions")
-      .update({ preview_path: path, status: "processing", preview_start_seconds: start })
+      .update(patch)
       .eq("id", previewSubmissionId);
     if (rowErr) throw rowErr;
 
-    setFeedback("Preview uploaded. Client link works now — set the best 30s start if needed, then “Email client”.");
+    setFeedback(
+      sourceIsFullTrack === true
+        ? "Preview uploaded as full song — client can unlock master in one click after you email them."
+        : "Preview uploaded. Confirm full vs partial song below, set the 30s start if needed, then “Email client”.",
+    );
     return path;
   } finally {
     if (button) {
@@ -695,6 +707,17 @@ async function savePreviewClipStart(previewSubmissionId, startSeconds) {
     .eq("id", previewSubmissionId);
   if (error) throw error;
   return start;
+}
+
+/** Admin marks whether the client's uploaded source was a full song (enables one-click unlock). */
+async function savePreviewSourceFullTrack(previewSubmissionId, isFull) {
+  if (!previewSubmissionId) throw new Error("Missing preview submission id.");
+  const { error } = await supabase
+    .from("preview_submissions")
+    .update({ source_is_full_track: Boolean(isFull) })
+    .eq("id", previewSubmissionId);
+  if (error) throw error;
+  return Boolean(isFull);
 }
 
 /** Map free-preview rows into the Manage Requests table shape */
@@ -974,7 +997,7 @@ function showNotificationDetails(item) {
 
   const freePreviewActions = freePreview
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
-        <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the mastered file. 2) Optionally pick where the client’s 30s window starts. 3) Listen, then email the client when ready.</p>
+        <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the mastered 30s file. 2) Mark whether the <strong style="color:#e2e8f0;">source they sent was a full song</strong> (enables one-click unlock). 3) Set the 30s window. 4) Email the client.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download client track</button>
           <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload preview audio</button>
@@ -982,6 +1005,21 @@ function showNotificationDetails(item) {
           ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client link</a>` : ""}
           <input type="file" id="notif-preview-file" accept="audio/*" hidden>
         </div>
+        <fieldset id="notif-full-track-fieldset" style="margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;">
+          <legend style="font-size:0.78rem;color:#fbbf24;font-weight:700;padding:0 4px;">Source song length</legend>
+          <p style="margin:0 0 8px;font-size:0.76rem;color:#94a3b8;line-height:1.4;">Listen to what they uploaded. If it is the <strong style="color:#e2e8f0;">entire song</strong>, mark Full — the client unlocks the master with one button (no checkbox). If it is a short demo/snippet, mark Partial.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+            <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
+              <input type="radio" name="notif-source-full" id="notif-source-full-yes" value="yes">
+              <span><strong style="color:#6ee7b7;">Full song</strong> — one-click unlock</span>
+            </label>
+            <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
+              <input type="radio" name="notif-source-full" id="notif-source-full-no" value="no">
+              <span><strong style="color:#fbbf24;">Partial / demo</strong> — client must reconfirm</span>
+            </label>
+            <button type="button" id="notif-save-full-track" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save full/partial</button>
+          </div>
+        </fieldset>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
           <label style="font-size:0.78rem;color:#94a3b8;display:flex;align-items:center;gap:6px;">
             Best 30s starts at
@@ -1138,6 +1176,15 @@ function showNotificationDetails(item) {
     const clientLinkEl = box.querySelector("#notif-client-link");
     const clipStartInput = box.querySelector("#notif-clip-start");
     const saveClipBtn = box.querySelector("#notif-save-clip-start");
+    const fullYes = box.querySelector("#notif-source-full-yes");
+    const fullNo = box.querySelector("#notif-source-full-no");
+    const saveFullBtn = box.querySelector("#notif-save-full-track");
+
+    function readFullTrackChoice() {
+      if (fullYes?.checked) return true;
+      if (fullNo?.checked) return false;
+      return null;
+    }
 
     const applyResolvedRow = (row) => {
       if (!row) return;
@@ -1147,20 +1194,38 @@ function showNotificationDetails(item) {
       p.preview_path = row.preview_path || "";
       p.status = row.status || p.status;
       p.email = row.email || p.email;
+      p.source_is_full_track = row.source_is_full_track;
       if (clientLinkEl && row.access_token) {
         clientLinkEl.href = `/free-preview?t=${encodeURIComponent(row.access_token)}`;
       }
+      if (clipStartInput && row.preview_start_seconds != null) {
+        clipStartInput.value = String(Number(row.preview_start_seconds) || 0);
+      }
+      if (fullYes && fullNo) {
+        if (row.source_is_full_track === true) {
+          fullYes.checked = true;
+          fullNo.checked = false;
+        } else if (row.source_is_full_track === false) {
+          fullYes.checked = false;
+          fullNo.checked = true;
+        }
+      }
       if (previewStatus) {
         const hasFile = Boolean(row.preview_path);
+        const fullLabel = row.source_is_full_track === true
+          ? "Source: full song (one-click unlock)."
+          : row.source_is_full_track === false
+            ? "Source: partial/demo (client must reconfirm)."
+            : "Source length not set yet.";
         if (row.status === "delivered" && hasFile) {
           previewStatus.style.color = "#34d399";
-          previewStatus.textContent = "Delivered — ready email already marked sent / completed.";
+          previewStatus.textContent = `Delivered — ready email sent. ${fullLabel}`;
         } else if (hasFile) {
           previewStatus.style.color = "#fbbf24";
-          previewStatus.textContent = "Preview file on the client link. Email not sent yet — click “Email client” to confirm.";
+          previewStatus.textContent = `Preview file ready. ${fullLabel} Email not sent yet.`;
         } else {
           previewStatus.style.color = "#64748b";
-          previewStatus.textContent = "No preview file yet. Upload a 30s file first.";
+          previewStatus.textContent = `No preview file yet. ${fullLabel}`;
         }
       }
       if (emailBtn) {
@@ -1200,15 +1265,24 @@ function showNotificationDetails(item) {
         if (!row?.id) throw new Error("Could not find the free preview submission row for this notification.");
         applyResolvedRow(row);
         const startSeconds = Number(clipStartInput?.value || 0) || 0;
-        const path = await uploadDeliveredPreview(row.id, file, uploadBtn, { startSeconds });
+        const sourceIsFullTrack = readFullTrackChoice();
+        const path = await uploadDeliveredPreview(row.id, file, uploadBtn, {
+          startSeconds,
+          sourceIsFullTrack,
+        });
         p.preview_path = path;
         p.status = "processing";
         p.preview_start_seconds = startSeconds;
-        applyResolvedRow({ ...row, preview_path: path, status: "processing", preview_start_seconds: startSeconds });
-        if (previewStatus) {
-          previewStatus.style.color = "#34d399";
-          previewStatus.textContent = `Uploaded (window from ${startSeconds}s). Listen, adjust clip start if needed, then email.`;
+        if (sourceIsFullTrack === true || sourceIsFullTrack === false) {
+          p.source_is_full_track = sourceIsFullTrack;
         }
+        applyResolvedRow({
+          ...row,
+          preview_path: path,
+          status: "processing",
+          preview_start_seconds: startSeconds,
+          source_is_full_track: p.source_is_full_track ?? row.source_is_full_track,
+        });
       } catch (error) {
         if (previewStatus) {
           previewStatus.style.color = "#f87171";
@@ -1240,6 +1314,31 @@ function showNotificationDetails(item) {
       }
     });
 
+    saveFullBtn?.addEventListener("click", async () => {
+      try {
+        const row = await resolvePreviewSubmission(p);
+        if (!row?.id) throw new Error("Could not find the free preview submission row.");
+        const choice = readFullTrackChoice();
+        if (choice === null) {
+          throw new Error("Select Full song or Partial / demo first.");
+        }
+        await savePreviewSourceFullTrack(row.id, choice);
+        p.source_is_full_track = choice;
+        applyResolvedRow({ ...row, source_is_full_track: choice });
+        setFeedback(
+          choice
+            ? "Marked as full song — client can unlock master with one click."
+            : "Marked as partial/demo — client must reconfirm before paying.",
+        );
+      } catch (error) {
+        if (previewStatus) {
+          previewStatus.style.color = "#f87171";
+          previewStatus.textContent = error.message || "Could not save full/partial.";
+        }
+        setFeedback(error.message || "Could not save full/partial.", { isError: true });
+      }
+    });
+
     emailBtn?.addEventListener("click", async () => {
       try {
         const row = await resolvePreviewSubmission(p);
@@ -1247,9 +1346,28 @@ function showNotificationDetails(item) {
         if (!row?.id) throw new Error("Could not find the free preview submission row.");
         if (!row.preview_path) throw new Error("Upload a 30s preview first, then email the client.");
 
+        // Persist full/partial choice before emailing if admin selected one
+        const choice = readFullTrackChoice();
+        if (choice === true || choice === false) {
+          await savePreviewSourceFullTrack(row.id, choice);
+          row.source_is_full_track = choice;
+          p.source_is_full_track = choice;
+        }
+        if (row.source_is_full_track !== true && row.source_is_full_track !== false) {
+          const proceed = window.confirm(
+            "You have not marked whether the source is a full song or a partial clip.\n\nOK = email anyway (client must check the box themselves)\nCancel = go mark Full/Partial first",
+          );
+          if (!proceed) return;
+        }
+
         const to = String(row.email || p.email || "").trim() || "the client";
+        const fullNote = row.source_is_full_track === true
+          ? "\n\nSource marked FULL — client can unlock master in one click."
+          : row.source_is_full_track === false
+            ? "\n\nSource marked PARTIAL — client must reconfirm before paying."
+            : "";
         const ok = window.confirm(
-          `Send the “preview is ready” email to ${to}?\n\nThey will get their listen link. Only send when the audio sounds right.`
+          `Send the “preview is ready” email to ${to}?${fullNote}\n\nThey will get their listen link. Only send when the audio sounds right.`
         );
         if (!ok) return;
 

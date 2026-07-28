@@ -186,7 +186,23 @@
 
       const startSec = Math.max(0, Number(row.preview_start_seconds) || 0);
       const shortSource = row.track_duration_seconds != null && Number(row.track_duration_seconds) > 0 && Number(row.track_duration_seconds) <= PREVIEW_WINDOW + 2;
-      const alreadyFullAttested = row.source_is_full_track === true;
+      // Admin marks full song when delivering; client can unlock in one click
+      const studioConfirmedFull = row.source_is_full_track === true;
+      const studioMarkedPartial = row.source_is_full_track === false;
+
+      const attestBlock = studioConfirmedFull
+        ? `<p class="ok-msg" style="margin:0 0 0.85rem;text-align:left;">Studio confirmed your upload is a <strong>full song</strong>. Press unlock — no extra checkbox.</p>`
+        : studioMarkedPartial
+          ? `<div class="warn-box">Our studio marked the file you sent as a <strong>partial clip / demo</strong>, not a full song. Unlock only if that is wrong; otherwise start Mix + Master with the complete track.</div>
+          <label>
+            <input type="checkbox" id="full-track-attest">
+            <span>I still confirm this was my <strong>full song</strong> and want to pay for the complete master of that file.</span>
+          </label>`
+          : `${shortSource ? `<div class="warn-box">Protect yourself: only pay if the file you sent is the <strong>entire song</strong>, not a short demo clip.</div>` : ""}
+          <label>
+            <input type="checkbox" id="full-track-attest">
+            <span>I confirm I uploaded my <strong>full song</strong> for this free preview (not just a 30s snippet). I understand payment is for mastering that complete track.</span>
+          </label>`;
 
       card.innerHTML = logo + `<div class="status-ready">
         <h1>${readyTitle}</h1>
@@ -196,11 +212,7 @@
         <div class="cta-box">
           <p style="font-weight:700;color:#fff;margin-bottom:0.4rem;">Love it? Unlock the full master here.</p>
           <p style="margin-bottom:0.65rem;">Pay once and we deliver the complete mastered file to your dashboard. No re-upload if this is already your full song.</p>
-          ${shortSource || !alreadyFullAttested ? `<div class="warn-box">Protect yourself: only pay if the file you sent for free preview is the <strong>entire song</strong>, not a short demo clip. Masters are priced for a full track.</div>` : ""}
-          <label>
-            <input type="checkbox" id="full-track-attest" ${alreadyFullAttested ? "checked" : ""}>
-            <span>I confirm I uploaded my <strong>full song</strong> for this free preview (not just a 30s snippet). I understand payment is for mastering that complete track.</span>
-          </label>
+          ${attestBlock}
           <div class="btn-row">
             <button type="button" class="btn" id="buy-master" data-plan="Master Only">Unlock full master — $49</button>
           </div>
@@ -294,10 +306,15 @@
       }
 
       async function startCheckout(plan) {
-        if (!attestEl?.checked) {
+        // Studio already confirmed full → one click. Otherwise client checkbox required.
+        const allowedByStudio = studioConfirmedFull;
+        const allowedByClient = Boolean(attestEl?.checked);
+        if (!allowedByStudio && !allowedByClient) {
           if (checkoutStatus) {
             checkoutStatus.style.color = "#f87171";
-            checkoutStatus.textContent = "Check the full-song confirmation before paying. This protects you if only a partial clip was uploaded.";
+            checkoutStatus.textContent = studioMarkedPartial
+              ? "This source was marked as a partial clip. Check the box only if that is wrong, or start Mix + Master with the full song."
+              : "Check the full-song confirmation before paying. This protects you if only a partial clip was uploaded.";
           }
           return;
         }
@@ -309,11 +326,10 @@
         }
 
         try {
-          // Persist attestation
-          await sb.from("preview_submissions").update({
-            source_is_full_track: true,
-            user_id: user.id,
-          }).eq("id", row.id);
+          // Keep studio full-track flag; only set true if client attested
+          const patch = { user_id: user.id };
+          if (allowedByClient || allowedByStudio) patch.source_is_full_track = true;
+          await sb.from("preview_submissions").update(patch).eq("id", row.id);
 
           const title = firstName
             ? `Full master from free preview (${firstName})`
