@@ -263,6 +263,42 @@
     });
   }
 
+  function readImageAsDataUrl(file, maxDim = 1280, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      if (!file || !String(file.type || "").startsWith("image/")) {
+        reject(new Error("Only image files are supported."));
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        reject(new Error("Image must be under 8 MB."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(String(reader.result || ""));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => reject(new Error("Could not decode image."));
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function submitFeedback(payload = {}) {
     const config = getSupabaseConfig();
     if (!config.url || !config.anonKey) {
@@ -280,6 +316,16 @@
 
     if (isRateLimited()) {
       throw new Error("You've sent several feedback messages in a short time. Please wait a moment before sending more.");
+    }
+
+    const imageFiles = Array.isArray(payload.images)
+      ? payload.images.filter(Boolean).slice(0, 2)
+      : [];
+    const imageDataUrls = [];
+    for (const file of imageFiles) {
+      // eslint-disable-next-line no-await-in-loop
+      const dataUrl = await readImageAsDataUrl(file);
+      if (dataUrl && dataUrl.length < 900_000) imageDataUrls.push(dataUrl);
     }
 
     let pathTrail = "";
@@ -346,6 +392,7 @@
       report_context: {
         ...autoContext,
         ...(payload.reportContext && typeof payload.reportContext === "object" ? payload.reportContext : {}),
+        ...(imageDataUrls.length ? { images: imageDataUrls, image_count: imageDataUrls.length } : {}),
       },
       browser_language: String(payload.browserLanguage || navigator.language || "").trim(),
       user_agent: String(payload.userAgent || navigator.userAgent || "").trim(),
@@ -407,6 +454,7 @@
     ensureStyles,
     initKindPickers,
     submitFeedback,
+    readImageAsDataUrl,
     getShortcutLabel,
   };
 

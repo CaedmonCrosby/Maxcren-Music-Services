@@ -19,7 +19,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Webhook } from "https://esm.sh/svix@1.37.0";
-import { resolveFromEmail } from "../_shared/from-email.ts";
+import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -27,7 +27,7 @@ const webhookSecret = Deno.env.get("RESEND_WEBHOOK_SECRET") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
-const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 

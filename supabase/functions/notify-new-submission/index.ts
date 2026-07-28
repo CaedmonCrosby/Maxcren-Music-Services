@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resolveFromEmail } from "../_shared/from-email.ts";
+import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
 
 interface NewSubmissionPayload {
   request_id: number;
@@ -11,7 +11,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "admin@maxcren.com";
 const copyrightNotificationEmail = Deno.env.get("COPYRIGHT_NOTIFICATION_EMAIL") || "";
-const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
 const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const corsHeaders = {
@@ -136,15 +136,27 @@ Deno.serve(async (request: Request) => {
       return new Response("Method not allowed", { status: 405, headers: corsHeaders });
     }
 
-    // Internal-only endpoint: require the service-role key as the bearer token.
-    // The anon key is intentionally public, so CORS alone is insufficient.
+    // Allow service-role (internal) OR the owning signed-in user.
     const authHeader = request.headers.get("Authorization") || "";
     const bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
-    if (!bearerToken || bearerToken !== serviceRoleKey) {
+    if (!bearerToken) {
       return new Response(JSON.stringify({ error: "Unauthorized." }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const isServiceRole = bearerToken === serviceRoleKey;
+    let callerUserId = "";
+    if (!isServiceRole) {
+      const { data: userData, error: userErr } = await admin.auth.getUser(bearerToken);
+      if (userErr || !userData?.user?.id) {
+        return new Response(JSON.stringify({ error: "Unauthorized." }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      callerUserId = userData.user.id;
     }
 
     const payload = (await request.json()) as NewSubmissionPayload;
@@ -164,6 +176,13 @@ Deno.serve(async (request: Request) => {
     if (requestError || !requestRow) {
       return new Response(JSON.stringify({ error: requestError?.message || "Request not found" }), {
         status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!isServiceRole && String(requestRow.user_id) !== String(callerUserId)) {
+      return new Response(JSON.stringify({ error: "Forbidden." }), {
+        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

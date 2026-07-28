@@ -178,6 +178,10 @@
       <textarea name="message" placeholder="Tell us what happened or what you want improved." required></textarea>
       <div class="footer-feedback-row">
         <div class="footer-feedback-hint">Choose issue for something broken and idea for a feature or improvement.</div>
+        <label style="display:block;font-size:0.8rem;color:var(--text-soft,#9aa);margin:0.35rem 0 0.5rem;">
+          Optional screenshot (max 2 images)
+          <input type="file" name="feedback-images" accept="image/*" multiple style="display:block;margin-top:0.35rem;font-size:0.8rem;">
+        </label>
         <button type="submit" class="footer-feedback-submit">
           <span>Send feedback</span>
           <span class="footer-feedback-keys">${submitShortcutLabel}</span>
@@ -190,6 +194,7 @@
   const form = modal.querySelector("#footer-feedback-form");
   const textarea = form ? form.querySelector("textarea[name='message']") : null;
   const submitButton = form ? form.querySelector("button[type='submit']") : null;
+  const imageInput = form ? form.querySelector("input[name='feedback-images']") : null;
   const hint = modal.querySelector(".footer-feedback-hint");
   const status = modal.querySelector(".footer-feedback-status");
 
@@ -257,14 +262,17 @@
 
     try {
       const formData = new FormData(form);
+      const images = imageInput?.files ? Array.from(imageInput.files).slice(0, 2) : [];
       await window.MaxcrenFeedback.submitFeedback({
         kind: formData.get("kind"),
         message,
         source: document.title || "Footer feedback",
         page: window.location.pathname,
+        images,
       });
 
       textarea.value = "";
+      if (imageInput) imageInput.value = "";
       const kindField = form.querySelector('input[name="kind"]');
       if (kindField) {
         kindField.value = "issue";

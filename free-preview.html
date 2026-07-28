@@ -48,6 +48,7 @@
     const card = document.getElementById("card");
     const logo = card.querySelector(".logo").outerHTML;
     const PREVIEW_WINDOW = 30;
+    const LOAD_TIMEOUT_MS = 20000;
 
     function escapeHtml(value) {
       return String(value || "")
@@ -56,6 +57,18 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
+    }
+
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          window.setTimeout(
+            () => reject(new Error(label || "Request timed out. Please refresh and try again.")),
+            ms,
+          );
+        }),
+      ]);
     }
 
     function mimeFromPath(path) {
@@ -85,12 +98,19 @@
     }
 
     try {
-      const { createClient } = window.supabase;
+      const { createClient } = window.supabase || {};
       const config = window.__SUPABASE_CONFIG__ || {};
-      if (!config.url || !config.anonKey) throw new Error("Missing Supabase config");
+      if (!createClient || !config.url || !config.anonKey) {
+        throw new Error("Missing Supabase config. Hard-refresh the page or try again later.");
+      }
       const sb = createClient(config.url, config.anonKey);
 
-      const { data, error } = await sb.rpc("get_preview_by_token", { p_token: token });
+      const rpcResult = await withTimeout(
+        sb.rpc("get_preview_by_token", { p_token: token }),
+        LOAD_TIMEOUT_MS,
+        "Preview lookup timed out. Check your connection and refresh.",
+      );
+      const { data, error } = rpcResult || {};
       const rows = Array.isArray(data) ? data : (data ? [data] : []);
       if (error || !rows.length) {
         card.innerHTML = logo + `<div class="status-pending"><h1>Preview not found</h1><p>Your link may have expired or the preview hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
@@ -150,9 +170,12 @@
       const { data: publicData } = sb.storage.from("previews").getPublicUrl(objectPath);
       previewUrl = publicData?.publicUrl || "";
       try {
-        const { data: signedData, error: signedErr } = await sb.storage
-          .from("previews")
-          .createSignedUrl(objectPath, 3600);
+        const signedResult = await withTimeout(
+          sb.storage.from("previews").createSignedUrl(objectPath, 3600),
+          12000,
+          "Audio link timed out",
+        );
+        const { data: signedData, error: signedErr } = signedResult || {};
         if (!signedErr && signedData?.signedUrl) previewUrl = signedData.signedUrl;
       } catch (_) {}
 
@@ -355,4 +378,22 @@
         }
       }
 
-      document.getElementById("buy-master")?.addEventListener("click", () => startCh
+      document.getElementById("buy-master")?.addEventListener("click", () => startCheckout("Master Only"));
+
+      if (preferredPlan === "Mix and Master" && params.get("checkout") === "1") {
+        attestEl?.focus();
+      }
+    } catch (e) {
+      console.error(e);
+      const msg = e && e.message ? String(e.message) : "Something went wrong loading your preview.";
+      card.innerHTML = logo + `<div class="status-pending"><h1>Could not load preview</h1>
+        <p class="error-msg">${escapeHtml(msg)}</p>
+        <p style="margin-top:1rem;color:var(--muted);">Try refreshing. If this keeps happening, email
+        <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p>
+        <p style="margin-top:1rem;"><a class="btn" href="javascript:location.reload()">Refresh</a>
+        <a class="btn btn-secondary" href="/" style="margin-left:0.5rem;">Home</a></p></div>`;
+    }
+  })();
+  </script>
+</body>
+</html>

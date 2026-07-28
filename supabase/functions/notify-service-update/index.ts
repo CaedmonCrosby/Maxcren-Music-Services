@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resolveFromEmail } from "../_shared/from-email.ts";
+import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
 
 interface NotifyPayload {
   request_id: number;
@@ -15,7 +15,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const notifyWebhookUrl = Deno.env.get("NOTIFY_WEBHOOK_URL") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
-const siteUrl = (Deno.env.get("SITE_URL") || "https://maxcren.com").replace(/\/$/, "");
+const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
 const brandedImageUrl = `${siteUrl}/og-image-rect.png`;
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
@@ -162,9 +162,10 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
           <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">After you download your masters, leave a short review and a 0–10 score on your dashboard — about a minute, and it helps us stay sharp.</p>
           <a href="${escapeHtml(dashboardUrl)}?review=1#delivery-review" style="display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,0.1);color:#e2e8f0;text-decoration:none;font-size:0.88rem;font-weight:600;">Leave a review →</a>
         </div>
-        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:14px 16px;border-radius:14px;margin:12px 0;">
-          <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">If this release turned out how you hoped&nbsp;&mdash;</p>
-          <p style="margin:0;color:#94a3b8;font-size:0.9rem;">A quick mention to another artist is the best support you can give us. Word of mouth from someone who&rsquo;s been through the process is worth more than any ad.</p>
+        <div style="background:rgba(124,106,255,0.12);border:1px solid rgba(124,106,255,0.28);padding:14px 16px;border-radius:14px;margin:12px 0;">
+          <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">Know another artist finishing a release?</p>
+          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">Share Maxcren with them. You earn credit on their first paid service — and they get a studio that actually listens. Only send it to people you would genuinely recommend us to.</p>
+          <a href="${escapeHtml(dashboardUrl.replace(/#.*$/, "").replace(/\/dashboard.*/, "/account-settings"))}#referrals" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#7c6aff;color:#ffffff;text-decoration:none;font-size:0.88rem;font-weight:700;">Get your referral link →</a>
         </div>
       `;
     case "technical":

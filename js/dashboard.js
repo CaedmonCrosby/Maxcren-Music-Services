@@ -1735,12 +1735,14 @@ async function openAttachment(path, button) {
   }
 
   try {
-    // Optional showcase opt-in when downloading completed master files
+    // Optional showcase opt-in when downloading completed master files (deliverables or uploads)
     const related = (state.requests || []).find((r) => {
-      const paths = Array.isArray(r.attachment_paths) ? r.attachment_paths : [];
-      return r.status === "completed" && paths.includes(path);
+      if (r.status !== "completed") return false;
+      const uploads = Array.isArray(r.attachment_paths) ? r.attachment_paths.filter(Boolean) : [];
+      const delivers = Array.isArray(r.deliverable_paths) ? r.deliverable_paths.filter(Boolean) : [];
+      return uploads.includes(path) || delivers.includes(path);
     });
-    if (related && related.showcase_opted == null) {
+    if (related && related.category === "mixing" && related.showcase_opted == null) {
       const allow = window.confirm(
         "Optional: allow Maxcren to use an anonymized before/after clip of this release in public demos? Click OK to allow, Cancel to decline. You can change this later on the request card."
       );
@@ -1913,8 +1915,9 @@ async function handleTicketSubmit(event) {
       }
     }
 
+    let createdRequest = null;
     try {
-      await createServiceRequest({
+      createdRequest = await createServiceRequest({
         title,
         category,
         description,
@@ -1933,11 +1936,29 @@ async function handleTicketSubmit(event) {
       throw new Error(error.message || "Unable to create request record.");
     }
 
+    // Only notify when the client opted in (and the function respects request + profile flags).
+    const newRequestId = createdRequest?.id || createdRequest?.request?.id;
+    if (newRequestId && notifyByEmail) {
+      try {
+        const { error: notifyError } = await supabase.functions.invoke("notify-new-submission", {
+          body: { request_id: newRequestId },
+        });
+        if (notifyError) console.warn("notify-new-submission failed:", notifyError);
+      } catch (notifyErr) {
+        console.warn("notify-new-submission failed:", notifyErr);
+      }
+    }
+
     elements.ticketForm.reset();
     if (elements.ticketNotifyByEmail) {
       elements.ticketNotifyByEmail.checked = state.requestNotifyByEmailDefault;
     }
-    setFeedback(elements.ticketFeedback, "Request submitted. Your history and status summary have been updated.");
+    setFeedback(
+      elements.ticketFeedback,
+      notifyByEmail
+        ? "Request submitted. Email confirmation will be sent if your account allows email alerts."
+        : "Request submitted (portal only — no email confirmation, as selected).",
+    );
     await loadRequests();
   } catch (error) {
     setFeedback(elements.ticketFeedback, error.message || "Unable to submit request.", true);
@@ -2407,13 +2428,47 @@ async function init() {
   syncShortcutHints();
   bindEvents();
 
-  const session = await requireAuth("/auth");
+  // Never leave the dashboard stuck on an invisible/pending shell
+  const revealShell = () => {
+    document.body.classList.remove("dashboard-auth-pending");
+    document.body.classList.add("dashboard-auth-ready");
+    document.querySelector(".page-shell")?.classList.add("auth-visible");
+  };
+  const safetyReveal = window.setTimeout(() => {
+    if (document.body.classList.contains("dashboard-auth-pending")) {
+      revealShell();
+      setFeedback(
+        elements.historyFeedback,
+        "Dashboard is taking longer than expected. Try a hard refresh if requests do not appear.",
+        true,
+      );
+    }
+  }, 12000);
+
+  let session = null;
+  try {
+    session = await Promise.race([
+      requireAuth("/auth"),
+      new Promise((_, reject) => {
+        window.setTimeout(() => reject(new Error("Auth check timed out")), 10000);
+      }),
+    ]);
+  } catch (authErr) {
+    window.clearTimeout(safetyReveal);
+    revealShell();
+    setFeedback(
+      elements.historyFeedback,
+      authErr?.message || "Unable to verify your session. Sign in again if the page looks empty.",
+      true,
+    );
+    return;
+  }
+
+  window.clearTimeout(safetyReveal);
   if (!session) return;
 
-  // Reveal main content only after auth is confirmed (no timed fallback)
-  document.body.classList.remove("dashboard-auth-pending");
-  document.body.classList.add("dashboard-auth-ready");
-  document.querySelector(".page-shell")?.classList.add("auth-visible");
+  // Reveal main content only after auth is confirmed
+  revealShell();
   state.currentUser = session.user;
 
   // Link any guest submissions that used this verified email

@@ -876,12 +876,15 @@ function showNotificationDetails(item) {
 
   // Merge extra report_context only for real error/feedback reports (not mail / free preview)
   if (!freePreview && !inboundEmail && rc && typeof rc === "object") {
-    const knownKeys = new Set(["user_email"]);
+    const knownKeys = new Set(["user_email", "images", "image_count"]);
     Object.entries(rc).forEach(([k, v]) => {
       if (!knownKeys.has(k) && v !== undefined && v !== null && String(v).trim() !== "") {
         ctx[`rc.${k}`] = typeof v === "object" ? JSON.stringify(v, null, 2) : String(v);
       }
     });
+    if (Array.isArray(rc.images) && rc.images.length) {
+      ctx["Screenshot count"] = String(rc.images.length);
+    }
   }
 
   const rows = Object.entries(ctx).filter(([, v]) => v !== "—" && v !== null && String(v).trim() !== "");
@@ -957,6 +960,18 @@ function showNotificationDetails(item) {
     })()
     : "";
 
+  const feedbackImages = (!freePreview && !inboundEmail && Array.isArray(rc.images))
+    ? rc.images.filter((src) => typeof src === "string" && src.startsWith("data:image/")).slice(0, 4)
+    : [];
+  const feedbackImagesPanel = feedbackImages.length
+    ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
+        <label style="display:block;font-size:0.78rem;color:#f87171;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 8px;">Screenshots</label>
+        <div style="display:grid;gap:10px;">
+          ${feedbackImages.map((src, i) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="Feedback screenshot ${i + 1}" style="max-width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.12);"></a>`).join("")}
+        </div>
+      </div>`
+    : "";
+
   const freePreviewActions = freePreview
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
         <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the mastered file. 2) Optionally pick where the client’s 30s window starts. 3) Listen, then email the client when ready.</p>
@@ -995,6 +1010,7 @@ function showNotificationDetails(item) {
 
   box.innerHTML = headerHtml + `<table style="width:100%;border-collapse:collapse;">${tableRows}</table>
     ${inboundBodyPanel}
+    ${feedbackImagesPanel}
     ${freePreviewActions}
     <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
       <label style="display:block;font-size:0.78rem;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Admin Note</label>
@@ -1895,59 +1911,118 @@ function ensureRejectionModal() {
 }
 
 function showRejectionModal(requestTitle, category = "") {
-  const TEMPLATES = {
+  // Common selectable reasons (copyright-first) + category extras + custom
+  const REASON_GROUPS = {
     copyright: [
-      "Deposit copy does not match the work described in the application.",
-      "Application is incomplete — missing required author or claimant information.",
-      "The submitted work does not meet the minimum requirements for copyright protection.",
-      "Incorrect filing fee submitted. Please resubmit with the correct fee.",
-      "The deposit copy format is not acceptable — please resubmit in the required format.",
+      { id: "deposit_mismatch", label: "Deposit copy does not match the work described" },
+      { id: "incomplete_app", label: "Application incomplete (author/claimant info missing)" },
+      { id: "not_protectable", label: "Work does not meet minimum copyright requirements" },
+      { id: "wrong_fee", label: "Incorrect filing fee" },
+      { id: "bad_format", label: "Deposit format not acceptable" },
+      { id: "ownership_unclear", label: "Ownership / chain-of-title not clear" },
+      { id: "eligibility", label: "Eligibility for U.S. registration unclear" },
+      { id: "duplicate", label: "Appears to be a duplicate filing" },
     ],
     mixing: [
-      "Uploaded files do not meet the minimum technical requirements (24-bit WAV/AIFF required).",
-      "Files are clipping or have excessive limiting — please re-export with headroom.",
-      "Incomplete stems submission — all required tracks must be uploaded.",
-      "The uploaded files appear corrupted or cannot be opened.",
-    ],
-    mastering: [
-      "The mix requires additional work before mastering can begin.",
-      "Uploaded file is below the minimum quality threshold for mastering.",
-      "Files are clipping or have excessive limiting — please re-export with headroom.",
-      "The uploaded files appear corrupted or cannot be opened.",
+      { id: "tech_req", label: "Files fail technical requirements (WAV/AIFF, bit depth)" },
+      { id: "clipping", label: "Clipping / excessive limiting — re-export with headroom" },
+      { id: "incomplete_stems", label: "Incomplete stems submission" },
+      { id: "corrupt", label: "Files corrupted or unreadable" },
     ],
     general: [
-      "This request falls outside the scope of services currently offered.",
-      "Duplicate request — this work is already being handled under a separate request.",
-      "Insufficient information provided to begin work. Please resubmit with full details.",
-      "This request has been inactive and is being closed. Please resubmit if still needed.",
+      { id: "out_of_scope", label: "Outside current service scope" },
+      { id: "duplicate_req", label: "Duplicate of another open request" },
+      { id: "insufficient_info", label: "Insufficient information to begin" },
+      { id: "inactive", label: "Closed for inactivity — resubmit if still needed" },
     ],
   };
 
+  const REASON_TEXT = {
+    deposit_mismatch: "Deposit copy does not match the work described in the application.",
+    incomplete_app: "Application is incomplete — missing required author or claimant information.",
+    not_protectable: "The submitted work does not meet the minimum requirements for copyright protection.",
+    wrong_fee: "Incorrect filing fee submitted. Please resubmit with the correct fee.",
+    bad_format: "The deposit copy format is not acceptable — please resubmit in the required format.",
+    ownership_unclear: "Ownership or chain-of-title is not clear enough to file. Please provide documentation of ownership/authorization.",
+    eligibility: "Eligibility for U.S. copyright registration is unclear. Please confirm treaty/eligibility details and resubmit.",
+    duplicate: "This appears to duplicate an existing filing or request. Please confirm before we proceed.",
+    tech_req: "Uploaded files do not meet the minimum technical requirements (24-bit WAV/AIFF required).",
+    clipping: "Files are clipping or have excessive limiting — please re-export with headroom.",
+    incomplete_stems: "Incomplete stems submission — all required tracks must be uploaded.",
+    corrupt: "The uploaded files appear corrupted or cannot be opened.",
+    out_of_scope: "This request falls outside the scope of services currently offered.",
+    duplicate_req: "Duplicate request — this work is already being handled under a separate request.",
+    insufficient_info: "Insufficient information provided to begin work. Please resubmit with full details.",
+    inactive: "This request has been inactive and is being closed. Please resubmit if still needed.",
+  };
+
   return new Promise((resolve) => {
-    const modal    = ensureRejectionModal();
+    const modal = ensureRejectionModal();
     const textarea = document.getElementById("rejection-reason-textarea");
     const cancelBtn = document.getElementById("rejection-modal-cancel-btn");
-    const form     = modal.querySelector("form");
+    const form = modal.querySelector("form");
     const tplContainer = document.getElementById("rejection-templates");
+    const desc = modal.querySelector(".rejection-modal-desc");
+    if (desc) {
+      desc.textContent = requestTitle
+        ? `Rejecting “${requestTitle}”. Choose a common reason or write a custom one. The client receives this in their notification email.`
+        : "Choose a common reason or write a custom one. The client receives this in their notification email.";
+    }
 
-    textarea.value = "";
-
-    // Populate templates
     const cat = String(category || "").toLowerCase();
-    const templates = [
-      ...(TEMPLATES[cat] || []),
-      ...(cat !== "general" ? TEMPLATES.general : []),
+    const options = [
+      ...(REASON_GROUPS[cat] || []),
+      ...(cat === "copyright" ? [] : (REASON_GROUPS.mixing || [])),
+      ...REASON_GROUPS.general,
+      { id: "custom", label: "Custom reason (write below)" },
     ];
+    // Dedupe by id
+    const seen = new Set();
+    const unique = options.filter((o) => {
+      if (seen.has(o.id)) return false;
+      seen.add(o.id);
+      return true;
+    });
+
     if (tplContainer) {
-      tplContainer.innerHTML = templates.map((t) =>
-        `<button type="button" class="text-button" style="font-size:0.75rem;border:1px solid var(--border,rgba(255,255,255,0.12));padding:3px 8px;border-radius:6px;white-space:normal;text-align:left;max-width:100%;color:var(--muted);" data-template="${t.replace(/"/g,'&quot;')}">${t}</button>`
-      ).join("");
-      tplContainer.querySelectorAll("[data-template]").forEach((btn) => {
-        btn.addEventListener("click", () => { textarea.value = btn.dataset.template; textarea.focus(); });
-      });
+      tplContainer.innerHTML = `
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px;width:100%;">
+          <legend style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Common reasons</legend>
+          ${unique.map((o, i) => `
+            <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.84rem;line-height:1.35;cursor:pointer;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+              <input type="radio" name="rejection-reason-choice" value="${o.id}" ${i === 0 ? "checked" : ""} style="margin-top:3px;">
+              <span>${o.label}</span>
+            </label>
+          `).join("")}
+        </fieldset>
+      `;
+    }
+
+    function applyChoice() {
+      const selected = form.querySelector('input[name="rejection-reason-choice"]:checked');
+      const id = selected?.value || "custom";
+      if (id === "custom") {
+        textarea.placeholder = "Write a clear custom reason the client can act on…";
+        if (!textarea.dataset.userEdited) textarea.value = "";
+        textarea.focus();
+        return;
+      }
+      textarea.value = REASON_TEXT[id] || "";
+      delete textarea.dataset.userEdited;
     }
 
     textarea.value = "";
+    delete textarea.dataset.userEdited;
+    textarea.addEventListener("input", () => {
+      textarea.dataset.userEdited = "1";
+      const customRadio = form.querySelector('input[name="rejection-reason-choice"][value="custom"]');
+      if (customRadio) customRadio.checked = true;
+    }, { once: false });
+
+    tplContainer?.querySelectorAll('input[name="rejection-reason-choice"]').forEach((radio) => {
+      radio.addEventListener("change", applyChoice);
+    });
+    applyChoice();
 
     const onCancel = () => { modal.close(); resolve(null); };
     const onSubmit = (e) => {
@@ -1958,8 +2033,8 @@ function showRejectionModal(requestTitle, category = "") {
       resolve(reason);
     };
 
-    cancelBtn.addEventListener("click",  onCancel, { once: true });
-    form.addEventListener("submit",       onSubmit, { once: true });
+    cancelBtn.addEventListener("click", onCancel, { once: true });
+    form.addEventListener("submit", onSubmit, { once: true });
     modal.addEventListener("cancel", () => resolve(null), { once: true });
 
     modal.showModal();
