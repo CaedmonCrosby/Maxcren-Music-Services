@@ -10,6 +10,7 @@ const path = require("path");
 const {
   LANGS,
   collectPublicEnglishDictionary,
+  findHtmlDataKeysMissingEnDict,
   combinedOfflineLang,
   loadPack,
   ROOT,
@@ -22,11 +23,23 @@ function log(s) {
   console.log(s);
 }
 
-const { en, bySource } = collectPublicEnglishDictionary();
+const { en, bySource, htmlKeys, htmlOnlyKeys } = collectPublicEnglishDictionary();
 const enKeys = Object.keys(en).sort();
+const htmlMissingEn = findHtmlDataKeysMissingEnDict();
 log("i18n key coverage report");
 log(`date: ${new Date().toISOString()}`);
-log(`EN public keys: ${enKeys.length}`);
+log(`EN public keys (dicts + HTML seeds): ${enKeys.length}`);
+log(`public HTML data-key count: ${htmlKeys ? htmlKeys.size : 0}`);
+log(`HTML data-keys missing EN page-dict (before HTML seed fill): ${htmlMissingEn.length}`);
+if (htmlMissingEn.length) {
+  htmlMissingEn.slice(0, 40).forEach((row) => {
+    log(`  HTML_MISSING_EN ${row.key} (${row.source}) htmlText=${row.hasHtmlText}`);
+  });
+  if (htmlMissingEn.length > 40) log(`  ... +${htmlMissingEn.length - 40} more`);
+}
+if (htmlOnlyKeys && htmlOnlyKeys.length) {
+  log(`HTML-only keys seeded into EN inventory: ${htmlOnlyKeys.length}`);
+}
 log("");
 
 let totalMissing = 0;
@@ -89,8 +102,11 @@ for (const lang of LANGS) {
 
 log("");
 log(`TOTAL_MISSING=${totalMissing}`);
+log(`HTML_DATAKEY_MISSING_EN_DICT=${htmlMissingEn.length}`);
 log(`RESOLVE_FAILS=${resolveFails}`);
-const pass = totalMissing === 0 && resolveFails === 0;
+// Fail if packs miss EN keys OR public HTML data-keys lack an EN dictionary entry
+// (HTML seed alone is not enough for pass — page-translations must own the key).
+const pass = totalMissing === 0 && resolveFails === 0 && htmlMissingEn.length === 0;
 log(pass ? "COVERAGE_RESULT=PASS" : "COVERAGE_RESULT=FAIL");
 
 const outPath = process.env.I18N_COVERAGE_OUT || "";

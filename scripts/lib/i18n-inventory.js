@@ -28,6 +28,27 @@ const PUBLIC_PAGE_FILES = [
   "terms-of-service.js",
 ];
 
+/** Public HTML roots scanned for data-key attributes (admin.html excluded). */
+const PUBLIC_HTML_GLOBS = [
+  "index.html",
+  "about.html",
+  "FAQ.html",
+  "faq.html",
+  "mixing-mastering.html",
+  "copyright.html",
+  "auth.html",
+  "payment.html",
+  "dashboard.html",
+  "account-settings.html",
+  "privacy-policy.html",
+  "terms-of-service.html",
+  "404.html",
+  "free-preview.html",
+  "jobs.html",
+  "job-details.html",
+  "articles/index.html",
+];
+
 function loadPageEn(file) {
   const code = fs.readFileSync(path.join(PAGE_DIR, file), "utf8");
   const sandbox = { window: {} };
@@ -67,8 +88,59 @@ function loadSharedTranslations() {
 }
 
 /**
- * Union of shared EN + all public page EN dictionaries.
- * @returns {{ en: Record<string,string>, bySource: Record<string,string> }}
+ * Extract data-key values and nearest EN text from public HTML files.
+ * @returns {{ keys: Set<string>, textByKey: Record<string,string>, bySource: Record<string,string> }}
+ */
+function collectPublicHtmlDataKeys(htmlFiles = PUBLIC_HTML_GLOBS) {
+  const keys = new Set();
+  const textByKey = {};
+  const bySource = {};
+
+  for (const rel of htmlFiles) {
+    const full = path.join(ROOT, rel);
+    if (!fs.existsSync(full)) continue;
+    const html = fs.readFileSync(full, "utf8");
+    const re = /data-key\s*=\s*["']([^"']+)["']([^>]*)>([\s\S]*?)<\//gi;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      const key = String(m[1] || "").trim();
+      if (!key) continue;
+      keys.add(key);
+      bySource[key] = rel;
+      // Prefer existing EN from dict later; store HTML text as fallback seed
+      if (!textByKey[key]) {
+        const raw = String(m[3] || "")
+          .replace(/<script[\s\S]*?<\/script>/gi, " ")
+          .replace(/<style[\s\S]*?<\/style>/gi, " ")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/&nbsp;/g, " ")
+          .replace(/&amp;/g, "&")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (raw) textByKey[key] = raw;
+      }
+    }
+    // Also catch void/self-closing patterns with data-key only on open tag (input placeholders use attrs)
+    const attrOnly = /data-key\s*=\s*["']([^"']+)["']/gi;
+    let am;
+    while ((am = attrOnly.exec(html)) !== null) {
+      const key = String(am[1] || "").trim();
+      if (!key) continue;
+      keys.add(key);
+      if (!bySource[key]) bySource[key] = rel;
+    }
+  }
+
+  return { keys, textByKey, bySource };
+}
+
+/**
+ * Union of shared EN + all public page EN dictionaries + public HTML data-key seeds.
+ * @returns {{ en: Record<string,string>, bySource: Record<string,string>, htmlOnlyKeys: string[] }}
  */
 function collectPublicEnglishDictionary(pageFiles = PUBLIC_PAGE_FILES) {
   const shared = loadSharedTranslations();
@@ -89,7 +161,46 @@ function collectPublicEnglishDictionary(pageFiles = PUBLIC_PAGE_FILES) {
     }
   }
 
-  return { en, bySource, shared };
+  const htmlScan = collectPublicHtmlDataKeys();
+  const htmlOnlyKeys = [];
+  for (const key of htmlScan.keys) {
+    if (!en[key] || !String(en[key]).trim()) {
+      // Prefer HTML body text so packs can still be filled offline
+      if (htmlScan.textByKey[key]) {
+        en[key] = htmlScan.textByKey[key];
+        bySource[key] = htmlScan.bySource[key] || "html";
+        htmlOnlyKeys.push(key);
+      } else {
+        htmlOnlyKeys.push(key);
+      }
+    } else if (!bySource[key]) {
+      bySource[key] = htmlScan.bySource[key] || "html";
+    }
+  }
+
+  return { en, bySource, shared, htmlKeys: htmlScan.keys, htmlOnlyKeys };
+}
+
+/**
+ * Keys present on public HTML as data-key but missing a non-empty EN dictionary string
+ * after merging page-translations + shared (+ HTML text seed if available).
+ */
+function findHtmlDataKeysMissingEnDict() {
+  const shared = loadSharedTranslations();
+  const en = { ...(shared.en || {}) };
+  for (const file of PUBLIC_PAGE_FILES) {
+    const pagePath = path.join(PAGE_DIR, file);
+    if (!fs.existsSync(pagePath)) continue;
+    Object.assign(en, loadPageEn(file));
+  }
+  const htmlScan = collectPublicHtmlDataKeys();
+  const missing = [];
+  for (const key of htmlScan.keys) {
+    if (!en[key] || !String(en[key]).trim()) {
+      missing.push({ key, source: htmlScan.bySource[key] || "html", hasHtmlText: Boolean(htmlScan.textByKey[key]) });
+    }
+  }
+  return missing;
 }
 
 /**
@@ -144,10 +255,13 @@ module.exports = {
   PACK_DIR,
   LANGS,
   PUBLIC_PAGE_FILES,
+  PUBLIC_HTML_GLOBS,
   loadPageEn,
   loadPack,
   loadSharedTranslations,
+  collectPublicHtmlDataKeys,
   collectPublicEnglishDictionary,
+  findHtmlDataKeysMissingEnDict,
   combinedOfflineLang,
   missingKeysForLang,
   writePackFile,

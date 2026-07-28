@@ -218,6 +218,37 @@ check("every public EN key has non-empty FR/ES/DE/IT offline pack entry", () => 
   }
 });
 
+// --- 8b) Public HTML data-key attributes must exist in EN page dictionaries ---
+check("public HTML data-key values are present in EN dictionaries", () => {
+  const inv = require(path.join(root, "scripts/lib/i18n-inventory.js"));
+  const missing = inv.findHtmlDataKeysMissingEnDict();
+  assert.strictEqual(
+    missing.length,
+    0,
+    `HTML data-keys missing EN dict: ${missing
+      .slice(0, 12)
+      .map((m) => `${m.key}@${m.source}`)
+      .join(", ")}`,
+  );
+  // Explicit skeptic regressions
+  const shared = inv.loadSharedTranslations();
+  const privacy = inv.loadPageEn("privacy-policy.js");
+  const tos = inv.loadPageEn("terms-of-service.js");
+  const en = { ...shared.en, ...privacy, ...tos };
+  for (const key of [
+    "privacy.retention_p2",
+    "privacy.transfer_p1",
+    "privacy.transfer_p2",
+    "privacy.children_p1",
+    "tos.s3_li4",
+    "tos.s4_2_intl",
+    "tos.s5_p5",
+    "tos.s7_3_p2",
+  ]) {
+    assert.ok(en[key] && String(en[key]).trim(), `missing EN for ${key}`);
+  }
+});
+
 // --- 9) resolveKey hits pack values for non-EN (not silent EN-only for covered keys) ---
 check("resolveKey returns pack FR/ES for covered homepage keys", () => {
   const inv = require(path.join(root, "scripts/lib/i18n-inventory.js"));
