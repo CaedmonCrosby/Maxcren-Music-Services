@@ -43,6 +43,10 @@
   <script data-cfasync="false" src="env.js"></script>
   <script data-cfasync="false" src="js/supabase-env.js"></script>
   <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
+  <script data-cfasync="false" type="module">
+    import { ensureSessionWithModal } from "./js/auth-gate-modal.js";
+    window.MaxcrenEnsureSessionWithModal = ensureSessionWithModal;
+  </script>
   <script data-cfasync="false">
   (async function() {
     const card = document.getElementById("card");
@@ -139,24 +143,89 @@
       // Finished preview — require signed-in owner (matching email)
       const { data: sessionData } = await sb.auth.getSession();
       let user = sessionData?.session?.user || null;
+      const ownerEmail = String(row.email || "").trim().toLowerCase();
+
+      async function openPreviewAuthModal(message) {
+        const openModal = window.MaxcrenEnsureSessionWithModal;
+        if (typeof openModal !== "function") {
+          window.location.href = authNextUrl();
+          return null;
+        }
+        try {
+          return await openModal({
+            message: message || `Sign in with ${row.email} to listen to your preview on this page.`,
+            fullAuthHref: authNextUrl(),
+            email: row.email || "",
+          });
+        } catch (err) {
+          console.warn("Auth modal failed; using full auth page.", err);
+          window.location.href = authNextUrl();
+          return null;
+        }
+      }
+
+      function wireAuthButtons() {
+        document.getElementById("preview-signin-btn")?.addEventListener("click", async (event) => {
+          event.preventDefault();
+          const btn = event.currentTarget;
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "Opening sign-in…";
+          }
+          const session = await openPreviewAuthModal(
+            `Sign in with ${row.email} to listen to your preview. You stay on this page.`,
+          );
+          if (session?.user?.id) {
+            window.location.reload();
+            return;
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Sign in to listen →";
+          }
+        });
+        document.getElementById("preview-switch-btn")?.addEventListener("click", async (event) => {
+          event.preventDefault();
+          try {
+            await sb.auth.signOut();
+          } catch (_) { /* ignore */ }
+          const session = await openPreviewAuthModal(
+            `Sign in with ${row.email} (this preview’s account) to listen.`,
+          );
+          if (session?.user?.id) {
+            window.location.reload();
+          }
+        });
+      }
 
       if (!user) {
         card.innerHTML = logo + `<div class="status-pending">
           <h1>Sign in to listen</h1>
           <p>Your preview is ready. Sign in with <strong style="color:#fff;">${escapeHtml(row.email)}</strong> to listen securely.</p>
-          <p style="margin:1.25rem 0 0;"><a class="btn" href="${authNextUrl()}">Sign in to listen →</a></p>
+          <p style="margin:1.25rem 0 0;">
+            <button type="button" class="btn" id="preview-signin-btn">Sign in to listen →</button>
+          </p>
+          <p style="margin:0.85rem 0 0;font-size:0.82rem;color:var(--muted);">
+            Prefer the full page? <a href="${authNextUrl()}" style="color:#93c5fd;">Open sign-in</a>
+          </p>
         </div>`;
+        wireAuthButtons();
         return;
       }
 
       const sessionEmail = String(user.email || "").trim().toLowerCase();
-      const ownerEmail = String(row.email || "").trim().toLowerCase();
       if (!sessionEmail || sessionEmail !== ownerEmail) {
         card.innerHTML = logo + `<div class="status-pending">
           <h1>Wrong account</h1>
           <p>This preview belongs to <strong style="color:#fff;">${escapeHtml(row.email)}</strong>. You're signed in as ${escapeHtml(user.email || "another account")}.</p>
-          <p style="margin:1.25rem 0 0;"><a class="btn" href="${authNextUrl()}">Switch account →</a></p>
+          <p style="margin:1.25rem 0 0;">
+            <button type="button" class="btn" id="preview-switch-btn">Switch account →</button>
+          </p>
+          <p style="margin:0.85rem 0 0;font-size:0.82rem;color:var(--muted);">
+            Or use the <a href="${authNextUrl()}" style="color:#93c5fd;">full sign-in page</a>
+          </p>
         </div>`;
+        wireAuthButtons();
         return;
       }
 

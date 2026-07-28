@@ -264,10 +264,12 @@ export async function ensureSessionWithModal(options = {}) {
   form.reset();
   root.hidden = false;
 
-  // Prefill email from the public form if available
-  const pageEmail = document.querySelector('form input[type="email"][name="email"], form #email');
-  if (pageEmail?.value) {
-    root.querySelector("#auth-gate-email").value = pageEmail.value;
+  // Prefill email: explicit option, then public form fields
+  const emailInput = root.querySelector("#auth-gate-email");
+  const explicitEmail = String(options.email || "").trim();
+  const pageEmail = document.querySelector('form input[type="email"][name="email"], form #email, #mm-email');
+  if (emailInput) {
+    emailInput.value = explicitEmail || pageEmail?.value || "";
   }
 
   return new Promise((resolve) => {
