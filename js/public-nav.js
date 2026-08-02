@@ -106,7 +106,9 @@
       return;
     }
 
-    const overflowBuffer = 32;
+    // Extra buffer on narrow viewports so Mixing/Mastering never collides with More
+    const isNarrow = availableWidth < 720;
+    const overflowBuffer = isNarrow ? 56 : 40;
     const moved = [];
     // Reserve room for the More control before measuring, so the last
     // visible link never collides with it when it appears.
@@ -116,7 +118,12 @@
     moreBtn.style.visibility = "";
     moreBtn.style.display = "none";
 
-    while (navLinks.scrollWidth > effectiveWidth + 1 && navLinks.children.length > 1) {
+    // On mobile, keep at most 2 primary links visible so labels don't crash into More
+    const maxVisible = isNarrow ? 2 : 99;
+    while (
+      (navLinks.scrollWidth > effectiveWidth + 1 || navLinks.children.length > maxVisible)
+      && navLinks.children.length > 1
+    ) {
       const lastLink = navLinks.lastElementChild;
       if (!(lastLink instanceof HTMLAnchorElement)) {
         break;

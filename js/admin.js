@@ -941,10 +941,15 @@ function showNotificationDetails(item) {
   const resolveInHeader = !freePreview && item.id
     ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">${inboundEmail ? "Done" : "Resolve"}</button>`
     : "";
+  // Always allow reporting problems while inspecting inbound mail or error payloads
+  const reportInHeader = (inboundEmail || (!freePreview && !inboundEmail))
+    ? `<button type="button" id="notif-details-report" style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.4);color:#fca5a5;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">Report issue</button>`
+    : "";
 
   const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
     <h3 style="margin:0;font-size:1rem;color:${titleColor};">${titleText}</h3>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      ${reportInHeader}
       ${resolveInHeader}
       <button type="button" id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Copy</button>
       <button type="button" id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0 4px;" aria-label="Close">✕</button>
@@ -1157,10 +1162,21 @@ function showNotificationDetails(item) {
           : "Loaded — this message has no plain-text body.";
       }
     } catch (err) {
+      const msg = err?.message || "Failed to load body from Resend.";
       if (bodyStatus) {
         bodyStatus.style.color = "#f87171";
-        bodyStatus.textContent = err?.message || "Failed to load body from Resend.";
+        bodyStatus.textContent = msg;
       }
+      setFeedback(msg, {
+        isError: true,
+        reportable: true,
+        reportContext: {
+          action: "load_inbound_body",
+          email_id: emailId,
+          notification_id: item.id || null,
+          error: msg,
+        },
+      });
     } finally {
       loadBodyBtn.disabled = false;
       loadBodyBtn.textContent = "Load body";
@@ -1441,6 +1457,37 @@ function showNotificationDetails(item) {
   });
   box.querySelector("#notif-details-resolve-footer")?.addEventListener("click", (event) => {
     handleResolveFromDetails(event.currentTarget);
+  });
+
+  box.querySelector("#notif-details-report")?.addEventListener("click", () => {
+    const kindLabel = freePreview ? "free_preview" : inboundEmail ? "inbound_email" : "error_report";
+    const summary = [
+      `Admin report from notification (${kindLabel})`,
+      item.id ? `notification_id: ${item.id}` : "",
+      p.email_id ? `email_id: ${p.email_id}` : "",
+      p.subject ? `subject: ${p.subject}` : "",
+      p.from || p.email ? `from: ${p.from || p.email}` : "",
+      p.__display_body || p.body_text || p.preview
+        ? `body_preview: ${String(p.__display_body || p.body_text || p.preview).slice(0, 400)}`
+        : "body: (empty)",
+    ].filter(Boolean).join("\n");
+
+    setFeedback(
+      inboundEmail
+        ? "Issue reported for this inbound email. Use Report error on the banner if you need more detail."
+        : "Issue reported for this notification.",
+      {
+        isError: true,
+        reportable: true,
+        reportContext: {
+          action: "admin_notification_report",
+          kind: kindLabel,
+          notification_id: item.id || null,
+          email_id: p.email_id || null,
+          summary: summary.slice(0, 1500),
+        },
+      },
+    );
   });
 }
 
@@ -2432,6 +2479,16 @@ function renderRequests(items) {
       done.style.color = "var(--accent)";
       done.textContent = "All stages complete";
       controls.appendChild(done);
+
+      const undoCompleteBtn = document.createElement("button");
+      undoCompleteBtn.type = "button";
+      undoCompleteBtn.className = "checkpoint-btn";
+      undoCompleteBtn.textContent = "Undo complete";
+      undoCompleteBtn.title = "Reopen this request to the last stage (not completed)";
+      undoCompleteBtn.dataset.requestId = String(item.id);
+      undoCompleteBtn.dataset.undoComplete = "1";
+      undoCompleteBtn.dataset.maxStage = String(maxStage);
+      controls.appendChild(undoCompleteBtn);
     }
 
     // Rejection deadline countdown (90-day Copyright Office correction window)
@@ -2587,14 +2644,46 @@ function renderRequests(items) {
   requestsBody.querySelectorAll(".checkpoint-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const requestId = Number(btn.dataset.requestId);
-      const currentCheckpoint = Number(btn.dataset.currentCheckpoint);
       const maxStage = Number(btn.dataset.maxStage);
+
+      // Undo completion → reopen at last stage as active
+      if (btn.dataset.undoComplete === "1") {
+        try {
+          btn.disabled = true;
+          btn.textContent = "Undoing…";
+          const lastStage = Number.isFinite(maxStage) && maxStage > 0 ? maxStage - 1 : 0;
+          const { error } = await supabase
+            .from("service_requests")
+            .update({ status: "active", current_checkpoint: lastStage })
+            .eq("id", requestId);
+          if (error) throw error;
+          setFeedback("Completion undone. Request is active again at the last stage.", { isError: false });
+          await loadRequestsAndNotifications();
+        } catch (error) {
+          setFeedback(error.message || "Unable to undo completion.", { isError: true });
+          btn.disabled = false;
+          btn.textContent = "Undo complete";
+        }
+        return;
+      }
+
+      const currentCheckpoint = Number(btn.dataset.currentCheckpoint);
       const currentStatus = btn.dataset.currentStatus || "active";
       const nextStageLabel = btn.dataset.nextStageLabel || "next checkpoint";
+      const willComplete = btn.dataset.reachesFinal === "true";
+
+      if (willComplete) {
+        const ok = window.confirm(
+          "Mark this request completed? You can undo from the checkpoint column if you need to reopen it.",
+        );
+        if (!ok) return;
+      }
 
       try {
         btn.disabled = true;
         btn.textContent = "Advancing...";
+        const previousCheckpoint = currentCheckpoint;
+        const previousStatus = currentStatus;
         const result = await window.advanceCheckpoint(requestId, currentCheckpoint, maxStage, currentStatus);
         let notificationResult = { ok: true };
 
@@ -2609,15 +2698,19 @@ function renderRequests(items) {
         }
 
         if (result.completed) {
+          // Offer immediate undo toast (reopen without waiting for table rebind)
           setFeedback(
             notificationResult?.ok === false
-              ? notificationResult.error || "Checkpoint advanced, but the completion notification was not delivered."
-              : notificationResult?.message || "Checkpoint advanced and request automatically marked completed.",
+              ? notificationResult.error || "Marked completed, but the completion email was not delivered. You can still undo below."
+              : "Request marked completed.",
             {
               isError: notificationResult?.ok === false,
               reportContext: notificationResult?.reportContext,
             }
           );
+          // Temporary undo affordance in feedback area via confirm on next action is weak —
+          // primary undo is the table button after reload.
+          window.__lastCompletedUndo = { requestId, previousCheckpoint, previousStatus, at: Date.now() };
         } else {
           setFeedback(
             notificationResult?.ok === false

@@ -1014,27 +1014,56 @@ function buildStageTracker(request) {
 function renderStatusSummary(requests) {
   if (!elements.statusCounts) return;
 
-  const counts = {};
-  STATUS_ORDER.forEach((s) => { counts[s] = 0; });
-
+  // Action-focused buckets instead of raw status jargon
+  const openStatuses = new Set([
+    "pending_payment",
+    "pending_approval",
+    "active",
+    "rejected",
+    "correction_in_progress",
+    "resubmitted",
+    "uncorrectable",
+  ]);
+  let needsYou = 0;
+  let inProgress = 0;
+  let finished = 0;
   requests.forEach((request) => {
-    if (Object.prototype.hasOwnProperty.call(counts, request.status)) {
-      counts[request.status] += 1;
+    if (request.status === "completed") finished += 1;
+    else if (request.status === "cancelled") { /* closed — omit from primary chips */ }
+    else if (
+      request.status === "pending_payment"
+      || request.status === "rejected"
+      || request.status === "uncorrectable"
+      || request.status === "pending_approval"
+    ) {
+      needsYou += 1;
+    } else if (openStatuses.has(request.status)) {
+      inProgress += 1;
     }
   });
 
   elements.statusCounts.innerHTML = "";
 
-  STATUS_ORDER.forEach((status) => {
-    if (!counts[status]) return; // skip zero-count entries to keep the grid compact
+  const chips = [
+    { label: "Needs your action", count: needsYou, hint: "Payment, corrections, or approval" },
+    { label: "In progress", count: inProgress, hint: "We’re working on these" },
+    { label: "Finished", count: finished, hint: "Ready to download or review" },
+  ].filter((c) => c.count > 0);
+
+  if (!chips.length && requests.length) {
+    chips.push({ label: "All clear", count: requests.length, hint: "No open work right now" });
+  }
+
+  chips.forEach((chip) => {
     const card = document.createElement("div");
     card.className = "status-card";
+    card.title = chip.hint;
 
     const heading = document.createElement("h4");
-    heading.textContent = getStatusLabel(status);
+    heading.textContent = chip.label;
 
     const value = document.createElement("p");
-    value.textContent = String(counts[status]);
+    value.textContent = String(chip.count);
 
     card.append(heading, value);
     elements.statusCounts.appendChild(card);
@@ -1766,6 +1795,18 @@ async function loadNotes() {
   }
 }
 
+function getTimeOfDayGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function formatDashboardGreeting(displayName) {
+  const name = String(displayName || "").trim() || "there";
+  return `${getTimeOfDayGreeting()}, ${name}`;
+}
+
 async function loadProfile() {
   if (!state.currentUser) return;
 
@@ -1782,7 +1823,7 @@ async function loadProfile() {
     "Not set";
 
   if (elements.username) {
-    elements.username.textContent = fallbackUsername;
+    elements.username.textContent = formatDashboardGreeting(fallbackUsername);
   }
 
   const profile = await getProfile(state.currentUser.id);
@@ -1792,7 +1833,13 @@ async function loadProfile() {
   }
 
   if (elements.username) {
-    elements.username.textContent = profile?.username || fallbackUsername;
+    const displayName =
+      profile?.full_name
+      || profile?.username
+      || fallbackUsername;
+    // Prefer first name for a warmer greeting
+    const first = String(displayName).trim().split(/\s+/)[0] || displayName;
+    elements.username.textContent = formatDashboardGreeting(first);
   }
 
   if (elements.profileForm) {
@@ -2146,10 +2193,20 @@ async function handleTicketSubmit(event) {
     setFeedback(
       elements.ticketFeedback,
       notifyByEmail
-        ? "Request submitted. Email confirmation will be sent if your account allows email alerts."
-        : "Request submitted (portal only — no email confirmation, as selected).",
+        ? "Request submitted. Email confirmation will be sent if your account allows email alerts. Find it under Active Requests below."
+        : "Request submitted (portal only — no email). Scroll to Active Requests below to track it — look for the newest ticket at the top.",
     );
     await loadRequests();
+    // Scroll to the new ticket so portal-only users always find it
+    window.setTimeout(() => {
+      const feed = document.getElementById("request-feed") || document.getElementById("service-tracker-list");
+      feed?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const firstCard = document.querySelector(".request-item, .request-card, [data-request-id]");
+      if (firstCard?.classList) {
+        firstCard.classList.add("is-just-submitted");
+        window.setTimeout(() => firstCard.classList.remove("is-just-submitted"), 5000);
+      }
+    }, 250);
   } catch (error) {
     setFeedback(elements.ticketFeedback, error.message || "Unable to submit request.", true);
   } finally {

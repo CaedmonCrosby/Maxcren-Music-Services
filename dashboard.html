@@ -1561,30 +1561,33 @@
     <div class="profile-strip">
       <div class="profile-strip-name">
         <h1 id="dashboard-username">—</h1>
-        <p data-key="dash.artist_workspace">Artist workspace · Maxcren Music Services</p>
+        <p data-key="dash.artist_workspace">Your projects and next steps</p>
       </div>
       <div class="profile-strip-stats">
         <div class="stat-chip">
-          <span data-key="dash.stat_requests">Requests</span>
+          <span data-key="dash.stat_requests">Open projects</span>
           <strong id="hero-total-requests">0</strong>
         </div>
         <div class="stat-chip">
-          <span data-key="dash.stat_latest">Last update</span>
+          <span data-key="dash.stat_latest">Last activity</span>
           <strong id="hero-last-update">—</strong>
         </div>
         <div class="stat-chip">
-          <span data-key="dash.stat_review">Review target</span>
+          <span data-key="dash.stat_review">Typical first review</span>
           <strong>48 hours</strong>
         </div>
       </div>
       <div class="profile-strip-actions">
-        <a class="button primary" href="/mixing-mastering" data-key="dash.start_mastering_btn">New mastering brief</a>
-        <a class="button ghost" href="/copyright" data-key="dash.open_copyright_btn">Copyright filing</a>
+        <a class="button primary" href="/mixing-mastering#submission-form" data-key="dash.start_mastering_btn">Start a new mix/master</a>
+        <a class="button ghost" href="/copyright#registration-form" data-key="dash.open_copyright_btn">Start copyright filing</a>
       </div>
     </div>
 
-    <!-- Status bar: JS renders .status-card elements here -->
-    <div id="status-counts" class="status-bar"></div>
+    <!-- Action summary chips (needs you / in progress / finished) -->
+    <div id="status-counts" class="status-bar" aria-label="Project summary"></div>
+    <p id="dashboard-desk-tip" class="section-copy" style="margin:0.35rem 0 1rem;font-size:0.88rem;color:var(--text-soft);">
+      Quick Desk tickets and full services both show under <strong>Active Requests</strong> below. If you turned off email alerts, check this list after every submit.
+    </p>
 
     <!-- Progress bar -->
     <div class="progress-slim-wrap">

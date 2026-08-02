@@ -33,6 +33,7 @@ export const REQUEST_INTERNAL_FIELDS = [
   "Latest revision requested at",
   "Latest revision notes",
   "Revision over allowance",
+  "Referral followup sent",
 ];
 
 export function getDescriptionFieldValue(description, label) {
