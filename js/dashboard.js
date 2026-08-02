@@ -1070,7 +1070,11 @@ function renderStatusSummary(requests) {
   });
 
   if (elements.heroTotalRequests) {
-    elements.heroTotalRequests.textContent = String(requests.length);
+    // Open projects = everything not finished/cancelled
+    const openCount = requests.filter(
+      (r) => r.status !== "completed" && r.status !== "cancelled",
+    ).length;
+    elements.heroTotalRequests.textContent = String(openCount);
   }
 
   if (elements.heroLastUpdate) {
@@ -1082,32 +1086,6 @@ function renderStatusSummary(requests) {
         })
       : "No activity yet";
   }
-
-  const totalRequests = requests.length;
-  const completedRequests = counts.completed;
-  const progressPercent = totalRequests > 0 ? Math.round((completedRequests / totalRequests) * 100) : 0;
-
-  if (elements.overallProgressFill) {
-    elements.overallProgressFill.style.width = `${progressPercent}%`;
-    elements.overallProgressFill.dataset.progressLabel = `${progressPercent}%`;
-    elements.overallProgressFill.classList.toggle("is-empty", progressPercent === 0);
-
-    const track = elements.overallProgressFill.parentElement;
-    if (track) {
-      track.setAttribute("aria-valuenow", String(progressPercent));
-      track.classList.toggle("is-active", progressPercent > 0);
-      track.style.setProperty("--progress-percent", `${progressPercent}%`);
-    }
-  }
-
-  if (elements.overallProgressPercent) {
-    elements.overallProgressPercent.textContent = `${progressPercent}%`;
-  }
-
-  if (elements.overallProgressCopy) {
-    elements.overallProgressCopy.textContent = `${completedRequests} of ${totalRequests} requests completed`;
-  }
-
 }
 
 function renderRequestList(requests) {
@@ -1803,8 +1781,10 @@ function getTimeOfDayGreeting() {
 }
 
 function formatDashboardGreeting(displayName) {
-  const name = String(displayName || "").trim() || "there";
-  return `${getTimeOfDayGreeting()}, ${name}`;
+  // Always use first token only so we never flash "Good evening, First Last"
+  const raw = String(displayName || "").trim();
+  const first = raw.split(/\s+/).filter(Boolean)[0] || "there";
+  return `${getTimeOfDayGreeting()}, ${first}`;
 }
 
 async function loadProfile() {
@@ -1814,16 +1794,14 @@ async function loadProfile() {
     elements.email.textContent = state.currentUser.email || "Not set";
   }
 
-  // Show email immediately so the header never flashes "—"
+  // Prefer username / first name only for the initial paint (avoids full-name flash)
   const emailFallback = state.currentUser.email || "";
-  const fallbackUsername =
-    state.currentUser.user_metadata?.username ||
-    state.currentUser.user_metadata?.full_name ||
-    emailFallback ||
-    "Not set";
+  const metaUsername = state.currentUser.user_metadata?.username;
+  const metaFull = state.currentUser.user_metadata?.full_name;
+  const initialName = metaUsername || metaFull || emailFallback || "there";
 
   if (elements.username) {
-    elements.username.textContent = formatDashboardGreeting(fallbackUsername);
+    elements.username.textContent = formatDashboardGreeting(initialName);
   }
 
   const profile = await getProfile(state.currentUser.id);
@@ -1834,12 +1812,10 @@ async function loadProfile() {
 
   if (elements.username) {
     const displayName =
-      profile?.full_name
-      || profile?.username
-      || fallbackUsername;
-    // Prefer first name for a warmer greeting
-    const first = String(displayName).trim().split(/\s+/)[0] || displayName;
-    elements.username.textContent = formatDashboardGreeting(first);
+      profile?.username
+      || profile?.full_name
+      || initialName;
+    elements.username.textContent = formatDashboardGreeting(displayName);
   }
 
   if (elements.profileForm) {
