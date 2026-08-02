@@ -167,7 +167,7 @@ const elements = {
   overallProgressPercent: document.getElementById("overall-progress-percent"),
   overallProgressCopy: document.getElementById("overall-progress-copy"),
   sidebarLinks: Array.from(document.querySelectorAll(".sidebar-link")),
-  statusCounts: document.getElementById("status-counts"),
+  statusCounts: null,
   strategyCategoryOption: document.getElementById("strategy-category-option"),
   strategyLaunchCard: document.getElementById("strategy-launch-card"),
   ticketAttachment: document.getElementById("ticket-attachment"),
@@ -1012,65 +1012,8 @@ function buildStageTracker(request) {
 }
 
 function renderStatusSummary(requests) {
-  if (!elements.statusCounts) return;
-
-  // Action-focused buckets instead of raw status jargon
-  const openStatuses = new Set([
-    "pending_payment",
-    "pending_approval",
-    "active",
-    "rejected",
-    "correction_in_progress",
-    "resubmitted",
-    "uncorrectable",
-  ]);
-  let needsYou = 0;
-  let inProgress = 0;
-  let finished = 0;
-  requests.forEach((request) => {
-    if (request.status === "completed") finished += 1;
-    else if (request.status === "cancelled") { /* closed — omit from primary chips */ }
-    else if (
-      request.status === "pending_payment"
-      || request.status === "rejected"
-      || request.status === "uncorrectable"
-      || request.status === "pending_approval"
-    ) {
-      needsYou += 1;
-    } else if (openStatuses.has(request.status)) {
-      inProgress += 1;
-    }
-  });
-
-  elements.statusCounts.innerHTML = "";
-
-  const chips = [
-    { label: "Needs your action", count: needsYou, hint: "Payment, corrections, or approval" },
-    { label: "In progress", count: inProgress, hint: "We’re working on these" },
-    { label: "Finished", count: finished, hint: "Ready to download or review" },
-  ].filter((c) => c.count > 0);
-
-  if (!chips.length && requests.length) {
-    chips.push({ label: "All clear", count: requests.length, hint: "No open work right now" });
-  }
-
-  chips.forEach((chip) => {
-    const card = document.createElement("div");
-    card.className = "status-card";
-    card.title = chip.hint;
-
-    const heading = document.createElement("h4");
-    heading.textContent = chip.label;
-
-    const value = document.createElement("p");
-    value.textContent = String(chip.count);
-
-    card.append(heading, value);
-    elements.statusCounts.appendChild(card);
-  });
-
+  // Status chips removed — keep hero strip counts only
   if (elements.heroTotalRequests) {
-    // Open projects = everything not finished/cancelled
     const openCount = requests.filter(
       (r) => r.status !== "completed" && r.status !== "cancelled",
     ).length;
