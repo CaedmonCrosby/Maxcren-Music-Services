@@ -209,6 +209,24 @@
 
   function openComposer() {
     modal.classList.add("active");
+    try {
+      window.MaxcrenScrollLock?.lock?.();
+      window.MaxcrenScrollLock?.trapOverlay?.(modal);
+    } catch {
+      /* scroll-lock optional until module loads */
+    }
+    // Prefer the shared ES module when available (loads once, then caches)
+    if (!window.MaxcrenScrollLock) {
+      // Absolute path: classic scripts resolve dynamic import relative to the document URL
+      import("/js/scroll-lock.js")
+        .then((mod) => {
+          if (modal.classList.contains("active")) {
+            mod.lockBodyScroll();
+            mod.trapOverlayScroll(modal);
+          }
+        })
+        .catch(() => {});
+    }
     setSubmitState();
     setTimeout(function () {
       textarea.focus();
@@ -217,6 +235,11 @@
 
   function closeComposer() {
     modal.classList.remove("active");
+    try {
+      window.MaxcrenScrollLock?.unlock?.();
+    } catch {
+      /* ignore */
+    }
   }
 
   feedbackTriggers.forEach((feedbackTrigger) => {

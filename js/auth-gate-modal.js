@@ -3,6 +3,7 @@
  * Prefer this over navigating to /auth when a guest tries to submit.
  */
 import { getSession, signInWithEmail, signUpWithEmail } from "./supabase-client.js";
+import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 let modalEl = null;
 let stylesInjected = false;
@@ -263,6 +264,8 @@ export async function ensureSessionWithModal(options = {}) {
   setSuccess("");
   form.reset();
   root.hidden = false;
+  lockBodyScroll();
+  trapOverlayScroll(root);
 
   // Prefill email: explicit option, then public form fields
   const emailInput = root.querySelector("#auth-gate-email");
@@ -277,6 +280,7 @@ export async function ensureSessionWithModal(options = {}) {
 
     const cleanup = () => {
       root.hidden = true;
+      unlockBodyScroll();
       form.removeEventListener("submit", onSubmit);
       cancelBtn.removeEventListener("click", onCancel);
       root.removeEventListener("click", onBackdrop);

@@ -1,3 +1,5 @@
+import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
+
 const STYLE_ID = "stripe-payment-modal-styles";
 
 let stripeClient = null;
@@ -478,6 +480,7 @@ function closeStripePaymentModal() {
   modalRefs.confirmButton.disabled = false;
   modalRefs.confirmButton.textContent = "Pay now";
   document.body.classList.remove("stripe-payment-modal-open");
+  unlockBodyScroll();
 }
 
 export function isStripePaymentModalOpen() {
@@ -520,6 +523,8 @@ export function openStripePaymentModal(options) {
   refs.overlay.hidden = false;
   refs.overlay.setAttribute("aria-hidden", "false");
   document.body.classList.add("stripe-payment-modal-open");
+  lockBodyScroll();
+  trapOverlayScroll(refs.overlay);
 
   const elements = stripe.elements({
     clientSecret: options.clientSecret,

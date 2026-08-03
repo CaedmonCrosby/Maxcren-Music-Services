@@ -12,6 +12,7 @@ import {
   upsertProfile
 } from "./supabase-client.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
+import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 function esc(value) {
   return String(value ?? '')
@@ -220,11 +221,16 @@ function normalizeSubscriptionSnapshot(snapshot = {}) {
 function openSubscriptionModal() {
   subscriptionModal?.classList.add("active");
   subscriptionModal?.setAttribute("aria-hidden", "false");
+  if (subscriptionModal) {
+    lockBodyScroll();
+    trapOverlayScroll(subscriptionModal);
+  }
 }
 
 function closeSubscriptionModal() {
   subscriptionModal?.classList.remove("active");
   subscriptionModal?.setAttribute("aria-hidden", "true");
+  unlockBodyScroll();
 }
 
 function getSubscriptionStatusLabel(snapshot = currentSubscriptionSnapshot) {
@@ -1347,6 +1353,8 @@ async function exportUserData(userId) {
 
 async function showModal() {
   deleteModal.classList.add("active");
+  lockBodyScroll();
+  trapOverlayScroll(deleteModal);
   confirmEmailInput.focus();
 
   // Show MFA field only if the user has a verified TOTP factor
@@ -1362,6 +1370,7 @@ async function showModal() {
 
 function hideModal() {
   deleteModal.classList.remove("active");
+  unlockBodyScroll();
   confirmEmailInput.value = "";
   confirmPasswordInput.value = "";
   if (confirmMfaInput) confirmMfaInput.value = "";

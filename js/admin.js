@@ -7,6 +7,7 @@ import {
   resolveRequestWorkflowKey,
   upsertDescriptionField,
 } from "./request-benefits.js";
+import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;
@@ -1062,7 +1063,9 @@ function showNotificationDetails(item) {
   overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
 
   const box = document.createElement("div");
-  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;";
+  box.className = "admin-notif-details-box";
+  box.setAttribute("data-maxcren-scroll", "");
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;overscroll-behavior:contain;";
 
   const titleColor = freePreview ? "#a78bfa" : inboundEmail ? "#7dd3fc" : "#f87171";
   const titleText = freePreview
@@ -1197,6 +1200,8 @@ function showNotificationDetails(item) {
 
   overlay.appendChild(box);
   document.body.appendChild(overlay);
+  lockBodyScroll();
+  trapOverlayScroll(overlay);
 
   const noteEl = box.querySelector("#notif-details-note");
   const noteStatus = box.querySelector("#notif-details-note-status");
@@ -1631,6 +1636,8 @@ function showNotificationDetails(item) {
         // Close modal after dismiss so the board refresh is obvious
         try {
           overlay.remove();
+          unlockBodyScroll();
+          document.removeEventListener("keydown", onEsc);
         } catch {
           /* ignore */
         }
@@ -1647,6 +1654,7 @@ function showNotificationDetails(item) {
   const closeModal = async () => {
     await persistAdminNote({ quiet: true });
     overlay.remove();
+    unlockBodyScroll();
     document.removeEventListener("keydown", onEsc);
   };
   const onEsc = (e) => { if (e.key === "Escape") closeModal(); };
@@ -1678,6 +1686,7 @@ function showNotificationDetails(item) {
     const ok = await resolveNotification(item.id, rowEl, item);
     if (ok) {
       overlay.remove();
+      unlockBodyScroll();
       document.removeEventListener("keydown", onEsc);
       setFeedback(inboundEmail ? "Inbound email marked handled." : "Report resolved.", {
         isError: false,
@@ -2416,19 +2425,35 @@ function showRejectionModal(requestTitle, category = "") {
     });
     applyChoice();
 
-    const onCancel = () => { modal.close(); resolve(null); };
+    let scrollReleased = false;
+    const releaseScroll = () => {
+      if (scrollReleased) return;
+      scrollReleased = true;
+      unlockBodyScroll();
+    };
+    const onCancel = () => {
+      modal.close();
+      releaseScroll();
+      resolve(null);
+    };
     const onSubmit = (e) => {
       e.preventDefault();
       const reason = textarea.value.trim();
       if (!reason) { textarea.focus(); return; }
       modal.close();
+      releaseScroll();
       resolve(reason);
     };
 
     cancelBtn.addEventListener("click", onCancel, { once: true });
     form.addEventListener("submit", onSubmit, { once: true });
-    modal.addEventListener("cancel", () => resolve(null), { once: true });
+    modal.addEventListener("cancel", () => {
+      releaseScroll();
+      resolve(null);
+    }, { once: true });
+    modal.addEventListener("close", releaseScroll, { once: true });
 
+    lockBodyScroll();
     modal.showModal();
     textarea.focus();
   });
