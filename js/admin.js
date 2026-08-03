@@ -1038,15 +1038,10 @@ function showNotificationDetails(item) {
   const resolveInHeader = !freePreview && item.id
     ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">${inboundEmail ? "Done" : "Resolve"}</button>`
     : "";
-  // Always allow reporting problems while inspecting inbound mail or error payloads
-  const reportInHeader = (inboundEmail || (!freePreview && !inboundEmail))
-    ? `<button type="button" id="notif-details-report" style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.4);color:#fca5a5;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">Report issue</button>`
-    : "";
 
   const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
     <h3 style="margin:0;font-size:1rem;color:${titleColor};">${titleText}</h3>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      ${reportInHeader}
       ${resolveInHeader}
       <button type="button" id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Copy</button>
       <button type="button" id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0 4px;" aria-label="Close">✕</button>
@@ -1080,7 +1075,7 @@ function showNotificationDetails(item) {
           ${emailId ? `<button type="button" id="notif-load-inbound-body" style="background:rgba(125,211,252,0.12);border:1px solid rgba(125,211,252,0.35);color:#7dd3fc;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Load body</button>` : ""}
         </div>
         <pre id="notif-inbound-body" style="margin:0;padding:12px 14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:0.86rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;max-height:min(50vh,420px);overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${(bodyText || emptyHint).replace(/</g, "&lt;")}</pre>
-        <span id="notif-inbound-body-status" style="display:block;margin-top:8px;font-size:0.75rem;color:#64748b;"></span>
+        <div id="notif-inbound-body-status" style="display:none;margin-top:8px;font-size:0.85rem;line-height:1.45;" role="status"></div>
       </div>`;
     })()
     : "";
@@ -1222,6 +1217,66 @@ function showNotificationDetails(item) {
     }
   });
 
+  /** Inline status next to the issue (same pattern as site-wide Report error). */
+  function setInlineIssueStatus(hostEl, message, { isError = false, reportContext = null } = {}) {
+    if (!hostEl) return;
+    hostEl.replaceChildren();
+    hostEl.style.display = message ? "block" : "none";
+    if (!message) return;
+
+    hostEl.style.color = isError ? "#f87171" : "#34d399";
+    const text = document.createElement("span");
+    text.textContent = message;
+    text.style.whiteSpace = "pre-line";
+    hostEl.appendChild(text);
+
+    if (!isError) return;
+
+    hostEl.appendChild(document.createElement("br"));
+    const reportBtn = document.createElement("button");
+    reportBtn.type = "button";
+    reportBtn.textContent = "Report error";
+    reportBtn.setAttribute("aria-label", "Report this error");
+    reportBtn.style.cssText = "display:inline-flex;align-items:center;margin-top:0.55rem;padding:0.3rem 0.7rem;border:1px solid currentColor;border-radius:999px;font-size:0.82rem;font-weight:600;line-height:1.2;color:inherit;background:transparent;cursor:pointer;";
+    hostEl.appendChild(reportBtn);
+
+    const inlineStatus = document.createElement("div");
+    inlineStatus.style.cssText = "margin-top:0.35rem;font-size:0.78rem;color:#94a3b8;";
+    hostEl.appendChild(inlineStatus);
+
+    reportBtn.addEventListener("click", async () => {
+      const submitFeedback = window.MaxcrenFeedback?.submitFeedback;
+      if (typeof submitFeedback !== "function") {
+        inlineStatus.textContent = "Unable to report right now.";
+        inlineStatus.style.color = "#f87171";
+        return;
+      }
+      reportBtn.disabled = true;
+      reportBtn.textContent = "Reporting…";
+      inlineStatus.textContent = "";
+      try {
+        await submitFeedback({
+          kind: "issue",
+          message: String(message),
+          source: "Admin notification details",
+          page: "/admin",
+          reportContext: {
+            mode: "inline_notification_error",
+            ...(reportContext && typeof reportContext === "object" ? reportContext : {}),
+          },
+        });
+        reportBtn.textContent = "Reported";
+        inlineStatus.textContent = "Thanks. The issue was sent.";
+        inlineStatus.style.color = "#34d399";
+      } catch (error) {
+        reportBtn.disabled = false;
+        reportBtn.textContent = "Report error";
+        inlineStatus.textContent = error?.message || "Unable to report right now.";
+        inlineStatus.style.color = "#f87171";
+      }
+    });
+  }
+
   const loadBodyBtn = box.querySelector("#notif-load-inbound-body");
   const bodyPre = box.querySelector("#notif-inbound-body");
   const bodyStatus = box.querySelector("#notif-inbound-body-status");
@@ -1230,10 +1285,7 @@ function showNotificationDetails(item) {
     if (!emailId) return;
     loadBodyBtn.disabled = true;
     loadBodyBtn.textContent = "Loading…";
-    if (bodyStatus) {
-      bodyStatus.style.color = "#64748b";
-      bodyStatus.textContent = "Fetching full body from Resend…";
-    }
+    setInlineIssueStatus(bodyStatus, "Fetching full body from Resend…", { isError: false });
     try {
       const { data, error } = await supabase.functions.invoke("fetch-received-email", {
         body: {
@@ -1241,7 +1293,14 @@ function showNotificationDetails(item) {
           notification_id: item.id || null,
         },
       });
-      if (error) throw error;
+      if (error) {
+        const edgeMsg = error?.context?.body || error?.message || "Edge Function returned a non-2xx status code";
+        throw new Error(
+          typeof edgeMsg === "string" && edgeMsg.length < 300
+            ? edgeMsg
+            : "Could not load body from Resend (edge function error). Try again or report this issue.",
+        );
+      }
       if (!data?.ok) throw new Error(data?.error || "Unable to load body.");
       const next = String(data.body_text || "").trim();
       p.body_text = next || null;
@@ -1252,25 +1311,21 @@ function showNotificationDetails(item) {
         bodyPre.textContent = next
           || "Resend returned no body text for this message (common for automated DMARC reports with only an attachment).";
       }
-      if (bodyStatus) {
-        bodyStatus.style.color = next ? "#34d399" : "#fbbf24";
-        bodyStatus.textContent = next
-          ? "Body loaded and saved on this notification."
-          : "Loaded — this message has no plain-text body.";
-      }
+      setInlineIssueStatus(
+        bodyStatus,
+        next ? "Body loaded and saved on this notification." : "Loaded — this message has no plain-text body.",
+        { isError: false },
+      );
     } catch (err) {
       const msg = err?.message || "Failed to load body from Resend.";
-      if (bodyStatus) {
-        bodyStatus.style.color = "#f87171";
-        bodyStatus.textContent = msg;
-      }
-      setFeedback(msg, {
+      setInlineIssueStatus(bodyStatus, msg, {
         isError: true,
-        reportable: true,
         reportContext: {
           action: "load_inbound_body",
           email_id: emailId,
           notification_id: item.id || null,
+          from: p.from || p.email || null,
+          subject: p.subject || null,
           error: msg,
         },
       });
@@ -1531,7 +1586,7 @@ function showNotificationDetails(item) {
     const rowEl =
       notificationsBody?.querySelector(`tr[data-notification-id="${CSS.escape(String(item.id))}"]`)
       || null;
-    const ok = await resolveNotification(item.id, rowEl);
+    const ok = await resolveNotification(item.id, rowEl, item);
     if (ok) {
       overlay.remove();
       document.removeEventListener("keydown", onEsc);
@@ -1554,79 +1609,6 @@ function showNotificationDetails(item) {
   });
   box.querySelector("#notif-details-resolve-footer")?.addEventListener("click", (event) => {
     handleResolveFromDetails(event.currentTarget);
-  });
-
-  box.querySelector("#notif-details-report")?.addEventListener("click", async (event) => {
-    const btn = event.currentTarget;
-    const kindLabel = freePreview ? "free_preview" : inboundEmail ? "inbound_email" : "error_report";
-    const summaryLines = [
-      `Admin report from notification (${kindLabel})`,
-      item.id ? `notification_id: ${item.id}` : "",
-      p.email_id ? `email_id: ${p.email_id}` : "",
-      p.subject ? `subject: ${p.subject}` : "",
-      p.from || p.email ? `from: ${p.from || p.email}` : "",
-      p.to ? `to: ${p.to}` : "",
-      p.__display_body || p.body_text || p.preview
-        ? `body_preview: ${String(p.__display_body || p.body_text || p.preview).slice(0, 500)}`
-        : "body: (empty)",
-    ].filter(Boolean);
-
-    const reportMessage = inboundEmail
-      ? `Admin flagged an inbound email for review. From: ${p.from || p.email || "unknown"}. Subject: ${p.subject || "(none)"}.`
-      : freePreview
-        ? `Admin flagged a free-preview notification for review. Token/id: ${p.access_token || p.preview_submission_id || item.id || "unknown"}.`
-        : `Admin flagged a notification for review. Notification id: ${item.id || "unknown"}.`;
-
-    const submitFeedback = window.MaxcrenFeedback?.submitFeedback;
-    if (typeof submitFeedback !== "function") {
-      setFeedback("Feedback service is not available on this page.", {
-        isError: true,
-        reportable: false,
-      });
-      return;
-    }
-
-    const originalLabel = btn?.textContent || "Report issue";
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "Sending…";
-    }
-
-    try {
-      await submitFeedback({
-        kind: "issue",
-        message: reportMessage,
-        source: "Admin notification details",
-        page: "/admin",
-        reportContext: {
-          mode: "admin_notification_report",
-          kind: kindLabel,
-          notification_id: item.id || null,
-          email_id: p.email_id || null,
-          summary: summaryLines.join("\n").slice(0, 2000),
-        },
-      });
-      if (btn) btn.textContent = "Reported";
-      setFeedback("Thanks — the report was sent with this notification’s details.", {
-        isError: false,
-        reportable: false,
-      });
-    } catch (err) {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = originalLabel;
-      }
-      setFeedback(err?.message || "Unable to send the report right now.", {
-        isError: true,
-        reportable: true,
-        reportContext: {
-          action: "admin_notification_report_failed",
-          kind: kindLabel,
-          notification_id: item.id || null,
-          error: err?.message || String(err || ""),
-        },
-      });
-    }
   });
 }
 
