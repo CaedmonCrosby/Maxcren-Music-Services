@@ -1459,35 +1459,77 @@ function showNotificationDetails(item) {
     handleResolveFromDetails(event.currentTarget);
   });
 
-  box.querySelector("#notif-details-report")?.addEventListener("click", () => {
+  box.querySelector("#notif-details-report")?.addEventListener("click", async (event) => {
+    const btn = event.currentTarget;
     const kindLabel = freePreview ? "free_preview" : inboundEmail ? "inbound_email" : "error_report";
-    const summary = [
+    const summaryLines = [
       `Admin report from notification (${kindLabel})`,
       item.id ? `notification_id: ${item.id}` : "",
       p.email_id ? `email_id: ${p.email_id}` : "",
       p.subject ? `subject: ${p.subject}` : "",
       p.from || p.email ? `from: ${p.from || p.email}` : "",
+      p.to ? `to: ${p.to}` : "",
       p.__display_body || p.body_text || p.preview
-        ? `body_preview: ${String(p.__display_body || p.body_text || p.preview).slice(0, 400)}`
+        ? `body_preview: ${String(p.__display_body || p.body_text || p.preview).slice(0, 500)}`
         : "body: (empty)",
-    ].filter(Boolean).join("\n");
+    ].filter(Boolean);
 
-    setFeedback(
-      inboundEmail
-        ? "Issue reported for this inbound email. Use Report error on the banner if you need more detail."
-        : "Issue reported for this notification.",
-      {
+    const reportMessage = inboundEmail
+      ? `Admin flagged an inbound email for review. From: ${p.from || p.email || "unknown"}. Subject: ${p.subject || "(none)"}.`
+      : freePreview
+        ? `Admin flagged a free-preview notification for review. Token/id: ${p.access_token || p.preview_submission_id || item.id || "unknown"}.`
+        : `Admin flagged a notification for review. Notification id: ${item.id || "unknown"}.`;
+
+    const submitFeedback = window.MaxcrenFeedback?.submitFeedback;
+    if (typeof submitFeedback !== "function") {
+      setFeedback("Feedback service is not available on this page.", {
         isError: true,
-        reportable: true,
+        reportable: false,
+      });
+      return;
+    }
+
+    const originalLabel = btn?.textContent || "Report issue";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+    }
+
+    try {
+      await submitFeedback({
+        kind: "issue",
+        message: reportMessage,
+        source: "Admin notification details",
+        page: "/admin",
         reportContext: {
-          action: "admin_notification_report",
+          mode: "admin_notification_report",
           kind: kindLabel,
           notification_id: item.id || null,
           email_id: p.email_id || null,
-          summary: summary.slice(0, 1500),
+          summary: summaryLines.join("\n").slice(0, 2000),
         },
-      },
-    );
+      });
+      if (btn) btn.textContent = "Reported";
+      setFeedback("Thanks — the report was sent with this notification’s details.", {
+        isError: false,
+        reportable: false,
+      });
+    } catch (err) {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+      }
+      setFeedback(err?.message || "Unable to send the report right now.", {
+        isError: true,
+        reportable: true,
+        reportContext: {
+          action: "admin_notification_report_failed",
+          kind: kindLabel,
+          notification_id: item.id || null,
+          error: err?.message || String(err || ""),
+        },
+      });
+    }
   });
 }
 
@@ -1931,7 +1973,12 @@ async function openStoragePath(path, button) {
 }
 
 async function uploadDeliverableForRequest(requestId, userId, file) {
-  if (!requestId || !file) throw new Error("Missing request or file.");
+  if (!requestId) {
+    throw new Error("Could not tell which request to attach this master to. Refresh and try again.");
+  }
+  if (!file) {
+    throw new Error("Choose an audio or zip file before uploading the finished master.");
+  }
   const ownerId = String(userId || "").trim();
   if (!ownerId) throw new Error("This request has no user id, so files cannot be stored yet.");
 
@@ -1997,7 +2044,19 @@ function bindRequestFileControls(root) {
         setFeedback("Finished master uploaded. The client can download it from their dashboard.");
         await loadRequestsAndNotifications();
       } catch (error) {
-        setFeedback(error.message || "Unable to upload finished master.", { isError: true });
+        const raw = String(error?.message || error || "");
+        const friendly = /non-2xx|FunctionsHttpError|Edge Function/i.test(raw)
+          ? "Upload hit a server error (edge function or storage). Check the request row and try again, or report this issue."
+          : (raw || "Unable to upload finished master.");
+        setFeedback(friendly, {
+          isError: true,
+          reportable: true,
+          reportContext: {
+            action: "upload_finished_master",
+            request_id: requestId,
+            error: raw.slice(0, 400),
+          },
+        });
         if (button) {
           button.disabled = false;
           button.textContent = idle;
