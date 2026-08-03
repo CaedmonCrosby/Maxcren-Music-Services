@@ -3,13 +3,13 @@
  * Admin helper: fetch full body of a Resend received email by id,
  * and optionally patch the notification_events payload.
  *
- * Requires RESEND_API_KEY. Caller must be an authenticated admin.
+ * Requires RESEND_API_KEY. Caller must be an authenticated admin (app_roles).
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_ANON_KEY".replace("ANON", "PUBLISHABLE")) || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 
 const corsHeaders = {
@@ -47,6 +47,51 @@ function htmlToPlainText(html: string) {
     .trim();
 }
 
+async function isUserAdmin(admin: ReturnType<typeof createClient>, userId: string) {
+  // Canonical role table used by the rest of the app
+  try {
+    const { data: roleRow } = await admin
+      .from("app_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (String(roleRow?.role || "").toLowerCase() === "admin") return true;
+  } catch {
+    /* table may not exist in older envs */
+  }
+
+  // Legacy fallbacks
+  try {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("is_admin, role")
+      .eq("id", userId)
+      .maybeSingle();
+    if (profile?.is_admin === true) return true;
+    if (String(profile?.role || "").toLowerCase() === "admin") return true;
+  } catch {
+    /* ignore */
+  }
+
+  return false;
+}
+
+function extractBodyFromResendPayload(full: Record<string, unknown>) {
+  const root = (full?.data && typeof full.data === "object" ? full.data : full) as Record<string, unknown>;
+  const textRaw = String(root?.text || root?.plain_text || root?.body_text || "").trim();
+  const htmlRaw = String(root?.html || root?.body_html || root?.body || "").trim();
+  const textBody = textRaw || (htmlRaw ? htmlToPlainText(htmlRaw) : "");
+  return {
+    root,
+    textRaw,
+    htmlRaw,
+    textBody,
+    preview: textBody
+      ? textBody.replace(/\s+/g, " ").trim().slice(0, 800)
+      : "(no body text on this message)",
+  };
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -54,35 +99,28 @@ Deno.serve(async (request) => {
   if (request.method !== "POST") {
     return json({ ok: false, error: "Method not allowed." }, 405);
   }
-  if (!supabaseUrl || !serviceRoleKey || !anonKey) {
-    return json({ ok: false, error: "Server misconfigured." }, 500);
+  if (!supabaseUrl || !serviceRoleKey) {
+    return json({ ok: false, error: "Server misconfigured (missing Supabase secrets)." }, 500);
   }
   if (!resendApiKey) {
-    return json({ ok: false, error: "RESEND_API_KEY is not set on this function." }, 500);
+    return json({ ok: false, error: "RESEND_API_KEY is not set on this function. Set the secret and redeploy fetch-received-email." }, 500);
   }
 
   const authHeader = request.headers.get("Authorization") || "";
-  if (!authHeader.startsWith("Bearer ")) {
+  const jwt = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() || "";
+  if (!jwt) {
     return json({ ok: false, error: "Unauthorized." }, 401);
   }
 
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
   const admin = createClient(supabaseUrl, serviceRoleKey);
 
-  const { data: userData, error: userErr } = await userClient.auth.getUser();
+  // Validate user via service role (works even if ANON_KEY is missing on the function)
+  const { data: userData, error: userErr } = await admin.auth.getUser(jwt);
   if (userErr || !userData?.user) {
-    return json({ ok: false, error: "Unauthorized." }, 401);
+    return json({ ok: false, error: "Unauthorized. Sign in again and retry." }, 401);
   }
 
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("is_admin, role")
-    .eq("id", userData.user.id)
-    .maybeSingle();
-
-  const isAdmin = Boolean(profile?.is_admin || profile?.role === "admin");
+  const isAdmin = await isUserAdmin(admin, userData.user.id);
   if (!isAdmin) {
     return json({ ok: false, error: "Admin only." }, 403);
   }
@@ -95,6 +133,7 @@ Deno.serve(async (request) => {
     return json({ ok: false, error: "email_id is required." }, 400);
   }
 
+  // Official Received Email API
   const res = await fetch(
     `https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`,
     {
@@ -107,20 +146,25 @@ Deno.serve(async (request) => {
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
+    let detail = errText.slice(0, 400) || res.statusText;
+    try {
+      const parsed = JSON.parse(errText);
+      detail = parsed?.message || parsed?.error || detail;
+    } catch {
+      /* keep raw */
+    }
+    // Return 200 with ok:false so the browser client can read the message
+    // (Supabase invoke hides non-2xx bodies as a generic FunctionsHttpError).
     return json({
       ok: false,
-      error: `Resend API ${res.status}: ${errText.slice(0, 240) || res.statusText}`,
-    }, 502);
+      error: `Resend could not return this message (${res.status}): ${detail}`,
+      email_id: emailId,
+      resend_status: res.status,
+    }, 200);
   }
 
   const full = await res.json();
-  const root = full?.data && typeof full.data === "object" ? full.data : full;
-  const textRaw = String(root?.text || root?.plain_text || root?.body_text || "").trim();
-  const htmlRaw = String(root?.html || root?.body_html || root?.body || "").trim();
-  const textBody = textRaw || (htmlRaw ? htmlToPlainText(htmlRaw) : "");
-  const preview = textBody
-    ? textBody.replace(/\s+/g, " ").trim().slice(0, 800)
-    : "(no body text on this message)";
+  const { root, textRaw, htmlRaw, textBody, preview } = extractBodyFromResendPayload(full);
 
   if (notificationId && Number.isFinite(notificationId)) {
     const { data: row } = await admin

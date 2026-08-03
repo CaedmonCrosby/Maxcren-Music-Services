@@ -1293,13 +1293,30 @@ function showNotificationDetails(item) {
           notification_id: item.id || null,
         },
       });
+      // Prefer structured error from function body (we return 200 + ok:false for Resend failures)
+      if (data && data.ok === false) {
+        throw new Error(String(data.error || "Unable to load body from Resend."));
+      }
       if (error) {
-        const edgeMsg = error?.context?.body || error?.message || "Edge Function returned a non-2xx status code";
-        throw new Error(
-          typeof edgeMsg === "string" && edgeMsg.length < 300
-            ? edgeMsg
-            : "Could not load body from Resend (edge function error). Try again or report this issue.",
-        );
+        let edgeMsg = error?.message || "Edge Function returned a non-2xx status code";
+        try {
+          const ctx = error?.context;
+          if (ctx && typeof ctx.json === "function") {
+            const bodyJson = await ctx.json();
+            if (bodyJson?.error) edgeMsg = String(bodyJson.error);
+          } else if (ctx && typeof ctx.text === "function") {
+            const bodyText = await ctx.text();
+            try {
+              const parsed = JSON.parse(bodyText);
+              if (parsed?.error) edgeMsg = String(parsed.error);
+            } catch {
+              if (bodyText && bodyText.length < 280) edgeMsg = bodyText;
+            }
+          }
+        } catch {
+          /* keep edgeMsg */
+        }
+        throw new Error(edgeMsg);
       }
       if (!data?.ok) throw new Error(data?.error || "Unable to load body.");
       const next = String(data.body_text || "").trim();
