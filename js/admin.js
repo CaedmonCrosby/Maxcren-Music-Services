@@ -2598,15 +2598,18 @@ function renderRequests(items) {
       checkpointCell.appendChild(fpNote);
     } else {
     const stages = getStagesForRequest(item);
-    const checkpoint = item.current_checkpoint ?? 0;
-    const maxStage = stages.length - 1;
+    const safeStages = Array.isArray(stages) && stages.length ? stages : CHECKPOINT_STAGES.other;
+    const checkpoint = Math.max(0, Number(item.current_checkpoint) || 0);
+    const maxStage = safeStages.length - 1;
+    const stageIndex = Math.min(checkpoint, maxStage);
+    const stageLabel = safeStages[stageIndex]?.label || "Received";
 
     const controls = document.createElement("div");
     controls.className = "checkpoint-controls";
 
     const labelEl = document.createElement("div");
     labelEl.className = "checkpoint-label";
-    labelEl.innerHTML = `<strong>${stages[Math.min(checkpoint, maxStage)].label}</strong> (${Math.min(checkpoint + 1, stages.length)}/${stages.length})`;
+    labelEl.innerHTML = `<strong>${stageLabel}</strong> (${Math.min(checkpoint + 1, safeStages.length)}/${safeStages.length})`;
     controls.appendChild(labelEl);
 
     if (item.status === "pending_approval") {
@@ -2617,15 +2620,16 @@ function renderRequests(items) {
       activateBtn.dataset.requestId = String(item.id);
       controls.appendChild(activateBtn);
     } else if (item.status === "active" && checkpoint < maxStage) {
+      const nextLabel = safeStages[checkpoint + 1]?.label || "Next";
       const advBtn = document.createElement("button");
       advBtn.type = "button";
       advBtn.className = "checkpoint-btn";
-      advBtn.textContent = `→ ${stages[checkpoint + 1].label}`;
+      advBtn.textContent = `→ ${nextLabel}`;
       advBtn.dataset.requestId = String(item.id);
       advBtn.dataset.currentCheckpoint = String(checkpoint);
       advBtn.dataset.maxStage = String(maxStage);
       advBtn.dataset.currentStatus = item.status;
-      advBtn.dataset.nextStageLabel = stages[checkpoint + 1].label;
+      advBtn.dataset.nextStageLabel = nextLabel;
       advBtn.dataset.reachesFinal = String(checkpoint + 1 >= maxStage);
       controls.appendChild(advBtn);
     } else if (item.status === "completed") {
@@ -3040,6 +3044,18 @@ function renderRequests(items) {
   });
 }
 
+function withTimeout(promise, ms, label = "Request") {
+  let timer = null;
+  const timeout = new Promise((_, reject) => {
+    timer = window.setTimeout(() => {
+      reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s. Try Refresh.`));
+    }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer != null) window.clearTimeout(timer);
+  });
+}
+
 function shouldFallbackAdminRequests(error) {
   const message = String(error?.message || "").toLowerCase();
   return (
@@ -3047,29 +3063,24 @@ function shouldFallbackAdminRequests(error) {
     message.includes("return type mismatch") ||
     message.includes("could not find the function public.get_admin_requests") ||
     message.includes("function public.get_admin_requests") ||
-    message.includes("authorization") ||
-    message.includes("auth") ||
-    message.includes("not authorized")
+    message.includes("not authorized") ||
+    message.includes("not authorised")
   );
 }
 
 async function fetchAdminRequests() {
-  // Ensure session is fresh before calling RPC
+  // Session is already refreshed in requireAuth — avoid a second refreshSession
+  // (concurrent refreshes can hang the Supabase client and leave admin stuck on Loading).
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError || !sessionData.session) {
     throw new Error("Session expired. Please log in again.");
   }
 
-  // Refresh the session to ensure token is valid
-  const { error: refreshError } = await supabase.auth.refreshSession({
-    refresh_token: sessionData.session.refresh_token,
-  });
-  if (refreshError) {
-    // If refresh fails, try with current session
-    console.warn("Session refresh failed:", refreshError.message);
-  }
-
-  const rpcResult = await supabase.rpc("get_admin_requests");
+  const rpcResult = await withTimeout(
+    supabase.rpc("get_admin_requests"),
+    20000,
+    "Admin requests",
+  );
 
   if (!rpcResult.error) {
     return rpcResult;
@@ -3079,12 +3090,16 @@ async function fetchAdminRequests() {
     return rpcResult;
   }
 
-  const fallbackResult = await supabase
-    .from("service_requests")
-    .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents, preview_path, showcase_opted, attachment_paths, deliverable_paths")
-    .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
-    .order("created_at", { ascending: false })
-    .limit(150);
+  const fallbackResult = await withTimeout(
+    supabase
+      .from("service_requests")
+      .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents, preview_path, showcase_opted, attachment_paths, deliverable_paths")
+      .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
+      .order("created_at", { ascending: false })
+      .limit(150),
+    20000,
+    "Admin requests fallback",
+  );
 
   if (fallbackResult.error) {
     return rpcResult;
@@ -3166,88 +3181,115 @@ async function hydrateAdminRequests(requests) {
 
 async function loadAdminAnalytics() {
   try {
-    const analytics = await getAdminAnalytics();
+    const analytics = await withTimeout(getAdminAnalytics(), 20000, "Analytics");
     const summary = analytics?.summary || {};
 
-    if (kpiActive) kpiActive.textContent = summary.active_customers || 0;
-    if (kpiRepeat) kpiRepeat.textContent = summary.repeat_clients || 0;
-    if (kpiTotal) kpiTotal.textContent = summary.total_requests || 0;
-    if (kpiPending) kpiPending.textContent = summary.pending_approval || 0;
+    if (kpiActive) kpiActive.textContent = String(summary.active_customers ?? 0);
+    if (kpiRepeat) kpiRepeat.textContent = String(summary.repeat_clients ?? 0);
+    if (kpiTotal) kpiTotal.textContent = String(summary.total_requests ?? 0);
+    if (kpiPending) kpiPending.textContent = String(summary.pending_approval ?? 0);
 
-    renderPatterns(analytics?.service_patterns || []);
+    const patterns = Array.isArray(analytics?.service_patterns)
+      ? analytics.service_patterns
+      : [];
+    renderPatterns(patterns);
   } catch (err) {
+    if (kpiActive) kpiActive.textContent = "—";
+    if (kpiRepeat) kpiRepeat.textContent = "—";
+    if (kpiTotal) kpiTotal.textContent = "—";
+    if (kpiPending) kpiPending.textContent = "—";
     renderPatterns([]);
     throw err;
   }
 }
 
 async function loadRequestsAndNotifications() {
-  const [requestsResult, freePreviewResult, notificationsResult] = await Promise.allSettled([
-    fetchAdminRequests(),
-    fetchFreePreviewRequests(),
-    supabase
-      .from("notification_events")
-      .select("id, service_request_id, channel, delivery_status, payload, sent_at, admin_note")
-      .eq("channel", "feedback")
-      .order("sent_at", { ascending: false })
-      .limit(100),
-  ]);
+  try {
+    const [requestsResult, freePreviewResult, notificationsResult] = await Promise.allSettled([
+      fetchAdminRequests(),
+      withTimeout(fetchFreePreviewRequests(), 20000, "Free previews"),
+      withTimeout(
+        supabase
+          .from("notification_events")
+          .select("id, service_request_id, channel, delivery_status, payload, sent_at, admin_note")
+          .eq("channel", "feedback")
+          .order("sent_at", { ascending: false })
+          .limit(100),
+        20000,
+        "Notifications",
+      ),
+    ]);
 
-  let freePreviewRows = [];
-  if (freePreviewResult.status === "fulfilled") {
-    freePreviewRows = freePreviewResult.value || [];
-  } else {
-    console.warn("Free previews failed to load:", freePreviewResult.reason);
-  }
-
-  if (requestsResult.status === "fulfilled") {
-    const { data: requests, error: requestError } = requestsResult.value;
-    if (requestError) {
-      setFeedback(`Requests failed to load: ${requestError.message || "Unknown error."}`);
-      renderRequests([]);
+    let freePreviewRows = [];
+    if (freePreviewResult.status === "fulfilled") {
+      freePreviewRows = freePreviewResult.value || [];
     } else {
-      const FINISHED = new Set(["completed", "cancelled"]);
-      // Fulfilled work is dismissed from the active board (toggle to show again)
-      const serviceFiltered = showFinishedRequests
-        ? (requests || [])
-        : (requests || []).filter((r) => !FINISHED.has(r.status));
+      console.warn("Free previews failed to load:", freePreviewResult.reason);
+    }
+
+    if (requestsResult.status === "fulfilled") {
+      const { data: requests, error: requestError } = requestsResult.value;
+      if (requestError) {
+        setFeedback(`Requests failed to load: ${requestError.message || "Unknown error."}`);
+        renderRequests([]);
+      } else {
+        const FINISHED = new Set(["completed", "cancelled"]);
+        // Fulfilled work is dismissed from the active board (toggle to show again)
+        const serviceFiltered = showFinishedRequests
+          ? (requests || [])
+          : (requests || []).filter((r) => !FINISHED.has(r.status));
+        const fpFiltered = showFinishedRequests
+          ? freePreviewRows
+          : freePreviewRows.filter((r) => !FINISHED.has(r.status));
+        let hydrated = serviceFiltered;
+        try {
+          hydrated = await withTimeout(
+            hydrateAdminRequests(serviceFiltered),
+            15000,
+            "Request details",
+          );
+        } catch (hydrateErr) {
+          console.warn("Request hydration failed:", hydrateErr);
+        }
+        // Free previews float to the top of Manage Requests
+        renderRequests([...fpFiltered, ...hydrated]);
+      }
+    } else {
+      setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`);
+      // Still show free previews if service requests fail
       const fpFiltered = showFinishedRequests
         ? freePreviewRows
-        : freePreviewRows.filter((r) => !FINISHED.has(r.status));
-      const hydrated = await hydrateAdminRequests(serviceFiltered);
-      // Free previews float to the top of Manage Requests
-      renderRequests([...fpFiltered, ...hydrated]);
+        : freePreviewRows.filter((r) => !["completed", "cancelled"].includes(r.status));
+      renderRequests(fpFiltered);
     }
-  } else {
-    setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`);
-    // Still show free previews if service requests fail
-    const fpFiltered = showFinishedRequests
-      ? freePreviewRows
-      : freePreviewRows.filter((r) => !["completed", "cancelled"].includes(r.status));
-    renderRequests(fpFiltered);
-  }
 
-  if (notificationsResult.status === "fulfilled") {
-    const { data: notifications, error: notificationError } = notificationsResult.value;
-    if (notificationError) {
-      setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
-      renderNotifications([]);
+    if (notificationsResult.status === "fulfilled") {
+      const { data: notifications, error: notificationError } = notificationsResult.value;
+      if (notificationError) {
+        setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
+        renderNotifications([]);
+      } else {
+        // Free previews no longer live in Notifications — only true feedback/error reports + inbound mail
+        const activeIds = new Set(
+          currentRequests.filter((r) => !r._free_preview).map((r) => Number(r.id))
+        );
+        const visible = (notifications || []).filter((n) => {
+          if (isFreePreviewNotification(n)) return false;
+          if (n.channel === "feedback") return true;
+          if (!n.service_request_id) return true;
+          return activeIds.has(Number(n.service_request_id));
+        });
+        renderNotifications(visible);
+      }
     } else {
-      // Free previews no longer live in Notifications — only true feedback/error reports
-      const activeIds = new Set(
-        currentRequests.filter((r) => !r._free_preview).map((r) => Number(r.id))
-      );
-      const visible = (notifications || []).filter((n) => {
-        if (isFreePreviewNotification(n)) return false;
-        if (n.channel === "feedback") return true;
-        if (!n.service_request_id) return true;
-        return activeIds.has(Number(n.service_request_id));
-      });
-      renderNotifications(visible);
+      setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`);
+      renderNotifications([]);
     }
-  } else {
-    setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`);
-    renderNotifications([]);
+  } catch (err) {
+    // Never leave the tables stuck on "Loading..."
+    try { renderRequests([]); } catch { /* ignore */ }
+    try { renderNotifications([]); } catch { /* ignore */ }
+    throw err;
   }
 }
 
@@ -3382,18 +3424,37 @@ async function init() {
     });
   }
 
-  const [analyticsResult, tablesResult] = await Promise.allSettled([loadAdminAnalytics(), loadRequestsAndNotifications()]);
+  const [analyticsResult, tablesResult] = await Promise.allSettled([
+    loadAdminAnalytics(),
+    loadRequestsAndNotifications(),
+  ]);
 
+  const failures = [];
   if (analyticsResult.status === "rejected") {
-    setFeedback(analyticsResult.reason?.message || "Analytics failed to load.");
+    failures.push(analyticsResult.reason?.message || "Analytics failed to load.");
   }
-
   if (tablesResult.status === "rejected") {
-    setFeedback(tablesResult.reason?.message || "Admin data failed to load.");
+    failures.push(tablesResult.reason?.message || "Admin data failed to load.");
+  }
+  if (failures.length) {
+    setFeedback(failures.join(" "), { isError: true });
   }
 
+  // Final safety net: never leave Loading… placeholders if something escaped
+  if (patternBody?.textContent?.includes("Loading")) {
+    try { renderPatterns([]); } catch { /* ignore */ }
+  }
+  if (notificationsBody?.textContent?.includes("Loading")) {
+    try { renderNotifications([]); } catch { /* ignore */ }
+  }
+  if (requestsBody?.textContent?.includes("Loading")) {
+    try { renderRequests([]); } catch { /* ignore */ }
+  }
 }
 
 init().catch((error) => {
-  setFeedback(error.message || "Unable to load admin portal.");
+  try { renderPatterns([]); } catch { /* ignore */ }
+  try { renderNotifications([]); } catch { /* ignore */ }
+  try { renderRequests([]); } catch { /* ignore */ }
+  setFeedback(error.message || "Unable to load admin portal.", { isError: true });
 });
