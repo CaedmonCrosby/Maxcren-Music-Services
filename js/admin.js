@@ -449,46 +449,143 @@ function renderPatterns(patterns) {
   });
 }
 
-async function resolveNotification(id, rowEl) {
-  // Hide immediately, before the async delete
-  if (rowEl) rowEl.style.display = "none";
+async function resolveNotification(id, rowEl, itemSnapshot = null) {
+  if (!id) return false;
+
+  // While deleting: keep the row visible but greyed out (not gone yet)
+  const prevOpacity = rowEl?.style.opacity || "";
+  const prevPointer = rowEl?.style.pointerEvents || "";
+  const prevFilter = rowEl?.style.filter || "";
+  const actionButtons = rowEl
+    ? Array.from(rowEl.querySelectorAll("button"))
+    : [];
+  const prevButtonState = actionButtons.map((b) => ({
+    el: b,
+    disabled: b.disabled,
+    text: b.textContent,
+  }));
+
+  if (rowEl) {
+    rowEl.style.opacity = "0.45";
+    rowEl.style.filter = "grayscale(0.35)";
+    rowEl.style.pointerEvents = "none";
+    rowEl.setAttribute("aria-busy", "true");
+  }
+  actionButtons.forEach((b) => {
+    b.disabled = true;
+    if (/resolve|done|mark handled/i.test(String(b.textContent || ""))) {
+      b.textContent = "Resolving…";
+    }
+  });
+
   const { error } = await supabase.from("notification_events").delete().eq("id", id);
   if (error) {
-    if (rowEl) rowEl.style.display = "";
+    if (rowEl) {
+      rowEl.style.opacity = prevOpacity;
+      rowEl.style.filter = prevFilter;
+      rowEl.style.pointerEvents = prevPointer;
+      rowEl.removeAttribute("aria-busy");
+    }
+    prevButtonState.forEach(({ el, disabled, text }) => {
+      el.disabled = disabled;
+      el.textContent = text;
+    });
     setFeedback(`Could not resolve notification: ${error.message}`, { isError: true });
     return false;
   }
 
-  // Show undo toast for 6 seconds (row reappear only — row was already deleted server-side)
+  // Delete finished — now remove from the list and offer undo
+  const rowParent = rowEl?.parentElement || null;
+  const rowNext = rowEl?.nextSibling || null;
+  if (rowEl) {
+    rowEl.remove();
+  }
+
+  if (notificationsBody && !notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
+    const empty = document.createElement("tr");
+    empty.className = "notif-empty-row";
+    const cell = document.createElement("td");
+    cell.colSpan = 6;
+    cell.className = "muted";
+    cell.textContent = "No notifications sent yet.";
+    empty.appendChild(cell);
+    notificationsBody.appendChild(empty);
+  }
+
   let undone = false;
   const toast = document.createElement("div");
   toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:12px;font-size:0.88rem;z-index:10001;box-shadow:0 8px 32px rgba(0,0,0,0.4);";
   toast.innerHTML = `<span>Notification resolved.</span><button type="button" style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#93c5fd;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;">Undo</button>`;
   document.body.appendChild(toast);
 
-  toast.querySelector("button")?.addEventListener("click", () => {
+  const undoBtn = toast.querySelector("button");
+  undoBtn?.addEventListener("click", async () => {
+    if (undone) return;
     undone = true;
+    undoBtn.disabled = true;
+    undoBtn.textContent = "Restoring…";
+
+    // Re-insert the deleted row when we still have a snapshot
+    let restoredId = id;
+    if (itemSnapshot && typeof itemSnapshot === "object") {
+      try {
+        const insertPayload = {
+          service_request_id: itemSnapshot.service_request_id ?? null,
+          user_id: itemSnapshot.user_id ?? null,
+          channel: itemSnapshot.channel || "portal",
+          delivery_status: itemSnapshot.delivery_status || "sent",
+          payload: itemSnapshot.payload || {},
+          sent_at: itemSnapshot.sent_at || new Date().toISOString(),
+        };
+        const { data: inserted, error: insertErr } = await supabase
+          .from("notification_events")
+          .insert(insertPayload)
+          .select("id")
+          .maybeSingle();
+        if (insertErr) throw insertErr;
+        if (inserted?.id) restoredId = inserted.id;
+      } catch (restoreErr) {
+        console.warn("Could not re-insert notification for undo:", restoreErr);
+        setFeedback("Could not fully restore the notification. Refresh if it is still missing.", {
+          isError: true,
+        });
+      }
+    }
+
     toast.remove();
-    // Note: server row is already deleted; Undo only restores the list row in this session
-    // until the next full refresh (same behavior as the table-row Resolve control).
-    if (rowEl) rowEl.style.display = "";
+    // Prefer a clean re-render so the restored row has correct handlers/ids
+    if (typeof loadRequestsAndNotifications === "function") {
+      await loadRequestsAndNotifications().catch(() => {
+        if (rowEl && rowParent) {
+          rowEl.style.opacity = "";
+          rowEl.style.filter = "";
+          rowEl.style.pointerEvents = "";
+          rowEl.removeAttribute("aria-busy");
+          prevButtonState.forEach(({ el, disabled, text }) => {
+            el.disabled = disabled;
+            el.textContent = text;
+          });
+          if (rowNext) rowParent.insertBefore(rowEl, rowNext);
+          else rowParent.appendChild(rowEl);
+        }
+      });
+    } else if (rowEl && rowParent) {
+      rowEl.style.opacity = "";
+      rowEl.style.filter = "";
+      rowEl.style.pointerEvents = "";
+      rowEl.removeAttribute("aria-busy");
+      prevButtonState.forEach(({ el, disabled, text }) => {
+        el.disabled = disabled;
+        el.textContent = text;
+      });
+      if (rowNext) rowParent.insertBefore(rowEl, rowNext);
+      else rowParent.appendChild(rowEl);
+    }
+    void restoredId;
   });
 
   setTimeout(() => {
-    toast.remove();
-    if (!undone) {
-      if (rowEl) rowEl.remove();
-      if (notificationsBody && !notificationsBody.querySelector("tr:not(.notif-empty-row)")) {
-        const row = document.createElement("tr");
-        row.className = "notif-empty-row";
-        const cell = document.createElement("td");
-        cell.colSpan = 6;
-        cell.className = "muted";
-        cell.textContent = "No notifications sent yet.";
-        row.appendChild(cell);
-        notificationsBody.appendChild(row);
-      }
-    }
+    if (!undone) toast.remove();
   }, 6000);
 
   return true;
@@ -1642,7 +1739,7 @@ function renderNotifications(items) {
       resolveBtn.className = "text-button";
       resolveBtn.textContent = "Resolve";
       resolveBtn.style.color = "#6ee7b7";
-      resolveBtn.addEventListener("click", () => resolveNotification(item.id, row));
+      resolveBtn.addEventListener("click", () => resolveNotification(item.id, row, item));
       actionCell.appendChild(resolveBtn);
     }
 
