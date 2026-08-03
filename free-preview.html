@@ -260,32 +260,32 @@
       const studioMarkedPartial = row.source_is_full_track === false;
 
       const attestBlock = studioConfirmedFull
-        ? `<p class="ok-msg" style="margin:0 0 0.85rem;text-align:left;">Studio confirmed your upload is a <strong>full song</strong>. Press unlock — no extra checkbox.</p>`
+        ? `<p class="ok-msg" style="margin:0 0 0.85rem;text-align:left;">We already confirmed you sent a <strong>full song</strong>. You can buy the complete master below — no extra checkbox.</p>`
         : studioMarkedPartial
-          ? `<div class="warn-box">Our studio marked the file you sent as a <strong>partial clip / demo</strong>, not a full song. Unlock only if that is wrong; otherwise start Mix + Master with the complete track.</div>
+          ? `<div class="warn-box">We marked the file you sent as a <strong>short clip or demo</strong>, not a full song. Only continue if that is wrong; otherwise start Mix + Master with the complete track.</div>
           <label>
             <input type="checkbox" id="full-track-attest">
-            <span>I still confirm this was my <strong>full song</strong> and want to pay for the complete master of that file.</span>
+            <span>I still confirm this was my <strong>full song</strong> and want to pay for mastering that complete file.</span>
           </label>`
-          : `${shortSource ? `<div class="warn-box">Protect yourself: only pay if the file you sent is the <strong>entire song</strong>, not a short demo clip.</div>` : ""}
+          : `${shortSource ? `<div class="warn-box">Only pay if the file you sent is the <strong>entire song</strong>, not a short demo clip.</div>` : ""}
           <label>
             <input type="checkbox" id="full-track-attest">
-            <span>I confirm I uploaded my <strong>full song</strong> for this free preview (not just a 30s snippet). I understand payment is for mastering that complete track.</span>
+            <span>I confirm I uploaded my <strong>full song</strong> for this free preview (not just a short snippet). Payment is for mastering that complete track.</span>
           </label>`;
 
       card.innerHTML = logo + `<div class="status-ready">
         <h1>${readyTitle}</h1>
-        <p class="subtitle">Here's a 30-second window of your mastered preview. This is how the finish can feel on your record.</p>
+        <p class="subtitle">Here is a 30-second sample of your mastered preview — so you can hear the finish before you pay.</p>
         <audio id="preview-audio" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" src="${previewUrl}"></audio>
-        <p id="audio-status" class="preview-note">30-second preview window. Playback stops at the end — it won't restart automatically.</p>
+        <p id="audio-status" class="preview-note">This plays a 30-second window, then stops. Press play again to re-listen.</p>
         <div class="cta-box">
-          <p style="font-weight:700;color:#fff;margin-bottom:0.4rem;">Love it? Unlock the full master here.</p>
-          <p style="margin-bottom:0.65rem;">Pay once and we deliver the complete mastered file to your dashboard. No re-upload if this is already your full song.</p>
+          <p style="font-weight:700;color:#fff;margin-bottom:0.4rem;">Want the full master?</p>
+          <p style="margin-bottom:0.65rem;">Pay once and we put the complete mastered file in your dashboard. You do not need to re-upload if this is already your full song.</p>
           ${attestBlock}
           <div class="btn-row">
-            <button type="button" class="btn" id="buy-master" data-plan="Master Only">Unlock full master — $49</button>
+            <button type="button" class="btn" id="buy-master" data-plan="Master Only">Buy full master — $49</button>
           </div>
-          <p class="preview-note" style="margin:0.75rem 0 0;">Need a full mix first? <a href="/mixing-mastering#submission-form" style="color:#93c5fd;">Start a Mix + Master request</a> (best if this free preview was stems/unmixed).</p>
+          <p class="preview-note" style="margin:0.75rem 0 0;">Need mixing first? <a href="/mixing-mastering#submission-form" style="color:#93c5fd;">Start a Mix + Master request</a> (best if this was stems or an unfinished mix).</p>
           <p id="checkout-status" class="preview-note" style="margin:0.85rem 0 0;"></p>
         </div>
       </div>`;

@@ -853,8 +853,8 @@ async function uploadDeliveredPreview(previewSubmissionId, file, button, { start
 
     setFeedback(
       sourceIsFullTrack === true
-        ? "Preview uploaded as full song — client can unlock master in one click after you email them."
-        : "Preview uploaded. Confirm full vs partial song below, set the 30s start if needed, then “Email client”.",
+        ? "Preview uploaded. Marked as a full song — after you email the client, they can buy the master without an extra checkbox."
+        : "Preview uploaded. Choose full song or short clip below, set where the 30s starts, then email the client.",
     );
     return path;
   } finally {
@@ -1012,8 +1012,8 @@ async function dismissFreePreview(previewSubmissionId, { cancel = false, button 
     if (error) throw error;
     setFeedback(
       cancel
-        ? "Free preview cancelled and removed from the active board."
-        : "Free preview marked done (no email). Removed from the active board.",
+        ? "Free preview cancelled and removed from the active list."
+        : "Free preview removed from the active list (no email sent).",
       { isError: false },
     );
     await loadRequestsAndNotifications();
@@ -1201,37 +1201,43 @@ function showNotificationDetails(item) {
 
   const freePreviewActions = freePreview
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
-        <p style="margin:0 0 10px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">1) Upload the mastered 30s file. 2) Mark whether the <strong style="color:#e2e8f0;">source they sent was a full song</strong> (enables one-click unlock). 3) Set the 30s window. 4) Email the client.</p>
+        <ol style="margin:0 0 12px;padding-left:1.2rem;font-size:0.82rem;color:#94a3b8;line-height:1.55;">
+          <li>Download their track and make a 30-second preview.</li>
+          <li>Upload that 30s file here.</li>
+          <li>Say if they sent a <strong style="color:#e2e8f0;">full song</strong> or only a short clip.</li>
+          <li>Set where the 30s window starts (optional).</li>
+          <li>Email the client their listen link.</li>
+        </ol>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download client track</button>
-          <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload preview audio</button>
+          <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download their track</button>
+          <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload 30s preview</button>
           <button type="button" id="notif-email-preview" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Email client</button>
-          <button type="button" id="notif-dismiss-preview" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Remove from active board without emailing">Dismiss (no email)</button>
-          ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client link</a>` : ""}
+          <button type="button" id="notif-dismiss-preview" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Hide this row without emailing. Use when you already handled it elsewhere.">Remove from list</button>
+          ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client page</a>` : ""}
           <input type="file" id="notif-preview-file" accept="audio/*" hidden>
         </div>
         <fieldset id="notif-full-track-fieldset" style="margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;">
-          <legend style="font-size:0.78rem;color:#fbbf24;font-weight:700;padding:0 4px;">Source song length</legend>
-          <p style="margin:0 0 8px;font-size:0.76rem;color:#94a3b8;line-height:1.4;">Listen to what they uploaded. If it is the <strong style="color:#e2e8f0;">entire song</strong>, mark Full — the client unlocks the master with one button (no checkbox). If it is a short demo/snippet, mark Partial.</p>
+          <legend style="font-size:0.78rem;color:#fbbf24;font-weight:700;padding:0 4px;">What did they upload?</legend>
+          <p style="margin:0 0 8px;font-size:0.8rem;color:#94a3b8;line-height:1.45;">Listen to their file first. This only changes how easy checkout is for them later.</p>
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
             <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
               <input type="radio" name="notif-source-full" id="notif-source-full-yes" value="yes">
-              <span><strong style="color:#6ee7b7;">Full song</strong> — one-click unlock</span>
+              <span><strong style="color:#6ee7b7;">Full song</strong> — they can buy the master without another checkbox</span>
             </label>
             <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
               <input type="radio" name="notif-source-full" id="notif-source-full-no" value="no">
-              <span><strong style="color:#fbbf24;">Partial / demo</strong> — client must reconfirm</span>
+              <span><strong style="color:#fbbf24;">Short clip / demo</strong> — they must confirm it is full before paying</span>
             </label>
-            <button type="button" id="notif-save-full-track" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save full/partial</button>
+            <button type="button" id="notif-save-full-track" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save choice</button>
           </div>
         </fieldset>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
           <label style="font-size:0.78rem;color:#94a3b8;display:flex;align-items:center;gap:6px;">
-            Best 30s starts at
+            30s preview starts at
             <input type="number" id="notif-clip-start" min="0" step="0.1" value="${Number(p.preview_start_seconds) || 0}" style="width:5.5rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#e2e8f0;padding:5px 8px;font-size:0.82rem;">
-            sec
+            seconds
           </label>
-          <button type="button" id="notif-save-clip-start" style="background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save clip start</button>
+          <button type="button" id="notif-save-clip-start" style="background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save start time</button>
         </div>
         <div id="notif-preview-status" style="display:none;margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);font-size:0.84rem;line-height:1.45;color:#e2e8f0;" role="status"></div>
       </div>`
@@ -1527,16 +1533,16 @@ function showNotificationDetails(item) {
       }
       const hasFile = Boolean(row.preview_path);
       const fullLabel = row.source_is_full_track === true
-        ? "Source: full song (one-click unlock)."
+        ? "You marked their upload as a full song."
         : row.source_is_full_track === false
-          ? "Source: partial/demo (client must reconfirm)."
-          : "Source length not set yet.";
+          ? "You marked their upload as a short clip."
+          : "Song length not set yet.";
       if (row.status === "delivered" && hasFile) {
-        setPreviewModalStatus(`Delivered — ready email sent. ${fullLabel}`, { tone: "#6ee7b7" });
+        setPreviewModalStatus(`Done — ready email was sent. ${fullLabel}`, { tone: "#6ee7b7" });
       } else if (hasFile) {
-        setPreviewModalStatus(`Preview file ready. ${fullLabel} Email not sent yet.`, { tone: "#fbbf24" });
+        setPreviewModalStatus(`30s preview is uploaded. ${fullLabel} Still need to email the client.`, { tone: "#fbbf24" });
       } else {
-        setPreviewModalStatus(`No preview file yet. ${fullLabel}`, { tone: "#94a3b8" });
+        setPreviewModalStatus(`No 30s preview uploaded yet. ${fullLabel}`, { tone: "#94a3b8" });
       }
       if (emailBtn) {
         emailBtn.disabled = !row.preview_path;
@@ -1627,13 +1633,13 @@ function showNotificationDetails(item) {
         applyResolvedRow({ ...row, source_is_full_track: choice });
         setPreviewModalStatus(
           choice
-            ? "Marked as full song — client can unlock master with one click."
-            : "Marked as partial/demo — client must reconfirm before paying.",
+            ? "Saved: full song. After you email them, they can buy the master without an extra checkbox."
+            : "Saved: short clip. They must confirm it is a full song before paying.",
           { tone: "#6ee7b7" },
         );
       } catch (error) {
-        setPreviewModalStatus(error.message || "Could not save full/partial.", { isError: true });
-        setFeedback(error.message || "Could not save full/partial.", { isError: true });
+        setPreviewModalStatus(error.message || "Could not save that choice.", { isError: true });
+        setFeedback(error.message || "Could not save that choice.", { isError: true });
       }
     });
 
@@ -1653,19 +1659,19 @@ function showNotificationDetails(item) {
         }
         if (row.source_is_full_track !== true && row.source_is_full_track !== false) {
           const proceed = window.confirm(
-            "You have not marked whether the source is a full song or a partial clip.\n\nOK = email anyway (client must check the box themselves)\nCancel = go mark Full/Partial first",
+            "You have not said whether they uploaded a full song or a short clip.\n\nOK = send email anyway (they will confirm themselves)\nCancel = go back and choose first",
           );
           if (!proceed) return;
         }
 
         const to = String(row.email || p.email || "").trim() || "the client";
         const fullNote = row.source_is_full_track === true
-          ? "\n\nSource marked FULL — client can unlock master in one click."
+          ? "\n\nMarked as full song — easier checkout for them."
           : row.source_is_full_track === false
-            ? "\n\nSource marked PARTIAL — client must reconfirm before paying."
+            ? "\n\nMarked as short clip — they must confirm before paying."
             : "";
         const ok = window.confirm(
-          `Send the “preview is ready” email to ${to}?${fullNote}\n\nThey will get their listen link. Only send when the audio sounds right.`
+          `Send the “your preview is ready” email to ${to}?${fullNote}\n\nOnly send when the 30s audio sounds right.`,
         );
         if (!ok) return;
 
@@ -1685,16 +1691,16 @@ function showNotificationDetails(item) {
         const cancel = !row.preview_path;
         const ok = window.confirm(
           cancel
-            ? "Dismiss this free preview with no file uploaded? It will be cancelled and leave the active board."
-            : "Mark this free preview done without emailing the client? It will leave the active board (check “Show completed & cancelled” to see it again).",
+            ? "Remove this free preview with no 30s file uploaded? It will be marked cancelled and leave the active list."
+            : "Remove this free preview from the active list without emailing? You can still find it later under “Show completed & cancelled”.",
         );
         if (!ok) return;
         await dismissFreePreview(row.id, { cancel, button: dismissBtn });
         applyResolvedRow({ ...row, status: cancel ? "cancelled" : "delivered" });
         setPreviewModalStatus(
           cancel
-            ? "Cancelled — removed from active board."
-            : "Marked done (no email) — removed from active board.",
+            ? "Removed — marked cancelled."
+            : "Removed from the active list (no email sent).",
           { tone: "#6ee7b7" },
         );
         // Close modal after dismiss so the board refresh is obvious
@@ -2627,7 +2633,7 @@ function renderRequests(items) {
       const openFp = document.createElement("button");
       openFp.type = "button";
       openFp.className = "text-button";
-      openFp.textContent = "Manage preview";
+      openFp.textContent = "Open preview";
       openFp.style.color = "#c4b5fd";
       openFp.addEventListener("click", () => openFreePreviewFromRequest(item));
       actionsDiv.appendChild(openFp);
@@ -2635,23 +2641,22 @@ function renderRequests(items) {
       const fpStatus = item._preview_row?.status || "pending";
       const previewSubmissionId = item._preview_row?.id || String(item.id || "").replace(/^fp-/, "");
 
-      // Only unfinished free previews need a way off the active board without emailing
+      // Unfinished free previews can leave the list without emailing
       if (fpStatus !== "delivered" && fpStatus !== "cancelled" && previewSubmissionId) {
         const dismissBtn = document.createElement("button");
         dismissBtn.type = "button";
         dismissBtn.className = "text-button";
-        dismissBtn.textContent = "Dismiss";
-        dismissBtn.title = "Remove from the active board without emailing the client";
+        dismissBtn.textContent = "Remove";
+        dismissBtn.title = "Hide from the active list without emailing the client";
         dismissBtn.style.color = "#6ee7b7";
         dismissBtn.addEventListener("click", async () => {
           try {
             await dismissFreePreview(previewSubmissionId, {
-              // If a preview file exists, mark handled; otherwise cancel the lead
               cancel: !item._preview_row?.preview_path,
               button: dismissBtn,
             });
           } catch (error) {
-            setFeedback(error.message || "Unable to dismiss free preview.", { isError: true });
+            setFeedback(error.message || "Unable to remove free preview.", { isError: true });
           }
         });
         actionsDiv.appendChild(dismissBtn);
@@ -2661,12 +2666,12 @@ function renderRequests(items) {
       statusLabel.className = "muted";
       statusLabel.style.fontSize = "0.8rem";
       statusLabel.textContent = fpStatus === "delivered"
-        ? "Delivered (hidden when finished filter off)"
+        ? "Emailed — hidden unless you show finished"
         : fpStatus === "cancelled"
           ? "Cancelled"
         : fpStatus === "processing"
-          ? "Preview ready — email pending"
-          : "Awaiting preview";
+          ? "30s uploaded — still need to email"
+          : "Waiting for your 30s preview";
       actionsDiv.appendChild(statusLabel);
       statusCell.appendChild(actionsDiv);
     } else {
@@ -2711,7 +2716,11 @@ function renderRequests(items) {
     if (item._free_preview) {
       const emptyState = document.createElement("span");
       emptyState.className = "request-empty";
-      emptyState.textContent = item._preview_row?.source_is_full_track ? "Full-track attested" : "Free preview lead";
+      emptyState.textContent = item._preview_row?.source_is_full_track === true
+        ? "Full song"
+        : item._preview_row?.source_is_full_track === false
+          ? "Short clip"
+          : "Free preview";
       benefitsCell.appendChild(emptyState);
     } else {
     const benefitSnapshot = parseRequestBenefitSnapshot(item.description || "");
@@ -2775,10 +2784,10 @@ function renderRequests(items) {
       fpNote.className = "checkpoint-label";
       const st = item._preview_row?.status || "pending";
       fpNote.innerHTML = st === "delivered"
-        ? "<strong>Client notified</strong>"
+        ? "<strong>Email sent</strong>"
         : st === "processing"
           ? "<strong>Ready to email</strong>"
-          : "<strong>Needs preview</strong>";
+          : "<strong>Needs 30s upload</strong>";
       checkpointCell.appendChild(fpNote);
     } else {
     const stages = getStagesForRequest(item);
@@ -2861,7 +2870,7 @@ function renderRequests(items) {
     const notifyPill = document.createElement("span");
     if (item._free_preview) {
       notifyPill.className = "notify-pill on";
-      notifyPill.textContent = "Email on ready";
+      notifyPill.textContent = "Email when ready";
     } else {
     const emailUpdatesEnabled = requestAllowsEmailUpdates(item);
     notifyPill.className = `notify-pill ${emailUpdatesEnabled ? "on" : "off"}`;

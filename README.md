@@ -2,6 +2,8 @@
 
 Static marketing site and customer portal for Maxcren Music Services.
 
+**Product rule:** prefer **clarity over cleverness** in all user-facing copy and UI. See [AGENTS.md](AGENTS.md).
+
 ## Stack
 
 - Static HTML, CSS, and vanilla JavaScript
