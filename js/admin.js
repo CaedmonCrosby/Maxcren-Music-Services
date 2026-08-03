@@ -106,8 +106,42 @@ const ACCOUNT_THEME_PRESETS = {
   custom: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
 };
 
+function isAdminDetailsModalOpen() {
+  return Boolean(
+    document.querySelector(".admin-notif-details-box")
+    || document.getElementById("rejection-reason-modal")?.open
+  );
+}
+
+/** Floating host so messages stay readable above Manage Preview / detail modals. */
+function ensureAdminFeedbackToast() {
+  let host = document.getElementById("admin-feedback-toast");
+  if (host) return host;
+  host = document.createElement("div");
+  host.id = "admin-feedback-toast";
+  host.setAttribute("role", "status");
+  host.style.cssText = [
+    "position:fixed",
+    "left:50%",
+    "bottom:28px",
+    "transform:translateX(-50%)",
+    "z-index:10060",
+    "max-width:min(540px,calc(100vw - 28px))",
+    "width:max-content",
+    "padding:12px 16px",
+    "border-radius:12px",
+    "border:1px solid rgba(255,255,255,0.14)",
+    "background:rgba(15,23,42,0.96)",
+    "box-shadow:0 16px 48px rgba(0,0,0,0.55)",
+    "font-size:0.9rem",
+    "line-height:1.45",
+    "display:none",
+  ].join(";");
+  document.body.appendChild(host);
+  return host;
+}
+
 function setFeedback(message, options = {}) {
-  if (!feedback) return;
   clearTimeout(feedbackTimer);
   const text = String(message || "");
   // Explicit isError wins. Avoid treating success copy like "Error report resolved." as an error
@@ -116,13 +150,14 @@ function setFeedback(message, options = {}) {
   if (typeof options.isError === "boolean") {
     looksLikeError = options.isError;
   } else {
-    const successy = /resolved|saved|uploaded|sent to|no changes/i.test(text);
+    const successy = /resolved|saved|uploaded|sent to|no changes|marked as|dismissed|cancelled|ready email/i.test(text);
     looksLikeError = !successy && (
       /failed|unable|could not|cannot|denied|unauthorized|missing/i.test(text)
       || /\berror\b/i.test(text)
     );
   }
-  renderFeedbackMessage(feedback, message, {
+
+  const reportOptions = {
     isError: looksLikeError,
     // Yellow admin banner errors should offer Report error unless explicitly suppressed
     reportable: options.reportable ?? (looksLikeError ? true : "auto"),
@@ -134,11 +169,44 @@ function setFeedback(message, options = {}) {
       click_trail: document.body?.dataset?.clickTrail || "",
       ...(options.reportContext || {}),
     },
-  });
+  };
+
+  // Prefer a top-layer toast while a details modal is open so copy isn't hidden
+  // under the Manage Service Requests section / behind the pop-up.
+  const useToast = options.forceToast === true || (Boolean(text) && isAdminDetailsModalOpen());
+  const toast = document.getElementById("admin-feedback-toast");
+
+  if (useToast) {
+    const host = ensureAdminFeedbackToast();
+    host.style.display = text ? "block" : "none";
+    host.style.color = looksLikeError ? "#fca5a5" : "#fde68a";
+    host.style.borderColor = looksLikeError
+      ? "rgba(248,113,113,0.45)"
+      : "rgba(251,191,36,0.4)";
+    renderFeedbackMessage(host, message, reportOptions);
+    // Clear the under-table banner so it doesn't also show through the dimmer
+    if (feedback) renderFeedbackMessage(feedback, "");
+  } else {
+    if (toast) {
+      toast.style.display = "none";
+      renderFeedbackMessage(toast, "");
+    }
+    if (!feedback) return;
+    renderFeedbackMessage(feedback, message, reportOptions);
+  }
+
   // Keep errors visible so the report button stays available
   if (message && !looksLikeError) {
     feedbackTimer = setTimeout(() => {
-      renderFeedbackMessage(feedback, "");
+      if (useToast) {
+        const host = document.getElementById("admin-feedback-toast");
+        if (host) {
+          host.style.display = "none";
+          renderFeedbackMessage(host, "");
+        }
+      } else if (feedback) {
+        renderFeedbackMessage(feedback, "");
+      }
     }, 5000);
   }
 }
@@ -1165,7 +1233,7 @@ function showNotificationDetails(item) {
           </label>
           <button type="button" id="notif-save-clip-start" style="background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save clip start</button>
         </div>
-        <span id="notif-preview-status" style="display:block;margin-top:8px;font-size:0.78rem;color:#64748b;"></span>
+        <div id="notif-preview-status" style="display:none;margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);font-size:0.84rem;line-height:1.45;color:#e2e8f0;" role="status"></div>
       </div>`
     : "";
 
@@ -1408,6 +1476,25 @@ function showNotificationDetails(item) {
     const fullNo = box.querySelector("#notif-source-full-no");
     const saveFullBtn = box.querySelector("#notif-save-full-track");
 
+    function setPreviewModalStatus(message, { isError = false, tone = null } = {}) {
+      if (!previewStatus) return;
+      const text = String(message || "").trim();
+      if (!text) {
+        previewStatus.style.display = "none";
+        previewStatus.textContent = "";
+        return;
+      }
+      const color = tone
+        || (isError ? "#fca5a5" : "#fde68a");
+      const border = isError
+        ? "rgba(248,113,113,0.4)"
+        : "rgba(251,191,36,0.35)";
+      previewStatus.style.display = "block";
+      previewStatus.style.color = color;
+      previewStatus.style.borderColor = border;
+      previewStatus.textContent = text;
+    }
+
     function readFullTrackChoice() {
       if (fullYes?.checked) return true;
       if (fullNo?.checked) return false;
@@ -1438,23 +1525,18 @@ function showNotificationDetails(item) {
           fullNo.checked = true;
         }
       }
-      if (previewStatus) {
-        const hasFile = Boolean(row.preview_path);
-        const fullLabel = row.source_is_full_track === true
-          ? "Source: full song (one-click unlock)."
-          : row.source_is_full_track === false
-            ? "Source: partial/demo (client must reconfirm)."
-            : "Source length not set yet.";
-        if (row.status === "delivered" && hasFile) {
-          previewStatus.style.color = "#34d399";
-          previewStatus.textContent = `Delivered — ready email sent. ${fullLabel}`;
-        } else if (hasFile) {
-          previewStatus.style.color = "#fbbf24";
-          previewStatus.textContent = `Preview file ready. ${fullLabel} Email not sent yet.`;
-        } else {
-          previewStatus.style.color = "#64748b";
-          previewStatus.textContent = `No preview file yet. ${fullLabel}`;
-        }
+      const hasFile = Boolean(row.preview_path);
+      const fullLabel = row.source_is_full_track === true
+        ? "Source: full song (one-click unlock)."
+        : row.source_is_full_track === false
+          ? "Source: partial/demo (client must reconfirm)."
+          : "Source length not set yet.";
+      if (row.status === "delivered" && hasFile) {
+        setPreviewModalStatus(`Delivered — ready email sent. ${fullLabel}`, { tone: "#6ee7b7" });
+      } else if (hasFile) {
+        setPreviewModalStatus(`Preview file ready. ${fullLabel} Email not sent yet.`, { tone: "#fbbf24" });
+      } else {
+        setPreviewModalStatus(`No preview file yet. ${fullLabel}`, { tone: "#94a3b8" });
       }
       if (emailBtn) {
         emailBtn.disabled = !row.preview_path;
@@ -1466,10 +1548,7 @@ function showNotificationDetails(item) {
     resolvePreviewSubmission(p)
       .then((row) => applyResolvedRow(row))
       .catch((err) => {
-        if (previewStatus) {
-          previewStatus.style.color = "#f87171";
-          previewStatus.textContent = err.message || "Could not load submission.";
-        }
+        setPreviewModalStatus(err.message || "Could not load submission.", { isError: true });
       });
 
     downloadBtn?.addEventListener("click", async () => {
@@ -1480,6 +1559,7 @@ function showNotificationDetails(item) {
         if (!path) throw new Error("No client track path on this submission.");
         await openPreviewBucketFile("preview-tracks", path, downloadBtn);
       } catch (error) {
+        setPreviewModalStatus(error.message || "Unable to download client track.", { isError: true });
         setFeedback(error.message || "Unable to download client track.", { isError: true });
       }
     });
@@ -1512,10 +1592,7 @@ function showNotificationDetails(item) {
           source_is_full_track: p.source_is_full_track ?? row.source_is_full_track,
         });
       } catch (error) {
-        if (previewStatus) {
-          previewStatus.style.color = "#f87171";
-          previewStatus.textContent = error.message || "Upload failed.";
-        }
+        setPreviewModalStatus(error.message || "Upload failed.", { isError: true });
         setFeedback(error.message || "Unable to upload delivered preview.", { isError: true });
       } finally {
         fileInput.value = "";
@@ -1528,16 +1605,11 @@ function showNotificationDetails(item) {
         if (!row?.id) throw new Error("Could not find the free preview submission row.");
         const start = await savePreviewClipStart(row.id, clipStartInput?.value);
         p.preview_start_seconds = start;
-        if (previewStatus) {
-          previewStatus.style.color = "#34d399";
-          previewStatus.textContent = `Client will hear from ${start}s for up to 30 seconds.`;
-        }
-        setFeedback(`Clip start saved at ${start}s.`);
+        setPreviewModalStatus(`Clip start saved — client will hear from ${start}s for up to 30 seconds.`, {
+          tone: "#6ee7b7",
+        });
       } catch (error) {
-        if (previewStatus) {
-          previewStatus.style.color = "#f87171";
-          previewStatus.textContent = error.message || "Could not save clip start.";
-        }
+        setPreviewModalStatus(error.message || "Could not save clip start.", { isError: true });
         setFeedback(error.message || "Could not save clip start.", { isError: true });
       }
     });
@@ -1553,16 +1625,14 @@ function showNotificationDetails(item) {
         await savePreviewSourceFullTrack(row.id, choice);
         p.source_is_full_track = choice;
         applyResolvedRow({ ...row, source_is_full_track: choice });
-        setFeedback(
+        setPreviewModalStatus(
           choice
             ? "Marked as full song — client can unlock master with one click."
             : "Marked as partial/demo — client must reconfirm before paying.",
+          { tone: "#6ee7b7" },
         );
       } catch (error) {
-        if (previewStatus) {
-          previewStatus.style.color = "#f87171";
-          previewStatus.textContent = error.message || "Could not save full/partial.";
-        }
+        setPreviewModalStatus(error.message || "Could not save full/partial.", { isError: true });
         setFeedback(error.message || "Could not save full/partial.", { isError: true });
       }
     });
@@ -1601,15 +1671,9 @@ function showNotificationDetails(item) {
 
         await emailPreviewReady(row.id, emailBtn);
         applyResolvedRow({ ...row, status: "delivered" });
-        if (previewStatus) {
-          previewStatus.style.color = "#34d399";
-          previewStatus.textContent = `Ready email sent to ${to}.`;
-        }
+        setPreviewModalStatus(`Ready email sent to ${to}.`, { tone: "#6ee7b7" });
       } catch (error) {
-        if (previewStatus) {
-          previewStatus.style.color = "#f87171";
-          previewStatus.textContent = error.message || "Email failed.";
-        }
+        setPreviewModalStatus(error.message || "Email failed.", { isError: true });
         setFeedback(error.message || "Unable to email client.", { isError: true });
       }
     });
@@ -1627,12 +1691,12 @@ function showNotificationDetails(item) {
         if (!ok) return;
         await dismissFreePreview(row.id, { cancel, button: dismissBtn });
         applyResolvedRow({ ...row, status: cancel ? "cancelled" : "delivered" });
-        if (previewStatus) {
-          previewStatus.style.color = "#34d399";
-          previewStatus.textContent = cancel
+        setPreviewModalStatus(
+          cancel
             ? "Cancelled — removed from active board."
-            : "Marked done (no email) — removed from active board.";
-        }
+            : "Marked done (no email) — removed from active board.",
+          { tone: "#6ee7b7" },
+        );
         // Close modal after dismiss so the board refresh is obvious
         try {
           overlay.remove();
@@ -1642,10 +1706,7 @@ function showNotificationDetails(item) {
           /* ignore */
         }
       } catch (error) {
-        if (previewStatus) {
-          previewStatus.style.color = "#f87171";
-          previewStatus.textContent = error.message || "Dismiss failed.";
-        }
+        setPreviewModalStatus(error.message || "Dismiss failed.", { isError: true });
         setFeedback(error.message || "Unable to dismiss free preview.", { isError: true });
       }
     });
