@@ -921,6 +921,42 @@ async function emailPreviewReady(previewSubmissionId, button) {
   }
 }
 
+/**
+ * Clear a free preview from the active board without emailing.
+ * - cancel: true  → status cancelled
+ * - cancel: false → status delivered (handled offline / no ready-email needed)
+ * Delivered and cancelled are hidden unless "Show completed & cancelled" is on.
+ */
+async function dismissFreePreview(previewSubmissionId, { cancel = false, button = null } = {}) {
+  if (!previewSubmissionId) throw new Error("Missing preview submission id.");
+  const idle = button?.textContent || (cancel ? "Cancel" : "Dismiss");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "…";
+  }
+  try {
+    const nextStatus = cancel ? "cancelled" : "delivered";
+    const { error } = await supabase
+      .from("preview_submissions")
+      .update({ status: nextStatus, updated_at: new Date().toISOString() })
+      .eq("id", previewSubmissionId);
+    if (error) throw error;
+    setFeedback(
+      cancel
+        ? "Free preview cancelled and removed from the active board."
+        : "Free preview marked done (no email). Removed from the active board.",
+      { isError: false },
+    );
+    await loadRequestsAndNotifications();
+    return nextStatus;
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = idle;
+    }
+  }
+}
+
 function showNotificationDetails(item) {
   const p = item.payload || {};
   const rc = p.report_context || {};
@@ -1099,6 +1135,7 @@ function showNotificationDetails(item) {
           <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download client track</button>
           <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload preview audio</button>
           <button type="button" id="notif-email-preview" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Email client</button>
+          <button type="button" id="notif-dismiss-preview" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Remove from active board without emailing">Dismiss (no email)</button>
           ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client link</a>` : ""}
           <input type="file" id="notif-preview-file" accept="audio/*" hidden>
         </div>
@@ -1356,6 +1393,7 @@ function showNotificationDetails(item) {
     const downloadBtn = box.querySelector("#notif-download-track");
     const uploadBtn = box.querySelector("#notif-upload-preview");
     const emailBtn = box.querySelector("#notif-email-preview");
+    const dismissBtn = box.querySelector("#notif-dismiss-preview");
     const fileInput = box.querySelector("#notif-preview-file");
     const previewStatus = box.querySelector("#notif-preview-status");
     const clientLinkEl = box.querySelector("#notif-client-link");
@@ -1568,6 +1606,40 @@ function showNotificationDetails(item) {
           previewStatus.textContent = error.message || "Email failed.";
         }
         setFeedback(error.message || "Unable to email client.", { isError: true });
+      }
+    });
+
+    dismissBtn?.addEventListener("click", async () => {
+      try {
+        const row = await resolvePreviewSubmission(p);
+        if (!row?.id) throw new Error("Could not find the free preview submission row.");
+        const cancel = !row.preview_path;
+        const ok = window.confirm(
+          cancel
+            ? "Dismiss this free preview with no file uploaded? It will be cancelled and leave the active board."
+            : "Mark this free preview done without emailing the client? It will leave the active board (check “Show completed & cancelled” to see it again).",
+        );
+        if (!ok) return;
+        await dismissFreePreview(row.id, { cancel, button: dismissBtn });
+        applyResolvedRow({ ...row, status: cancel ? "cancelled" : "delivered" });
+        if (previewStatus) {
+          previewStatus.style.color = "#34d399";
+          previewStatus.textContent = cancel
+            ? "Cancelled — removed from active board."
+            : "Marked done (no email) — removed from active board.";
+        }
+        // Close modal after dismiss so the board refresh is obvious
+        try {
+          overlay.remove();
+        } catch {
+          /* ignore */
+        }
+      } catch (error) {
+        if (previewStatus) {
+          previewStatus.style.color = "#f87171";
+          previewStatus.textContent = error.message || "Dismiss failed.";
+        }
+        setFeedback(error.message || "Unable to dismiss free preview.", { isError: true });
       }
     });
   }
@@ -2474,12 +2546,38 @@ function renderRequests(items) {
       openFp.addEventListener("click", () => openFreePreviewFromRequest(item));
       actionsDiv.appendChild(openFp);
 
+      const fpStatus = item._preview_row?.status || "pending";
+      const previewSubmissionId = item._preview_row?.id || String(item.id || "").replace(/^fp-/, "");
+
+      // Only unfinished free previews need a way off the active board without emailing
+      if (fpStatus !== "delivered" && fpStatus !== "cancelled" && previewSubmissionId) {
+        const dismissBtn = document.createElement("button");
+        dismissBtn.type = "button";
+        dismissBtn.className = "text-button";
+        dismissBtn.textContent = "Dismiss";
+        dismissBtn.title = "Remove from the active board without emailing the client";
+        dismissBtn.style.color = "#6ee7b7";
+        dismissBtn.addEventListener("click", async () => {
+          try {
+            await dismissFreePreview(previewSubmissionId, {
+              // If a preview file exists, mark handled; otherwise cancel the lead
+              cancel: !item._preview_row?.preview_path,
+              button: dismissBtn,
+            });
+          } catch (error) {
+            setFeedback(error.message || "Unable to dismiss free preview.", { isError: true });
+          }
+        });
+        actionsDiv.appendChild(dismissBtn);
+      }
+
       const statusLabel = document.createElement("span");
       statusLabel.className = "muted";
       statusLabel.style.fontSize = "0.8rem";
-      const fpStatus = item._preview_row?.status || "pending";
       statusLabel.textContent = fpStatus === "delivered"
         ? "Delivered (hidden when finished filter off)"
+        : fpStatus === "cancelled"
+          ? "Cancelled"
         : fpStatus === "processing"
           ? "Preview ready — email pending"
           : "Awaiting preview";
