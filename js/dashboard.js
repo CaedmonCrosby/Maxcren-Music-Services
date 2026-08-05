@@ -1844,26 +1844,22 @@ async function loadNotes() {
 }
 
 /**
- * Short, time-of-day hello (no name). Clear over clever — plain and scannable.
- * Morning: "Hey, early bird." (user-requested style, similar spirit to claude.ai)
+ * Time-of-day greeting + first name.
+ * Avoid "Good morning" (user preference); keep normal Good afternoon / Good evening.
  */
-function getTimeOfDayGreeting() {
+function formatDashboardGreeting(displayName) {
+  const raw = String(displayName || "").trim();
+  const first = raw.split(/\s+/).filter(Boolean)[0] || "there";
   const hour = new Date().getHours();
-  // Late night / pre-dawn
-  if (hour < 5) return "Hey, night owl.";
-  // Morning
-  if (hour < 12) return "Hey, early bird.";
-  // Afternoon
-  if (hour < 17) return "Hey there.";
-  // Evening
-  if (hour < 22) return "Hey, evening session.";
-  // Late evening
-  return "Hey, night owl.";
-}
 
-function formatDashboardGreeting(_displayName) {
-  // Name is intentionally omitted — the hello stands alone (clearer, less formal).
-  return getTimeOfDayGreeting();
+  // Pre-dawn: keep it simple
+  if (hour < 5) return `Hey, ${first}.`;
+  // Morning — not "Good morning"
+  if (hour < 12) return `Hey, early bird — ${first}.`;
+  // Afternoon
+  if (hour < 17) return `Good afternoon, ${first}.`;
+  // Evening / night
+  return `Good evening, ${first}.`;
 }
 
 async function loadProfile() {
