@@ -824,8 +824,8 @@ function buildCopyrightRejectionPanel(request) {
 
     const fileLabel = document.createElement("label");
     fileLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.03em;";
-    fileLabel.innerHTML = `Upload corrected files (PDF or images)
-      <input type="file" class="copyright-correction-file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" style="font-size:0.84rem;font-weight:500;text-transform:none;letter-spacing:normal;color:var(--text);" />`;
+    fileLabel.innerHTML = `Upload corrected file (optional if you only need to explain a text fix)
+      <input type="file" class="copyright-correction-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.wav,.mp3,.aiff,.aif,.flac,.zip,.doc,.docx,.txt,application/pdf,image/*,audio/*" style="font-size:0.84rem;font-weight:500;text-transform:none;letter-spacing:normal;color:var(--text);" />`;
     const fileInput = fileLabel.querySelector("input");
     fileInput.dataset.requestId = String(request.id);
     panel.appendChild(fileLabel);
@@ -902,9 +902,15 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
   }
 
   try {
+    // Fresh session so older tabs / expired JWT don't fail silently
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData?.session) {
+      throw new Error("Your sign-in expired. Refresh the page, sign in again, then submit.");
+    }
+
     let nextAttachmentPaths = getAttachmentPaths(request);
     if (file) {
-      validateCopyrightRecordFile(file);
+      validateCopyrightCorrectionFile(file);
       const attachmentPath = await uploadAttachment(file, {
         subdirectory: `copyright-corrections/${request.id}`,
         preserveFileName: true,
@@ -934,6 +940,11 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
       .maybeSingle();
 
     if (error) throw error;
+    if (!data) {
+      throw new Error(
+        "Save did not go through (no row updated). Refresh, confirm you are signed in as the account that owns this request, and try again.",
+      );
+    }
 
     // Keep local state in sync
     const idx = state.requests.findIndex((r) => Number(r.id) === Number(request.id));
@@ -941,28 +952,53 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
       state.requests[idx] = {
         ...state.requests[idx],
         ...data,
-        description: data?.description || nextDescription,
-        attachment_paths: data?.attachment_paths || nextAttachmentPaths,
-        status: data?.status || "resubmitted",
+        description: data.description || nextDescription,
+        attachment_paths: data.attachment_paths || nextAttachmentPaths,
+        status: data.status || "resubmitted",
+        rejection_reason: state.requests[idx].rejection_reason,
+        rejection_date: state.requests[idx].rejection_date,
       };
     }
 
     renderRequests(state.requests);
-    setFeedback(
-      elements.historyFeedback,
-      "Corrections submitted. Status is now “Resubmitted” — we’ll review and refile. You’ll get an email when we need something else or when it’s done.",
-      false,
-    );
-    if (statusEl) {
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = "Submitted. We have your note" + (file ? " and file" : "") + ". Watch this request for updates.";
+
+    const successMsg = "Corrections submitted. Status is now “Corrections received — under review.” We’ll refile and update you.";
+    // Top flash banner (visible) — not buried under Active Work history feedback
+    if (typeof showDashboardFlash === "function") {
+      showDashboardFlash(successMsg, { isWarning: false });
+    } else if (elements.flashBanner && elements.flashBannerCopy) {
+      elements.flashBannerCopy.textContent = successMsg;
+      elements.flashBanner.hidden = false;
+      elements.flashBanner.classList.add("is-visible");
+      elements.flashBanner.style.background = "linear-gradient(90deg, rgba(16,185,129,0.2), rgba(0,255,157,0.08))";
+      elements.flashBanner.style.borderBottomColor = "rgba(52,211,153,0.45)";
+      elements.flashBanner.style.color = "#a7f3d0";
+    }
+    setFeedback(elements.historyFeedback, successMsg, false);
+
+    // Keep a short success strip where the form was
+    const host = elements.copyrightActionNeededList;
+    if (host) {
+      const done = document.createElement("div");
+      done.style.cssText = "padding:1rem;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);color:#a7f3d0;font-size:0.9rem;line-height:1.5;";
+      done.innerHTML = `<strong style="color:#6ee7b7;">Submitted for request #${request.id}.</strong> We have your note${file ? " and file" : ""}. Status is under review — check back here or watch for email.`;
+      host.prepend(done);
     }
   } catch (error) {
+    const msg = error?.message || "Unable to submit corrections. Try again or email support@maxcren.com.";
     if (statusEl) {
       statusEl.style.color = "#fca5a5";
-      statusEl.textContent = error?.message || "Unable to submit corrections. Try again or email support.";
+      statusEl.textContent = msg;
     }
-    setFeedback(elements.historyFeedback, error?.message || "Unable to submit corrections.", true);
+    if (elements.flashBanner && elements.flashBannerCopy) {
+      elements.flashBannerCopy.textContent = msg;
+      elements.flashBanner.hidden = false;
+      elements.flashBanner.classList.add("is-visible");
+      elements.flashBanner.style.background = "linear-gradient(90deg, rgba(249,191,75,0.16), rgba(255,45,85,0.08))";
+      elements.flashBanner.style.borderBottomColor = "rgba(249,191,75,0.4)";
+      elements.flashBanner.style.color = "#ffe29e";
+    }
+    setFeedback(elements.historyFeedback, msg, true);
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -970,6 +1006,11 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
     }
   }
 }
+
+const COPYRIGHT_CORRECTION_EXTENSIONS = new Set([
+  ...COPYRIGHT_RECORD_EXTENSIONS,
+  ".wav", ".mp3", ".aiff", ".aif", ".flac", ".zip", ".doc", ".docx", ".txt",
+]);
 
 function validateCopyrightRecordFile(file) {
   if (!file) {
@@ -983,6 +1024,19 @@ function validateCopyrightRecordFile(file) {
   const extension = getFileExtension(file.name);
   if (!COPYRIGHT_RECORD_EXTENSIONS.has(extension)) {
     throw new Error("Upload a PDF, PNG, JPG, JPEG, or WEBP file for the filing record.");
+  }
+}
+
+function validateCopyrightCorrectionFile(file) {
+  if (!file) {
+    throw new Error("Choose a file to upload, or leave the file field empty and only send a note.");
+  }
+  if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
+    throw new Error("Each file must be 50 MB or smaller.");
+  }
+  const extension = getFileExtension(file.name);
+  if (!COPYRIGHT_CORRECTION_EXTENSIONS.has(extension)) {
+    throw new Error("Use PDF, image, audio (WAV/MP3/AIFF/FLAC), ZIP, or Word/text for corrections.");
   }
 }
 
@@ -1597,11 +1651,18 @@ function renderServiceTrackerSection(requests) {
     header.append(titleGroup, createStatusPill(request.status));
     wrapper.append(header, buildStageTracker(request));
 
-    // Full correction path on milestones (id suffix so it doesn't clash with Active Requests card)
-    const correctionPanel = buildCopyrightRejectionPanel(request);
-    if (correctionPanel) {
-      correctionPanel.id = `copyright-correction-tracker-${request.id}`;
-      wrapper.appendChild(correctionPanel);
+    if (request.status === "rejected" || request.status === "uncorrectable") {
+      const jump = document.createElement("a");
+      jump.href = "#copyright-action-needed";
+      jump.style.cssText = "display:inline-block;margin-top:0.65rem;color:#fca5a5;font-weight:700;font-size:0.86rem;";
+      jump.textContent = request.status === "rejected"
+        ? "Fix this filing at the top of the page →"
+        : "See refund details at the top of the page →";
+      jump.addEventListener("click", (event) => {
+        event.preventDefault();
+        focusCopyrightActionNeeded();
+      });
+      wrapper.appendChild(jump);
     }
 
     // Finished masters on the milestones card too (same download buttons)
@@ -2001,9 +2062,118 @@ function buildDeliveryReviewPanel(request) {
   return panel;
 }
 
+/** Ensure the top Action needed host exists even if HTML deploy is stale. */
+function ensureCopyrightActionNeededHost() {
+  let section = document.getElementById("copyright-action-needed");
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "copyright-action-needed";
+    section.className = "dash-section section-anchor";
+    section.hidden = true;
+    section.innerHTML = `
+      <div class="section-row"><h2>Action needed — copyright filing</h2></div>
+      <div class="card" style="border-color:rgba(239,68,68,0.35);background:linear-gradient(165deg,rgba(127,29,29,0.18),rgba(15,23,42,0.4));">
+        <div class="card-body" style="display:grid;gap:1rem;">
+          <p id="copyright-action-needed-intro" class="section-copy" style="margin:0;font-size:0.9rem;line-height:1.5;color:#fecaca;"></p>
+          <div id="copyright-action-needed-list"></div>
+        </div>
+      </div>`;
+    const tip = document.getElementById("dashboard-desk-tip");
+    const feed = document.getElementById("request-feed");
+    const shell = document.querySelector(".page-shell");
+    if (tip?.parentNode) {
+      tip.parentNode.insertBefore(section, tip.nextSibling);
+    } else if (feed?.parentNode) {
+      feed.parentNode.insertBefore(section, feed);
+    } else if (shell) {
+      shell.prepend(section);
+    } else {
+      document.body.prepend(section);
+    }
+  }
+
+  elements.copyrightActionNeeded = section;
+  elements.copyrightActionNeededList = document.getElementById("copyright-action-needed-list");
+  elements.copyrightActionNeededIntro = document.getElementById("copyright-action-needed-intro");
+  return section;
+}
+
+function renderCopyrightActionNeeded(requests) {
+  const section = ensureCopyrightActionNeededHost();
+  const list = elements.copyrightActionNeededList;
+  if (!section || !list) return;
+
+  // Any rejected/uncorrectable copyright-like request (category copyright OR has rejection fields)
+  const needingAction = (requests || []).filter((r) => {
+    const rejected = r.status === "rejected" || r.status === "uncorrectable";
+    if (!rejected) return false;
+    return isCopyrightRequest(r)
+      || Boolean(String(r.rejection_reason || "").trim())
+      || Boolean(r.rejection_date);
+  });
+
+  list.innerHTML = "";
+  if (!needingAction.length) {
+    section.hidden = true;
+    return;
+  }
+
+  section.hidden = false;
+  if (elements.copyrightActionNeededIntro) {
+    elements.copyrightActionNeededIntro.textContent = needingAction.length === 1
+      ? "The Copyright Office rejected a filing. Upload fixes and submit here — right at the top of your dashboard."
+      : `${needingAction.length} copyright filings need your attention. Handle each below.`;
+  }
+
+  needingAction.forEach((request, index) => {
+    const block = document.createElement("div");
+    block.style.cssText = index === 0
+      ? ""
+      : "padding-top:1rem;margin-top:0.35rem;border-top:1px solid rgba(248,113,113,0.25);";
+
+    const head = document.createElement("div");
+    head.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem 0.75rem;align-items:center;margin-bottom:0.55rem;";
+    const title = document.createElement("strong");
+    title.style.cssText = "font-size:0.95rem;color:#fff;";
+    title.textContent = request.title || `Copyright request #${request.id}`;
+    const meta = document.createElement("span");
+    meta.style.cssText = "font-size:0.8rem;color:#fca5a5;";
+    meta.textContent = `#${request.id} · ${getStatusLabel(request.status)}`;
+    head.append(title, meta);
+    block.appendChild(head);
+
+    const panel = buildCopyrightRejectionPanel(request);
+    if (panel) {
+      panel.style.marginTop = "0";
+      block.appendChild(panel);
+    }
+    list.appendChild(block);
+  });
+}
+
+function focusCopyrightActionNeeded() {
+  const section = ensureCopyrightActionNeededHost();
+  if (!section || section.hidden) {
+    // Still scroll near top so client sees profile strip / desk tip
+    section?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  section.style.outline = "2px solid rgba(248,113,113,0.65)";
+  section.style.outlineOffset = "4px";
+  window.setTimeout(() => {
+    section.style.outline = "";
+    section.style.outlineOffset = "";
+  }, 3200);
+  window.setTimeout(() => {
+    section.querySelector(".copyright-correction-notes")?.focus();
+  }, 350);
+}
+
 function renderRequests(requests) {
   state.requests = requests;
   renderStatusSummary(requests);
+  renderCopyrightActionNeeded(requests);
   renderRequestList(requests);
   renderRequestHistory(requests);
   renderServiceTrackerSection(requests);
@@ -2227,26 +2397,8 @@ async function loadRequests() {
     || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "correction")
     || /correction|reject/i.test(rawHash);
 
-  if (wantsCorrection) {
-    openRequestFeedSections({ openActive: true, openMilestones: true });
-    const rejected = (data || []).find(
-      (r) => r.status === "rejected" || r.status === "uncorrectable",
-    );
-    const targetId = rejected
-      ? `copyright-correction-${rejected.id}`
-      : "request-feed";
-    window.setTimeout(() => {
-      const el = document.getElementById(targetId) || document.getElementById("request-feed");
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (el && el.classList.contains("copyright-correction-panel")) {
-        el.style.outline = "2px solid rgba(248,113,113,0.7)";
-        el.style.outlineOffset = "3px";
-        window.setTimeout(() => {
-          el.style.outline = "";
-          el.style.outlineOffset = "";
-        }, 3500);
-      }
-    }, 280);
+  if (wantsCorrection || (data || []).some((r) => isCopyrightRequest(r) && (r.status === "rejected" || r.status === "uncorrectable"))) {
+    window.setTimeout(() => focusCopyrightActionNeeded(), 200);
   } else if (wantsDownload) {
     focusFinishedMasterDownload();
   } else if (wantsReview) {
@@ -2262,8 +2414,6 @@ async function loadRequests() {
     window.setTimeout(() => {
       document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 280);
-  } else if ((data || []).some((r) => r.status === "rejected" || r.status === "uncorrectable")) {
-    openRequestFeedSections({ openActive: true, openMilestones: true });
   } else if ((data || []).some((r) => r.status === "completed" && getDeliverablePaths(r).length > 0)) {
     // Always expand Active Requests when a finished master is waiting
     openRequestFeedSections({ openActive: true, openMilestones: false });
