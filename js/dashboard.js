@@ -2076,22 +2076,14 @@ async function loadNotes() {
 }
 
 /**
- * Time-of-day greeting + first name.
- * Avoid "Good morning" (user preference); keep normal Good afternoon / Good evening.
+ * Short time-of-day hello only (no name). Avoid "Good morning".
  */
-function formatDashboardGreeting(displayName) {
-  const raw = String(displayName || "").trim();
-  const first = raw.split(/\s+/).filter(Boolean)[0] || "there";
+function formatDashboardGreeting(_displayName) {
   const hour = new Date().getHours();
-
-  // Pre-dawn: keep it simple
-  if (hour < 5) return `Hey, ${first}.`;
-  // Morning — not "Good morning"
-  if (hour < 12) return `Hey, early bird — ${first}.`;
-  // Afternoon
-  if (hour < 17) return `Good afternoon, ${first}.`;
-  // Evening / night
-  return `Good evening, ${first}.`;
+  if (hour < 5) return "Hey, night owl.";
+  if (hour < 12) return "Hey, early bird.";
+  if (hour < 17) return "Good afternoon.";
+  return "Good evening.";
 }
 
 async function loadProfile() {
