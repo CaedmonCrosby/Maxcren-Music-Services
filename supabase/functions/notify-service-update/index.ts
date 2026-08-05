@@ -8,6 +8,8 @@ interface NotifyPayload {
     | "rejected" | "correction_in_progress" | "resubmitted" | "uncorrectable";
   progress_update?: string;
   type?: "status_update" | "progress_update";
+  /** When true, send email even for progress notes (admin-opt-in only). */
+  force_email?: boolean;
 }
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
@@ -121,6 +123,35 @@ function buildCancellationContent(dashboardUrl: string) {
       <h3 style="margin:0 0 10px;color:#fca5a5;">Request Not Approved</h3>
       <p style="margin:0 0 8px;color:#fecaca;">Unfortunately, your service request could not be approved at this time.</p>
       <p style="margin:0;color:#fecaca;">If you have questions or believe this was in error, please reach out to our team. You may also <a href="${escapeHtml(dashboardUrl)}" style="color:#fca5a5;text-decoration:underline;">submit a new request</a> from your dashboard at any time.</p>
+    </div>
+  `;
+}
+
+function buildStartContent(category: string, dashboardUrl: string) {
+  const cat = String(category || "other").toLowerCase();
+  if (cat === "copyright") {
+    return `
+      <div style="background:rgba(30,58,138,0.45);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(96,165,250,0.35);">
+        <h3 style="margin:0 0 10px;color:#93c5fd;">Copyright registration has started</h3>
+        <p style="margin:0 0 8px;color:#e2e8f0;">We've begun work on your copyright registration request. You do not need to reply unless we ask for more information.</p>
+        <p style="margin:0;color:#94a3b8;">Track progress anytime in your <a href="${escapeHtml(dashboardUrl)}" style="color:#93c5fd;text-decoration:underline;">dashboard</a>. We'll email you again when the request is completed (or if we need action from you).</p>
+      </div>
+    `;
+  }
+  if (cat === "mixing") {
+    return `
+      <div style="background:rgba(6,78,59,0.4);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(52,211,153,0.35);">
+        <h3 style="margin:0 0 10px;color:#6ee7b7;">Your mix / master request is active</h3>
+        <p style="margin:0 0 8px;color:#e2e8f0;">Work has started on your project. Checkpoint progress will appear in your dashboard — we won't email on every step.</p>
+        <p style="margin:0;color:#94a3b8;">We'll email you when your request is <strong style="color:#e2e8f0;">completed</strong> and ready to download.</p>
+      </div>
+    `;
+  }
+  return `
+    <div style="background:rgba(30,41,59,0.8);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(148,163,184,0.25);">
+      <h3 style="margin:0 0 10px;color:#e2e8f0;">Your request is now active</h3>
+      <p style="margin:0 0 8px;color:#cbd5e1;">We've started work on your service request. Follow progress in your dashboard.</p>
+      <p style="margin:0;color:#94a3b8;">You'll get an email when it's completed (or if we need something from you).</p>
     </div>
   `;
 }
@@ -378,19 +409,28 @@ Deno.serve(async (request: Request) => {
 
     const profileAllowsEmail = profile?.notify_by_email !== false && profile?.preferred_contact !== "portal";
     const requestAllowsEmail = requestRow.notify_by_email !== false;
-    const isProgressUpdate = payload.type === "progress_update";
+    const isProgressUpdate = payload.type === "progress_update" || Boolean(payload.progress_update && !payload.status);
     const dashboardUrl = getDashboardUrl();
     const statusLabel = formatStatusLabel(payload.status);
     const categoryLabel = formatCategoryLabel(requestRow.category);
 
-    // Only send email for terminal/notable statuses. Intermediate status changes
-    // (active, pending_approval) go to portal only to reduce noise.
-    // pending_payment, rejected, and uncorrectable get emails since they require client awareness.
-    const EMAIL_WORTHY_STATUSES = new Set(["completed", "cancelled", "pending_payment", "rejected", "uncorrectable"]);
-    const statusIsEmailWorthy = !payload.status || EMAIL_WORTHY_STATUSES.has(payload.status);
+    // Email only for start, finish, and action-required statuses.
+    // Checkpoint / free-text progress updates stay portal-only (no email spam).
+    // force_email lets admin intentionally email a progress note when needed.
+    const EMAIL_WORTHY_STATUSES = new Set([
+      "active",           // start confirmation (e.g. copyright registration begun)
+      "completed",        // finished delivery
+      "cancelled",        // request closed
+      "pending_payment",  // client must pay
+      "rejected",         // client must correct
+      "uncorrectable",    // client needs refund path
+    ]);
+    const forceEmail = payload.force_email === true;
+    const statusIsEmailWorthy = Boolean(payload.status) && EMAIL_WORTHY_STATUSES.has(payload.status);
+    const shouldEmail = forceEmail || (!isProgressUpdate && statusIsEmailWorthy);
 
     let channel: "email" | "portal" = "portal";
-    if (profileAllowsEmail && requestAllowsEmail && (isProgressUpdate || statusIsEmailWorthy)) {
+    if (profileAllowsEmail && requestAllowsEmail && shouldEmail) {
       channel = "email";
     }
     let deliveryStatus: "queued" | "sent" | "failed" = channel === "portal" ? "sent" : "queued";
@@ -456,6 +496,13 @@ Deno.serve(async (request: Request) => {
           ctaLine = FILE_DELIVERY_CATEGORIES.has(requestRow.category)
             ? `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> for full details and to download your files.</p>`
             : `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> to view your completed deliverables and full details.</p>`;
+        } else if (payload.status === "active") {
+          subject = `We've started: ${requestRow.title}`;
+          heading = "Your service request is active";
+          customContent = buildStartContent(requestRow.category || "other", dashboardUrl);
+          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#34d399;">Active</span></p>`;
+          ctaLine = "";
+          suppressUpdateLine = true;
         } else if (payload.status === "cancelled") {
           subject = `Service request update: ${requestRow.title}`;
           heading = "Your service request was denied";

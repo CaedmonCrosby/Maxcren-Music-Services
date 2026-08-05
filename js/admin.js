@@ -2083,12 +2083,14 @@ async function invokeServiceUpdate(payload, fallbackMessage) {
   }
 }
 
-async function sendProgressUpdate(requestId, message) {
+async function sendProgressUpdate(requestId, message, { emailClient = false } = {}) {
   return await invokeServiceUpdate(
     {
       request_id: requestId,
       progress_update: message,
       type: "progress_update",
+      // Progress stays portal-only unless admin explicitly emails
+      force_email: Boolean(emailClient),
     },
     "Unable to send progress update."
   );
@@ -3045,8 +3047,11 @@ function renderRequests(items) {
             "completed"
           );
         } else {
+          // Portal only — clients are not emailed on every checkpoint
           const progressMessage = `Progress update: moved to ${nextStageLabel}.`;
-          notificationResult = await window.sendProgressUpdate(requestId, progressMessage);
+          notificationResult = await window.sendProgressUpdate(requestId, progressMessage, {
+            emailClient: false,
+          });
         }
 
         if (result.completed) {
@@ -3054,7 +3059,7 @@ function renderRequests(items) {
           setFeedback(
             notificationResult?.ok === false
               ? notificationResult.error || "Marked completed, but the completion email was not delivered. You can still undo below."
-              : "Request marked completed.",
+              : "Request marked completed. Client was emailed.",
             {
               isError: notificationResult?.ok === false,
               reportContext: notificationResult?.reportContext,
@@ -3066,8 +3071,8 @@ function renderRequests(items) {
         } else {
           setFeedback(
             notificationResult?.ok === false
-              ? notificationResult.error || "Checkpoint advanced, but the progress notification was not delivered."
-              : notificationResult?.message || "Checkpoint advanced successfully.",
+              ? notificationResult.error || "Checkpoint advanced, but the portal update failed."
+              : `Moved to ${nextStageLabel}. Saved on the client dashboard (no email).`,
             {
               isError: notificationResult?.ok === false,
               reportContext: notificationResult?.reportContext,
@@ -3094,6 +3099,7 @@ function renderRequests(items) {
         btn.textContent = "Starting...";
         setFeedback("");
         await window.updateStatus(requestId, "active");
+        // Start confirmation email (only emails for "active" / completed / action-required)
         const notificationResult = await window.sendStatusUpdate(
           requestId,
           "active",
@@ -3102,8 +3108,8 @@ function renderRequests(items) {
 
         setFeedback(
           notificationResult?.ok === false
-            ? notificationResult.error || "Request activated, but the status notification was not delivered."
-            : notificationResult?.message || "Request activated successfully.",
+            ? notificationResult.error || "Request activated, but the start confirmation email was not delivered."
+            : "Request started. Client was emailed a confirmation.",
           {
             isError: notificationResult?.ok === false,
             reportContext: notificationResult?.reportContext,
@@ -3122,18 +3128,28 @@ function renderRequests(items) {
     });
   });
 
-  // Send update handlers
+  // Send update handlers (portal by default; optional email)
   requestsBody.querySelectorAll(".send-update-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const requestId = Number(btn.dataset.requestId);
-      const message = prompt(t("admin.prompt.progress_update", "Enter progress update message for the client:"));
+      const message = prompt(
+        t(
+          "admin.prompt.progress_update",
+          "Message for the client dashboard (they are not emailed unless you choose to email next):",
+        ),
+      );
       if (message && message.trim()) {
         try {
-          const result = await window.sendProgressUpdate(requestId, message.trim());
+          const emailClient = window.confirm(
+            "Also email this message to the client?\n\nOK = email + dashboard\nCancel = dashboard only (recommended for routine updates)",
+          );
+          const result = await window.sendProgressUpdate(requestId, message.trim(), { emailClient });
           setFeedback(
             result?.ok === false
-              ? result.error || "Progress update could not be delivered automatically."
-              : result?.message || "Progress update sent to client.",
+              ? result.error || "Progress update could not be saved."
+              : emailClient
+                ? (result?.message || "Update emailed to the client.")
+                : "Update saved on the client dashboard (no email).",
             {
               isError: result?.ok === false,
               reportContext: result?.reportContext,

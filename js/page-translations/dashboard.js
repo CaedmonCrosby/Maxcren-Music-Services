@@ -36,7 +36,7 @@
   "dash.label_desc": "Describe your request",
   "dash.hint_desc": "Include filenames, revision goals, release dates, or ownership context.",
   "dash.label_attachment": "Attachment (optional)",
-  "dash.notify_by_email_label": "Email me when this request status changes",
+  "dash.notify_by_email_label": "Email me when this request starts, finishes, or needs my action",
   "dash.submit_request_btn": "Submit request",
   "dash.tag_audio": "Audio Production",
   "dash.mastering_h3": "Mastering intake",
