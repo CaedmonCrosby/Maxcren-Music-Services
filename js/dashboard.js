@@ -1531,20 +1531,17 @@ function renderRequestList(requests) {
     if (benefitPills) body.appendChild(benefitPills);
     if (notesEl) body.appendChild(notesEl);
 
-    // Point to the top-level fix section (not a long form here)
+    // Opens a dedicated fix dialog (does not rely on scrolling the page)
     if (request.status === "rejected" || request.status === "uncorrectable") {
-      const jump = document.createElement("a");
-      jump.href = "#copyright-action-needed";
-      jump.className = "request-action-btn";
-      jump.style.cssText = "color:#fca5a5;font-weight:700;";
-      jump.textContent = request.status === "rejected"
-        ? "Fix filing at top of page →"
-        : "See refund details at top →";
-      jump.addEventListener("click", (event) => {
-        event.preventDefault();
-        focusCopyrightActionNeeded();
-      });
-      actions.prepend(jump);
+      const fixBtn = document.createElement("button");
+      fixBtn.type = "button";
+      fixBtn.className = "request-action-btn";
+      fixBtn.style.cssText = "color:#0a0a0a;font-weight:750;background:linear-gradient(90deg,#fca5a5,#f87171);border:none;border-radius:999px;padding:0.45rem 0.95rem;cursor:pointer;";
+      fixBtn.textContent = request.status === "rejected"
+        ? "Fix this filing"
+        : "View refund details";
+      fixBtn.addEventListener("click", () => openCopyrightCorrectionModal(request));
+      actions.prepend(fixBtn);
     }
 
     // Finished masters: full-width panel so download is obvious
@@ -1652,17 +1649,14 @@ function renderServiceTrackerSection(requests) {
     wrapper.append(header, buildStageTracker(request));
 
     if (request.status === "rejected" || request.status === "uncorrectable") {
-      const jump = document.createElement("a");
-      jump.href = "#copyright-action-needed";
-      jump.style.cssText = "display:inline-block;margin-top:0.65rem;color:#fca5a5;font-weight:700;font-size:0.86rem;";
-      jump.textContent = request.status === "rejected"
-        ? "Fix this filing at the top of the page →"
-        : "See refund details at the top of the page →";
-      jump.addEventListener("click", (event) => {
-        event.preventDefault();
-        focusCopyrightActionNeeded();
-      });
-      wrapper.appendChild(jump);
+      const fixBtn = document.createElement("button");
+      fixBtn.type = "button";
+      fixBtn.style.cssText = "display:inline-flex;margin-top:0.65rem;min-height:38px;align-items:center;padding:0.4rem 0.95rem;border-radius:999px;border:none;cursor:pointer;font-weight:750;font-size:0.86rem;color:#0a0a0a;background:linear-gradient(90deg,#fca5a5,#f87171);";
+      fixBtn.textContent = request.status === "rejected"
+        ? "Fix this filing"
+        : "View refund details";
+      fixBtn.addEventListener("click", () => openCopyrightCorrectionModal(request));
+      wrapper.appendChild(fixBtn);
     }
 
     // Finished masters on the milestones card too (same download buttons)
@@ -2151,11 +2145,129 @@ function renderCopyrightActionNeeded(requests) {
   });
 }
 
-function focusCopyrightActionNeeded() {
+/**
+ * Open the fix form for one request in a modal (reliable — no scroll-to-top required).
+ */
+function openCopyrightCorrectionModal(request) {
+  if (!request) return;
+
+  // Close any existing correction modal
+  document.getElementById("copyright-correction-modal")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "copyright-correction-modal";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "copyright-correction-modal-title");
+  overlay.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "z-index:10050",
+    "display:flex",
+    "align-items:flex-start",
+    "justify-content:center",
+    "padding:max(16px,4vh) 16px 24px",
+    "background:rgba(4,6,12,0.78)",
+    "backdrop-filter:blur(8px)",
+    "overflow-y:auto",
+  ].join(";");
+
+  const card = document.createElement("div");
+  card.style.cssText = [
+    "width:min(560px,100%)",
+    "margin:0 auto",
+    "border-radius:16px",
+    "border:1px solid rgba(248,113,113,0.35)",
+    "background:linear-gradient(165deg,#1a1218 0%,#0f172a 70%)",
+    "box-shadow:0 28px 80px rgba(0,0,0,0.55)",
+    "padding:1.15rem 1.2rem 1.25rem",
+    "color:#e2e8f0",
+  ].join(";");
+
+  const header = document.createElement("div");
+  header.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:0.85rem;";
+  const titleWrap = document.createElement("div");
+  const title = document.createElement("h2");
+  title.id = "copyright-correction-modal-title";
+  title.style.cssText = "margin:0;font-size:1.1rem;color:#fecaca;font-weight:750;";
+  title.textContent = request.status === "uncorrectable"
+    ? "Refund details"
+    : "Fix this copyright filing";
+  const sub = document.createElement("p");
+  sub.style.cssText = "margin:0.3rem 0 0;font-size:0.84rem;color:#94a3b8;";
+  sub.textContent = `${request.title || "Copyright request"} · #${request.id}`;
+  titleWrap.append(title, sub);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.textContent = "✕";
+  closeBtn.style.cssText = "background:transparent;border:none;color:#94a3b8;font-size:1.15rem;cursor:pointer;padding:0 4px;line-height:1;";
+
+  header.append(titleWrap, closeBtn);
+  card.appendChild(header);
+
+  const panel = buildCopyrightRejectionPanel(request);
+  if (panel) {
+    panel.id = `copyright-correction-modal-panel-${request.id}`;
+    panel.style.marginTop = "0";
+    panel.style.background = "rgba(127,29,29,0.28)";
+    card.appendChild(panel);
+  } else {
+    const empty = document.createElement("p");
+    empty.style.cssText = "margin:0;color:#fca5a5;";
+    empty.textContent = "This request cannot be corrected here. Email support@maxcren.com with your request number.";
+    card.appendChild(empty);
+  }
+
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") close();
+  };
+  closeBtn.addEventListener("click", close);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+  document.addEventListener("keydown", onKey);
+
+  window.setTimeout(() => {
+    card.querySelector(".copyright-correction-notes")?.focus();
+  }, 50);
+}
+
+function focusCopyrightActionNeeded(requestOrId) {
+  // Prefer modal for a specific request (what the Fix button should do)
+  let request = null;
+  if (requestOrId && typeof requestOrId === "object") {
+    request = requestOrId;
+  } else if (requestOrId != null) {
+    request = (state.requests || []).find((r) => Number(r.id) === Number(requestOrId));
+  } else {
+    request = (state.requests || []).find(
+      (r) => r.status === "rejected" || r.status === "uncorrectable",
+    );
+  }
+
+  if (request) {
+    openCopyrightCorrectionModal(request);
+    return;
+  }
+
+  // Fallback: ensure top section exists and scroll
+  renderCopyrightActionNeeded(state.requests || []);
   const section = ensureCopyrightActionNeededHost();
   if (!section || section.hidden) {
-    // Still scroll near top so client sees profile strip / desk tip
-    section?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (elements.flashBanner && elements.flashBannerCopy) {
+      elements.flashBannerCopy.textContent = "No rejected copyright filings need action right now.";
+      elements.flashBanner.hidden = false;
+      elements.flashBanner.classList.add("is-visible");
+    }
     return;
   }
   section.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2397,8 +2509,11 @@ async function loadRequests() {
     || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "correction")
     || /correction|reject/i.test(rawHash);
 
-  if (wantsCorrection || (data || []).some((r) => isCopyrightRequest(r) && (r.status === "rejected" || r.status === "uncorrectable"))) {
-    window.setTimeout(() => focusCopyrightActionNeeded(), 200);
+  if (wantsCorrection || (data || []).some((r) => (r.status === "rejected" || r.status === "uncorrectable") && (isCopyrightRequest(r) || r.rejection_reason || r.rejection_date))) {
+    const rejected = (data || []).find(
+      (r) => r.status === "rejected" || r.status === "uncorrectable",
+    );
+    window.setTimeout(() => focusCopyrightActionNeeded(rejected), 200);
   } else if (wantsDownload) {
     focusFinishedMasterDownload();
   } else if (wantsReview) {
