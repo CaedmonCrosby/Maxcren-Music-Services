@@ -31,10 +31,10 @@ const STATUS_META = {
   pending_payment:       { label: "Awaiting payment" },
   pending_approval:      { label: "Pending approval" },
   active:                { label: "Active" },
-  rejected:              { label: "Rejected — pending correction" },
+  rejected:              { label: "Action needed — filing rejected" },
   correction_in_progress: { label: "Correction in progress" },
-  resubmitted:           { label: "Resubmitted" },
-  uncorrectable:         { label: "Uncorrectable — pending refund" },
+  resubmitted:           { label: "Corrections received — under review" },
+  uncorrectable:         { label: "Cannot refile — refund review" },
   completed:             { label: "Completed" },
   cancelled:             { label: "Cancelled" },
 };
@@ -732,6 +732,242 @@ function canUploadCopyrightRecord(request) {
   return Boolean(request?.id) && isCopyrightRequest(request) && request.status !== "cancelled";
 }
 
+function getRejectionDeadlineInfo(request) {
+  if (!request?.rejection_date) return null;
+  const start = new Date(request.rejection_date);
+  if (Number.isNaN(start.getTime())) return null;
+  const deadline = new Date(start);
+  deadline.setDate(deadline.getDate() + 90);
+  const msLeft = deadline.getTime() - Date.now();
+  const daysLeft = Math.ceil(msLeft / (1000 * 86400));
+  return {
+    deadline,
+    daysLeft,
+    expired: daysLeft <= 0,
+    label: deadline.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+  };
+}
+
+/**
+ * Plain-language panel: why the Copyright Office rejected the filing and exactly how to fix it.
+ */
+function buildCopyrightRejectionPanel(request) {
+  if (!request || !isCopyrightRequest(request)) return null;
+  if (request.status !== "rejected" && request.status !== "uncorrectable") return null;
+
+  const isUncorrectable = request.status === "uncorrectable";
+  const reason = String(request.rejection_reason || "").trim();
+  const deadline = getRejectionDeadlineInfo(request);
+
+  const panel = document.createElement("div");
+  panel.className = "copyright-correction-panel";
+  panel.id = `copyright-correction-${request.id}`;
+  panel.dataset.requestId = String(request.id);
+  panel.style.cssText = [
+    "margin-top:0.85rem",
+    "padding:1.05rem 1.1rem",
+    "border-radius:14px",
+    "background:rgba(127,29,29,0.2)",
+    "border:1px solid rgba(239,68,68,0.35)",
+    "display:flex",
+    "flex-direction:column",
+    "gap:0.75rem",
+  ].join(";");
+
+  const title = document.createElement("strong");
+  title.style.cssText = "font-size:0.98rem;color:#fecaca;";
+  title.textContent = isUncorrectable
+    ? "This filing cannot be corrected as-is"
+    : "Action needed: Copyright Office rejected this filing";
+
+  const lead = document.createElement("p");
+  lead.style.cssText = "margin:0;font-size:0.88rem;line-height:1.5;color:#fecaca;";
+  lead.textContent = isUncorrectable
+    ? "After review, we cannot resubmit under the original package. A refund review is in progress. You do not need to refile materials yourself."
+    : "The U.S. Copyright Office did not accept this application. That is often fixable. Follow the steps below so we can correct and refile it.";
+
+  panel.append(title, lead);
+
+  if (reason) {
+    const reasonBox = document.createElement("div");
+    reasonBox.style.cssText = "padding:0.75rem 0.85rem;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid rgba(248,113,113,0.25);";
+    reasonBox.innerHTML = `<div style="font-size:0.75rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#fca5a5;margin-bottom:0.35rem;">Why it was rejected</div>`;
+    const reasonText = document.createElement("p");
+    reasonText.style.cssText = "margin:0;font-size:0.9rem;line-height:1.5;color:#fff;font-style:italic;";
+    reasonText.textContent = reason;
+    reasonBox.appendChild(reasonText);
+    panel.appendChild(reasonBox);
+  }
+
+  if (!isUncorrectable && deadline) {
+    const windowEl = document.createElement("p");
+    windowEl.style.cssText = `margin:0;font-size:0.84rem;line-height:1.45;color:${deadline.expired ? "#fca5a5" : "#fde68a"};`;
+    windowEl.textContent = deadline.expired
+      ? `The usual ~90-day Copyright Office correction window may have closed (deadline was ${deadline.label}). Contact us anyway — we will check options.`
+      : `Aim to send corrections soon. Approximate refile window ends around ${deadline.label} (~${deadline.daysLeft} day${deadline.daysLeft === 1 ? "" : "s"} left).`;
+    panel.appendChild(windowEl);
+  }
+
+  if (!isUncorrectable) {
+    const steps = document.createElement("ol");
+    steps.style.cssText = "margin:0;padding-left:1.2rem;font-size:0.86rem;line-height:1.55;color:#e2e8f0;";
+    steps.innerHTML = `
+      <li><strong>Read the reason above</strong> — that is what the Copyright Office flagged.</li>
+      <li><strong>Gather fixes</strong> — corrected deposit copy, ownership names, titles, or whatever the reason asks for.</li>
+      <li><strong>Upload files and write a short note</strong> below so we know what changed.</li>
+      <li><strong>Submit</strong> — we review, refile when ready, and update this request. No new full purchase for a standard correction.</li>
+    `;
+    panel.appendChild(steps);
+
+    const fileLabel = document.createElement("label");
+    fileLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.03em;";
+    fileLabel.innerHTML = `Upload corrected files (PDF or images)
+      <input type="file" class="copyright-correction-file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" style="font-size:0.84rem;font-weight:500;text-transform:none;letter-spacing:normal;color:var(--text);" />`;
+    const fileInput = fileLabel.querySelector("input");
+    fileInput.dataset.requestId = String(request.id);
+    panel.appendChild(fileLabel);
+
+    const noteLabel = document.createElement("label");
+    noteLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.03em;";
+    noteLabel.innerHTML = `What did you fix? (required)
+      <textarea class="copyright-correction-notes" rows="3" maxlength="2500" placeholder="Example: Re-exported deposit as 24-bit WAV, corrected co-writer legal name to match ID, updated title to match the audio…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(0,0,0,0.28);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+    const notesEl = noteLabel.querySelector("textarea");
+    panel.appendChild(noteLabel);
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;";
+
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "button";
+    submitBtn.className = "copyright-correction-submit";
+    submitBtn.textContent = "Submit corrections";
+    submitBtn.style.cssText = "min-height:42px;padding:0.55rem 1.15rem;border-radius:999px;border:none;background:linear-gradient(90deg,#f87171,#ef4444);color:#fff;font-weight:750;font-size:0.9rem;cursor:pointer;";
+    submitBtn.addEventListener("click", () => handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, submitBtn, panel }));
+
+    const emailLink = document.createElement("a");
+    emailLink.className = "button ghost";
+    emailLink.href = `mailto:support@maxcren.com?subject=${encodeURIComponent(`Copyright rejection — request #${request.id}`)}&body=${encodeURIComponent(`Request #${request.id}\nTitle: ${request.title || ""}\n\nRejection reason:\n${reason || "(see dashboard)"}\n\nWhat I can provide:\n`)}`;
+    emailLink.textContent = "Email support instead";
+    emailLink.style.cssText = "display:inline-flex;align-items:center;min-height:40px;padding:0.45rem 0.95rem;border-radius:999px;font-weight:650;font-size:0.86rem;text-decoration:none;";
+
+    actions.append(submitBtn, emailLink);
+    panel.appendChild(actions);
+
+    const status = document.createElement("p");
+    status.className = "copyright-correction-status";
+    status.setAttribute("role", "status");
+    status.style.cssText = "margin:0;font-size:0.82rem;line-height:1.45;color:#94a3b8;min-height:1.2em;";
+    panel.appendChild(status);
+  } else {
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.55rem;";
+    const emailLink = document.createElement("a");
+    emailLink.className = "button ghost";
+    emailLink.href = `mailto:support@maxcren.com?subject=${encodeURIComponent(`Copyright uncorrectable — request #${request.id}`)}`;
+    emailLink.textContent = "Email support about refund";
+    emailLink.style.cssText = "display:inline-flex;align-items:center;min-height:40px;padding:0.45rem 0.95rem;border-radius:999px;font-weight:650;font-size:0.86rem;text-decoration:none;border:1px solid rgba(248,113,113,0.4);color:#fecaca;";
+    actions.appendChild(emailLink);
+    panel.appendChild(actions);
+  }
+
+  return panel;
+}
+
+async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, submitBtn, panel }) {
+  if (!state.currentUser || !request?.id) return;
+  const notes = String(notesEl?.value || "").trim();
+  const file = fileInput?.files?.[0] || null;
+  const statusEl = panel?.querySelector(".copyright-correction-status");
+
+  if (!notes) {
+    if (statusEl) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = "Please describe what you fixed (even a short note helps us refile correctly).";
+    }
+    notesEl?.focus();
+    return;
+  }
+
+  const idleLabel = submitBtn?.textContent || "Submit corrections";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+  }
+  if (statusEl) {
+    statusEl.style.color = "#94a3b8";
+    statusEl.textContent = "Saving your corrections…";
+  }
+
+  try {
+    let nextAttachmentPaths = getAttachmentPaths(request);
+    if (file) {
+      validateCopyrightRecordFile(file);
+      const attachmentPath = await uploadAttachment(file, {
+        subdirectory: `copyright-corrections/${request.id}`,
+        preserveFileName: true,
+      });
+      nextAttachmentPaths = [...nextAttachmentPaths, attachmentPath];
+    }
+
+    const stamp = new Date().toISOString();
+    const nextDescription = upsertDescriptionFields(request.description || "", {
+      "Latest correction notes": notes,
+      "Latest correction submitted at": stamp,
+      "Correction submission count": String(
+        Number(getDescriptionFieldValue(request.description, "Correction submission count") || 0) + 1,
+      ),
+    });
+
+    const { data, error } = await supabase
+      .from("service_requests")
+      .update({
+        description: nextDescription,
+        attachment_paths: nextAttachmentPaths,
+        status: "resubmitted",
+      })
+      .eq("id", request.id)
+      .eq("user_id", state.currentUser.id)
+      .select("id, description, attachment_paths, status, updated_at")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    // Keep local state in sync
+    const idx = state.requests.findIndex((r) => Number(r.id) === Number(request.id));
+    if (idx >= 0) {
+      state.requests[idx] = {
+        ...state.requests[idx],
+        ...data,
+        description: data?.description || nextDescription,
+        attachment_paths: data?.attachment_paths || nextAttachmentPaths,
+        status: data?.status || "resubmitted",
+      };
+    }
+
+    renderRequests(state.requests);
+    setFeedback(
+      elements.historyFeedback,
+      "Corrections submitted. Status is now “Resubmitted” — we’ll review and refile. You’ll get an email when we need something else or when it’s done.",
+      false,
+    );
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Submitted. We have your note" + (file ? " and file" : "") + ". Watch this request for updates.";
+    }
+  } catch (error) {
+    if (statusEl) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = error?.message || "Unable to submit corrections. Try again or email support.";
+    }
+    setFeedback(elements.historyFeedback, error?.message || "Unable to submit corrections.", true);
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = idleLabel;
+    }
+  }
+}
+
 function validateCopyrightRecordFile(file) {
   if (!file) {
     throw new Error("Choose a filing receipt or confirmation file before uploading.");
@@ -1137,9 +1373,11 @@ function renderRequestList(requests) {
     return;
   }
 
-  // Finished masters first so download is at the top of Active Requests
+  // Action-needed (rejections / ready downloads) first so clients see them immediately
   const ordered = [...requests].sort((a, b) => {
     const score = (r) => {
+      if (r.status === "rejected") return 5;
+      if (r.status === "uncorrectable") return 4;
       if (r.status === "completed" && getDeliverablePaths(r).length) return 3;
       if (r.status === "completed") return 2;
       if (["active", "resubmitted", "correction_in_progress"].includes(r.status)) return 1;
@@ -1209,13 +1447,6 @@ function renderRequestList(requests) {
 
     const benefitPills = buildRequestBenefitPills(request);
 
-    let rejectionNotice = null;
-    if ((request.status === "rejected" || request.status === "uncorrectable") && request.rejection_reason) {
-      rejectionNotice = document.createElement("div");
-      rejectionNotice.className = "request-rejection-callout";
-      rejectionNotice.innerHTML = `<strong>Copyright Office reason:</strong> ${escapeTrackerText(request.rejection_reason)}`;
-    }
-
     const actions = document.createElement("div");
     actions.className = "request-actions request-card-actions";
 
@@ -1230,8 +1461,11 @@ function renderRequestList(requests) {
     fileControls.appendChild(createAttachmentControls(request));
     const resumePaymentLink = createResumePaymentLink(request);
     if (resumePaymentLink) fileControls.appendChild(resumePaymentLink);
-    const uploadControls = createCopyrightRecordUploadControls(request);
-    if (uploadControls) fileControls.appendChild(uploadControls);
+    // Receipt upload only when not in rejection flow (correction panel has its own upload)
+    if (request.status !== "rejected" && request.status !== "uncorrectable") {
+      const uploadControls = createCopyrightRecordUploadControls(request);
+      if (uploadControls) fileControls.appendChild(uploadControls);
+    }
 
     actions.append(historyLink, fileControls);
 
@@ -1239,7 +1473,10 @@ function renderRequestList(requests) {
     if (detailGrid) body.appendChild(detailGrid);
     if (benefitPills) body.appendChild(benefitPills);
     if (notesEl) body.appendChild(notesEl);
-    if (rejectionNotice) body.appendChild(rejectionNotice);
+
+    // Copyright rejection: full “how to fix” panel (not a one-line callout)
+    const correctionPanel = buildCopyrightRejectionPanel(request);
+    if (correctionPanel) body.appendChild(correctionPanel);
 
     // Finished masters: full-width panel so download is obvious
     const finishedPanel = buildFinishedMasterPanel(request);
@@ -1326,18 +1563,6 @@ function renderServiceTrackerSection(requests) {
     const wrapper = document.createElement("div");
     wrapper.className = "tracker-item";
 
-    // Rejection notice banner
-    if (request.status === "rejected" || request.status === "uncorrectable") {
-      const notice = document.createElement("div");
-      notice.className = "tracker-rejection-notice";
-      if (request.status === "rejected") {
-        notice.innerHTML = `<strong>Filing rejected by the Copyright Office.</strong> Our team will contact you with next steps. ${request.rejection_reason ? `<br><em>${escapeTrackerText(request.rejection_reason)}</em>` : ""}`;
-      } else {
-        notice.innerHTML = "<strong>This filing cannot be completed.</strong> A refund review has been initiated and you will be notified when processed.";
-      }
-      wrapper.appendChild(notice);
-    }
-
     // Header row: title + status pill
     const header = document.createElement("div");
     header.className = "tracker-item-header";
@@ -1356,6 +1581,13 @@ function renderServiceTrackerSection(requests) {
     titleGroup.append(title, category);
     header.append(titleGroup, createStatusPill(request.status));
     wrapper.append(header, buildStageTracker(request));
+
+    // Full correction path on milestones (id suffix so it doesn't clash with Active Requests card)
+    const correctionPanel = buildCopyrightRejectionPanel(request);
+    if (correctionPanel) {
+      correctionPanel.id = `copyright-correction-tracker-${request.id}`;
+      wrapper.appendChild(correctionPanel);
+    }
 
     // Finished masters on the milestones card too (same download buttons)
     const finishedPanel = buildFinishedMasterPanel(request, { compact: true });
@@ -1936,7 +2168,7 @@ async function loadRequests() {
   if (!state.currentUser) return;
 
   // Try with attachment_paths first; if column doesn't exist yet (migration pending), fall back to attachment_path
-  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, deliverable_paths, rejection_reason, created_at, updated_at, preview_path, showcase_opted, payment_expires_at";
+  let baseSelect = "id, title, category, description, status, notify_by_email, attachment_paths, deliverable_paths, rejection_reason, rejection_date, created_at, updated_at, preview_path, showcase_opted, payment_expires_at";
 
   let { data, error } = await supabase
     .from("service_requests")
@@ -1981,8 +2213,31 @@ async function loadRequests() {
   const wantsReview = search.get("review") === "1"
     || rawHash.includes("delivery-review")
     || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "review" && hashQueryMatch[2] === "1");
+  const wantsCorrection = search.get("correction") === "1"
+    || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "correction")
+    || /correction|reject/i.test(rawHash);
 
-  if (wantsDownload) {
+  if (wantsCorrection) {
+    openRequestFeedSections({ openActive: true, openMilestones: true });
+    const rejected = (data || []).find(
+      (r) => r.status === "rejected" || r.status === "uncorrectable",
+    );
+    const targetId = rejected
+      ? `copyright-correction-${rejected.id}`
+      : "request-feed";
+    window.setTimeout(() => {
+      const el = document.getElementById(targetId) || document.getElementById("request-feed");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el && el.classList.contains("copyright-correction-panel")) {
+        el.style.outline = "2px solid rgba(248,113,113,0.7)";
+        el.style.outlineOffset = "3px";
+        window.setTimeout(() => {
+          el.style.outline = "";
+          el.style.outlineOffset = "";
+        }, 3500);
+      }
+    }, 280);
+  } else if (wantsDownload) {
     focusFinishedMasterDownload();
   } else if (wantsReview) {
     openRequestFeedSections({ openActive: true, openMilestones: true });
@@ -1997,6 +2252,8 @@ async function loadRequests() {
     window.setTimeout(() => {
       document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 280);
+  } else if ((data || []).some((r) => r.status === "rejected" || r.status === "uncorrectable")) {
+    openRequestFeedSections({ openActive: true, openMilestones: true });
   } else if ((data || []).some((r) => r.status === "completed" && getDeliverablePaths(r).length > 0)) {
     // Always expand Active Requests when a finished master is waiting
     openRequestFeedSections({ openActive: true, openMilestones: false });

@@ -110,13 +110,22 @@ function buildBrandedEmail(contentHtml: string) {
 }
 
 function buildRejectionContent(reason: string, dashboardUrl: string) {
+  const fixUrl = getDashboardUrl({ section: "request-feed", query: { correction: "1" } });
   return `
     <div style="background:rgba(127,29,29,0.6);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(239,68,68,0.3);">
-      <h3 style="margin:0 0 10px;color:#fca5a5;">Copyright Registration — Filing Rejected</h3>
-      <p style="margin:0 0 10px;color:#fecaca;">Your copyright registration application was not accepted by the U.S. Copyright Office. The reason provided is:</p>
-      <p style="margin:0 0 14px;color:#fff;background:rgba(0,0,0,0.3);padding:12px 14px;border-radius:10px;font-style:italic;">&ldquo;${escapeHtml(reason)}&rdquo;</p>
-      <p style="margin:0 0 8px;color:#fecaca;"><strong>What happens next:</strong> Our team will review the issue and contact you within 1&#8202;–&#8202;2 business days with corrective options. In most cases, errors can be corrected and resubmitted to the Copyright Office within the allowed window at no additional service charge.</p>
-      <p style="margin:0;color:#fca5a5;">View your request and all correspondence in your <a href="${escapeHtml(dashboardUrl)}" style="color:#fca5a5;text-decoration:underline;">dashboard</a>.</p>
+      <h3 style="margin:0 0 10px;color:#fca5a5;">Action needed: Copyright filing was rejected</h3>
+      <p style="margin:0 0 10px;color:#fecaca;">The U.S. Copyright Office did not accept this application. That is often fixable — you do <strong style="color:#fff;">not</strong> need to start a brand-new paid order for a standard correction.</p>
+      <p style="margin:0 0 6px;color:#fca5a5;font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Why it was rejected</p>
+      <p style="margin:0 0 16px;color:#fff;background:rgba(0,0,0,0.3);padding:12px 14px;border-radius:10px;font-style:italic;line-height:1.5;">&ldquo;${escapeHtml(reason || "See your dashboard for details from the Copyright Office.")}&rdquo;</p>
+      <p style="margin:0 0 8px;color:#fecaca;font-weight:700;">How to fix it (about 5 minutes)</p>
+      <ol style="margin:0 0 16px;padding-left:1.25rem;color:#fecaca;line-height:1.55;">
+        <li style="margin-bottom:6px;">Open your dashboard (button below).</li>
+        <li style="margin-bottom:6px;">Find this request under <strong style="color:#fff;">Active Requests</strong> (it will be near the top).</li>
+        <li style="margin-bottom:6px;">Upload any corrected files and write a short note about what you fixed.</li>
+        <li style="margin-bottom:6px;">Tap <strong style="color:#fff;">Submit corrections</strong>. We review, refile, and update the request.</li>
+      </ol>
+      <a href="${escapeHtml(fixUrl)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#ffffff;color:#7f1d1d;text-decoration:none;font-weight:800;font-size:0.95rem;">Open dashboard and fix this →</a>
+      <p style="margin:14px 0 0;color:#fca5a5;font-size:0.9rem;line-height:1.45;">Prefer email? Reply to this message or write <a href="mailto:support@maxcren.com" style="color:#fff;text-decoration:underline;">support@maxcren.com</a> with the request number and your corrections. We usually reply within 1–2 business days.</p>
     </div>
   `;
 }
@@ -539,11 +548,11 @@ Deno.serve(async (request: Request) => {
           statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#f59e0b;">Awaiting payment</span></p>`;
           ctaLine = "";
         } else if (payload.status === "rejected") {
-          subject = `Action needed: ${requestRow.title} — registration rejected`;
-          heading = "Your copyright filing was rejected";
+          subject = `Action needed: fix your copyright filing — ${requestRow.title}`;
+          heading = "Action needed: your copyright filing was rejected";
           customContent = buildRejectionContent(payload.progress_update || "", dashboardUrl);
-          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#ef4444;">Rejected — pending correction</span></p>`;
-          ctaLine = "";
+          statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#ef4444;">Action needed — filing rejected</span></p>`;
+          ctaLine = `<p style="margin:16px 0 0;color:#94a3b8;">Direct link if the button above does not work: <a href="${escapeHtml(getDashboardUrl({ section: "request-feed", query: { correction: "1" } }))}" style="color:#cbd5e1;text-decoration:underline;">Open correction steps on your dashboard</a>.</p>`;
           suppressUpdateLine = true;
         } else if (payload.status === "uncorrectable") {
           subject = `Important update: ${requestRow.title} — filing cannot be completed`;
