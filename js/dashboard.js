@@ -2076,14 +2076,17 @@ async function loadNotes() {
 }
 
 /**
- * Short time-of-day hello only (no name). Avoid "Good morning".
+ * Time-of-day greeting. Morning avoids "Good morning" and omits the name;
+ * afternoon/evening use Good afternoon/evening with first name.
  */
-function formatDashboardGreeting(_displayName) {
+function formatDashboardGreeting(displayName) {
+  const raw = String(displayName || "").trim();
+  const first = raw.split(/\s+/).filter(Boolean)[0] || "there";
   const hour = new Date().getHours();
   if (hour < 5) return "Hey, night owl.";
   if (hour < 12) return "Hey, early bird.";
-  if (hour < 17) return "Good afternoon.";
-  return "Good evening.";
+  if (hour < 17) return `Good afternoon, ${first}.`;
+  return `Good evening, ${first}.`;
 }
 
 async function loadProfile() {
