@@ -963,6 +963,9 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
     renderRequests(state.requests);
 
     const successMsg = "Corrections submitted. Status is now “Corrections received — under review.” We’ll refile and update you.";
+    // Close fix modal if open
+    document.getElementById("copyright-correction-modal")?.remove();
+
     // Top flash banner (visible) — not buried under Active Work history feedback
     if (typeof showDashboardFlash === "function") {
       showDashboardFlash(successMsg, { isWarning: false });
@@ -975,15 +978,6 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
       elements.flashBanner.style.color = "#a7f3d0";
     }
     setFeedback(elements.historyFeedback, successMsg, false);
-
-    // Keep a short success strip where the form was
-    const host = elements.copyrightActionNeededList;
-    if (host) {
-      const done = document.createElement("div");
-      done.style.cssText = "padding:1rem;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);color:#a7f3d0;font-size:0.9rem;line-height:1.5;";
-      done.innerHTML = `<strong style="color:#6ee7b7;">Submitted for request #${request.id}.</strong> We have your note${file ? " and file" : ""}. Status is under review — check back here or watch for email.`;
-      host.prepend(done);
-    }
   } catch (error) {
     const msg = error?.message || "Unable to submit corrections. Try again or email support@maxcren.com.";
     if (statusEl) {
