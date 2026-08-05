@@ -147,6 +147,9 @@ const elements = {
   flashBanner: document.getElementById("dashboard-flash-banner"),
   flashBannerCopy: document.getElementById("dashboard-flash-banner-copy"),
   flashBannerDismiss: document.getElementById("dashboard-flash-banner-dismiss"),
+  copyrightActionNeeded: document.getElementById("copyright-action-needed"),
+  copyrightActionNeededList: document.getElementById("copyright-action-needed-list"),
+  copyrightActionNeededIntro: document.getElementById("copyright-action-needed-intro"),
   logoutButton: document.getElementById("dashboard-logout-btn"),
   newsletterFeedback: document.getElementById("newsletter-feedback"),
   newsletterStatus: document.getElementById("newsletter-status"),
@@ -1474,9 +1477,21 @@ function renderRequestList(requests) {
     if (benefitPills) body.appendChild(benefitPills);
     if (notesEl) body.appendChild(notesEl);
 
-    // Copyright rejection: full “how to fix” panel (not a one-line callout)
-    const correctionPanel = buildCopyrightRejectionPanel(request);
-    if (correctionPanel) body.appendChild(correctionPanel);
+    // Point to the top-level fix section (not a long form here)
+    if (request.status === "rejected" || request.status === "uncorrectable") {
+      const jump = document.createElement("a");
+      jump.href = "#copyright-action-needed";
+      jump.className = "request-action-btn";
+      jump.style.cssText = "color:#fca5a5;font-weight:700;";
+      jump.textContent = request.status === "rejected"
+        ? "Fix filing at top of page →"
+        : "See refund details at top →";
+      jump.addEventListener("click", (event) => {
+        event.preventDefault();
+        focusCopyrightActionNeeded();
+      });
+      actions.prepend(jump);
+    }
 
     // Finished masters: full-width panel so download is obvious
     const finishedPanel = buildFinishedMasterPanel(request);

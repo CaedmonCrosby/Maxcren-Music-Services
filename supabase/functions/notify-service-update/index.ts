@@ -110,7 +110,7 @@ function buildBrandedEmail(contentHtml: string) {
 }
 
 function buildRejectionContent(reason: string, dashboardUrl: string) {
-  const fixUrl = getDashboardUrl({ section: "request-feed", query: { correction: "1" } });
+  const fixUrl = getDashboardUrl({ section: "copyright-action-needed", query: { correction: "1" } });
   return `
     <div style="background:rgba(127,29,29,0.6);padding:16px 18px;border-radius:16px;margin:15px 0;border:1px solid rgba(239,68,68,0.3);">
       <h3 style="margin:0 0 10px;color:#fca5a5;">Action needed: Copyright filing was rejected</h3>
@@ -119,12 +119,11 @@ function buildRejectionContent(reason: string, dashboardUrl: string) {
       <p style="margin:0 0 16px;color:#fff;background:rgba(0,0,0,0.3);padding:12px 14px;border-radius:10px;font-style:italic;line-height:1.5;">&ldquo;${escapeHtml(reason || "See your dashboard for details from the Copyright Office.")}&rdquo;</p>
       <p style="margin:0 0 8px;color:#fecaca;font-weight:700;">How to fix it (about 5 minutes)</p>
       <ol style="margin:0 0 16px;padding-left:1.25rem;color:#fecaca;line-height:1.55;">
-        <li style="margin-bottom:6px;">Open your dashboard (button below).</li>
-        <li style="margin-bottom:6px;">Find this request under <strong style="color:#fff;">Active Requests</strong> (it will be near the top).</li>
+        <li style="margin-bottom:6px;">Open your dashboard with the button below — you land on <strong style="color:#fff;">Action needed</strong> at the top (not buried in Active Work).</li>
         <li style="margin-bottom:6px;">Upload any corrected files and write a short note about what you fixed.</li>
         <li style="margin-bottom:6px;">Tap <strong style="color:#fff;">Submit corrections</strong>. We review, refile, and update the request.</li>
       </ol>
-      <a href="${escapeHtml(fixUrl)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#ffffff;color:#7f1d1d;text-decoration:none;font-weight:800;font-size:0.95rem;">Open dashboard and fix this →</a>
+      <a href="${escapeHtml(fixUrl)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#ffffff;color:#7f1d1d;text-decoration:none;font-weight:800;font-size:0.95rem;">Fix this on your dashboard →</a>
       <p style="margin:14px 0 0;color:#fca5a5;font-size:0.9rem;line-height:1.45;">Prefer email? Reply to this message or write <a href="mailto:support@maxcren.com" style="color:#fff;text-decoration:underline;">support@maxcren.com</a> with the request number and your corrections. We usually reply within 1–2 business days.</p>
     </div>
   `;
@@ -552,7 +551,7 @@ Deno.serve(async (request: Request) => {
           heading = "Action needed: your copyright filing was rejected";
           customContent = buildRejectionContent(payload.progress_update || "", dashboardUrl);
           statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#ef4444;">Action needed — filing rejected</span></p>`;
-          ctaLine = `<p style="margin:16px 0 0;color:#94a3b8;">Direct link if the button above does not work: <a href="${escapeHtml(getDashboardUrl({ section: "request-feed", query: { correction: "1" } }))}" style="color:#cbd5e1;text-decoration:underline;">Open correction steps on your dashboard</a>.</p>`;
+          ctaLine = `<p style="margin:16px 0 0;color:#94a3b8;">Direct link if the button above does not work: <a href="${escapeHtml(getDashboardUrl({ section: "copyright-action-needed", query: { correction: "1" } }))}" style="color:#cbd5e1;text-decoration:underline;">Open Action needed on your dashboard</a>.</p>`;
           suppressUpdateLine = true;
         } else if (payload.status === "uncorrectable") {
           subject = `Important update: ${requestRow.title} — filing cannot be completed`;
