@@ -1647,8 +1647,9 @@
             var grid = document.querySelector("#request-feed .work-grid");
             if (!grid) return;
             var cards = grid.querySelectorAll(":scope > .card");
-            // Collapsed by default on all viewports so Start a Request / history stay reachable.
-            if (cards[0]) wrapCard(cards[0], "Active Requests", "dash.requests_h2", false);
+            // Open Active Requests by default so finished masters / downloads are findable.
+            // Still collapsible if the client wants more room.
+            if (cards[0]) wrapCard(cards[0], "Active Requests", "dash.requests_h2", true);
             var milestones = document.getElementById("milestones-card");
             wrapCard(milestones || cards[1], "Milestones", "dash.milestone_h2", false);
           }
@@ -1801,7 +1802,7 @@
                 <th data-key="dash.th_created">Created</th>
                 <th data-key="dash.th_updated">Updated</th>
                 <th data-key="dash.th_email_alerts">Email Alerts</th>
-                <th data-key="dash.th_attachment">Attachment</th>
+                <th data-key="dash.th_attachment">Files / download</th>
               </tr>
             </thead>
             <tbody id="requests-body">

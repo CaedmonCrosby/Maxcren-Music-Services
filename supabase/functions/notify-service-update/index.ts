@@ -79,8 +79,23 @@ function formatCategoryLabel(category?: string | null) {
     || normalizedCategory.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function getDashboardUrl() {
-  return `${siteUrl}/dashboard#request-feed`;
+/**
+ * Build dashboard links with query BEFORE hash (never `...#section?query` — browsers
+ * treat everything after # as the fragment, so ?review=1 never reaches JS).
+ */
+function getDashboardUrl(options: { section?: string; query?: Record<string, string> } = {}) {
+  const base = `${siteUrl}/dashboard`;
+  const params = new URLSearchParams();
+  if (options.query) {
+    Object.entries(options.query).forEach(([key, value]) => {
+      if (value != null && String(value).trim() !== "") {
+        params.set(key, String(value));
+      }
+    });
+  }
+  const query = params.toString();
+  const section = String(options.section || "request-feed").replace(/^#/, "");
+  return `${base}${query ? `?${query}` : ""}#${section}`;
 }
 
 function buildBrandedEmail(contentHtml: string) {
@@ -180,25 +195,29 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
           <p style="margin:0;color:#ffffff;">A digital copy of your filing confirmation is available in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
         </div>
       `;
-    case "mixing":
+    case "mixing": {
+      const downloadUrl = getDashboardUrl({ section: "request-feed", query: { download: "1" } });
+      const reviewUrl = getDashboardUrl({ section: "request-feed", query: { review: "1" } });
+      const referralsUrl = `${siteUrl}/account-settings#referrals`;
       return `
         <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Mixing &amp; Mastering Complete</h3>
-          <p style="margin:0 0 8px;color:#ffffff;">Your tracks have been professionally mixed and mastered to industry standards.</p>
-          <p style="margin:0 0 8px;color:#ffffff;">All final files are ready for download in multiple formats.</p>
-          <p style="margin:0 0 14px;color:#ffffff;">Access your completed project files from your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
+          <p style="margin:0 0 8px;color:#ffffff;">Your finished master is ready to download from your dashboard.</p>
+          <p style="margin:0 0 14px;color:#ffffff;">Open Active Requests, find this project, and tap <strong>Download master</strong>.</p>
+          <a href="${escapeHtml(downloadUrl)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#ffffff;color:#065f46;text-decoration:none;font-weight:800;font-size:0.95rem;">Download your master →</a>
         </div>
         <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:14px 16px;border-radius:14px;margin:12px 0;">
           <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">How did it turn out?</p>
-          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">After you download your masters, leave a short review and a 0–10 score on your dashboard — about a minute, and it helps us stay sharp.</p>
-          <a href="${escapeHtml(dashboardUrl)}?review=1#delivery-review" style="display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,0.1);color:#e2e8f0;text-decoration:none;font-size:0.88rem;font-weight:600;">Leave a review →</a>
+          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">After you download, leave a short review on your dashboard — about a minute.</p>
+          <a href="${escapeHtml(reviewUrl)}" style="display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,0.1);color:#e2e8f0;text-decoration:none;font-size:0.88rem;font-weight:600;">Leave a review →</a>
         </div>
         <div style="background:rgba(124,106,255,0.12);border:1px solid rgba(124,106,255,0.28);padding:14px 16px;border-radius:14px;margin:12px 0;">
           <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">Know another artist finishing a release?</p>
-          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">Share Maxcren with them. You earn credit on their first paid service — and they get a studio that actually listens. Only send it to people you would genuinely recommend us to.</p>
-          <a href="${escapeHtml(dashboardUrl.replace(/#.*$/, "").replace(/\/dashboard.*/, "/account-settings"))}#referrals" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#7c6aff;color:#ffffff;text-decoration:none;font-size:0.88rem;font-weight:700;">Get your referral link →</a>
+          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">Share Maxcren with them. You earn credit on their first paid service — only send it to people you would genuinely recommend us to.</p>
+          <a href="${escapeHtml(referralsUrl)}" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#7c6aff;color:#ffffff;text-decoration:none;font-size:0.88rem;font-weight:700;">Get your referral link →</a>
         </div>
       `;
+    }
     case "technical":
       return `
         <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
@@ -491,11 +510,15 @@ Deno.serve(async (request: Request) => {
         if (payload.status === "completed") {
           subject = `Service completed: ${requestRow.title}`;
           heading = "Your service request is now complete!";
-          customContent = buildCompletionContent(requestRow.category || "other", dashboardUrl);
+          // Mixing emails include a primary Download button; use a download deep-link for file work
+          const completedDashboardUrl = FILE_DELIVERY_CATEGORIES.has(requestRow.category)
+            ? getDashboardUrl({ section: "request-feed", query: { download: "1" } })
+            : dashboardUrl;
+          customContent = buildCompletionContent(requestRow.category || "other", completedDashboardUrl);
           statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#10b981;">Completed</span></p>`;
           ctaLine = FILE_DELIVERY_CATEGORIES.has(requestRow.category)
-            ? `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> for full details and to download your files.</p>`
-            : `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> to view your completed deliverables and full details.</p>`;
+            ? `<p style="margin:16px 0 0;color:#94a3b8;">Can’t find the button? Open <a href="${escapeHtml(completedDashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">Active Requests</a> on your dashboard and look for <strong style="color:#e2e8f0;">Download master</strong>.</p>`
+            : `<p style="margin:16px 0 0;color:#94a3b8;">Log in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#cbd5e1;text-decoration:underline;">dashboard</a> to view full details.</p>`;
         } else if (payload.status === "active") {
           subject = `We've started: ${requestRow.title}`;
           heading = "Your service request is active";

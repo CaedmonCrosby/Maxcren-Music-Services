@@ -848,42 +848,134 @@ function createCopyrightRecordUploadControls(request) {
   return wrapper;
 }
 
-function createDeliverableControls(request) {
-  const paths = Array.isArray(request?.deliverable_paths)
+function getDeliverablePaths(request) {
+  return Array.isArray(request?.deliverable_paths)
     ? request.deliverable_paths.filter(Boolean)
     : [];
-  if (!paths.length) return null;
+}
 
-  const wrapper = document.createElement("div");
-  wrapper.className = "attachment-button-group";
-  wrapper.style.marginTop = "0.35rem";
+/**
+ * Large, hard-to-miss download panel for finished masters.
+ * Shown when files exist, or when status is completed (with a clear “not ready yet” note).
+ */
+function buildFinishedMasterPanel(request, { compact = false } = {}) {
+  const paths = getDeliverablePaths(request);
+  const isCompleted = request?.status === "completed";
+  if (!paths.length && !isCompleted) return null;
 
-  const label = document.createElement("span");
-  label.style.cssText = "display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.25rem;font-weight:600;";
-  label.textContent = "Finished masters";
-  wrapper.appendChild(label);
+  const panel = document.createElement("div");
+  panel.className = "finished-master-panel";
+  panel.id = `finished-master-${request.id}`;
+  panel.dataset.requestId = String(request.id);
+  panel.style.cssText = compact
+    ? "margin-top:0.75rem;padding:0.85rem 0.95rem;border-radius:12px;background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.28);"
+    : "margin-top:0.85rem;padding:1rem 1.05rem;border-radius:14px;background:linear-gradient(145deg,rgba(0,255,157,0.12),rgba(0,180,120,0.06));border:1px solid rgba(0,255,157,0.35);box-shadow:0 8px 28px rgba(0,0,0,0.2);";
 
-  paths.forEach((path, index) => {
-    const button = createAttachmentButton(path);
-    button.textContent = paths.length === 1 ? "Download master" : `Download master ${index + 1}`;
-    button.classList.add("deliverable-download-btn");
-    button.addEventListener("click", () => {
-      // Soft prompt after download — review lives on the milestones card for this request.
-      const reviewEl = document.getElementById(`delivery-review-${request?.id}`);
-      if (reviewEl && !state.deliveryReviewsByRequestId?.[String(request.id)]) {
-        window.setTimeout(() => {
-          reviewEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          reviewEl.style.boxShadow = "0 0 0 1px rgba(0,255,157,0.35), 0 12px 36px rgba(0,0,0,0.35)";
+  const heading = document.createElement("strong");
+  heading.style.cssText = "display:block;font-size:0.95rem;color:#6ee7b7;margin:0 0 0.35rem;";
+  heading.textContent = paths.length
+    ? (paths.length === 1 ? "Your finished master is ready" : "Your finished masters are ready")
+    : "Marked complete — files not listed yet";
+
+  const hint = document.createElement("p");
+  hint.style.cssText = "margin:0 0 0.75rem;font-size:0.84rem;line-height:1.45;color:var(--text-soft,#9aa);";
+  hint.textContent = paths.length
+    ? "Tap the button below to download. Files open in a new tab (signed link)."
+    : "This request is completed, but no downloadable master is attached yet. Email support@maxcren.com or reply to your completion email and we’ll sort it out.";
+
+  panel.append(heading, hint);
+
+  if (paths.length) {
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;";
+    paths.forEach((path, index) => {
+      const button = createAttachmentButton(path);
+      button.textContent = paths.length === 1 ? "Download master" : `Download master ${index + 1}`;
+      button.classList.add("deliverable-download-btn", "button", "primary");
+      button.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "justify-content:center",
+        "min-height:42px",
+        "padding:0.55rem 1.1rem",
+        "border-radius:999px",
+        "font-weight:750",
+        "font-size:0.9rem",
+        "cursor:pointer",
+        "border:none",
+        "background:linear-gradient(90deg,#00ff9d,#00cc7a)",
+        "color:#0a0a0a",
+      ].join(";");
+      button.addEventListener("click", () => {
+        const reviewEl = document.getElementById(`delivery-review-${request?.id}`);
+        if (reviewEl && !state.deliveryReviewsByRequestId?.[String(request.id)]) {
           window.setTimeout(() => {
-            reviewEl.style.boxShadow = "";
-          }, 2600);
-        }, 600);
-      }
+            reviewEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            reviewEl.style.boxShadow = "0 0 0 1px rgba(0,255,157,0.35), 0 12px 36px rgba(0,0,0,0.35)";
+            window.setTimeout(() => {
+              reviewEl.style.boxShadow = "";
+            }, 2600);
+          }, 600);
+        }
+      });
+      actions.appendChild(button);
     });
-    wrapper.appendChild(button);
-  });
+    panel.appendChild(actions);
+  } else {
+    const support = document.createElement("a");
+    support.className = "button ghost";
+    support.href = "mailto:support@maxcren.com?subject=" + encodeURIComponent(`Missing master download — request #${request.id}`);
+    support.textContent = "Email support about missing files";
+    support.style.cssText = "display:inline-flex;align-items:center;min-height:40px;padding:0.45rem 0.9rem;border-radius:999px;font-weight:650;font-size:0.86rem;";
+    panel.appendChild(support);
+  }
 
-  return wrapper;
+  return panel;
+}
+
+function createDeliverableControls(request) {
+  // Prefer the full panel on cards; keep compact group for tight table cells
+  return buildFinishedMasterPanel(request, { compact: true });
+}
+
+function openRequestFeedSections({ openActive = true, openMilestones = false } = {}) {
+  const feed = document.getElementById("request-feed");
+  if (!feed) return;
+  const detailsList = feed.querySelectorAll("details.dash-collapsible");
+  detailsList.forEach((details, index) => {
+    const summary = details.querySelector("summary");
+    const label = String(summary?.textContent || "").toLowerCase();
+    const isActive = label.includes("active") || index === 0;
+    const isMilestones = label.includes("milestone") || index === 1;
+    if ((openActive && isActive) || (openMilestones && isMilestones)) {
+      details.open = true;
+    }
+  });
+}
+
+function focusFinishedMasterDownload() {
+  openRequestFeedSections({ openActive: true, openMilestones: true });
+  const withFiles = (state.requests || []).find(
+    (r) => r.status === "completed" && getDeliverablePaths(r).length > 0,
+  );
+  const completedAny = (state.requests || []).find((r) => r.status === "completed");
+  const targetId = withFiles
+    ? `finished-master-${withFiles.id}`
+    : completedAny
+      ? `finished-master-${completedAny.id}`
+      : "request-feed";
+  window.setTimeout(() => {
+    const el = document.getElementById(targetId) || document.getElementById("request-feed");
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (el && el.classList.contains("finished-master-panel")) {
+      el.style.outline = "2px solid rgba(0,255,157,0.75)";
+      el.style.outlineOffset = "3px";
+      window.setTimeout(() => {
+        el.style.outline = "";
+        el.style.outlineOffset = "";
+      }, 3200);
+    }
+  }, 280);
 }
 
 function createRequestAttachmentControls(request) {
@@ -1045,7 +1137,20 @@ function renderRequestList(requests) {
     return;
   }
 
-  requests.forEach((request) => {
+  // Finished masters first so download is at the top of Active Requests
+  const ordered = [...requests].sort((a, b) => {
+    const score = (r) => {
+      if (r.status === "completed" && getDeliverablePaths(r).length) return 3;
+      if (r.status === "completed") return 2;
+      if (["active", "resubmitted", "correction_in_progress"].includes(r.status)) return 1;
+      return 0;
+    };
+    const diff = score(b) - score(a);
+    if (diff !== 0) return diff;
+    return new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0);
+  });
+
+  ordered.forEach((request) => {
     const item = document.createElement("article");
     item.className = "request-item request-card";
     item.dataset.requestId = String(request.id);
@@ -1119,13 +1224,27 @@ function renderRequestList(requests) {
     historyLink.href = `#request-row-${request.id}`;
     historyLink.textContent = "View in history";
 
-    actions.append(historyLink, createRequestAttachmentControls(request));
+    // Source files / payment resume (not the big finished-master panel)
+    const fileControls = document.createElement("div");
+    fileControls.className = "request-attachment-stack";
+    fileControls.appendChild(createAttachmentControls(request));
+    const resumePaymentLink = createResumePaymentLink(request);
+    if (resumePaymentLink) fileControls.appendChild(resumePaymentLink);
+    const uploadControls = createCopyrightRecordUploadControls(request);
+    if (uploadControls) fileControls.appendChild(uploadControls);
+
+    actions.append(historyLink, fileControls);
 
     body.append(topRow, meta);
     if (detailGrid) body.appendChild(detailGrid);
     if (benefitPills) body.appendChild(benefitPills);
     if (notesEl) body.appendChild(notesEl);
     if (rejectionNotice) body.appendChild(rejectionNotice);
+
+    // Finished masters: full-width panel so download is obvious
+    const finishedPanel = buildFinishedMasterPanel(request);
+    if (finishedPanel) body.appendChild(finishedPanel);
+
     body.appendChild(actions);
 
     item.append(art, body);
@@ -1237,6 +1356,14 @@ function renderServiceTrackerSection(requests) {
     titleGroup.append(title, category);
     header.append(titleGroup, createStatusPill(request.status));
     wrapper.append(header, buildStageTracker(request));
+
+    // Finished masters on the milestones card too (same download buttons)
+    const finishedPanel = buildFinishedMasterPanel(request, { compact: true });
+    if (finishedPanel) {
+      // Avoid duplicate ids when also rendered on the request card
+      finishedPanel.id = `finished-master-tracker-${request.id}`;
+      wrapper.appendChild(finishedPanel);
+    }
 
     // Post-delivery: revision request + review/NPS for mixing/mastering
     if (request.category === "mixing" && canShowRevisionPanel(request)) {
@@ -1837,10 +1964,23 @@ async function loadRequests() {
   renderRequests(data || []);
   updatePendingPaymentBanner();
 
-  // Deep-link from completion email: /dashboard#delivery-review or ?review=1
-  const wantsReview = window.location.hash.includes("delivery-review")
-    || new URLSearchParams(window.location.search).get("review") === "1";
-  if (wantsReview) {
+  // Deep-links from completion emails.
+  // Support correct form: /dashboard?download=1#request-feed
+  // and broken legacy form: /dashboard#request-feed?review=1%23delivery-review
+  const search = new URLSearchParams(window.location.search);
+  const rawHash = String(window.location.hash || "").replace(/^#/, "");
+  const hashQueryMatch = rawHash.match(/[?&](download|review)=([^&#]+)/i);
+  const wantsDownload = search.get("download") === "1"
+    || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "download" && hashQueryMatch[2] === "1")
+    || /download/i.test(rawHash);
+  const wantsReview = search.get("review") === "1"
+    || rawHash.includes("delivery-review")
+    || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "review" && hashQueryMatch[2] === "1");
+
+  if (wantsDownload) {
+    focusFinishedMasterDownload();
+  } else if (wantsReview) {
+    openRequestFeedSections({ openActive: true, openMilestones: true });
     const firstUnreviewed = (data || []).find(
       (r) => r.status === "completed"
         && r.category === "mixing"
@@ -1851,7 +1991,10 @@ async function loadRequests() {
       : "request-feed";
     window.setTimeout(() => {
       document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 250);
+    }, 280);
+  } else if ((data || []).some((r) => r.status === "completed" && getDeliverablePaths(r).length > 0)) {
+    // Always expand Active Requests when a finished master is waiting
+    openRequestFeedSections({ openActive: true, openMilestones: false });
   }
 }
 
