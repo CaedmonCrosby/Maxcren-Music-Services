@@ -24,6 +24,18 @@ import {
   stripRequestInternalFields,
   upsertDescriptionFields,
 } from "./request-benefits.js";
+import { applyAccountTheme } from "./account-theme.js";
+import {
+  needsCopyrightCorrection,
+  isCopyrightRequest as isCopyrightRequestShared,
+  openCopyrightCorrectionModal as openCopyrightCorrectionModalShared,
+  submitCopyrightCorrection,
+  createFixFilingButton,
+} from "./dashboard/copyright-correction.js";
+import {
+  getDeliverablePaths,
+  buildFinishedMasterPanel as buildFinishedMasterPanelShared,
+} from "./dashboard/deliverables.js";
 
 const STATUS_ORDER = ["pending_payment", "pending_approval", "active", "rejected", "correction_in_progress", "resubmitted", "uncorrectable", "completed", "cancelled"];
 
@@ -116,15 +128,6 @@ const CHECKPOINT_STAGES = {
 const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
 const COPYRIGHT_RECORD_ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp";
 const COPYRIGHT_RECORD_EXTENSIONS = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp"]);
-const ACCOUNT_THEME_STORAGE_KEY = "maxcren-account-theme-v1";
-const ACCOUNT_THEME_PRESETS = {
-  midnight: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
-  graphite: { accent: "#ffb56b", glow: "#7b82ff", panel: "#241f29" },
-  aurora: { accent: "#4decc6", glow: "#726fff", panel: "#102d39" },
-  light: { accent: "#1a5cff", glow: "#8ac7ff", panel: "#f6f9ff" },
-  custom: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
-};
-
 const elements = {
   adminLink: document.getElementById("admin-link"),
   accountSummaryAlerts: document.getElementById("account-summary-alerts"),
@@ -236,123 +239,6 @@ function setDashboardFeedback(message, isError = false) {
   });
   element.style.display = message ? "block" : "none";
   element.classList.toggle("error", Boolean(message && isError));
-}
-
-function normalizeAppearanceTheme(themePreference) {
-  if (!themePreference || typeof themePreference !== "object") {
-    return null;
-  }
-
-  const themeKey = Object.prototype.hasOwnProperty.call(ACCOUNT_THEME_PRESETS, themePreference.theme)
-    ? themePreference.theme
-    : null;
-
-  if (!themeKey) {
-    return null;
-  }
-
-  const custom = themePreference.custom && typeof themePreference.custom === "object"
-    ? {
-        accent: themePreference.custom.accent || ACCOUNT_THEME_PRESETS.custom.accent,
-        glow: themePreference.custom.glow || ACCOUNT_THEME_PRESETS.custom.glow,
-        panel: themePreference.custom.panel || ACCOUNT_THEME_PRESETS.custom.panel,
-      }
-    : null;
-
-  return {
-    theme: themeKey,
-    custom: themeKey === "custom" ? custom || { ...ACCOUNT_THEME_PRESETS.custom } : null,
-  };
-}
-
-function writeStoredAppearanceTheme(themePreference) {
-  const normalizedTheme = normalizeAppearanceTheme(themePreference);
-  if (!normalizedTheme) {
-    return;
-  }
-
-  try {
-    localStorage.setItem(ACCOUNT_THEME_STORAGE_KEY, JSON.stringify(normalizedTheme));
-  } catch {
-    // Ignore storage failures and keep the applied theme for the current session.
-  }
-}
-
-function hexToRgb(hex) {
-  const sanitized = String(hex || "").replace("#", "").trim();
-  if (sanitized.length !== 6) return null;
-
-  const value = Number.parseInt(sanitized, 16);
-  if (Number.isNaN(value)) return null;
-
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function rgbaFromHex(hex, alpha) {
-  const rgb = hexToRgb(hex);
-  if (!rgb) return `rgba(88, 208, 255, ${alpha})`;
-  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
-}
-
-function shadeHex(hex, multiplier = 1) {
-  const rgb = hexToRgb(hex);
-  if (!rgb) return hex;
-
-  const clamp = (value) => Math.max(0, Math.min(255, Math.round(value * multiplier)));
-  return `#${[rgb.r, rgb.g, rgb.b]
-    .map((value) => clamp(value).toString(16).padStart(2, "0"))
-    .join("")}`;
-}
-
-function clearCustomThemeProperties() {
-  const root = document.documentElement;
-  [
-    "--accent",
-    "--accent-strong",
-    "--accent-soft",
-    "--border",
-    "--panel",
-    "--panel-soft",
-    "--panel-elevated",
-    "--bg-accent-1",
-    "--bg-accent-2",
-    "--topbar-bg",
-    "--stat-bg",
-  ].forEach((property) => root.style.removeProperty(property));
-}
-
-function applyAccountTheme(themePreference) {
-  const normalizedTheme = normalizeAppearanceTheme(themePreference);
-  if (!normalizedTheme) {
-    return;
-  }
-
-  const root = document.documentElement;
-  root.dataset.theme = normalizedTheme.theme;
-
-  if (normalizedTheme.theme !== "custom") {
-    clearCustomThemeProperties();
-    writeStoredAppearanceTheme(normalizedTheme);
-    return;
-  }
-
-  const colors = normalizedTheme.custom || ACCOUNT_THEME_PRESETS.custom;
-  root.style.setProperty("--accent", colors.accent);
-  root.style.setProperty("--accent-strong", shadeHex(colors.accent, 0.88));
-  root.style.setProperty("--accent-soft", rgbaFromHex(colors.accent, 0.16));
-  root.style.setProperty("--border", rgbaFromHex(colors.accent, 0.18));
-  root.style.setProperty("--panel", rgbaFromHex(colors.panel, 0.9));
-  root.style.setProperty("--panel-soft", rgbaFromHex(colors.panel, 0.94));
-  root.style.setProperty("--panel-elevated", rgbaFromHex(colors.panel, 0.98));
-  root.style.setProperty("--bg-accent-1", rgbaFromHex(colors.glow, 0.22));
-  root.style.setProperty("--bg-accent-2", rgbaFromHex(colors.accent, 0.16));
-  root.style.setProperty("--topbar-bg", rgbaFromHex(colors.panel, 0.82));
-  root.style.setProperty("--stat-bg", rgbaFromHex(colors.accent, 0.08));
-  writeStoredAppearanceTheme(normalizedTheme);
 }
 
 function syncShortcutHints() {
@@ -728,155 +614,14 @@ function sanitizeStorageFileName(fileName) {
 }
 
 function isCopyrightRequest(request) {
-  return String(request?.category || "").trim().toLowerCase() === "copyright";
+  return isCopyrightRequestShared(request);
 }
 
 function canUploadCopyrightRecord(request) {
   return Boolean(request?.id) && isCopyrightRequest(request) && request.status !== "cancelled";
 }
 
-function getRejectionDeadlineInfo(request) {
-  if (!request?.rejection_date) return null;
-  const start = new Date(request.rejection_date);
-  if (Number.isNaN(start.getTime())) return null;
-  const deadline = new Date(start);
-  deadline.setDate(deadline.getDate() + 90);
-  const msLeft = deadline.getTime() - Date.now();
-  const daysLeft = Math.ceil(msLeft / (1000 * 86400));
-  return {
-    deadline,
-    daysLeft,
-    expired: daysLeft <= 0,
-    label: deadline.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
-  };
-}
-
-/**
- * Plain-language panel: why the Copyright Office rejected the filing and exactly how to fix it.
- */
-function buildCopyrightRejectionPanel(request) {
-  if (!request || !isCopyrightRequest(request)) return null;
-  if (request.status !== "rejected" && request.status !== "uncorrectable") return null;
-
-  const isUncorrectable = request.status === "uncorrectable";
-  const reason = String(request.rejection_reason || "").trim();
-  const deadline = getRejectionDeadlineInfo(request);
-
-  const panel = document.createElement("div");
-  panel.className = "copyright-correction-panel";
-  panel.id = `copyright-correction-${request.id}`;
-  panel.dataset.requestId = String(request.id);
-  panel.style.cssText = [
-    "margin-top:0.85rem",
-    "padding:1.05rem 1.1rem",
-    "border-radius:14px",
-    "background:rgba(127,29,29,0.2)",
-    "border:1px solid rgba(239,68,68,0.35)",
-    "display:flex",
-    "flex-direction:column",
-    "gap:0.75rem",
-  ].join(";");
-
-  const title = document.createElement("strong");
-  title.style.cssText = "font-size:0.98rem;color:#fecaca;";
-  title.textContent = isUncorrectable
-    ? "This filing cannot be corrected as-is"
-    : "Action needed: Copyright Office rejected this filing";
-
-  const lead = document.createElement("p");
-  lead.style.cssText = "margin:0;font-size:0.88rem;line-height:1.5;color:#fecaca;";
-  lead.textContent = isUncorrectable
-    ? "After review, we cannot resubmit under the original package. A refund review is in progress. You do not need to refile materials yourself."
-    : "The U.S. Copyright Office did not accept this application. That is often fixable. Follow the steps below so we can correct and refile it.";
-
-  panel.append(title, lead);
-
-  if (reason) {
-    const reasonBox = document.createElement("div");
-    reasonBox.style.cssText = "padding:0.75rem 0.85rem;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid rgba(248,113,113,0.25);";
-    reasonBox.innerHTML = `<div style="font-size:0.75rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#fca5a5;margin-bottom:0.35rem;">Why it was rejected</div>`;
-    const reasonText = document.createElement("p");
-    reasonText.style.cssText = "margin:0;font-size:0.9rem;line-height:1.5;color:#fff;font-style:italic;";
-    reasonText.textContent = reason;
-    reasonBox.appendChild(reasonText);
-    panel.appendChild(reasonBox);
-  }
-
-  if (!isUncorrectable && deadline) {
-    const windowEl = document.createElement("p");
-    windowEl.style.cssText = `margin:0;font-size:0.84rem;line-height:1.45;color:${deadline.expired ? "#fca5a5" : "#fde68a"};`;
-    windowEl.textContent = deadline.expired
-      ? `The usual ~90-day Copyright Office correction window may have closed (deadline was ${deadline.label}). Contact us anyway — we will check options.`
-      : `Aim to send corrections soon. Approximate refile window ends around ${deadline.label} (~${deadline.daysLeft} day${deadline.daysLeft === 1 ? "" : "s"} left).`;
-    panel.appendChild(windowEl);
-  }
-
-  if (!isUncorrectable) {
-    const steps = document.createElement("ol");
-    steps.style.cssText = "margin:0;padding-left:1.2rem;font-size:0.86rem;line-height:1.55;color:#e2e8f0;";
-    steps.innerHTML = `
-      <li><strong>Read the reason above</strong> — that is what the Copyright Office flagged.</li>
-      <li><strong>Gather fixes</strong> — corrected deposit copy, ownership names, titles, or whatever the reason asks for.</li>
-      <li><strong>Upload files and write a short note</strong> below so we know what changed.</li>
-      <li><strong>Submit</strong> — we review, refile when ready, and update this request. No new full purchase for a standard correction.</li>
-    `;
-    panel.appendChild(steps);
-
-    const fileLabel = document.createElement("label");
-    fileLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.03em;";
-    fileLabel.innerHTML = `Upload corrected file (optional if you only need to explain a text fix)
-      <input type="file" class="copyright-correction-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.wav,.mp3,.aiff,.aif,.flac,.zip,.doc,.docx,.txt,application/pdf,image/*,audio/*" style="font-size:0.84rem;font-weight:500;text-transform:none;letter-spacing:normal;color:var(--text);" />`;
-    const fileInput = fileLabel.querySelector("input");
-    fileInput.dataset.requestId = String(request.id);
-    panel.appendChild(fileLabel);
-
-    const noteLabel = document.createElement("label");
-    noteLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.03em;";
-    noteLabel.innerHTML = `What did you fix? (required)
-      <textarea class="copyright-correction-notes" rows="3" maxlength="2500" placeholder="Example: Re-exported deposit as 24-bit WAV, corrected co-writer legal name to match ID, updated title to match the audio…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(0,0,0,0.28);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
-    const notesEl = noteLabel.querySelector("textarea");
-    panel.appendChild(noteLabel);
-
-    const actions = document.createElement("div");
-    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;";
-
-    const submitBtn = document.createElement("button");
-    submitBtn.type = "button";
-    submitBtn.className = "copyright-correction-submit";
-    submitBtn.textContent = "Submit corrections";
-    submitBtn.style.cssText = "min-height:42px;padding:0.55rem 1.15rem;border-radius:999px;border:none;background:linear-gradient(90deg,#f87171,#ef4444);color:#fff;font-weight:750;font-size:0.9rem;cursor:pointer;";
-    submitBtn.addEventListener("click", () => handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, submitBtn, panel }));
-
-    const emailLink = document.createElement("a");
-    emailLink.className = "button ghost";
-    emailLink.href = `mailto:support@maxcren.com?subject=${encodeURIComponent(`Copyright rejection — request #${request.id}`)}&body=${encodeURIComponent(`Request #${request.id}\nTitle: ${request.title || ""}\n\nRejection reason:\n${reason || "(see dashboard)"}\n\nWhat I can provide:\n`)}`;
-    emailLink.textContent = "Email support instead";
-    emailLink.style.cssText = "display:inline-flex;align-items:center;min-height:40px;padding:0.45rem 0.95rem;border-radius:999px;font-weight:650;font-size:0.86rem;text-decoration:none;";
-
-    actions.append(submitBtn, emailLink);
-    panel.appendChild(actions);
-
-    const status = document.createElement("p");
-    status.className = "copyright-correction-status";
-    status.setAttribute("role", "status");
-    status.style.cssText = "margin:0;font-size:0.82rem;line-height:1.45;color:#94a3b8;min-height:1.2em;";
-    panel.appendChild(status);
-  } else {
-    const actions = document.createElement("div");
-    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.55rem;";
-    const emailLink = document.createElement("a");
-    emailLink.className = "button ghost";
-    emailLink.href = `mailto:support@maxcren.com?subject=${encodeURIComponent(`Copyright uncorrectable — request #${request.id}`)}`;
-    emailLink.textContent = "Email support about refund";
-    emailLink.style.cssText = "display:inline-flex;align-items:center;min-height:40px;padding:0.45rem 0.95rem;border-radius:999px;font-weight:650;font-size:0.86rem;text-decoration:none;border:1px solid rgba(248,113,113,0.4);color:#fecaca;";
-    actions.appendChild(emailLink);
-    panel.appendChild(actions);
-  }
-
-  return panel;
-}
-
-async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, submitBtn, panel }) {
+async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, submitBtn, panel, closeModal } = {}) {
   if (!state.currentUser || !request?.id) return;
   const notes = String(notesEl?.value || "").trim();
   const file = fileInput?.files?.[0] || null;
@@ -902,71 +647,30 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
   }
 
   try {
-    // Fresh session so older tabs / expired JWT don't fail silently
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData?.session) {
-      throw new Error("Your sign-in expired. Refresh the page, sign in again, then submit.");
-    }
-
-    let nextAttachmentPaths = getAttachmentPaths(request);
-    if (file) {
-      validateCopyrightCorrectionFile(file);
-      const attachmentPath = await uploadAttachment(file, {
-        subdirectory: `copyright-corrections/${request.id}`,
-        preserveFileName: true,
-      });
-      nextAttachmentPaths = [...nextAttachmentPaths, attachmentPath];
-    }
-
-    const stamp = new Date().toISOString();
-    const nextDescription = upsertDescriptionFields(request.description || "", {
-      "Latest correction notes": notes,
-      "Latest correction submitted at": stamp,
-      "Correction submission count": String(
-        Number(getDescriptionFieldValue(request.description, "Correction submission count") || 0) + 1,
-      ),
+    const data = await submitCopyrightCorrection(request, {
+      notes,
+      file,
+      currentUser: state.currentUser,
+      getAttachmentPaths,
+      uploadAttachment,
+      maxBytes: MAX_ATTACHMENT_SIZE_BYTES,
     });
 
-    const { data, error } = await supabase
-      .from("service_requests")
-      .update({
-        description: nextDescription,
-        attachment_paths: nextAttachmentPaths,
-        status: "resubmitted",
-      })
-      .eq("id", request.id)
-      .eq("user_id", state.currentUser.id)
-      .select("id, description, attachment_paths, status, updated_at")
-      .maybeSingle();
-
-    if (error) throw error;
-    if (!data) {
-      throw new Error(
-        "Save did not go through (no row updated). Refresh, confirm you are signed in as the account that owns this request, and try again.",
-      );
-    }
-
-    // Keep local state in sync
     const idx = state.requests.findIndex((r) => Number(r.id) === Number(request.id));
     if (idx >= 0) {
       state.requests[idx] = {
         ...state.requests[idx],
         ...data,
-        description: data.description || nextDescription,
-        attachment_paths: data.attachment_paths || nextAttachmentPaths,
-        status: data.status || "resubmitted",
         rejection_reason: state.requests[idx].rejection_reason,
         rejection_date: state.requests[idx].rejection_date,
       };
     }
 
+    closeModal?.();
+    document.getElementById("copyright-correction-modal")?.remove();
     renderRequests(state.requests);
 
     const successMsg = "Corrections submitted. Status is now “Corrections received — under review.” We’ll refile and update you.";
-    // Close fix modal if open
-    document.getElementById("copyright-correction-modal")?.remove();
-
-    // Top flash banner (visible) — not buried under Active Work history feedback
     if (typeof showDashboardFlash === "function") {
       showDashboardFlash(successMsg, { isWarning: false });
     } else if (elements.flashBanner && elements.flashBannerCopy) {
@@ -1001,11 +705,6 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
   }
 }
 
-const COPYRIGHT_CORRECTION_EXTENSIONS = new Set([
-  ...COPYRIGHT_RECORD_EXTENSIONS,
-  ".wav", ".mp3", ".aiff", ".aif", ".flac", ".zip", ".doc", ".docx", ".txt",
-]);
-
 function validateCopyrightRecordFile(file) {
   if (!file) {
     throw new Error("Choose a filing receipt or confirmation file before uploading.");
@@ -1018,19 +717,6 @@ function validateCopyrightRecordFile(file) {
   const extension = getFileExtension(file.name);
   if (!COPYRIGHT_RECORD_EXTENSIONS.has(extension)) {
     throw new Error("Upload a PDF, PNG, JPG, JPEG, or WEBP file for the filing record.");
-  }
-}
-
-function validateCopyrightCorrectionFile(file) {
-  if (!file) {
-    throw new Error("Choose a file to upload, or leave the file field empty and only send a note.");
-  }
-  if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
-    throw new Error("Each file must be 50 MB or smaller.");
-  }
-  const extension = getFileExtension(file.name);
-  if (!COPYRIGHT_CORRECTION_EXTENSIONS.has(extension)) {
-    throw new Error("Use PDF, image, audio (WAV/MP3/AIFF/FLAC), ZIP, or Word/text for corrections.");
   }
 }
 
@@ -1135,93 +821,26 @@ function createCopyrightRecordUploadControls(request) {
   return wrapper;
 }
 
-function getDeliverablePaths(request) {
-  return Array.isArray(request?.deliverable_paths)
-    ? request.deliverable_paths.filter(Boolean)
-    : [];
-}
-
-/**
- * Large, hard-to-miss download panel for finished masters.
- * Shown when files exist, or when status is completed (with a clear “not ready yet” note).
- */
 function buildFinishedMasterPanel(request, { compact = false } = {}) {
-  const paths = getDeliverablePaths(request);
-  const isCompleted = request?.status === "completed";
-  if (!paths.length && !isCompleted) return null;
-
-  const panel = document.createElement("div");
-  panel.className = "finished-master-panel";
-  panel.id = `finished-master-${request.id}`;
-  panel.dataset.requestId = String(request.id);
-  panel.style.cssText = compact
-    ? "margin-top:0.75rem;padding:0.85rem 0.95rem;border-radius:12px;background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.28);"
-    : "margin-top:0.85rem;padding:1rem 1.05rem;border-radius:14px;background:linear-gradient(145deg,rgba(0,255,157,0.12),rgba(0,180,120,0.06));border:1px solid rgba(0,255,157,0.35);box-shadow:0 8px 28px rgba(0,0,0,0.2);";
-
-  const heading = document.createElement("strong");
-  heading.style.cssText = "display:block;font-size:0.95rem;color:#6ee7b7;margin:0 0 0.35rem;";
-  heading.textContent = paths.length
-    ? (paths.length === 1 ? "Your finished master is ready" : "Your finished masters are ready")
-    : "Marked complete — files not listed yet";
-
-  const hint = document.createElement("p");
-  hint.style.cssText = "margin:0 0 0.75rem;font-size:0.84rem;line-height:1.45;color:var(--text-soft,#9aa);";
-  hint.textContent = paths.length
-    ? "Tap the button below to download. Files open in a new tab (signed link)."
-    : "This request is completed, but no downloadable master is attached yet. Email support@maxcren.com or reply to your completion email and we’ll sort it out.";
-
-  panel.append(heading, hint);
-
-  if (paths.length) {
-    const actions = document.createElement("div");
-    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;";
-    paths.forEach((path, index) => {
-      const button = createAttachmentButton(path);
-      button.textContent = paths.length === 1 ? "Download master" : `Download master ${index + 1}`;
-      button.classList.add("deliverable-download-btn", "button", "primary");
-      button.style.cssText = [
-        "display:inline-flex",
-        "align-items:center",
-        "justify-content:center",
-        "min-height:42px",
-        "padding:0.55rem 1.1rem",
-        "border-radius:999px",
-        "font-weight:750",
-        "font-size:0.9rem",
-        "cursor:pointer",
-        "border:none",
-        "background:linear-gradient(90deg,#00ff9d,#00cc7a)",
-        "color:#0a0a0a",
-      ].join(";");
-      button.addEventListener("click", () => {
-        const reviewEl = document.getElementById(`delivery-review-${request?.id}`);
-        if (reviewEl && !state.deliveryReviewsByRequestId?.[String(request.id)]) {
+  return buildFinishedMasterPanelShared(request, {
+    compact,
+    createAttachmentButton,
+    onAfterDownload: (req) => {
+      const reviewEl = document.getElementById(`delivery-review-${req?.id}`);
+      if (reviewEl && !state.deliveryReviewsByRequestId?.[String(req.id)]) {
+        window.setTimeout(() => {
+          reviewEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          reviewEl.style.boxShadow = "0 0 0 1px rgba(0,255,157,0.35), 0 12px 36px rgba(0,0,0,0.35)";
           window.setTimeout(() => {
-            reviewEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            reviewEl.style.boxShadow = "0 0 0 1px rgba(0,255,157,0.35), 0 12px 36px rgba(0,0,0,0.35)";
-            window.setTimeout(() => {
-              reviewEl.style.boxShadow = "";
-            }, 2600);
-          }, 600);
-        }
-      });
-      actions.appendChild(button);
-    });
-    panel.appendChild(actions);
-  } else {
-    const support = document.createElement("a");
-    support.className = "button ghost";
-    support.href = "mailto:support@maxcren.com?subject=" + encodeURIComponent(`Missing master download — request #${request.id}`);
-    support.textContent = "Email support about missing files";
-    support.style.cssText = "display:inline-flex;align-items:center;min-height:40px;padding:0.45rem 0.9rem;border-radius:999px;font-weight:650;font-size:0.86rem;";
-    panel.appendChild(support);
-  }
-
-  return panel;
+            reviewEl.style.boxShadow = "";
+          }, 2600);
+        }, 600);
+      }
+    },
+  });
 }
 
 function createDeliverableControls(request) {
-  // Prefer the full panel on cards; keep compact group for tight table cells
   return buildFinishedMasterPanel(request, { compact: true });
 }
 
@@ -2086,20 +1705,19 @@ function ensureCopyrightActionNeededHost() {
   return section;
 }
 
+function openCopyrightCorrectionModal(request) {
+  return openCopyrightCorrectionModalShared(request, {
+    onSubmit: handleCopyrightCorrectionSubmit,
+  });
+}
+
 function renderCopyrightActionNeeded(requests) {
   const section = ensureCopyrightActionNeededHost();
   const list = elements.copyrightActionNeededList;
   if (!section || !list) return;
 
-  // Any rejected/uncorrectable copyright-like request (category copyright OR has rejection fields)
-  const needingAction = (requests || []).filter((r) => {
-    const rejected = r.status === "rejected" || r.status === "uncorrectable";
-    if (!rejected) return false;
-    return isCopyrightRequest(r)
-      || Boolean(String(r.rejection_reason || "").trim())
-      || Boolean(r.rejection_date);
-  });
-
+  // Modal-first: slim list + Fix buttons (full form only in the modal)
+  const needingAction = (requests || []).filter(needsCopyrightCorrection);
   list.innerHTML = "";
   if (!needingAction.length) {
     section.hidden = true;
@@ -2109,143 +1727,41 @@ function renderCopyrightActionNeeded(requests) {
   section.hidden = false;
   if (elements.copyrightActionNeededIntro) {
     elements.copyrightActionNeededIntro.textContent = needingAction.length === 1
-      ? "The Copyright Office rejected a filing. Upload fixes and submit here — right at the top of your dashboard."
-      : `${needingAction.length} copyright filings need your attention. Handle each below.`;
+      ? "The Copyright Office rejected a filing. Tap Fix this filing to send corrections."
+      : `${needingAction.length} copyright filings need your attention.`;
   }
 
-  needingAction.forEach((request, index) => {
-    const block = document.createElement("div");
-    block.style.cssText = index === 0
-      ? ""
-      : "padding-top:1rem;margin-top:0.35rem;border-top:1px solid rgba(248,113,113,0.25);";
+  needingAction.forEach((request) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;justify-content:space-between;padding:0.75rem 0;border-top:1px solid rgba(248,113,113,0.2);";
+    if (!list.children.length) row.style.borderTop = "none";
 
-    const head = document.createElement("div");
-    head.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem 0.75rem;align-items:center;margin-bottom:0.55rem;";
+    const left = document.createElement("div");
+    left.style.cssText = "display:grid;gap:0.2rem;min-width:0;";
     const title = document.createElement("strong");
     title.style.cssText = "font-size:0.95rem;color:#fff;";
     title.textContent = request.title || `Copyright request #${request.id}`;
     const meta = document.createElement("span");
     meta.style.cssText = "font-size:0.8rem;color:#fca5a5;";
     meta.textContent = `#${request.id} · ${getStatusLabel(request.status)}`;
-    head.append(title, meta);
-    block.appendChild(head);
+    left.append(title, meta);
 
-    const panel = buildCopyrightRejectionPanel(request);
-    if (panel) {
-      panel.style.marginTop = "0";
-      block.appendChild(panel);
-    }
-    list.appendChild(block);
+    const btn = createFixFilingButton(request, {
+      onClick: (req) => openCopyrightCorrectionModal(req),
+    });
+    row.append(left, btn);
+    list.appendChild(row);
   });
-}
-
-/**
- * Open the fix form for one request in a modal (reliable — no scroll-to-top required).
- */
-function openCopyrightCorrectionModal(request) {
-  if (!request) return;
-
-  // Close any existing correction modal
-  document.getElementById("copyright-correction-modal")?.remove();
-
-  const overlay = document.createElement("div");
-  overlay.id = "copyright-correction-modal";
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-labelledby", "copyright-correction-modal-title");
-  overlay.style.cssText = [
-    "position:fixed",
-    "inset:0",
-    "z-index:10050",
-    "display:flex",
-    "align-items:flex-start",
-    "justify-content:center",
-    "padding:max(16px,4vh) 16px 24px",
-    "background:rgba(4,6,12,0.78)",
-    "backdrop-filter:blur(8px)",
-    "overflow-y:auto",
-  ].join(";");
-
-  const card = document.createElement("div");
-  card.style.cssText = [
-    "width:min(560px,100%)",
-    "margin:0 auto",
-    "border-radius:16px",
-    "border:1px solid rgba(248,113,113,0.35)",
-    "background:linear-gradient(165deg,#1a1218 0%,#0f172a 70%)",
-    "box-shadow:0 28px 80px rgba(0,0,0,0.55)",
-    "padding:1.15rem 1.2rem 1.25rem",
-    "color:#e2e8f0",
-  ].join(";");
-
-  const header = document.createElement("div");
-  header.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:0.85rem;";
-  const titleWrap = document.createElement("div");
-  const title = document.createElement("h2");
-  title.id = "copyright-correction-modal-title";
-  title.style.cssText = "margin:0;font-size:1.1rem;color:#fecaca;font-weight:750;";
-  title.textContent = request.status === "uncorrectable"
-    ? "Refund details"
-    : "Fix this copyright filing";
-  const sub = document.createElement("p");
-  sub.style.cssText = "margin:0.3rem 0 0;font-size:0.84rem;color:#94a3b8;";
-  sub.textContent = `${request.title || "Copyright request"} · #${request.id}`;
-  titleWrap.append(title, sub);
-
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.setAttribute("aria-label", "Close");
-  closeBtn.textContent = "✕";
-  closeBtn.style.cssText = "background:transparent;border:none;color:#94a3b8;font-size:1.15rem;cursor:pointer;padding:0 4px;line-height:1;";
-
-  header.append(titleWrap, closeBtn);
-  card.appendChild(header);
-
-  const panel = buildCopyrightRejectionPanel(request);
-  if (panel) {
-    panel.id = `copyright-correction-modal-panel-${request.id}`;
-    panel.style.marginTop = "0";
-    panel.style.background = "rgba(127,29,29,0.28)";
-    card.appendChild(panel);
-  } else {
-    const empty = document.createElement("p");
-    empty.style.cssText = "margin:0;color:#fca5a5;";
-    empty.textContent = "This request cannot be corrected here. Email support@maxcren.com with your request number.";
-    card.appendChild(empty);
-  }
-
-  overlay.appendChild(card);
-  document.body.appendChild(overlay);
-
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") close();
-  };
-  closeBtn.addEventListener("click", close);
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay) close();
-  });
-  document.addEventListener("keydown", onKey);
-
-  window.setTimeout(() => {
-    card.querySelector(".copyright-correction-notes")?.focus();
-  }, 50);
 }
 
 function focusCopyrightActionNeeded(requestOrId) {
-  // Prefer modal for a specific request (what the Fix button should do)
   let request = null;
   if (requestOrId && typeof requestOrId === "object") {
     request = requestOrId;
   } else if (requestOrId != null) {
     request = (state.requests || []).find((r) => Number(r.id) === Number(requestOrId));
   } else {
-    request = (state.requests || []).find(
-      (r) => r.status === "rejected" || r.status === "uncorrectable",
-    );
+    request = (state.requests || []).find(needsCopyrightCorrection);
   }
 
   if (request) {
@@ -2253,7 +1769,6 @@ function focusCopyrightActionNeeded(requestOrId) {
     return;
   }
 
-  // Fallback: ensure top section exists and scroll
   renderCopyrightActionNeeded(state.requests || []);
   const section = ensureCopyrightActionNeededHost();
   if (!section || section.hidden) {
@@ -2265,15 +1780,6 @@ function focusCopyrightActionNeeded(requestOrId) {
     return;
   }
   section.scrollIntoView({ behavior: "smooth", block: "start" });
-  section.style.outline = "2px solid rgba(248,113,113,0.65)";
-  section.style.outlineOffset = "4px";
-  window.setTimeout(() => {
-    section.style.outline = "";
-    section.style.outlineOffset = "";
-  }, 3200);
-  window.setTimeout(() => {
-    section.querySelector(".copyright-correction-notes")?.focus();
-  }, 350);
 }
 
 function renderRequests(requests) {
