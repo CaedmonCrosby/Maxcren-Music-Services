@@ -47,9 +47,27 @@ function isProtected(pathname) {
   );
 }
 
+/**
+ * Prefer apex host for indexing. Only runs when www is attached to this
+ * Pages project (otherwise Cloudflare returns 522 before Functions run).
+ */
+function apexRedirectIfWww(request) {
+  const url = new URL(request.url);
+  const host = String(url.hostname || "").toLowerCase();
+  if (host !== "www.maxcren.com") return null;
+
+  url.hostname = "maxcren.com";
+  url.protocol = "https:";
+  return Response.redirect(url.toString(), 301);
+}
+
 export async function onRequest(context) {
   try {
     const { request, next } = context;
+
+    const wwwRedirect = apexRedirectIfWww(request);
+    if (wwwRedirect) return wwwRedirect;
+
     const url = new URL(request.url);
 
     if (!isProtected(url.pathname)) {
@@ -61,7 +79,7 @@ export async function onRequest(context) {
 
     if (!token || !hasValidExpiry(token)) {
       const nextPath = normalizePath(url.pathname);
-      const redirectUrl = `${url.origin}/auth?next=${encodeURIComponent(nextPath)}`;
+      const redirectUrl = `https://maxcren.com/auth?next=${encodeURIComponent(nextPath)}`;
       return Response.redirect(redirectUrl, 302);
     }
 

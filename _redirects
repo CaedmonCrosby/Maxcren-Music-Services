@@ -1,29 +1,32 @@
 # Cloudflare Pages redirects (static asset root = repo root)
-# Clean URLs + block non-public paths
+# Use absolute https://maxcren.com destinations so apex is always the final host
+# (avoids relative Location quirks if www or other hosts ever serve this project).
 
-/home / 301
-/index / 301
-/index.html / 301
-/faq /FAQ 301
-/free-preview.html /free-preview 301
-/about.html /about 301
-/copyright.html /copyright 301
-/mixing-mastering.html /mixing-mastering 301
-/FAQ.html /FAQ 301
-/jobs.html /jobs 301
-/job-details.html /job-details 301
-/careers /jobs 301
-/privacy-policy.html /privacy-policy 301
-/terms-of-service.html /terms-of-service 301
-/dashboard.html /dashboard 301
-/account-settings.html /account-settings 301
-/admin.html /admin 301
-/auth.html /auth 301
-/payment.html /payment 301
-/articles/index.html /articles/ 301
-/articles /articles/ 301
-/articles/how-to-prepare-stems-for-mastering.html /articles/how-to-prepare-stems-for-mastering 301
-/articles/lufs-streaming-explained.html /articles/lufs-streaming-explained 301
+/home https://maxcren.com/ 301
+/index https://maxcren.com/ 301
+/index.html https://maxcren.com/ 301
+/faq https://maxcren.com/FAQ 301
+/free-preview.html https://maxcren.com/free-preview 301
+/about.html https://maxcren.com/about 301
+/copyright.html https://maxcren.com/copyright 301
+/mixing-mastering.html https://maxcren.com/mixing-mastering 301
+/FAQ.html https://maxcren.com/FAQ 301
+/jobs.html https://maxcren.com/jobs 301
+/job-details.html https://maxcren.com/job-details 301
+/careers https://maxcren.com/jobs 301
+/privacy-policy.html https://maxcren.com/privacy-policy 301
+/terms-of-service.html https://maxcren.com/terms-of-service 301
+/dashboard.html https://maxcren.com/dashboard 301
+/account-settings.html https://maxcren.com/account-settings 301
+/admin.html https://maxcren.com/admin 301
+/auth.html https://maxcren.com/auth 301
+/payment.html https://maxcren.com/payment 301
+
+# Articles: one hop to the canonical trailing-slash index / extensionless posts
+/articles/index.html https://maxcren.com/articles/ 301
+/articles https://maxcren.com/articles/ 301
+/articles/how-to-prepare-stems-for-mastering.html https://maxcren.com/articles/how-to-prepare-stems-for-mastering 301
+/articles/lufs-streaming-explained.html https://maxcren.com/articles/lufs-streaming-explained 301
 
 # Block sensitive / non-public sources
 /supabase/* 404
