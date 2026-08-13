@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 
+# Cloudflare injects these; they are not site pages (GSC 404s).
+Disallow: /cdn-cgi/
+
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /auth
