@@ -22,9 +22,10 @@
 /auth.html https://maxcren.com/auth 301
 /payment.html https://maxcren.com/payment 301
 
-# Articles: one hop to the canonical trailing-slash index / extensionless posts
+# Articles: serve /articles as 200 (GSC inspects that URL). Canonical stays /articles/.
+# Do not 301 /articles → /articles/ — Google reports that as "Redirect error".
+/articles /articles/index.html 200
 /articles/index.html https://maxcren.com/articles/ 301
-/articles https://maxcren.com/articles/ 301
 /articles/how-to-prepare-stems-for-mastering.html https://maxcren.com/articles/how-to-prepare-stems-for-mastering 301
 /articles/lufs-streaming-explained.html https://maxcren.com/articles/lufs-streaming-explained 301
 
