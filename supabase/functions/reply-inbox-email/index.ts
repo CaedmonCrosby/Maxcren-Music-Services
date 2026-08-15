@@ -8,8 +8,12 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 
-const SUPPORT_FROM = "Maxcren Support <support@maxcren.com>";
-const SUPPORT_ADDRESS = "support@maxcren.com";
+const FROM_DIRECTORY = {
+  "support@maxcren.com": "Maxcren Support <support@maxcren.com>",
+  "hello@maxcren.com": "Maxcren <hello@maxcren.com>",
+  "admin@maxcren.com": "Maxcren Admin <admin@maxcren.com>",
+};
+const DEFAULT_FROM = FROM_DIRECTORY["support@maxcren.com"];
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://maxcren.com",
@@ -99,6 +103,9 @@ Deno.serve(async (request) => {
   const body = await request.json().catch(() => ({}));
   const replyText = String(body.body_text || body.body || "").trim();
   const parentId = body.parent_id != null ? Number(body.parent_id) : null;
+  const fromKey = extractEmail(body.from).toLowerCase();
+  const fromFormatted = FROM_DIRECTORY[fromKey] || DEFAULT_FROM;
+  const fromAddress = extractEmail(fromFormatted);
   let toAddress = extractEmail(body.to);
   let subject = String(body.subject || "").trim();
   let threadKey = String(body.thread_key || "").trim();
@@ -164,9 +171,9 @@ Deno.serve(async (request) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: SUPPORT_FROM,
+      from: fromFormatted,
       to: [toAddress],
-      reply_to: SUPPORT_ADDRESS,
+      reply_to: fromAddress,
       subject,
       text: quoted
         ? `${replyText}\n\nOn ${quotedAt || "an earlier message"}, ${quotedFrom || "they"} wrote:\n${quoted}`
@@ -193,7 +200,7 @@ Deno.serve(async (request) => {
       resend_email_id: sentId,
       message_id: sentId ? `resend-out:${sentId}` : null,
       in_reply_to: inReplyTo || null,
-      from_address: SUPPORT_FROM,
+      from_address: fromFormatted,
       to_address: toAddress,
       subject,
       body_text: replyText,

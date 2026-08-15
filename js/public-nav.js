@@ -11,6 +11,7 @@
   const moreBtn = document.getElementById("more-btn");
   const moreDropdown = document.getElementById("more-dropdown");
   const navRoot = navLinksWrapper?.closest("nav") || document.querySelector("nav");
+  const navRight = document.querySelector(".nav-right");
 
   if (!navLinks || !navLinksWrapper || !moreBtn || !moreDropdown) {
     return;
@@ -21,21 +22,25 @@
     navRoot.setAttribute("data-mobile-overflow-nav", "true");
   }
 
+  injectSharedNavStyles();
+  ensureStandardLinks(navLinks);
+
   const originalNavLinks = Array.from(navLinks.querySelectorAll("a"));
   let navOverflowFrame = 0;
   let resizeTimer = 0;
-  /** User explicitly opened More — do not auto-close/hide until they dismiss it. */
   let userOpenedMore = false;
-  /** Ignore the document click that immediately follows opening the menu. */
   let ignoreDocCloseUntil = 0;
+  const mobileQuery = window.matchMedia("(max-width: 767px)");
+
+  function isMobile() {
+    return mobileQuery.matches;
+  }
 
   function isMoreOpen() {
     return moreDropdown.classList.contains("open") || moreDropdown.style.display === "block";
   }
 
   function positionDropdown() {
-    // Prefer fixed coords so opening the panel never reflows the nav row
-    // (reflow was re-running overflow logic and wiping the More control).
     const rect = moreBtn.getBoundingClientRect();
     const gap = 6;
     moreDropdown.style.position = "fixed";
@@ -43,6 +48,9 @@
     moreDropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
     moreDropdown.style.left = "auto";
     moreDropdown.style.zIndex = "10060";
+    if (isMobile()) {
+      moreDropdown.style.minWidth = "min(280px, calc(100vw - 16px))";
+    }
   }
 
   function setDropdownOpen(isOpen) {
@@ -75,66 +83,76 @@
     }
   }
 
-  function forceSingleRow() {
-    // Page CSS often sets flex-wrap:wrap at tablet widths; that stacks links
-    // over content and makes overflow measurement meaningless.
-    navLinks.style.flexWrap = "nowrap";
-    navLinks.style.whiteSpace = "nowrap";
-    navLinks.style.flexDirection = "row";
-    navLinksWrapper.style.flexWrap = "nowrap";
-    navLinksWrapper.style.display = "flex";
-    navLinksWrapper.style.alignItems = "center";
+  function placeMenuButton() {
+    if (isMobile() && navRight) {
+      if (moreBtn.parentNode !== navRight) {
+        navRight.insertBefore(moreBtn, navRight.firstChild);
+      }
+      return;
+    }
+    if (moreBtn.parentNode !== navLinksWrapper) {
+      navLinksWrapper.insertBefore(moreBtn, moreDropdown);
+    }
+  }
+
+  function fillMobileMenu() {
+    restoreNavLinks();
+    originalNavLinks.forEach((link) => moreDropdown.appendChild(link));
+    navLinks.style.display = "none";
+    moreBtn.style.display = "inline-flex";
+    moreBtn.textContent = "Menu";
+    moreBtn.setAttribute("aria-label", "Open menu");
+    placeMenuButton();
   }
 
   function handleNavOverflow() {
-    // Critical: never tear down an open More menu mid-interaction.
-    // Remeasure only when the menu is closed.
+    if (isMobile()) {
+      if (userOpenedMore || isMoreOpen()) {
+        positionDropdown();
+        return;
+      }
+      fillMobileMenu();
+      return;
+    }
+
     if (userOpenedMore || isMoreOpen()) {
       if (isMoreOpen()) positionDropdown();
       return;
     }
 
     restoreNavLinks();
+    navLinks.style.display = "";
+    moreBtn.textContent = "More ▾";
+    moreBtn.setAttribute("aria-label", "More menu");
     moreBtn.style.display = "none";
     moreBtn.setAttribute("aria-expanded", "false");
     moreDropdown.classList.remove("open");
     moreDropdown.style.display = "none";
-    forceSingleRow();
+    placeMenuButton();
+
+    navLinks.style.flexWrap = "nowrap";
+    navLinks.style.whiteSpace = "nowrap";
+    navLinksWrapper.style.flexWrap = "nowrap";
 
     const availableWidth = navLinksWrapper.clientWidth;
-    if (availableWidth <= 0) {
-      return;
-    }
+    if (availableWidth <= 0) return;
 
-    // Extra buffer on narrow viewports so Mixing/Mastering never collides with More
-    const isNarrow = availableWidth < 720;
-    const overflowBuffer = isNarrow ? 56 : 40;
-    const moved = [];
-    // Reserve room for the More control before measuring, so the last
-    // visible link never collides with it when it appears.
     moreBtn.style.display = "inline-flex";
     moreBtn.style.visibility = "hidden";
+    const overflowBuffer = 40;
     let effectiveWidth = availableWidth - moreBtn.offsetWidth - overflowBuffer;
     moreBtn.style.visibility = "";
     moreBtn.style.display = "none";
 
-    // On mobile, keep at most 2 primary links visible so labels don't crash into More
-    const maxVisible = isNarrow ? 2 : 99;
-    while (
-      (navLinks.scrollWidth > effectiveWidth + 1 || navLinks.children.length > maxVisible)
-      && navLinks.children.length > 1
-    ) {
+    const moved = [];
+    while (navLinks.scrollWidth > effectiveWidth + 1 && navLinks.children.length > 1) {
       const lastLink = navLinks.lastElementChild;
-      if (!(lastLink instanceof HTMLAnchorElement)) {
-        break;
-      }
+      if (!(lastLink instanceof HTMLAnchorElement)) break;
       moved.unshift(lastLink);
       lastLink.remove();
       moreBtn.style.display = "inline-flex";
       effectiveWidth = navLinksWrapper.clientWidth - moreBtn.offsetWidth - overflowBuffer;
     }
-
-    forceSingleRow();
 
     if (moved.length > 0) {
       moved.forEach((link) => moreDropdown.appendChild(link));
@@ -161,8 +179,7 @@
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      const nextOpen = !isMoreOpen();
-      setDropdownOpen(nextOpen);
+      setDropdownOpen(!isMoreOpen());
     },
     true
   );
@@ -186,15 +203,11 @@
   );
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeMoreDropdown();
-    }
+    if (event.key === "Escape") closeMoreDropdown();
   });
 
   moreDropdown.addEventListener("click", (event) => {
-    if (event.target.closest("a")) {
-      closeMoreDropdown();
-    }
+    if (event.target.closest("a")) closeMoreDropdown();
   });
 
   document.getElementById("lang-select")?.addEventListener("change", () => {
@@ -209,7 +222,6 @@
   window.addEventListener("resize", () => {
     if (userOpenedMore || isMoreOpen()) {
       positionDropdown();
-      // Defer full remeasure until after close; only re-anchor while open.
       return;
     }
     scheduleNavOverflowDebounced();
@@ -217,6 +229,18 @@
   window.addEventListener("scroll", () => {
     if (isMoreOpen()) positionDropdown();
   }, { passive: true });
+
+  if (typeof mobileQuery.addEventListener === "function") {
+    mobileQuery.addEventListener("change", () => {
+      closeMoreDropdown();
+      scheduleNavOverflow();
+    });
+  } else if (typeof mobileQuery.addListener === "function") {
+    mobileQuery.addListener(() => {
+      closeMoreDropdown();
+      scheduleNavOverflow();
+    });
+  }
 
   if (document.fonts?.ready) {
     document.fonts.ready.then(scheduleNavOverflow).catch(() => {});
@@ -228,4 +252,68 @@
   };
 
   scheduleNavOverflow();
+
+  function injectSharedNavStyles() {
+    if (document.getElementById("maxcren-shared-nav-css")) return;
+    const style = document.createElement("style");
+    style.id = "maxcren-shared-nav-css";
+    style.textContent = `
+      nav { flex-wrap: nowrap !important; }
+      @media (max-width: 767px) {
+        nav { gap: 0.65rem !important; }
+        nav .nav-links { display: none !important; }
+        nav .nav-links-wrapper {
+          flex: 0 0 auto !important;
+          width: auto !important;
+          min-width: 0 !important;
+          justify-content: flex-end !important;
+        }
+        nav .more-btn {
+          display: inline-flex !important;
+          align-items: center;
+          min-height: 40px;
+          padding: 0.35rem 0.7rem;
+          border-radius: 8px;
+          border: 1px solid rgba(255,255,255,0.12);
+          background: rgba(255,255,255,0.04);
+          color: #e8e8e8;
+          font: inherit;
+          font-size: 0.92rem;
+          font-weight: 600;
+        }
+        nav .nav-right { margin-left: auto !important; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureStandardLinks(list) {
+    const extras = [
+      { href: "/articles/", key: "nav_articles", label: "Articles" },
+      { href: "/FAQ", key: "faq_btn", label: "FAQ" },
+    ];
+    extras.forEach((item) => {
+      const exists = Array.from(list.querySelectorAll("a")).some((a) => {
+        const href = a.getAttribute("href") || "";
+        return href === item.href || href === item.href.replace(/\/$/, "");
+      });
+      if (exists) return;
+      const a = document.createElement("a");
+      a.href = item.href;
+      a.className = "translate";
+      a.dataset.key = item.key;
+      a.textContent = item.label;
+      list.appendChild(a);
+    });
+
+    const path = (window.location.pathname || "/").replace(/\/index\.html$/i, "");
+    Array.from(list.querySelectorAll("a")).forEach((a) => {
+      const href = (a.getAttribute("href") || "").replace(/\/index\.html$/i, "");
+      const normalizedHref = href === "" ? "/" : href;
+      const active = normalizedHref === "/"
+        ? path === "/" || path === ""
+        : path === normalizedHref || path.startsWith(`${normalizedHref.replace(/\/$/, "")}/`);
+      a.classList.toggle("active", active);
+    });
+  }
 })();

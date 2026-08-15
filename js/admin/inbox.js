@@ -6,8 +6,33 @@ import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-l
 
 const SELECT_COLS = "id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at";
 
+const FROM_CHOICES = [
+  { email: "support@maxcren.com", label: "Support — support@maxcren.com" },
+  { email: "hello@maxcren.com", label: "Hello — hello@maxcren.com" },
+  { email: "admin@maxcren.com", label: "Admin — admin@maxcren.com" },
+];
+const FROM_STORAGE_KEY = "maxcren-inbox-from";
+
 let showArchived = false;
 let cache = [];
+
+function getSavedFrom() {
+  try {
+    const stored = localStorage.getItem(FROM_STORAGE_KEY) || "";
+    if (FROM_CHOICES.some((c) => c.email === stored)) return stored;
+  } catch {
+    /* ignore */
+  }
+  return FROM_CHOICES[0].email;
+}
+
+function saveFrom(email) {
+  try {
+    localStorage.setItem(FROM_STORAGE_KEY, email);
+  } catch {
+    /* ignore */
+  }
+}
 
 function escapeHtml(value) {
   return String(value || "")
@@ -268,12 +293,22 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
   box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;padding:22px;color:#e2e8f0;";
 
   const title = parent ? "Reply" : "Write email";
+  const savedFrom = getSavedFrom();
+  const fromOptions = FROM_CHOICES.map((choice) => (
+    `<option value="${escapeHtml(choice.email)}"${choice.email === savedFrom ? " selected" : ""}>${escapeHtml(choice.label)}</option>`
+  )).join("");
+  const sendHint = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || "")
+    ? "⌘ + Return to send · Esc to close"
+    : "Ctrl + Enter to send · Esc to close";
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
       <h3 style="margin:0;font-size:1.05rem;color:#7dd3fc;">${escapeHtml(title)}</h3>
       <button type="button" id="inbox-compose-close" aria-label="Close" style="background:transparent;border:none;color:#94a3b8;font-size:1.2rem;cursor:pointer;">✕</button>
     </div>
-    <p style="margin:0 0 12px;font-size:0.8rem;color:#94a3b8;">Sends from support@maxcren.com. Replies come back to this inbox.</p>
+    <p style="margin:0 0 12px;font-size:0.8rem;color:#94a3b8;">Replies to this address come back to Inbox.</p>
+    <label style="display:grid;gap:4px;font-size:0.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">From
+      <select id="inbox-compose-from" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;">${fromOptions}</select>
+    </label>
     <label style="display:grid;gap:4px;font-size:0.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">To
       <input id="inbox-compose-to" type="email" value="${escapeHtml(to)}" ${parent ? "readonly" : ""} style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;" />
     </label>
@@ -285,6 +320,7 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
     </label>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
       <button type="button" id="inbox-compose-send" class="button" style="min-height:40px;">Send</button>
+      <span style="font-size:0.75rem;color:#64748b;">${sendHint}</span>
       <span id="inbox-compose-status" role="status" style="font-size:0.82rem;color:#94a3b8;"></span>
     </div>
   `;
@@ -294,7 +330,17 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
   lockBodyScroll();
   trapOverlayScroll(overlay);
 
-  const close = () => closeOverlay(overlay);
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    closeOverlay(overlay);
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  };
+  document.addEventListener("keydown", onKey);
   box.querySelector("#inbox-compose-close")?.addEventListener("click", close);
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) close();
@@ -304,10 +350,11 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
   const sendBtn = box.querySelector("#inbox-compose-send");
   box.querySelector("#inbox-compose-body")?.focus();
 
-  sendBtn?.addEventListener("click", async () => {
+  async function sendMail() {
     const toVal = String(box.querySelector("#inbox-compose-to")?.value || "").trim();
     const subjectVal = String(box.querySelector("#inbox-compose-subject")?.value || "").trim();
     const bodyVal = String(box.querySelector("#inbox-compose-body")?.value || "").trim();
+    const fromVal = String(box.querySelector("#inbox-compose-from")?.value || "").trim();
     if (!toVal || !bodyVal) {
       if (status) {
         status.style.color = "#fca5a5";
@@ -322,8 +369,10 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
       status.textContent = "Sending via Resend…";
     }
     try {
+      saveFrom(fromVal);
       const { data, error } = await supabase.functions.invoke("reply-inbox-email", {
         body: {
+          from: fromVal,
           to: toVal,
           subject: subjectVal,
           body_text: bodyVal,
@@ -348,6 +397,16 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
       sendBtn.disabled = false;
       sendBtn.textContent = "Send";
     }
+  }
+
+  sendBtn?.addEventListener("click", () => {
+    void sendMail();
+  });
+  box.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      void sendMail();
+    }
   });
 }
 
@@ -370,7 +429,7 @@ function openThread(thread) {
       : "";
     return `<article style="margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid ${mine ? "rgba(52,211,153,0.28)" : "rgba(255,255,255,0.08)"};background:${mine ? "rgba(16,185,129,0.08)" : "rgba(0,0,0,0.22)"};">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-        <strong style="font-size:0.86rem;">${escapeHtml(mine ? "You (support@maxcren.com)" : msg.from_address)}</strong>
+        <strong style="font-size:0.86rem;">${escapeHtml(mine ? `You (${extractEmail(msg.from_address) || "support@maxcren.com"})` : msg.from_address)}</strong>
         <span style="font-size:0.75rem;color:#94a3b8;">${escapeHtml(formatWhen(msg.created_at))}</span>
       </div>
       <pre style="margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:0.88rem;line-height:1.5;">${escapeHtml(msg.body_text || "(no body)")}</pre>
@@ -399,7 +458,17 @@ function openThread(thread) {
   lockBodyScroll();
   trapOverlayScroll(overlay);
 
-  const close = () => closeOverlay(overlay);
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    closeOverlay(overlay);
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  };
+  document.addEventListener("keydown", onKey);
   box.querySelector("#inbox-thread-close")?.addEventListener("click", close);
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) close();
