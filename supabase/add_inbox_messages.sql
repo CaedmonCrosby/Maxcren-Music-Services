@@ -123,3 +123,58 @@ where
 
 grant select, insert, update on table public.inbox_messages to authenticated;
 grant usage, select on sequence public.inbox_messages_id_seq to authenticated;
+
+create or replace function public.sync_inbound_to_inbox()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  p jsonb;
+  email_id text;
+  thread text;
+begin
+  p := coalesce(new.payload, '{}'::jsonb);
+  if coalesce(p->>'kind', p->>'type', '') <> 'inbound_email'
+     and coalesce(p->>'source', '') <> 'resend-webhook' then
+    return new;
+  end if;
+
+  email_id := nullif(trim(p->>'email_id'), '');
+  thread := coalesce(
+    nullif(lower(trim(both '<>' from coalesce(p->>'message_id', ''))), ''),
+    case when email_id is not null then 'resend:' || email_id else 'notif:' || new.id::text end
+  );
+
+  begin
+    insert into public.inbox_messages (
+      direction, thread_key, resend_email_id, message_id,
+      from_address, to_address, subject, body_text, attachments,
+      notification_event_id, created_at
+    ) values (
+      'in',
+      thread,
+      email_id,
+      nullif(trim(p->>'message_id'), ''),
+      coalesce(nullif(trim(p->>'from'), ''), nullif(trim(p->>'email'), ''), 'unknown'),
+      coalesce(nullif(trim(p->>'to'), ''), 'support@maxcren.com'),
+      nullif(trim(coalesce(p->>'subject', p->>'title')), ''),
+      coalesce(nullif(trim(p->>'body_text'), ''), nullif(trim(p->>'preview'), '')),
+      case when jsonb_typeof(p->'attachments') = 'array' then p->'attachments' else '[]'::jsonb end,
+      new.id,
+      new.sent_at
+    );
+  exception when unique_violation then
+    null;
+  end;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_sync_inbound_to_inbox on public.notification_events;
+create trigger trg_sync_inbound_to_inbox
+  after insert on public.notification_events
+  for each row
+  execute function public.sync_inbound_to_inbox();
