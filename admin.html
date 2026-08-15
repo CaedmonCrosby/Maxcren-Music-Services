@@ -720,9 +720,42 @@
       </table>
     </section>
 
+    <section class="card full" id="admin-inbox">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;">Inbox</h2>
+          <p class="muted" style="margin:0.35rem 0 0;font-size:0.85rem;">Mail to @maxcren.com. Reply here as support@maxcren.com.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="inbox-compose-btn" class="button">Write email</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:var(--muted);cursor:pointer;user-select:none;">
+            <input type="checkbox" id="inbox-show-archived" style="accent-color:var(--accent,#58d0ff);width:16px;height:16px;">
+            Show archived
+          </label>
+        </div>
+      </div>
+      <p id="inbox-status" class="muted" style="margin:0.75rem 0 0;font-size:0.82rem;"></p>
+      <div class="table-shell" style="margin-top:0.75rem;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18px;"></th>
+              <th>From / To</th>
+              <th>Subject</th>
+              <th>Last message</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="inbox-body">
+            <tr><td colspan="5" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Notifications</h2>
-      <p class="muted" style="margin:0 0 0.75rem;font-size:0.85rem;">Error reports, inbound email, and system alerts. Free previews live under Manage Service Requests.</p>
+      <p class="muted" style="margin:0 0 0.75rem;font-size:0.85rem;">Error reports and system alerts. Mail lives in Inbox above. Free previews live under Manage Service Requests.</p>
       <table>
         <thead>
           <tr>

@@ -209,20 +209,95 @@ async function handleEmailReceived(data: Record<string, unknown>) {
     url: `${siteUrl}/admin`,
   };
 
-  const { error: notifErr } = await admin.from("notification_events").insert({
+  const { data: notifRow, error: notifErr } = await admin.from("notification_events").insert({
     channel: "feedback",
     delivery_status: "sent",
     payload,
     sent_at: new Date().toISOString(),
-  });
+  }).select("id").maybeSingle();
 
   if (notifErr) {
     console.error("resend-webhook: notification_events insert failed", notifErr.message);
     throw notifErr;
   }
 
+  await upsertInboxInbound({
+    emailId,
+    messageId,
+    from,
+    to,
+    subject,
+    textBody,
+    attachments,
+    notificationEventId: notifRow?.id || null,
+    createdAt: data.created_at || new Date().toISOString(),
+    inReplyTo: asString(data.in_reply_to || data.inReplyTo, 300),
+  });
+
   await notifyAdminEmail({ from, to, subject, emailId, preview });
   return { ok: true, email_id: emailId };
+}
+
+function normalizeMessageId(id) {
+  return String(id || "").trim().replace(/^<|>$/g, "").toLowerCase();
+}
+
+async function upsertInboxInbound({
+  emailId,
+  messageId,
+  from,
+  to,
+  subject,
+  textBody,
+  attachments,
+  notificationEventId,
+  createdAt,
+  inReplyTo,
+}) {
+  let threadKey = normalizeMessageId(messageId)
+    || (emailId ? `resend:${emailId}` : `gen:${crypto.randomUUID()}`);
+
+  const parentRef = normalizeMessageId(inReplyTo);
+  if (parentRef) {
+    const { data: byMsg } = await admin
+      .from("inbox_messages")
+      .select("thread_key")
+      .ilike("message_id", `%${parentRef}%`)
+      .limit(1)
+      .maybeSingle();
+    if (byMsg?.thread_key) {
+      threadKey = byMsg.thread_key;
+    } else {
+      const { data: byKey } = await admin
+        .from("inbox_messages")
+        .select("thread_key")
+        .eq("thread_key", parentRef)
+        .limit(1)
+        .maybeSingle();
+      if (byKey?.thread_key) threadKey = byKey.thread_key;
+      else threadKey = parentRef;
+    }
+  }
+
+  const row = {
+    direction: "in",
+    thread_key: threadKey,
+    resend_email_id: emailId || null,
+    message_id: messageId || null,
+    in_reply_to: inReplyTo || null,
+    from_address: from || "unknown",
+    to_address: to || "support@maxcren.com",
+    subject: subject || null,
+    body_text: textBody || null,
+    attachments: Array.isArray(attachments) ? attachments.slice(0, 20) : [],
+    notification_event_id: notificationEventId,
+    created_at: createdAt || new Date().toISOString(),
+  };
+
+  const { error: insertErr } = await admin.from("inbox_messages").insert(row);
+  if (insertErr && !/duplicate|unique/i.test(insertErr.message || "")) {
+    console.warn("resend-webhook: inbox_messages insert failed", insertErr.message);
+  }
 }
 
 Deno.serve(async (request) => {

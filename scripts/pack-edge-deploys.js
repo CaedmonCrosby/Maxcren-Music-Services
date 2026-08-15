@@ -78,6 +78,10 @@ const packs = {
       sharedStripe,
     ]),
   },
+  "reply-inbox-email": {
+    verify_jwt: true,
+    files: load(["reply-inbox-email/index.ts"]),
+  },
 };
 
 const outDir = "C:/Users/samak/.grok/edge-packs";

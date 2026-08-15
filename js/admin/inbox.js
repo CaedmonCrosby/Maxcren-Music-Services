@@ -1,0 +1,465 @@
+/**
+ * Admin inbox: list threads, open, reply, compose, archive.
+ */
+import { supabase } from "../supabase-client.js";
+import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-lock.js";
+
+const SELECT_COLS = "id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at";
+
+let showArchived = false;
+let cache = [];
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function extractEmail(raw) {
+  const s = String(raw || "").trim();
+  const angle = s.match(/<([^>]+)>/);
+  return (angle ? angle[1] : s).trim();
+}
+
+function formatWhen(iso) {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return String(iso);
+  }
+}
+
+function previewText(text, max = 90) {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if (!s) return "(no body)";
+  return s.length > max ? `${s.slice(0, max)}…` : s;
+}
+
+function setInboxStatus(message, isError = false) {
+  const el = document.getElementById("inbox-status");
+  if (!el) return;
+  el.textContent = message || "";
+  el.style.color = isError ? "#fca5a5" : "";
+}
+
+function groupThreads(rows) {
+  const map = new Map();
+  (rows || []).forEach((row) => {
+    const key = row.thread_key || `solo:${row.id}`;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(row);
+  });
+  const threads = [];
+  map.forEach((messages, threadKey) => {
+    messages.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    const latest = messages[messages.length - 1];
+    const inbound = messages.filter((m) => m.direction === "in");
+    const unread = inbound.some((m) => !m.read_at);
+    const archived = messages.every((m) => m.archived_at);
+    const counterpart = latest.direction === "out" ? latest.to_address : latest.from_address;
+    threads.push({
+      threadKey,
+      messages,
+      latest,
+      unread,
+      archived,
+      counterpart,
+      subject: latest.subject || messages.find((m) => m.subject)?.subject || "(no subject)",
+    });
+  });
+  threads.sort((a, b) => new Date(b.latest.created_at) - new Date(a.latest.created_at));
+  return threads;
+}
+
+function renderInbox() {
+  const body = document.getElementById("inbox-body");
+  if (!body) return;
+
+  const threads = groupThreads(cache).filter((t) => showArchived || !t.archived);
+  body.innerHTML = "";
+
+  if (!threads.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "muted";
+    cell.textContent = showArchived
+      ? "No archived conversations."
+      : "No mail yet. New messages to @maxcren.com show up here.";
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  threads.forEach((thread) => {
+    const row = document.createElement("tr");
+    row.style.cursor = "pointer";
+    if (thread.unread) {
+      row.style.background = "rgba(56,189,248,0.07)";
+    }
+
+    const unreadCell = document.createElement("td");
+    unreadCell.style.width = "12px";
+    unreadCell.innerHTML = thread.unread
+      ? `<span title="Unread" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#38bdf8;"></span>`
+      : "";
+
+    const who = document.createElement("td");
+    who.innerHTML = `<strong style="color:${thread.unread ? "#e2e8f0" : "inherit"};">${escapeHtml(thread.counterpart || "—")}</strong>
+      <div style="font-size:0.75rem;color:#94a3b8;">${thread.messages.length} message${thread.messages.length === 1 ? "" : "s"}</div>`;
+
+    const sub = document.createElement("td");
+    sub.innerHTML = `<div style="font-weight:${thread.unread ? 700 : 500};">${escapeHtml(thread.subject)}</div>
+      <div style="font-size:0.78rem;color:#94a3b8;">${escapeHtml(previewText(thread.latest.body_text))}</div>`;
+
+    const when = document.createElement("td");
+    when.style.whiteSpace = "nowrap";
+    when.textContent = formatWhen(thread.latest.created_at);
+
+    const action = document.createElement("td");
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "text-button";
+    openBtn.style.color = "#7dd3fc";
+    openBtn.textContent = "Open";
+    openBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openThread(thread);
+    });
+    action.appendChild(openBtn);
+
+    row.addEventListener("click", () => openThread(thread));
+    row.append(unreadCell, who, sub, when, action);
+    body.appendChild(row);
+  });
+}
+
+function isInboundNotification(item) {
+  const p = item?.payload && typeof item.payload === "object" ? item.payload : {};
+  const kind = String(p.kind || p.type || "").toLowerCase();
+  if (kind === "inbound_email") return true;
+  if (String(p.source || "").toLowerCase() === "resend-webhook") return true;
+  return typeof p.message === "string" && /^inbound from\b/i.test(p.message.trim());
+}
+
+function notificationToMessage(item) {
+  const p = item.payload || {};
+  const emailId = String(p.email_id || "").trim();
+  const messageId = String(p.message_id || "").trim();
+  const threadKey = (messageId.replace(/^<|>$/g, "").toLowerCase())
+    || (emailId ? `resend:${emailId}` : `notif:${item.id}`);
+  return {
+    id: item.id ? `notif-${item.id}` : `notif-x`,
+    notification_id: item.id,
+    direction: "in",
+    thread_key: threadKey,
+    resend_email_id: emailId || null,
+    message_id: messageId || null,
+    in_reply_to: p.in_reply_to || null,
+    from_address: p.from || p.email || "unknown",
+    to_address: p.to || "support@maxcren.com",
+    subject: p.subject || p.title || "(no subject)",
+    body_text: p.body_text || p.preview || "",
+    attachments: Array.isArray(p.attachments) ? p.attachments : [],
+    read_at: p.read_at || null,
+    archived_at: p.archived_at || null,
+    created_at: p.resend_created_at || item.sent_at,
+    _virtual: true,
+  };
+}
+
+function mergeInboxRows(stored, notifications) {
+  const rows = [...(stored || [])];
+  const seen = new Set(
+    rows.map((r) => String(r.resend_email_id || "").trim()).filter(Boolean),
+  );
+  (notifications || []).filter(isInboundNotification).forEach((item) => {
+    const mapped = notificationToMessage(item);
+    if (mapped.resend_email_id && seen.has(mapped.resend_email_id)) return;
+    if (mapped.resend_email_id) seen.add(mapped.resend_email_id);
+    rows.push(mapped);
+  });
+  return rows;
+}
+
+async function loadInbox() {
+  const body = document.getElementById("inbox-body");
+  if (!body) return;
+  setInboxStatus("Loading…");
+  try {
+    const [storedRes, notifRes] = await Promise.all([
+      supabase
+        .from("inbox_messages")
+        .select(SELECT_COLS)
+        .order("created_at", { ascending: false })
+        .limit(250),
+      supabase
+        .from("notification_events")
+        .select("id, payload, sent_at")
+        .eq("channel", "feedback")
+        .order("sent_at", { ascending: false })
+        .limit(100),
+    ]);
+    if (storedRes.error && !/schema cache|does not exist|inbox_messages/i.test(storedRes.error.message || "")) {
+      throw storedRes.error;
+    }
+    cache = mergeInboxRows(storedRes.data || [], notifRes.data || []);
+    renderInbox();
+    const unread = groupThreads(cache).filter((t) => t.unread && !t.archived).length;
+    setInboxStatus(unread ? `${unread} unread conversation${unread === 1 ? "" : "s"}.` : "Caught up.");
+  } catch (err) {
+    cache = [];
+    renderInbox();
+    setInboxStatus(err?.message || "Inbox failed to load.", true);
+  }
+}
+
+async function markThreadRead(threadKey) {
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("inbox_messages")
+    .update({ read_at: now })
+    .eq("thread_key", threadKey)
+    .eq("direction", "in")
+    .is("read_at", null);
+  if (!error) {
+    cache = cache.map((row) => (
+      row.thread_key === threadKey && row.direction === "in" && !row.read_at
+        ? { ...row, read_at: now }
+        : row
+    ));
+  }
+}
+
+async function setThreadArchived(threadKey, archived) {
+  const stamp = archived ? new Date().toISOString() : null;
+  const { error } = await supabase
+    .from("inbox_messages")
+    .update({ archived_at: stamp })
+    .eq("thread_key", threadKey);
+  if (error) throw error;
+  cache = cache.map((row) => (
+    row.thread_key === threadKey ? { ...row, archived_at: stamp } : row
+  ));
+}
+
+function closeOverlay(overlay) {
+  overlay?.remove();
+  unlockBodyScroll();
+}
+
+function openCompose({ to = "", subject = "", parent = null, threadKey = "", inReplyTo = "" } = {}) {
+  document.getElementById("inbox-compose-modal")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "inbox-compose-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10020;display:flex;align-items:flex-start;justify-content:center;padding:max(16px,4vh) 16px 24px;overflow-y:auto;";
+
+  const box = document.createElement("div");
+  box.setAttribute("data-maxcren-scroll", "");
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;padding:22px;color:#e2e8f0;";
+
+  const title = parent ? "Reply" : "Write email";
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+      <h3 style="margin:0;font-size:1.05rem;color:#7dd3fc;">${escapeHtml(title)}</h3>
+      <button type="button" id="inbox-compose-close" aria-label="Close" style="background:transparent;border:none;color:#94a3b8;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <p style="margin:0 0 12px;font-size:0.8rem;color:#94a3b8;">Sends from support@maxcren.com. Replies come back to this inbox.</p>
+    <label style="display:grid;gap:4px;font-size:0.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">To
+      <input id="inbox-compose-to" type="email" value="${escapeHtml(to)}" ${parent ? "readonly" : ""} style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;" />
+    </label>
+    <label style="display:grid;gap:4px;font-size:0.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">Subject
+      <input id="inbox-compose-subject" type="text" value="${escapeHtml(subject)}" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;" />
+    </label>
+    <label style="display:grid;gap:4px;font-size:0.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">Message
+      <textarea id="inbox-compose-body" rows="8" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>
+    </label>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <button type="button" id="inbox-compose-send" class="button" style="min-height:40px;">Send</button>
+      <span id="inbox-compose-status" role="status" style="font-size:0.82rem;color:#94a3b8;"></span>
+    </div>
+  `;
+
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  lockBodyScroll();
+  trapOverlayScroll(overlay);
+
+  const close = () => closeOverlay(overlay);
+  box.querySelector("#inbox-compose-close")?.addEventListener("click", close);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+
+  const status = box.querySelector("#inbox-compose-status");
+  const sendBtn = box.querySelector("#inbox-compose-send");
+  box.querySelector("#inbox-compose-body")?.focus();
+
+  sendBtn?.addEventListener("click", async () => {
+    const toVal = String(box.querySelector("#inbox-compose-to")?.value || "").trim();
+    const subjectVal = String(box.querySelector("#inbox-compose-subject")?.value || "").trim();
+    const bodyVal = String(box.querySelector("#inbox-compose-body")?.value || "").trim();
+    if (!toVal || !bodyVal) {
+      if (status) {
+        status.style.color = "#fca5a5";
+        status.textContent = "To and message are required.";
+      }
+      return;
+    }
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending…";
+    if (status) {
+      status.style.color = "#94a3b8";
+      status.textContent = "Sending via Resend…";
+    }
+    try {
+      const { data, error } = await supabase.functions.invoke("reply-inbox-email", {
+        body: {
+          to: toVal,
+          subject: subjectVal,
+          body_text: bodyVal,
+          parent_id: parent && !parent._virtual ? parent.id : null,
+          thread_key: threadKey || parent?.thread_key || "",
+          in_reply_to: inReplyTo || parent?.message_id || "",
+        },
+      });
+      if (data?.ok === false) throw new Error(data.error || "Send failed.");
+      if (error) throw error;
+      if (status) {
+        status.style.color = "#6ee7b7";
+        status.textContent = "Sent.";
+      }
+      await loadInbox();
+      window.setTimeout(close, 500);
+    } catch (err) {
+      if (status) {
+        status.style.color = "#fca5a5";
+        status.textContent = err?.message || "Could not send.";
+      }
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send";
+    }
+  });
+}
+
+function openThread(thread) {
+  document.getElementById("inbox-thread-modal")?.remove();
+  void markThreadRead(thread.threadKey).then(() => renderInbox());
+
+  const overlay = document.createElement("div");
+  overlay.id = "inbox-thread-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10010;display:flex;align-items:flex-start;justify-content:center;padding:max(16px,4vh) 16px 24px;overflow-y:auto;";
+
+  const box = document.createElement("div");
+  box.setAttribute("data-maxcren-scroll", "");
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:720px;width:100%;padding:22px;color:#e2e8f0;";
+
+  const messagesHtml = thread.messages.map((msg) => {
+    const mine = msg.direction === "out";
+    const atts = Array.isArray(msg.attachments) && msg.attachments.length
+      ? `<div style="margin-top:8px;font-size:0.78rem;color:#94a3b8;">Attachments: ${escapeHtml(msg.attachments.map((a) => a?.filename || a?.name || "file").join(", "))}</div>`
+      : "";
+    return `<article style="margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid ${mine ? "rgba(52,211,153,0.28)" : "rgba(255,255,255,0.08)"};background:${mine ? "rgba(16,185,129,0.08)" : "rgba(0,0,0,0.22)"};">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+        <strong style="font-size:0.86rem;">${escapeHtml(mine ? "You (support@maxcren.com)" : msg.from_address)}</strong>
+        <span style="font-size:0.75rem;color:#94a3b8;">${escapeHtml(formatWhen(msg.created_at))}</span>
+      </div>
+      <pre style="margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:0.88rem;line-height:1.5;">${escapeHtml(msg.body_text || "(no body)")}</pre>
+      ${atts}
+    </article>`;
+  }).join("");
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+      <div>
+        <h3 style="margin:0;font-size:1.05rem;color:#7dd3fc;">${escapeHtml(thread.subject)}</h3>
+        <p style="margin:4px 0 0;font-size:0.8rem;color:#94a3b8;">${escapeHtml(thread.counterpart)}</p>
+      </div>
+      <button type="button" id="inbox-thread-close" aria-label="Close" style="background:transparent;border:none;color:#94a3b8;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <div>${messagesHtml}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+      <button type="button" id="inbox-thread-reply" class="button">Reply</button>
+      <button type="button" id="inbox-thread-archive" class="button ghost">${thread.archived ? "Move back to inbox" : "Archive"}</button>
+    </div>
+    <p id="inbox-thread-status" role="status" style="margin:10px 0 0;font-size:0.82rem;color:#94a3b8;"></p>
+  `;
+
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  lockBodyScroll();
+  trapOverlayScroll(overlay);
+
+  const close = () => closeOverlay(overlay);
+  box.querySelector("#inbox-thread-close")?.addEventListener("click", close);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+
+  const lastInbound = [...thread.messages].reverse().find((m) => m.direction === "in") || thread.latest;
+  box.querySelector("#inbox-thread-reply")?.addEventListener("click", () => {
+    close();
+    const parent = lastInbound._virtual
+      ? null
+      : lastInbound;
+    openCompose({
+      to: extractEmail(lastInbound.from_address),
+      subject: /^re\s*:/i.test(thread.subject || "") ? thread.subject : `Re: ${thread.subject || ""}`,
+      parent,
+      threadKey: thread.threadKey,
+      inReplyTo: lastInbound.message_id || "",
+    });
+  });
+
+  box.querySelector("#inbox-thread-archive")?.addEventListener("click", async () => {
+    const status = box.querySelector("#inbox-thread-status");
+    try {
+      await setThreadArchived(thread.threadKey, !thread.archived);
+      renderInbox();
+      close();
+    } catch (err) {
+      if (status) {
+        status.style.color = "#fca5a5";
+        status.textContent = err?.message || "Could not archive.";
+      }
+    }
+  });
+}
+
+export function openInboxForAddresses({ from = "", subject = "", emailId = "" } = {}) {
+  const match = cache.find((row) => (
+    (emailId && row.resend_email_id === emailId)
+    || (from && extractEmail(row.from_address).toLowerCase() === extractEmail(from).toLowerCase()
+      && String(row.subject || "") === String(subject || ""))
+  ));
+  if (match) {
+    const thread = groupThreads(cache).find((t) => t.threadKey === match.thread_key);
+    if (thread) {
+      openThread(thread);
+      return;
+    }
+  }
+  openCompose({ to: extractEmail(from), subject: subject ? `Re: ${subject.replace(/^re\s*:/i, "").trim()}` : "" });
+}
+
+export function initAdminInbox() {
+  const composeBtn = document.getElementById("inbox-compose-btn");
+  const archivedToggle = document.getElementById("inbox-show-archived");
+  composeBtn?.addEventListener("click", () => openCompose({}));
+  archivedToggle?.addEventListener("change", () => {
+    showArchived = Boolean(archivedToggle.checked);
+    renderInbox();
+  });
+  return loadInbox();
+}
+
+export { loadInbox };

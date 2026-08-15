@@ -188,6 +188,17 @@ Deno.serve(async (request) => {
     }
   }
 
+  const { error: inboxErr } = await admin
+    .from("inbox_messages")
+    .update({
+      body_text: textBody || null,
+      body_html: htmlRaw || null,
+    })
+    .eq("resend_email_id", emailId);
+  if (inboxErr) {
+    console.warn("fetch-received-email: inbox body update failed", inboxErr.message);
+  }
+
   return json({
     ok: true,
     email_id: emailId,

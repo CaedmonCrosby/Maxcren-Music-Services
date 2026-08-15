@@ -56,7 +56,7 @@ supabase secrets set RESEND_API_KEY=your-resend-api-key
    supabase secrets set RESEND_WEBHOOK_SECRET=whsec_your_secret
    ```
 4. Domain receiving: enable inbound / MX for a **subdomain** if possible (e.g. `inbound.maxcren.com`) so root mail is not hijacked.
-5. Inbound mail appears in **Admin → Notifications** as **Inbound email** (and optionally emails `ADMIN_EMAIL` if set).
+5. Inbound mail appears in **Admin → Inbox** (and still as a notification). Reply from Inbox as `support@maxcren.com`. Optionally also emails `ADMIN_EMAIL` if set.
 supabase secrets set ADMIN_EMAIL=you@example.com
 supabase secrets set FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
 supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co

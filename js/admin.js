@@ -12,6 +12,7 @@ import {
   applyAccountTheme,
   resetAccountThemeToDefault,
 } from "./account-theme.js";
+import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js";
 
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;
@@ -1040,7 +1041,10 @@ function showNotificationDetails(item) {
       return `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <label style="display:block;font-size:0.78rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0;">Body</label>
+          <span style="display:flex;gap:6px;flex-wrap:wrap;">
           ${emailId ? `<button type="button" id="notif-load-inbound-body" style="background:rgba(125,211,252,0.12);border:1px solid rgba(125,211,252,0.35);color:#7dd3fc;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Load body</button>` : ""}
+          <button type="button" id="notif-open-inbox-reply" style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Reply in Inbox</button>
+          </span>
         </div>
         <pre id="notif-inbound-body" style="margin:0;padding:12px 14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:0.86rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;max-height:min(50vh,420px);overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${(bodyText || emptyHint).replace(/</g, "&lt;")}</pre>
         <div id="notif-inbound-body-status" style="display:none;margin-top:8px;font-size:0.85rem;line-height:1.45;" role="status"></div>
@@ -1253,6 +1257,16 @@ function showNotificationDetails(item) {
       }
     });
   }
+
+  box.querySelector("#notif-open-inbox-reply")?.addEventListener("click", () => {
+    overlay.remove();
+    unlockBodyScroll();
+    openInboxForAddresses({
+      from: p.from || p.email || "",
+      subject: p.subject || "",
+      emailId: p.email_id || "",
+    });
+  });
 
   const loadBodyBtn = box.querySelector("#notif-load-inbound-body");
   const bodyPre = box.querySelector("#notif-inbound-body");
@@ -3494,9 +3508,10 @@ async function init() {
     });
   }
 
-  const [analyticsResult, tablesResult] = await Promise.allSettled([
+  const [analyticsResult, tablesResult, inboxResult] = await Promise.allSettled([
     loadAdminAnalytics(),
     loadRequestsAndNotifications(),
+    initAdminInbox(),
   ]);
 
   const failures = [];
@@ -3505,6 +3520,9 @@ async function init() {
   }
   if (tablesResult.status === "rejected") {
     failures.push(tablesResult.reason?.message || "Admin data failed to load.");
+  }
+  if (inboxResult.status === "rejected") {
+    failures.push(inboxResult.reason?.message || "Inbox failed to load.");
   }
   if (failures.length) {
     setFeedback(failures.join(" "), { isError: true });
@@ -3526,5 +3544,6 @@ init().catch((error) => {
   try { renderPatterns([]); } catch { /* ignore */ }
   try { renderNotifications([]); } catch { /* ignore */ }
   try { renderRequests([]); } catch { /* ignore */ }
+  try { loadInbox(); } catch { /* ignore */ }
   setFeedback(error.message || "Unable to load admin portal.", { isError: true });
 });
