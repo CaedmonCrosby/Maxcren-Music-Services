@@ -44,6 +44,19 @@ function extractEmail(raw) {
   return email;
 }
 
+function parseEmailList(raw) {
+  const parts = Array.isArray(raw) ? raw : String(raw || "").split(/[,;\n]+|\s+/);
+  const emails = [];
+  const seen = new Set();
+  parts.forEach((part) => {
+    const email = extractEmail(part).toLowerCase();
+    if (!email || seen.has(email)) return;
+    seen.add(email);
+    emails.push(email);
+  });
+  return emails;
+}
+
 function normalizeMessageId(id) {
   return String(id || "").trim().replace(/^<|>$/g, "").toLowerCase();
 }
@@ -106,13 +119,13 @@ Deno.serve(async (request) => {
   const fromKey = extractEmail(body.from).toLowerCase();
   const fromFormatted = FROM_DIRECTORY[fromKey] || DEFAULT_FROM;
   const fromAddress = extractEmail(fromFormatted);
-  let toAddress = extractEmail(body.to);
+  let toAddresses = parseEmailList(body.to);
   let subject = String(body.subject || "").trim();
   let threadKey = String(body.thread_key || "").trim();
   let inReplyTo = String(body.in_reply_to || "").trim();
 
   if (!replyText) {
-    return json({ ok: false, error: "Write a message before sending." }, 400);
+    return json({ ok: false, error: "Write a message before sending." }, 200);
   }
 
   let quoted = "";
@@ -126,22 +139,24 @@ Deno.serve(async (request) => {
       .eq("id", parentId)
       .maybeSingle();
     if (parentErr || !parent) {
-      return json({ ok: false, error: "Could not find the message you are replying to." }, 404);
+      return json({ ok: false, error: "Could not find the message you are replying to." }, 200);
     }
     threadKey = parent.thread_key;
     inReplyTo = parent.message_id || inReplyTo;
-    toAddress = toAddress || extractEmail(parent.from_address) || extractEmail(parent.to_address);
+    if (!toAddresses.length) {
+      toAddresses = parseEmailList(parent.from_address || parent.to_address);
+    }
     subject = subject || replySubject(parent.subject);
     quoted = String(parent.body_text || "").trim();
     quotedFrom = parent.from_address || "";
     quotedAt = parent.created_at || "";
   }
 
-  if (!toAddress) {
-    return json({ ok: false, error: "Need a valid To address." }, 400);
+  if (!toAddresses.length) {
+    return json({ ok: false, error: "Need at least one valid To address. Separate multiple addresses with a comma." }, 200);
   }
   if (!subject) {
-    return json({ ok: false, error: "Need a subject." }, 400);
+    return json({ ok: false, error: "Need a subject." }, 200);
   }
   if (!threadKey) {
     threadKey = `out:${crypto.randomUUID()}`;
@@ -172,7 +187,7 @@ Deno.serve(async (request) => {
     },
     body: JSON.stringify({
       from: fromFormatted,
-      to: [toAddress],
+      to: toAddresses,
       reply_to: fromAddress,
       subject,
       text: quoted
@@ -186,7 +201,7 @@ Deno.serve(async (request) => {
   const sendJson = await sendRes.json().catch(() => ({}));
   if (!sendRes.ok) {
     const detail = sendJson?.message || sendJson?.error || sendRes.statusText;
-    return json({ ok: false, error: `Resend could not send: ${detail}` }, 502);
+    return json({ ok: false, error: `Resend could not send: ${detail}` }, 200);
   }
 
   const sentId = sendJson?.id || null;
@@ -201,7 +216,7 @@ Deno.serve(async (request) => {
       message_id: sentId ? `resend-out:${sentId}` : null,
       in_reply_to: inReplyTo || null,
       from_address: fromFormatted,
-      to_address: toAddress,
+      to_address: toAddresses.join(", "),
       subject,
       body_text: replyText,
       body_html: html,

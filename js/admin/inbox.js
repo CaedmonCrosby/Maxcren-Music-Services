@@ -3,6 +3,7 @@
  */
 import { supabase } from "../supabase-client.js";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-lock.js";
+import { renderFeedbackMessage } from "../error-reporting.js";
 
 const SELECT_COLS = "id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at";
 
@@ -48,6 +49,33 @@ function extractEmail(raw) {
   return (angle ? angle[1] : s).trim();
 }
 
+function parseEmailList(raw) {
+  return String(raw || "")
+    .split(/[,;\n]+|\s+/)
+    .map((part) => extractEmail(part))
+    .filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+}
+
+function invokeErrorMessage(error, data) {
+  if (data?.error) return String(data.error);
+  const raw = error?.message || "Could not send.";
+  return raw.includes("non-2xx")
+    ? "Send failed. Check the addresses and try again, or tap Report error."
+    : raw;
+}
+
+function showComposeStatus(el, message, { isError = false, reportContext = null } = {}) {
+  if (!el) return;
+  el.style.display = message ? "block" : "none";
+  el.style.color = isError ? "#fca5a5" : "#6ee7b7";
+  renderFeedbackMessage(el, message, {
+    isError,
+    reportable: isError ? true : false,
+    source: "Admin inbox",
+    reportContext,
+  });
+}
+
 function formatWhen(iso) {
   if (!iso) return "—";
   try {
@@ -71,8 +99,16 @@ function previewText(text, max = 90) {
 function setInboxStatus(message, isError = false) {
   const el = document.getElementById("inbox-status");
   if (!el) return;
-  el.textContent = message || "";
   el.style.color = isError ? "#fca5a5" : "";
+  if (!isError) {
+    el.textContent = message || "";
+    return;
+  }
+  renderFeedbackMessage(el, message, {
+    isError: true,
+    reportable: true,
+    source: "Admin inbox",
+  });
 }
 
 function groupThreads(rows) {
@@ -310,7 +346,7 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
       <select id="inbox-compose-from" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;">${fromOptions}</select>
     </label>
     <label style="display:grid;gap:4px;font-size:0.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">To
-      <input id="inbox-compose-to" type="email" value="${escapeHtml(to)}" ${parent ? "readonly" : ""} style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;" />
+      <input id="inbox-compose-to" type="text" value="${escapeHtml(to)}" ${parent ? "readonly" : ""} placeholder="name@email.com, another@email.com" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;" />
     </label>
     <label style="display:grid;gap:4px;font-size:0.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">Subject
       <input id="inbox-compose-subject" type="text" value="${escapeHtml(subject)}" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#e2e8f0;padding:8px 10px;font:inherit;font-size:0.9rem;font-weight:500;text-transform:none;letter-spacing:normal;" />
@@ -352,28 +388,23 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
 
   async function sendMail() {
     const toVal = String(box.querySelector("#inbox-compose-to")?.value || "").trim();
+    const toList = parseEmailList(toVal);
     const subjectVal = String(box.querySelector("#inbox-compose-subject")?.value || "").trim();
     const bodyVal = String(box.querySelector("#inbox-compose-body")?.value || "").trim();
     const fromVal = String(box.querySelector("#inbox-compose-from")?.value || "").trim();
-    if (!toVal || !bodyVal) {
-      if (status) {
-        status.style.color = "#fca5a5";
-        status.textContent = "To and message are required.";
-      }
+    if (!toList.length || !bodyVal) {
+      showComposeStatus(status, toList.length ? "Write a message before sending." : "Add at least one valid To address (comma-separated if more than one).", { isError: true, reportContext: { to: toVal } });
       return;
     }
     sendBtn.disabled = true;
     sendBtn.textContent = "Sending…";
-    if (status) {
-      status.style.color = "#94a3b8";
-      status.textContent = "Sending via Resend…";
-    }
+    showComposeStatus(status, "Sending via Resend…", { isError: false });
     try {
       saveFrom(fromVal);
       const { data, error } = await supabase.functions.invoke("reply-inbox-email", {
         body: {
           from: fromVal,
-          to: toVal,
+          to: toList,
           subject: subjectVal,
           body_text: bodyVal,
           parent_id: parent && !parent._virtual ? parent.id : null,
@@ -382,18 +413,20 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
         },
       });
       if (data?.ok === false) throw new Error(data.error || "Send failed.");
-      if (error) throw error;
-      if (status) {
-        status.style.color = "#6ee7b7";
-        status.textContent = "Sent.";
-      }
+      if (error) throw new Error(invokeErrorMessage(error, data));
+      showComposeStatus(status, "Sent.", { isError: false });
       await loadInbox();
       window.setTimeout(close, 500);
     } catch (err) {
-      if (status) {
-        status.style.color = "#fca5a5";
-        status.textContent = err?.message || "Could not send.";
-      }
+      showComposeStatus(status, err?.message || "Could not send.", {
+        isError: true,
+        reportContext: {
+          action: "inbox_send",
+          from: fromVal,
+          to: toList.join(", "),
+          subject: subjectVal,
+        },
+      });
       sendBtn.disabled = false;
       sendBtn.textContent = "Send";
     }
