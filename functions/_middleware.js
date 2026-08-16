@@ -61,12 +61,30 @@ function apexRedirectIfWww(request) {
   return Response.redirect(url.toString(), 301);
 }
 
+/**
+ * Pages 308s /articles → /articles/. GSC inspects the no-slash URL and
+ * reports Redirect error. Serve the index file at /articles with 200.
+ */
+function serveBareArticlesIndex(context) {
+  const url = new URL(context.request.url);
+  if (url.pathname !== "/articles") return null;
+  const assets = context.env?.ASSETS;
+  if (!assets?.fetch) return null;
+
+  const dest = new URL("/articles/index.html", url.origin);
+  dest.search = url.search;
+  return assets.fetch(new Request(dest.toString(), context.request));
+}
+
 export async function onRequest(context) {
   try {
     const { request, next } = context;
 
     const wwwRedirect = apexRedirectIfWww(request);
     if (wwwRedirect) return wwwRedirect;
+
+    const articlesPage = serveBareArticlesIndex(context);
+    if (articlesPage) return articlesPage;
 
     const url = new URL(request.url);
 
