@@ -23,7 +23,7 @@
   }
 
   injectSharedNavStyles();
-  ensureStandardLinks(navLinks);
+  markActiveLinks(navLinks);
 
   const originalNavLinks = Array.from(navLinks.querySelectorAll("a"));
   let navOverflowFrame = 0;
@@ -287,25 +287,7 @@
     document.head.appendChild(style);
   }
 
-  function ensureStandardLinks(list) {
-    const extras = [
-      { href: "/articles/", key: "nav_articles", label: "Articles" },
-      { href: "/FAQ", key: "faq_btn", label: "FAQ" },
-    ];
-    extras.forEach((item) => {
-      const exists = Array.from(list.querySelectorAll("a")).some((a) => {
-        const href = a.getAttribute("href") || "";
-        return href === item.href || href === item.href.replace(/\/$/, "");
-      });
-      if (exists) return;
-      const a = document.createElement("a");
-      a.href = item.href;
-      a.className = "translate";
-      a.dataset.key = item.key;
-      a.textContent = item.label;
-      list.appendChild(a);
-    });
-
+  function markActiveLinks(list) {
     const path = (window.location.pathname || "/").replace(/\/index\.html$/i, "");
     Array.from(list.querySelectorAll("a")).forEach((a) => {
       const href = (a.getAttribute("href") || "").replace(/\/index\.html$/i, "");
