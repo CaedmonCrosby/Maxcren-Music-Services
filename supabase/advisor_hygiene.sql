@@ -355,4 +355,18 @@ create policy "Users can update own subscription preferences"
   using ((select auth.uid()) = user_id or (select public.is_admin()))
   with check ((select auth.uid()) = user_id or (select public.is_admin()));
 
+-- Public previews bucket: allow download/signed URL, not directory listing.
+drop policy if exists "Public can read delivered previews" on storage.objects;
+create policy "Public can read delivered previews"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (
+    bucket_id = 'previews'
+    and storage.allow_any_operation(array[
+      'object.get_authenticated_info',
+      'object.get_authenticated'
+    ])
+  );
+
 notify pgrst, 'reload schema';
