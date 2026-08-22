@@ -631,7 +631,7 @@ async function resolvePreviewSubmission(payload = {}) {
   const token = String(payload.access_token || "").trim();
   const id = String(payload.preview_submission_id || "").trim();
   const email = String(payload.email || payload.user_email || "").trim().toLowerCase();
-  const cols = "id, access_token, email, name, track_path, preview_path, status, created_at";
+  const cols = "id, access_token, email, name, track_path, preview_path, status, created_at, preview_start_seconds, source_is_full_track, track_duration_seconds, user_id";
 
   if (token) {
     const { data, error } = await supabase
@@ -814,6 +814,7 @@ function openFreePreviewFromRequest(item) {
       access_token: row.access_token,
       status: row.status,
       preview_start_seconds: row.preview_start_seconds ?? 0,
+      source_is_full_track: row.source_is_full_track,
     },
   };
   showNotificationDetails(synthetic);
@@ -1086,11 +1087,11 @@ function showNotificationDetails(item) {
           <p style="margin:0 0 8px;font-size:0.8rem;color:#94a3b8;line-height:1.45;">Listen to their file first. This only changes how easy checkout is for them later.</p>
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
             <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
-              <input type="radio" name="notif-source-full" id="notif-source-full-yes" value="yes">
+              <input type="radio" name="notif-source-full" id="notif-source-full-yes" value="yes"${p.source_is_full_track === true ? " checked" : ""}>
               <span><strong style="color:#6ee7b7;">Full song</strong> — they can buy the master without another checkbox</span>
             </label>
             <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
-              <input type="radio" name="notif-source-full" id="notif-source-full-no" value="no">
+              <input type="radio" name="notif-source-full" id="notif-source-full-no" value="no"${p.source_is_full_track === false ? " checked" : ""}>
               <span><strong style="color:#fbbf24;">Short clip / demo</strong> — they must confirm it is full before paying</span>
             </label>
             <button type="button" id="notif-save-full-track" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save choice</button>
@@ -1356,6 +1357,8 @@ function showNotificationDetails(item) {
     const fullYes = box.querySelector("#notif-source-full-yes");
     const fullNo = box.querySelector("#notif-source-full-no");
     const saveFullBtn = box.querySelector("#notif-save-full-track");
+    const fullFieldset = box.querySelector("#notif-full-track-fieldset");
+    let fullTrackReady = false;
 
     function setPreviewModalStatus(message, { isError = false, tone = null } = {}) {
       if (!previewStatus) return;
@@ -1404,6 +1407,9 @@ function showNotificationDetails(item) {
         } else if (row.source_is_full_track === false) {
           fullYes.checked = false;
           fullNo.checked = true;
+        } else {
+          fullYes.checked = false;
+          fullNo.checked = false;
         }
       }
       const hasFile = Boolean(row.preview_path);
@@ -1426,9 +1432,16 @@ function showNotificationDetails(item) {
     };
 
     // Load live row so status / buttons match the real submission for this token
+    if (fullFieldset) fullFieldset.disabled = true;
     resolvePreviewSubmission(p)
-      .then((row) => applyResolvedRow(row))
+      .then((row) => {
+        applyResolvedRow(row);
+        fullTrackReady = true;
+        if (fullFieldset) fullFieldset.disabled = false;
+      })
       .catch((err) => {
+        fullTrackReady = true;
+        if (fullFieldset) fullFieldset.disabled = false;
         setPreviewModalStatus(err.message || "Could not load submission.", { isError: true });
       });
 
@@ -1495,23 +1508,45 @@ function showNotificationDetails(item) {
       }
     });
 
+    async function persistFullTrackChoice() {
+      if (!fullTrackReady) return;
+      const row = await resolvePreviewSubmission(p);
+      if (!row?.id) throw new Error("Could not find the free preview submission row.");
+      const choice = readFullTrackChoice();
+      if (choice === null) {
+        throw new Error("Select Full song or Partial / demo first.");
+      }
+      await savePreviewSourceFullTrack(row.id, choice);
+      p.source_is_full_track = choice;
+      applyResolvedRow({ ...row, source_is_full_track: choice });
+      setPreviewModalStatus(
+        choice
+          ? "Saved: full song. After you email them, they can buy the master without an extra checkbox."
+          : "Saved: short clip. They must confirm it is a full song before paying.",
+        { tone: "#6ee7b7" },
+      );
+    }
+
+    fullYes?.addEventListener("change", async () => {
+      try {
+        await persistFullTrackChoice();
+      } catch (error) {
+        setPreviewModalStatus(error.message || "Could not save that choice.", { isError: true });
+        setFeedback(error.message || "Could not save that choice.", { isError: true });
+      }
+    });
+    fullNo?.addEventListener("change", async () => {
+      try {
+        await persistFullTrackChoice();
+      } catch (error) {
+        setPreviewModalStatus(error.message || "Could not save that choice.", { isError: true });
+        setFeedback(error.message || "Could not save that choice.", { isError: true });
+      }
+    });
+
     saveFullBtn?.addEventListener("click", async () => {
       try {
-        const row = await resolvePreviewSubmission(p);
-        if (!row?.id) throw new Error("Could not find the free preview submission row.");
-        const choice = readFullTrackChoice();
-        if (choice === null) {
-          throw new Error("Select Full song or Partial / demo first.");
-        }
-        await savePreviewSourceFullTrack(row.id, choice);
-        p.source_is_full_track = choice;
-        applyResolvedRow({ ...row, source_is_full_track: choice });
-        setPreviewModalStatus(
-          choice
-            ? "Saved: full song. After you email them, they can buy the master without an extra checkbox."
-            : "Saved: short clip. They must confirm it is a full song before paying.",
-          { tone: "#6ee7b7" },
-        );
+        await persistFullTrackChoice();
       } catch (error) {
         setPreviewModalStatus(error.message || "Could not save that choice.", { isError: true });
         setFeedback(error.message || "Could not save that choice.", { isError: true });
