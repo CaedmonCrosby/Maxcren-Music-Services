@@ -1084,7 +1084,7 @@ function showNotificationDetails(item) {
         </div>
         <fieldset id="notif-full-track-fieldset" style="margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;">
           <legend style="font-size:0.78rem;color:#fbbf24;font-weight:700;padding:0 4px;">What did they upload?</legend>
-          <p style="margin:0 0 8px;font-size:0.8rem;color:#94a3b8;line-height:1.45;">Listen to their file first. This only changes how easy checkout is for them later.</p>
+          <p style="margin:0 0 8px;font-size:0.8rem;color:#94a3b8;line-height:1.45;">Listen to their file first. The choice saves as soon as you pick it.</p>
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
             <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
               <input type="radio" name="notif-source-full" id="notif-source-full-yes" value="yes"${p.source_is_full_track === true ? " checked" : ""}>
@@ -1094,7 +1094,6 @@ function showNotificationDetails(item) {
               <input type="radio" name="notif-source-full" id="notif-source-full-no" value="no"${p.source_is_full_track === false ? " checked" : ""}>
               <span><strong style="color:#fbbf24;">Short clip / demo</strong> — they must confirm it is full before paying</span>
             </label>
-            <button type="button" id="notif-save-full-track" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save choice</button>
           </div>
         </fieldset>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
@@ -1356,7 +1355,6 @@ function showNotificationDetails(item) {
     const saveClipBtn = box.querySelector("#notif-save-clip-start");
     const fullYes = box.querySelector("#notif-source-full-yes");
     const fullNo = box.querySelector("#notif-source-full-no");
-    const saveFullBtn = box.querySelector("#notif-save-full-track");
     const fullFieldset = box.querySelector("#notif-full-track-fieldset");
     let fullTrackReady = false;
 
@@ -1527,24 +1525,8 @@ function showNotificationDetails(item) {
       );
     }
 
-    fullYes?.addEventListener("change", async () => {
-      try {
-        await persistFullTrackChoice();
-      } catch (error) {
-        setPreviewModalStatus(error.message || "Could not save that choice.", { isError: true });
-        setFeedback(error.message || "Could not save that choice.", { isError: true });
-      }
-    });
-    fullNo?.addEventListener("change", async () => {
-      try {
-        await persistFullTrackChoice();
-      } catch (error) {
-        setPreviewModalStatus(error.message || "Could not save that choice.", { isError: true });
-        setFeedback(error.message || "Could not save that choice.", { isError: true });
-      }
-    });
-
-    saveFullBtn?.addEventListener("click", async () => {
+    fullFieldset?.addEventListener("change", async (event) => {
+      if (!event.target?.matches?.("input[name='notif-source-full']")) return;
       try {
         await persistFullTrackChoice();
       } catch (error) {
