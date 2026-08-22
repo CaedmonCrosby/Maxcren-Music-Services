@@ -10,11 +10,13 @@
   style.textContent = `
     .article-standard-hero { text-align: center; }
     .article-standard-hero .back-link { justify-content: center; }
-    .article-standard .article-outer { max-width: 1380px; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(3rem, 6vw, 6rem); }
+    .article-standard .article-outer { max-width: 1280px; grid-template-columns: 240px minmax(0, 900px); gap: clamp(2.5rem, 5vw, 4rem); justify-content: center; }
+    .article-standard .toc { position: sticky; top: calc(var(--nav-height) + 2rem); }
     .article-standard .article-prose { max-width: none; }
     .article-standard .article-tag { color: #00ff9d; background: rgba(0,255,157,0.08); border-color: rgba(0,255,157,0.2); }
     @media (max-width: 900px) {
       .article-standard .article-outer { grid-template-columns: 1fr; gap: 2rem; }
+      .article-standard .toc { position: static; }
     }
   `;
   document.head.appendChild(style);

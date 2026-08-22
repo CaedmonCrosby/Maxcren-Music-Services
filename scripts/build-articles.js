@@ -152,7 +152,7 @@ const ARTICLE_CSS = `
     .byline-divider{color:#333}
     .back-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;color:var(--text-soft);text-decoration:none;margin-bottom:1.5rem;transition:color 0.2s}
     .back-link:hover{color:var(--accent-green)}
-    .article-outer{max-width:1380px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(3rem,6vw,6rem);align-items:start}
+    .article-outer{max-width:1280px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:240px minmax(0,900px);gap:clamp(2.5rem,5vw,4rem);justify-content:center;align-items:start}
     .toc{position:sticky;top:calc(var(--nav-height) + 2rem)}
     .toc-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#444;margin-bottom:1rem}
     .toc ol{list-style:none;padding:0;margin:0;border-left:2px solid #242424;padding-left:1rem;display:flex;flex-direction:column;gap:0.1rem}
@@ -437,7 +437,7 @@ ${bodyHtml}
     <textarea name="message"></textarea>
   </form>
   <script src="/js/checkbox-escape.js"></script>
-  <script src="/js/article-format.js"></script>
+  <script src="/js/article-format.js?v=20260822b"></script>
   <script>
     (function() {
       const headings = document.querySelectorAll('.article-prose h2[id]');
