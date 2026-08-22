@@ -554,7 +554,7 @@ function openThread(thread) {
 
   const box = document.createElement("div");
   box.setAttribute("data-maxcren-scroll", "");
-  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:720px;width:100%;padding:22px;color:#e2e8f0;";
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:720px;width:100%;max-height:calc(100vh - 4vh - 40px);overflow-y:auto;padding:22px;color:#e2e8f0;overscroll-behavior:contain;";
 
   const messagesHtml = thread.messages.map((msg) => {
     const mine = msg.direction === "out";
