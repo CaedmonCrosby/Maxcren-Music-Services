@@ -715,8 +715,8 @@ async function uploadDeliveredPreview(previewSubmissionId, file, button, { start
 
     setFeedback(
       sourceIsFullTrack === true
-        ? "Preview uploaded. Marked as a full song — after you email the client, they can buy the master without an extra checkbox."
-        : "Preview uploaded. Choose full song or short clip below, set where the 30s starts, then email the client.",
+        ? "Preview uploaded. Marked as a full song — they can buy the master from the listen page without another checkbox."
+        : "Preview uploaded. Choose full song or short clip below, then Mark done. Email is optional.",
     );
     return path;
   } finally {
@@ -823,7 +823,7 @@ function openFreePreviewFromRequest(item) {
 /** Confirm + send the ready email (does not re-upload). */
 async function emailPreviewReady(previewSubmissionId, button) {
   if (!previewSubmissionId) throw new Error("Missing preview submission id.");
-  const idle = button?.textContent || "Email client";
+  const idle = button?.textContent || "Email listen link";
   if (button) {
     button.disabled = true;
     button.textContent = "Sending…";
@@ -876,7 +876,7 @@ async function dismissFreePreview(previewSubmissionId, { cancel = false, button 
     setFeedback(
       cancel
         ? "Free preview cancelled and removed from the active list."
-        : "Free preview removed from the active list (no email sent).",
+        : "Free preview marked done. No email sent.",
       { isError: false },
     );
     await loadRequestsAndNotifications();
@@ -1069,16 +1069,16 @@ function showNotificationDetails(item) {
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
         <ol style="margin:0 0 12px;padding-left:1.2rem;font-size:0.82rem;color:#94a3b8;line-height:1.55;">
           <li>Download their track and make a 30-second preview.</li>
-          <li>Upload that 30s file here.</li>
+          <li>Upload that 30s file here. Their listen page works as soon as it is uploaded.</li>
           <li>Say if they sent a <strong style="color:#e2e8f0;">full song</strong> or only a short clip.</li>
           <li>Set where the 30s window starts (optional).</li>
-          <li>Email the client their listen link.</li>
+          <li>Email is optional. Use it only if you want to nudge them.</li>
         </ol>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download their track</button>
           <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload 30s preview</button>
-          <button type="button" id="notif-email-preview" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Email client</button>
-          <button type="button" id="notif-dismiss-preview" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Hide this row without emailing. Use when you already handled it elsewhere.">Remove from list</button>
+          <button type="button" id="notif-email-preview" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Optional. Their listen page already works after you upload.">Email listen link</button>
+          <button type="button" id="notif-dismiss-preview" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Finish this preview without sending email. It leaves the active list.">Mark done</button>
           ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client page</a>` : ""}
           <input type="file" id="notif-preview-file" accept="audio/*" hidden>
         </div>
@@ -1417,15 +1417,21 @@ function showNotificationDetails(item) {
           ? "You marked their upload as a short clip."
           : "Song length not set yet.";
       if (row.status === "delivered" && hasFile) {
-        setPreviewModalStatus(`Done — ready email was sent. ${fullLabel}`, { tone: "#6ee7b7" });
+        setPreviewModalStatus(`Done. ${fullLabel} The listen page is live. Email was optional.`, { tone: "#6ee7b7" });
       } else if (hasFile) {
-        setPreviewModalStatus(`30s preview is uploaded. ${fullLabel} Still need to email the client.`, { tone: "#fbbf24" });
+        setPreviewModalStatus(`30s preview is uploaded. ${fullLabel} The client can listen on their page now. Email is optional — then Mark done to clear this from the list.`, { tone: "#6ee7b7" });
       } else {
         setPreviewModalStatus(`No 30s preview uploaded yet. ${fullLabel}`, { tone: "#94a3b8" });
       }
       if (emailBtn) {
         emailBtn.disabled = !row.preview_path;
         emailBtn.style.opacity = row.preview_path ? "1" : "0.45";
+      }
+      if (dismissBtn) {
+        dismissBtn.textContent = hasFile ? "Mark done" : "Remove from list";
+        dismissBtn.title = hasFile
+          ? "Finish without emailing. The listen page stays live."
+          : "Cancel this request and hide it from the active list.";
       }
     };
 
@@ -1519,7 +1525,7 @@ function showNotificationDetails(item) {
       applyResolvedRow({ ...row, source_is_full_track: choice });
       setPreviewModalStatus(
         choice
-          ? "Saved: full song. After you email them, they can buy the master without an extra checkbox."
+          ? "Saved: full song. They can buy the master from the listen page without another checkbox."
           : "Saved: short clip. They must confirm it is a full song before paying.",
         { tone: "#6ee7b7" },
       );
@@ -1540,7 +1546,7 @@ function showNotificationDetails(item) {
         const row = await resolvePreviewSubmission(p);
         applyResolvedRow(row);
         if (!row?.id) throw new Error("Could not find the free preview submission row.");
-        if (!row.preview_path) throw new Error("Upload a 30s preview first, then email the client.");
+        if (!row.preview_path) throw new Error("Upload a 30s preview first.");
 
         // Persist full/partial choice before emailing if admin selected one
         const choice = readFullTrackChoice();
@@ -1563,7 +1569,7 @@ function showNotificationDetails(item) {
             ? "\n\nMarked as short clip — they must confirm before paying."
             : "";
         const ok = window.confirm(
-          `Send the “your preview is ready” email to ${to}?${fullNote}\n\nOnly send when the 30s audio sounds right.`,
+          `Optional: send a listen-link email to ${to}?${fullNote}\n\nTheir page already plays the preview after you uploaded it. Send this only if you want a reminder.`,
         );
         if (!ok) return;
 
@@ -1584,7 +1590,7 @@ function showNotificationDetails(item) {
         const ok = window.confirm(
           cancel
             ? "Remove this free preview with no 30s file uploaded? It will be marked cancelled and leave the active list."
-            : "Remove this free preview from the active list without emailing? You can still find it later under “Show completed & cancelled”.",
+            : "Mark this preview done without emailing? The listen page stays live. You can still find this later under “Show completed & cancelled”.",
         );
         if (!ok) return;
         await dismissFreePreview(row.id, { cancel, button: dismissBtn });
@@ -1592,7 +1598,7 @@ function showNotificationDetails(item) {
         setPreviewModalStatus(
           cancel
             ? "Removed — marked cancelled."
-            : "Removed from the active list (no email sent).",
+            : "Marked done. No email sent. The listen page is still live.",
           { tone: "#6ee7b7" },
         );
         // Close modal after dismiss so the board refresh is obvious
@@ -2540,8 +2546,10 @@ function renderRequests(items) {
         const dismissBtn = document.createElement("button");
         dismissBtn.type = "button";
         dismissBtn.className = "text-button";
-        dismissBtn.textContent = "Remove";
-        dismissBtn.title = "Hide from the active list without emailing the client";
+        dismissBtn.textContent = item._preview_row?.preview_path ? "Mark done" : "Remove";
+        dismissBtn.title = item._preview_row?.preview_path
+          ? "Finish without emailing. The listen page stays live."
+          : "Cancel this request and hide it from the active list.";
         dismissBtn.style.color = "#6ee7b7";
         dismissBtn.addEventListener("click", async () => {
           try {
@@ -2560,11 +2568,11 @@ function renderRequests(items) {
       statusLabel.className = "muted";
       statusLabel.style.fontSize = "0.8rem";
       statusLabel.textContent = fpStatus === "delivered"
-        ? "Emailed — hidden unless you show finished"
+        ? "Done — hidden unless you show finished"
         : fpStatus === "cancelled"
           ? "Cancelled"
         : fpStatus === "processing"
-          ? "30s uploaded — still need to email"
+          ? "Preview live — email optional"
           : "Waiting for your 30s preview";
       actionsDiv.appendChild(statusLabel);
       statusCell.appendChild(actionsDiv);
