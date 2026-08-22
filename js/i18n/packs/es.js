@@ -73,7 +73,7 @@
   "auth.label_mfa_code": "código de autenticación",
   "auth.label_new_password": "Nueva contraseña",
   "auth.label_password": "Contraseña",
-  "auth.label_username": "Nombre de usuario (opcional)",
+  "auth.label_username": "Nombre",
   "auth.login_h2": "Inicia sesión en tu cuenta",
   "auth.mfa_h2": "Verificación de dos factores",
   "auth.mfa_hint": "Ingrese el código de 6 dígitos de su aplicación de autenticación para terminar de iniciar sesión.",

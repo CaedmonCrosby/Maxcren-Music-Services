@@ -17,7 +17,7 @@
   "auth.forgot_password": "Forgot password?",
   "auth.btn_login": "Login",
   "auth.signup_h2": "Create your account",
-  "auth.label_username": "Username (optional)",
+  "auth.label_username": "Name",
   "auth.label_confirm_password": "Confirm password",
   "auth.btn_create_account": "Create account",
   "auth.mfa_h2": "Two-factor verification",

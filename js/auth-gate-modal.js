@@ -2,7 +2,7 @@
  * Same-page sign-in / sign-up so public forms keep filled fields and selected files.
  * Prefer this over navigating to /auth when a guest tries to submit.
  */
-import { getSession, signInWithEmail, signUpWithEmail } from "./supabase-client.js?v=20260822c";
+import { getSession, signInWithEmail, signUpWithEmail } from "./supabase-client.js?v=20260822d";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 let modalEl = null;
@@ -160,8 +160,8 @@ function ensureModal() {
       </div>
       <form id="auth-gate-form" novalidate>
         <div class="auth-gate-field auth-gate-username">
-          <label for="auth-gate-username">Username (optional)</label>
-          <input id="auth-gate-username" name="username" type="text" autocomplete="nickname" maxlength="50">
+          <label for="auth-gate-username">Name</label>
+          <input id="auth-gate-username" name="username" type="text" autocomplete="name" maxlength="50">
         </div>
         <div class="auth-gate-field">
           <label for="auth-gate-email">Email</label>
@@ -191,6 +191,7 @@ function setMode(mode) {
   const title = root.querySelector("#auth-gate-title");
   const submit = root.querySelector("#auth-gate-submit");
   const password = root.querySelector("#auth-gate-password");
+  const usernameInput = root.querySelector("#auth-gate-username");
   panel.dataset.mode = mode;
   root.querySelectorAll("[data-auth-gate-tab]").forEach((btn) => {
     btn.classList.toggle("is-active", btn.getAttribute("data-auth-gate-tab") === mode);
@@ -199,10 +200,12 @@ function setMode(mode) {
     title.textContent = "Create an account to submit";
     submit.textContent = "Create account & continue";
     password.autocomplete = "new-password";
+    if (usernameInput) usernameInput.required = true;
   } else {
     title.textContent = "Sign in to submit";
     submit.textContent = "Sign in & continue";
     password.autocomplete = "current-password";
+    if (usernameInput) usernameInput.required = false;
   }
 }
 
@@ -328,6 +331,11 @@ export async function ensureSessionWithModal(options = {}) {
 
       if (!email || !password) {
         setError("Enter your email and password.");
+        return;
+      }
+      if (mode === "signup" && !username) {
+        setError("Enter your name.");
+        root.querySelector("#auth-gate-username")?.focus();
         return;
       }
       if (password.length < 8) {

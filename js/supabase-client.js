@@ -246,6 +246,10 @@ async function invokeSignupEmail({ email, password, username, purpose }) {
 
 export async function signUpWithEmail({ email, password, username, referralCode }) {
   // Auth SMTP is broken (535). Never call supabase.auth.signUp() — it 500s.
+  const normalizedName = String(username || "").trim();
+  if (!normalizedName) {
+    throw new Error("Enter your name.");
+  }
   const normalizedPassword = String(password || "");
   if (normalizedPassword.length < 8) {
     throw new Error("Password must be at least 8 characters.");
@@ -257,7 +261,7 @@ export async function signUpWithEmail({ email, password, username, referralCode 
   const mailed = await invokeSignupEmail({
     email,
     password: normalizedPassword,
-    username,
+    username: normalizedName,
     purpose: "signup",
   });
 

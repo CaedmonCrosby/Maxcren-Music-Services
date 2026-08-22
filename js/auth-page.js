@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js?v=20260822c";
+import { getSession, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js?v=20260822d";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -763,6 +763,12 @@ async function handleSignup(event) {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
   const confirmPassword = String(formData.get("confirmPassword") || "");
+
+  if (!username) {
+    setMessage(signupError, "Enter your name.");
+    document.getElementById("signup-username")?.focus();
+    return;
+  }
 
   if (password !== confirmPassword) {
     setMessage(signupError, "Passwords do not match.");

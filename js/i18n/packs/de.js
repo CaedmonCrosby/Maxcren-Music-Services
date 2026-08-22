@@ -73,7 +73,7 @@
   "auth.label_mfa_code": "Authentifizierungscode",
   "auth.label_new_password": "Neues Passwort",
   "auth.label_password": "Passwort",
-  "auth.label_username": "Benutzername (optional)",
+  "auth.label_username": "Name",
   "auth.login_h2": "Melden Sie sich bei Ihrem Konto an",
   "auth.mfa_h2": "Zwei-Faktor-Verifizierung",
   "auth.mfa_hint": "Geben Sie den 6-stelligen Code Ihrer Authentifizierungs-App ein, um die Anmeldung abzuschließen.",
