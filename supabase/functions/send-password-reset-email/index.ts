@@ -177,6 +177,65 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "A valid email address is required." }, 400);
     }
 
+    const purpose = String(body?.purpose || "recovery").trim().toLowerCase();
+    const password = String(body?.password || "");
+    const username = String(body?.username || "").trim();
+
+    if (purpose === "signup") {
+      if (!password || password.length < 8) {
+        return jsonResponse({ error: "A password of at least 8 characters is required to create the account." }, 400);
+      }
+
+      let linkData = null;
+      let linkError = null;
+      const signupAttempt = await admin.auth.admin.generateLink({
+        type: "signup",
+        email,
+        password,
+        options: {
+          redirectTo,
+          data: username ? { username } : undefined,
+        },
+      });
+      linkData = signupAttempt.data;
+      linkError = signupAttempt.error;
+
+      if (linkError) {
+        const magicAttempt = await admin.auth.admin.generateLink({
+          type: "magiclink",
+          email,
+          options: { redirectTo },
+        });
+        linkData = magicAttempt.data;
+        linkError = magicAttempt.error;
+      }
+
+      if (linkError) {
+        return jsonResponse({ error: linkError.message || "Unable to send the confirmation email." }, 500);
+      }
+
+      const actionLink = linkData?.properties?.action_link;
+      if (!actionLink) {
+        return jsonResponse({ error: "Unable to send the confirmation email." }, 500);
+      }
+
+      await sendEmail(
+        email,
+        "Confirm your Maxcren Music Services account",
+        buildBrandedEmail(`
+            <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">Confirm your account</h1>
+            <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">Use the button below to confirm <strong>${escapeHtml(email)}</strong> and finish creating your account.</p>
+            <div style="margin:24px 0 12px;text-align:center;">
+              <a href="${escapeHtml(actionLink)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,#ff2d55,#ff5e7e);color:#ffffff;text-decoration:none;font-weight:700;">Confirm account</a>
+            </div>
+            <p style="margin:18px 0 0;line-height:1.6;color:#94a3b8;font-size:13px;">If the button does not open correctly, copy and paste this link into your browser:</p>
+            <p style="margin:8px 0 0;line-height:1.6;color:#dbe4ef;font-size:13px;word-break:break-all;">${escapeHtml(actionLink)}</p>
+        `),
+      );
+
+      return jsonResponse({ ok: true, user: linkData?.user || null });
+    }
+
     const { data, error } = await admin.auth.admin.generateLink({
       type: "recovery",
       email,

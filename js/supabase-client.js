@@ -237,7 +237,29 @@ export async function signUpWithEmail({ email, password, username, referralCode 
     },
   });
 
-  if (error) throw error;
+  if (error) {
+    const msg = String(error.message || "");
+    if (/confirmation email|error sending|smtp|mailer/i.test(msg)) {
+      const { data: mailed, error: mailErr } = await supabase.functions.invoke("send-password-reset-email", {
+        body: {
+          email,
+          password,
+          purpose: "signup",
+          redirectTo: redirectUrl,
+          username: username || "",
+        },
+      });
+      if (mailErr) throw new Error(mailed?.error || mailErr.message || msg);
+      if (mailed?.error) throw new Error(mailed.error);
+      return {
+        user: mailed?.user || null,
+        session: null,
+        verificationEmailSent: true,
+        referralFailed: false,
+      };
+    }
+    throw error;
+  }
 
   let verificationEmailSent = false;
   if (data?.user && !data?.session) {
