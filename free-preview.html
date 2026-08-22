@@ -214,7 +214,14 @@
       }
 
       const sessionEmail = String(user.email || "").trim().toLowerCase();
-      if (!sessionEmail || sessionEmail !== ownerEmail) {
+      let isAdminViewer = false;
+      try {
+        const { data: adminFlag } = await sb.rpc("is_admin");
+        isAdminViewer = adminFlag === true;
+      } catch (_) { /* not admin */ }
+      const isOwner = Boolean(sessionEmail && sessionEmail === ownerEmail);
+
+      if (!isOwner && !isAdminViewer) {
         card.innerHTML = logo + `<div class="status-pending">
           <h1>Wrong account</h1>
           <p>This preview belongs to <strong style="color:#fff;">${escapeHtml(row.email)}</strong>. You're signed in as ${escapeHtml(user.email || "another account")}.</p>
@@ -229,10 +236,12 @@
         return;
       }
 
-      // Claim ownership (sets user_id if empty)
-      try {
-        await sb.rpc("claim_preview_by_token", { p_token: token });
-      } catch (_) { /* non-fatal */ }
+      // Claim ownership only for the client. Never attach the row to an admin account.
+      if (isOwner) {
+        try {
+          await sb.rpc("claim_preview_by_token", { p_token: token });
+        } catch (_) { /* non-fatal */ }
+      }
 
       let objectPath = String(row.preview_path || "").replace(/^\/+/, "");
       let previewUrl = "";
@@ -273,12 +282,12 @@
             <span>I confirm I uploaded my <strong>full song</strong> for this free preview (not just a short snippet). Payment is for mastering that complete track.</span>
           </label>`;
 
-      card.innerHTML = logo + `<div class="status-ready">
-        <h1>${readyTitle}</h1>
-        <p class="subtitle">Here is a 30-second sample of your mastered preview — so you can hear the finish before you pay.</p>
-        <audio id="preview-audio" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" src="${previewUrl}"></audio>
-        <p id="audio-status" class="preview-note">This plays a 30-second window, then stops. Press play again to re-listen.</p>
-        <div class="cta-box">
+      const adminBanner = (isAdminViewer && !isOwner)
+        ? `<div class="warn-box" style="text-align:left;">Admin view — this preview belongs to <strong>${escapeHtml(row.email)}</strong>. Checkout is hidden so you do not buy as the client.</div>`
+        : "";
+      const checkoutBox = (isAdminViewer && !isOwner)
+        ? ""
+        : `<div class="cta-box">
           <p style="font-weight:700;color:#fff;margin-bottom:0.4rem;">Want the full master?</p>
           <p style="margin-bottom:0.65rem;">Pay once and we put the complete mastered file in your dashboard. You do not need to re-upload if this is already your full song.</p>
           ${attestBlock}
@@ -287,7 +296,15 @@
           </div>
           <p class="preview-note" style="margin:0.75rem 0 0;">Need mixing first? <a href="/mixing-mastering#submission-form" style="color:#93c5fd;">Start a Mix + Master request</a> (best if this was stems or an unfinished mix).</p>
           <p id="checkout-status" class="preview-note" style="margin:0.85rem 0 0;"></p>
-        </div>
+        </div>`;
+
+      card.innerHTML = logo + `<div class="status-ready">
+        ${adminBanner}
+        <h1>${isAdminViewer && !isOwner ? "Client preview" : readyTitle}</h1>
+        <p class="subtitle">${isAdminViewer && !isOwner ? "This is the 30-second sample the client will hear." : "Here is a 30-second sample of your mastered preview — so you can hear the finish before you pay."}</p>
+        <audio id="preview-audio" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" src="${previewUrl}"></audio>
+        <p id="audio-status" class="preview-note">This plays a 30-second window, then stops. Press play again to re-listen.</p>
+        ${checkoutBox}
       </div>`;
 
       const audio = document.getElementById("preview-audio");
