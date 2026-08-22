@@ -236,7 +236,10 @@ async function invokeSignupEmail({ email, password, username, purpose }) {
     },
   });
   if (mailErr) {
-    throw new Error(mailed?.error || mailErr.message || "Could not send the confirmation email.");
+    throw new Error(
+      mailed?.error
+      || await getEdgeFunctionErrorMessage(mailErr, "Could not send the confirmation email.")
+    );
   }
   if (mailed?.error) {
     throw new Error(mailed.error);

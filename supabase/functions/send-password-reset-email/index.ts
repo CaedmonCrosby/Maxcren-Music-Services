@@ -189,13 +189,13 @@ Deno.serve(async (request: Request) => {
 
       if (!resendOnly) {
         if (password.length < 8) {
-          return jsonResponse({ error: "A password of at least 8 characters is required to create the account." }, 400);
+          return jsonResponse({ error: "A password of at least 8 characters is required to create the account." }, 200);
         }
         if (password.length > 72) {
-          return jsonResponse({ error: "Password cannot be longer than 72 characters." }, 400);
+          return jsonResponse({ error: "Password cannot be longer than 72 characters." }, 200);
         }
         if (!username) {
-          return jsonResponse({ error: "A name is required to create the account." }, 400);
+          return jsonResponse({ error: "A name is required to create the account." }, 200);
         }
 
         const created = await admin.auth.admin.createUser({

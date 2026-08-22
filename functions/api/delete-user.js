@@ -20,10 +20,20 @@ function jsonResponse(body, status = 200) {
 
 function getEnv(context) {
   const env = context?.env || {};
+  const url = String(
+    env.SUPABASE_URL
+    || env.supabaseUrl
+    || "https://dqrrtrndszmeyggxvxfj.supabase.co"
+  ).replace(/\/$/, "");
+  const anonKey = String(
+    env.SUPABASE_ANON_KEY
+    || env.supabaseAnonKey
+    || ""
+  );
   return {
-    supabaseUrl: String(env.SUPABASE_URL || "").replace(/\/$/, ""),
-    serviceRoleKey: String(env.SUPABASE_SERVICE_ROLE_KEY || ""),
-    anonKey: String(env.SUPABASE_ANON_KEY || ""),
+    supabaseUrl: url,
+    serviceRoleKey: String(env.SUPABASE_SERVICE_ROLE_KEY || env.supabaseServiceRoleKey || ""),
+    anonKey,
   };
 }
 

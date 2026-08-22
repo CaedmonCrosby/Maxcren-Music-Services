@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js?v=20260822d";
+import { getSession, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js?v=20260822g";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");

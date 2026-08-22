@@ -10,7 +10,7 @@ import {
   getNewsletterSubscription,
   setNewsletterSubscription,
   upsertProfile
-} from "./supabase-client.js";
+} from "./supabase-client.js?v=20260822g";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
@@ -1467,20 +1467,30 @@ async function deleteAccount() {
 
     const userId = session.user.id;
 
-    // Call the delete-user edge function with authorization
-    const response = await fetch("/api/delete-user", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({ userId, email, password, totpCode: totpCode || undefined }),
+    const payload = { userId, email, password, totpCode: totpCode || undefined };
+    const { data: fnData, error: fnError } = await supabase.functions.invoke("delete-user", {
+      body: payload,
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to delete account");
+    let data = fnData;
+    if (fnError && !fnData?.success) {
+      const response = await fetch("/api/delete-user", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || fnError.message || "Failed to delete account");
+      }
+    }
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+    if (!data?.success && !data?.ok) {
+      throw new Error("Failed to delete account");
     }
 
     // Sign out and redirect
