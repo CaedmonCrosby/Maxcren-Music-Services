@@ -321,6 +321,25 @@
       align-items:center;
       gap:1.05rem;
     }
+    .hero-quote {
+      margin-top: 0.55rem;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      font-style: italic;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+    .hero-quote cite {
+      display: block;
+      margin-top: 0.35rem;
+      font-style: normal;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .hero-quote cite strong {
+      color: var(--text);
+      font-weight: 600;
+    }
     .hero h1 {
       font-size:clamp(3.2rem,7.5vw,7rem); font-weight:800; letter-spacing:-2px; line-height:1.05;
       margin:0; padding-bottom:0.14em;
@@ -1124,7 +1143,7 @@
       <span class="hero-highlight" data-key="index.hl4">One dashboard — not twelve email threads</span>
       <span class="hero-highlight" data-key="index.hl5">Copyright bundle · save 20%</span>
     </div>
-    <p style="margin-top:1.6rem; font-size:0.88rem; color:var(--text-soft); font-style:italic; max-width:520px;">“Clean, musical master — and the revision notes actually made sense.” — <strong style="color:var(--text); font-style:normal;">Indie release client</strong></p>
+    <p class="hero-quote">“Clean, musical master — and the revision notes actually made sense.”<cite>— <strong>Indie release client</strong></cite></p>
     <div id="proof-bar" style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.65rem 1.25rem;justify-content:center;font-size:0.86rem;color:var(--text-soft);">
       <span><strong style="color:var(--text);">2–4 day</strong> typical single-track turnaround</span>
       <span aria-hidden="true">·</span>
