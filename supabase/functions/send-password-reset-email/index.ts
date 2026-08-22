@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
+import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -181,45 +181,87 @@ Deno.serve(async (request: Request) => {
     const password = String(body?.password || "");
     const username = String(body?.username || "").trim();
 
-    if (purpose === "signup") {
-      if (!password || password.length < 8) {
-        return jsonResponse({ error: "A password of at least 8 characters is required to create the account." }, 400);
-      }
+    // Signup / resend must never call generateLink({ type: "signup" }) or auth.signUp().
+    // Those paths still use Auth custom SMTP, which is 535-broken.
+    if (purpose === "signup" || purpose === "resend" || purpose === "confirm") {
+      const resendOnly = purpose !== "signup" || !password;
+      let user = null;
 
-      let linkData = null;
-      let linkError = null;
-      const signupAttempt = await admin.auth.admin.generateLink({
-        type: "signup",
-        email,
-        password,
-        options: {
-          redirectTo,
-          data: username ? { username } : undefined,
-        },
-      });
-      linkData = signupAttempt.data;
-      linkError = signupAttempt.error;
-
-      if (linkError) {
-        const already = /already|registered|exists/i.test(String(linkError.message || ""));
-        if (already) {
-          return jsonResponse({ error: "An account with this email already exists. Try logging in, or use Forgot password." }, 200);
+      if (!resendOnly) {
+        if (password.length < 8) {
+          return jsonResponse({ error: "A password of at least 8 characters is required to create the account." }, 400);
         }
-        const magicAttempt = await admin.auth.admin.generateLink({
-          type: "magiclink",
+        if (password.length > 72) {
+          return jsonResponse({ error: "Password cannot be longer than 72 characters." }, 400);
+        }
+
+        const created = await admin.auth.admin.createUser({
           email,
-          options: { redirectTo },
+          password,
+          email_confirm: false,
+          user_metadata: username ? { username } : undefined,
         });
-        linkData = magicAttempt.data;
-        linkError = magicAttempt.error;
+
+        if (created.error) {
+          const already = /already|registered|exists/i.test(String(created.error.message || ""));
+          if (already) {
+            return jsonResponse({ error: "An account with this email already exists. Try logging in, or use Forgot password." }, 200);
+          }
+          return jsonResponse({ error: created.error.message || "Unable to create the account." }, 500);
+        }
+
+        user = created.data?.user || null;
       }
 
-      if (linkError) {
-        return jsonResponse({ error: linkError.message || "Unable to send the confirmation email." }, 500);
+      const magicAttempt = await admin.auth.admin.generateLink({
+        type: "magiclink",
+        email,
+        options: { redirectTo },
+      });
+
+      if (magicAttempt.error) {
+        const mailerFailed = /535|smtp|confirmation email|error sending|mailer/i.test(
+          String(magicAttempt.error.message || "")
+        );
+        if (user?.id && mailerFailed) {
+          await admin.auth.admin.updateUserById(user.id, { email_confirm: true });
+          await sendEmail(
+            email,
+            "Your Maxcren Music Services account is ready",
+            buildBrandedEmail(`
+              <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">Your account is ready</h1>
+              <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">We created an account for <strong>${escapeHtml(email)}</strong>.</p>
+              <p style="margin:0 0 18px;line-height:1.65;color:#dbe4ef;">You can sign in now with the password you chose.</p>
+              <div style="margin:24px 0 12px;text-align:center;">
+                <a href="${escapeHtml(`${siteUrl}/auth`)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,#ff2d55,#ff5e7e);color:#ffffff;text-decoration:none;font-weight:700;">Sign in</a>
+              </div>
+            `),
+          );
+          return jsonResponse({ ok: true, user, autoConfirmed: true });
+        }
+        if (isMissingUserError(magicAttempt.error)) {
+          return jsonResponse({ ok: true });
+        }
+        return jsonResponse({ error: magicAttempt.error.message || "Unable to send the confirmation email." }, 500);
       }
 
-      const actionLink = linkData?.properties?.action_link;
+      const actionLink = magicAttempt.data?.properties?.action_link;
       if (!actionLink) {
+        if (user?.id) {
+          await admin.auth.admin.updateUserById(user.id, { email_confirm: true });
+          await sendEmail(
+            email,
+            "Your Maxcren Music Services account is ready",
+            buildBrandedEmail(`
+              <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">Your account is ready</h1>
+              <p style="margin:0 0 16px;line-height:1.65;color:#dbe4ef;">We created an account for <strong>${escapeHtml(email)}</strong>. Sign in with the password you chose.</p>
+              <div style="margin:24px 0 12px;text-align:center;">
+                <a href="${escapeHtml(`${siteUrl}/auth`)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,#ff2d55,#ff5e7e);color:#ffffff;text-decoration:none;font-weight:700;">Sign in</a>
+              </div>
+            `),
+          );
+          return jsonResponse({ ok: true, user, autoConfirmed: true });
+        }
         return jsonResponse({ error: "Unable to send the confirmation email." }, 500);
       }
 
@@ -237,7 +279,7 @@ Deno.serve(async (request: Request) => {
         `),
       );
 
-      return jsonResponse({ ok: true, user: linkData?.user || null });
+      return jsonResponse({ ok: true, user: user || magicAttempt.data?.user || null });
     }
 
     const { data, error } = await admin.auth.admin.generateLink({

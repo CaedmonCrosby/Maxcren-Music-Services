@@ -7,7 +7,7 @@
   X-Frame-Options: DENY
 
 /js/*.js
-  Cache-Control: public, no-cache
+  Cache-Control: no-store, must-revalidate
 
 /*.css
   Cache-Control: public, no-cache
@@ -38,6 +38,7 @@
 /auth*
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, must-revalidate
 
 /free-preview*
   Referrer-Policy: no-referrer

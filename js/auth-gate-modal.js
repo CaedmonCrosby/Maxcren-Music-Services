@@ -2,7 +2,7 @@
  * Same-page sign-in / sign-up so public forms keep filled fields and selected files.
  * Prefer this over navigating to /auth when a guest tries to submit.
  */
-import { getSession, signInWithEmail, signUpWithEmail } from "./supabase-client.js";
+import { getSession, signInWithEmail, signUpWithEmail } from "./supabase-client.js?v=20260822c";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 let modalEl = null;
@@ -169,7 +169,7 @@ function ensureModal() {
         </div>
         <div class="auth-gate-field">
           <label for="auth-gate-password">Password</label>
-          <input id="auth-gate-password" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <input id="auth-gate-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72">
         </div>
         <p class="auth-gate-error" id="auth-gate-error" role="alert"></p>
         <p class="auth-gate-success" id="auth-gate-success" role="status"></p>
@@ -334,6 +334,10 @@ export async function ensureSessionWithModal(options = {}) {
         setError("Password must be at least 8 characters.");
         return;
       }
+      if (password.length > 72) {
+        setError("Password cannot be longer than 72 characters.");
+        return;
+      }
 
       submitBtn.disabled = true;
       const original = submitBtn.textContent;
@@ -357,8 +361,11 @@ export async function ensureSessionWithModal(options = {}) {
             finish(result.session);
             return;
           }
-          // Email confirmation required
-          setSuccess("Account created. Check your email to confirm, then sign in here to finish submitting.");
+          setSuccess(
+            result?.autoConfirmed
+              ? "Account created. Sign in with the password you chose to finish submitting."
+              : "Account created. Check your email to confirm, then sign in here to finish submitting."
+          );
           setMode("signin");
           return;
         }

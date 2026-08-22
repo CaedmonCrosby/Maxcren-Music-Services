@@ -11,8 +11,8 @@
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="modulepreload" href="js/supabase-client.js">
-  <link rel="modulepreload" href="js/auth-page.js">
+  <link rel="modulepreload" href="js/supabase-client.js?v=20260822c">
+  <link rel="modulepreload" href="js/auth-page.js?v=20260822c">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous">
   <link rel="stylesheet" href="footer-fonts.css">
@@ -454,14 +454,14 @@
           <div class="field">
             <label for="signup-password" data-key="auth.label_password">Password</label>
             <div class="password-wrapper">
-              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
               <button type="button" class="toggle-password" data-target="signup-password"><i class="fas fa-eye"></i></button>
             </div>
           </div>
           <div class="field">
             <label for="signup-confirm-password" data-key="auth.label_confirm_password">Confirm password</label>
             <div class="password-wrapper">
-              <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+              <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
               <button type="button" class="toggle-password" data-target="signup-confirm-password"><i class="fas fa-eye"></i></button>
             </div>
           </div>
@@ -525,7 +525,7 @@
   <script data-cfasync="false" src="js/page-translations/auth.js"></script>
 <script data-cfasync="false" src="js/translations.js"></script>
 <script data-cfasync="false" src="js/referral-capture.js"></script>
-  <script data-cfasync="false" type="module" src="js/auth-page.js"></script>
+  <script data-cfasync="false" type="module" src="js/auth-page.js?v=20260822c"></script>
 
 
   <script data-cfasync="false">

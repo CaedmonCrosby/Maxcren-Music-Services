@@ -224,24 +224,42 @@ export async function updateUserPassword(newPassword) {
   if (error) throw error;
 }
 
-export async function signUpWithEmail({ email, password, username, referralCode }) {
+async function invokeSignupEmail({ email, password, username, purpose }) {
   const redirectUrl = getAuthRedirectUrl();
-  // Auth SMTP is broken (535). Never call signUp() — it tries to send via SMTP and 500s.
   const { data: mailed, error: mailErr } = await supabase.functions.invoke("send-password-reset-email", {
     body: {
       email,
-      password,
-      purpose: "signup",
+      password: password || "",
+      purpose,
       redirectTo: redirectUrl,
       username: username || "",
     },
   });
   if (mailErr) {
-    throw new Error(mailed?.error || mailErr.message || "Could not create the account.");
+    throw new Error(mailed?.error || mailErr.message || "Could not send the confirmation email.");
   }
   if (mailed?.error) {
     throw new Error(mailed.error);
   }
+  return mailed || { ok: true };
+}
+
+export async function signUpWithEmail({ email, password, username, referralCode }) {
+  // Auth SMTP is broken (535). Never call supabase.auth.signUp() — it 500s.
+  const normalizedPassword = String(password || "");
+  if (normalizedPassword.length < 8) {
+    throw new Error("Password must be at least 8 characters.");
+  }
+  if (normalizedPassword.length > 72) {
+    throw new Error("Password cannot be longer than 72 characters.");
+  }
+
+  const mailed = await invokeSignupEmail({
+    email,
+    password: normalizedPassword,
+    username,
+    purpose: "signup",
+  });
 
   const user = mailed?.user || null;
   let referralFailed = false;
@@ -260,9 +278,17 @@ export async function signUpWithEmail({ email, password, username, referralCode 
   return {
     user,
     session: null,
-    verificationEmailSent: true,
+    verificationEmailSent: !mailed?.autoConfirmed,
+    autoConfirmed: Boolean(mailed?.autoConfirmed),
     referralFailed,
   };
+}
+
+export async function resendSignupConfirmation(email) {
+  return invokeSignupEmail({
+    email,
+    purpose: "resend",
+  });
 }
 
 export async function signInWithEmail({ email, password }) {

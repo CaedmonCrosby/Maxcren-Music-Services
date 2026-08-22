@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, onAuthEvent, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js";
+import { getSession, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js?v=20260822c";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -769,6 +769,11 @@ async function handleSignup(event) {
     return;
   }
 
+  if (password.length > 72) {
+    setMessage(signupError, "Password cannot be longer than 72 characters.");
+    return;
+  }
+
   // Get referral code from localStorage
   const referralCode = localStorage.getItem('referralCode');
 
@@ -797,7 +802,9 @@ async function handleSignup(event) {
       return;
     }
 
-    let verificationMessage = result.verificationEmailSent
+    let verificationMessage = result.autoConfirmed
+      ? "Account created. You can sign in now with the password you chose."
+      : result.verificationEmailSent
       ? "Account created. We sent a verification email. Check inbox/spam, then log in after confirming."
       : "Account created. Check your email to confirm your account, then log in. If you do not get a message, check spam and verify your inbox in Supabase Auth settings.";
     if (result.referralFailed) {
@@ -851,8 +858,7 @@ function init() {
       resendVerificationBtn.textContent = "Sending...";
       if (resendVerificationMessage) resendVerificationMessage.textContent = "";
       try {
-        const { error } = await supabase.auth.resend({ type: "signup", email });
-        if (error) throw error;
+        await resendSignupConfirmation(email);
         if (resendVerificationMessage) {
           resendVerificationMessage.textContent = "Verification email sent — check your inbox and spam folder.";
           resendVerificationMessage.style.color = "#6ee7b7";
