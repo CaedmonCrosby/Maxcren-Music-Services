@@ -17,8 +17,9 @@ const fs   = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
 const { marked } = require('marked');
+const { checkFiles: checkArticleEncoding } = require('./article-encoding');
 
-// ΓöÇΓöÇΓöÇ Paths ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── Paths ───────────────────────────────────────────────────────────────────
 
 const ROOT        = path.join(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'articles');
@@ -27,7 +28,7 @@ const INDEX_PATH  = path.join(ARTICLES_DIR, 'index.html');
 const SITEMAP_PATH = path.join(ROOT, 'sitemap.xml');
 const SITE_URL    = 'https://maxcren.com';
 
-// ΓöÇΓöÇΓöÇ marked: auto-generate heading IDs ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── marked: auto-generate heading IDs ───────────────────────────────────────
 
 marked.use({
   renderer: {
@@ -47,7 +48,7 @@ marked.use({
   breaks: false,
 });
 
-// ΓöÇΓöÇΓöÇ Helpers ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function esc(str) {
   return String(str || '')
@@ -98,7 +99,7 @@ ${links}
     </aside>`;
 }
 
-// ΓöÇΓöÇΓöÇ Full CSS block (matches lufs-streaming-explained.html canonical template) ΓöÇ
+// ─── Full CSS block (matches lufs-streaming-explained.html canonical template) ─
 
 const ARTICLE_CSS = `
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -151,7 +152,7 @@ const ARTICLE_CSS = `
     .byline-divider{color:#333}
     .back-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;color:var(--text-soft);text-decoration:none;margin-bottom:1.5rem;transition:color 0.2s}
     .back-link:hover{color:var(--accent-green)}
-    .article-outer{max-width:1100px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:280px 1fr;gap:4rem;align-items:start}
+    .article-outer{max-width:1380px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(3rem,6vw,6rem);align-items:start}
     .toc{position:sticky;top:calc(var(--nav-height) + 2rem)}
     .toc-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#444;margin-bottom:1rem}
     .toc ol{list-style:none;padding:0;margin:0;border-left:2px solid #242424;padding-left:1rem;display:flex;flex-direction:column;gap:0.1rem}
@@ -227,7 +228,7 @@ const ARTICLE_CSS = `
       .article-hero h1{font-size:1.75rem}
     }`;
 
-// ΓöÇΓöÇΓöÇ HTML template ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── HTML template ────────────────────────────────────────────────────────────
 
 function buildArticleHtml(slug, fm, bodyHtml) {
   const url        = `${SITE_URL}/articles/${slug}`;
@@ -436,6 +437,7 @@ ${bodyHtml}
     <textarea name="message"></textarea>
   </form>
   <script src="/js/checkbox-escape.js"></script>
+  <script src="/js/article-format.js"></script>
   <script>
     (function() {
       const headings = document.querySelectorAll('.article-prose h2[id]');
@@ -456,7 +458,7 @@ ${bodyHtml}
 </html>`;
 }
 
-// ΓöÇΓöÇΓöÇ Articles index card generator ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── Articles index card generator ───────────────────────────────────────────
 
 function buildIndexCard(slug, fm) {
   const dateHuman = formatDate(fm.date);
@@ -499,7 +501,7 @@ function findMatchingClosingDiv(html, afterIndex) {
 
 function updateIndexHtml(articles) {
   if (!fs.existsSync(INDEX_PATH)) {
-    console.warn('  ΓÜá  articles/index.html not found — skipping index update');
+    console.warn('  ⚠  articles/index.html not found — skipping index update');
     return;
   }
 
@@ -509,14 +511,14 @@ function updateIndexHtml(articles) {
 
   const start = html.indexOf(gridOpen);
   if (start === -1) {
-    console.warn('  ΓÜá  Could not find .articles-grid in index.html — skipping');
+    console.warn('  ⚠  Could not find .articles-grid in index.html — skipping');
     return;
   }
 
   const afterOpen = start + gridOpen.length;
   const end = findMatchingClosingDiv(html, afterOpen);
   if (end === -1) {
-    console.warn('  ΓÜá  Could not find matching </div> for .articles-grid — skipping');
+    console.warn('  ⚠  Could not find matching </div> for .articles-grid — skipping');
     return;
   }
 
@@ -532,14 +534,14 @@ function updateIndexHtml(articles) {
     html.substring(end);
 
   fs.writeFileSync(INDEX_PATH, newHtml, 'utf8');
-  console.log(`  Γ£ô  articles/index.html updated (${sorted.length} cards)`);
+  console.log(`  ✔  articles/index.html updated (${sorted.length} cards)`);
 }
 
-// ΓöÇΓöÇΓöÇ Sitemap patcher ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── Sitemap patcher ──────────────────────────────────────────────────────────
 
 function updateSitemap(articles) {
   if (!fs.existsSync(SITEMAP_PATH)) {
-    console.warn('  ΓÜá  sitemap.xml not found — skipping');
+    console.warn('  ⚠  sitemap.xml not found — skipping');
     return;
   }
 
@@ -565,19 +567,21 @@ function updateSitemap(articles) {
 
   if (added > 0) {
     fs.writeFileSync(SITEMAP_PATH, xml, 'utf8');
-    console.log(`  Γ£ô  sitemap.xml — added ${added} new URL(s)`);
+    console.log(`  ✔  sitemap.xml — added ${added} new URL(s)`);
   } else {
-    console.log('  Γ£ô  sitemap.xml — all URLs already present');
+    console.log('  ✔  sitemap.xml — all URLs already present');
   }
 }
 
-// ΓöÇΓöÇΓöÇ Main ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
   if (!fs.existsSync(CONTENT_DIR)) {
     console.error(`Content directory not found: ${CONTENT_DIR}`);
     process.exit(1);
   }
+
+  checkArticleEncoding();
 
   const files = fs.readdirSync(CONTENT_DIR).filter(f => f.endsWith('.md'));
 
@@ -586,7 +590,7 @@ function main() {
     return;
   }
 
-  console.log(`\nBuilding ${files.length} article(s)ΓÇª\n`);
+  console.log(`\nBuilding ${files.length} article(s)…\n`);
 
   const allArticles = [];
 
@@ -607,7 +611,7 @@ function main() {
     const outPath  = path.join(ARTICLES_DIR, `${slug}.html`);
 
     fs.writeFileSync(outPath, html, 'utf8');
-    console.log(`  Γ£ô  articles/${slug}.html`);
+    console.log(`  ✔  articles/${slug}.html`);
   }
 
   console.log('');

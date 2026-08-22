@@ -13,6 +13,7 @@ collections:
     folder: "content/articles"
     create: true
     slug: "{{slug}}"
+    preview_path: "articles/{{slug}}"
     extension: "md"
     fields:
       - { label: "Title", name: "title", widget: "string" }
@@ -33,5 +34,5 @@ collections:
       - { label: "CTA Body", name: "cta_body", widget: "string", default: "Submit your mix and we'll handle the rest.", required: false }
       - { label: "CTA Link Label", name: "cta_link_label", widget: "string", default: "See mastering services", required: false }
       - { label: "CTA Link URL", name: "cta_link_url", widget: "string", default: "/mixing-mastering", required: false }
-      - { label: "Skip Build (leave checked for manually crafted HTML articles)", name: "skip_build", widget: "boolean", default: false, required: false }
+      - { label: "Use manual HTML (leave off for articles written here)", name: "skip_build", widget: "boolean", default: false, required: false, hint: "Leave this off for new articles. The site build will create the public page from the title, metadata, and Markdown below." }
       - { label: "Body", name: "body", widget: "markdown" }
