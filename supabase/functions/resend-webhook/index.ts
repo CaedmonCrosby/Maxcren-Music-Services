@@ -4,7 +4,7 @@
  *
  * Register in Resend Dashboard → Webhooks → Add webhook:
  *   URL: https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook
- *   Events: email.received  (add delivery events later if you want)
+ *   Events: email.received, email.opened
  *
  * After creating the webhook, copy the signing secret into Supabase secrets:
  *   RESEND_WEBHOOK_SECRET=whsec_...
@@ -19,7 +19,8 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Webhook } from "https://esm.sh/svix@1.37.0";
-import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
+import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
+import { installOpenTracking } from "./tracking.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -30,6 +31,7 @@ const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
+const { ensureResendOpenTracking, handleEmailOpened } = installOpenTracking(admin, resendApiKey);
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -305,6 +307,11 @@ Deno.serve(async (request) => {
     return new Response(null, { status: 204 });
   }
 
+  if (request.method === "GET") {
+    await ensureResendOpenTracking();
+    return jsonResponse({ ok: true });
+  }
+
   if (request.method !== "POST") {
     return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
   }
@@ -327,8 +334,15 @@ Deno.serve(async (request) => {
   const data = (event?.data && typeof event.data === "object" ? event.data : {}) as Record<string, unknown>;
 
   try {
+    await ensureResendOpenTracking();
+
     if (type === "email.received") {
       const result = await handleEmailReceived(data);
+      return jsonResponse({ ok: true, handled: type, ...result });
+    }
+
+    if (type === "email.opened") {
+      const result = await handleEmailOpened(data, event.created_at);
       return jsonResponse({ ok: true, handled: type, ...result });
     }
 

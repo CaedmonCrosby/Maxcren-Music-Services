@@ -5,7 +5,7 @@ import { supabase } from "../supabase-client.js";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-lock.js";
 import { renderFeedbackMessage } from "../error-reporting.js";
 
-const SELECT_COLS = "id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at";
+const SELECT_COLS = "id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at, opened_at, open_count, opened_by, notification_event_id";
 
 const FROM_CHOICES = [
   { email: "support@maxcren.com", label: "Support — support@maxcren.com" },
@@ -96,6 +96,26 @@ function previewText(text, max = 90) {
   return s.length > max ? `${s.slice(0, max)}…` : s;
 }
 
+function outboundOpenBadge(msg, { compact = false } = {}) {
+  if (msg?.direction !== "out") return "";
+  const openedAt = msg.opened_at;
+  const openedBy = Array.isArray(msg.opened_by) ? msg.opened_by : [];
+  const recipients = parseEmailList(msg.to_address);
+  if (!openedAt && !openedBy.length) {
+    return `<span title="The recipient has not opened this email yet. Some inboxes hide tracking pixels." style="display:inline-block;margin-top:${compact ? "4px" : "6px"};font-size:0.72rem;color:#94a3b8;border:1px solid rgba(148,163,184,0.35);border-radius:999px;padding:2px 8px;">Not opened</span>`;
+  }
+  const names = openedBy
+    .map((item) => extractEmail(item?.email || item))
+    .filter(Boolean);
+  const count = Number(msg.open_count || openedBy.length || 1);
+  const who = names.length ? names.join(", ") : "recipient";
+  const times = count > 1 ? ` · ${count} times` : "";
+  const label = compact
+    ? `Opened${times}`
+    : `Opened${names.length ? ` by ${who}` : ""}${recipients.length > 1 && names.length ? ` (${names.length} of ${recipients.length})` : ""}${times} · ${formatWhen(openedAt)}`;
+  return `<span title="${escapeHtml(`Opened ${formatWhen(openedAt)}${names.length ? ` by ${who}` : ""}`)}" style="display:inline-block;margin-top:${compact ? "4px" : "6px"};font-size:0.72rem;color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);border-radius:999px;padding:2px 8px;">${escapeHtml(label)}</span>`;
+}
+
 function setInboxStatus(message, isError = false) {
   const el = document.getElementById("inbox-status");
   if (!el) return;
@@ -183,9 +203,12 @@ function renderInbox() {
 
     const when = document.createElement("td");
     when.style.whiteSpace = "nowrap";
-    when.textContent = formatWhen(thread.latest.created_at);
+    when.innerHTML = `${escapeHtml(formatWhen(thread.latest.created_at))}${
+      thread.latest.direction === "out" ? `<div>${outboundOpenBadge(thread.latest, { compact: true })}</div>` : ""
+    }`;
 
     const action = document.createElement("td");
+    action.style.whiteSpace = "nowrap";
     const openBtn = document.createElement("button");
     openBtn.type = "button";
     openBtn.className = "text-button";
@@ -195,7 +218,24 @@ function renderInbox() {
       event.stopPropagation();
       openThread(thread);
     });
-    action.appendChild(openBtn);
+    const hideBtn = document.createElement("button");
+    hideBtn.type = "button";
+    hideBtn.className = "text-button";
+    hideBtn.style.color = "#fca5a5";
+    hideBtn.style.marginLeft = "10px";
+    hideBtn.textContent = "Hide";
+    hideBtn.title = "Remove this conversation from the inbox";
+    hideBtn.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      if (!window.confirm("Remove this conversation from the inbox? This cannot be undone.")) return;
+      try {
+        await deleteThread(thread);
+        renderInbox();
+      } catch (err) {
+        setInboxStatus(err?.message || "Could not hide that conversation.", true);
+      }
+    });
+    action.append(openBtn, hideBtn);
 
     row.addEventListener("click", () => openThread(thread));
     row.append(unreadCell, who, sub, when, action);
@@ -232,6 +272,9 @@ function notificationToMessage(item) {
     attachments: Array.isArray(p.attachments) ? p.attachments : [],
     read_at: p.read_at || null,
     archived_at: p.archived_at || null,
+    opened_at: p.opened_at || null,
+    open_count: p.open_count || 0,
+    opened_by: Array.isArray(p.opened_by) ? p.opened_by : [],
     created_at: p.resend_created_at || item.sent_at,
     _virtual: true,
   };
@@ -261,7 +304,17 @@ async function loadInbox() {
         .from("inbox_messages")
         .select(SELECT_COLS)
         .order("created_at", { ascending: false })
-        .limit(250),
+        .limit(250)
+        .then(async (first) => {
+          if (first.error && /opened_at|open_count|opened_by/i.test(first.error.message || "")) {
+            return supabase
+              .from("inbox_messages")
+              .select("id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at")
+              .order("created_at", { ascending: false })
+              .limit(250);
+          }
+          return first;
+        }),
       supabase
         .from("notification_events")
         .select("id, payload, sent_at")
@@ -310,6 +363,54 @@ async function setThreadArchived(threadKey, archived) {
   cache = cache.map((row) => (
     row.thread_key === threadKey ? { ...row, archived_at: stamp } : row
   ));
+}
+
+async function deleteThread(thread) {
+  const threadKey = thread?.threadKey || thread?.thread_key;
+  const messages = thread?.messages || cache.filter((row) => row.thread_key === threadKey);
+  const storedIds = messages
+    .map((row) => row.id)
+    .filter((id) => Number.isFinite(Number(id)));
+  const notificationIds = messages
+    .map((row) => row.notification_id || row.notification_event_id)
+    .filter((id) => Number.isFinite(Number(id)));
+  const emailIds = messages
+    .map((row) => String(row.resend_email_id || "").trim())
+    .filter(Boolean);
+
+  if (storedIds.length) {
+    const { error } = await supabase.from("inbox_messages").delete().in("id", storedIds);
+    if (error) throw error;
+  }
+  if (threadKey) {
+    const { error } = await supabase.from("inbox_messages").delete().eq("thread_key", threadKey);
+    if (error && !/permission|rls|policy/i.test(error.message || "")) {
+      throw error;
+    }
+  }
+  if (notificationIds.length) {
+    await supabase.from("notification_events").delete().in("id", notificationIds);
+  }
+  if (emailIds.length) {
+    const { data: notifs } = await supabase
+      .from("notification_events")
+      .select("id, payload")
+      .eq("channel", "feedback")
+      .limit(200);
+    const extraIds = (notifs || [])
+      .filter((item) => emailIds.includes(String(item.payload?.email_id || "").trim()))
+      .map((item) => item.id);
+    if (extraIds.length) {
+      await supabase.from("notification_events").delete().in("id", extraIds);
+    }
+  }
+
+  cache = cache.filter((row) => {
+    if (threadKey && row.thread_key === threadKey) return false;
+    if (storedIds.includes(row.id)) return false;
+    if (emailIds.includes(String(row.resend_email_id || "").trim())) return false;
+    return true;
+  });
 }
 
 function closeOverlay(overlay) {
@@ -466,6 +567,7 @@ function openThread(thread) {
         <span style="font-size:0.75rem;color:#94a3b8;">${escapeHtml(formatWhen(msg.created_at))}</span>
       </div>
       <pre style="margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:0.88rem;line-height:1.5;">${escapeHtml(msg.body_text || "(no body)")}</pre>
+      ${mine ? outboundOpenBadge(msg) : ""}
       ${atts}
     </article>`;
   }).join("");
@@ -482,6 +584,7 @@ function openThread(thread) {
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
       <button type="button" id="inbox-thread-reply" class="button">Reply</button>
       <button type="button" id="inbox-thread-archive" class="button ghost">${thread.archived ? "Move back to inbox" : "Archive"}</button>
+      <button type="button" id="inbox-thread-delete" class="button ghost" style="color:#fca5a5;border-color:rgba(248,113,113,0.35);">Delete</button>
     </div>
     <p id="inbox-thread-status" role="status" style="margin:10px 0 0;font-size:0.82rem;color:#94a3b8;"></p>
   `;
@@ -532,6 +635,21 @@ function openThread(thread) {
       if (status) {
         status.style.color = "#fca5a5";
         status.textContent = err?.message || "Could not archive.";
+      }
+    }
+  });
+
+  box.querySelector("#inbox-thread-delete")?.addEventListener("click", async () => {
+    const status = box.querySelector("#inbox-thread-status");
+    if (!window.confirm("Delete this conversation from the inbox? This cannot be undone.")) return;
+    try {
+      await deleteThread(thread);
+      renderInbox();
+      close();
+    } catch (err) {
+      if (status) {
+        status.style.color = "#fca5a5";
+        status.textContent = err?.message || "Could not delete.";
       }
     }
   });
