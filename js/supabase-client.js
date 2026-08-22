@@ -226,71 +226,41 @@ export async function updateUserPassword(newPassword) {
 
 export async function signUpWithEmail({ email, password, username, referralCode }) {
   const redirectUrl = getAuthRedirectUrl();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        username: username || null,
-      },
-      emailRedirectTo: redirectUrl,
+  // Auth SMTP is broken (535). Never call signUp() — it tries to send via SMTP and 500s.
+  const { data: mailed, error: mailErr } = await supabase.functions.invoke("send-password-reset-email", {
+    body: {
+      email,
+      password,
+      purpose: "signup",
+      redirectTo: redirectUrl,
+      username: username || "",
     },
   });
-
-  if (error) {
-    const msg = String(error.message || "");
-    if (/confirmation email|error sending|smtp|mailer/i.test(msg)) {
-      const { data: mailed, error: mailErr } = await supabase.functions.invoke("send-password-reset-email", {
-        body: {
-          email,
-          password,
-          purpose: "signup",
-          redirectTo: redirectUrl,
-          username: username || "",
-        },
-      });
-      if (mailErr) throw new Error(mailed?.error || mailErr.message || msg);
-      if (mailed?.error) throw new Error(mailed.error);
-      return {
-        user: mailed?.user || null,
-        session: null,
-        verificationEmailSent: true,
-        referralFailed: false,
-      };
-    }
-    throw error;
+  if (mailErr) {
+    throw new Error(mailed?.error || mailErr.message || "Could not create the account.");
+  }
+  if (mailed?.error) {
+    throw new Error(mailed.error);
   }
 
-  let verificationEmailSent = false;
-  if (data?.user && !data?.session) {
-    // signUp() already sends the verification email when email confirmation is required.
-    verificationEmailSent = true;
-  }
-
-  // Process referral if code provided
+  const user = mailed?.user || null;
   let referralFailed = false;
-  if (referralCode && data?.user?.id) {
+  if (referralCode && user?.id) {
     try {
-      await supabase.rpc('process_referral_signup', {
-        referred_user_id: data.user.id,
-        referral_code: referralCode
+      await supabase.rpc("process_referral_signup", {
+        referred_user_id: user.id,
+        referral_code: referralCode,
       });
     } catch (referralError) {
-      console.warn('Referral processing failed:', referralError);
+      console.warn("Referral processing failed:", referralError);
       referralFailed = true;
     }
   }
 
-  // Profile creation is now handled by the database trigger
-  // No need to manually upsert here
-
-  if (data?.session) {
-    syncAccessTokenCookie(data.session);
-  }
-
   return {
-    ...data,
-    verificationEmailSent,
+    user,
+    session: null,
+    verificationEmailSent: true,
     referralFailed,
   };
 }

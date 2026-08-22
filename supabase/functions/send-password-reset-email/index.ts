@@ -201,6 +201,10 @@ Deno.serve(async (request: Request) => {
       linkError = signupAttempt.error;
 
       if (linkError) {
+        const already = /already|registered|exists/i.test(String(linkError.message || ""));
+        if (already) {
+          return jsonResponse({ error: "An account with this email already exists. Try logging in, or use Forgot password." }, 200);
+        }
         const magicAttempt = await admin.auth.admin.generateLink({
           type: "magiclink",
           email,
