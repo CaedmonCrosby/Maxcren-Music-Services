@@ -218,24 +218,7 @@ function renderInbox() {
       event.stopPropagation();
       openThread(thread);
     });
-    const hideBtn = document.createElement("button");
-    hideBtn.type = "button";
-    hideBtn.className = "text-button";
-    hideBtn.style.color = "#fca5a5";
-    hideBtn.style.marginLeft = "10px";
-    hideBtn.textContent = "Hide";
-    hideBtn.title = "Remove this conversation from the inbox";
-    hideBtn.addEventListener("click", async (event) => {
-      event.stopPropagation();
-      if (!window.confirm("Remove this conversation from the inbox? This cannot be undone.")) return;
-      try {
-        await deleteThread(thread);
-        renderInbox();
-      } catch (err) {
-        setInboxStatus(err?.message || "Could not hide that conversation.", true);
-      }
-    });
-    action.append(openBtn, hideBtn);
+    action.append(openBtn);
 
     row.addEventListener("click", () => openThread(thread));
     row.append(unreadCell, who, sub, when, action);
