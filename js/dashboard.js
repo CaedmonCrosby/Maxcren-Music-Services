@@ -2079,7 +2079,7 @@ async function openAttachment(path, button, shouldDownload = false) {
     });
     if (related && related.category === "mixing" && related.showcase_opted == null) {
       const allow = window.confirm(
-        "Optional: allow Maxcren to use an anonymized before/after clip of this release in public demos? Click OK to allow, Cancel to decline. You can change this later on the request card."
+        "Optional: allow Maxcren to use this release's identified track or excerpt, before/after audio, artwork, and an approved testimonial in our portfolio and testimonial library? Click OK to allow, Cancel to decline. You can withdraw future permission by contacting support."
       );
       try {
         await supabase
