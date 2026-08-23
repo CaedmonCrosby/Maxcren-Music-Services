@@ -208,12 +208,13 @@ function getSubmitShortcutCopy() {
   return isApplePlatform() ? "Press ⌘ + Return to send" : "Press Ctrl + Enter to send";
 }
 
-function setFeedback(element, message, isError = false) {
+function setFeedback(element, message, isError = false, reportContext = null) {
   if (!element) return;
 
   renderFeedbackMessage(element, message, {
     isError,
     source: "Dashboard",
+    reportContext,
   });
   element.style.display = message ? "block" : "none";
   element.classList.toggle("error", Boolean(message && isError));
@@ -1106,6 +1107,7 @@ function renderRequestList(requests) {
 
     meta.append(createdMeta, updatedMeta);
 
+    const finishedPanel = buildFinishedMasterPanel(request);
     const detailGrid = buildRequestDetailGrid(request);
     const notesText = getDisplayRequestDescription(request);
     let notesEl = null;
@@ -1140,6 +1142,7 @@ function renderRequestList(requests) {
     actions.append(historyLink, fileControls);
 
     body.append(topRow, meta);
+    if (finishedPanel) body.appendChild(finishedPanel);
     if (detailGrid) body.appendChild(detailGrid);
     if (benefitPills) body.appendChild(benefitPills);
     if (notesEl) body.appendChild(notesEl);
@@ -1156,10 +1159,6 @@ function renderRequestList(requests) {
       fixBtn.addEventListener("click", () => openCopyrightCorrectionModal(request));
       actions.prepend(fixBtn);
     }
-
-    // Finished masters: full-width panel so download is obvious
-    const finishedPanel = buildFinishedMasterPanel(request);
-    if (finishedPanel) body.appendChild(finishedPanel);
 
     body.appendChild(actions);
 
@@ -2059,7 +2058,7 @@ async function uploadAttachment(file, options = {}) {
   return path;
 }
 
-async function openAttachment(path, button) {
+async function openAttachment(path, button, shouldDownload = false) {
   if (!path) return;
 
   setFeedback(elements.historyFeedback, "");
@@ -2094,11 +2093,42 @@ async function openAttachment(path, button) {
       }
     }
 
-    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60);
+    const fileName = String(path).split("/").pop() || "maxcren-master";
+    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 60, {
+      download: shouldDownload ? fileName : false,
+    });
     if (error) throw error;
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    if (!shouldDownload) {
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    } else {
+      try {
+        const response = await fetch(data.signedUrl);
+        if (!response.ok) throw new Error(`Download failed (${response.status}).`);
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = objectUrl;
+        downloadLink.download = fileName;
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      } catch {
+        const downloadLink = document.createElement("a");
+        downloadLink.href = data.signedUrl;
+        downloadLink.download = fileName;
+        downloadLink.target = "_blank";
+        downloadLink.rel = "noopener noreferrer";
+        downloadLink.click();
+      }
+    }
   } catch (error) {
-    setFeedback(elements.historyFeedback, error.message || "Unable to open attachment.", true);
+    setFeedback(elements.historyFeedback, error.message || "Unable to open attachment.", true, {
+      action: shouldDownload ? "download_finished_master" : "open_attachment",
+      attachment_path: path,
+      download_requested: shouldDownload,
+    });
   } finally {
     if (button) {
       button.disabled = false;
@@ -2650,7 +2680,7 @@ function bindEvents() {
   document.addEventListener("click", (event) => {
     const button = event.target.closest(".request-file-btn");
     if (!button) return;
-    openAttachment(button.dataset.attachmentPath, button);
+    openAttachment(button.dataset.attachmentPath, button, button.dataset.download === "1");
   });
 
   document.addEventListener("click", (event) => {

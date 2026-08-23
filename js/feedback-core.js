@@ -364,6 +364,9 @@
       connection: String(navigator.connection?.effectiveType || ""),
       last_click: String(document.body?.dataset?.lastUiAction || ""),
       click_trail: String(document.body?.dataset?.clickTrail || ""),
+      last_interaction_at: String(document.body?.dataset?.lastInteractionAt || ""),
+      active_element: String(document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName || ""),
+      scroll: `${window.scrollX || 0},${window.scrollY || 0}`,
       path_trail: pathTrail || String(document.body?.dataset?.pathTrail || ""),
       form_step: String(document.querySelector("[data-mixing-step].is-active, .intake-step.is-active, .step-panel.is-active h3, [data-copyright-step].is-active h3")?.textContent || "").trim().slice(0, 160),
       selected_plan: String(document.getElementById("selected-plan-input")?.value || params.get("plan") || ""),
@@ -479,6 +482,7 @@
     clickTrail.push(step);
     while (clickTrail.length > 12) clickTrail.shift();
     document.body.dataset.lastUiAction = label;
+    document.body.dataset.lastInteractionAt = new Date().toISOString();
     document.body.dataset.clickTrail = clickTrail.join(" → ");
   }, true);
 

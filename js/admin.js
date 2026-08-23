@@ -2812,6 +2812,30 @@ function renderRequests(items) {
     const filesCell = document.createElement("td");
     filesCell.appendChild(buildRequestFilesControls(item));
 
+    if (item.showcase_opted === true) {
+      const consent = document.createElement("div");
+      consent.style.cssText = "display:grid;gap:5px;margin-top:8px;padding:8px;border:1px solid rgba(52,211,153,0.38);border-radius:8px;background:rgba(52,211,153,0.08);min-width:150px;";
+      const consentLabel = document.createElement("strong");
+      consentLabel.style.cssText = "font-size:0.76rem;color:#6ee7b7;";
+      consentLabel.textContent = "Client approved showcase";
+      const reviewButton = document.createElement("button");
+      reviewButton.type = "button";
+      reviewButton.className = "text-button";
+      reviewButton.style.cssText = "color:#6ee7b7;text-align:left;padding:0;font-size:0.76rem;";
+      reviewButton.textContent = "Review files for testimonial";
+      reviewButton.addEventListener("click", () => {
+        filesCell.scrollIntoView({ behavior: "smooth", block: "center" });
+        filesCell.style.outline = "2px solid rgba(52,211,153,0.75)";
+        filesCell.style.outlineOffset = "3px";
+        window.setTimeout(() => {
+          filesCell.style.outline = "";
+          filesCell.style.outlineOffset = "";
+        }, 3000);
+      });
+      consent.append(consentLabel, reviewButton);
+      filesCell.appendChild(consent);
+    }
+
     row.append(idCell, userCell, titleCell, categoryCell, statusCell, benefitsCell, filesCell, checkpointCell, notifyCell, createdCell);
 
     requestsBody.appendChild(row);

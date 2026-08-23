@@ -46,7 +46,7 @@ export function buildFinishedMasterPanel(request, options = {}) {
   const hint = document.createElement("p");
   hint.style.cssText = "margin:0 0 0.75rem;font-size:0.84rem;line-height:1.45;color:var(--text-soft,#9aa);";
   hint.textContent = paths.length
-    ? "Tap the button below to download. Files open in a new tab (signed link)."
+    ? "Your finished file is ready. Use the download button below to save it to your device."
     : "This request is completed, but no downloadable master is attached yet. Email support@maxcren.com or reply to your completion email and we’ll sort it out.";
 
   panel.append(heading, hint);
@@ -57,6 +57,7 @@ export function buildFinishedMasterPanel(request, options = {}) {
     paths.forEach((path, index) => {
       const button = createAttachmentButton(path);
       button.textContent = paths.length === 1 ? "Download master" : `Download master ${index + 1}`;
+      button.dataset.download = "1";
       button.classList.add("deliverable-download-btn", "button", "primary");
       button.style.cssText = [
         "display:inline-flex",
