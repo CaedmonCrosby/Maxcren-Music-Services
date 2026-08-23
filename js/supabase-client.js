@@ -32,6 +32,12 @@ function isAccessTokenExpired(token) {
   }
 }
 
+function shouldRefreshSession(session) {
+  const expiresAt = Number(session?.expires_at || 0);
+  if (!Number.isFinite(expiresAt) || expiresAt <= 0) return true;
+  return expiresAt < Math.floor(Date.now() / 1000) + 300;
+}
+
 function getCookieValue(name) {
   const prefix = `${name}=`;
   const cookies = document.cookie ? document.cookie.split(";") : [];
@@ -188,18 +194,20 @@ export async function requireAuth(redirectTo = "/auth") {
     return null;
   }
 
-  // Refresh so every downstream consumer (and the sb-access-token cookie)
-  // works with a non-expired access token.
-  try {
-    const { data } = await supabase.auth.refreshSession({
-      refresh_token: session.refresh_token,
-    });
-    if (data?.session) {
-      session = data.session;
-      syncAccessTokenCookie(session);
+  // Refresh only when the token is close to expiry. Avoid an extra auth
+  // round-trip on every protected page load.
+  if (shouldRefreshSession(session)) {
+    try {
+      const { data } = await supabase.auth.refreshSession({
+        refresh_token: session.refresh_token,
+      });
+      if (data?.session) {
+        session = data.session;
+        syncAccessTokenCookie(session);
+      }
+    } catch (refreshError) {
+      console.warn("Session refresh failed in requireAuth:", refreshError.message);
     }
-  } catch (refreshError) {
-    console.warn("Session refresh failed in requireAuth:", refreshError.message);
   }
 
   return session;
