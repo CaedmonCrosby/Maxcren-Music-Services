@@ -17,8 +17,12 @@ create unique index if not exists mfa_backup_codes_user_code_idx
 -- Only the owning user can read/write their own codes
 alter table public.mfa_backup_codes enable row level security;
 
+grant select, insert, update, delete on table public.mfa_backup_codes to authenticated;
+
+drop policy if exists "Users can manage their own backup codes" on public.mfa_backup_codes;
 create policy "Users can manage their own backup codes"
   on public.mfa_backup_codes
   for all
+  to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);

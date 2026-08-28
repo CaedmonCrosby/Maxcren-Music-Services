@@ -49,6 +49,10 @@ const NON_REPORTABLE_PATTERNS = [
   /confirm your account/i,
   /verify your email/i,
   /verification email/i,
+  /enter the 6-digit code/i,
+  /authenticator code/i,
+  /authenticator app/i,
+  /send a code first/i,
 ];
 
 const REPORTABLE_PATTERNS = [

@@ -15,16 +15,21 @@ const FROM_DIRECTORY = {
 };
 const DEFAULT_FROM = FROM_DIRECTORY["support@maxcren.com"];
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://maxcren.com",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+function corsHeadersFor(request) {
+  const origin = String(request.headers.get("origin") || "");
+  const allow = origin === "https://www.maxcren.com" ? origin : "https://maxcren.com";
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+}
 
+let currentRequest = null;
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeadersFor(currentRequest), "Content-Type": "application/json" },
   });
 }
 
@@ -88,8 +93,9 @@ async function isUserAdmin(admin, userId) {
 }
 
 Deno.serve(async (request) => {
+  currentRequest = request;
   if (request.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: corsHeadersFor(request) });
   }
   if (request.method !== "POST") {
     return json({ ok: false, error: "Method not allowed." }, 405);

@@ -285,25 +285,39 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ ok: true, user: user || magicAttempt.data?.user || null });
     }
 
-    const { data, error } = await admin.auth.admin.generateLink({
+    let data = null;
+    let error = null;
+    const recoveryAttempt = await admin.auth.admin.generateLink({
       type: "recovery",
       email,
       options: {
         redirectTo,
       },
     });
+    data = recoveryAttempt.data;
+    error = recoveryAttempt.error;
+
+    if (error && /535|smtp|mailer|confirmation email|error sending/i.test(String(error.message || ""))) {
+      const magicAttempt = await admin.auth.admin.generateLink({
+        type: "magiclink",
+        email,
+        options: { redirectTo },
+      });
+      data = magicAttempt.data;
+      error = magicAttempt.error;
+    }
 
     if (error) {
       if (isMissingUserError(error)) {
         return jsonResponse({ ok: true });
       }
 
-      return jsonResponse({ error: error.message || "Unable to generate password reset link." }, 500);
+      return jsonResponse({ error: error.message || "Unable to generate password reset link." }, 200);
     }
 
     const actionLink = data?.properties?.action_link;
     if (!actionLink) {
-      return jsonResponse({ error: "Unable to generate password reset link." }, 500);
+      return jsonResponse({ error: "Unable to generate password reset link." }, 200);
     }
 
     await sendEmail(

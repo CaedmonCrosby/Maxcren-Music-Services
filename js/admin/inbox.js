@@ -1,9 +1,10 @@
 /**
  * Admin inbox: list threads, open, reply, compose, archive.
  */
-import { supabase } from "../supabase-client.js";
+import { supabase } from "../supabase-client.js?v=20260828a";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-lock.js";
 import { renderFeedbackMessage } from "../error-reporting.js";
+import { showUndoToast } from "../undo-toast.js";
 
 const SELECT_COLS = "id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at, opened_at, open_count, opened_by, notification_event_id";
 
@@ -59,6 +60,12 @@ function parseEmailList(raw) {
 function invokeErrorMessage(error, data) {
   if (data?.error) return String(data.error);
   const raw = error?.message || "Could not send.";
+  if (/401|unauthorized|jwt/i.test(raw)) {
+    return "Your admin session expired. Refresh the page, then send again.";
+  }
+  if (/failed to fetch|networkerror|cors/i.test(raw)) {
+    return "Could not reach the mail server. Check your connection and try again.";
+  }
   return raw.includes("non-2xx")
     ? "Send failed. Check the addresses and try again, or tap Report error."
     : raw;
@@ -610,10 +617,18 @@ function openThread(thread) {
 
   box.querySelector("#inbox-thread-archive")?.addEventListener("click", async () => {
     const status = box.querySelector("#inbox-thread-status");
+    const wasArchived = Boolean(thread.archived);
     try {
-      await setThreadArchived(thread.threadKey, !thread.archived);
+      await setThreadArchived(thread.threadKey, !wasArchived);
       renderInbox();
       close();
+      showUndoToast({
+        message: wasArchived ? "Moved back to inbox." : "Conversation archived.",
+        onUndo: async () => {
+          await setThreadArchived(thread.threadKey, wasArchived);
+          await loadInbox();
+        },
+      });
     } catch (err) {
       if (status) {
         status.style.color = "#fca5a5";
@@ -624,11 +639,30 @@ function openThread(thread) {
 
   box.querySelector("#inbox-thread-delete")?.addEventListener("click", async () => {
     const status = box.querySelector("#inbox-thread-status");
-    if (!window.confirm("Delete this conversation from the inbox? This cannot be undone.")) return;
+    if (!window.confirm("Delete this conversation from the inbox?")) return;
+    const snapshot = (thread.messages || []).map((row) => ({ ...row }));
     try {
       await deleteThread(thread);
       renderInbox();
       close();
+      showUndoToast({
+        message: "Conversation deleted.",
+        onUndo: async () => {
+          const rows = snapshot
+            .filter((row) => !row._virtual)
+            .map((row) => {
+              const copy = { ...row };
+              delete copy.id;
+              delete copy._virtual;
+              return copy;
+            });
+          if (rows.length) {
+            const { error } = await supabase.from("inbox_messages").insert(rows);
+            if (error) throw error;
+          }
+          await loadInbox();
+        },
+      });
     } catch (err) {
       if (status) {
         status.style.color = "#fca5a5";

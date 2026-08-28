@@ -13,7 +13,7 @@ import {
   signOut,
   supabase,
   upsertProfile,
-} from "./supabase-client.js";
+} from "./supabase-client.js?v=20260828a";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
   getDescriptionFieldValue,
@@ -860,12 +860,18 @@ function openRequestFeedSections({ openActive = true, openMilestones = false } =
   });
 }
 
-function focusFinishedMasterDownload() {
+function focusFinishedMasterDownload(requestId = "") {
   openRequestFeedSections({ openActive: true, openMilestones: true });
-  const withFiles = (state.requests || []).find(
-    (r) => r.status === "completed" && getDeliverablePaths(r).length > 0,
-  );
-  const completedAny = (state.requests || []).find((r) => r.status === "completed");
+  const wantedId = String(requestId || "").trim();
+  const wanted = wantedId
+    ? (state.requests || []).find((r) => String(r.id) === wantedId)
+    : null;
+  const withFiles = wanted && getDeliverablePaths(wanted).length > 0
+    ? wanted
+    : (state.requests || []).find(
+      (r) => r.status === "completed" && getDeliverablePaths(r).length > 0,
+    );
+  const completedAny = wanted || (state.requests || []).find((r) => r.status === "completed");
   const targetId = withFiles
     ? `finished-master-${withFiles.id}`
     : completedAny
@@ -1651,12 +1657,20 @@ function buildDeliveryReviewPanel(request) {
         <button type="button" class="showcase-no-btn" style="font-size:0.8rem;color:var(--text-soft);padding:3px 10px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,0.1);cursor:pointer;">No thanks</button>
       `;
       showcaseRow.querySelector(".showcase-yes-btn")?.addEventListener("click", async () => {
-        await supabase.from("service_requests").update({ showcase_opted: true }).eq("id", request.id);
+        const stamp = new Date().toISOString();
+        await supabase.from("service_requests").update({
+          showcase_opted: true,
+          showcase_opted_at: stamp,
+        }).eq("id", request.id);
         request.showcase_opted = true;
+        request.showcase_opted_at = stamp;
         renderShowcaseState(true);
       });
       showcaseRow.querySelector(".showcase-no-btn")?.addEventListener("click", async () => {
-        await supabase.from("service_requests").update({ showcase_opted: false }).eq("id", request.id);
+        await supabase.from("service_requests").update({
+          showcase_opted: false,
+          showcase_opted_at: new Date().toISOString(),
+        }).eq("id", request.id);
         request.showcase_opted = false;
         renderShowcaseState(false);
       });
@@ -2007,14 +2021,15 @@ async function loadRequests() {
   const wantsCorrection = search.get("correction") === "1"
     || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "correction")
     || /correction|reject/i.test(rawHash);
+  const deepRequestId = String(search.get("request") || search.get("rid") || "").trim();
 
   if (wantsCorrection || (data || []).some((r) => (r.status === "rejected" || r.status === "uncorrectable") && (isCopyrightRequest(r) || r.rejection_reason || r.rejection_date))) {
     const rejected = (data || []).find(
       (r) => r.status === "rejected" || r.status === "uncorrectable",
     );
     window.setTimeout(() => focusCopyrightActionNeeded(rejected), 200);
-  } else if (wantsDownload) {
-    focusFinishedMasterDownload();
+  } else if (wantsDownload || deepRequestId) {
+    focusFinishedMasterDownload(deepRequestId);
   } else if (wantsReview) {
     openRequestFeedSections({ openActive: true, openMilestones: true });
     const firstUnreviewed = (data || []).find(
@@ -2084,7 +2099,10 @@ async function openAttachment(path, button, shouldDownload = false) {
       try {
         await supabase
           .from("service_requests")
-          .update({ showcase_opted: allow, showcase_opted_at: new Date().toISOString() })
+          .update({
+            showcase_opted: allow,
+            showcase_opted_at: new Date().toISOString(),
+          })
           .eq("id", related.id);
         related.showcase_opted = allow;
         related.showcase_opted_at = new Date().toISOString();

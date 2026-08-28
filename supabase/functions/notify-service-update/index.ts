@@ -83,7 +83,7 @@ function formatCategoryLabel(category?: string | null) {
  * Build dashboard links with query BEFORE hash (never `...#section?query` — browsers
  * treat everything after # as the fragment, so ?review=1 never reaches JS).
  */
-function getDashboardUrl(options: { section?: string; query?: Record<string, string> } = {}) {
+function getDashboardUrl(options: { section?: string; query?: Record<string, string>; requestId?: string | number } = {}) {
   const base = `${siteUrl}/dashboard`;
   const params = new URLSearchParams();
   if (options.query) {
@@ -92,6 +92,9 @@ function getDashboardUrl(options: { section?: string; query?: Record<string, str
         params.set(key, String(value));
       }
     });
+  }
+  if (options.requestId != null && String(options.requestId).trim() !== "") {
+    params.set("request", String(options.requestId));
   }
   const query = params.toString();
   const section = String(options.section || "request-feed").replace(/^#/, "");
@@ -204,8 +207,8 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
         </div>
       `;
     case "mixing": {
-      const downloadUrl = getDashboardUrl({ section: "request-feed", query: { download: "1" } });
-      const reviewUrl = getDashboardUrl({ section: "request-feed", query: { review: "1" } });
+      const downloadUrl = dashboardUrl;
+      const reviewUrl = dashboardUrl.replace(/([?&])download=1/, "$1review=1");
       const referralsUrl = `${siteUrl}/account-settings#referrals`;
       return `
         <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
@@ -437,7 +440,7 @@ Deno.serve(async (request: Request) => {
     const profileAllowsEmail = profile?.notify_by_email !== false && profile?.preferred_contact !== "portal";
     const requestAllowsEmail = requestRow.notify_by_email !== false;
     const isProgressUpdate = payload.type === "progress_update" || Boolean(payload.progress_update && !payload.status);
-    const dashboardUrl = getDashboardUrl();
+    const dashboardUrl = getDashboardUrl({ requestId: requestRow.id });
     const statusLabel = formatStatusLabel(payload.status);
     const categoryLabel = formatCategoryLabel(requestRow.category);
 
@@ -520,7 +523,7 @@ Deno.serve(async (request: Request) => {
           heading = "Your service request is now complete!";
           // Mixing emails include a primary Download button; use a download deep-link for file work
           const completedDashboardUrl = FILE_DELIVERY_CATEGORIES.has(requestRow.category)
-            ? getDashboardUrl({ section: "request-feed", query: { download: "1" } })
+            ? getDashboardUrl({ section: "request-feed", query: { download: "1" }, requestId: requestRow.id })
             : dashboardUrl;
           customContent = buildCompletionContent(requestRow.category || "other", completedDashboardUrl);
           statusLine = `<p style="margin:0 0 10px;"><strong>Status:</strong> <span style="color:#10b981;">Completed</span></p>`;

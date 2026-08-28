@@ -2,7 +2,7 @@
  * Same-page sign-in / sign-up so public forms keep filled fields and selected files.
  * Prefer this over navigating to /auth when a guest tries to submit.
  */
-import { getSession, signInWithEmail, signUpWithEmail } from "./supabase-client.js?v=20260822d";
+import { getSession, sessionNeedsSecondFactor, signInWithEmail, signUpWithEmail } from "./supabase-client.js?v=20260828a";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 let modalEl = null;
@@ -244,7 +244,7 @@ function setSuccess(message) {
  */
 export async function ensureSessionWithModal(options = {}) {
   const existing = await getSession();
-  if (existing?.user?.id) return existing;
+  if (existing?.user?.id && !(await sessionNeedsSecondFactor())) return existing;
 
   const root = ensureModal();
   const form = root.querySelector("#auth-gate-form");
@@ -380,6 +380,10 @@ export async function ensureSessionWithModal(options = {}) {
 
         const data = await signInWithEmail({ email, password });
         if (data?.session?.user?.id) {
+          if (await sessionNeedsSecondFactor()) {
+            setError("This account uses two-factor authentication. Open the full sign-in page to continue — your form will be saved.");
+            return;
+          }
           finish(data.session);
           return;
         }

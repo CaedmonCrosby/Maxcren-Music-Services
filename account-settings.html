@@ -1615,19 +1615,31 @@
         <div class="form-grid">
           <div class="field">
             <label for="current-password" data-key="settings.label_current_pw">Current password</label>
-            <input type="password" id="current-password" placeholder="Enter current password" autocomplete="current-password" required aria-describedby="settings-feedback">
+            <input type="password" id="current-password" placeholder="Enter current password" autocomplete="current-password" required aria-describedby="password-update-feedback">
           </div>
 
           <div class="field">
             <label for="change-password" data-key="settings.label_new_pw">New password</label>
-            <input type="password" id="change-password" placeholder="Enter new password" autocomplete="new-password" aria-describedby="settings-feedback">
-            <small class="supporting-text" data-key="settings.new_pw_hint">Leave blank to keep your current password.</small>
+            <input type="password" id="change-password" placeholder="Enter new password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-update-feedback">
+            <small class="supporting-text" data-key="settings.new_pw_hint">At least 8 characters, no more than 72.</small>
+          </div>
+
+          <div class="field">
+            <label for="confirm-change-password" data-key="settings.label_confirm_new_pw">Confirm new password</label>
+            <input type="password" id="confirm-change-password" placeholder="Re-enter new password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-update-feedback">
+          </div>
+
+          <div class="field" id="password-update-mfa-field" style="display:none;">
+            <label for="password-update-mfa" data-key="settings.label_pw_mfa">Authenticator code</label>
+            <input type="text" id="password-update-mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+            <small class="supporting-text" data-key="settings.pw_mfa_hint">Required because this account uses 2FA.</small>
           </div>
 
           <div class="actions">
             <button id="update-password-btn" class="button primary" type="button" data-key="settings.update_pw_btn">Update password</button>
           </div>
         </div>
+        <p id="password-update-feedback" class="feedback" role="status" style="display:none; margin-top:0.75rem;"></p>
 
         <hr class="section-divider">
 
@@ -1649,24 +1661,48 @@
           </div>
 
           <div id="mfa-setup-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:18px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
-            <div class="form-grid">
-              <div class="field">
-                <label data-key="settings.label_scan_qr">Scan QR code</label>
-                <div style="display:inline-flex; align-items:center; justify-content:center; min-height:220px; padding:0.75rem; border-radius:16px; background:#ffffff;">
-                  <img id="mfa-qr-code" alt="Authenticator QR code" style="display:block; width:200px; max-width:100%; height:auto;">
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+              <button type="button" id="mfa-method-qr" class="button ghost" data-mfa-method="qr" data-key="settings.mfa_method_qr">Scan QR code</button>
+              <button type="button" id="mfa-method-key" class="button ghost" data-mfa-method="key" data-key="settings.mfa_method_key">Enter setup key</button>
+            </div>
+
+            <div id="mfa-qr-method">
+              <label data-key="settings.label_scan_qr">Scan QR code</label>
+              <p class="supporting-text" data-key="settings.mfa_qr_hint" style="margin:0.35rem 0 0.75rem;">Open Google Authenticator, Authy, 1Password, or another TOTP app and scan this code.</p>
+              <div style="display:inline-flex; align-items:center; justify-content:center; min-height:220px; padding:0.75rem; border-radius:16px; background:#ffffff;">
+                <img id="mfa-qr-code" alt="Authenticator QR code" style="display:block; width:200px; max-width:100%; height:auto;">
+              </div>
+            </div>
+
+            <div id="mfa-key-method" style="display:none;">
+              <p class="supporting-text" data-key="settings.mfa_key_intro" style="margin:0 0 0.9rem;">In your authenticator app choose “Enter a setup key” (or “Add account manually”), then use these values:</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="mfa-account-name" data-key="settings.label_mfa_account">Account</label>
+                  <input id="mfa-account-name" type="text" readonly>
+                </div>
+                <div class="field">
+                  <label for="mfa-secret" data-key="settings.label_mfa_secret">Secret key</label>
+                  <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <input id="mfa-secret" type="text" readonly style="flex:1;">
+                    <button type="button" id="copy-mfa-secret-btn" class="button ghost" data-key="settings.copy_mfa_secret_btn">Copy</button>
+                  </div>
+                  <small class="supporting-text" data-key="settings.mfa_secret_hint">Type: time-based (TOTP) · 6 digits · 30-second interval.</small>
+                </div>
+                <div class="field">
+                  <label for="mfa-setup-uri" data-key="settings.label_mfa_uri">Setup link</label>
+                  <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <input id="mfa-setup-uri" type="text" readonly style="flex:1;">
+                    <button type="button" id="copy-mfa-uri-btn" class="button ghost" data-key="settings.copy_mfa_uri_btn">Copy</button>
+                  </div>
+                  <small class="supporting-text" data-key="settings.mfa_uri_hint">Some apps (1Password, Bitwarden) can add the account from this link instead of the key.</small>
                 </div>
               </div>
+            </div>
 
-              <div class="field">
-                <label for="mfa-secret" data-key="settings.label_mfa_secret">Manual setup code</label>
-                <input id="mfa-secret" type="text" readonly style="opacity: 0.75;">
-                <small class="supporting-text" data-key="settings.mfa_secret_hint">If your authenticator app cannot scan the QR code, copy this secret manually.</small>
-              </div>
-
-              <div class="field">
-                <label for="mfa-enroll-code" data-key="settings.label_mfa_verify">Verification code</label>
-                <input type="text" id="mfa-enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the current 6-digit code">
-              </div>
+            <div class="field" style="margin-top:1rem;">
+              <label for="mfa-enroll-code" data-key="settings.label_mfa_verify">Verification code</label>
+              <input type="text" id="mfa-enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the current 6-digit code">
             </div>
 
             <div class="actions">
@@ -1681,6 +1717,33 @@
           </div>
 
           <p id="mfa-feedback" class="feedback" role="status" style="display:none;"></p>
+        </div>
+
+        <hr class="section-divider">
+
+        <div>
+          <h3 style="margin:0; font-size:1rem;" data-key="settings.email_mfa_h3">Email verification 2FA</h3>
+          <p class="supporting-text" style="margin-top:0.35rem;" data-key="settings.email_mfa_p">Optional. When you sign in, we email a 6-digit code to this account. You can use this instead of an authenticator app.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="email-mfa-status" data-key="settings.label_email_mfa_status">Email 2FA status</label>
+              <input id="email-mfa-status" type="text" value="Checking..." readonly style="opacity: 0.75;">
+            </div>
+            <div class="field">
+              <label for="email-mfa-code" data-key="settings.label_email_mfa_code">Email code</label>
+              <input type="text" id="email-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code from email">
+              <small class="supporting-text" data-key="settings.email_mfa_code_hint">Required to turn email 2FA on or off.</small>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:1rem;">
+            <button id="enable-email-mfa-btn" class="button ghost" type="button" data-key="settings.enable_email_mfa_btn">Send code and enable</button>
+            <button id="disable-email-mfa-btn" class="button ghost" type="button" data-key="settings.disable_email_mfa_btn">Send code and disable</button>
+            <button id="verify-email-mfa-btn" class="button primary" type="button" data-key="settings.verify_email_mfa_btn">Verify email code</button>
+          </div>
+
+          <p id="email-mfa-feedback" class="feedback" role="status" style="display:none;"></p>
         </div>
 
         <hr class="section-divider">
@@ -1786,7 +1849,7 @@
   <script data-cfasync="false" src="js/feedback-core.js"></script>
   <script data-cfasync="false" src="js/page-translations/account-settings.js"></script>
   <script data-cfasync="false" src="js/translations.js"></script>
-  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20260822g"></script>
+  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20260828a"></script>
   <script data-cfasync="false" src="js/checkbox-escape.js"></script>
 </body>
 </html>

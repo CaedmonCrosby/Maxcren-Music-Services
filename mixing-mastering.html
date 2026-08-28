@@ -2133,7 +2133,7 @@
         <article class="deliverable-card">
           <i class="fas fa-headphones"></i>
           <h3>Revision rounds</h3>
-          <p>1 revision round on standard single-song orders; Pro includes 3 rounds. Bundle notes each round for fastest turnaround. No pressure to accept a version that still feels off.</p>
+          <p>1 revision round on standard single-song orders; Pro includes 3 rounds. If we missed a written brief note, we recut that at no extra charge. Taste changes outside the brief use the included round — not a “don’t like it, don’t pay” model.</p>
         </article>
         <article class="deliverable-card">
           <i class="fas fa-list-check"></i>
@@ -2376,6 +2376,15 @@
           <input type="file" id="mm-track" name="track" required accept=".wav,.mp3,.aiff,.aif,.flac" style="width:100%;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#c4c4c4;font-size:0.88rem;box-sizing:border-box;">
         </div>
         <button type="submit" id="mm-submit" style="width:100%;padding:0.9rem;background:linear-gradient(90deg,#ff2d55,#ff5577);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 8px 24px rgba(255,45,85,0.25);">Get my 30s master preview — $0.00</button>
+        <div id="mm-progress" hidden style="display:none;margin-top:1.1rem;align-items:center;gap:0.9rem;">
+          <div id="mm-progress-ring" aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:conic-gradient(#00ff9d 0deg, rgba(255,255,255,0.08) 0deg);display:grid;place-items:center;flex:0 0 52px;">
+            <span style="width:40px;height:40px;border-radius:50%;background:#121212;display:grid;place-items:center;font-size:0.72rem;font-weight:700;color:#e8edf2;" id="mm-progress-pct">0%</span>
+          </div>
+          <div style="min-width:0;">
+            <p id="mm-progress-label" style="margin:0;font-size:0.88rem;color:#e8edf2;font-weight:600;">Uploading</p>
+            <p id="mm-progress-file" style="margin:0.2rem 0 0;font-size:0.75rem;color:#a5a5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></p>
+          </div>
+        </div>
         <p id="mm-msg" style="display:none;margin-top:0.85rem;text-align:center;font-size:0.88rem;"></p>
         <p style="margin-top:0.7rem;font-size:0.75rem;color:#a5a5a5;text-align:center;">Delivered to your inbox within 1–2 business days. Or scroll down to book the full service.</p>
       </form>
@@ -2411,21 +2420,49 @@
       }
       btn.disabled = true; btn.textContent = 'Uploading…';
       msg.style.display = 'none';
+      var progress = document.getElementById('mm-progress');
+      var ring = document.getElementById('mm-progress-ring');
+      var pctEl = document.getElementById('mm-progress-pct');
+      var labelEl = document.getElementById('mm-progress-label');
+      var fileEl = document.getElementById('mm-progress-file');
+      function setProgress(pct, label) {
+        var n = Math.max(0, Math.min(100, Math.round(pct)));
+        if (progress) { progress.hidden = false; progress.style.display = 'flex'; }
+        if (ring) ring.style.background = 'conic-gradient(#00ff9d ' + (n * 3.6) + 'deg, rgba(255,255,255,0.08) 0deg)';
+        if (pctEl) pctEl.textContent = n + '%';
+        if (labelEl) labelEl.textContent = label || 'Uploading';
+        if (fileEl) fileEl.textContent = file.name || '';
+      }
+      setProgress(1, 'Starting upload');
       try {
         var sbUrl = (window.__SUPABASE_CONFIG__?.url || window.SUPABASE_URL || '').replace(/\/$/, '');
         var anonKey = window.__SUPABASE_CONFIG__?.anonKey || window.SUPABASE_ANON_KEY || '';
         var ext = file.name.split('.').pop() || 'wav';
         var trackPath = 'tracks/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
-        var upRes = await fetch(sbUrl + '/storage/v1/object/preview-tracks/' + trackPath, {
-          method: 'POST', headers: { apikey: anonKey, Authorization: 'Bearer ' + anonKey }, body: file,
+        await new Promise(function(resolve, reject) {
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', sbUrl + '/storage/v1/object/preview-tracks/' + trackPath);
+          xhr.setRequestHeader('apikey', anonKey);
+          xhr.setRequestHeader('Authorization', 'Bearer ' + anonKey);
+          xhr.upload.onprogress = function(ev) {
+            if (ev.lengthComputable) setProgress((ev.loaded / ev.total) * 90, 'Uploading your track');
+          };
+          xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              resolve();
+              return;
+            }
+            var ud = {};
+            try { ud = JSON.parse(xhr.responseText || '{}'); } catch (ignore) {}
+            var detail = ud.error || ud.message || ud.statusCode || ('HTTP ' + xhr.status);
+            reject(new Error(String(detail).indexOf('Bucket') >= 0
+              ? 'Upload storage is not ready (bucket missing). Please email hello@maxcren.com with your track.'
+              : ('Upload failed: ' + detail)));
+          };
+          xhr.onerror = function() { reject(new Error('Upload failed. Check your connection and try again.')); };
+          xhr.send(file);
         });
-        if (!upRes.ok) {
-          var ud = await upRes.json().catch(function(){ return {}; });
-          var detail = ud?.error || ud?.message || ud?.statusCode || ('HTTP ' + upRes.status);
-          throw new Error(String(detail).indexOf('Bucket') >= 0
-            ? 'Upload storage is not ready (bucket missing). Please email hello@maxcren.com with your track.'
-            : ('Upload failed: ' + detail));
-        }
+        setProgress(96, 'Saving your request');
         btn.textContent = 'Submitting…';
         var res = await fetch(sbUrl + '/functions/v1/submit-preview-request', {
           method: 'POST',
@@ -2434,6 +2471,8 @@
         });
         var data = await res.json().catch(function(){ return { ok: false, error: 'Server error' }; });
         if (!data.ok) throw new Error(data.error || 'Submission failed');
+        setProgress(100, 'Submitted');
+        if (progress) { progress.hidden = true; progress.style.display = 'none'; }
         var first = name.split(/\s+/)[0].replace(/[<>&]/g, '');
         msg.style.color = '#00ff9d'; msg.style.display = 'block';
         msg.innerHTML = '✓ Got it, ' + first + '! Check your inbox — your preview will arrive within 1–2 business days.'
@@ -2446,6 +2485,7 @@
           + '</div></div>';
         form.style.display = 'none';
       } catch(err) {
+        if (progress) { progress.hidden = true; progress.style.display = 'none'; }
         btn.disabled = false; btn.textContent = 'Get my 30s master preview — $0.00';
         msg.style.color = '#f87171'; msg.style.display = 'block';
         msg.textContent = err.message || 'Something went wrong. Try again or email hello@maxcren.com.';
@@ -2827,6 +2867,7 @@
 <script data-cfasync="false" src="js/page-interactions.js"></script>
 <script data-cfasync="false" src="js/page-translations/mixing-mastering.js"></script>
   <script data-cfasync="false" src="js/public-language.js"></script>
+  <script data-cfasync="false" src="js/site-chrome.js?v=20260828a"></script>
   <script data-cfasync="false" src="js/public-nav.js"></script>
 <script data-cfasync="false" src="js/file-validator.js"></script>
 <script data-cfasync="false" src="env.js"></script>
@@ -2838,7 +2879,7 @@
 <script data-cfasync="false" src="js/i18n-core.js"></script>
 <script data-cfasync="false" src="js/translations.js"></script>
 <script data-cfasync="false" src="js/mobile-optimizations.js"></script>
-<script data-cfasync="false" type="module" src="js/mixing-mastering-page.js"></script>
+<script data-cfasync="false" type="module" src="js/mixing-mastering-page.js?v=20260828a"></script>
 <script data-cfasync="false" src="/js/account-menu.js"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js"></script>
 <script data-cfasync="false" type="module" src="js/footer-newsletter.js"></script>

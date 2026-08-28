@@ -1,4 +1,4 @@
-import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js";
+import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20260828a";
 import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
@@ -12,7 +12,7 @@ import {
   applyAccountTheme,
   resetAccountThemeToDefault,
 } from "./account-theme.js";
-import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260822f";
+import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260828a";
 
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;
@@ -2822,7 +2822,7 @@ function renderRequests(items) {
       reviewButton.type = "button";
       reviewButton.className = "text-button";
       reviewButton.style.cssText = "color:#6ee7b7;text-align:left;padding:0;font-size:0.76rem;";
-      reviewButton.textContent = "Review files for testimonial";
+      reviewButton.textContent = "Review files for testimonial library";
       reviewButton.addEventListener("click", () => {
         filesCell.scrollIntoView({ behavior: "smooth", block: "center" });
         filesCell.style.outline = "2px solid rgba(52,211,153,0.75)";
@@ -2832,7 +2832,29 @@ function renderRequests(items) {
           filesCell.style.outlineOffset = "";
         }, 3000);
       });
-      consent.append(consentLabel, reviewButton);
+      const libraryRow = document.createElement("div");
+      libraryRow.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;";
+      const status = String(item.showcase_library_status || "pending");
+      const markBtn = document.createElement("button");
+      markBtn.type = "button";
+      markBtn.className = "text-button";
+      markBtn.textContent = status === "added" ? "In library" : "Mark added to library";
+      markBtn.disabled = status === "added";
+      markBtn.addEventListener("click", async () => {
+        const { error } = await supabase.from("service_requests")
+          .update({ showcase_library_status: "added" })
+          .eq("id", item.id);
+        if (error) {
+          setFeedback(error.message || "Could not update library status.", { isError: true });
+          return;
+        }
+        item.showcase_library_status = "added";
+        markBtn.textContent = "In library";
+        markBtn.disabled = true;
+        setFeedback("Marked for the testimonial library.", { isError: false });
+      });
+      libraryRow.appendChild(markBtn);
+      consent.append(consentLabel, reviewButton, libraryRow);
       filesCell.appendChild(consent);
     }
 
@@ -3226,7 +3248,7 @@ async function fetchAdminRequests() {
   const fallbackResult = await withTimeout(
     supabase
       .from("service_requests")
-      .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents, preview_path, showcase_opted, attachment_paths, deliverable_paths")
+      .select("id, user_id, title, category, description, status, notify_by_email, current_checkpoint, created_at, rejection_reason, rejection_date, payment_intent_id, payment_amount_cents, preview_path, showcase_opted, showcase_library_status, attachment_paths, deliverable_paths")
       .not("status", "in", showFinishedRequests ? "()" : "(completed,cancelled)")
       .order("created_at", { ascending: false })
       .limit(150),

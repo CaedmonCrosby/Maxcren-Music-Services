@@ -116,7 +116,8 @@ Deno.serve(async (request) => {
             <img src="${siteUrl}/og-image-rect.png" alt="Maxcren" style="width:100%;border-radius:10px;margin-bottom:20px;">
             <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">We got it, ${firstName}!</h1>
             <p style="color:#94a3b8;line-height:1.6;margin-bottom:16px;">Your track is in the queue at a real studio — not a black hole. We'll mix/master a 30-second preview and send it over, usually within 1–2 business days. (Thirty seconds of proof, not a free full master.)</p>
-            <p style="color:#94a3b8;line-height:1.6;margin-bottom:20px;">When it's ready, use this link to listen:<br><a href="${previewLink}" style="color:#ff2d55;">${previewLink}</a></p>
+            <p style="color:#94a3b8;line-height:1.6;margin-bottom:20px;">When it's ready, use this link to listen — no account required:<br><a href="${previewLink}" style="color:#ff2d55;">${previewLink}</a></p>
+            <p style="margin:0 0 18px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#cbd5e1;line-height:1.55;">Want paid deliveries in one place later? Optionally <a href="${siteUrl}/auth?mode=signup" style="color:#fff;">create a free dashboard account</a> with this same email. Listening to this preview does not require that.</p>
             <p style="font-size:0.82rem;color:#64748b;">Questions? Reply to this email or contact hello@maxcren.com.</p>
           </div>`,
         }),

@@ -93,7 +93,7 @@ async function invokeCustomPasswordReset(email, redirectUrl) {
   });
 
   if (error) {
-    throw error;
+    throw new Error(data?.error || await getEdgeFunctionErrorMessage(error, error.message || "Unable to send the password reset email."));
   }
 
   if (data?.error) {
@@ -208,6 +208,25 @@ export async function requireAuth(redirectTo = "/auth") {
     } catch (refreshError) {
       console.warn("Session refresh failed in requireAuth:", refreshError.message);
     }
+  }
+
+  try {
+    if (await sessionNeedsSecondFactor()) {
+      const pathname = window.location.pathname || "/dashboard";
+      let normalizedPath = pathname === "/"
+        ? "/"
+        : pathname.replace(/\/+$/, "").replace(/\.html$/i, "");
+      if (!normalizedPath || normalizedPath === "/index") {
+        normalizedPath = "/";
+      }
+      const next = encodeURIComponent(
+        `${normalizedPath}${window.location.search || ""}${window.location.hash || ""}`
+      );
+      window.location.replace(`${redirectTo}?next=${next}`);
+      return null;
+    }
+  } catch (mfaGateError) {
+    console.warn("Second-factor check failed in requireAuth:", mfaGateError.message);
   }
 
   return session;
@@ -758,19 +777,80 @@ export async function resetPasswordForEmail(email) {
   }
 
   const redirectUrl = getAuthRedirectUrl();
-
   try {
     await invokeCustomPasswordReset(normalizedEmail, redirectUrl);
     return true;
   } catch (error) {
-    if (!shouldFallbackToSupabaseAuthReset(error)) {
-      throw error;
+    throw new Error(
+      await getEdgeFunctionErrorMessage(error, error?.message || "Unable to send the password reset email.")
+    );
+  }
+}
+
+export async function invokeEmailMfa(body = {}) {
+  const { data, error } = await supabase.functions.invoke("email-mfa", { body });
+  if (error) {
+    const raw = String(error.message || "");
+    if (/failed to fetch|networkerror|cors/i.test(raw)) {
+      throw new Error("Could not reach email verification. Refresh and try again.");
+    }
+    throw new Error(
+      data?.error || await getEdgeFunctionErrorMessage(error, error.message || "Email verification failed.")
+    );
+  }
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+  return data || { ok: true };
+}
+
+export async function getEmailMfaStatus() {
+  try {
+    const data = await invokeEmailMfa({ action: "status" });
+    return {
+      enabled: Boolean(data?.enabled),
+      approved: Boolean(data?.approved),
+    };
+  } catch {
+    return { enabled: false, approved: false };
+  }
+}
+
+export async function sendEmailMfaCode(purpose = "login") {
+  return invokeEmailMfa({ action: "send", purpose });
+}
+
+export async function verifyEmailMfaCode(code, purpose = "login") {
+  return invokeEmailMfa({ action: "verify", purpose, code });
+}
+
+export async function sessionNeedsSecondFactor() {
+  try {
+    const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2") {
+      return true;
+    }
+  } catch {
+    // Ignore AAL lookup failures and still check email MFA.
+  }
+
+  try {
+    const { data: ok, error } = await supabase.rpc("email_mfa_session_ok");
+    if (!error && ok === false) {
+      return true;
+    }
+    if (error) {
+      const status = await getEmailMfaStatus();
+      if (status.enabled && !status.approved) return true;
+    }
+  } catch {
+    try {
+      const status = await getEmailMfaStatus();
+      if (status.enabled && !status.approved) return true;
+    } catch {
+      // Ignore email MFA lookup failures.
     }
   }
 
-  const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-    redirectTo: redirectUrl,
-  });
-  if (error) throw error;
-  return true;
+  return false;
 }

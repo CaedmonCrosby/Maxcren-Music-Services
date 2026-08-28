@@ -277,21 +277,14 @@
   </style>
 </head>
 <body>
-  <nav>
-    <a href="/" class="logo">Maxcren Music Services</a>
-    <div class="nav-links">
-      <a href="/jobs">All jobs</a>
-      <a href="/mixing-mastering">Services</a>
-      <a href="/about">About</a>
-    </div>
-  </nav>
+  <nav id="nav" role="navigation"></nav>
 
   <main class="page" id="job-content" aria-live="polite"></main>
 
-  <footer class="portal-footer">
-    <p>© 2026 Maxcren Music Services. All rights reserved.</p>
-  </footer>
+  <footer class="support-footer"></footer>
 
+  <script data-cfasync="false" src="js/site-chrome.js?v=20260828a"></script>
+  <script data-cfasync="false" src="js/public-nav.js"></script>
   <script data-cfasync="false">
     const SITE_URL = "https://maxcren.com";
     const JOBS = {
@@ -669,6 +662,9 @@
     }
   </script>
   <script data-cfasync="false" src="js/translations.js"></script>
+  <script data-cfasync="false" type="module" src="js/footer-newsletter.js"></script>
+  <script data-cfasync="false" src="js/footer-feedback.js"></script>
+  <script data-cfasync="false" type="module" src="/js/nav-auth.js"></script>
 
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿import { initPublicRequestSubmission } from "./public-request-submit.js";
+﻿import { initPublicRequestSubmission } from "./public-request-submit.js?v=20260828a";
 import { getSession, supabase } from "./supabase-client.js";
 
 const COPYRIGHT_PLAN_PRICES = {

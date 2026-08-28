@@ -1,6 +1,6 @@
 import { formatLocalDateTime } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { requireAuth, supabase } from "./supabase-client.js";
+import { requireAuth, supabase } from "./supabase-client.js?v=20260828a";
 
 const refs = {
   pageHeading: document.getElementById("payment-page-heading"),

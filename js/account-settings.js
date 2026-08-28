@@ -9,8 +9,11 @@ import {
   getProfile,
   getNewsletterSubscription,
   setNewsletterSubscription,
-  upsertProfile
-} from "./supabase-client.js?v=20260822g";
+  upsertProfile,
+  getEmailMfaStatus,
+  sendEmailMfaCode,
+  verifyEmailMfaCode,
+} from "./supabase-client.js?v=20260828a";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
@@ -55,7 +58,11 @@ const updatePreferencesBtn = document.getElementById("update-preferences-btn");
 const communicationsFeedback = document.getElementById("communications-feedback");
 const currentPasswordInput = document.getElementById("current-password");
 const changePasswordInput = document.getElementById("change-password");
+const confirmChangePasswordInput = document.getElementById("confirm-change-password");
+const passwordUpdateMfaField = document.getElementById("password-update-mfa-field");
+const passwordUpdateMfaInput = document.getElementById("password-update-mfa");
 const updatePasswordBtn = document.getElementById("update-password-btn");
+const passwordUpdateFeedback = document.getElementById("password-update-feedback");
 const exportDataBtn = document.getElementById("export-data-btn");
 const settingsFeedback = document.getElementById("settings-feedback");
 const subscriptionFeedback = document.getElementById("subscription-feedback");
@@ -1378,55 +1385,133 @@ function hideModal() {
   setFeedback(deleteFeedback, "", "");
 }
 
+function passwordUpdateMessage(message, type) {
+  const el = passwordUpdateFeedback || settingsFeedback;
+  setFeedback(el, message, type);
+  el?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+}
+
+async function confirmPasswordChangeMfa(totpCode) {
+  const { data: factorData, error: listError } = await supabase.auth.mfa.listFactors();
+  if (listError) throw listError;
+  const totp = (factorData?.totp || []).find(
+    (factor) => String(factor?.status || "").toLowerCase() === "verified"
+  );
+  if (!totp) return;
+
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aalData?.currentLevel === "aal2") return;
+
+  if (passwordUpdateMfaField) passwordUpdateMfaField.style.display = "";
+  const code = String(totpCode || passwordUpdateMfaInput?.value || "").trim();
+  if (!code) {
+    const err = new Error("Enter the 6-digit code from your authenticator app to confirm this change.");
+    err.needsMfa = true;
+    throw err;
+  }
+
+  const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+    factorId: totp.id,
+  });
+  if (challengeError) throw challengeError;
+
+  const { error: verifyError } = await supabase.auth.mfa.verify({
+    factorId: totp.id,
+    challengeId: challengeData.id,
+    code,
+  });
+  if (verifyError) throw new Error("Incorrect authenticator code.");
+}
+
 async function handlePasswordUpdate() {
-  const currentPassword = currentPasswordInput.value;
-  const newPassword = changePasswordInput.value.trim();
+  const currentPassword = String(currentPasswordInput?.value || "");
+  const newPassword = String(changePasswordInput?.value || "");
+  const confirmPassword = String(confirmChangePasswordInput?.value || "");
+  const totpCode = String(passwordUpdateMfaInput?.value || "").trim();
+
+  if (passwordUpdateMfaField && passwordUpdateMfaField.style.display !== "none" && !totpCode) {
+    passwordUpdateMessage("Enter the 6-digit code from your authenticator app.", "error");
+    passwordUpdateMfaInput?.focus();
+    return;
+  }
 
   if (!currentPassword) {
-    setFeedback(settingsFeedback, "Please enter your current password.", "error");
+    passwordUpdateMessage("Enter your current password.", "error");
+    currentPasswordInput?.focus();
     return;
   }
 
   if (!newPassword) {
-    setFeedback(settingsFeedback, "Please enter a new password.", "error");
+    passwordUpdateMessage("Enter a new password.", "error");
+    changePasswordInput?.focus();
     return;
   }
 
-  if (newPassword.length < 12) {
-    setFeedback(settingsFeedback, "New password must be at least 12 characters.", "error");
+  if (newPassword.length < 8) {
+    passwordUpdateMessage("New password must be at least 8 characters.", "error");
+    changePasswordInput?.focus();
     return;
   }
 
-  if (!/[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword)) {
-    setFeedback(settingsFeedback, "New password must include at least one number or symbol.", "error");
+  if (newPassword.length > 72) {
+    passwordUpdateMessage("New password cannot be longer than 72 characters.", "error");
+    changePasswordInput?.focus();
+    return;
+  }
+
+  if (confirmPassword !== newPassword) {
+    passwordUpdateMessage("New password and confirmation do not match.", "error");
+    confirmChangePasswordInput?.focus();
+    return;
+  }
+
+  if (newPassword === currentPassword) {
+    passwordUpdateMessage("Choose a new password that is different from the current one.", "error");
+    changePasswordInput?.focus();
     return;
   }
 
   try {
-    updatePasswordBtn.disabled = true;
-    updatePasswordBtn.textContent = "Verifying...";
-
-    // First, verify the current password by attempting to sign in
-    const { error: signInError } = await signInWithEmail({ 
-      email: currentUserEmail, 
-      password: currentPassword 
-    });
-    
-    if (signInError) {
-      setFeedback(settingsFeedback, "Current password is incorrect.", "error");
-      return;
+    if (updatePasswordBtn) {
+      updatePasswordBtn.disabled = true;
+      updatePasswordBtn.textContent = "Verifying...";
     }
 
-    updatePasswordBtn.textContent = "Updating...";
+    try {
+      await signInWithEmail({
+        email: currentUserEmail,
+        password: currentPassword,
+      });
+    } catch (signInError) {
+      const msg = String(signInError?.message || "").toLowerCase();
+      if (/mfa|aal|factor|challenge/i.test(msg)) {
+        await confirmPasswordChangeMfa(totpCode);
+      } else {
+        throw new Error("Current password is incorrect.");
+      }
+    }
+
+    await confirmPasswordChangeMfa(totpCode);
+
+    if (updatePasswordBtn) updatePasswordBtn.textContent = "Updating...";
     await updateUserPassword(newPassword);
-    setFeedback(settingsFeedback, "Password updated successfully.", "success");
-    currentPasswordInput.value = "";
-    changePasswordInput.value = "";
+    passwordUpdateMessage("Password updated.", "success");
+    if (currentPasswordInput) currentPasswordInput.value = "";
+    if (changePasswordInput) changePasswordInput.value = "";
+    if (confirmChangePasswordInput) confirmChangePasswordInput.value = "";
+    if (passwordUpdateMfaInput) passwordUpdateMfaInput.value = "";
+    if (passwordUpdateMfaField) passwordUpdateMfaField.style.display = "none";
   } catch (error) {
-    setFeedback(settingsFeedback, error.message || "Failed to update password.", "error");
+    if (error?.needsMfa && passwordUpdateMfaField) {
+      passwordUpdateMfaField.style.display = "";
+      passwordUpdateMfaInput?.focus();
+    }
+    passwordUpdateMessage(error.message || "Could not update the password. Try again.", "error");
   } finally {
-    updatePasswordBtn.disabled = false;
-    updatePasswordBtn.textContent = "Update password";
+    if (updatePasswordBtn) {
+      updatePasswordBtn.disabled = false;
+      updatePasswordBtn.textContent = "Update password";
+    }
   }
 }
 
@@ -1530,6 +1615,7 @@ async function loadMfaStatus(userId) {
     if (mfaStatus) mfaStatus.value = verified ? "Enabled" : "Not enabled";
     if (startBtn) startBtn.style.display = verified ? "none" : "";
     if (disableBtn) disableBtn.style.display = verified ? "" : "none";
+    if (passwordUpdateMfaField) passwordUpdateMfaField.style.display = verified ? "" : "none";
     if (generateCodesBtn) generateCodesBtn.disabled = !verified;
     if (generateCodesBtn && !verified) {
       generateCodesBtn.title = "Enable 2FA first to generate backup codes.";
@@ -1537,6 +1623,35 @@ async function loadMfaStatus(userId) {
   } catch {
     if (mfaStatus) mfaStatus.value = "Unable to check";
   }
+}
+
+function setMfaSetupMethod(method) {
+  const useKey = method === "key";
+  const qrPanel = document.getElementById("mfa-qr-method");
+  const keyPanel = document.getElementById("mfa-key-method");
+  const qrBtn = document.getElementById("mfa-method-qr");
+  const keyBtn = document.getElementById("mfa-method-key");
+  if (qrPanel) qrPanel.style.display = useKey ? "none" : "";
+  if (keyPanel) keyPanel.style.display = useKey ? "" : "none";
+  if (qrBtn) qrBtn.classList.toggle("primary", !useKey);
+  if (keyBtn) keyBtn.classList.toggle("primary", useKey);
+}
+
+async function copyFieldValue(inputId, button) {
+  const value = String(document.getElementById(inputId)?.value || "").trim();
+  if (!value) return;
+  const original = button?.textContent;
+  try {
+    await navigator.clipboard.writeText(value);
+    if (button) button.textContent = "Copied";
+  } catch {
+    const field = document.getElementById(inputId);
+    field?.select?.();
+    if (button) button.textContent = "Select and copy";
+  }
+  window.setTimeout(() => {
+    if (button && original) button.textContent = original;
+  }, 1600);
 }
 
 async function startMfaEnrollment() {
@@ -1550,11 +1665,65 @@ async function startMfaEnrollment() {
     if (startBtn) { startBtn.disabled = true; startBtn.textContent = "Setting up…"; }
     setFeedback(mfaFeedback, "", "");
 
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp" });
+    const { data: existingFactors } = await supabase.auth.mfa.listFactors();
+    const verified = (existingFactors?.totp || []).filter(
+      (factor) => String(factor?.status || "").toLowerCase() === "verified"
+    );
+    if (verified.length) {
+      await loadMfaStatus(currentUserId);
+      setFeedback(mfaFeedback, "Authenticator 2FA is already enabled on this account.", "success");
+      if (startBtn) { startBtn.disabled = false; startBtn.textContent = "Set up authenticator app"; }
+      return;
+    }
+
+    const seen = new Set();
+    const candidates = [...(existingFactors?.all || []), ...(existingFactors?.totp || [])];
+    for (const factor of candidates) {
+      if (!factor?.id || seen.has(factor.id)) continue;
+      seen.add(factor.id);
+      const status = String(factor?.status || "").toLowerCase();
+      const friendly = String(factor?.friendly_name || factor?.friendlyName || "").trim();
+      if (status !== "verified" || !friendly) {
+        await supabase.auth.mfa.unenroll({ factorId: factor.id }).catch(() => {});
+      }
+    }
+
+    const friendlyName = `Maxcren-${Date.now().toString(36)}`;
+    let data = null;
+    let error = null;
+    ({ data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      issuer: "Maxcren Music Services",
+      friendlyName,
+    }));
+    if (error && /friendly name/i.test(String(error.message || ""))) {
+      ({ data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        issuer: "Maxcren Music Services",
+        friendlyName: `Authenticator ${crypto.randomUUID().slice(0, 8)}`,
+      }));
+    }
     if (error) throw error;
 
-    if (mfaQrCode) mfaQrCode.src = data.totp.qr_code;
-    if (mfaSecret) mfaSecret.value = data.totp.secret;
+    const qr = String(data?.totp?.qr_code || "");
+    if (mfaQrCode) {
+      if (qr.includes("<svg") && !qr.startsWith("data:")) {
+        mfaQrCode.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`;
+      } else {
+        mfaQrCode.src = qr;
+      }
+    }
+    const secret = String(data?.totp?.secret || "").replace(/\s/g, "");
+    const uri = String(data?.totp?.uri || "").trim()
+      || (secret
+        ? `otpauth://totp/${encodeURIComponent("Maxcren Music Services")}:${encodeURIComponent(currentUserEmail || "Maxcren")}?secret=${encodeURIComponent(secret)}&issuer=${encodeURIComponent("Maxcren Music Services")}&digits=6&period=30`
+        : "");
+    if (mfaSecret) mfaSecret.value = secret;
+    const mfaUri = document.getElementById("mfa-setup-uri");
+    if (mfaUri) mfaUri.value = uri;
+    const mfaAccount = document.getElementById("mfa-account-name");
+    if (mfaAccount) mfaAccount.value = currentUserEmail || "Maxcren Music Services";
+    setMfaSetupMethod("qr");
 
     // Store factor ID for verification step
     document.getElementById("mfa-setup-panel")?.setAttribute("data-factor-id", data.id);
@@ -1562,7 +1731,14 @@ async function startMfaEnrollment() {
     if (mfaSetupPanel) mfaSetupPanel.style.display = "block";
     document.getElementById("mfa-enroll-code")?.focus();
   } catch (error) {
-    setFeedback(mfaFeedback, error.message || "Unable to start 2FA setup.", "error");
+    const msg = String(error.message || "");
+    setFeedback(
+      mfaFeedback,
+      /mfa is not enabled|not enabled for this project|feature not enabled/i.test(msg)
+        ? "Authenticator 2FA is turned off in Supabase Auth. Enable TOTP under Authentication → Multi-Factor, then try again."
+        : (msg || "Unable to start 2FA setup."),
+      "error"
+    );
     if (startBtn) { startBtn.disabled = false; startBtn.textContent = "Set up authenticator app"; }
   }
 }
@@ -1598,11 +1774,18 @@ async function verifyMfaEnrollment(userId) {
     });
     if (verifyError) throw verifyError;
 
-    // 2FA is now enabled — generate first set of backup codes automatically
-    await generateAndShowBackupCodes(userId, mfaFeedback, true);
-
     if (mfaSetupPanel) mfaSetupPanel.style.display = "none";
     await loadMfaStatus(userId);
+    try {
+      await generateAndShowBackupCodes(userId, mfaFeedback, true);
+    } catch (backupError) {
+      setFeedback(
+        mfaFeedback,
+        "2FA is enabled. Backup codes could not be saved automatically — generate them below.",
+        "success"
+      );
+      console.warn("Backup code generation failed after 2FA enroll:", backupError);
+    }
   } catch (error) {
     setFeedback(mfaFeedback, error.message || "Verification failed. Check the code and try again.", "error");
     if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = "Enable 2FA"; }
@@ -1704,8 +1887,100 @@ async function generateAndShowBackupCodes(userId, feedbackEl, isFirstTime = fals
   }
 }
 
+let emailMfaPendingPurpose = "";
+
+async function loadEmailMfaStatus() {
+  const statusEl = document.getElementById("email-mfa-status");
+  const enableBtn = document.getElementById("enable-email-mfa-btn");
+  const disableBtn = document.getElementById("disable-email-mfa-btn");
+  try {
+    const status = await getEmailMfaStatus();
+    if (statusEl) statusEl.value = status.enabled ? "Enabled" : "Not enabled";
+    if (enableBtn) enableBtn.style.display = status.enabled ? "none" : "";
+    if (disableBtn) disableBtn.style.display = status.enabled ? "" : "none";
+  } catch {
+    if (statusEl) statusEl.value = "Unable to check";
+  }
+}
+
+async function startEmailMfaChange(purpose) {
+  const feedback = document.getElementById("email-mfa-feedback");
+  const sendBtn = document.getElementById(purpose === "disable" ? "disable-email-mfa-btn" : "enable-email-mfa-btn");
+  const original = sendBtn?.textContent;
+  try {
+    if (sendBtn) {
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Sending…";
+    }
+    await sendEmailMfaCode(purpose);
+    emailMfaPendingPurpose = purpose;
+    document.getElementById("email-mfa-code")?.focus();
+    setFeedback(
+      feedback,
+      purpose === "disable"
+        ? "We emailed a code to confirm turning email 2FA off. Enter it and click Verify email code."
+        : "We emailed a code to enable email 2FA. Enter it and click Verify email code.",
+      "success"
+    );
+  } catch (error) {
+    setFeedback(feedback, error.message || "Unable to send the email code.", "error");
+  } finally {
+    if (sendBtn) {
+      sendBtn.disabled = false;
+      sendBtn.textContent = original || sendBtn.textContent;
+    }
+  }
+}
+
+async function confirmEmailMfaChange() {
+  const feedback = document.getElementById("email-mfa-feedback");
+  const codeInput = document.getElementById("email-mfa-code");
+  const verifyBtn = document.getElementById("verify-email-mfa-btn");
+  const code = String(codeInput?.value || "").trim();
+  if (!emailMfaPendingPurpose) {
+    setFeedback(feedback, "Send a code first to turn email 2FA on or off.", "error");
+    return;
+  }
+  if (!/^\d{6}$/.test(code)) {
+    setFeedback(feedback, "Enter the 6-digit code from your email.", "error");
+    codeInput?.focus();
+    return;
+  }
+  try {
+    if (verifyBtn) {
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "Verifying…";
+    }
+    await verifyEmailMfaCode(code, emailMfaPendingPurpose);
+    if (codeInput) codeInput.value = "";
+    const enabled = emailMfaPendingPurpose === "enable";
+    emailMfaPendingPurpose = "";
+    await loadEmailMfaStatus();
+    setFeedback(
+      feedback,
+      enabled ? "Email verification 2FA is now enabled." : "Email verification 2FA has been turned off.",
+      "success"
+    );
+  } catch (error) {
+    setFeedback(feedback, error.message || "That code could not be verified.", "error");
+  } finally {
+    if (verifyBtn) {
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = "Verify email code";
+    }
+  }
+}
+
+function initEmailMfa() {
+  loadEmailMfaStatus();
+  document.getElementById("enable-email-mfa-btn")?.addEventListener("click", () => startEmailMfaChange("enable"));
+  document.getElementById("disable-email-mfa-btn")?.addEventListener("click", () => startEmailMfaChange("disable"));
+  document.getElementById("verify-email-mfa-btn")?.addEventListener("click", confirmEmailMfaChange);
+}
+
 function initMfa(userId) {
   loadMfaStatus(userId);
+  initEmailMfa();
 
   const mfaFeedback = document.getElementById("mfa-feedback");
   const startBtn = document.getElementById("start-mfa-btn");
@@ -1718,6 +1993,14 @@ function initMfa(userId) {
   const backupCodesFeedback = document.getElementById("backup-codes-feedback");
 
   startBtn?.addEventListener("click", startMfaEnrollment);
+  document.getElementById("mfa-method-qr")?.addEventListener("click", () => setMfaSetupMethod("qr"));
+  document.getElementById("mfa-method-key")?.addEventListener("click", () => setMfaSetupMethod("key"));
+  document.getElementById("copy-mfa-secret-btn")?.addEventListener("click", (event) => {
+    copyFieldValue("mfa-secret", event.currentTarget);
+  });
+  document.getElementById("copy-mfa-uri-btn")?.addEventListener("click", (event) => {
+    copyFieldValue("mfa-setup-uri", event.currentTarget);
+  });
   verifyBtn?.addEventListener("click", () => verifyMfaEnrollment(userId));
   cancelBtn?.addEventListener("click", () => {
     const panel = document.getElementById("mfa-setup-panel");
@@ -1898,11 +2181,14 @@ async function init() {
   initMfa(userId);
 
   // Event listeners
-  updatePasswordBtn.addEventListener("click", handlePasswordUpdate);
-  currentPasswordInput.addEventListener("keypress", (e) => {
+  updatePasswordBtn?.addEventListener("click", handlePasswordUpdate);
+  currentPasswordInput?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") handlePasswordUpdate();
   });
-  changePasswordInput.addEventListener("keypress", (e) => {
+  changePasswordInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handlePasswordUpdate();
+  });
+  confirmChangePasswordInput?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") handlePasswordUpdate();
   });
 

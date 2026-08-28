@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, signInWithEmail, signUpWithEmail, supabase, updateUserPassword } from "./supabase-client.js?v=20260822g";
+import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828a";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -26,6 +26,10 @@ const mfaTotpField = document.getElementById("mfa-totp-field");
 const mfaBackupField = document.getElementById("mfa-backup-field");
 const mfaUseBackupBtn = document.getElementById("mfa-use-backup");
 const mfaUseTotpBtn = document.getElementById("mfa-use-totp");
+const mfaUseEmailBtn = document.getElementById("mfa-use-email");
+const mfaResendEmailBtn = document.getElementById("mfa-resend-email");
+const mfaEmailField = document.getElementById("mfa-email-field");
+const mfaEmailCodeInput = document.getElementById("mfa-email-code");
 const mfaEmailHint = document.getElementById("mfa-email-hint");
 const mfaError = document.getElementById("mfa-error");
 const mfaSuccess = document.getElementById("mfa-success");
@@ -36,7 +40,9 @@ const signupSubmitBtn = signupForm?.querySelector('button[type="submit"]');
 const mfaSubmitBtn = mfaForm?.querySelector('button[type="submit"]');
 const resetSubmitBtn = resetPasswordForm?.querySelector('button[type="submit"]');
 
-let mfaUsingBackup = false;
+let mfaMode = "totp";
+let mfaHasTotp = true;
+let mfaHasEmail = false;
 
 let isRecoveryFlow = false;
 let redirectInProgress = false;
@@ -309,36 +315,94 @@ function restorePrimaryAuthView(panelName = "login") {
   switchPanel(panelName);
 }
 
-function showMfaPanel(session = null) {
+function applyMfaMode(mode, session = null) {
+  mfaMode = mode;
+  const email = session?.user?.email || "";
+  if (mfaTotpField) mfaTotpField.style.display = mode === "totp" ? "" : "none";
+  if (mfaBackupField) mfaBackupField.style.display = mode === "backup" ? "" : "none";
+  if (mfaEmailField) mfaEmailField.style.display = mode === "email" ? "" : "none";
+  if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = mode !== "backup" && mfaHasTotp ? "" : "none";
+  if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = mode !== "totp" && mfaHasTotp ? "" : "none";
+  if (mfaUseEmailBtn) mfaUseEmailBtn.style.display = mode !== "email" && mfaHasEmail ? "" : "none";
+  if (mfaResendEmailBtn) mfaResendEmailBtn.style.display = mode === "email" ? "" : "none";
+
+  if (mfaEmailHint) {
+    if (mode === "email") {
+      mfaEmailHint.textContent = email
+        ? `We sent a 6-digit code to ${email}. Enter it to finish signing in.`
+        : "We sent a 6-digit code to your email. Enter it to finish signing in.";
+    } else if (mode === "backup") {
+      mfaEmailHint.textContent = "Enter one of your saved backup codes to sign in.";
+    } else {
+      mfaEmailHint.textContent = email
+        ? `Enter the 6-digit code from your authenticator app for ${email}.`
+        : "Enter the 6-digit code from your authenticator app to finish signing in.";
+    }
+  }
+}
+
+async function showMfaPanel(session = null, needs = { totp: true, email: false }) {
   autoRedirectSuppressed = true;
   restorePrimaryAuthView("login");
   if (tabsContainer) tabsContainer.style.display = "none";
   panels.forEach((panel) => { panel.style.display = "none"; });
   if (mfaPanel) mfaPanel.style.display = "block";
 
-  // Always start on TOTP mode when showing the panel
-  mfaUsingBackup = false;
-  if (mfaTotpField) mfaTotpField.style.display = "";
-  if (mfaBackupField) mfaBackupField.style.display = "none";
-  if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = "";
-  if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = "none";
-
-  if (mfaEmailHint) {
-    const email = session?.user?.email || "";
-    mfaEmailHint.textContent = email
-      ? `Enter the 6-digit code from your authenticator app for ${email}.`
-      : "Enter the 6-digit code from your authenticator app to finish signing in.";
-  }
+  mfaHasTotp = Boolean(needs.totp);
+  mfaHasEmail = Boolean(needs.email);
+  const startMode = mfaHasEmail && !mfaHasTotp ? "email" : "totp";
 
   if (mfaForm) {
     mfaForm.reset();
   }
 
+  applyMfaMode(startMode, session);
+
   setMessage(mfaError, "");
   setMessage(mfaSuccess, "");
   setMessage(loginError, "");
-  setMessage(loginSuccess, "Two-factor verification required. Enter your authenticator code to continue.");
-  mfaCodeInput?.focus();
+  setMessage(
+    loginSuccess,
+    startMode === "email"
+      ? "Two-factor verification required. Check your email for a code."
+      : "Two-factor verification required. Enter your authenticator code to continue."
+  );
+
+  if (startMode === "email") {
+    mfaEmailCodeInput?.focus();
+    try {
+      await sendEmailMfaCode("login");
+    } catch (error) {
+      setMessage(mfaError, error.message || "Unable to send the email code.");
+    }
+  } else {
+    mfaCodeInput?.focus();
+  }
+}
+
+async function getSecondFactorNeeds() {
+  let totp = false;
+  try {
+    totp = await requiresSecondFactor();
+  } catch (mfaCheckError) {
+    console.warn("MFA check failed after login:", mfaCheckError);
+    try {
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      totp = aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2";
+    } catch {
+      totp = false;
+    }
+  }
+
+  let email = false;
+  try {
+    const status = await getEmailMfaStatus();
+    email = Boolean(status?.enabled && !status?.approved);
+  } catch {
+    email = false;
+  }
+
+  return { totp, email };
 }
 
 function getPrimaryTotpFactor(factorData) {
@@ -349,33 +413,28 @@ function getPrimaryTotpFactor(factorData) {
 }
 
 async function requiresSecondFactor() {
-  const { data: aalData, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aalError) throw aalError;
-  if (aalData?.nextLevel !== "aal2" || aalData?.currentLevel === "aal2") return false;
-
-  // Guard: only block on MFA if there is actually a verified TOTP factor.
-  // An unfinished enrollment (pending/unverified) must never lock the user out.
   const { data: factorData } = await supabase.auth.mfa.listFactors();
-  return (factorData?.totp || []).some(
-    (f) => String(f?.status || "").toLowerCase() === "verified"
+  const hasVerifiedTotp = (factorData?.totp || []).some(
+    (factor) => String(factor?.status || "").toLowerCase() === "verified"
   );
+  if (!hasVerifiedTotp) return false;
+
+  try {
+    const { data: aalData, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aalError) return true;
+    if (aalData?.currentLevel === "aal2") return false;
+    return true;
+  } catch {
+    return true;
+  }
 }
 
 async function continueAfterPrimarySignIn(session = null) {
-  let needsMfa = false;
-  try {
-    needsMfa = await requiresSecondFactor();
-  } catch {
-    // If the MFA-level check fails for any reason (network, project paused,
-    // etc.) treat it as "no MFA required" and proceed to the redirect so the
-    // user is not blocked by a transient Supabase API failure.
-    needsMfa = false;
-  }
-
-  if (needsMfa) {
+  const needs = await getSecondFactorNeeds();
+  if (needs.totp || needs.email) {
     // Release the redirect lock — we're showing the MFA panel, not navigating.
     redirectInProgress = false;
-    showMfaPanel(session);
+    await showMfaPanel(session, needs);
     return;
   }
 
@@ -509,17 +568,9 @@ async function handleLogin(event) {
       return;
     }
 
-    // Check MFA with fail-safe — if the API call fails for any reason treat
-    // it as "no MFA required" so a transient error never blocks the user.
-    let needsMfa = false;
-    try {
-      needsMfa = await requiresSecondFactor();
-    } catch {
-      needsMfa = false;
-    }
-
-    if (needsMfa) {
-      showMfaPanel(session);
+    const needs = await getSecondFactorNeeds();
+    if (needs.totp || needs.email) {
+      await showMfaPanel(session, needs);
       return;
     }
 
@@ -565,8 +616,13 @@ async function handleMfaChallenge(event) {
   setMessage(mfaError, "");
   setMessage(mfaSuccess, "");
 
-  if (mfaUsingBackup) {
+  if (mfaMode === "backup") {
     await handleBackupCodeChallenge();
+    return;
+  }
+
+  if (mfaMode === "email") {
+    await handleEmailMfaChallenge();
     return;
   }
 
@@ -681,23 +737,62 @@ async function handleBackupCodeChallenge() {
 }
 
 function switchMfaToBackup() {
-  mfaUsingBackup = true;
-  if (mfaTotpField) mfaTotpField.style.display = "none";
-  if (mfaBackupField) mfaBackupField.style.display = "";
-  if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = "none";
-  if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = "";
-  if (mfaEmailHint) mfaEmailHint.textContent = "Enter one of your saved backup codes to sign in.";
+  applyMfaMode("backup");
   mfaBackupCodeInput?.focus();
 }
 
 function switchMfaToTotp() {
-  mfaUsingBackup = false;
-  if (mfaTotpField) mfaTotpField.style.display = "";
-  if (mfaBackupField) mfaBackupField.style.display = "none";
-  if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = "";
-  if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = "none";
-  if (mfaEmailHint) mfaEmailHint.textContent = "Enter the 6-digit code from your authenticator app to finish signing in.";
+  applyMfaMode("totp");
   mfaCodeInput?.focus();
+}
+
+async function switchMfaToEmail() {
+  applyMfaMode("email", await getSession());
+  mfaEmailCodeInput?.focus();
+  setMessage(mfaError, "");
+  try {
+    await sendEmailMfaCode("login");
+    setMessage(mfaSuccess, "A new code was sent to your email.");
+  } catch (error) {
+    setMessage(mfaError, error.message || "Unable to send the email code.");
+  }
+}
+
+async function resendEmailMfaCode() {
+  setMessage(mfaError, "");
+  setMessage(mfaSuccess, "");
+  try {
+    if (mfaResendEmailBtn) mfaResendEmailBtn.disabled = true;
+    await sendEmailMfaCode("login");
+    setMessage(mfaSuccess, "A new code was sent to your email.");
+  } catch (error) {
+    setMessage(mfaError, error.message || "Unable to resend the email code.");
+  } finally {
+    if (mfaResendEmailBtn) mfaResendEmailBtn.disabled = false;
+  }
+}
+
+async function handleEmailMfaChallenge() {
+  const code = String(mfaEmailCodeInput?.value || "").trim();
+  if (!code) {
+    setMessage(mfaError, "Enter the 6-digit code from your email.");
+    mfaEmailCodeInput?.focus();
+    return;
+  }
+
+  try {
+    authSubmissionInProgress = true;
+    setFormBusy(mfaSubmitBtn, true);
+    await verifyEmailMfaCode(code, "login");
+    setMessage(mfaSuccess, "Verification successful. Redirecting...");
+    autoRedirectSuppressed = false;
+    await redirectToNextPath(await getSession());
+  } catch (error) {
+    setMessage(mfaError, error.message || "Email verification failed. Please try again.");
+  } finally {
+    authSubmissionInProgress = false;
+    setFormBusy(mfaSubmitBtn, false);
+  }
 }
 
 async function cancelMfaChallenge() {
@@ -910,6 +1005,22 @@ function init() {
 
   if (mfaUseTotpBtn) {
     mfaUseTotpBtn.addEventListener("click", switchMfaToTotp);
+  }
+
+  if (mfaUseEmailBtn) {
+    mfaUseEmailBtn.addEventListener("click", () => {
+      switchMfaToEmail().catch((error) => {
+        setMessage(mfaError, error.message || "Unable to send an email code.");
+      });
+    });
+  }
+
+  if (mfaResendEmailBtn) {
+    mfaResendEmailBtn.addEventListener("click", () => {
+      resendEmailMfaCode().catch((error) => {
+        setMessage(mfaError, error.message || "Unable to resend the email code.");
+      });
+    });
   }
 
   // Detect recovery flow from URL hash before checking session
