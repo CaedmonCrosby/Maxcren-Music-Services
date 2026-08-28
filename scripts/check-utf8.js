@@ -27,6 +27,10 @@ function walk(dir) {
       bad += 1;
       console.error(`U+FFFD x${count}: ${p}`);
     }
+    if (/[ \t]+(?:\r?\n)?$/.test(text) || /(?:\r?\n)[ \t]*(?:\r?\n)+$/.test(text)) {
+      bad += 1;
+      console.error(`EOF whitespace: ${p}`);
+    }
   }
 }
 

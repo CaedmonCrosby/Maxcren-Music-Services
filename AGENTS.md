@@ -16,6 +16,11 @@ When writing copy or UI:
 
 If a clever line and a clear line both work, **ship the clear one**.
 
+## File endings
+
+- Do not leave spaces or tabs at the bottom of files.
+- End text files with exactly one newline and no whitespace-only lines after the final content.
+
 ## Stack (for agents)
 
 - Static HTML + vanilla JS on Cloudflare Pages
