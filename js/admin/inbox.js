@@ -1,7 +1,7 @@
 /**
  * Admin inbox: list threads, open, reply, compose, archive.
  */
-import { supabase } from "../supabase-client.js?v=20260828d";
+import { supabase } from "../supabase-client.js?v=20260828e";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-lock.js";
 import { renderFeedbackMessage } from "../error-reporting.js";
 import { showUndoToast } from "../undo-toast.js";

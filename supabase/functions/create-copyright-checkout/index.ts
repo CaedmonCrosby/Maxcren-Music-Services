@@ -10,6 +10,7 @@ import {
   resolvePlanCode,
   selectPrimarySubscription,
 } from "../_shared/stripe-subscriptions.ts";
+import { clientIp, enforceRateLimit } from "./rate-limit.ts";
 
 interface CheckoutPayload {
   request_id: number;
@@ -149,6 +150,14 @@ Deno.serve(async (request: Request) => {
     if (!jwt) {
       return new Response(JSON.stringify({ error: "Missing bearer token." }), {
         status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const checkoutLimit = await enforceRateLimit(admin, "copyright-checkout-ip", clientIp(request), 20, 3600);
+    if (!checkoutLimit.allowed) {
+      return new Response(JSON.stringify({ error: "Too many requests. Please wait a moment and try again." }), {
+        status: 429,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

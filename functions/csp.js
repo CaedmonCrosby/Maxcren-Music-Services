@@ -1,0 +1,39 @@
+/**
+ * Per-request CSP with a script nonce. Drop script-src 'unsafe-inline'.
+ * style-src keeps 'unsafe-inline' because the UI sets many element styles in JS.
+ */
+
+export function generateNonce() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function buildCsp(nonce) {
+  const nonceSrc = `'nonce-${nonce}'`;
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${nonceSrc} https://cdnjs.cloudflare.com https://www.gofundme.com https://static.cloudflareinsights.com https://js.stripe.com https://unpkg.com`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
+    "img-src 'self' data: https:",
+    "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+    "media-src 'self' blob: data: https://*.supabase.co",
+    "connect-src 'self' https://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://*.stripe.com https://m.stripe.network https://translate.googleapis.com https://www.gofundme.com https://cloudflareinsights.com",
+    "frame-src 'self' https://www.gofundme.com https://js.stripe.com",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self' mailto: https://*.supabase.co https://*.stripe.com",
+    "object-src 'none'",
+  ].join("; ");
+}
+
+export function applyNonceToHtml(html, nonce) {
+  return String(html).replace(/<script\b([^>]*)>/gi, (full, attrs) => {
+    if (/\bnonce\s*=/i.test(attrs || "")) return full;
+    return `<script nonce="${nonce}"${attrs || ""}>`;
+  });
+}
+
+export function isHtmlContentType(contentType) {
+  return String(contentType || "").toLowerCase().includes("text/html");
+}

@@ -13,10 +13,6 @@ function resolveCreateClient() {
 const config = window.__SUPABASE_CONFIG__ || {};
 const authRedirectUrl = window.__AUTH_REDIRECT_URL__ || window.AUTH_REDIRECT_URL || null;
 
-function getSecureCookieSuffix() {
-  return window.location.protocol === "https:" ? "; Secure" : "";
-}
-
 function isAccessTokenExpired(token) {
   try {
     const parts = token.split(".");
@@ -38,39 +34,29 @@ function shouldRefreshSession(session) {
   return expiresAt < Math.floor(Date.now() / 1000) + 300;
 }
 
-function getCookieValue(name) {
-  const prefix = `${name}=`;
-  const cookies = document.cookie ? document.cookie.split(";") : [];
-
-  for (const rawCookie of cookies) {
-    const cookie = rawCookie.trim();
-    if (cookie.startsWith(prefix)) {
-      return decodeURIComponent(cookie.slice(prefix.length));
+export async function persistAccessTokenCookie(session) {
+  const token = session?.access_token && !isAccessTokenExpired(session.access_token)
+    ? session.access_token
+    : "";
+  const maxAge = token ? (session.expires_in ?? 3600) : 0;
+  const body = JSON.stringify({ access_token: token, expires_in: maxAge });
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body,
+      });
+      if (response.ok) return;
+    } catch {
+      // Cookie sync is UX-only for the Pages auth-guard. RLS still protects data.
     }
   }
-
-  return "";
-}
-
-function hasFreshAccessTokenCookie() {
-  const token = getCookieValue("sb-access-token");
-  return Boolean(token) && !isAccessTokenExpired(token);
 }
 
 function syncAccessTokenCookie(session) {
-  // Never write an expired JWT — the edge-function auth-guard would reject
-  // it and redirect back to /auth, starting an infinite reload loop.
-  // Not HttpOnly: supabase-client.js and the edge auth-guard both read this
-  // cookie from document.cookie / request headers in JS.
-  if (session?.access_token && !isAccessTokenExpired(session.access_token)) {
-    const maxAge = session.expires_in ?? 3600;
-    document.cookie =
-      `sb-access-token=${encodeURIComponent(session.access_token)}` +
-      `; path=/; max-age=${maxAge}; SameSite=Lax${getSecureCookieSuffix()}`;
-    return;
-  }
-
-  document.cookie = `sb-access-token=; path=/; max-age=0; SameSite=Lax${getSecureCookieSuffix()}`;
+  void persistAccessTokenCookie(session);
 }
 
 function getAuthRedirectUrl() {
@@ -119,9 +105,9 @@ export const supabase = createClient(config.url, config.anonKey, {
   },
 });
 
-// Keep a "sb-access-token" cookie in sync with the Supabase session so
-// the Netlify edge function (netlify/edge-functions/auth-guard.ts) can
-// verify auth before the page is even served.
+// Keep an HttpOnly "sb-access-token" cookie in sync via /api/session so
+// Pages middleware can verify auth before the page is served. JS cannot
+// read that cookie.
 (function syncAuthCookie() {
   supabase.auth.onAuthStateChange((_event, session) => {
     syncAccessTokenCookie(session);
@@ -132,7 +118,7 @@ export async function getSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   const session = data.session;
-  syncAccessTokenCookie(session);
+  await persistAccessTokenCookie(session);
   return session;
 }
 
@@ -149,12 +135,8 @@ async function waitForSessionBootstrap(timeoutMs = 2000) {
       if (error) throw error;
 
       if (data.session) {
-        syncAccessTokenCookie(data.session);
+        await persistAccessTokenCookie(data.session);
         return data.session;
-      }
-
-      if (!hasFreshAccessTokenCookie()) {
-        return null;
       }
 
       await new Promise((resolve) => window.setTimeout(resolve, 100));
@@ -172,9 +154,9 @@ async function waitForSessionBootstrap(timeoutMs = 2000) {
 
 export async function requireAuth(redirectTo = "/auth") {
   let session = await getSession();
-  if (!session && hasFreshAccessTokenCookie()) {
+  if (!session) {
     try {
-      session = await waitForSessionBootstrap();
+      session = await waitForSessionBootstrap(400);
     } catch (bootstrapError) {
       console.warn("Session bootstrap wait failed in requireAuth:", bootstrapError.message);
     }

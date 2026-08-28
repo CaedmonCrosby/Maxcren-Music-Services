@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
+import { clientIp, enforceRateLimit } from "./rate-limit.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -152,11 +153,8 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Method not allowed." }, 405);
   }
 
-  const clientIp =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
-  if (!await checkRateLimit(clientIp)) {
+  const sourceIp = clientIp(request);
+  if (!await checkRateLimit(sourceIp)) {
     return jsonResponse({ error: "Too many requests. Please wait a moment and try again." }, 429);
   }
 
@@ -175,6 +173,12 @@ Deno.serve(async (request: Request) => {
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return jsonResponse({ error: "A valid email address is required." }, 400);
+    }
+
+    const emailLimit = await enforceRateLimit(admin, "password-reset-email", email, 5, 3600);
+    const ipHourLimit = await enforceRateLimit(admin, "password-reset-ip", sourceIp, 10, 3600);
+    if (!emailLimit.allowed || !ipHourLimit.allowed) {
+      return jsonResponse({ error: "Too many requests. Please wait a moment and try again." }, 429);
     }
 
     const purpose = String(body?.purpose || "recovery").trim().toLowerCase();

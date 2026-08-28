@@ -1,10 +1,12 @@
 /**
  * Cloudflare Pages Functions middleware.
- * Auth guard for portal routes (replaces Netlify edge auth-guard).
+ * - Auth guard for portal routes (JWT expiry on HttpOnly sb-access-token).
+ * - Per-request CSP nonce on HTML (no script-src 'unsafe-inline').
  *
- * UX-only: JWT expiry check on sb-access-token cookie.
  * Supabase RLS remains the real data boundary; client requireAuth() still runs.
  */
+
+import { applyNonceToHtml, buildCsp, generateNonce, isHtmlContentType } from "./csp.js";
 
 const PROTECTED = ["/admin", "/dashboard", "/account-settings", "/payment"];
 
@@ -47,10 +49,6 @@ function isProtected(pathname) {
   );
 }
 
-/**
- * Prefer apex host for indexing. Only runs when www is attached to this
- * Pages project (otherwise Cloudflare returns 522 before Functions run).
- */
 function apexRedirectIfWww(request) {
   const url = new URL(request.url);
   const host = String(url.hostname || "").toLowerCase();
@@ -61,10 +59,6 @@ function apexRedirectIfWww(request) {
   return Response.redirect(url.toString(), 301);
 }
 
-/**
- * Pages 308s /articles → /articles/. GSC inspects the no-slash URL and
- * reports Redirect error. Serve the index file at /articles with 200.
- */
 function serveBareArticlesIndex(context) {
   const url = new URL(context.request.url);
   if (url.pathname !== "/articles") return null;
@@ -76,6 +70,28 @@ function serveBareArticlesIndex(context) {
   return assets.fetch(new Request(dest.toString(), context.request));
 }
 
+async function withCsp(response, nonce) {
+  if (!response) return response;
+  const headers = new Headers(response.headers);
+  headers.delete("Content-Security-Policy");
+  headers.set("Content-Security-Policy", buildCsp(nonce));
+
+  if (response.status === 304 || !isHtmlContentType(headers.get("content-type"))) {
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  const html = await response.text();
+  return new Response(applyNonceToHtml(html, nonce), {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export async function onRequest(context) {
   try {
     const { request, next } = context;
@@ -84,26 +100,27 @@ export async function onRequest(context) {
     if (wwwRedirect) return wwwRedirect;
 
     const articlesPage = serveBareArticlesIndex(context);
-    if (articlesPage) return articlesPage;
+    const nonce = generateNonce();
+
+    if (articlesPage) {
+      return withCsp(await articlesPage, nonce);
+    }
 
     const url = new URL(request.url);
 
-    if (!isProtected(url.pathname)) {
-      return next();
+    if (isProtected(url.pathname)) {
+      const cookies = request.headers.get("cookie") ?? "";
+      const token = getCookie(cookies, "sb-access-token");
+
+      if (!token || !hasValidExpiry(token)) {
+        const nextPath = normalizePath(url.pathname);
+        const redirectUrl = `https://maxcren.com/auth?next=${encodeURIComponent(nextPath)}`;
+        return Response.redirect(redirectUrl, 302);
+      }
     }
 
-    const cookies = request.headers.get("cookie") ?? "";
-    const token = getCookie(cookies, "sb-access-token");
-
-    if (!token || !hasValidExpiry(token)) {
-      const nextPath = normalizePath(url.pathname);
-      const redirectUrl = `https://maxcren.com/auth?next=${encodeURIComponent(nextPath)}`;
-      return Response.redirect(redirectUrl, 302);
-    }
-
-    return next();
+    return withCsp(await next(), nonce);
   } catch {
-    // Never hard-break static serving if middleware throws
     if (context?.next) return context.next();
     return new Response("Service temporarily unavailable", { status: 503 });
   }

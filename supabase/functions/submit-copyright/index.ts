@@ -6,6 +6,7 @@ import {
   isLegacyServiceRequestsSchemaError,
   upsertDescriptionFields,
 } from "../_shared/service-payment-drafts.ts";
+import { clientIp, enforceRateLimit } from "./rate-limit.ts";
 
 interface SubmitPayload {
   request_id: number;
@@ -129,6 +130,14 @@ Deno.serve(async (request: Request) => {
     if (!jwt) {
       return new Response(JSON.stringify({ error: "Missing bearer token." }), {
         status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const submitLimit = await enforceRateLimit(admin, "copyright-submit-ip", clientIp(request), 20, 3600);
+    if (!submitLimit.allowed) {
+      return new Response(JSON.stringify({ error: "Too many requests. Please wait a moment and try again." }), {
+        status: 429,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
+import { clientIp, enforceRateLimit } from "./rate-limit.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -25,8 +26,15 @@ Deno.serve(async (request) => {
 
   try {
     const body = await request.json();
+    const ip = clientIp(request);
 
     if (String(body.action || "") === "signed-upload") {
+      const uploadLimit = await enforceRateLimit(admin, "preview-upload", ip, 20, 3600);
+      if (!uploadLimit.allowed) {
+        return new Response(JSON.stringify({ ok: false, error: "Too many uploads. Try again later." }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(uploadLimit.retryAfter || 60) },
+        });
+      }
       const filename = String(body.filename || "track");
       const ext = (filename.split(".").pop() || "wav").toLowerCase().replace(/[^a-z0-9]/g, "") || "wav";
       if (!ALLOWED_TRACK_EXT.has(ext)) {
@@ -75,6 +83,14 @@ Deno.serve(async (request) => {
     if (name.length > 80) {
       return new Response(JSON.stringify({ ok: false, error: "Name is too long (max 80 characters)." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const ipLimit = await enforceRateLimit(admin, "preview-submit-ip", ip, 8, 3600);
+    const emailLimit = await enforceRateLimit(admin, "preview-submit-email", email, 8, 3600);
+    if (!ipLimit.allowed || !emailLimit.allowed) {
+      return new Response(JSON.stringify({ ok: false, error: "Too many preview requests. Try again later." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(ipLimit.retryAfter || emailLimit.retryAfter || 60) },
       });
     }
 

@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { clientIp, enforceRateLimit } from "./rate-limit.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -123,14 +124,12 @@ Deno.serve(async (request) => {
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
   }
 
-  // Rate-limit by source IP (effective within a single Deno worker instance).
-  const clientIp = (
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-real-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  ).trim();
-  if (!await checkRateLimit(clientIp)) {
+  const sourceIp = clientIp(request);
+  if (!await checkRateLimit(sourceIp)) {
+    return jsonResponse({ ok: false, error: "Too many requests. Please wait a moment and try again." }, 429, corsHeaders);
+  }
+  const durableLimit = await enforceRateLimit(admin, "feedback-ip", sourceIp, 30, 3600);
+  if (!durableLimit.allowed) {
     return jsonResponse({ ok: false, error: "Too many requests. Please wait a moment and try again." }, 429, corsHeaders);
   }
 

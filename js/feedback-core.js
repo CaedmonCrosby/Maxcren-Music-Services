@@ -27,20 +27,6 @@
     };
   }
 
-  function getCookieValue(name) {
-    const prefix = `${name}=`;
-    const cookies = document.cookie ? document.cookie.split(";") : [];
-
-    for (const rawCookie of cookies) {
-      const cookie = rawCookie.trim();
-      if (cookie.startsWith(prefix)) {
-        return decodeURIComponent(cookie.slice(prefix.length));
-      }
-    }
-
-    return "";
-  }
-
   function getProjectRef(url) {
     try {
       return new URL(url).hostname.split(".")[0] || "";
@@ -406,7 +392,7 @@
       apikey: config.anonKey,
     };
 
-    const accessToken = getCookieValue("sb-access-token") || getStoredAccessToken(config.url);
+    const accessToken = getStoredAccessToken(config.url);
     if (accessToken) {
       headers.Authorization = `Bearer ${accessToken}`;
     }

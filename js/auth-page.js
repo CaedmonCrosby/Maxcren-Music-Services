@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828d";
+import { getSession, getEmailMfaStatus, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828e";
 import { hashBackupCode } from "./backup-code-hash.js";
 
 const loginForm = document.getElementById("login-form");
@@ -50,7 +50,6 @@ let isRecoveryFlow = false;
 let redirectInProgress = false;
 let autoRedirectSuppressed = false;
 let authSubmissionInProgress = false;
-const ACCESS_TOKEN_COOKIE_NAME = "sb-access-token";
 const RECENT_REDIRECT_KEY = "auth:recent-redirect";
 const RECENT_REDIRECT_WINDOW_MS = 15000;
 const REDIRECT_RETRY_KEY = "auth:redirect-retried";
@@ -110,36 +109,6 @@ function hasRecentRedirectTarget(targetPath) {
     clearRecentRedirectTarget();
     return false;
   }
-}
-
-function getAccessTokenCookieValue() {
-  const prefix = `${ACCESS_TOKEN_COOKIE_NAME}=`;
-  const cookies = document.cookie ? document.cookie.split(";") : [];
-
-  for (const rawCookie of cookies) {
-    const cookie = rawCookie.trim();
-    if (cookie.startsWith(prefix)) {
-      return decodeURIComponent(cookie.slice(prefix.length));
-    }
-  }
-
-  return "";
-}
-
-async function waitForAccessTokenCookie(accessToken, timeoutMs = 1800) {
-  if (!accessToken) {
-    return false;
-  }
-
-  const startedAt = Date.now();
-  while (Date.now() - startedAt < timeoutMs) {
-    if (getAccessTokenCookieValue() === accessToken) {
-      return true;
-    }
-    await new Promise((resolve) => window.setTimeout(resolve, 50));
-  }
-
-  return getAccessTokenCookieValue() === accessToken;
 }
 
 function setMessage(element, message) {
@@ -288,12 +257,7 @@ async function redirectToNextPath(sessionOverride = null) {
     }
   }
 
-  // Write the cookie synchronously — don't rely on onAuthStateChange timing.
-  // This guarantees the edge-function auth-guard sees the fresh JWT.
-  const secureSuffix = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie =
-    `sb-access-token=${encodeURIComponent(session.access_token)}` +
-    `; path=/; max-age=${session.expires_in || 3600}; SameSite=Lax${secureSuffix}`;
+  await persistAccessTokenCookie(session);
 
   redirectInProgress = true;
   markRecentRedirectTarget(nextPath);
@@ -479,8 +443,7 @@ async function resetInvalidSessionState(message) {
     // Ignore local cleanup failures and continue resetting page state.
   }
 
-  const secureSuffix = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `sb-access-token=; path=/; max-age=0; SameSite=Lax${secureSuffix}`;
+  await persistAccessTokenCookie(null);
 
   authSubmissionInProgress = false;
   redirectInProgress = false;

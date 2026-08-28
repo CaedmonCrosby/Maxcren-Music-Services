@@ -151,17 +151,54 @@ async function main() {
     assert.ok(/digest\s*\(/.test(harden));
   });
 
-  await check("_headers serves an uncommented Content-Security-Policy line", () => {
-    const lines = headers.split(/\r?\n/);
-    const cspLines = lines.filter((line) => /content-security-policy/i.test(line));
-    assert.ok(cspLines.length > 0, "no Content-Security-Policy line");
-    const active = cspLines.filter((line) => /^\s*Content-Security-Policy\s*:/i.test(line));
-    assert.ok(active.length > 0, "CSP is commented out");
-    assert.ok(
-      cookieSrc.includes("SameSite=Lax") && cookieSrc.includes("getSecureCookieSuffix"),
-      "session cookie missing SameSite/Secure",
-    );
-    assert.ok(/Not HttpOnly/i.test(cookieSrc));
+  await check("CSP nonce drops script-src unsafe-inline", () => {
+    const { buildCsp, applyNonceToHtml } = loadEsmExports("functions/csp.js", [
+      "buildCsp",
+      "applyNonceToHtml",
+    ]);
+    const nonce = "testdeadbeef";
+    const csp = buildCsp(nonce);
+    assert.ok(csp.includes(`'nonce-${nonce}'`), csp);
+    assert.ok(/script-src [^;]*'nonce-/.test(csp), csp);
+    const scriptSrc = (csp.match(/script-src ([^;]+)/) || [, ""])[1];
+    assert.ok(!scriptSrc.includes("'unsafe-inline'"), scriptSrc);
+    const middleware = read("functions/_middleware.js");
+    assert.ok(middleware.includes("buildCsp"));
+    assert.ok(middleware.includes("applyNonceToHtml"));
+    const headerCsp = headers.split(/\r?\n/).filter((line) => /^\s*Content-Security-Policy\s*:/i.test(line));
+    assert.strictEqual(headerCsp.length, 0, "static _headers must not also send CSP (would AND with nonce policy)");
+    const rewritten = applyNonceToHtml('<script>alert(1)</script><script src="/js/x.js"></script>', nonce);
+    assert.ok(rewritten.includes(`<script nonce="${nonce}">`), rewritten);
+    assert.ok(rewritten.includes(`<script nonce="${nonce}" src="/js/x.js">`), rewritten);
+  });
+
+  await check("session cookie is HttpOnly via /api/session, not document.cookie", () => {
+    const sessionApi = read("functions/api/session.js");
+    assert.ok(sessionApi.includes("HttpOnly"));
+    assert.ok(sessionApi.includes("SameSite=Lax"));
+    assert.ok(sessionApi.includes("sb-access-token"));
+    assert.ok(cookieSrc.includes('fetch("/api/session"') || cookieSrc.includes("fetch('/api/session'"));
+    assert.ok(cookieSrc.includes("persistAccessTokenCookie"));
+    assert.ok(!/document\.cookie\s*=\s*`sb-access-token/.test(cookieSrc));
+    assert.ok(!/document\.cookie\s*=\s*`sb-access-token/.test(authPageSrc));
+    const adminHtml = read("admin.html");
+    const dashHtml = read("dashboard.html");
+    assert.ok(!adminHtml.includes("sb-access-token="));
+    assert.ok(!dashHtml.includes("sb-access-token="));
+  });
+
+  await check("public edge functions call durable rate limits", () => {
+    const rateSql = read("supabase/add_edge_rate_limits.sql");
+    assert.ok(rateSql.includes("claim_edge_rate_limit"));
+    assert.ok(rateSql.includes("edge_rate_limits"));
+    const previewFn = read("supabase/functions/submit-preview-request/index.ts");
+    const feedbackFn = read("supabase/functions/submit-feedback/index.ts");
+    const resetFn = read("supabase/functions/send-password-reset-email/index.ts");
+    assert.ok(previewFn.includes("enforceRateLimit"));
+    assert.ok(previewFn.includes("preview-upload"));
+    assert.ok(feedbackFn.includes("enforceRateLimit"));
+    assert.ok(resetFn.includes("enforceRateLimit"));
+    assert.ok(resetFn.includes("password-reset-email"));
   });
 
   await check("no anon write on preview-tracks; preview RPC omits extra PII", () => {
@@ -177,6 +214,7 @@ async function main() {
     const mm = read("mixing-mastering.html");
     assert.ok(mm.includes("signed-upload"));
     assert.ok(!/storage\/v1\/object\/preview-tracks\//.test(mm));
+    assert.ok(!/onclick\s*=/.test(mm));
   });
 
   if (failures.length) {
