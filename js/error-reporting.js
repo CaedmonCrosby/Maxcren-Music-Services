@@ -53,6 +53,9 @@ const NON_REPORTABLE_PATTERNS = [
   /authenticator code/i,
   /authenticator app/i,
   /send a code first/i,
+  /turn email 2fa/i,
+  /verify email code/i,
+  /email verification 2fa/i,
 ];
 
 const REPORTABLE_PATTERNS = [
@@ -121,11 +124,13 @@ export function shouldOfferErrorReport(message, { isError, reportable = "auto" }
     return false;
   }
 
-  if (typeof isError === "boolean") {
-    return isError;
+  // Red styling is not enough. Only offer a report when the copy looks like
+  // a real failure, or the caller opted in with reportable: true.
+  if (isReportableErrorMessage(normalizedMessage)) {
+    return true;
   }
 
-  return isReportableErrorMessage(normalizedMessage);
+  return false;
 }
 
 export function renderFeedbackMessage(element, message, { isError, reportable = "auto", source = "", reportContext = null } = {}) {

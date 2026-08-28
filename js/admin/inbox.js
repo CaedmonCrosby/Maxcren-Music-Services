@@ -13,6 +13,7 @@ const FROM_CHOICES = [
   { email: "support@maxcren.com", label: "Support — support@maxcren.com" },
   { email: "hello@maxcren.com", label: "Hello — hello@maxcren.com" },
   { email: "admin@maxcren.com", label: "Admin — admin@maxcren.com" },
+  { email: "caedmon@maxcren.com", label: "Caedmon — caedmon@maxcren.com" },
 ];
 const FROM_STORAGE_KEY = "maxcren-inbox-from";
 

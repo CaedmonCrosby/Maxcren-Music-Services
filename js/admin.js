@@ -13,7 +13,7 @@ import {
   applyAccountTheme,
   resetAccountThemeToDefault,
 } from "./account-theme.js";
-import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260828d";
+import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260828f";
 
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;

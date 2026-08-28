@@ -12,6 +12,7 @@ const FROM_DIRECTORY = {
   "support@maxcren.com": "Maxcren Support <support@maxcren.com>",
   "hello@maxcren.com": "Maxcren <hello@maxcren.com>",
   "admin@maxcren.com": "Maxcren Admin <admin@maxcren.com>",
+  "caedmon@maxcren.com": "Caedmon <caedmon@maxcren.com>",
 };
 const DEFAULT_FROM = FROM_DIRECTORY["support@maxcren.com"];
 

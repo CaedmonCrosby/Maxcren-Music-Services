@@ -320,10 +320,14 @@ export async function requestPasswordResetEmail(email) {
   return resetPasswordForEmail(email);
 }
 
-export async function signOut() {
-  const { error } = await supabase.auth.signOut();
+export async function signOut({ scope = "local" } = {}) {
+  const { error } = await supabase.auth.signOut({ scope });
   if (error) throw error;
-  syncAccessTokenCookie(null);
+  await persistAccessTokenCookie(null);
+}
+
+export async function signOutAllDevices() {
+  return signOut({ scope: "global" });
 }
 
 function isMissingProfileColumnError(error, columnName) {

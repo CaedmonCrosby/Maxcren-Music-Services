@@ -5,6 +5,7 @@ import {
   updateUserPassword,
   signInWithEmail,
   signOut,
+  signOutAllDevices,
   supabase,
   getProfile,
   getNewsletterSubscription,
@@ -13,7 +14,7 @@ import {
   getEmailMfaStatus,
   sendEmailMfaCode,
   verifyEmailMfaCode,
-} from "./supabase-client.js?v=20260828e";
+} from "./supabase-client.js?v=20260828f";
 import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
@@ -166,7 +167,7 @@ let currentSubscriptionSnapshot = { ...DEFAULT_SUBSCRIPTION_SNAPSHOT };
 function setFeedback(element, message, type = "success") {
   if (!element) return;
   const text = String(message || "");
-  const isSoftValidation = /write something before saving|there are no notes to clear/i.test(text);
+  const isSoftValidation = /write something before saving|there are no notes to clear|send a code first|enter the 6-digit code/i.test(text);
   renderFeedbackMessage(element, message, {
     isError: type === "error",
     reportable: isSoftValidation ? false : "auto",
@@ -1942,7 +1943,7 @@ async function confirmEmailMfaChange() {
   const verifyBtn = document.getElementById("verify-email-mfa-btn");
   const code = String(codeInput?.value || "").trim();
   if (!emailMfaPendingPurpose) {
-    setFeedback(feedback, "Send a code first to turn email 2FA on or off.", "error");
+    setFeedback(feedback, "Send a code first to turn email 2FA on or off.", "info");
     return;
   }
   if (!/^\d{6}$/.test(code)) {
@@ -2312,6 +2313,27 @@ async function init() {
   signOutBtn.addEventListener("click", async () => {
     await signOut();
     window.location.href = "/auth";
+  });
+
+  document.getElementById("sign-out-all-btn")?.addEventListener("click", async (event) => {
+    const btn = event.currentTarget;
+    const feedback = document.getElementById("sessions-feedback");
+    const confirmed = window.confirm(
+      window.i18n?.t("settings.sign_out_all_confirm", "This signs you out on every device, including this one. Continue?")
+      || "This signs you out on every device, including this one. Continue?",
+    );
+    if (!confirmed) return;
+    const original = btn.textContent;
+    try {
+      btn.disabled = true;
+      btn.textContent = "Signing out…";
+      await signOutAllDevices();
+      window.location.href = "/auth";
+    } catch (error) {
+      setFeedback(feedback, error.message || "Unable to sign out of all devices.", "error");
+      btn.disabled = false;
+      btn.textContent = original;
+    }
   });
 
   // Close modal when clicking outside
