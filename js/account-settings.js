@@ -13,7 +13,8 @@ import {
   getEmailMfaStatus,
   sendEmailMfaCode,
   verifyEmailMfaCode,
-} from "./supabase-client.js?v=20260828c";
+} from "./supabase-client.js?v=20260828d";
+import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
@@ -1855,11 +1856,14 @@ async function generateAndShowBackupCodes(userId, feedbackEl, isFirstTime = fals
 
     // Delete old codes and insert new ones
     await supabase.from("mfa_backup_codes").delete().eq("user_id", userId);
-    const rows = codes.map((code) => ({
-      user_id: userId,
-      code_hash: String(code || "").replace(/-/g, "").toUpperCase(),
-      used: false,
-    }));
+    const rows = [];
+    for (const code of codes) {
+      rows.push({
+        user_id: userId,
+        code_hash: await hashBackupCode(code),
+        used: false,
+      });
+    }
     const { error: insertError } = await supabase.from("mfa_backup_codes").insert(rows);
     if (insertError) throw insertError;
 

@@ -423,9 +423,6 @@
             `plan: ${plan}`,
             `Contact email: ${row.email || ""}`,
             `preview_submission_id: ${row.id}`,
-            `access_token: ${row.access_token}`,
-            `source_track_bucket: preview-tracks`,
-            `source_track_path: ${row.track_path || ""}`,
             `preview_path: ${row.preview_path || ""}`,
             "full_track_attested: true",
             "Draft payment amount cents: 4900",
@@ -442,7 +439,7 @@
                 description,
                 notify_by_email: true,
                 status: "pending_payment",
-                attachment_paths: row.track_path ? [String(row.track_path)] : [],
+                attachment_paths: [],
                 payment_plan_code: plan, // must be exact "Master Only" / "Mix and Master"
                 payment_amount_cents: plan === "Mix and Master" ? 9900 : 4900,
                 payment_currency: "usd",

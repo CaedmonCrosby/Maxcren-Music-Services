@@ -39,17 +39,20 @@ with check (public.is_admin());
 -- Service role / edge functions use service key (bypass RLS).
 -- Anon insert is only through the submit-preview-request edge function.
 
-create or replace function public.get_preview_by_token(p_token uuid)
+drop function if exists public.get_preview_by_token(uuid);
+
+create function public.get_preview_by_token(p_token uuid)
 returns table (
   id uuid,
-  access_token uuid,
   email text,
   name text,
-  client_notes text,
-  track_path text,
   preview_path text,
   status text,
-  created_at timestamptz
+  created_at timestamptz,
+  preview_start_seconds numeric,
+  source_is_full_track boolean,
+  track_duration_seconds numeric,
+  service_request_id bigint
 )
 language sql
 security definer
@@ -57,14 +60,15 @@ set search_path = public
 as $$
   select
     s.id,
-    s.access_token,
     s.email,
     s.name,
-    s.client_notes,
-    s.track_path,
     s.preview_path,
     s.status,
-    s.created_at
+    s.created_at,
+    coalesce(s.preview_start_seconds, 0)::numeric,
+    coalesce(s.source_is_full_track, false),
+    s.track_duration_seconds,
+    s.service_request_id
   from public.preview_submissions s
   where s.access_token = p_token
   limit 1;

@@ -203,11 +203,13 @@ set search_path = public
 as $$
 begin
   insert into public.profiles (id, username)
-  values (new.id, new.raw_user_meta_data->>'username');
-  
+  values (new.id, new.raw_user_meta_data->>'username')
+  on conflict (id) do nothing;
+
   insert into public.app_roles (user_id)
-  values (new.id);
-  
+  values (new.id)
+  on conflict (user_id) do nothing;
+
   return new;
 end;
 $$;
@@ -256,11 +258,10 @@ create policy "Users can read own app role"
   for select
   using (auth.uid() = user_id);
 
+-- Role rows are assigned only by handle_new_user_profile (SECURITY DEFINER).
 drop policy if exists "Users can insert own app role" on public.app_roles;
-create policy "Users can insert own app role"
-  on public.app_roles
-  for insert
-  with check (auth.uid() = user_id);
+drop policy if exists "Users can update own app role" on public.app_roles;
+drop policy if exists "Users can delete own app role" on public.app_roles;
 
 drop policy if exists "Users can read their own profile" on public.profiles;
 create policy "Users can read their own profile"

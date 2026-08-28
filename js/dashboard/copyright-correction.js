@@ -336,17 +336,11 @@ export async function submitCopyrightCorrection(request, {
     ),
   });
 
-  const { data, error } = await supabase
-    .from("service_requests")
-    .update({
-      description: nextDescription,
-      attachment_paths: nextAttachmentPaths,
-      status: "resubmitted",
-    })
-    .eq("id", request.id)
-    .eq("user_id", currentUser.id)
-    .select("id, description, attachment_paths, status, updated_at")
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("client_resubmit_request", {
+    p_id: request.id,
+    p_description: nextDescription,
+    p_attachment_paths: nextAttachmentPaths,
+  });
 
   if (error) throw error;
   if (!data) {

@@ -4,7 +4,7 @@
 create table if not exists public.mfa_backup_codes (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null references auth.users(id) on delete cascade,
-  code_hash   text not null,           -- stored WITHOUT dash, compared against input stripped of dashes
+  code_hash   text not null,           -- SHA-256 hex of uppercase code with dashes stripped
   used        boolean not null default false,
   used_at     timestamptz,
   created_at  timestamptz not null default now()

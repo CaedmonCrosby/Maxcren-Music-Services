@@ -13,7 +13,7 @@ import {
   signOut,
   supabase,
   upsertProfile,
-} from "./supabase-client.js?v=20260828a";
+} from "./supabase-client.js?v=20260828d";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
   getDescriptionFieldValue,
@@ -1438,18 +1438,11 @@ async function submitMixingRevisionRequest(request, notes, meta = {}) {
     "Revision over allowance": overAllowance ? "Yes" : "No",
   });
 
-  // Reopen for studio work (keeps deliverables; admin sees active + notes)
-  const { data, error } = await supabase
-    .from("service_requests")
-    .update({
-      status: "active",
-      description: nextDescription,
-      updated_at: stamp,
-    })
-    .eq("id", request.id)
-    .eq("user_id", state.currentUser.id)
-    .select("id, status, description, updated_at")
-    .maybeSingle();
+  // Reopen for studio work via SECURITY DEFINER RPC (status is not client-writable).
+  const { data, error } = await supabase.rpc("client_reopen_for_revision", {
+    p_id: request.id,
+    p_description: nextDescription,
+  });
 
   if (error) throw new Error(error.message || "Unable to update request.");
   if (!data?.id) throw new Error("Request not found or you do not own it.");

@@ -60,6 +60,8 @@ function hasFreshAccessTokenCookie() {
 function syncAccessTokenCookie(session) {
   // Never write an expired JWT — the edge-function auth-guard would reject
   // it and redirect back to /auth, starting an infinite reload loop.
+  // Not HttpOnly: supabase-client.js and the edge auth-guard both read this
+  // cookie from document.cookie / request headers in JS.
   if (session?.access_token && !isAccessTokenExpired(session.access_token)) {
     const maxAge = session.expires_in ?? 3600;
     document.cookie =

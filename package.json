@@ -11,7 +11,8 @@
     "fix:article-encoding": "node scripts/article-encoding.js --fix",
     "i18n:coverage": "node scripts/check-i18n-coverage.js",
     "i18n:fill-packs": "node scripts/fill-i18n-packs.js",
-    "i18n:test": "node scripts/test-i18n.js"
+    "i18n:test": "node scripts/test-i18n.js",
+    "security:test": "node scripts/test-security.js"
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",

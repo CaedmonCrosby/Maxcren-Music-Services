@@ -1,4 +1,5 @@
-import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20260828a";
+import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20260828d";
+import { escapeHtml } from "./html-escape.js";
 import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import {
@@ -12,7 +13,7 @@ import {
   applyAccountTheme,
   resetAccountThemeToDefault,
 } from "./account-theme.js";
-import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260828a";
+import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260828d";
 
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;
@@ -1020,12 +1021,12 @@ function showNotificationDetails(item) {
 
   const tableRows = rows.map(([k, v]) => {
     if (v === null) {
-      return `<tr><td colspan="2" style="padding:8px 0 4px;color:#60a5fa;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;border:none;">${k.replace("— ", "").replace(" —", "")}</td></tr>`;
+      return `<tr><td colspan="2" style="padding:8px 0 4px;color:#60a5fa;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;border:none;">${escapeHtml(k.replace("— ", "").replace(" —", ""))}</td></tr>`;
     }
     const isBody = k === "Body" || k === "Preview";
     return `<tr>
-      <td style="padding:6px 8px 6px 0;color:#94a3b8;font-size:0.8rem;font-weight:600;white-space:nowrap;vertical-align:top;width:140px;">${k}</td>
-      <td style="padding:6px 0;font-size:0.85rem;word-break:break-word;white-space:pre-wrap;vertical-align:top;${isBody ? "line-height:1.55;color:#e2e8f0;" : ""}">${String(v).replace(/</g, "&lt;")}</td>
+      <td style="padding:6px 8px 6px 0;color:#94a3b8;font-size:0.8rem;font-weight:600;white-space:nowrap;vertical-align:top;width:140px;">${escapeHtml(k)}</td>
+      <td style="padding:6px 0;font-size:0.85rem;word-break:break-word;white-space:pre-wrap;vertical-align:top;${isBody ? "line-height:1.55;color:#e2e8f0;" : ""}">${escapeHtml(v)}</td>
     </tr>`;
   }).join("");
 
@@ -1047,7 +1048,7 @@ function showNotificationDetails(item) {
           <button type="button" id="notif-open-inbox-reply" style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Reply in Inbox</button>
           </span>
         </div>
-        <pre id="notif-inbound-body" style="margin:0;padding:12px 14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:0.86rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;max-height:min(50vh,420px);overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${(bodyText || emptyHint).replace(/</g, "&lt;")}</pre>
+        <pre id="notif-inbound-body" style="margin:0;padding:12px 14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:0.86rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;max-height:min(50vh,420px);overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${escapeHtml(bodyText || emptyHint)}</pre>
         <div id="notif-inbound-body-status" style="display:none;margin-top:8px;font-size:0.85rem;line-height:1.45;" role="status"></div>
       </div>`;
     })()
@@ -1128,7 +1129,7 @@ function showNotificationDetails(item) {
     ${freePreviewActions}
     <div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
       <label style="display:block;font-size:0.78rem;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Admin Note</label>
-      <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a note (shared with all admins)…">${savedNote.replace(/</g,"&lt;")}</textarea>
+      <textarea id="notif-details-note" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:0.85rem;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Add a note (shared with all admins)…">${escapeHtml(savedNote)}</textarea>
       <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
         <button type="button" id="notif-details-save-note" style="background:rgba(96,165,250,0.18);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save note</button>
         <span style="font-size:0.75rem;color:#64748b;">${shortcutHint} to save</span>
@@ -2359,7 +2360,7 @@ function showRejectionModal(requestTitle, category = "") {
           ${unique.map((o, i) => `
             <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.84rem;line-height:1.35;cursor:pointer;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
               <input type="radio" name="rejection-reason-choice" value="${o.id}" ${i === 0 ? "checked" : ""} style="margin-top:3px;">
-              <span>${o.label}</span>
+              <span>${escapeHtml(o.label)}</span>
             </label>
           `).join("")}
         </fieldset>
@@ -2704,7 +2705,7 @@ function renderRequests(items) {
 
     const labelEl = document.createElement("div");
     labelEl.className = "checkpoint-label";
-    labelEl.innerHTML = `<strong>${stageLabel}</strong> (${Math.min(checkpoint + 1, safeStages.length)}/${safeStages.length})`;
+    labelEl.innerHTML = `<strong>${escapeHtml(stageLabel)}</strong> (${Math.min(checkpoint + 1, safeStages.length)}/${safeStages.length})`;
     controls.appendChild(labelEl);
 
     if (item.status === "pending_approval") {

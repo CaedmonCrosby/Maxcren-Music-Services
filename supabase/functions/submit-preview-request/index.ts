@@ -15,6 +15,9 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const ALLOWED_TRACK_EXT = new Set(["mp3", "wav", "aiff", "aif", "flac", "m4a", "mp4"]);
+const SIGNED_PATH_RE = /^tracks\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]+$/i;
+
 const admin = createClient(supabaseUrl, serviceRoleKey);
 
 Deno.serve(async (request) => {
@@ -22,11 +25,40 @@ Deno.serve(async (request) => {
 
   try {
     const body = await request.json();
+
+    if (String(body.action || "") === "signed-upload") {
+      const filename = String(body.filename || "track");
+      const ext = (filename.split(".").pop() || "wav").toLowerCase().replace(/[^a-z0-9]/g, "") || "wav";
+      if (!ALLOWED_TRACK_EXT.has(ext)) {
+        return new Response(JSON.stringify({ ok: false, error: "Unsupported audio file type." }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const trackPath = `tracks/${crypto.randomUUID()}.${ext}`;
+      const { data, error } = await admin.storage.from("preview-tracks").createSignedUploadUrl(trackPath);
+      if (error || !data?.signedUrl) {
+        throw new Error(error?.message || "Could not create upload URL.");
+      }
+      return new Response(JSON.stringify({
+        ok: true,
+        path: trackPath,
+        token: data.token,
+        signedUrl: data.signedUrl,
+      }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const email = String(body.email || "").trim().toLowerCase();
     const name = String(body.name || "").trim().replace(/\s+/g, " ");
     // Notes removed from the public free-preview form; still accept empty for legacy callers.
     const notes = String(body.notes || "").trim();
-    const trackPath = String(body.track_path || "").trim(); // set after client-side upload
+    const trackPath = String(body.track_path || "").trim();
+    if (trackPath && !SIGNED_PATH_RE.test(trackPath)) {
+      return new Response(JSON.stringify({ ok: false, error: "Invalid track path." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (!email || !email.includes("@")) {
       return new Response(JSON.stringify({ ok: false, error: "Valid email required." }), {

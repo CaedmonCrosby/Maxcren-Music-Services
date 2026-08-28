@@ -23,13 +23,9 @@ set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
--- Anon clients upload free-preview source tracks (public lead magnet form)
+-- Guest uploads go through submit-preview-request signed URLs (service role).
+-- Do not grant anon/authenticated INSERT on preview-tracks.
 drop policy if exists "Anon can upload preview tracks" on storage.objects;
-create policy "Anon can upload preview tracks"
-on storage.objects
-for insert
-to anon, authenticated
-with check (bucket_id = 'preview-tracks');
 
 drop policy if exists "Admins can read preview tracks" on storage.objects;
 create policy "Admins can read preview tracks"

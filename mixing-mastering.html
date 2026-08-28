@@ -2437,13 +2437,21 @@
       try {
         var sbUrl = (window.__SUPABASE_CONFIG__?.url || window.SUPABASE_URL || '').replace(/\/$/, '');
         var anonKey = window.__SUPABASE_CONFIG__?.anonKey || window.SUPABASE_ANON_KEY || '';
-        var ext = file.name.split('.').pop() || 'wav';
-        var trackPath = 'tracks/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+        var signRes = await fetch(sbUrl + '/functions/v1/submit-preview-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: 'Bearer ' + anonKey },
+          body: JSON.stringify({ action: 'signed-upload', filename: file.name }),
+        });
+        var signData = await signRes.json().catch(function(){ return { ok: false, error: 'Upload could not start.' }; });
+        if (!signData.ok || !signData.signedUrl || !signData.path) {
+          throw new Error(signData.error || 'Upload could not start.');
+        }
+        var trackPath = signData.path;
         await new Promise(function(resolve, reject) {
           var xhr = new XMLHttpRequest();
-          xhr.open('POST', sbUrl + '/storage/v1/object/preview-tracks/' + trackPath);
-          xhr.setRequestHeader('apikey', anonKey);
-          xhr.setRequestHeader('Authorization', 'Bearer ' + anonKey);
+          xhr.open('PUT', signData.signedUrl);
+          xhr.setRequestHeader('x-upsert', 'false');
+          if (signData.token) xhr.setRequestHeader('Authorization', 'Bearer ' + signData.token);
           xhr.upload.onprogress = function(ev) {
             if (ev.lengthComputable) setProgress((ev.loaded / ev.total) * 90, 'Uploading your track');
           };

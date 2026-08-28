@@ -1,0 +1,192 @@
+/**
+ * Security checks: RLS text, HTML escape, backup-code hashing, CSP.
+ * Usage: node scripts/test-security.js
+ * Exit 0 on pass, 1 on failure.
+ */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+const { createHash, webcrypto } = require("crypto");
+
+const root = path.resolve(__dirname, "..");
+
+function read(relPath) {
+  return fs.readFileSync(path.join(root, relPath), "utf8");
+}
+
+function loadEsmExports(relPath, names) {
+  const src = read(relPath);
+  const sandbox = {
+    module: { exports: {} },
+    exports: {},
+    require,
+    console,
+    Buffer,
+    TextEncoder,
+    Uint8Array,
+    Array,
+    String,
+    crypto: webcrypto,
+  };
+  sandbox.globalThis = sandbox;
+  const cjs = src
+    .replace(/export\s+async\s+function\s+/g, "async function ")
+    .replace(/export\s+function\s+/g, "function ");
+  vm.runInNewContext(
+    `${cjs}\nmodule.exports = { ${names.join(", ")} };`,
+    sandbox,
+    { timeout: 3000, filename: relPath },
+  );
+  return sandbox.module.exports;
+}
+
+function lastIndex(haystack, needle) {
+  return haystack.toLowerCase().lastIndexOf(needle.toLowerCase());
+}
+
+function assertDroppedNotRecreated(sql, policyName, label) {
+  const dropIdx = lastIndex(sql, `drop policy if exists "${policyName}"`);
+  const createIdx = lastIndex(sql, `create policy "${policyName}"`);
+  assert.ok(dropIdx >= 0, `${label}: missing DROP for ${policyName}`);
+  assert.ok(createIdx < 0 || createIdx < dropIdx, `${label}: ${policyName} is recreated after drop`);
+}
+
+const failures = [];
+function check(name, fn) {
+  try {
+    const result = fn();
+    if (result && typeof result.then === "function") {
+      return result.then(
+        () => {
+          console.log("PASS", name);
+        },
+        (err) => {
+          failures.push({ name, error: err.message || String(err) });
+          console.error("FAIL", name, err.message || err);
+        },
+      );
+    }
+    console.log("PASS", name);
+    return Promise.resolve();
+  } catch (err) {
+    failures.push({ name, error: err.message || String(err) });
+    console.error("FAIL", name, err.message || err);
+    return Promise.resolve();
+  }
+}
+
+async function main() {
+  const harden = read("supabase/harden_rls_security.sql");
+  const authSchema = read("supabase/auth_schema.sql");
+  const hygiene = read("supabase/advisor_hygiene.sql");
+  const p0 = read("supabase/add_p0_p3_ops.sql");
+  const previewSql = read("supabase/add_preview_submissions.sql");
+  const headers = read("_headers");
+  const toastSrc = read("js/undo-toast.js");
+  const adminSrc = read("js/admin.js");
+  const settingsSrc = read("js/account-settings.js");
+  const authPageSrc = read("js/auth-page.js");
+  const cookieSrc = read("js/supabase-client.js");
+
+  await check("no client INSERT/UPDATE policy on app_roles", () => {
+    assertDroppedNotRecreated(harden, "Users can insert own app role", "harden");
+    assertDroppedNotRecreated(authSchema, "Users can insert own app role", "auth_schema");
+    assertDroppedNotRecreated(hygiene, "Users can insert own app role", "advisor_hygiene");
+    assert.ok(!/create policy "Users can update own app role"/i.test(harden));
+    assert.ok(harden.includes("handle_new_user_profile"));
+    assert.ok(/on conflict \(user_id\) do nothing/i.test(harden));
+  });
+
+  await check("non-admin service_requests UPDATE cannot set privileged columns", () => {
+    assert.ok(harden.includes("protect_service_request_privileged_columns"));
+    assert.ok(/new\.status\s*:=\s*old\.status/.test(harden));
+    assert.ok(/new\.deliverable_paths\s*:=\s*old\.deliverable_paths/.test(harden));
+    assert.ok(/new\.payment_amount_cents\s*:=\s*old\.payment_amount_cents/.test(harden));
+    assert.ok(/new\.payment_intent_id\s*:=\s*old\.payment_intent_id/.test(harden));
+    assert.ok(/new\.rejection_reason\s*:=\s*old\.rejection_reason/.test(harden));
+    assert.ok(harden.includes("public.is_admin()"));
+    assert.ok(harden.includes("client_resubmit_request"));
+    assert.ok(harden.includes("client_reopen_for_revision"));
+    const dashboardSrc = read("js/dashboard.js");
+    const correctionSrc = read("js/dashboard/copyright-correction.js");
+    assert.ok(dashboardSrc.includes("client_reopen_for_revision"));
+    assert.ok(!/\.update\(\{\s*status:\s*"active"/.test(dashboardSrc));
+    assert.ok(correctionSrc.includes("client_resubmit_request"));
+    assert.ok(!/\.update\([\s\S]*status:\s*"resubmitted"/.test(correctionSrc));
+  });
+
+  await check("escapeHtml turns XSS payload into text", () => {
+    const { escapeHtml } = loadEsmExports("js/html-escape.js", ["escapeHtml"]);
+    const raw = "<img src=x onerror=alert(1)>";
+    const out = escapeHtml(raw);
+    assert.ok(!out.includes("<img"), out);
+    assert.ok(out.includes("&lt;img"), out);
+    assert.ok(!out.includes("onerror=alert(1)>"), out);
+    assert.ok(adminSrc.includes("from \"./html-escape.js\"") || adminSrc.includes("from './html-escape.js'"));
+    assert.ok(adminSrc.includes("escapeHtml("));
+    assert.ok(!adminSrc.includes('.replace(/</g, "&lt;")'));
+    assert.ok(!adminSrc.includes('.replace(/</g,"&lt;")'));
+    assert.ok(toastSrc.includes("textContent"));
+    assert.ok(!/innerHTML\s*=\s*`<span>\$\{String\(message/.test(toastSrc));
+  });
+
+  await check("backup-code persist path stores a hash, not the displayed code", async () => {
+    const { hashBackupCode, normalizeBackupCode } = loadEsmExports(
+      "js/backup-code-hash.js",
+      ["hashBackupCode", "normalizeBackupCode"],
+    );
+    const displayed = "A1B2-C3D4";
+    const hashed = await hashBackupCode(displayed);
+    const expected = createHash("sha256")
+      .update(normalizeBackupCode(displayed), "utf8")
+      .digest("hex");
+    assert.strictEqual(hashed, expected);
+    assert.notStrictEqual(hashed, displayed);
+    assert.notStrictEqual(hashed, normalizeBackupCode(displayed));
+    assert.strictEqual(hashed.length, 64);
+    assert.ok(settingsSrc.includes("hashBackupCode"));
+    assert.ok(!/code_hash:\s*String\(code/.test(settingsSrc));
+    assert.ok(authPageSrc.includes("hashBackupCode"));
+    assert.ok(/digest\s*\(/.test(harden));
+  });
+
+  await check("_headers serves an uncommented Content-Security-Policy line", () => {
+    const lines = headers.split(/\r?\n/);
+    const cspLines = lines.filter((line) => /content-security-policy/i.test(line));
+    assert.ok(cspLines.length > 0, "no Content-Security-Policy line");
+    const active = cspLines.filter((line) => /^\s*Content-Security-Policy\s*:/i.test(line));
+    assert.ok(active.length > 0, "CSP is commented out");
+    assert.ok(
+      cookieSrc.includes("SameSite=Lax") && cookieSrc.includes("getSecureCookieSuffix"),
+      "session cookie missing SameSite/Secure",
+    );
+    assert.ok(/Not HttpOnly/i.test(cookieSrc));
+  });
+
+  await check("no anon write on preview-tracks; preview RPC omits extra PII", () => {
+    assertDroppedNotRecreated(p0, "Anon can upload preview tracks", "add_p0_p3_ops");
+    assert.ok(harden.toLowerCase().includes('drop policy if exists "anon can upload preview tracks"'));
+    const previewFn = harden.split("create function public.get_preview_by_token")[1] || "";
+    const returnsBlock = previewFn.split("language sql")[0] || "";
+    assert.ok(!/client_notes/.test(returnsBlock), returnsBlock);
+    assert.ok(!/track_path/.test(returnsBlock), returnsBlock);
+    assert.ok(!/access_token/.test(returnsBlock), returnsBlock);
+    assert.ok(!/s\.client_notes/.test(previewSql));
+    assert.ok(!/s\.track_path/.test(previewSql));
+    const mm = read("mixing-mastering.html");
+    assert.ok(mm.includes("signed-upload"));
+    assert.ok(!/storage\/v1\/object\/preview-tracks\//.test(mm));
+  });
+
+  if (failures.length) {
+    console.error(`\n${failures.length} security check(s) failed.`);
+    process.exit(1);
+  }
+  console.log("\nAll security checks passed.");
+}
+
+main().catch((err) => {
+  console.error("FAIL test runner", err);
+  process.exit(1);
+});

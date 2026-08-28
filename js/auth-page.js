@@ -1,5 +1,6 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828c";
+import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828d";
+import { hashBackupCode } from "./backup-code-hash.js";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -703,30 +704,15 @@ async function handleBackupCodeChallenge() {
     const session = await getSession();
     if (!session) throw new Error("No active session found. Please sign in again.");
 
-    // Look up a stored backup code for this user and mark it used
-    // Codes are stored uppercase without dashes (see account-settings generateAndShowBackupCodes).
-    // Try exact match first, then case-insensitive fallback for older rows.
-    let codeRow = null;
-    let lookupError = null;
-    ({ data: codeRow, error: lookupError } = await supabase
+    const codeHash = await hashBackupCode(rawCode);
+    const { data: codeRow, error: lookupError } = await supabase
       .from("mfa_backup_codes")
       .select("id")
       .eq("user_id", session.user.id)
-      .eq("code_hash", rawCode)
+      .eq("code_hash", codeHash)
       .eq("used", false)
-      .maybeSingle());
+      .maybeSingle();
     if (lookupError) throw lookupError;
-    if (!codeRow) {
-      const { data: rows, error: listErr } = await supabase
-        .from("mfa_backup_codes")
-        .select("id, code_hash")
-        .eq("user_id", session.user.id)
-        .eq("used", false);
-      if (listErr) throw listErr;
-      codeRow = (rows || []).find(
-        (row) => String(row.code_hash || "").replace(/-/g, "").toUpperCase() === rawCode,
-      ) || null;
-    }
 
     if (!codeRow) {
       throw new Error("Invalid or already-used backup code. Check the code and try again.");

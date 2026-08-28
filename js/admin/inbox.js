@@ -1,10 +1,11 @@
 /**
  * Admin inbox: list threads, open, reply, compose, archive.
  */
-import { supabase } from "../supabase-client.js?v=20260828a";
+import { supabase } from "../supabase-client.js?v=20260828d";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-lock.js";
 import { renderFeedbackMessage } from "../error-reporting.js";
 import { showUndoToast } from "../undo-toast.js";
+import { escapeHtml } from "../html-escape.js";
 
 const SELECT_COLS = "id, direction, thread_key, resend_email_id, message_id, in_reply_to, from_address, to_address, subject, body_text, attachments, read_at, archived_at, created_at, opened_at, open_count, opened_by, notification_event_id";
 
@@ -34,14 +35,6 @@ function saveFrom(email) {
   } catch {
     /* ignore */
   }
-}
-
-function escapeHtml(value) {
-  return String(value || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 function extractEmail(raw) {
