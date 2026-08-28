@@ -13,7 +13,7 @@ import {
   getEmailMfaStatus,
   sendEmailMfaCode,
   verifyEmailMfaCode,
-} from "./supabase-client.js?v=20260828a";
+} from "./supabase-client.js?v=20260828c";
 import { renderFeedbackMessage } from "./error-reporting.js";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 

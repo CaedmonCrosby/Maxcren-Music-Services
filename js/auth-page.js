@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828b";
+import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828c";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -43,6 +43,7 @@ const resetSubmitBtn = resetPasswordForm?.querySelector('button[type="submit"]')
 let mfaMode = "totp";
 let mfaHasTotp = true;
 let mfaHasEmail = false;
+let mfaPanelOpen = false;
 
 let isRecoveryFlow = false;
 let redirectInProgress = false;
@@ -309,6 +310,7 @@ function showResetPanel() {
 
 function restorePrimaryAuthView(panelName = "login") {
   isRecoveryFlow = false;
+  mfaPanelOpen = false;
   if (tabsContainer) tabsContainer.style.display = "";
   if (resetPasswordPanel) resetPasswordPanel.style.display = "none";
   if (mfaPanel) mfaPanel.style.display = "none";
@@ -342,6 +344,8 @@ function applyMfaMode(mode, session = null) {
 }
 
 async function showMfaPanel(session = null, needs = { totp: true, email: false }) {
+  if (mfaPanelOpen) return;
+  mfaPanelOpen = true;
   autoRedirectSuppressed = true;
   restorePrimaryAuthView("login");
   if (tabsContainer) tabsContainer.style.display = "none";
@@ -374,12 +378,14 @@ async function showMfaPanel(session = null, needs = { totp: true, email: false }
     let alreadySent = 0;
     try { alreadySent = Number(sessionStorage.getItem(sentKey) || 0); } catch { /* ignore */ }
     if (!alreadySent || Date.now() - alreadySent > 90 * 1000) {
+      try { sessionStorage.setItem(sentKey, String(Date.now())); } catch { /* ignore */ }
       try {
         const result = await sendEmailMfaCode("login");
-        if (result?.sent !== false) {
+        if (result?.sent === false) {
           try { sessionStorage.setItem(sentKey, String(Date.now())); } catch { /* ignore */ }
         }
       } catch (error) {
+        try { sessionStorage.removeItem(sentKey); } catch { /* ignore */ }
         setMessage(mfaError, error.message || "Unable to send the email code.");
       }
     }
@@ -1061,7 +1067,7 @@ function init() {
       clearRecentRedirectTarget();
       try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
-      if (mfaPanel && mfaPanel.style.display === "block") return;
+      if (mfaPanelOpen || (mfaPanel && mfaPanel.style.display === "block")) return;
       continueAfterPrimarySignIn(session).catch((error) => {
         setMessage(loginError, error.message || "Unable to finish sign-in.");
       });

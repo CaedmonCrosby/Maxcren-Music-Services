@@ -816,8 +816,14 @@ export async function getEmailMfaStatus() {
   }
 }
 
+let emailMfaSendInFlight = null;
+
 export async function sendEmailMfaCode(purpose = "login") {
-  return invokeEmailMfa({ action: "send", purpose });
+  if (emailMfaSendInFlight) return emailMfaSendInFlight;
+  emailMfaSendInFlight = invokeEmailMfa({ action: "send", purpose }).finally(() => {
+    emailMfaSendInFlight = null;
+  });
+  return emailMfaSendInFlight;
 }
 
 export async function verifyEmailMfaCode(code, purpose = "login") {

@@ -122,13 +122,18 @@ Deno.serve(async (request) => {
       return json({ ok: false, sent: false, error: "Email 2FA is not enabled on this account." }, 200, request);
     }
 
-    const lastSent = profile?.email_mfa_last_sent_at ? new Date(profile.email_mfa_last_sent_at).getTime() : 0;
-    if (lastSent && Date.now() - lastSent < 90 * 1000) {
+    const { data: claimed, error: claimErr } = await admin.rpc("claim_email_mfa_send", {
+      p_user_id: user.id,
+      p_cooldown_seconds: 90,
+    });
+    if (claimErr) {
+      return json({ error: claimErr.message || "Could not start email verification." }, 200, request);
+    }
+    if (!claimed) {
       return json({
         ok: true,
         sent: false,
         cooldown: true,
-        error: "A code was already sent. Wait about a minute before requesting another.",
       }, 200, request);
     }
 
