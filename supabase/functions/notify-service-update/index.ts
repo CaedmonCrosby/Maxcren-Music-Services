@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
+import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
 
 interface NotifyPayload {
   request_id: number;

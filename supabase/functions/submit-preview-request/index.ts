@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
+import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
