@@ -77,9 +77,11 @@ function setManageLink(session) {
 }
 
 function setLogoutVisibility(session) {
+  document.body.dataset.authed = session ? "true" : "false";
   const logoutLink = byId("logout-link");
   if (!logoutLink) return;
   logoutLink.style.display = session ? "block" : "none";
+  logoutLink.hidden = !session;
   const divider = logoutLink.closest(".account-dropdown")?.querySelector(".dropdown-divider");
   if (divider) divider.style.display = session ? "block" : "none";
 }
@@ -158,6 +160,8 @@ function wireDirectLoginLinks() {
 
 async function initNavAuth() {
   const currentSessionRef = { value: null };
+  document.body.dataset.authed = document.body.dataset.authed || "false";
+  setLogoutVisibility(null);
 
   const refresh = async () => {
     try {

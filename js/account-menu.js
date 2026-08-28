@@ -11,6 +11,19 @@
 
   var ignoreDocCloseUntil = 0;
 
+  if (!document.getElementById("account-auth-menu-css")) {
+    var style = document.createElement("style");
+    style.id = "account-auth-menu-css";
+    style.textContent =
+      "#account-dropdown .dropdown-divider,#account-dropdown #logout-link{display:none !important;}" +
+      "body[data-authed='true'] #account-dropdown .dropdown-divider," +
+      "body[data-authed='true'] #account-dropdown #logout-link{display:block !important;}";
+    document.head.appendChild(style);
+  }
+  if (!document.body.getAttribute("data-authed")) {
+    document.body.setAttribute("data-authed", "false");
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }

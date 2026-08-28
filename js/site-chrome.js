@@ -40,8 +40,8 @@
     <div id="account-dropdown" class="account-dropdown">
       <a href="/dashboard" id="manage-account-link" class="dropdown-item">Dashboard</a>
       <a href="/admin" id="nav-admin-link" class="dropdown-item" style="display:none;">Admin panel</a>
-      <hr class="dropdown-divider">
-      <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
+      <hr class="dropdown-divider" style="display:none;">
+      <a href="#" id="logout-link" class="dropdown-item logout" style="display:none;">Sign out</a>
     </div>
   </div>`;
   }
