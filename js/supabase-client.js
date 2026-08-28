@@ -798,7 +798,7 @@ export async function invokeEmailMfa(body = {}) {
       data?.error || await getEdgeFunctionErrorMessage(error, error.message || "Email verification failed.")
     );
   }
-  if (data?.error) {
+  if (data?.error && !data?.cooldown) {
     throw new Error(data.error);
   }
   return data || { ok: true };

@@ -92,7 +92,7 @@ Deno.serve(async (request) => {
   const user = userData.user;
   const email = String(user.email || "").toLowerCase();
   const body = await request.json().catch(() => ({}));
-  const action = String(body.action || "send").toLowerCase();
+  const action = String(body.action || "status").toLowerCase();
   const purpose = String(body.purpose || "login").toLowerCase();
   const safePurpose = ["login", "enable", "disable"].includes(purpose) ? purpose : "login";
 
@@ -112,6 +112,40 @@ Deno.serve(async (request) => {
   }
 
   if (action === "send") {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("email_mfa_enabled, email_mfa_last_sent_at")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (safePurpose === "login" && !profile?.email_mfa_enabled) {
+      return json({ ok: false, sent: false, error: "Email 2FA is not enabled on this account." }, 200, request);
+    }
+
+    const lastSent = profile?.email_mfa_last_sent_at ? new Date(profile.email_mfa_last_sent_at).getTime() : 0;
+    if (lastSent && Date.now() - lastSent < 90 * 1000) {
+      return json({
+        ok: true,
+        sent: false,
+        cooldown: true,
+        error: "A code was already sent. Wait about a minute before requesting another.",
+      }, 200, request);
+    }
+
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: hourlyCount } = await admin
+      .from("email_mfa_sends")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", hourAgo);
+    if (Number(hourlyCount || 0) >= 4) {
+      return json({
+        ok: false,
+        sent: false,
+        error: "Too many verification emails in the last hour. Try again later.",
+      }, 200, request);
+    }
+
     const code = randomCode();
     const codeHash = await sha256Hex(`${user.id}:${code}:${safePurpose}`);
     await admin.from("email_mfa_challenges").delete().eq("user_id", user.id).eq("purpose", safePurpose);
@@ -129,6 +163,8 @@ Deno.serve(async (request) => {
     } catch (sendErr) {
       return json({ error: sendErr?.message || "Unable to send the verification email." }, 200, request);
     }
+    await admin.from("profiles").update({ email_mfa_last_sent_at: new Date().toISOString() }).eq("id", user.id);
+    await admin.from("email_mfa_sends").insert({ user_id: user.id, purpose: safePurpose });
     return json({ ok: true, sent: true }, 200, request);
   }
 

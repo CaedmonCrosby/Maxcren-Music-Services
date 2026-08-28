@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js";
-import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828a";
+import { getSession, getEmailMfaStatus, onAuthEvent, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828b";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -370,10 +370,18 @@ async function showMfaPanel(session = null, needs = { totp: true, email: false }
 
   if (startMode === "email") {
     mfaEmailCodeInput?.focus();
-    try {
-      await sendEmailMfaCode("login");
-    } catch (error) {
-      setMessage(mfaError, error.message || "Unable to send the email code.");
+    const sentKey = "email-mfa-sent-at";
+    let alreadySent = 0;
+    try { alreadySent = Number(sessionStorage.getItem(sentKey) || 0); } catch { /* ignore */ }
+    if (!alreadySent || Date.now() - alreadySent > 90 * 1000) {
+      try {
+        const result = await sendEmailMfaCode("login");
+        if (result?.sent !== false) {
+          try { sessionStorage.setItem(sentKey, String(Date.now())); } catch { /* ignore */ }
+        }
+      } catch (error) {
+        setMessage(mfaError, error.message || "Unable to send the email code.");
+      }
     }
   } else {
     mfaCodeInput?.focus();
@@ -751,8 +759,13 @@ async function switchMfaToEmail() {
   mfaEmailCodeInput?.focus();
   setMessage(mfaError, "");
   try {
-    await sendEmailMfaCode("login");
-    setMessage(mfaSuccess, "A new code was sent to your email.");
+    const result = await sendEmailMfaCode("login");
+    setMessage(
+      mfaSuccess,
+      result?.cooldown
+        ? "Use the code already in your inbox. Wait a minute before requesting another."
+        : "A new code was sent to your email.",
+    );
   } catch (error) {
     setMessage(mfaError, error.message || "Unable to send the email code.");
   }
@@ -763,8 +776,13 @@ async function resendEmailMfaCode() {
   setMessage(mfaSuccess, "");
   try {
     if (mfaResendEmailBtn) mfaResendEmailBtn.disabled = true;
-    await sendEmailMfaCode("login");
-    setMessage(mfaSuccess, "A new code was sent to your email.");
+    const result = await sendEmailMfaCode("login");
+    setMessage(
+      mfaSuccess,
+      result?.cooldown
+        ? "Use the code already in your inbox. Wait a minute before requesting another."
+        : "A new code was sent to your email.",
+    );
   } catch (error) {
     setMessage(mfaError, error.message || "Unable to resend the email code.");
   } finally {
@@ -1043,6 +1061,7 @@ function init() {
       clearRecentRedirectTarget();
       try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
+      if (mfaPanel && mfaPanel.style.display === "block") return;
       continueAfterPrimarySignIn(session).catch((error) => {
         setMessage(loginError, error.message || "Unable to finish sign-in.");
       });

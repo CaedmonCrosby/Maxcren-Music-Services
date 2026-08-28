@@ -50,3 +50,19 @@ as $$
 $$;
 
 grant execute on function public.email_mfa_session_ok() to authenticated;
+
+alter table public.profiles
+  add column if not exists email_mfa_last_sent_at timestamptz;
+
+create table if not exists public.email_mfa_sends (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  purpose text not null default 'login',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists email_mfa_sends_user_created_idx
+  on public.email_mfa_sends (user_id, created_at desc);
+
+alter table public.email_mfa_sends enable row level security;
+revoke all on table public.email_mfa_sends from anon, authenticated, public;
