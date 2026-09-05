@@ -56,6 +56,20 @@ const NON_REPORTABLE_PATTERNS = [
   /turn email 2fa/i,
   /verify email code/i,
   /email verification 2fa/i,
+  /enter your current password/i,
+  /enter a new password/i,
+  /confirmation do not match/i,
+  /current password is incorrect/i,
+  /password is incorrect/i,
+  /that code is incorrect/i,
+  /that code expired/i,
+  /code is incorrect/i,
+  /incorrect authenticator code/i,
+  /could not be verified/i,
+  /check the code/i,
+  /invalid or already-used backup code/i,
+  /enter a backup code/i,
+  /choose a new password/i,
 ];
 
 const REPORTABLE_PATTERNS = [
@@ -78,7 +92,7 @@ function normalizeMessage(message) {
   return String(message || "").trim();
 }
 
-function isNonReportableMessage(message) {
+export function isNonReportableMessage(message) {
   return NON_REPORTABLE_PATTERNS.some((pattern) => pattern.test(message));
 }
 
@@ -191,6 +205,12 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
     reportButton.disabled = true;
     reportButton.textContent = window.i18n?.t("error_reporting.reporting", "Reporting...") ?? "Reporting...";
 
+    if (isNonReportableMessage(normalizedMessage)) {
+      reportButton.textContent = window.i18n?.t("error_reporting.reported", "Reported") ?? "Reported";
+      inlineStatus.textContent = "That message is a form check, not a site error. Nothing was filed.";
+      return;
+    }
+
     try {
       await submitFeedback({
         kind: "issue",
@@ -212,4 +232,11 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
       inlineStatus.classList.add("error");
     }
   });
+}
+
+if (typeof window !== "undefined") {
+  window.MaxcrenErrorReporting = {
+    isNonReportableMessage,
+    shouldOfferErrorReport,
+  };
 }

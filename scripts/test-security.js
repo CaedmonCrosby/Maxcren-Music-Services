@@ -201,6 +201,53 @@ async function main() {
     assert.ok(resetFn.includes("password-reset-email"));
   });
 
+  await check("form-check copy is not offered as an error report", () => {
+    const { shouldOfferErrorReport, isNonReportableMessage } = loadEsmExports(
+      "js/error-reporting.js",
+      ["shouldOfferErrorReport", "isNonReportableMessage"],
+    );
+    const instructional = [
+      "Send a code first to turn email 2FA on or off.",
+      "Enter your current password.",
+      "New password and confirmation do not match.",
+      "Current password is incorrect.",
+      "That code is incorrect.",
+    ];
+    for (const message of instructional) {
+      assert.ok(isNonReportableMessage(message), message);
+      assert.strictEqual(
+        shouldOfferErrorReport(message, { isError: true }),
+        false,
+        message,
+      );
+    }
+    assert.strictEqual(
+      shouldOfferErrorReport("Unable to save settings.", { isError: true }),
+      true,
+    );
+    assert.strictEqual(
+      shouldOfferErrorReport("Session does not match the signed-in account.", { isError: true }),
+      true,
+    );
+
+    const feedbackFn = read("supabase/functions/submit-feedback/index.ts");
+    const feedbackCore = read("js/feedback-core.js");
+    assert.ok(feedbackFn.includes("isInstructionalClientMessage"));
+    assert.ok(feedbackFn.includes('kind === "issue" && isInstructionalClientMessage(message)'));
+    assert.ok(feedbackFn.includes("ignored: true"));
+    assert.ok(feedbackCore.includes("isNonReportableMessage"));
+    assert.ok(feedbackCore.includes("ignored: true"));
+    for (const snippet of [
+      "send a code first",
+      "enter your current password",
+      "confirmation do not match",
+      "current password is incorrect",
+      "that code is incorrect",
+    ]) {
+      assert.ok(feedbackFn.includes(snippet), snippet);
+    }
+  });
+
   await check("no anon write on preview-tracks; preview RPC omits extra PII", () => {
     assertDroppedNotRecreated(p0, "Anon can upload preview tracks", "add_p0_p3_ops");
     assert.ok(harden.toLowerCase().includes('drop policy if exists "anon can upload preview tracks"'));

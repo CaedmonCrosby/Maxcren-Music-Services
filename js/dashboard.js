@@ -14,7 +14,7 @@ import {
   supabase,
   upsertProfile,
 } from "./supabase-client.js?v=20260828e";
-import { renderFeedbackMessage } from "./error-reporting.js";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import {
   getDescriptionFieldValue,
   parseDescriptionFields,

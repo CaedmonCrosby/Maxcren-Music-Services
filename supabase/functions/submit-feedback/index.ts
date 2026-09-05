@@ -87,6 +87,32 @@ function normalizeKind(value: unknown) {
   return SUPPORTED_KINDS.has(normalized) ? normalized : "issue";
 }
 
+function isInstructionalClientMessage(message: string) {
+  const patterns = [
+    /send a code first/i,
+    /turn email 2fa/i,
+    /enter your current password/i,
+    /enter a new password/i,
+    /confirmation do not match/i,
+    /passwords? do not match/i,
+    /current password is incorrect/i,
+    /password is incorrect/i,
+    /that code is incorrect/i,
+    /that code expired/i,
+    /code is incorrect/i,
+    /incorrect authenticator code/i,
+    /enter the 6-digit code/i,
+    /could not be verified/i,
+    /check the code/i,
+    /invalid or already-used backup code/i,
+    /enter a backup code/i,
+    /choose a new password/i,
+    /please enter/i,
+    /please write/i,
+  ];
+  return patterns.some((pattern) => pattern.test(message));
+}
+
 function normalizeText(value: unknown, maxLength = 4000) {
   return String(value || "").trim().slice(0, maxLength);
 }
@@ -145,6 +171,10 @@ Deno.serve(async (request) => {
 
   if (!message || message.length < 3) {
     return jsonResponse({ ok: false, error: "Feedback must be at least 3 characters." }, 400, corsHeaders);
+  }
+
+  if (kind === "issue" && isInstructionalClientMessage(message)) {
+    return jsonResponse({ ok: true, ignored: true }, 200, corsHeaders);
   }
 
   const source = normalizeText(payload?.source, 200);

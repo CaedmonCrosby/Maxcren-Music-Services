@@ -1,5 +1,5 @@
 import { formatLocalDateTime } from "./date-formatting.js";
-import { renderFeedbackMessage } from "./error-reporting.js";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import { requireAuth, supabase } from "./supabase-client.js?v=20260828e";
 
 const refs = {

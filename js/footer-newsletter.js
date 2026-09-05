@@ -1,4 +1,4 @@
-import { renderFeedbackMessage } from "./error-reporting.js";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 
 document.addEventListener("DOMContentLoaded", () => {
   const t = (key, fallback, vars) => window.i18n?.t(key, fallback, vars) || fallback;

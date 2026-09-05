@@ -296,6 +296,11 @@
       throw new Error("Please write your feedback before sending.");
     }
 
+    const kindHint = String(payload.kind || "issue").trim().toLowerCase();
+    if (kindHint === "issue" && window.MaxcrenErrorReporting?.isNonReportableMessage?.(message)) {
+      return { ok: true, ignored: true };
+    }
+
     if (message.length > 5000) {
       throw new Error("Feedback message is too long. Please keep it under 5,000 characters.");
     }

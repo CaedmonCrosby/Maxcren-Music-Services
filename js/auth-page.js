@@ -1,4 +1,4 @@
-import { renderFeedbackMessage } from "./error-reporting.js";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import { getSession, getEmailMfaStatus, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828e";
 import { hashBackupCode } from "./backup-code-hash.js";
 

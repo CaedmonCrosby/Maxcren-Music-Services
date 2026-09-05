@@ -16,7 +16,7 @@ import {
   verifyEmailMfaCode,
 } from "./supabase-client.js?v=20260828f";
 import { hashBackupCode } from "./backup-code-hash.js";
-import { renderFeedbackMessage } from "./error-reporting.js";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 function esc(value) {
