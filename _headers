@@ -22,6 +22,17 @@
 /*.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/copy-2fa*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, must-revalidate
+
 /*.ico
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

@@ -201,6 +201,14 @@ async function main() {
     assert.ok(resetFn.includes("password-reset-email"));
   });
 
+  await check("homepage avoids render-blocking webfonts and a huge remote hero", () => {
+    const indexHtml = read("index.html");
+    assert.ok(indexHtml.includes("/images/hero-studio-800.webp"));
+    assert.ok(!/fonts\.googleapis\.com/.test(indexHtml));
+    assert.ok(!/font-awesome/i.test(indexHtml));
+    assert.ok(!/images\.unsplash\.com\/photo-1511379938547-c1f69419868d\?q=80&w=2070/.test(indexHtml));
+  });
+
   await check("footer gradient bar is 1px and animated", () => {
     const css = read("footer-fonts.css");
     const chrome = read("js/site-chrome.js");
@@ -252,13 +260,13 @@ async function main() {
   });
 
   await check("email 2FA codes have a copy control", () => {
+    const emailFn = read("supabase/functions/email-mfa/index.ts");
+    const copyPage = read("copy-2fa.html");
     const authHtml = read("auth.html");
-    const settingsHtml = read("account-settings.html");
-    const inboxSrc = read("js/admin/inbox.js");
-    assert.ok(authHtml.includes("copy-mfa-email-code-btn"));
-    assert.ok(settingsHtml.includes("copy-email-mfa-code-btn"));
-    assert.ok(inboxSrc.includes("inbox-copy-code"));
-    assert.ok(inboxSrc.includes("extractVerificationCode"));
+    assert.ok(emailFn.includes("copy-2fa#"));
+    assert.ok(emailFn.includes(">Copy code</a>"));
+    assert.ok(copyPage.includes("navigator.clipboard.writeText"));
+    assert.ok(!authHtml.includes("copy-mfa-email-code-btn"));
   });
 
   await check("admin yellow banners are scoped to a panel", () => {

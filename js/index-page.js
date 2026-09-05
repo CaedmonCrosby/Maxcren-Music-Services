@@ -1,17 +1,22 @@
 // index.html module logic — dashboard preview auth check + mobile-safe demo audio
-import { getSession } from "./supabase-client.js";
-
-const preview = document.getElementById("dashboard-preview");
-if (preview) {
-  getSession()
+function bootSignedInBits() {
+  const preview = document.getElementById("dashboard-preview");
+  import("./supabase-client.js")
+    .then(({ getSession }) => getSession())
     .then((session) => {
-      if (session) {
-        preview.classList.add("active");
-      }
+      if (preview && session) preview.classList.add("active");
     })
     .catch(() => {
-      preview.classList.remove("active");
+      if (preview) preview.classList.remove("active");
     });
+  import("./nav-auth.js").catch(() => {});
+  import("./footer-newsletter.js").catch(() => {});
+}
+
+if (document.readyState === "complete") {
+  bootSignedInBits();
+} else {
+  window.addEventListener("load", bootSignedInBits, { once: true });
 }
 
 // Mobile audio: only one demo plays at a time; avoid pause-on-play races

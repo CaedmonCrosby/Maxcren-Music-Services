@@ -21,7 +21,8 @@
   <link rel="canonical" href="https://maxcren.com/">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="dns-prefetch" href="https://images.unsplash.com">
+  <link rel="preload" as="image" href="/images/hero-studio-800.webp" type="image/webp" media="(max-width: 768px)">
+  <link rel="preload" as="image" href="/images/hero-studio-1200.webp" type="image/webp" media="(min-width: 769px)">
   <title>Maxcren Music Services | Professional Mastering, Mixing & Copyright Filing</title>
   <script data-cfasync="false" type="application/ld+json">
     {
@@ -197,9 +198,7 @@
   </script>
   
   
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="footer-fonts.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     :root {
@@ -215,7 +214,7 @@
     }
 
     * { margin:0; padding:0; box-sizing:border-box; }
-    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; }
+    body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; }
 
     .skip-link {
       position:absolute; top:-40px; left:6px; background:var(--accent-red); color:white; padding:8px; border-radius:4px; z-index:10000;
@@ -275,7 +274,8 @@
 
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
     .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
-    .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
+    .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; display:inline-flex; align-items:center; }
+    .account-btn svg { display:block; }
     .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
     .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
@@ -298,15 +298,22 @@
       min-height: 100svh;
       margin: 0;
       padding: calc(var(--nav-height) + clamp(1.25rem, 4vh, 2.5rem)) 5% clamp(2.5rem, 6vh, 4rem);
-      background: linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.75) 100%),
-                  url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat fixed;
+      background:
+        linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.75) 100%),
+        url("/images/hero-studio-800.webp") center/cover no-repeat;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       position: relative;
     }
-    @media (max-width:768px) { .hero { background-attachment:scroll; } }
+    @media (min-width:769px) {
+      .hero {
+        background-image:
+          linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.75) 100%),
+          url("/images/hero-studio-1200.webp");
+      }
+    }
     .hero::before {
       content:''; position:absolute; inset:0;
       background:radial-gradient(circle at 30% 70%, rgba(255,45,85,0.08) 0%, transparent 40%);
@@ -1116,7 +1123,7 @@
       <option value="it">Italiano</option>
     </select>
     <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
-      <i class="fa-regular fa-circle-user"></i>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.2c.8-3.2 3.4-5.2 6.5-5.2s5.7 2 6.5 5.2"/></svg>
     </button>
     <div id="account-dropdown" class="account-dropdown">
       <a href="/dashboard" id="manage-account-link" class="dropdown-item">Dashboard</a>
@@ -1615,24 +1622,22 @@
   </div>
 </footer>
 
-<script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
-<script data-cfasync="false" src="js/page-interactions.js"></script>
-<script data-cfasync="false" src="js/public-language.js"></script>
-<script data-cfasync="false" src="js/site-chrome.js?v=20260905b"></script>
-<script data-cfasync="false" src="js/public-nav.js"></script>
-<script data-cfasync="false" src="js/page-translations/index.js"></script>
-<script data-cfasync="false" src="js/i18n-core.js"></script>
-<script data-cfasync="false" src="env.js"></script>
-<script data-cfasync="false" src="js/supabase-env.js"></script>
-<script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
-<script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
-<script data-cfasync="false" src="js/translations.js"></script>
-<script data-cfasync="false" src="js/mobile-optimizations.js"></script>
-<script data-cfasync="false" type="module" src="js/index-page.js"></script>
-<script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
-<script data-cfasync="false" type="module" src="/js/nav-auth.js"></script>
-<script data-cfasync="false" type="module" src="js/footer-newsletter.js"></script>
-<script data-cfasync="false" src="js/footer-feedback.js"></script>
+<script data-cfasync="false" defer src="js/page-interactions.js"></script>
+<script data-cfasync="false" defer src="js/public-language.js"></script>
+<script data-cfasync="false" defer src="js/site-chrome.js?v=20260905c"></script>
+<script data-cfasync="false" defer src="js/public-nav.js"></script>
+<script data-cfasync="false" defer src="js/page-translations/index.js"></script>
+<script data-cfasync="false" defer src="js/i18n-core.js"></script>
+<script data-cfasync="false" defer src="env.js"></script>
+<script data-cfasync="false" defer src="js/supabase-env.js"></script>
+<script data-cfasync="false" defer src="js/vendor/supabase-js.umd.min.js"></script>
+<script data-cfasync="false" defer src="js/feedback-core.js?v=20260829a"></script>
+<script data-cfasync="false" defer src="js/translations.js"></script>
+<script data-cfasync="false" defer src="js/mobile-optimizations.js"></script>
+<script data-cfasync="false" defer src="/js/account-menu.js?v=20260828c"></script>
+<script data-cfasync="false" defer src="js/footer-feedback.js"></script>
+<script data-cfasync="false" defer src="js/checkbox-escape.js"></script>
+<script data-cfasync="false" type="module" src="js/index-page.js?v=20260905c"></script>
 
 <form name="footer-feedback" method="POST" hidden aria-hidden="true">
   <input type="hidden" name="form-name" value="footer-feedback">
@@ -1641,7 +1646,6 @@
   <textarea name="message"></textarea>
 </form>
 
-<script data-cfasync="false" src="js/checkbox-escape.js"></script>
 <script data-cfasync="false">
   // One audio at a time — debounced to prevent iOS from pausing the active player
   var _audioTimer;

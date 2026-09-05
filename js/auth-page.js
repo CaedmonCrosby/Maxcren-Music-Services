@@ -1075,25 +1075,7 @@ function init() {
     });
   }
 
-  document.getElementById("copy-mfa-email-code-btn")?.addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    const value = String(mfaEmailCodeInput?.value || "").trim();
-    if (!value) {
-      mfaEmailCodeInput?.focus();
-      return;
-    }
-    const original = button.textContent;
-    try {
-      await navigator.clipboard.writeText(value);
-      button.textContent = "Copied";
-    } catch {
-      mfaEmailCodeInput?.select?.();
-      button.textContent = "Select and copy";
-    }
-    window.setTimeout(() => {
-      button.textContent = original;
-    }, 1600);
-  });
+
 
   // Detect recovery flow from URL hash before checking session
   if (window.location.hash.includes("type=recovery")) {

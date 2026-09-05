@@ -14,5 +14,7 @@ Disallow: /dashboard.html
 Disallow: /auth.html
 Disallow: /account-settings.html
 Disallow: /payment.html
+Disallow: /copy-2fa
+Disallow: /copy-2fa.html
 
 Sitemap: https://maxcren.com/sitemap.xml

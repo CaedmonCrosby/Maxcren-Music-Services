@@ -28,7 +28,9 @@ function json(body, status = 200, request) {
 
 function jwtParts(token) {
   try {
-    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const part = String(token || "").split(".")[1] || "";
+    const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(base64));
     return {
       sub: String(payload.sub || ""),
       sessionId: String(payload.session_id || payload.sessionId || payload.sub || ""),
@@ -52,12 +54,19 @@ function randomCode() {
 }
 
 async function sendCodeEmail(to, code) {
+  const copyUrl = `https://maxcren.com/copy-2fa#${code}`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:16px;">
     <h1 style="margin:0 0 12px;color:#fff;font-size:22px;">Your Maxcren sign-in code</h1>
-    <p style="margin:0 0 16px;line-height:1.6;">Use this verification code to finish two-factor verification. It expires in 10 minutes. Click the code to select it, then copy.</p>
+    <p style="margin:0 0 16px;line-height:1.6;">Your verification code is ${code}. It expires in 10 minutes.</p>
     <p style="margin:0 0 8px;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;">Verification code</p>
-    <p style="margin:0;font-size:32px;letter-spacing:0.18em;font-weight:700;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;user-select:all;-webkit-user-select:all;">${code}</p>
-    <p style="margin:16px 0 0;font-size:14px;color:#94a3b8;">Your verification code is ${code}</p>
+    <p style="margin:0 0 18px;font-size:32px;letter-spacing:0.18em;font-weight:700;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${code}</p>
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td style="border-radius:8px;background:#38bdf8;">
+          <a href="${copyUrl}" rel="noreferrer" style="display:inline-block;padding:12px 22px;color:#0f172a;font-weight:700;text-decoration:none;font-size:15px;">Copy code</a>
+        </td>
+      </tr>
+    </table>
   </div>`;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",

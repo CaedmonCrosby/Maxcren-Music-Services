@@ -35,7 +35,7 @@
       <option value="it">Italiano</option>
     </select>
     <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
-      <i class="fa-regular fa-circle-user"></i>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.2c.8-3.2 3.4-5.2 6.5-5.2s5.7 2 6.5 5.2"/></svg>
     </button>
     <div id="account-dropdown" class="account-dropdown">
       <a href="/dashboard" id="manage-account-link" class="dropdown-item">Dashboard</a>

@@ -487,10 +487,7 @@
           </div>
           <div class="field" id="mfa-email-field" style="display:none;">
             <label for="mfa-email-code" data-key="auth.label_email_code">Email code</label>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input id="mfa-email-code" name="email_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456" style="flex:1;">
-              <button type="button" id="copy-mfa-email-code-btn" class="btn ghost" data-key="auth.copy_email_code">Copy</button>
-            </div>
+            <input id="mfa-email-code" name="email_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
           </div>
           <button class="btn" type="submit" data-key="auth.btn_mfa_verify">Verify and continue</button>
           <button id="mfa-cancel" class="btn ghost" type="button" data-key="auth.btn_mfa_cancel">Use another account</button>

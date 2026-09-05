@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Copy verification code | Maxcren Music Services</title>
+  <link rel="canonical" href="https://maxcren.com/copy-2fa">
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0f172a; color:#e2e8f0; min-height:100vh; margin:0; display:flex; align-items:center; justify-content:center; padding:24px; }
+    main { max-width:420px; width:100%; text-align:center; }
+    #code { font-size:2.2rem; letter-spacing:0.18em; font-weight:700; margin:16px 0; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; user-select:all; }
+    a { color:#7dd3fc; }
+    p { line-height:1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 style="font-size:1.2rem;">Maxcren verification code</h1>
+    <p id="status">Copying the code from your email…</p>
+    <p id="code"></p>
+    <p><a href="/auth">Continue to sign in</a></p>
+  </main>
+  <script>
+    (function () {
+      var raw = String(location.hash || "").replace(/^#/, "");
+      var code = raw.replace(/\D/g, "").slice(0, 8);
+      var status = document.getElementById("status");
+      var codeEl = document.getElementById("code");
+      if (!code) {
+        status.textContent = "This copy link has no code. Open the email and use the 6-digit code there.";
+        return;
+      }
+      codeEl.textContent = code;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          status.textContent = "Copied. Paste it on the sign-in page.";
+        }).catch(function () {
+          status.textContent = "Select the code below and copy it.";
+        });
+      } else {
+        status.textContent = "Select the code below and copy it.";
+      }
+    })();
+  </script>
+</body>
+</html>
