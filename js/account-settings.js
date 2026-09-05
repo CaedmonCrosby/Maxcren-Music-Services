@@ -14,7 +14,9 @@ import {
   getEmailMfaStatus,
   sendEmailMfaCode,
   verifyEmailMfaCode,
-} from "./supabase-client.js?v=20260828f";
+  trustCurrentMfaDevice,
+  revokeMfaDevices,
+} from "./supabase-client.js?v=20260905a";
 import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
@@ -1832,6 +1834,7 @@ async function disableMfa(userId) {
 
     // Delete stored backup codes
     await supabase.from("mfa_backup_codes").delete().eq("user_id", userId);
+    await revokeMfaDevices();
 
     if (mfaDisableCode) mfaDisableCode.value = "";
     setFeedback(mfaFeedback, "Two-factor authentication has been disabled.", "success");
@@ -1960,6 +1963,8 @@ async function confirmEmailMfaChange() {
     if (codeInput) codeInput.value = "";
     const enabled = emailMfaPendingPurpose === "enable";
     emailMfaPendingPurpose = "";
+    if (enabled) await trustCurrentMfaDevice();
+    else await revokeMfaDevices();
     await loadEmailMfaStatus();
     setFeedback(
       feedback,
@@ -2005,6 +2010,9 @@ function initMfa(userId) {
   });
   document.getElementById("copy-mfa-uri-btn")?.addEventListener("click", (event) => {
     copyFieldValue("mfa-setup-uri", event.currentTarget);
+  });
+  document.getElementById("copy-email-mfa-code-btn")?.addEventListener("click", (event) => {
+    copyFieldValue("email-mfa-code", event.currentTarget);
   });
   verifyBtn?.addEventListener("click", () => verifyMfaEnrollment(userId));
   cancelBtn?.addEventListener("click", () => {

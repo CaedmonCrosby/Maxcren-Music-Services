@@ -1,7 +1,7 @@
 /**
  * Admin inbox: list threads, open, reply, compose, archive.
  */
-import { supabase } from "../supabase-client.js?v=20260828e";
+import { supabase } from "../supabase-client.js?v=20260905a";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "../scroll-lock.js";
 import { renderFeedbackMessage } from "../error-reporting.js";
 import { showUndoToast } from "../undo-toast.js";
@@ -89,6 +89,17 @@ function formatWhen(iso) {
   } catch {
     return String(iso);
   }
+}
+
+function extractVerificationCode(text) {
+  const s = String(text || "");
+  const labeled = s.match(/(?:verification code|sign-in code|your code is|code is)[^\d]{0,24}(\d{6})\b/i);
+  if (labeled) return labeled[1];
+  if (/maxcren|two-factor|2fa|verification/i.test(s)) {
+    const loose = s.match(/\b(\d{6})\b/);
+    return loose ? loose[1] : "";
+  }
+  return "";
 }
 
 function previewText(text, max = 90) {
@@ -545,12 +556,17 @@ function openThread(thread) {
     const atts = Array.isArray(msg.attachments) && msg.attachments.length
       ? `<div style="margin-top:8px;font-size:0.78rem;color:#94a3b8;">Attachments: ${escapeHtml(msg.attachments.map((a) => a?.filename || a?.name || "file").join(", "))}</div>`
       : "";
+    const code = extractVerificationCode(msg.body_text);
+    const copy = code
+      ? `<div style="margin-top:8px;"><button type="button" class="button ghost inbox-copy-code" data-code="${escapeHtml(code)}">Copy code</button></div>`
+      : "";
     return `<article style="margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid ${mine ? "rgba(52,211,153,0.28)" : "rgba(255,255,255,0.08)"};background:${mine ? "rgba(16,185,129,0.08)" : "rgba(0,0,0,0.22)"};">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
         <strong style="font-size:0.86rem;">${escapeHtml(mine ? `You (${extractEmail(msg.from_address) || "support@maxcren.com"})` : msg.from_address)}</strong>
         <span style="font-size:0.75rem;color:#94a3b8;">${escapeHtml(formatWhen(msg.created_at))}</span>
       </div>
       <pre style="margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:0.88rem;line-height:1.5;">${escapeHtml(msg.body_text || "(no body)")}</pre>
+      ${copy}
       ${mine ? outboundOpenBadge(msg) : ""}
       ${atts}
     </article>`;
@@ -595,6 +611,23 @@ function openThread(thread) {
   });
 
   const lastInbound = [...thread.messages].reverse().find((m) => m.direction === "in") || thread.latest;
+  box.querySelectorAll(".inbox-copy-code").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const code = String(btn.dataset.code || "");
+      if (!code) return;
+      const original = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = "Copied";
+      } catch {
+        btn.textContent = "Select and copy";
+      }
+      window.setTimeout(() => {
+        btn.textContent = original;
+      }, 1600);
+    });
+  });
+
   box.querySelector("#inbox-thread-reply")?.addEventListener("click", () => {
     close();
     const parent = lastInbound._virtual

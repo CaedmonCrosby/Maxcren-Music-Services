@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
-import { getSession, getEmailMfaStatus, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260828e";
+import { getSession, getEmailMfaStatus, isMfaDeviceTrusted, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260905a";
 import { hashBackupCode } from "./backup-code-hash.js";
 
 const loginForm = document.getElementById("login-form");
@@ -381,6 +381,10 @@ async function getSecondFactorNeeds() {
     email = false;
   }
 
+  if ((totp || email) && await isMfaDeviceTrusted()) {
+    return { totp: false, email: false };
+  }
+
   return { totp, email };
 }
 
@@ -635,6 +639,8 @@ async function handleMfaChallenge(event) {
     });
     if (verifyError) throw verifyError;
 
+    await trustCurrentMfaDevice();
+
     // Prefer session from verify response when Supabase returns it (AAL2).
     let session = verifyData?.session || null;
     if (!session) {
@@ -688,6 +694,7 @@ async function handleBackupCodeChallenge() {
 
     if (markError) throw markError;
 
+    await trustCurrentMfaDevice();
     setMessage(mfaSuccess, "Backup code accepted. Redirecting...");
     autoRedirectSuppressed = false;
     await redirectToNextPath(await getSession());
@@ -757,6 +764,7 @@ async function handleEmailMfaChallenge() {
     authSubmissionInProgress = true;
     setFormBusy(mfaSubmitBtn, true);
     await verifyEmailMfaCode(code, "login");
+    await trustCurrentMfaDevice();
     setMessage(mfaSuccess, "Verification successful. Redirecting...");
     autoRedirectSuppressed = false;
     await redirectToNextPath(await getSession());
@@ -995,6 +1003,26 @@ function init() {
       });
     });
   }
+
+  document.getElementById("copy-mfa-email-code-btn")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const value = String(mfaEmailCodeInput?.value || "").trim();
+    if (!value) {
+      mfaEmailCodeInput?.focus();
+      return;
+    }
+    const original = button.textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+      button.textContent = "Copied";
+    } catch {
+      mfaEmailCodeInput?.select?.();
+      button.textContent = "Select and copy";
+    }
+    window.setTimeout(() => {
+      button.textContent = original;
+    }, 1600);
+  });
 
   // Detect recovery flow from URL hash before checking session
   if (window.location.hash.includes("type=recovery")) {

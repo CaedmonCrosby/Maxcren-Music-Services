@@ -1738,7 +1738,10 @@
             </div>
             <div class="field">
               <label for="email-mfa-code" data-key="settings.label_email_mfa_code">Email code</label>
-              <input type="text" id="email-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code from email">
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input type="text" id="email-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code from email" style="flex:1;">
+                <button type="button" id="copy-email-mfa-code-btn" class="button ghost" data-key="settings.copy_email_code_btn">Copy</button>
+              </div>
               <small class="supporting-text" data-key="settings.email_mfa_code_hint">Required to turn email 2FA on or off.</small>
             </div>
           </div>
@@ -1866,7 +1869,7 @@
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
   <script data-cfasync="false" src="js/page-translations/account-settings.js"></script>
   <script data-cfasync="false" src="js/translations.js"></script>
-  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20260828f"></script>
+  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20260905a"></script>
   <script data-cfasync="false" src="js/checkbox-escape.js"></script>
 </body>
 </html>

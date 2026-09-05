@@ -148,10 +148,12 @@
       font-size: 0.9rem;
       letter-spacing: 0;
     }
-    #admin-feedback {
+    #admin-feedback,
+    .admin-panel-feedback {
       min-height: 1.25rem;
     }
-    #admin-feedback button {
+    #admin-feedback button,
+    .admin-panel-feedback button {
       color: var(--warning) !important;
       border-color: rgba(255, 209, 102, 0.55) !important;
     }
@@ -694,7 +696,7 @@
   </header>
 
   <main class="layout">
-    <section class="card full">
+    <section class="card full" data-admin-panel="analytics">
       <h2>Analytics</h2>
       <div class="kpis" id="kpi-grid">
         <div class="kpi"><h3>Active Customers</h3><p id="kpi-active-customers">0</p></div>
@@ -702,9 +704,10 @@
         <div class="kpi"><h3>Total Requests</h3><p id="kpi-total-requests">0</p></div>
         <div class="kpi"><h3>Pending Approval</h3><p id="kpi-pending">0</p></div>
       </div>
+      <p class="admin-panel-feedback warn" data-admin-feedback-for="analytics"></p>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-panel="patterns">
       <h2>Service Pattern Breakdown</h2>
       <table>
         <thead>
@@ -717,9 +720,10 @@
           <tr><td colspan="2" class="muted">Loading...</td></tr>
         </tbody>
       </table>
+      <p class="admin-panel-feedback warn" data-admin-feedback-for="patterns"></p>
     </section>
 
-    <section class="card" id="admin-inbox">
+    <section class="card" id="admin-inbox" data-admin-panel="inbox">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
         <div>
           <h2 style="margin:0;">Inbox</h2>
@@ -750,9 +754,10 @@
           </tbody>
         </table>
       </div>
+      <p class="admin-panel-feedback warn" data-admin-feedback-for="inbox"></p>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-panel="notifications">
       <h2>Notifications</h2>
       <p class="muted" style="margin:0 0 0.75rem;font-size:0.85rem;">Error reports and system alerts. Mail lives in Inbox above. Free previews live under Manage Service Requests.</p>
       <table>
@@ -770,9 +775,10 @@
           <tr><td colspan="5" class="muted">Loading...</td></tr>
         </tbody>
       </table>
+      <p class="admin-panel-feedback warn" data-admin-feedback-for="notifications"></p>
     </section>
 
-    <section class="card full">
+    <section class="card full" data-admin-panel="requests">
       <h2>Manage Service Requests</h2>
       <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.85rem; flex-wrap:wrap;">
         <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.9rem; color:var(--text-soft,#aaa); cursor:pointer; user-select:none;">
@@ -813,7 +819,7 @@
           </tbody>
         </table>
       </div>
-      <p id="admin-feedback" class="warn"></p>
+      <p id="admin-feedback" class="warn" data-admin-feedback-for="requests"></p>
     </section>
   </main>
 
@@ -827,6 +833,6 @@
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
   <script data-cfasync="false" src="js/translations.js"></script>
   <!-- admin.js imports error-reporting (Report error on yellow banners) -->
-  <script data-cfasync="false" type="module" crossorigin src="js/admin.js?v=20260828f"></script>
+  <script data-cfasync="false" type="module" crossorigin src="js/admin.js?v=20260905a"></script>
 </body>
 </html>

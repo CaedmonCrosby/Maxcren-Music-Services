@@ -327,6 +327,7 @@ export async function signOut({ scope = "local" } = {}) {
 }
 
 export async function signOutAllDevices() {
+  await revokeMfaDevices();
   return signOut({ scope: "global" });
 }
 
@@ -818,7 +819,66 @@ export async function verifyEmailMfaCode(code, purpose = "login") {
   return invokeEmailMfa({ action: "verify", purpose, code });
 }
 
+const MFA_DEVICE_KEY = "maxcren-mfa-device";
+const MFA_TRUST_DAYS = 7;
+
+export function getMfaDeviceToken() {
+  try {
+    let token = String(localStorage.getItem(MFA_DEVICE_KEY) || "");
+    if (token.length < 24) {
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(MFA_DEVICE_KEY, token);
+    }
+    return token;
+  } catch {
+    return "";
+  }
+}
+
+export async function isMfaDeviceTrusted() {
+  const token = getMfaDeviceToken();
+  if (!token) return false;
+  try {
+    const { data, error } = await supabase.rpc("mfa_device_ok", { p_token: token });
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function trustCurrentMfaDevice() {
+  const token = getMfaDeviceToken();
+  if (!token) return false;
+  try {
+    const { data, error } = await supabase.rpc("trust_mfa_device", {
+      p_token: token,
+      p_days: MFA_TRUST_DAYS,
+    });
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function revokeMfaDevices() {
+  try {
+    await supabase.rpc("revoke_mfa_devices");
+  } catch {
+    // Best-effort: sign-out should still proceed.
+  }
+}
+
 export async function sessionNeedsSecondFactor() {
+  try {
+    if (await isMfaDeviceTrusted()) {
+      return false;
+    }
+  } catch {
+    // Fall through to AAL / email MFA checks.
+  }
+
   try {
     const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2") {

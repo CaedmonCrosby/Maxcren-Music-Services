@@ -201,6 +201,50 @@ async function main() {
     assert.ok(resetFn.includes("password-reset-email"));
   });
 
+  await check("trusted device 2FA lasts at least a week", () => {
+    const sql = read("supabase/add_mfa_trusted_devices.sql");
+    const clientSrc = read("js/supabase-client.js");
+    const emailFn = read("supabase/functions/email-mfa/index.ts");
+    assert.ok(sql.includes("mfa_trusted_devices"));
+    assert.ok(sql.includes("trust_mfa_device"));
+    assert.ok(sql.includes("make_interval(days => days)"));
+    assert.ok(clientSrc.includes("trust_mfa_device"));
+    assert.ok(clientSrc.includes("MFA_TRUST_DAYS = 7"));
+    assert.ok(clientSrc.includes("isMfaDeviceTrusted"));
+    assert.ok(emailFn.includes("7 * 24 * 60 * 60 * 1000"));
+    const authPage = read("js/auth-page.js");
+    assert.ok(authPage.includes("trustCurrentMfaDevice"));
+    assert.ok(authPage.includes("isMfaDeviceTrusted"));
+  });
+
+  await check("release-ready master CTA points at mixing-mastering form", () => {
+    const indexHtml = read("index.html");
+    assert.ok(indexHtml.includes('href="/mixing-mastering#submission-form"'));
+    assert.ok(indexHtml.includes("Get a release-ready master"));
+    const mm = read("mixing-mastering.html");
+    assert.ok(mm.includes('id="submission-form"'));
+  });
+
+  await check("email 2FA codes have a copy control", () => {
+    const authHtml = read("auth.html");
+    const settingsHtml = read("account-settings.html");
+    const inboxSrc = read("js/admin/inbox.js");
+    assert.ok(authHtml.includes("copy-mfa-email-code-btn"));
+    assert.ok(settingsHtml.includes("copy-email-mfa-code-btn"));
+    assert.ok(inboxSrc.includes("inbox-copy-code"));
+    assert.ok(inboxSrc.includes("extractVerificationCode"));
+  });
+
+  await check("admin yellow banners are scoped to a panel", () => {
+    const adminHtml = read("admin.html");
+    const adminSrc = read("js/admin.js");
+    assert.ok(adminHtml.includes('data-admin-feedback-for="notifications"'));
+    assert.ok(adminHtml.includes('data-admin-feedback-for="inbox"'));
+    assert.ok(adminHtml.includes('data-admin-feedback-for="requests"'));
+    assert.ok(adminSrc.includes("inferAdminPanel"));
+    assert.ok(adminSrc.includes("getAdminPanelFeedbackHost"));
+  });
+
   await check("form-check copy is not offered as an error report", () => {
     const { shouldOfferErrorReport, isNonReportableMessage } = loadEsmExports(
       "js/error-reporting.js",

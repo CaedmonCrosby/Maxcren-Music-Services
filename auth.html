@@ -11,8 +11,8 @@
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="modulepreload" href="js/supabase-client.js?v=20260828e">
-  <link rel="modulepreload" href="js/auth-page.js?v=20260828e">
+  <link rel="modulepreload" href="js/supabase-client.js?v=20260905a">
+  <link rel="modulepreload" href="js/auth-page.js?v=20260905a">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous">
   <link rel="stylesheet" href="footer-fonts.css">
@@ -487,7 +487,10 @@
           </div>
           <div class="field" id="mfa-email-field" style="display:none;">
             <label for="mfa-email-code" data-key="auth.label_email_code">Email code</label>
-            <input id="mfa-email-code" name="email_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="mfa-email-code" name="email_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456" style="flex:1;">
+              <button type="button" id="copy-mfa-email-code-btn" class="btn ghost" data-key="auth.copy_email_code">Copy</button>
+            </div>
           </div>
           <button class="btn" type="submit" data-key="auth.btn_mfa_verify">Verify and continue</button>
           <button id="mfa-cancel" class="btn ghost" type="button" data-key="auth.btn_mfa_cancel">Use another account</button>
@@ -531,7 +534,7 @@
   <script data-cfasync="false" src="js/page-translations/auth.js"></script>
 <script data-cfasync="false" src="js/translations.js"></script>
 <script data-cfasync="false" src="js/referral-capture.js"></script>
-  <script data-cfasync="false" type="module" src="js/auth-page.js?v=20260828e"></script>
+  <script data-cfasync="false" type="module" src="js/auth-page.js?v=20260905a"></script>
 
 
   <script data-cfasync="false">

@@ -1,4 +1,4 @@
-import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20260828e";
+import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20260905a";
 import { escapeHtml } from "./html-escape.js";
 import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
@@ -13,7 +13,7 @@ import {
   applyAccountTheme,
   resetAccountThemeToDefault,
 } from "./account-theme.js";
-import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260828f";
+import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260905a";
 
 function t(key, fallback, vars) {
   return window.i18n?.t(key, fallback, vars) || fallback;
@@ -90,6 +90,14 @@ const requestsCountEl = document.getElementById("requests-count");
 let currentRequests = [];
 let showFinishedRequests = false;
 let feedbackTimer = null;
+let lastAdminPanel = "requests";
+
+document.addEventListener("click", (event) => {
+  const section = event.target?.closest?.("section.card[data-admin-panel]");
+  if (section?.dataset.adminPanel) {
+    lastAdminPanel = section.dataset.adminPanel;
+  }
+}, true);
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "pending_payment",       label: "Pending payment" },
@@ -138,6 +146,29 @@ function ensureAdminFeedbackToast() {
   return host;
 }
 
+function inferAdminPanel(message, options = {}) {
+  if (options.panel) return options.panel;
+  const text = String(message || "").toLowerCase();
+  if (/notification|report resolved|inbound email marked handled/.test(text)) return "notifications";
+  if (/inbox|conversation archived|conversation deleted/.test(text)) return "inbox";
+  if (/preview uploaded|clip start|full song|free preview|listen page|delivered preview/.test(text)) {
+    return "requests";
+  }
+  return lastAdminPanel || "requests";
+}
+
+function getAdminPanelFeedbackHost(panel) {
+  return document.querySelector(`[data-admin-feedback-for="${panel}"]`)
+    || document.getElementById("admin-feedback");
+}
+
+function clearAdminPanelFeedback(exceptHost = null) {
+  document.querySelectorAll("[data-admin-feedback-for]").forEach((el) => {
+    if (el === exceptHost) return;
+    renderFeedbackMessage(el, "");
+  });
+}
+
 function setFeedback(message, options = {}) {
   clearTimeout(feedbackTimer);
   const text = String(message || "");
@@ -172,6 +203,8 @@ function setFeedback(message, options = {}) {
   // under the Manage Service Requests section / behind the pop-up.
   const useToast = options.forceToast === true || (Boolean(text) && isAdminDetailsModalOpen());
   const toast = document.getElementById("admin-feedback-toast");
+  const panel = inferAdminPanel(text, options);
+  const panelHost = getAdminPanelFeedbackHost(panel);
 
   if (useToast) {
     const host = ensureAdminFeedbackToast();
@@ -181,15 +214,15 @@ function setFeedback(message, options = {}) {
       ? "rgba(248,113,113,0.45)"
       : "rgba(251,191,36,0.4)";
     renderFeedbackMessage(host, message, reportOptions);
-    // Clear the under-table banner so it doesn't also show through the dimmer
-    if (feedback) renderFeedbackMessage(feedback, "");
+    clearAdminPanelFeedback();
   } else {
     if (toast) {
       toast.style.display = "none";
       renderFeedbackMessage(toast, "");
     }
-    if (!feedback) return;
-    renderFeedbackMessage(feedback, message, reportOptions);
+    if (!panelHost) return;
+    clearAdminPanelFeedback(panelHost);
+    renderFeedbackMessage(panelHost, message, reportOptions);
   }
 
   // Keep errors visible so the report button stays available
@@ -201,8 +234,8 @@ function setFeedback(message, options = {}) {
           host.style.display = "none";
           renderFeedbackMessage(host, "");
         }
-      } else if (feedback) {
-        renderFeedbackMessage(feedback, "");
+      } else if (panelHost) {
+        renderFeedbackMessage(panelHost, "");
       }
     }, 5000);
   }
@@ -422,7 +455,10 @@ async function resolveNotification(id, rowEl, itemSnapshot = null) {
       el.disabled = disabled;
       el.textContent = text;
     });
-    setFeedback(`Could not resolve notification: ${error.message}`, { isError: true });
+    setFeedback(`Could not resolve notification: ${error.message}`, {
+      isError: true,
+      panel: "notifications",
+    });
     return false;
   }
 
@@ -480,6 +516,7 @@ async function resolveNotification(id, rowEl, itemSnapshot = null) {
         console.warn("Could not re-insert notification for undo:", restoreErr);
         setFeedback("Could not fully restore the notification. Refresh if it is still missing.", {
           isError: true,
+          panel: "notifications",
         });
       }
     }
@@ -1657,6 +1694,7 @@ function showNotificationDetails(item) {
       setFeedback(inboundEmail ? "Inbound email marked handled." : "Report resolved.", {
         isError: false,
         reportable: false,
+        panel: "notifications",
       });
     } else if (btn) {
       btn.disabled = false;
@@ -3386,7 +3424,9 @@ async function loadRequestsAndNotifications() {
     if (requestsResult.status === "fulfilled") {
       const { data: requests, error: requestError } = requestsResult.value;
       if (requestError) {
-        setFeedback(`Requests failed to load: ${requestError.message || "Unknown error."}`);
+        setFeedback(`Requests failed to load: ${requestError.message || "Unknown error."}`, {
+          panel: "requests",
+        });
         renderRequests([]);
       } else {
         const FINISHED = new Set(["completed", "cancelled"]);
@@ -3411,7 +3451,9 @@ async function loadRequestsAndNotifications() {
         renderRequests([...fpFiltered, ...hydrated]);
       }
     } else {
-      setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`);
+      setFeedback(`Requests failed to load: ${requestsResult.reason?.message || "Unknown error."}`, {
+        panel: "requests",
+      });
       // Still show free previews if service requests fail
       const fpFiltered = showFinishedRequests
         ? freePreviewRows
@@ -3422,7 +3464,9 @@ async function loadRequestsAndNotifications() {
     if (notificationsResult.status === "fulfilled") {
       const { data: notifications, error: notificationError } = notificationsResult.value;
       if (notificationError) {
-        setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`);
+        setFeedback(`Notifications failed to load: ${notificationError.message || "Unknown error."}`, {
+          panel: "notifications",
+        });
         renderNotifications([]);
       } else {
         // Free previews no longer live in Notifications — only true feedback/error reports + inbound mail
@@ -3438,7 +3482,9 @@ async function loadRequestsAndNotifications() {
         renderNotifications(visible);
       }
     } else {
-      setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`);
+      setFeedback(`Notifications failed to load: ${notificationsResult.reason?.message || "Unknown error."}`, {
+        panel: "notifications",
+      });
       renderNotifications([]);
     }
   } catch (err) {

@@ -1,4 +1,4 @@
-﻿import { initPublicRequestSubmission } from "./public-request-submit.js?v=20260828a";
+﻿import { initPublicRequestSubmission } from "./public-request-submit.js?v=20260905a";
 import { getSession, supabase } from "./supabase-client.js";
 
 const PAID_MIXING_PLANS = {
