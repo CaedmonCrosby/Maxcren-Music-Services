@@ -1,7 +1,7 @@
 import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20260905b";
 import { escapeHtml } from "./html-escape.js";
 import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260905d";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260905e";
 import {
   parseRequestBenefitSnapshot,
   resolveAudioRequestCategoryLabel,
@@ -592,13 +592,35 @@ function storagePathCandidates(path, bucket) {
   if (!base) return [];
   const set = new Set([base]);
   // Free-preview form stores tracks/… ; some rows may omit or double the segment.
-  if (!base.startsWith("tracks/") && !base.startsWith("previews/")) {
+  if (!base.startsWith("tracks/") && !base.startsWith("previews/") && !base.startsWith("delivered/")) {
     set.add(`tracks/${base}`);
   }
   if (base.startsWith("tracks/tracks/")) {
     set.add(base.replace(/^tracks\//, ""));
   }
   return Array.from(set);
+}
+
+function inferFileBucket(path, explicitBucket) {
+  const explicit = String(explicitBucket || "").trim();
+  if (explicit) return explicit;
+  const p = String(path || "").trim().replace(/^\/+/, "");
+  if (p.startsWith("tracks/")) return "preview-tracks";
+  if (p.startsWith("delivered/") || p.startsWith("previews/")) return "previews";
+  return "service-files";
+}
+
+function describeAdminButton(button) {
+  if (!button) return "";
+  const text = String(button.textContent || button.getAttribute("aria-label") || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cls = String(button.className || "")
+    .split(/\s+/)
+    .filter((name) => /open-|upload-|source|deliverable|btn/i.test(name))
+    .slice(0, 2)
+    .join(" ");
+  return [text, cls].filter(Boolean).join(" · ").slice(0, 120);
 }
 
 async function openPreviewBucketFile(bucket, path, button) {
@@ -641,6 +663,8 @@ async function openPreviewBucketFile(bucket, path, button) {
       reportable: true,
       reportContext: {
         action: "open_preview_file",
+        button: describeAdminButton(button) || "Download their track",
+        last_click: describeAdminButton(button) || "Download their track",
         bucket,
         stored_path: String(path),
         tried_paths: candidates.join(" | "),
@@ -981,6 +1005,7 @@ function showNotificationDetails(item) {
       "— Feedback —": null,
       "Message": p.message || "—",
       "Kind": p.kind === "issue" ? "Error / Issue" : (p.kind || "—"),
+      "Button": rc.button || rc.last_click || p.button || "—",
       "Sent at": item.sent_at || "—",
       "— Origin —": null,
       "Page title": p.title || p.source || "—",
@@ -1002,7 +1027,7 @@ function showNotificationDetails(item) {
 
   // Merge extra report_context only for real error/feedback reports (not mail / free preview)
   if (!freePreview && !inboundEmail && rc && typeof rc === "object") {
-    const knownKeys = new Set(["user_email", "images", "image_count"]);
+    const knownKeys = new Set(["user_email", "images", "image_count", "button", "last_click", "last_ui_action"]);
     Object.entries(rc).forEach(([k, v]) => {
       if (!knownKeys.has(k) && v !== undefined && v !== null && String(v).trim() !== "") {
         ctx[`rc.${k}`] = typeof v === "object" ? JSON.stringify(v, null, 2) : String(v);
@@ -2087,6 +2112,8 @@ function buildRequestFilesControls(item) {
       btn.type = "button";
       btn.className = "text-button open-source-file-btn";
       btn.dataset.path = path;
+      btn.dataset.bucket = item._free_preview ? "preview-tracks" : inferFileBucket(path, "service-files");
+      btn.dataset.action = "open_source";
       btn.textContent = sourcePaths.length === 1 ? "Open source" : `Source ${index + 1}`;
       wrap.appendChild(btn);
     });
@@ -2108,6 +2135,8 @@ function buildRequestFilesControls(item) {
       btn.type = "button";
       btn.className = "text-button open-deliverable-file-btn";
       btn.dataset.path = path;
+      btn.dataset.bucket = inferFileBucket(path, "service-files");
+      btn.dataset.action = "open_master";
       btn.textContent = deliverablePaths.length === 1 ? "Open master" : `Master ${index + 1}`;
       wrap.appendChild(btn);
     });
@@ -2134,19 +2163,65 @@ function buildRequestFilesControls(item) {
   return wrap;
 }
 
-async function openStoragePath(path, button) {
+async function openStoragePath(path, button, options = {}) {
   if (!path) return;
   const idle = button?.textContent || "Open";
+  const buttonLabel = describeAdminButton(button) || idle;
+  const preferredBucket = inferFileBucket(path, options.bucket || button?.dataset?.bucket);
+  const bucketsToTry = [...new Set([preferredBucket, "preview-tracks", "service-files", "previews"])];
   if (button) {
     button.disabled = true;
     button.textContent = "Opening…";
   }
+  let lastError = null;
+  const tried = [];
   try {
-    const { data, error } = await supabase.storage.from("service-files").createSignedUrl(path, 120);
-    if (error) throw error;
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    for (const bucket of bucketsToTry) {
+      const candidates = storagePathCandidates(path, bucket);
+      for (const candidate of candidates) {
+        tried.push(`${bucket}:${candidate}`);
+        const { data, error } = await supabase.storage.from(bucket).createSignedUrl(candidate, 3600);
+        if (error) {
+          lastError = error;
+          continue;
+        }
+        if (!data?.signedUrl) {
+          lastError = new Error("Unable to create a download link.");
+          continue;
+        }
+        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+    }
+    const raw = String(lastError?.message || lastError || "Unable to open file.");
+    const notFound = /object not found|not found|404/i.test(raw);
+    const friendly = notFound
+      ? "That client file is not in storage at the saved path. It may still be uploading, was stored in a different bucket, or was cleaned up."
+      : raw;
+    setFeedback(friendly, {
+      isError: true,
+      reportable: true,
+      reportContext: {
+        action: options.action || button?.dataset?.action || "open_storage_path",
+        button: buttonLabel,
+        last_click: buttonLabel,
+        bucket: preferredBucket,
+        stored_path: String(path),
+        tried_paths: tried.join(" | "),
+        storage_error: raw,
+      },
+    });
   } catch (error) {
-    setFeedback(error.message || "Unable to open file.", { isError: true });
+    setFeedback(error.message || "Unable to open file.", {
+      isError: true,
+      reportable: true,
+      reportContext: {
+        action: options.action || button?.dataset?.action || "open_storage_path",
+        button: buttonLabel,
+        last_click: buttonLabel,
+        stored_path: String(path),
+      },
+    });
   } finally {
     if (button) {
       button.disabled = false;
@@ -2196,7 +2271,10 @@ async function uploadDeliverableForRequest(requestId, userId, file) {
 
 function bindRequestFileControls(root) {
   root.querySelectorAll(".open-source-file-btn, .open-deliverable-file-btn").forEach((button) => {
-    button.addEventListener("click", () => openStoragePath(button.dataset.path, button));
+    button.addEventListener("click", () => openStoragePath(button.dataset.path, button, {
+      bucket: button.dataset.bucket,
+      action: button.dataset.action,
+    }));
   });
 
   root.querySelectorAll(".upload-deliverable-btn").forEach((button) => {

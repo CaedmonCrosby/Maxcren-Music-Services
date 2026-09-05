@@ -1,4 +1,4 @@
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260905d";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260905e";
 import { getSession, getEmailMfaStatus, getPasskeyMfaStatus, invokePasskeyMfa, isMfaDeviceTrusted, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260905b";
 import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905c";
 import { hashBackupCode } from "./backup-code-hash.js";

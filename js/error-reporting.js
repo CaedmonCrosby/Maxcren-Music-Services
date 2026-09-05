@@ -179,6 +179,7 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
 
   const reportButton = document.createElement("button");
   reportButton.type = "button";
+  reportButton.className = "error-report-trigger";
   reportButton.textContent = window.i18n?.t("error_reporting.report_button", "Report error") ?? "Report error";
   reportButton.setAttribute("aria-label", "Report this error");
   reportButton.style.display = "inline-flex";
@@ -219,6 +220,15 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
     }
 
     try {
+      const snapshot = reportContext && typeof reportContext === "object" && !Array.isArray(reportContext)
+        ? reportContext
+        : {};
+      const button = String(
+        snapshot.button
+        || snapshot.last_click
+        || document.body?.dataset?.lastUiAction
+        || "",
+      ).trim();
       await submitFeedback({
         kind: "issue",
         message: normalizedMessage,
@@ -226,6 +236,9 @@ export function renderFeedbackMessage(element, message, { isError, reportable = 
         page: window.location.pathname,
         reportContext: {
           mode: "one_click_error_report",
+          ...snapshot,
+          button: button || snapshot.button,
+          last_click: button || snapshot.last_click,
           context_lines: getReportContextLines(reportContext),
         },
       });

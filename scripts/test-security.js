@@ -329,6 +329,15 @@ async function main() {
 
     const feedbackFn = read("supabase/functions/submit-feedback/index.ts");
     const feedbackCore = read("js/feedback-core.js");
+    const adminSrc = read("js/admin.js");
+    const errorReporting = read("js/error-reporting.js");
+    assert.ok(adminSrc.includes('item._free_preview ? "preview-tracks"'));
+    assert.ok(adminSrc.includes("inferFileBucket"));
+    assert.ok(errorReporting.includes("error-report-trigger"));
+    assert.ok(errorReporting.includes("button: button || snapshot.button"));
+    assert.ok(feedbackCore.includes("error-report-trigger"));
+    assert.ok(feedbackFn.includes("slimReportContextForNotification"));
+    assert.ok(feedbackFn.includes("button: String(reportContext?.button"));
     assert.ok(feedbackFn.includes("isInstructionalClientMessage"));
     assert.ok(feedbackFn.includes('kind === "issue" && isInstructionalClientMessage(message)'));
     assert.ok(feedbackFn.includes("ignored: true"));

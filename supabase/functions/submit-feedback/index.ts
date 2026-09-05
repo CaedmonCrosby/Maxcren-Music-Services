@@ -144,6 +144,43 @@ function normalizeReportContext(value: unknown) {
   }
 }
 
+function slimReportContextForNotification(reportContext: Record<string, unknown>) {
+  const pick = (key: string, max = 400) => {
+    const value = reportContext?.[key];
+    if (value === undefined || value === null || value === "") return "";
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+      return String(value).slice(0, max);
+    }
+    try {
+      return JSON.stringify(value).slice(0, max);
+    } catch {
+      return "";
+    }
+  };
+  const slim: Record<string, unknown> = {};
+  for (const key of [
+    "button",
+    "last_click",
+    "click_trail",
+    "action",
+    "bucket",
+    "stored_path",
+    "tried_paths",
+    "storage_error",
+    "form_step",
+    "viewport",
+    "mode",
+  ]) {
+    const value = pick(key, key === "click_trail" || key === "tried_paths" ? 800 : 400);
+    if (value) slim[key] = value;
+  }
+  const lines = reportContext?.context_lines;
+  if (Array.isArray(lines) && lines.length) {
+    slim.context_lines = lines.slice(0, 20).map((line) => String(line || "").slice(0, 300)).filter(Boolean);
+  }
+  return slim;
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin") || "";
   const corsHeaders = getCorsHeaders(origin);
@@ -245,7 +282,11 @@ Deno.serve(async (request) => {
         message: message.slice(0, 500),
         source: source || null,
         page: page || null,
+        title: title || null,
+        url: url || null,
         user_email: userEmail || null,
+        button: String(reportContext?.button || reportContext?.last_click || "").slice(0, 160) || null,
+        report_context: slimReportContextForNotification(reportContext),
       },
     });
   } catch (notifError) {

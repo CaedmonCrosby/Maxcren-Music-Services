@@ -459,7 +459,8 @@
       ? event.target.closest("button, a, [role='button'], input[type='submit'], input[type='checkbox'], select, label, .intake-plan-card, .step-tab")
       : null;
     if (!target || !document.body) return;
-    const label = (
+    if (target.closest(".error-report-trigger")) return;
+    const text = (
       target.getAttribute("aria-label")
       || target.getAttribute("data-plan")
       || target.getAttribute("data-mixing-step-tab")
@@ -467,7 +468,14 @@
       || target.textContent
       || target.tagName
       || ""
-    ).replace(/\s+/g, " ").trim().slice(0, 80);
+    ).replace(/\s+/g, " ").trim();
+    if (/^report error$/i.test(text)) return;
+    const cls = String(target.className || "")
+      .split(/\s+/)
+      .filter((name) => /open-|upload-|source|deliverable|btn|button/i.test(name))
+      .slice(0, 2)
+      .join(" ");
+    const label = [text, cls].filter(Boolean).join(" · ").slice(0, 120);
     if (!label) return;
     const step = `${new Date().toISOString().slice(11, 19)} ${label}`;
     clickTrail.push(step);
