@@ -109,6 +109,12 @@ function isInstructionalClientMessage(message: string) {
     /choose a new password/i,
     /please enter/i,
     /please write/i,
+    /page does not have focus/i,
+    /not allowed at this time/i,
+    /microsoft password manager/i,
+    /operation is not allowed/i,
+    /passkey setup was cancelled/i,
+    /passkey verification was cancelled/i,
   ];
   return patterns.some((pattern) => pattern.test(message));
 }

@@ -308,11 +308,11 @@ async function main() {
         "The operation is not allowed at this time because the page does not have focus.",
         { isError: true },
       ),
-      true,
+      false,
     );
     assert.strictEqual(
       shouldOfferErrorReport("Can't reach Microsoft password manager", { isError: true }),
-      true,
+      false,
     );
     assert.strictEqual(
       shouldOfferErrorReport("Passkey setup was cancelled.", { isError: true }),

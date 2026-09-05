@@ -73,6 +73,10 @@ const NON_REPORTABLE_PATTERNS = [
   /passkey setup was cancelled/i,
   /passkey verification was cancelled/i,
   /does not support passkeys/i,
+  /page does not have focus/i,
+  /not allowed at this time/i,
+  /microsoft password manager/i,
+  /operation is not allowed/i,
 ];
 
 const REPORTABLE_PATTERNS = [
@@ -89,10 +93,6 @@ const REPORTABLE_PATTERNS = [
   /session does not match/i,
   /saved sign-in does not match/i,
   /temporarily rate-limited/i,
-  /page does not have focus/i,
-  /not allowed at this time/i,
-  /microsoft password manager/i,
-  /operation is not allowed/i,
 ];
 
 function normalizeMessage(message) {
