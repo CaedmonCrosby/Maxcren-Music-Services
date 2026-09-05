@@ -1,4 +1,4 @@
-import { createServiceRequest, getSession, supabase } from "./supabase-client.js?v=20260905a";
+import { createServiceRequest, getSession, supabase } from "./supabase-client.js?v=20260905b";
 import { ensureSessionWithModal } from "./auth-gate-modal.js?v=20260905a";
 
 const MAX_ATTACHMENT_SIZE_BYTES = 500 * 1024 * 1024;

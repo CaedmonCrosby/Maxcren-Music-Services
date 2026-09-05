@@ -31,6 +31,11 @@ footer,
   align-items: flex-start !important;
 }
 
+@keyframes gradient-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
 /* Gradient bar: match footer content width (not full viewport bleed) */
 .support-footer > div:last-child {
   max-width: 1200px !important;
@@ -51,8 +56,18 @@ footer .footer-gradient-bar {
   right: auto !important;
   width: 100% !important;
   max-width: 100% !important;
-  height: 2px !important;
+  height: 1px !important;
   margin: 0 auto 1.25rem !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent-red, #ff2d55),
+    var(--accent-green, #00ff9d),
+    var(--accent-red, #ff2d55),
+    transparent
+  ) !important;
+  background-size: 300% 100% !important;
+  animation: gradient-flow 8s linear infinite !important;
 }
 
 .support-footer-links,

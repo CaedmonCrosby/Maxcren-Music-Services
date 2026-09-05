@@ -201,6 +201,32 @@ async function main() {
     assert.ok(resetFn.includes("password-reset-email"));
   });
 
+  await check("footer gradient bar is 1px and animated", () => {
+    const css = read("footer-fonts.css");
+    const chrome = read("js/site-chrome.js");
+    assert.ok(/height:\s*1px\s*!important/.test(css));
+    assert.ok(css.includes("animation: gradient-flow"));
+    assert.ok(css.includes("@keyframes gradient-flow"));
+    assert.ok(chrome.includes("height:1px"));
+    assert.ok(chrome.includes("animation:gradient-flow"));
+    assert.ok(!chrome.includes("height:2px"));
+  });
+
+  await check("passkey 2FA is registered after password", () => {
+    const sql = read("supabase/add_passkey_mfa.sql");
+    const fn = read("supabase/functions/passkey-mfa/index.ts");
+    const client = read("js/supabase-client.js");
+    const authPage = read("js/auth-page.js");
+    const settings = read("js/account-settings.js");
+    assert.ok(sql.includes("passkey_mfa_credentials"));
+    assert.ok(sql.includes("passkey_mfa_session_ok"));
+    assert.ok(fn.includes("register-options"));
+    assert.ok(fn.includes("auth-verify"));
+    assert.ok(client.includes("getPasskeyMfaStatus"));
+    assert.ok(authPage.includes("handlePasskeyChallenge"));
+    assert.ok(settings.includes("addPasskeyMfa"));
+  });
+
   await check("trusted device 2FA lasts at least a week", () => {
     const sql = read("supabase/add_mfa_trusted_devices.sql");
     const clientSrc = read("js/supabase-client.js");

@@ -819,6 +819,37 @@ export async function verifyEmailMfaCode(code, purpose = "login") {
   return invokeEmailMfa({ action: "verify", purpose, code });
 }
 
+export async function invokePasskeyMfa(body = {}) {
+  const { data, error } = await supabase.functions.invoke("passkey-mfa", { body });
+  if (error) {
+    const raw = String(error.message || "");
+    if (/failed to fetch|networkerror|cors/i.test(raw)) {
+      throw new Error("Could not reach passkey verification. Refresh and try again.");
+    }
+    throw new Error(
+      data?.error || await getEdgeFunctionErrorMessage(error, error.message || "Passkey verification failed.")
+    );
+  }
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+  return data || { ok: true };
+}
+
+export async function getPasskeyMfaStatus() {
+  try {
+    const data = await invokePasskeyMfa({ action: "status" });
+    return {
+      enabled: Boolean(data?.enabled),
+      approved: Boolean(data?.approved),
+      count: Number(data?.count || 0),
+      passkeys: Array.isArray(data?.passkeys) ? data.passkeys : [],
+    };
+  } catch {
+    return { enabled: false, approved: false, count: 0, passkeys: [] };
+  }
+}
+
 const MFA_DEVICE_KEY = "maxcren-mfa-device";
 const MFA_TRUST_DAYS = 7;
 
@@ -879,31 +910,41 @@ export async function sessionNeedsSecondFactor() {
     // Fall through to AAL / email MFA checks.
   }
 
+  let aal2 = false;
+  let totpNeeded = false;
   try {
     const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2") {
-      return true;
-    }
+    aal2 = aalData?.currentLevel === "aal2";
+    totpNeeded = aalData?.nextLevel === "aal2" && !aal2;
   } catch {
-    // Ignore AAL lookup failures and still check email MFA.
+    // Ignore AAL lookup failures and still check email / passkey MFA.
+  }
+
+  const passkey = await getPasskeyMfaStatus();
+  if (totpNeeded && !passkey.approved) {
+    return true;
   }
 
   try {
     const { data: ok, error } = await supabase.rpc("email_mfa_session_ok");
-    if (!error && ok === false) {
+    if (!error && ok === false && !passkey.approved) {
       return true;
     }
     if (error) {
       const status = await getEmailMfaStatus();
-      if (status.enabled && !status.approved) return true;
+      if (status.enabled && !status.approved && !passkey.approved) return true;
     }
   } catch {
     try {
       const status = await getEmailMfaStatus();
-      if (status.enabled && !status.approved) return true;
+      if (status.enabled && !status.approved && !passkey.approved) return true;
     } catch {
       // Ignore email MFA lookup failures.
     }
+  }
+
+  if (passkey.enabled && !passkey.approved && !aal2) {
+    return true;
   }
 
   return false;

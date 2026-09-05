@@ -16,9 +16,12 @@ import {
   verifyEmailMfaCode,
   trustCurrentMfaDevice,
   revokeMfaDevices,
-} from "./supabase-client.js?v=20260905a";
+  getPasskeyMfaStatus,
+  invokePasskeyMfa,
+} from "./supabase-client.js?v=20260905b";
+import { createPasskeyCredential, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905b";
 import { hashBackupCode } from "./backup-code-hash.js";
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260905b";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 function esc(value) {
@@ -1981,6 +1984,85 @@ async function confirmEmailMfaChange() {
   }
 }
 
+async function loadPasskeyMfaStatus() {
+  const statusEl = document.getElementById("passkey-mfa-status");
+  const listEl = document.getElementById("passkey-mfa-list");
+  const addBtn = document.getElementById("add-passkey-mfa-btn");
+  if (!passkeysAreSupported()) {
+    if (statusEl) statusEl.value = "Not supported in this browser";
+    if (addBtn) addBtn.disabled = true;
+    return;
+  }
+  const status = await getPasskeyMfaStatus();
+  if (statusEl) {
+    statusEl.value = status.enabled
+      ? `${status.count} passkey${status.count === 1 ? "" : "s"} registered`
+      : "Not enabled";
+  }
+  if (listEl) {
+    listEl.replaceChildren();
+    (status.passkeys || []).forEach((item) => {
+      const li = document.createElement("li");
+      li.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin:0 0 0.5rem;";
+      const label = document.createElement("span");
+      label.textContent = item.friendly_name || "Passkey";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "button ghost";
+      remove.textContent = "Remove";
+      remove.addEventListener("click", () => removePasskeyMfa(item.id));
+      li.append(label, remove);
+      listEl.appendChild(li);
+    });
+  }
+}
+
+async function addPasskeyMfa() {
+  const feedback = document.getElementById("passkey-mfa-feedback");
+  const addBtn = document.getElementById("add-passkey-mfa-btn");
+  try {
+    if (addBtn) {
+      addBtn.disabled = true;
+      addBtn.textContent = "Waiting for passkey…";
+    }
+    setFeedback(feedback, "", "");
+    const optionsData = await invokePasskeyMfa({ action: "register-options" });
+    const credential = await createPasskeyCredential(optionsData.options);
+    await invokePasskeyMfa({ action: "register-verify", credential, friendly_name: "This device" });
+    await trustCurrentMfaDevice();
+    await loadPasskeyMfaStatus();
+    setFeedback(feedback, "Passkey 2FA is now enabled on this device.", "success");
+  } catch (error) {
+    const raw = String(error?.message || error?.name || "");
+    if (/notallowed|abort|cancel/i.test(raw)) {
+      setFeedback(feedback, "Passkey setup was cancelled.", "info");
+    } else {
+      setFeedback(feedback, error.message || "Unable to add a passkey.", "error");
+    }
+  } finally {
+    if (addBtn) {
+      addBtn.disabled = false;
+      addBtn.textContent = "Add a passkey";
+    }
+  }
+}
+
+async function removePasskeyMfa(id) {
+  const feedback = document.getElementById("passkey-mfa-feedback");
+  try {
+    await invokePasskeyMfa({ action: "delete", id });
+    await loadPasskeyMfaStatus();
+    setFeedback(feedback, "Passkey removed.", "success");
+  } catch (error) {
+    setFeedback(feedback, error.message || "Unable to remove that passkey.", "error");
+  }
+}
+
+function initPasskeyMfa() {
+  loadPasskeyMfaStatus();
+  document.getElementById("add-passkey-mfa-btn")?.addEventListener("click", addPasskeyMfa);
+}
+
 function initEmailMfa() {
   loadEmailMfaStatus();
   document.getElementById("enable-email-mfa-btn")?.addEventListener("click", () => startEmailMfaChange("enable"));
@@ -1991,6 +2073,7 @@ function initEmailMfa() {
 function initMfa(userId) {
   loadMfaStatus(userId);
   initEmailMfa();
+  initPasskeyMfa();
 
   const mfaFeedback = document.getElementById("mfa-feedback");
   const startBtn = document.getElementById("start-mfa-btn");

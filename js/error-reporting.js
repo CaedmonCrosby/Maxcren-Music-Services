@@ -70,6 +70,9 @@ const NON_REPORTABLE_PATTERNS = [
   /invalid or already-used backup code/i,
   /enter a backup code/i,
   /choose a new password/i,
+  /passkey setup was cancelled/i,
+  /passkey verification was cancelled/i,
+  /does not support passkeys/i,
 ];
 
 const REPORTABLE_PATTERNS = [

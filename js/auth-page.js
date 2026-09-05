@@ -1,5 +1,6 @@
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
-import { getSession, getEmailMfaStatus, isMfaDeviceTrusted, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260905a";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260905b";
+import { getSession, getEmailMfaStatus, getPasskeyMfaStatus, invokePasskeyMfa, isMfaDeviceTrusted, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260905b";
+import { getPasskeyAssertion, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905b";
 import { hashBackupCode } from "./backup-code-hash.js";
 
 const loginForm = document.getElementById("login-form");
@@ -28,6 +29,7 @@ const mfaBackupField = document.getElementById("mfa-backup-field");
 const mfaUseBackupBtn = document.getElementById("mfa-use-backup");
 const mfaUseTotpBtn = document.getElementById("mfa-use-totp");
 const mfaUseEmailBtn = document.getElementById("mfa-use-email");
+const mfaUsePasskeyBtn = document.getElementById("mfa-use-passkey");
 const mfaResendEmailBtn = document.getElementById("mfa-resend-email");
 const mfaEmailField = document.getElementById("mfa-email-field");
 const mfaEmailCodeInput = document.getElementById("mfa-email-code");
@@ -44,6 +46,7 @@ const resetSubmitBtn = resetPasswordForm?.querySelector('button[type="submit"]')
 let mfaMode = "totp";
 let mfaHasTotp = true;
 let mfaHasEmail = false;
+let mfaHasPasskey = false;
 let mfaPanelOpen = false;
 
 let isRecoveryFlow = false;
@@ -291,7 +294,11 @@ function applyMfaMode(mode, session = null) {
   if (mfaUseBackupBtn) mfaUseBackupBtn.style.display = mode !== "backup" && mfaHasTotp ? "" : "none";
   if (mfaUseTotpBtn) mfaUseTotpBtn.style.display = mode !== "totp" && mfaHasTotp ? "" : "none";
   if (mfaUseEmailBtn) mfaUseEmailBtn.style.display = mode !== "email" && mfaHasEmail ? "" : "none";
+  if (mfaUsePasskeyBtn) mfaUsePasskeyBtn.style.display = mode !== "passkey" && mfaHasPasskey && passkeysAreSupported() ? "" : "none";
   if (mfaResendEmailBtn) mfaResendEmailBtn.style.display = mode === "email" ? "" : "none";
+  if (mfaSubmitBtn) {
+    mfaSubmitBtn.textContent = mode === "passkey" ? "Continue with passkey" : "Verify and continue";
+  }
 
   if (mfaEmailHint) {
     if (mode === "email") {
@@ -300,6 +307,8 @@ function applyMfaMode(mode, session = null) {
         : "We sent a 6-digit code to your email. Enter it to finish signing in.";
     } else if (mode === "backup") {
       mfaEmailHint.textContent = "Enter one of your saved backup codes to sign in.";
+    } else if (mode === "passkey") {
+      mfaEmailHint.textContent = "Use Face ID, Windows Hello, or your security key to finish signing in.";
     } else {
       mfaEmailHint.textContent = email
         ? `Enter the 6-digit code from your authenticator app for ${email}.`
@@ -308,7 +317,7 @@ function applyMfaMode(mode, session = null) {
   }
 }
 
-async function showMfaPanel(session = null, needs = { totp: true, email: false }) {
+async function showMfaPanel(session = null, needs = { totp: true, email: false, passkey: false }) {
   if (mfaPanelOpen) return;
   mfaPanelOpen = true;
   autoRedirectSuppressed = true;
@@ -319,7 +328,10 @@ async function showMfaPanel(session = null, needs = { totp: true, email: false }
 
   mfaHasTotp = Boolean(needs.totp);
   mfaHasEmail = Boolean(needs.email);
-  const startMode = mfaHasEmail && !mfaHasTotp ? "email" : "totp";
+  mfaHasPasskey = Boolean(needs.passkey) && passkeysAreSupported();
+  const startMode = mfaHasPasskey && !mfaHasTotp && !mfaHasEmail
+    ? "passkey"
+    : (mfaHasEmail && !mfaHasTotp ? "email" : "totp");
 
   if (mfaForm) {
     mfaForm.reset();
@@ -334,10 +346,18 @@ async function showMfaPanel(session = null, needs = { totp: true, email: false }
     loginSuccess,
     startMode === "email"
       ? "Two-factor verification required. Check your email for a code."
-      : "Two-factor verification required. Enter your authenticator code to continue."
+      : startMode === "passkey"
+        ? "Two-factor verification required. Use your passkey to continue."
+        : "Two-factor verification required. Enter your authenticator code to continue."
   );
 
-  if (startMode === "email") {
+  if (startMode === "passkey") {
+    window.setTimeout(() => {
+      handlePasskeyChallenge().catch((error) => {
+        setMessage(mfaError, error.message || "Passkey verification failed.");
+      });
+    }, 200);
+  } else if (startMode === "email") {
     mfaEmailCodeInput?.focus();
     const sentKey = "email-mfa-sent-at";
     let alreadySent = 0;
@@ -381,11 +401,19 @@ async function getSecondFactorNeeds() {
     email = false;
   }
 
-  if ((totp || email) && await isMfaDeviceTrusted()) {
-    return { totp: false, email: false };
+  let passkey = false;
+  try {
+    const status = await getPasskeyMfaStatus();
+    passkey = Boolean(status?.enabled && !status?.approved);
+  } catch {
+    passkey = false;
   }
 
-  return { totp, email };
+  if ((totp || email || passkey) && await isMfaDeviceTrusted()) {
+    return { totp: false, email: false, passkey: false };
+  }
+
+  return { totp, email, passkey };
 }
 
 function getPrimaryTotpFactor(factorData) {
@@ -414,7 +442,7 @@ async function requiresSecondFactor() {
 
 async function continueAfterPrimarySignIn(session = null) {
   const needs = await getSecondFactorNeeds();
-  if (needs.totp || needs.email) {
+  if (needs.totp || needs.email || needs.passkey) {
     // Release the redirect lock — we're showing the MFA panel, not navigating.
     redirectInProgress = false;
     await showMfaPanel(session, needs);
@@ -551,7 +579,7 @@ async function handleLogin(event) {
     }
 
     const needs = await getSecondFactorNeeds();
-    if (needs.totp || needs.email) {
+    if (needs.totp || needs.email || needs.passkey) {
       await showMfaPanel(session, needs);
       return;
     }
@@ -605,6 +633,11 @@ async function handleMfaChallenge(event) {
 
   if (mfaMode === "email") {
     await handleEmailMfaChallenge();
+    return;
+  }
+
+  if (mfaMode === "passkey") {
+    await handlePasskeyChallenge();
     return;
   }
 
@@ -750,6 +783,38 @@ async function resendEmailMfaCode() {
   } finally {
     if (mfaResendEmailBtn) mfaResendEmailBtn.disabled = false;
   }
+}
+
+async function handlePasskeyChallenge() {
+  setMessage(mfaError, "");
+  setMessage(mfaSuccess, "");
+  try {
+    authSubmissionInProgress = true;
+    setFormBusy(mfaSubmitBtn, true);
+    const optionsData = await invokePasskeyMfa({ action: "auth-options" });
+    const credential = await getPasskeyAssertion(optionsData.options);
+    await invokePasskeyMfa({ action: "auth-verify", credential });
+    await trustCurrentMfaDevice();
+    setMessage(mfaSuccess, "Verification successful. Redirecting...");
+    autoRedirectSuppressed = false;
+    await redirectToNextPath(await getSession());
+  } catch (error) {
+    const raw = String(error?.message || error?.name || "");
+    if (/notallowed|abort|cancel/i.test(raw)) {
+      setMessage(mfaError, "Passkey verification was cancelled.");
+    } else {
+      setMessage(mfaError, error.message || "Passkey verification failed. Please try again.");
+    }
+  } finally {
+    authSubmissionInProgress = false;
+    setFormBusy(mfaSubmitBtn, false);
+  }
+}
+
+async function switchMfaToPasskey() {
+  applyMfaMode("passkey", await getSession());
+  setMessage(mfaError, "");
+  await handlePasskeyChallenge();
 }
 
 async function handleEmailMfaChallenge() {
@@ -995,6 +1060,12 @@ function init() {
       });
     });
   }
+
+  mfaUsePasskeyBtn?.addEventListener("click", () => {
+    switchMfaToPasskey().catch((error) => {
+      setMessage(mfaError, error.message || "Unable to start passkey verification.");
+    });
+  });
 
   if (mfaResendEmailBtn) {
     mfaResendEmailBtn.addEventListener("click", () => {

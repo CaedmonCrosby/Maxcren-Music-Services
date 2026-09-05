@@ -2,7 +2,7 @@
  * Same-page sign-in / sign-up so public forms keep filled fields and selected files.
  * Prefer this over navigating to /auth when a guest tries to submit.
  */
-import { getSession, sessionNeedsSecondFactor, signInWithEmail, signUpWithEmail } from "./supabase-client.js?v=20260905a";
+import { getSession, sessionNeedsSecondFactor, signInWithEmail, signUpWithEmail } from "./supabase-client.js?v=20260905b";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 let modalEl = null;

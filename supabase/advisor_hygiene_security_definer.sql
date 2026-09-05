@@ -54,3 +54,30 @@ revoke all on function public.revoke_mfa_devices() from public, anon;
 grant execute on function public.mfa_device_ok(text) to authenticated;
 grant execute on function public.trust_mfa_device(text, integer) to authenticated;
 grant execute on function public.revoke_mfa_devices() to authenticated;
+
+drop policy if exists "No client access to passkey_mfa_credentials" on public.passkey_mfa_credentials;
+create policy "No client access to passkey_mfa_credentials"
+  on public.passkey_mfa_credentials
+  for all
+  to anon, authenticated
+  using (false)
+  with check (false);
+
+drop policy if exists "No client access to passkey_mfa_challenges" on public.passkey_mfa_challenges;
+create policy "No client access to passkey_mfa_challenges"
+  on public.passkey_mfa_challenges
+  for all
+  to anon, authenticated
+  using (false)
+  with check (false);
+
+drop policy if exists "No client access to passkey_mfa_approvals" on public.passkey_mfa_approvals;
+create policy "No client access to passkey_mfa_approvals"
+  on public.passkey_mfa_approvals
+  for all
+  to anon, authenticated
+  using (false)
+  with check (false);
+
+revoke all on function public.passkey_mfa_session_ok() from public, anon;
+grant execute on function public.passkey_mfa_session_ok() to authenticated;
