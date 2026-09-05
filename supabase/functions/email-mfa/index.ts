@@ -77,8 +77,8 @@ async function sendCodeEmail(to, code) {
     body: JSON.stringify({
       from: fromEmail,
       to: [to],
-      subject: "Your Maxcren verification code",
-      text: `Your Maxcren verification code is ${code}. It expires in 10 minutes.`,
+      subject: `${code} is your Maxcren verification code`,
+      text: `${code} is your Maxcren verification code.\n\nIt expires in 10 minutes.\n\n@maxcren.com #${code}\n`,
       html,
     }),
   });

@@ -1,6 +1,6 @@
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260905b";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260905c";
 import { getSession, getEmailMfaStatus, getPasskeyMfaStatus, invokePasskeyMfa, isMfaDeviceTrusted, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260905b";
-import { getPasskeyAssertion, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905b";
+import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905c";
 import { hashBackupCode } from "./backup-code-hash.js";
 
 const loginForm = document.getElementById("login-form");
@@ -352,11 +352,8 @@ async function showMfaPanel(session = null, needs = { totp: true, email: false, 
   );
 
   if (startMode === "passkey") {
-    window.setTimeout(() => {
-      handlePasskeyChallenge().catch((error) => {
-        setMessage(mfaError, error.message || "Passkey verification failed.");
-      });
-    }, 200);
+    prefetchPasskeyAuthOptions().catch(() => {});
+    mfaSubmitBtn?.focus();
   } else if (startMode === "email") {
     mfaEmailCodeInput?.focus();
     const sentKey = "email-mfa-sent-at";
@@ -785,25 +782,48 @@ async function resendEmailMfaCode() {
   }
 }
 
+let passkeyAuthCache = { at: 0, options: null };
+const PASSKEY_AUTH_TTL_MS = 90_000;
+
+async function prefetchPasskeyAuthOptions() {
+  const data = await invokePasskeyMfa({ action: "auth-options" });
+  passkeyAuthCache = { at: Date.now(), options: data.options };
+  return data.options;
+}
+
+function takePasskeyAuthOptions() {
+  if (passkeyAuthCache.options && Date.now() - passkeyAuthCache.at < PASSKEY_AUTH_TTL_MS) {
+    const options = passkeyAuthCache.options;
+    passkeyAuthCache = { at: 0, options: null };
+    return options;
+  }
+  return null;
+}
+
 async function handlePasskeyChallenge() {
   setMessage(mfaError, "");
   setMessage(mfaSuccess, "");
   try {
+    let options = takePasskeyAuthOptions();
+    if (!options) {
+      await prefetchPasskeyAuthOptions();
+      setMessage(mfaSuccess, "Windows Hello is ready. Click Continue with passkey.");
+      return;
+    }
+    try { window.focus(); mfaSubmitBtn?.focus(); } catch { /* ignore */ }
+    const credential = await getPasskeyAssertion(options);
     authSubmissionInProgress = true;
     setFormBusy(mfaSubmitBtn, true);
-    const optionsData = await invokePasskeyMfa({ action: "auth-options" });
-    const credential = await getPasskeyAssertion(optionsData.options);
     await invokePasskeyMfa({ action: "auth-verify", credential });
     await trustCurrentMfaDevice();
     setMessage(mfaSuccess, "Verification successful. Redirecting...");
     autoRedirectSuppressed = false;
     await redirectToNextPath(await getSession());
   } catch (error) {
-    const raw = String(error?.message || error?.name || "");
-    if (/notallowed|abort|cancel/i.test(raw)) {
+    if (isPasskeyUserCancel(error)) {
       setMessage(mfaError, "Passkey verification was cancelled.");
     } else {
-      setMessage(mfaError, error.message || "Passkey verification failed. Please try again.");
+      setMessage(mfaError, passkeyErrorMessage(error, "Passkey verification failed. Please try again."));
     }
   } finally {
     authSubmissionInProgress = false;
@@ -814,7 +834,7 @@ async function handlePasskeyChallenge() {
 async function switchMfaToPasskey() {
   applyMfaMode("passkey", await getSession());
   setMessage(mfaError, "");
-  await handlePasskeyChallenge();
+  prefetchPasskeyAuthOptions().catch(() => {});
 }
 
 async function handleEmailMfaChallenge() {
@@ -1061,10 +1081,16 @@ function init() {
     });
   }
 
+  mfaUsePasskeyBtn?.addEventListener("pointerdown", () => {
+    prefetchPasskeyAuthOptions().catch(() => {});
+  });
   mfaUsePasskeyBtn?.addEventListener("click", () => {
     switchMfaToPasskey().catch((error) => {
       setMessage(mfaError, error.message || "Unable to start passkey verification.");
     });
+  });
+  mfaSubmitBtn?.addEventListener("pointerdown", () => {
+    if (mfaMode === "passkey") prefetchPasskeyAuthOptions().catch(() => {});
   });
 
   if (mfaResendEmailBtn) {

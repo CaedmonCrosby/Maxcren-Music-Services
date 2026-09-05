@@ -229,6 +229,8 @@ async function main() {
     assert.ok(sql.includes("passkey_mfa_credentials"));
     assert.ok(sql.includes("passkey_mfa_session_ok"));
     assert.ok(fn.includes("register-options"));
+    assert.ok(fn.includes('authenticatorAttachment: "platform"'));
+    assert.ok(fn.includes("client-device"));
     assert.ok(fn.includes("auth-verify"));
     assert.ok(client.includes("getPasskeyMfaStatus"));
     assert.ok(authPage.includes("handlePasskeyChallenge"));
@@ -265,7 +267,9 @@ async function main() {
     const authHtml = read("auth.html");
     assert.ok(emailFn.includes("copy-2fa#"));
     assert.ok(emailFn.includes(">Copy code</a>"));
+    assert.ok(emailFn.includes("@maxcren.com #"));
     assert.ok(copyPage.includes("navigator.clipboard.writeText"));
+    assert.ok(copyPage.includes("execCommand"));
     assert.ok(!authHtml.includes("copy-mfa-email-code-btn"));
   });
 
@@ -299,6 +303,21 @@ async function main() {
         message,
       );
     }
+    assert.strictEqual(
+      shouldOfferErrorReport(
+        "The operation is not allowed at this time because the page does not have focus.",
+        { isError: true },
+      ),
+      true,
+    );
+    assert.strictEqual(
+      shouldOfferErrorReport("Can't reach Microsoft password manager", { isError: true }),
+      true,
+    );
+    assert.strictEqual(
+      shouldOfferErrorReport("Passkey setup was cancelled.", { isError: true }),
+      false,
+    );
     assert.strictEqual(
       shouldOfferErrorReport("Unable to save settings.", { isError: true }),
       true,

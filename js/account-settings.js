@@ -19,9 +19,9 @@ import {
   getPasskeyMfaStatus,
   invokePasskeyMfa,
 } from "./supabase-client.js?v=20260905b";
-import { createPasskeyCredential, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905b";
+import { createPasskeyCredential, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905c";
 import { hashBackupCode } from "./backup-code-hash.js";
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260905b";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260905c";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 function esc(value) {
@@ -2017,27 +2017,50 @@ async function loadPasskeyMfaStatus() {
   }
 }
 
+let passkeyRegisterCache = { at: 0, options: null };
+const PASSKEY_OPTIONS_TTL_MS = 90_000;
+
+async function prefetchPasskeyRegisterOptions() {
+  const data = await invokePasskeyMfa({ action: "register-options" });
+  passkeyRegisterCache = { at: Date.now(), options: data.options };
+  return data.options;
+}
+
+function takePasskeyRegisterOptions() {
+  if (passkeyRegisterCache.options && Date.now() - passkeyRegisterCache.at < PASSKEY_OPTIONS_TTL_MS) {
+    const options = passkeyRegisterCache.options;
+    passkeyRegisterCache = { at: 0, options: null };
+    return options;
+  }
+  return null;
+}
+
 async function addPasskeyMfa() {
   const feedback = document.getElementById("passkey-mfa-feedback");
   const addBtn = document.getElementById("add-passkey-mfa-btn");
   try {
+    setFeedback(feedback, "", "");
+    let options = takePasskeyRegisterOptions();
+    if (!options) {
+      await prefetchPasskeyRegisterOptions();
+      setFeedback(feedback, "Windows Hello is ready. Click Add a passkey again.", "info");
+      return;
+    }
+    try { window.focus(); addBtn?.focus(); } catch { /* ignore */ }
+    const credential = await createPasskeyCredential(options);
     if (addBtn) {
       addBtn.disabled = true;
-      addBtn.textContent = "Waiting for passkey…";
+      addBtn.textContent = "Saving passkey…";
     }
-    setFeedback(feedback, "", "");
-    const optionsData = await invokePasskeyMfa({ action: "register-options" });
-    const credential = await createPasskeyCredential(optionsData.options);
-    await invokePasskeyMfa({ action: "register-verify", credential, friendly_name: "This device" });
+    await invokePasskeyMfa({ action: "register-verify", credential, friendly_name: "Windows Hello" });
     await trustCurrentMfaDevice();
     await loadPasskeyMfaStatus();
-    setFeedback(feedback, "Passkey 2FA is now enabled on this device.", "success");
+    setFeedback(feedback, "Passkey 2FA is now enabled with Windows Hello on this device.", "success");
   } catch (error) {
-    const raw = String(error?.message || error?.name || "");
-    if (/notallowed|abort|cancel/i.test(raw)) {
+    if (isPasskeyUserCancel(error)) {
       setFeedback(feedback, "Passkey setup was cancelled.", "info");
     } else {
-      setFeedback(feedback, error.message || "Unable to add a passkey.", "error");
+      setFeedback(feedback, passkeyErrorMessage(error, "Unable to add a passkey."), "error");
     }
   } finally {
     if (addBtn) {
@@ -2060,7 +2083,12 @@ async function removePasskeyMfa(id) {
 
 function initPasskeyMfa() {
   loadPasskeyMfaStatus();
-  document.getElementById("add-passkey-mfa-btn")?.addEventListener("click", addPasskeyMfa);
+  const addBtn = document.getElementById("add-passkey-mfa-btn");
+  addBtn?.addEventListener("pointerdown", () => {
+    if (!passkeyRegisterCache.options) prefetchPasskeyRegisterOptions().catch(() => {});
+  });
+  addBtn?.addEventListener("click", addPasskeyMfa);
+  prefetchPasskeyRegisterOptions().catch(() => {});
 }
 
 function initEmailMfa() {

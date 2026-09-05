@@ -132,8 +132,9 @@ Deno.serve(async (request) => {
       userID: new TextEncoder().encode(user.id),
       attestationType: "none",
       authenticatorSelection: {
+        authenticatorAttachment: "platform",
         residentKey: "preferred",
-        userVerification: "preferred",
+        userVerification: "required",
       },
       excludeCredentials: creds.map((row) => ({
         id: row.credential_id,
@@ -148,6 +149,7 @@ Deno.serve(async (request) => {
       expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
     });
     if (insertErr) return json({ error: insertErr.message || "Could not start passkey setup." }, 200, request);
+    options.hints = ["client-device"];
     return json({ ok: true, options }, 200, request);
   }
 
@@ -181,9 +183,9 @@ Deno.serve(async (request) => {
     const cred = verification.registrationInfo.credential;
     const credentialId = typeof cred.id === "string" ? cred.id : bytesToB64url(cred.id);
     const publicKey = bytesToB64url(cred.publicKey);
-    const transports = Array.isArray(body.credential?.response?.transports)
+    const transports = Array.isArray(body.credential?.response?.transports) && body.credential.response.transports.length
       ? body.credential.response.transports
-      : [];
+      : ["internal"];
     const friendlyName = String(body.friendly_name || "").trim().slice(0, 80) || "Passkey";
     const { error: saveErr } = await admin.from("passkey_mfa_credentials").insert({
       user_id: user.id,
@@ -212,12 +214,13 @@ Deno.serve(async (request) => {
     if (!creds.length) return json({ error: "No passkey is registered on this account." }, 200, request);
     const options = await generateAuthenticationOptions({
       rpID: RP_ID,
-      userVerification: "preferred",
+      userVerification: "required",
       allowCredentials: creds.map((row) => ({
         id: row.credential_id,
-        transports: Array.isArray(row.transports) ? row.transports : [],
+        transports: ["internal"],
       })),
     });
+    options.hints = ["client-device"];
     await admin.from("passkey_mfa_challenges").delete().eq("user_id", user.id).eq("kind", "auth");
     const { error: insertErr } = await admin.from("passkey_mfa_challenges").insert({
       user_id: user.id,

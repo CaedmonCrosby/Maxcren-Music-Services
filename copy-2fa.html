@@ -5,43 +5,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Copy verification code | Maxcren Music Services</title>
-  <link rel="canonical" href="https://maxcren.com/copy-2fa">
+  <title>Copied | Maxcren Music Services</title>
   <style>
-    body { font-family: system-ui, sans-serif; background:#0f172a; color:#e2e8f0; min-height:100vh; margin:0; display:flex; align-items:center; justify-content:center; padding:24px; }
-    main { max-width:420px; width:100%; text-align:center; }
-    #code { font-size:2.2rem; letter-spacing:0.18em; font-weight:700; margin:16px 0; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; user-select:all; }
+    html, body { margin:0; min-height:100%; background:#0f172a; color:#e2e8f0; font-family:system-ui,sans-serif; }
+    body { display:flex; align-items:center; justify-content:center; padding:24px; }
+    main { text-align:center; max-width:420px; }
+    #code { font:700 2rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:0.18em; margin:16px 0; user-select:all; }
+    #copy-btn {
+      appearance:none; border:0; border-radius:10px; padding:14px 28px; font-size:1.05rem; font-weight:700;
+      background:#38bdf8; color:#0f172a; cursor:pointer;
+    }
+    #copy-btn[hidden] { display:none; }
     a { color:#7dd3fc; }
-    p { line-height:1.5; }
   </style>
 </head>
 <body>
   <main>
-    <h1 style="font-size:1.2rem;">Maxcren verification code</h1>
-    <p id="status">Copying the code from your email…</p>
+    <p id="status">Copying…</p>
     <p id="code"></p>
-    <p><a href="/auth">Continue to sign in</a></p>
+    <button id="copy-btn" type="button" hidden>Copy to clipboard</button>
+    <p id="extra" hidden><a href="/auth">Continue to sign in</a></p>
   </main>
+  <textarea id="scratch" readonly aria-hidden="true" style="position:fixed;left:-9999px;top:0;opacity:0;height:1px;width:1px;"></textarea>
   <script>
     (function () {
-      var raw = String(location.hash || "").replace(/^#/, "");
-      var code = raw.replace(/\D/g, "").slice(0, 8);
+      var code = String(location.hash || "").replace(/^#/, "").replace(/\D/g, "").slice(0, 8);
       var status = document.getElementById("status");
       var codeEl = document.getElementById("code");
+      var copyBtn = document.getElementById("copy-btn");
+      var extra = document.getElementById("extra");
+      var scratch = document.getElementById("scratch");
+
+      function fallbackCopy() {
+        scratch.value = code;
+        scratch.focus();
+        scratch.select();
+        scratch.setSelectionRange(0, code.length);
+        try { return document.execCommand("copy"); } catch (e) { return false; }
+      }
+
+      function copiedThenLeave() {
+        status.textContent = "Copied to clipboard.";
+        copyBtn.hidden = true;
+        window.setTimeout(function () {
+          if (window.history.length > 1) {
+            window.history.back();
+            return;
+          }
+          try { window.close(); } catch (e) { /* stay on this page */ }
+          extra.hidden = false;
+        }, 250);
+      }
+
+      function needTap() {
+        status.textContent = "Tap once to copy the code.";
+        copyBtn.hidden = false;
+        extra.hidden = false;
+        copyBtn.focus();
+      }
+
+      function writeClipboard() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(code).then(function () { return true; }).catch(function () {
+            return fallbackCopy();
+          });
+        }
+        return Promise.resolve(fallbackCopy());
+      }
+
       if (!code) {
-        status.textContent = "This copy link has no code. Open the email and use the 6-digit code there.";
+        status.textContent = "No code was in this copy link.";
+        extra.hidden = false;
         return;
       }
+
       codeEl.textContent = code;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(function () {
-          status.textContent = "Copied. Paste it on the sign-in page.";
-        }).catch(function () {
-          status.textContent = "Select the code below and copy it.";
+      copyBtn.addEventListener("click", function () {
+        writeClipboard().then(function (ok) {
+          if (ok) copiedThenLeave();
+          else status.textContent = "Select the code above and copy it.";
         });
-      } else {
-        status.textContent = "Select the code below and copy it.";
-      }
+      });
+
+      writeClipboard().then(function (ok) {
+        if (ok) copiedThenLeave();
+        else needTap();
+      });
     })();
   </script>
 </body>

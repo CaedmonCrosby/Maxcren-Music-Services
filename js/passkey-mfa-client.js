@@ -66,6 +66,22 @@ export function passkeysAreSupported() {
     && typeof window.PublicKeyCredential === "function";
 }
 
+export function isPasskeyUserCancel(error) {
+  const raw = String(error?.message || error?.name || "");
+  if (/page does not have focus|microsoft password manager|not allowed at this time|operation is not allowed/i.test(raw)) {
+    return false;
+  }
+  return error?.name === "NotAllowedError" || /abort|cancell?ed/i.test(raw);
+}
+
+export function passkeyErrorMessage(error, fallback) {
+  const raw = String(error?.message || "").trim();
+  if (/page does not have focus/i.test(raw)) {
+    return "The operation is not allowed at this time because the page does not have focus.";
+  }
+  return raw || fallback;
+}
+
 export async function createPasskeyCredential(options) {
   if (!passkeysAreSupported()) {
     throw new Error("This browser does not support passkeys.");
