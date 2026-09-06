@@ -2116,15 +2116,6 @@ function initMfa(userId) {
   startBtn?.addEventListener("click", startMfaEnrollment);
   document.getElementById("mfa-method-qr")?.addEventListener("click", () => setMfaSetupMethod("qr"));
   document.getElementById("mfa-method-key")?.addEventListener("click", () => setMfaSetupMethod("key"));
-  document.getElementById("copy-mfa-secret-btn")?.addEventListener("click", (event) => {
-    copyFieldValue("mfa-secret", event.currentTarget);
-  });
-  document.getElementById("copy-mfa-uri-btn")?.addEventListener("click", (event) => {
-    copyFieldValue("mfa-setup-uri", event.currentTarget);
-  });
-  document.getElementById("copy-email-mfa-code-btn")?.addEventListener("click", (event) => {
-    copyFieldValue("email-mfa-code", event.currentTarget);
-  });
   verifyBtn?.addEventListener("click", () => verifyMfaEnrollment(userId));
   cancelBtn?.addEventListener("click", () => {
     const panel = document.getElementById("mfa-setup-panel");

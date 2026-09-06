@@ -1,6 +1,29 @@
 (function () {
   "use strict";
 
+  function ensureFeedbackApi() {
+    if (window.MaxcrenFeedback?.submitFeedback) {
+      return Promise.resolve(window.MaxcrenFeedback);
+    }
+
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-maxcren-feedback-loader="1"]');
+      if (existing) {
+        existing.addEventListener("load", () => resolve(window.MaxcrenFeedback), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Feedback service is unavailable.")), { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "/js/feedback-core.js?v=20260906a";
+      script.dataset.maxcrenFeedbackLoader = "1";
+      script.onload = () => window.MaxcrenFeedback?.submitFeedback
+        ? resolve(window.MaxcrenFeedback)
+        : reject(new Error("Feedback service is unavailable."));
+      script.onerror = () => reject(new Error("Feedback service is unavailable."));
+      document.head.appendChild(script);
+    });
+  }
+
   window.MaxcrenFeedback?.ensureStyles?.();
 
   const feedbackTriggers = Array.from(
@@ -286,7 +309,8 @@
     try {
       const formData = new FormData(form);
       const images = imageInput?.files ? Array.from(imageInput.files).slice(0, 2) : [];
-      await window.MaxcrenFeedback.submitFeedback({
+      const feedbackApi = await ensureFeedbackApi();
+      await feedbackApi.submitFeedback({
         kind: formData.get("kind"),
         message,
         source: document.title || "Footer feedback",
