@@ -32,7 +32,7 @@
       "newsletter.status.error": "Unable to subscribe right now. Please try again.",
       "footer_support_button": "Support",
       "footer_newsletter_helper": "Get the latest updates on our services and music production tips.",
-      "footer_tagline": "Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.",
+      "footer_tagline": "Mastering, mixing, and copyright filing. Fixed prices. A person on the session.",
       "admin.prompt.progress_update": "Enter progress update message for the client:",
       "public_request.validation.fix_file_errors": "Please fix the file errors before submitting:",
       "public_request.create.error": "Unable to create your portal request.",

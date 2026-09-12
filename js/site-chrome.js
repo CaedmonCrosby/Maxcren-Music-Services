@@ -52,7 +52,7 @@
     <div class="support-footer-brand">
       <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
       <p class="translate" data-key="footer_tagline" style="line-height:1.55; max-width:310px; color:var(--text-soft); font-size:clamp(0.9rem,2vw,0.95rem);">
-        Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.
+        Mastering, mixing, and copyright filing. Fixed prices. A person on the session.
       </p>
       <div style="margin-top:2.5rem;">
         <h4 data-key="footer.stay_updated" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
