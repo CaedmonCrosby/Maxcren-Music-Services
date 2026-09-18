@@ -247,10 +247,28 @@ async function main() {
     assert.ok(clientSrc.includes("trust_mfa_device"));
     assert.ok(clientSrc.includes("MFA_TRUST_DAYS = 7"));
     assert.ok(clientSrc.includes("isMfaDeviceTrusted"));
+    assert.ok(clientSrc.includes("revokeMfaDevices"));
+    assert.ok(clientSrc.includes("localStorage.removeItem(MFA_DEVICE_KEY)"));
     assert.ok(emailFn.includes("7 * 24 * 60 * 60 * 1000"));
     const authPage = read("js/auth-page.js");
     assert.ok(authPage.includes("trustCurrentMfaDevice"));
-    assert.ok(authPage.includes("isMfaDeviceTrusted"));
+    assert.ok(authPage.includes("getMfaMethodPriority"));
+    assert.ok(!/isMfaDeviceTrusted\(\)/.test(authPage.split("getSecondFactorNeeds")[1]?.split("function ")[0] || ""));
+  });
+
+  await check("2FA method order is user-configurable and required after logout", () => {
+    const clientSrc = read("js/supabase-client.js");
+    const authPage = read("js/auth-page.js");
+    const settings = read("js/account-settings.js");
+    const settingsHtml = read("account-settings.html");
+    const sql = read("supabase/add_mfa_method_priority.sql");
+    assert.ok(sql.includes("mfa_method_priority"));
+    assert.ok(clientSrc.includes("saveMfaMethodPriority"));
+    assert.ok(authPage.includes("needs.priority"));
+    assert.ok(settings.includes("initMfaPriority"));
+    assert.ok(settingsHtml.includes("mfa-priority-list"));
+    const signOutFn = clientSrc.slice(clientSrc.indexOf("export async function signOut"));
+    assert.ok(signOutFn.includes("revokeMfaDevices"));
   });
 
   await check("release-ready master CTA points at mixing-mastering form", () => {

@@ -18,7 +18,10 @@ import {
   revokeMfaDevices,
   getPasskeyMfaStatus,
   invokePasskeyMfa,
-} from "./supabase-client.js?v=20260905b";
+  getMfaMethodPriority,
+  saveMfaMethodPriority,
+  normalizeMfaMethodPriority,
+} from "./supabase-client.js?v=20260912a";
 import { createPasskeyCredential, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905c";
 import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260905e";
@@ -2100,10 +2103,80 @@ function initEmailMfa() {
   document.getElementById("verify-email-mfa-btn")?.addEventListener("click", confirmEmailMfaChange);
 }
 
+const MFA_PRIORITY_LABELS = {
+  passkey: "Passkey (Windows Hello)",
+  totp: "Authenticator app",
+  email: "Email code",
+};
+
+function readMfaPriorityFromList() {
+  return Array.from(document.querySelectorAll("#mfa-priority-list li[data-method]"))
+    .map((row) => row.dataset.method);
+}
+
+function renderMfaPriorityList(order) {
+  const list = document.getElementById("mfa-priority-list");
+  if (!list) return;
+  list.replaceChildren();
+  normalizeMfaMethodPriority(order).forEach((method, index, all) => {
+    const li = document.createElement("li");
+    li.dataset.method = method;
+    li.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin:0 0 0.45rem;";
+    const label = document.createElement("span");
+    label.textContent = `${index + 1}. ${MFA_PRIORITY_LABELS[method] || method}`;
+    const actions = document.createElement("span");
+    actions.style.cssText = "display:flex;gap:0.35rem;";
+    const up = document.createElement("button");
+    up.type = "button";
+    up.className = "button ghost";
+    up.textContent = "Up";
+    up.disabled = index === 0;
+    up.addEventListener("click", () => {
+      const next = readMfaPriorityFromList();
+      [next[index - 1], next[index]] = [next[index], next[index - 1]];
+      renderMfaPriorityList(next);
+    });
+    const down = document.createElement("button");
+    down.type = "button";
+    down.className = "button ghost";
+    down.textContent = "Down";
+    down.disabled = index === all.length - 1;
+    down.addEventListener("click", () => {
+      const next = readMfaPriorityFromList();
+      [next[index + 1], next[index]] = [next[index], next[index + 1]];
+      renderMfaPriorityList(next);
+    });
+    actions.append(up, down);
+    li.append(label, actions);
+    list.appendChild(li);
+  });
+}
+
+async function loadMfaPriority() {
+  const order = await getMfaMethodPriority();
+  renderMfaPriorityList(order);
+}
+
+async function saveMfaPriority(userId) {
+  const feedback = document.getElementById("mfa-priority-feedback");
+  try {
+    await saveMfaMethodPriority(userId, readMfaPriorityFromList());
+    setFeedback(feedback, "Saved. The next sign-in will use this order.", "success");
+  } catch (error) {
+    setFeedback(feedback, error.message || "Unable to save 2FA order.", "error");
+  }
+}
+
+function initMfaPriority(userId) {
+  loadMfaPriority().catch(() => renderMfaPriorityList([]));
+  document.getElementById("save-mfa-priority-btn")?.addEventListener("click", () => saveMfaPriority(userId));
+}
+
 function initMfa(userId) {
   loadMfaStatus(userId);
   initEmailMfa();
   initPasskeyMfa();
+  initMfaPriority(userId);
 
   const mfaFeedback = document.getElementById("mfa-feedback");
   const startBtn = document.getElementById("start-mfa-btn");

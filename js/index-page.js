@@ -1,7 +1,7 @@
 // index.html module logic — dashboard preview auth check + mobile-safe demo audio
 function bootSignedInBits() {
   const preview = document.getElementById("dashboard-preview");
-  import("./supabase-client.js")
+  import("./supabase-client.js?v=20260912a")
     .then(({ getSession }) => getSession())
     .then((session) => {
       if (preview && session) preview.classList.add("active");
@@ -9,7 +9,7 @@ function bootSignedInBits() {
     .catch(() => {
       if (preview) preview.classList.remove("active");
     });
-  import("./nav-auth.js").catch(() => {});
+  import("./nav-auth.js?v=20260912a").catch(() => {});
   import("./footer-newsletter.js").catch(() => {});
 }
 

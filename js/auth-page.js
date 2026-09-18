@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260905e";
-import { getSession, getEmailMfaStatus, getPasskeyMfaStatus, invokePasskeyMfa, isMfaDeviceTrusted, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260905b";
+import { getSession, getEmailMfaStatus, getMfaMethodPriority, getPasskeyMfaStatus, invokePasskeyMfa, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260912a";
 import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905c";
 import { hashBackupCode } from "./backup-code-hash.js";
 
@@ -329,9 +329,16 @@ async function showMfaPanel(session = null, needs = { totp: true, email: false, 
   mfaHasTotp = Boolean(needs.totp);
   mfaHasEmail = Boolean(needs.email);
   mfaHasPasskey = Boolean(needs.passkey) && passkeysAreSupported();
-  const startMode = mfaHasPasskey && !mfaHasTotp && !mfaHasEmail
-    ? "passkey"
-    : (mfaHasEmail && !mfaHasTotp ? "email" : "totp");
+  const available = {
+    totp: mfaHasTotp,
+    email: mfaHasEmail,
+    passkey: mfaHasPasskey,
+  };
+  const priority = Array.isArray(needs.priority) && needs.priority.length
+    ? needs.priority
+    : ["passkey", "totp", "email"];
+  const startMode = priority.find((method) => available[method])
+    || (mfaHasPasskey ? "passkey" : (mfaHasEmail ? "email" : "totp"));
 
   if (mfaForm) {
     mfaForm.reset();
@@ -406,11 +413,14 @@ async function getSecondFactorNeeds() {
     passkey = false;
   }
 
-  if ((totp || email || passkey) && await isMfaDeviceTrusted()) {
-    return { totp: false, email: false, passkey: false };
+  let priority = ["passkey", "totp", "email"];
+  try {
+    priority = await getMfaMethodPriority();
+  } catch {
+    // Keep the default order if the profile column is missing.
   }
 
-  return { totp, email, passkey };
+  return { totp, email, passkey, priority };
 }
 
 function getPrimaryTotpFactor(factorData) {

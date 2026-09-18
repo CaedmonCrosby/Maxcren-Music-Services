@@ -1,4 +1,4 @@
-import { getSession, isAdmin, onAuthStateChange, signOut } from "./supabase-client.js";
+import { getSession, isAdmin, onAuthStateChange, signOut } from "./supabase-client.js?v=20260912a";
 
 /**
  * Session-aware account menu enhancements.

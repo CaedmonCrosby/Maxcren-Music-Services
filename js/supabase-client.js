@@ -321,6 +321,12 @@ export async function requestPasswordResetEmail(email) {
 }
 
 export async function signOut({ scope = "local" } = {}) {
+  await revokeMfaDevices();
+  try {
+    localStorage.removeItem(MFA_DEVICE_KEY);
+  } catch {
+    // Ignore storage failures; server-side trust is already revoked.
+  }
   const { error } = await supabase.auth.signOut({ scope });
   if (error) throw error;
   await persistAccessTokenCookie(null);
@@ -367,14 +373,66 @@ export async function upsertProfile(userId, payload = {}) {
   return { ignoredColumns };
 }
 
+export const MFA_METHOD_KEYS = ["passkey", "totp", "email"];
+
+export function normalizeMfaMethodPriority(value) {
+  const incoming = Array.isArray(value) ? value : [];
+  const seen = new Set();
+  const out = [];
+  for (const item of incoming) {
+    const key = String(item || "").trim().toLowerCase();
+    if (!MFA_METHOD_KEYS.includes(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  for (const key of MFA_METHOD_KEYS) {
+    if (!seen.has(key)) out.push(key);
+  }
+  return out;
+}
+
+export async function getMfaMethodPriority() {
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("mfa_method_priority")
+      .eq("id", (await supabase.auth.getUser()).data?.user?.id || "")
+      .maybeSingle();
+    if (error) return normalizeMfaMethodPriority([]);
+    return normalizeMfaMethodPriority(data?.mfa_method_priority);
+  } catch {
+    return normalizeMfaMethodPriority([]);
+  }
+}
+
+export async function saveMfaMethodPriority(userId, order) {
+  if (!userId) throw new Error("Sign in to save 2FA order.");
+  const mfa_method_priority = normalizeMfaMethodPriority(order);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ mfa_method_priority })
+    .eq("id", userId);
+  if (error) throw error;
+  return mfa_method_priority;
+}
+
 export async function getProfile(userId) {
   const baseProfileSelect = "id, created_at, username, full_name, preferred_contact, notify_by_email, marketing_emails";
 
   let { data, error } = await supabase
     .from("profiles")
-    .select(`${baseProfileSelect}, appearance_theme`)
+    .select(`${baseProfileSelect}, appearance_theme, mfa_method_priority`)
     .eq("id", userId)
     .maybeSingle();
+
+  if (error && isMissingProfileColumnError(error, "mfa_method_priority")) {
+    ({ data, error } = await supabase
+      .from("profiles")
+      .select(`${baseProfileSelect}, appearance_theme`)
+      .eq("id", userId)
+      .maybeSingle());
+    if (data) data = { ...data, mfa_method_priority: ["passkey", "totp", "email"] };
+  }
 
   if (error && isMissingProfileColumnError(error, "appearance_theme")) {
     ({ data, error } = await supabase
