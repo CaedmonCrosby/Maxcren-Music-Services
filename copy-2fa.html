@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Copied | Maxcren Music Services</title>
+  <title>Copy code | Maxcren Music Services</title>
   <style>
     html, body { margin:0; min-height:100%; background:#0f172a; color:#e2e8f0; font-family:system-ui,sans-serif; }
     body { display:flex; align-items:center; justify-content:center; padding:24px; }
@@ -15,53 +15,40 @@
       appearance:none; border:0; border-radius:10px; padding:14px 28px; font-size:1.05rem; font-weight:700;
       background:#38bdf8; color:#0f172a; cursor:pointer;
     }
-    #copy-btn[hidden] { display:none; }
     a { color:#7dd3fc; }
   </style>
 </head>
 <body>
   <main>
-    <p id="status">Copying…</p>
+    <p id="status">Your verification code</p>
     <p id="code"></p>
-    <button id="copy-btn" type="button" hidden>Copy to clipboard</button>
-    <p id="extra" hidden><a href="/auth">Continue to sign in</a></p>
+    <button id="copy-btn" type="button">Copy to clipboard</button>
+    <p id="extra" style="margin-top:18px;"><a href="/auth">Continue to sign in</a></p>
   </main>
   <textarea id="scratch" readonly aria-hidden="true" style="position:fixed;left:-9999px;top:0;opacity:0;height:1px;width:1px;"></textarea>
   <script>
     (function () {
-      var code = String(location.hash || "").replace(/^#/, "").replace(/\D/g, "").slice(0, 8);
+      function digits(value) {
+        return String(value || "").replace(/\D/g, "").slice(0, 8);
+      }
+      var params = new URLSearchParams(location.search || "");
+      var code = digits(params.get("c") || params.get("code") || "")
+        || digits(String(location.hash || "").replace(/^#/, ""));
       var status = document.getElementById("status");
       var codeEl = document.getElementById("code");
       var copyBtn = document.getElementById("copy-btn");
-      var extra = document.getElementById("extra");
       var scratch = document.getElementById("scratch");
 
       function fallbackCopy() {
         scratch.value = code;
+        scratch.removeAttribute("readonly");
         scratch.focus();
         scratch.select();
         scratch.setSelectionRange(0, code.length);
-        try { return document.execCommand("copy"); } catch (e) { return false; }
-      }
-
-      function copiedThenLeave() {
-        status.textContent = "Copied to clipboard.";
-        copyBtn.hidden = true;
-        window.setTimeout(function () {
-          if (window.history.length > 1) {
-            window.history.back();
-            return;
-          }
-          try { window.close(); } catch (e) { /* stay on this page */ }
-          extra.hidden = false;
-        }, 250);
-      }
-
-      function needTap() {
-        status.textContent = "Tap once to copy the code.";
-        copyBtn.hidden = false;
-        extra.hidden = false;
-        copyBtn.focus();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        scratch.setAttribute("readonly", "readonly");
+        return ok;
       }
 
       function writeClipboard() {
@@ -75,21 +62,26 @@
 
       if (!code) {
         status.textContent = "No code was in this copy link.";
-        extra.hidden = false;
+        copyBtn.hidden = true;
         return;
       }
 
       codeEl.textContent = code;
+
+      function markCopied() {
+        status.textContent = "Copied to clipboard.";
+        copyBtn.textContent = "Copied";
+      }
+
       copyBtn.addEventListener("click", function () {
         writeClipboard().then(function (ok) {
-          if (ok) copiedThenLeave();
+          if (ok) markCopied();
           else status.textContent = "Select the code above and copy it.";
         });
       });
 
       writeClipboard().then(function (ok) {
-        if (ok) copiedThenLeave();
-        else needTap();
+        if (ok) markCopied();
       });
     })();
   </script>

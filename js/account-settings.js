@@ -2072,6 +2072,8 @@ async function addPasskeyMfa() {
 
 async function removePasskeyMfa(id) {
   const feedback = document.getElementById("passkey-mfa-feedback");
+  const ok = window.confirm("Remove this passkey? You will need another 2FA method to sign in if this was your only passkey.");
+  if (!ok) return;
   try {
     await invokePasskeyMfa({ action: "delete", id });
     await loadPasskeyMfaStatus();

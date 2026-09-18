@@ -265,8 +265,11 @@ async function main() {
     const emailFn = read("supabase/functions/email-mfa/index.ts");
     const copyPage = read("copy-2fa.html");
     const authHtml = read("auth.html");
-    assert.ok(emailFn.includes("copy-2fa#"));
+    assert.ok(emailFn.includes("copy-2fa?c="));
     assert.ok(emailFn.includes(">Copy code</a>"));
+    assert.ok(copyPage.includes("URLSearchParams"));
+    assert.ok(!read("account-settings.html").includes("copy-email-mfa-code-btn"));
+    assert.ok(read("js/account-settings.js").includes("Remove this passkey?"));
     assert.ok(emailFn.includes("@maxcren.com #"));
     assert.ok(copyPage.includes("navigator.clipboard.writeText"));
     assert.ok(copyPage.includes("execCommand"));
@@ -281,6 +284,7 @@ async function main() {
     assert.ok(adminHtml.includes('data-admin-feedback-for="requests"'));
     assert.ok(adminSrc.includes("inferAdminPanel"));
     assert.ok(adminSrc.includes("getAdminPanelFeedbackHost"));
+    assert.ok(adminSrc.includes("if (isInboundEmailNotification(n)) return false"));
   });
 
   await check("form-check copy is not offered as an error report", () => {

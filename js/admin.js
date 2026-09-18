@@ -1755,15 +1755,14 @@ function renderNotifications(items) {
     return;
   }
 
-  // Error reports, inbound mail, and free previews float to the top
+  // Inbound mail lives in Inbox only. Error reports and free previews stay on top here.
+  const boardItems = items.filter((item) => !isInboundEmailNotification(item));
   const sorted = [
-    ...items.filter(isErrorReportNotification),
-    ...items.filter(isInboundEmailNotification),
-    ...items.filter(isFreePreviewNotification),
-    ...items.filter(
+    ...boardItems.filter(isErrorReportNotification),
+    ...boardItems.filter(isFreePreviewNotification),
+    ...boardItems.filter(
       (item) =>
         !isErrorReportNotification(item)
-        && !isInboundEmailNotification(item)
         && !isFreePreviewNotification(item),
     ),
   ];
@@ -3553,6 +3552,7 @@ async function loadRequestsAndNotifications() {
         );
         const visible = (notifications || []).filter((n) => {
           if (isFreePreviewNotification(n)) return false;
+          if (isInboundEmailNotification(n)) return false;
           if (n.channel === "feedback") return true;
           if (!n.service_request_id) return true;
           return activeIds.has(Number(n.service_request_id));

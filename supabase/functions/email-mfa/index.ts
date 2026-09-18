@@ -54,7 +54,7 @@ function randomCode() {
 }
 
 async function sendCodeEmail(to, code) {
-  const copyUrl = `https://maxcren.com/copy-2fa#${code}`;
+  const copyUrl = `https://maxcren.com/copy-2fa?c=${encodeURIComponent(code)}`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:16px;">
     <h1 style="margin:0 0 12px;color:#fff;font-size:22px;">Your Maxcren sign-in code</h1>
     <p style="margin:0 0 16px;line-height:1.6;">Your verification code is ${code}. It expires in 10 minutes.</p>
@@ -63,7 +63,7 @@ async function sendCodeEmail(to, code) {
     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
       <tr>
         <td style="border-radius:8px;background:#38bdf8;">
-          <a href="${copyUrl}" rel="noreferrer" style="display:inline-block;padding:12px 22px;color:#0f172a;font-weight:700;text-decoration:none;font-size:15px;">Copy code</a>
+          <a href="${copyUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;color:#0f172a;font-weight:700;text-decoration:none;font-size:15px;">Copy code</a>
         </td>
       </tr>
     </table>
