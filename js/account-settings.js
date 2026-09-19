@@ -22,9 +22,9 @@ import {
   saveMfaMethodPriority,
   normalizeMfaMethodPriority,
 } from "./supabase-client.js?v=20260912a";
-import { createPasskeyCredential, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905c";
+import { createPasskeyCredential, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260912b";
 import { hashBackupCode } from "./backup-code-hash.js";
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260905e";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
 
 function esc(value) {
@@ -2021,12 +2021,23 @@ async function loadPasskeyMfaStatus() {
 }
 
 let passkeyRegisterCache = { at: 0, options: null };
+let passkeyRegisterInFlight = null;
 const PASSKEY_OPTIONS_TTL_MS = 90_000;
 
 async function prefetchPasskeyRegisterOptions() {
-  const data = await invokePasskeyMfa({ action: "register-options" });
-  passkeyRegisterCache = { at: Date.now(), options: data.options };
-  return data.options;
+  if (passkeyRegisterCache.options && Date.now() - passkeyRegisterCache.at < PASSKEY_OPTIONS_TTL_MS) {
+    return passkeyRegisterCache.options;
+  }
+  if (passkeyRegisterInFlight) return passkeyRegisterInFlight;
+  passkeyRegisterInFlight = invokePasskeyMfa({ action: "register-options" })
+    .then((data) => {
+      passkeyRegisterCache = { at: Date.now(), options: data.options };
+      return data.options;
+    })
+    .finally(() => {
+      passkeyRegisterInFlight = null;
+    });
+  return passkeyRegisterInFlight;
 }
 
 function takePasskeyRegisterOptions() {

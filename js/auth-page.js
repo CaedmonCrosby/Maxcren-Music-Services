@@ -1,6 +1,6 @@
-import { renderFeedbackMessage } from "./error-reporting.js?v=20260905e";
+import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";
 import { getSession, getEmailMfaStatus, getMfaMethodPriority, getPasskeyMfaStatus, invokePasskeyMfa, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260912a";
-import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260905c";
+import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260912b";
 import { hashBackupCode } from "./backup-code-hash.js";
 
 const loginForm = document.getElementById("login-form");
@@ -114,11 +114,13 @@ function hasRecentRedirectTarget(targetPath) {
   }
 }
 
-function setMessage(element, message) {
+function setMessage(element, message, extra = {}) {
   if (!element) return;
   renderFeedbackMessage(element, message, {
     isError: /error/i.test(element.id || ""),
     source: "Authentication",
+    reportable: extra.reportable ?? "auto",
+    reportContext: extra.reportContext || null,
   });
   element.style.display = message ? "block" : "none";
 }
@@ -793,12 +795,23 @@ async function resendEmailMfaCode() {
 }
 
 let passkeyAuthCache = { at: 0, options: null };
+let passkeyAuthInFlight = null;
 const PASSKEY_AUTH_TTL_MS = 90_000;
 
 async function prefetchPasskeyAuthOptions() {
-  const data = await invokePasskeyMfa({ action: "auth-options" });
-  passkeyAuthCache = { at: Date.now(), options: data.options };
-  return data.options;
+  if (passkeyAuthCache.options && Date.now() - passkeyAuthCache.at < PASSKEY_AUTH_TTL_MS) {
+    return passkeyAuthCache.options;
+  }
+  if (passkeyAuthInFlight) return passkeyAuthInFlight;
+  passkeyAuthInFlight = invokePasskeyMfa({ action: "auth-options" })
+    .then((data) => {
+      passkeyAuthCache = { at: Date.now(), options: data.options };
+      return data.options;
+    })
+    .finally(() => {
+      passkeyAuthInFlight = null;
+    });
+  return passkeyAuthInFlight;
 }
 
 function takePasskeyAuthOptions() {
@@ -816,7 +829,7 @@ async function handlePasskeyChallenge() {
   try {
     let options = takePasskeyAuthOptions();
     if (!options) {
-      await prefetchPasskeyAuthOptions();
+      prefetchPasskeyAuthOptions().catch(() => {});
       setMessage(mfaSuccess, "Windows Hello is ready. Click Continue with passkey.");
       return;
     }
@@ -833,7 +846,10 @@ async function handlePasskeyChallenge() {
     if (isPasskeyUserCancel(error)) {
       setMessage(mfaError, "Passkey verification was cancelled.");
     } else {
-      setMessage(mfaError, passkeyErrorMessage(error, "Passkey verification failed. Please try again."));
+      setMessage(mfaError, passkeyErrorMessage(error, "Passkey verification failed. Please try again."), {
+        reportable: true,
+        reportContext: { action: "passkey_auth", error: String(error?.message || "").slice(0, 400) },
+      });
     }
   } finally {
     authSubmissionInProgress = false;
@@ -1092,7 +1108,7 @@ function init() {
   }
 
   mfaUsePasskeyBtn?.addEventListener("pointerdown", () => {
-    prefetchPasskeyAuthOptions().catch(() => {});
+    if (!passkeyAuthCache.options) prefetchPasskeyAuthOptions().catch(() => {});
   });
   mfaUsePasskeyBtn?.addEventListener("click", () => {
     switchMfaToPasskey().catch((error) => {
@@ -1100,7 +1116,7 @@ function init() {
     });
   });
   mfaSubmitBtn?.addEventListener("pointerdown", () => {
-    if (mfaMode === "passkey") prefetchPasskeyAuthOptions().catch(() => {});
+    if (mfaMode === "passkey" && !passkeyAuthCache.options) prefetchPasskeyAuthOptions().catch(() => {});
   });
 
   if (mfaResendEmailBtn) {

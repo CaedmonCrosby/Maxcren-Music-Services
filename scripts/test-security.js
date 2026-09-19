@@ -235,6 +235,12 @@ async function main() {
     assert.ok(client.includes("getPasskeyMfaStatus"));
     assert.ok(authPage.includes("handlePasskeyChallenge"));
     assert.ok(settings.includes("addPasskeyMfa"));
+    assert.ok(fn.includes("challengeFromCredential"));
+    assert.ok(fn.includes("findPasskeyChallenge"));
+    assert.ok(authPage.includes("passkeyAuthInFlight"));
+    assert.ok(authPage.includes("reportable: true"));
+    const errSrc = read("js/error-reporting.js");
+    assert.ok(errSrc.includes("/unexpected authentication/i"));
   });
 
   await check("trusted device 2FA lasts at least a week", () => {

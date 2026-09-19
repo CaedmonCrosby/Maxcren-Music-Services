@@ -70,6 +70,42 @@ function expectedOrigin(request) {
   return ALLOWED_ORIGINS.has(origin) ? origin : "https://maxcren.com";
 }
 
+function challengeFromCredential(credential) {
+  try {
+    const raw = credential?.response?.clientDataJSON;
+    if (!raw) return "";
+    const bytes = typeof raw === "string" ? b64urlToBytes(raw) : new Uint8Array(raw);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    return String(parsed.challenge || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+async function findPasskeyChallenge(userId, kind, credential) {
+  const fromClient = challengeFromCredential(credential);
+  if (fromClient) {
+    const { data } = await admin
+      .from("passkey_mfa_challenges")
+      .select("id, challenge, expires_at")
+      .eq("user_id", userId)
+      .eq("kind", kind)
+      .eq("challenge", fromClient)
+      .maybeSingle();
+    if (data) return data;
+    return null;
+  }
+  const { data: latest } = await admin
+    .from("passkey_mfa_challenges")
+    .select("id, challenge, expires_at")
+    .eq("user_id", userId)
+    .eq("kind", kind)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return latest || null;
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeadersFor(request) });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, request);
@@ -141,7 +177,7 @@ Deno.serve(async (request) => {
         transports: Array.isArray(row.transports) ? row.transports : [],
       })),
     });
-    await admin.from("passkey_mfa_challenges").delete().eq("user_id", user.id).eq("kind", "register");
+    await admin.from("passkey_mfa_challenges").delete().eq("user_id", user.id).eq("kind", "register").lt("expires_at", new Date().toISOString());
     const { error: insertErr } = await admin.from("passkey_mfa_challenges").insert({
       user_id: user.id,
       kind: "register",
@@ -154,15 +190,8 @@ Deno.serve(async (request) => {
   }
 
   if (action === "register-verify") {
-    const { data: challenge } = await admin
-      .from("passkey_mfa_challenges")
-      .select("id, challenge, expires_at")
-      .eq("user_id", user.id)
-      .eq("kind", "register")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (!challenge) return json({ error: "No passkey setup is pending. Start again." }, 200, request);
+    const challenge = await findPasskeyChallenge(user.id, "register", body.credential);
+    if (!challenge) return json({ error: "Passkey setup expired. Click Add a passkey and try once more." }, 200, request);
     if (new Date(challenge.expires_at).getTime() < Date.now()) {
       return json({ error: "Passkey setup expired. Start again." }, 200, request);
     }
@@ -175,6 +204,10 @@ Deno.serve(async (request) => {
         expectedRPID: RP_ID,
       });
     } catch (err) {
+      const raw = String(err?.message || "");
+      if (/unexpected authentication response challenge/i.test(raw)) {
+        return json({ error: "Passkey setup expired. Click Add a passkey and try once more." }, 200, request);
+      }
       return json({ error: err?.message || "That passkey could not be registered." }, 200, request);
     }
     if (!verification?.verified || !verification.registrationInfo?.credential) {
@@ -221,7 +254,7 @@ Deno.serve(async (request) => {
       })),
     });
     options.hints = ["client-device"];
-    await admin.from("passkey_mfa_challenges").delete().eq("user_id", user.id).eq("kind", "auth");
+    await admin.from("passkey_mfa_challenges").delete().eq("user_id", user.id).eq("kind", "auth").lt("expires_at", new Date().toISOString());
     const { error: insertErr } = await admin.from("passkey_mfa_challenges").insert({
       user_id: user.id,
       kind: "auth",
@@ -233,15 +266,8 @@ Deno.serve(async (request) => {
   }
 
   if (action === "auth-verify") {
-    const { data: challenge } = await admin
-      .from("passkey_mfa_challenges")
-      .select("id, challenge, expires_at")
-      .eq("user_id", user.id)
-      .eq("kind", "auth")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (!challenge) return json({ error: "No passkey challenge is pending. Try again." }, 200, request);
+    const challenge = await findPasskeyChallenge(user.id, "auth", body.credential);
+    if (!challenge) return json({ error: "Passkey verification failed. The sign-in challenge expired. Click Continue with passkey and try once more." }, 200, request);
     if (new Date(challenge.expires_at).getTime() < Date.now()) {
       return json({ error: "Passkey verification expired. Try again." }, 200, request);
     }
@@ -263,6 +289,10 @@ Deno.serve(async (request) => {
         },
       });
     } catch (err) {
+      const raw = String(err?.message || "");
+      if (/unexpected authentication response challenge/i.test(raw)) {
+        return json({ error: "Passkey verification failed. The sign-in challenge expired. Click Continue with passkey and try once more." }, 200, request);
+      }
       return json({ error: err?.message || "That passkey could not be verified." }, 200, request);
     }
     if (!verification?.verified) {

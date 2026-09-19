@@ -93,6 +93,8 @@ const REPORTABLE_PATTERNS = [
   /session does not match/i,
   /saved sign-in does not match/i,
   /temporarily rate-limited/i,
+  /unexpected authentication/i,
+  /expected challenge/i,
 ];
 
 function normalizeMessage(message) {
