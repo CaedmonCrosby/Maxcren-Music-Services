@@ -2536,13 +2536,13 @@
           <div class="intake-summary-row"><span>Scope</span><strong id="mix-summary-scope">Choose song count</strong></div>
           <div class="intake-summary-row"><span>Files</span><strong id="mix-summary-files">0 uploaded</strong></div>
           <div class="intake-summary-row"><span>Bundle</span><strong id="mix-summary-bundle">Mixing only</strong></div>
-          <div class="intake-summary-row"><span>Formats</span><strong id="mix-summary-formats">Hi-Res WAV · 16-bit · MP3</strong></div>
+          <div class="intake-summary-row"><span>Formats</span><strong id="mix-summary-formats">WAV required · quality reviewed</strong></div>
         </div>
 
         <div class="intake-panel">
           <h3>What to send</h3>
           <ul class="intake-aside-list">
-            <li>Highest-quality files you have, preferably 24-bit WAV.</li>
+            <li>Submit a WAV file. 24-bit PCM or 32-bit float at 44.1 kHz or higher is preferred, but standard WAV files are accepted.</li>
             <li>Whether the mix is final or still needs mix work.</li>
             <li>Reference songs if you have a loudness or vocal target.</li>
           </ul>
@@ -2641,9 +2641,9 @@
             <div class="field-grid">
               <div class="form-group">
                 <label for="file-upload">Upload audio files *</label>
-                <input type="file" id="file-upload" name="file-upload" multiple required accept=".wav,.aiff,.aif,.aifc">
+                <input type="file" id="file-upload" name="file-upload" multiple required accept=".wav,audio/wav,audio/x-wav">
                 <ul id="file-upload-list" aria-label="Selected files" style="list-style:none;padding:0;margin:0;display:none;"></ul>
-                <small id="file-upload-guidance">Upload WAV or AIFF exports only. Files must be 24-bit PCM or 32-bit float at 44.1 kHz or higher, and you can reopen the picker to add more files as needed.</small>
+                <small id="file-upload-guidance">Upload WAV files only. Standard WAV files are accepted; 24-bit PCM or 32-bit float at 44.1 kHz or higher is preferred. Quality issues are reviewed after upload.</small>
                 <p id="file-stem-reminder" hidden style="margin:0.65rem 0 0;padding:0.7rem 0.85rem;border-radius:10px;border:1px solid rgba(0,255,157,0.22);background:rgba(0,255,157,0.07);color:#b8ffe4;font-size:0.88rem;line-height:1.5;"></p>
               </div>
             </div>
@@ -2652,7 +2652,7 @@
               <strong>Submission policy:</strong>
               <ul class="intake-aside-list" style="margin-top:0.85rem;">
                 <li><strong>Songs vs stems:</strong> song count is how many finished songs you are releasing. Stems (kick, vocal, bass, etc.) for one song are multiple files under 1 song — do not raise song count to match stem count.</li>
-                <li>Upload WAV or AIFF files only, keep the original session sample rate, and use 24-bit PCM or 32-bit float exports at 44.1 kHz or higher.</li>
+                <li>Upload WAV files only. 24-bit PCM or 32-bit float at 44.1 kHz or higher is preferred, but standard WAV files are accepted and reviewed.</li>
                 <li>Name every file clearly by song, stem, and version (e.g. MySong_Vox.wav) so the review can stay organized from the first pass.</li>
                 <li>Leave at least 1 dB of headroom when possible, avoid clipping or heavy master-bus limiting, and expect true-peak/manual review on intake.</li>
                 <li>Reference tracks and detailed notes help us match the tone, width, impact, and vocal feel you want.</li>
@@ -2674,19 +2674,10 @@
 
             <div class="field-grid">
               <div class="form-group">
-                <label for="reference-track-links">Reference track links</label>
-                <textarea id="reference-track-links" name="reference-track-links" placeholder="Paste links to songs on Spotify, YouTube, SoundCloud, etc. One link per line."></textarea>
-                <small>Optional. Tracks with similar tone, width, punch, or vocal feel help us match your target sound faster.</small>
-              </div>
-              <div class="form-group">
                 <label for="message">Notes</label>
                 <textarea id="message" name="message" rows="5" placeholder="What you want (tone, punch, vocal position), what to avoid, deadlines, arrangement concerns, stem layout, or anything else we should know."></textarea>
                 <small>Optional. One place for sonic direction, deadlines, and special instructions.</small>
               </div>
-            </div>
-
-            <div class="intake-note">
-              <strong>How payment works:</strong> fixed-price single-song plans open a secure card form after upload. Project Bundle requests still come through as custom quotes after review.
             </div>
 
             <div class="step-actions">
@@ -2730,14 +2721,6 @@
                   <div class="format-info">
                     <strong>Standard Digital Master</strong>
                     <span>16-bit &middot; 44.1 kHz or 48 kHz</span>
-                    <span class="format-badge included">Included</span>
-                  </div>
-                </label>
-                <label class="format-option format-included">
-                  <input type="checkbox" id="format-ref-mp3" name="format[]" value="ref-mp3" checked>
-                  <div class="format-info">
-                    <strong>Reference MP3</strong>
-                    <span>320 kbps &middot; for client review, sharing, and approvals</span>
                     <span class="format-badge included">Included</span>
                   </div>
                 </label>

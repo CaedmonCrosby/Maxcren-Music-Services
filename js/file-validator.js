@@ -2,9 +2,9 @@
  * file-validator.js
  * Client-side audio file quality validation for the mixing/mastering intake form.
  *
- * Checks per file (WAV and AIFF):
- *   - Bit depth: must be 24-bit PCM or 32-bit float
- *   - Sample rate: must be 44.1 kHz or higher
+ * Checks per file (WAV):
+ *   - Bit depth: reports 24-bit PCM / 32-bit float as preferred, but accepts other WAV depths
+ *   - Sample rate: reports 44.1 kHz+ as preferred, but accepts lower rates
  *   - True peak: if any sample >= 0 dBFS, flagged as "Potential Clipping"
  *     (skipped for 32-bit float — those files cannot clip in the digital domain)
  *   - Max file size for peak scan: 150 MB (header checks always run)
@@ -216,14 +216,17 @@
         var badges = getBadgeContainer(li);
         badges.innerHTML = ''; // clear any previous badges from re-analysis
 
+        if (fmt !== 'wav') {
+          badges.appendChild(makeBadge('WAV required', 'error'));
+          return;
+        }
+
         if (!info) {
           badges.appendChild(makeBadge('Header unreadable', 'warn'));
           return;
         }
 
         var is32Float = (info.audioFormat === 3 || info.bitsPerSample === 32);
-        var hasErrors = false;
-
         // --- Bit depth ---
         if (info.bitsPerSample === 24 || is32Float) {
           badges.appendChild(makeBadge(
@@ -232,10 +235,9 @@
           ));
         } else {
           badges.appendChild(makeBadge(
-            info.bitsPerSample + '-bit — needs 24-bit or 32-bit float',
-            'error'
+            info.bitsPerSample + '-bit — 24-bit or 32-bit float preferred',
+            'warn'
           ));
-          hasErrors = true;
         }
 
         // --- Sample rate ---
@@ -244,8 +246,7 @@
         if (sr >= 44100) {
           badges.appendChild(makeBadge(srLabel, 'ok'));
         } else {
-          badges.appendChild(makeBadge(srLabel + ' — needs 44.1 kHz or higher', 'error'));
-          hasErrors = true;
+          badges.appendChild(makeBadge(srLabel + ' — 44.1 kHz or higher preferred', 'warn'));
         }
 
         // --- True peak (skip for 32-bit float) ---

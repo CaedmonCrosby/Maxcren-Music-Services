@@ -20,7 +20,6 @@
     "audio-files",
     "signature",
     "message",
-    "reference-track-links",
     "reference-notes",
     "year-of-creation",
     "first-publication-date",
@@ -58,7 +57,7 @@
     if (el.type === "password") return true;
     if (el.tagName === "TEXTAREA" && /note|message|title|link/i.test(key) && key !== "reference-artists") {
       // keep reference-artists; skip freeform project notes
-      if (key === "message" || key === "reference-notes" || key === "reference-track-links") return true;
+      if (key === "message" || key === "reference-notes") return true;
     }
     return false;
   }
