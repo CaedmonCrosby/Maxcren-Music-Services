@@ -299,6 +299,7 @@ function applyMfaMode(mode, session = null) {
   if (mfaUsePasskeyBtn) mfaUsePasskeyBtn.style.display = mode !== "passkey" && mfaHasPasskey && passkeysAreSupported() ? "" : "none";
   if (mfaResendEmailBtn) mfaResendEmailBtn.style.display = mode === "email" ? "" : "none";
   if (mfaSubmitBtn) {
+    mfaSubmitBtn.disabled = false;
     mfaSubmitBtn.textContent = mode === "passkey" ? "Continue with passkey" : "Verify and continue";
   }
 
@@ -361,7 +362,7 @@ async function showMfaPanel(session = null, needs = { totp: true, email: false, 
   );
 
   if (startMode === "passkey") {
-    prefetchPasskeyAuthOptions().catch(() => {});
+    notePasskeyPreparation();
     mfaSubmitBtn?.focus();
   } else if (startMode === "email") {
     mfaEmailCodeInput?.focus();
@@ -823,26 +824,72 @@ function takePasskeyAuthOptions() {
   return null;
 }
 
+function showPasskeyPreparing() {
+  if (mfaMode !== "passkey") return;
+  if (mfaSubmitBtn) {
+    mfaSubmitBtn.disabled = true;
+    mfaSubmitBtn.textContent = "Getting Windows Hello ready…";
+  }
+  setMessage(mfaError, "");
+  setMessage(mfaSuccess, "Getting Windows Hello ready…");
+}
+
+function showPasskeyReady() {
+  if (mfaMode !== "passkey") return;
+  if (mfaSubmitBtn) {
+    mfaSubmitBtn.disabled = false;
+    mfaSubmitBtn.textContent = "Continue with passkey";
+  }
+  setMessage(mfaError, "");
+  setMessage(mfaSuccess, "Windows Hello is ready. Click Continue with passkey.");
+}
+
+function notePasskeyPreparation() {
+  if (passkeyAuthCache.options && Date.now() - passkeyAuthCache.at < PASSKEY_AUTH_TTL_MS) {
+    showPasskeyReady();
+    return;
+  }
+  showPasskeyPreparing();
+  prefetchPasskeyAuthOptions()
+    .then((options) => {
+      if (!options) throw new Error("Passkey challenge was empty.");
+      showPasskeyReady();
+    })
+    .catch(() => {
+      if (mfaMode !== "passkey") return;
+      if (mfaSubmitBtn) {
+        mfaSubmitBtn.disabled = false;
+        mfaSubmitBtn.textContent = "Continue with passkey";
+      }
+      setMessage(mfaSuccess, "");
+      setMessage(mfaError, "Unable to prepare Windows Hello. Click Continue with passkey to try again.");
+    });
+}
+
 async function handlePasskeyChallenge() {
   setMessage(mfaError, "");
   setMessage(mfaSuccess, "");
+  const options = takePasskeyAuthOptions();
+  if (!options) {
+    notePasskeyPreparation();
+    return;
+  }
+  let verified = false;
   try {
-    let options = takePasskeyAuthOptions();
-    if (!options) {
-      prefetchPasskeyAuthOptions().catch(() => {});
-      setMessage(mfaSuccess, "Windows Hello is ready. Click Continue with passkey.");
-      return;
-    }
+    if (mfaSubmitBtn) mfaSubmitBtn.textContent = "Waiting for Windows Hello…";
     try { window.focus(); mfaSubmitBtn?.focus(); } catch { /* ignore */ }
     const credential = await getPasskeyAssertion(options);
+    if (mfaSubmitBtn) mfaSubmitBtn.textContent = "Continue with passkey";
     authSubmissionInProgress = true;
     setFormBusy(mfaSubmitBtn, true);
     await invokePasskeyMfa({ action: "auth-verify", credential });
+    verified = true;
     await trustCurrentMfaDevice();
     setMessage(mfaSuccess, "Verification successful. Redirecting...");
     autoRedirectSuppressed = false;
     await redirectToNextPath(await getSession());
   } catch (error) {
+    if (!verified) passkeyAuthCache = { at: Date.now(), options };
     if (isPasskeyUserCancel(error)) {
       setMessage(mfaError, "Passkey verification was cancelled.");
     } else {
@@ -854,13 +901,17 @@ async function handlePasskeyChallenge() {
   } finally {
     authSubmissionInProgress = false;
     setFormBusy(mfaSubmitBtn, false);
+    if (mfaMode === "passkey" && mfaSubmitBtn) {
+      mfaSubmitBtn.disabled = false;
+      mfaSubmitBtn.textContent = "Continue with passkey";
+    }
   }
 }
 
 async function switchMfaToPasskey() {
   applyMfaMode("passkey", await getSession());
   setMessage(mfaError, "");
-  prefetchPasskeyAuthOptions().catch(() => {});
+  notePasskeyPreparation();
 }
 
 async function handleEmailMfaChallenge() {
