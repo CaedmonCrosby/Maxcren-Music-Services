@@ -63,6 +63,12 @@ DECLARE
   existing_referrer_id uuid;
   inserted_count integer := 0;
 BEGIN
+  IF coalesce(auth.role(), '') IS DISTINCT FROM 'service_role' THEN
+    IF auth.uid() IS NULL OR auth.uid() IS DISTINCT FROM referred_user_id THEN
+      RETURN jsonb_build_object('ok', false, 'reason', 'forbidden');
+    END IF;
+  END IF;
+
   IF referred_user_id IS NULL OR normalized_code = '' THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'missing_input');
   END IF;
@@ -219,8 +225,13 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.refresh_referral_count(uuid) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.process_referral_signup(uuid, text) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.process_referral_commission(uuid, numeric) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.reserve_referral_credits(uuid, integer) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.restore_referral_credits(uuid, integer) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.refresh_referral_count(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.process_referral_commission(uuid, numeric) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.reserve_referral_credits(uuid, integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.restore_referral_credits(uuid, integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.process_referral_signup(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.refresh_referral_count(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.process_referral_signup(uuid, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.process_referral_commission(uuid, numeric) TO service_role;
+GRANT EXECUTE ON FUNCTION public.reserve_referral_credits(uuid, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.restore_referral_credits(uuid, integer) TO service_role;

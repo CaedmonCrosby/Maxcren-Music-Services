@@ -398,6 +398,50 @@ async function main() {
     assert.ok(!/onclick\s*=/.test(mm));
   });
 
+  await check("privileged jobs and profile money columns are not public", () => {
+    const profileSql = read("supabase/harden_profile_privileges.sql");
+    const referralSql = read("supabase/complete_referral_system_migration.sql");
+    const cleanup = read("supabase/functions/cleanup-payment-drafts/index.ts");
+    const followup = read("supabase/functions/send-referral-followup/index.ts");
+    const mixGuide = read("supabase/functions/send-mix-guide/index.ts");
+    const webhook = read("supabase/functions/resend-webhook/index.ts");
+    const deleteUser = read("supabase/functions/delete-user/index.ts");
+    const pagesDelete = read("functions/api/delete-user.js");
+    const fetchMail = read("supabase/functions/fetch-received-email/index.ts");
+    const previewReady = read("supabase/functions/notify-preview-ready/index.ts");
+    const signup = read("supabase/functions/send-password-reset-email/index.ts");
+    const client = read("js/supabase-client.js");
+
+    assert.ok(profileSql.includes("protect_profile_privileged_columns"));
+    assert.ok(/new\.earned_credits\s*:=\s*old\.earned_credits/.test(profileSql));
+    assert.ok(/new\.email_mfa_enabled\s*:=\s*old\.email_mfa_enabled/.test(profileSql));
+    assert.ok(profileSql.includes("auth.uid() is distinct from referred_user_id"));
+    assert.ok(profileSql.includes("grant execute on function public.reserve_referral_credits(uuid, integer) to service_role"));
+    assert.ok(!/GRANT EXECUTE ON FUNCTION public\.reserve_referral_credits\(uuid, integer\) TO authenticated/i.test(referralSql));
+    assert.ok(referralSql.includes("IS DISTINCT FROM 'service_role'"));
+    assert.ok(cleanup.includes("requireServiceRoleOrAdmin"));
+    assert.ok(cleanup.includes("Math.max(DEFAULT_HOLD_HOURS"));
+    assert.ok(followup.includes("requireServiceRoleOrAdmin"));
+    assert.ok(!followup.includes('request.method !== "POST" && request.method !== "GET"'));
+    assert.ok(mixGuide.includes("enforceRateLimit"));
+    assert.ok(mixGuide.includes("mix-guide-email"));
+    assert.ok(!mixGuide.includes("Email delivery failed: ${errBody}"));
+    assert.ok(!webhook.includes("skipping signature verification"));
+    assert.ok(webhook.includes("RESEND_WEBHOOK_SECRET is not configured."));
+    assert.ok(!webhook.includes("if (request.method === \"GET\")"));
+    assert.ok(deleteUser.includes("passkey_mfa_credentials"));
+    assert.ok(deleteUser.includes("email_mfa_challenges"));
+    assert.ok(pagesDelete.includes("passkeyRecentlyUsed"));
+    assert.ok(pagesDelete.includes("verifyEmailLoginCode"));
+    assert.ok(!fetchMail.includes("profile?.is_admin"));
+    assert.ok(!fetchMail.includes('select("is_admin, role")'));
+    assert.ok(!previewReady.includes("profiles.role"));
+    assert.ok(!previewReady.includes('from("profiles")'));
+    assert.ok(signup.includes("process_referral_signup"));
+    assert.ok(client.includes("referralCode: referralCode || \"\""));
+    assert.ok(!client.includes('rpc("process_referral_signup"'));
+  });
+
   if (failures.length) {
     console.error(`\n${failures.length} security check(s) failed.`);
     process.exit(1);

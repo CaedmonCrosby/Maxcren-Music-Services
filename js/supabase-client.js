@@ -235,7 +235,7 @@ export async function updateUserPassword(newPassword) {
   if (error) throw error;
 }
 
-async function invokeSignupEmail({ email, password, username, purpose }) {
+async function invokeSignupEmail({ email, password, username, purpose, referralCode }) {
   const redirectUrl = getAuthRedirectUrl();
   const { data: mailed, error: mailErr } = await supabase.functions.invoke("send-password-reset-email", {
     body: {
@@ -244,6 +244,7 @@ async function invokeSignupEmail({ email, password, username, purpose }) {
       purpose,
       redirectTo: redirectUrl,
       username: username || "",
+      referralCode: referralCode || "",
     },
   });
   if (mailErr) {
@@ -277,21 +278,11 @@ export async function signUpWithEmail({ email, password, username, referralCode 
     password: normalizedPassword,
     username: normalizedName,
     purpose: "signup",
+    referralCode,
   });
 
   const user = mailed?.user || null;
-  let referralFailed = false;
-  if (referralCode && user?.id) {
-    try {
-      await supabase.rpc("process_referral_signup", {
-        referred_user_id: user.id,
-        referral_code: referralCode,
-      });
-    } catch (referralError) {
-      console.warn("Referral processing failed:", referralError);
-      referralFailed = true;
-    }
-  }
+  const referralFailed = Boolean(referralCode) && user?.referralApplied !== true;
 
   return {
     user,

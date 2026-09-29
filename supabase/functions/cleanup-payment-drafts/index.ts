@@ -9,6 +9,7 @@ import {
   SERVICE_PAYMENT_HOLD_HOURS,
 } from "../_shared/service-payment-drafts.ts";
 import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
+import { requireServiceRoleOrAdmin } from "../_shared/privileged-caller.ts";
 
 interface CleanupPayload {
   hold_hours?: number;
@@ -145,8 +146,15 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "Missing Supabase secrets." }, 500);
     }
 
+    const caller = await requireServiceRoleOrAdmin(request, admin, serviceRoleKey);
+    if (!caller.ok) {
+      return jsonResponse({ error: caller.error }, caller.status);
+    }
+
     const payload = (await request.json().catch(() => ({}))) as CleanupPayload;
-    const holdHours = Math.max(1, Number(payload?.hold_hours || DEFAULT_HOLD_HOURS));
+    // Never let a caller shorten the hold. A public invoke used to wipe drafts early.
+    const requestedHold = Number(payload?.hold_hours || DEFAULT_HOLD_HOURS);
+    const holdHours = Math.min(24 * 14, Math.max(DEFAULT_HOLD_HOURS, Number.isFinite(requestedHold) ? requestedHold : DEFAULT_HOLD_HOURS));
     const warningHoursBefore = Math.max(1, Number(payload?.warning_hours_before_expiry || DEFAULT_WARNING_HOURS_BEFORE));
     const limit = Math.min(Math.max(1, Number(payload?.limit || DEFAULT_LIMIT)), 500);
 

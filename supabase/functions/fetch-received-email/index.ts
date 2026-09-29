@@ -12,16 +12,23 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_ANON_KEY".replace("ANON", "PUBLISHABLE")) || "";
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+function corsHeadersFor(request: Request) {
+  const origin = String(request.headers.get("origin") || "");
+  const allow = origin === "https://www.maxcren.com" ? origin : "https://maxcren.com";
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+}
+
+let currentRequest: Request | null = null;
 
 function json(body: Record<string, unknown>, status = 200) {
+  const headers = corsHeadersFor(currentRequest || new Request("https://maxcren.com/"));
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...headers, "Content-Type": "application/json" },
   });
 }
 
@@ -60,19 +67,6 @@ async function isUserAdmin(admin: ReturnType<typeof createClient>, userId: strin
     /* table may not exist in older envs */
   }
 
-  // Legacy fallbacks
-  try {
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("is_admin, role")
-      .eq("id", userId)
-      .maybeSingle();
-    if (profile?.is_admin === true) return true;
-    if (String(profile?.role || "").toLowerCase() === "admin") return true;
-  } catch {
-    /* ignore */
-  }
-
   return false;
 }
 
@@ -93,8 +87,9 @@ function extractBodyFromResendPayload(full: Record<string, unknown>) {
 }
 
 Deno.serve(async (request) => {
+  currentRequest = request;
   if (request.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: corsHeadersFor(request) });
   }
   if (request.method !== "POST") {
     return json({ ok: false, error: "Method not allowed." }, 405);

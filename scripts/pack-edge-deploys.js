@@ -24,6 +24,7 @@ const packs = {
       sharedFrom,
       sharedDrafts,
       sharedStripe,
+      "_shared/privileged-caller.ts",
     ]),
   },
   "create-service-request": {
@@ -44,7 +45,7 @@ const packs = {
   },
   "send-mix-guide": {
     verify_jwt: true,
-    files: load(["send-mix-guide/index.ts", sharedFrom]),
+    files: load(["send-mix-guide/index.ts", sharedFrom, "_shared/rate-limit.ts"]),
   },
   "send-password-reset-email": {
     verify_jwt: true,

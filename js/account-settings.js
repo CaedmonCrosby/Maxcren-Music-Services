@@ -21,8 +21,8 @@ import {
   getMfaMethodPriority,
   saveMfaMethodPriority,
   normalizeMfaMethodPriority,
-} from "./supabase-client.js?v=20260912a";
-import { createPasskeyCredential, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260912b";
+} from "./supabase-client.js?v=20260928a";
+import { createPasskeyCredential, getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260912b";
 import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
@@ -1368,18 +1368,36 @@ async function exportUserData(userId) {
   }
 }
 
+let deleteStepUp = { totp: false, passkey: false, email: false };
+
 async function showModal() {
   deleteModal.classList.add("active");
   lockBodyScroll();
   trapOverlayScroll(deleteModal);
   confirmEmailInput.focus();
+  deleteStepUp = { totp: false, passkey: false, email: false };
 
-  // Show MFA field only if the user has a verified TOTP factor
   try {
     const { data: factorData } = await supabase.auth.mfa.listFactors();
-    const hasMfa = (factorData?.totp || []).some((f) => f.status === "verified");
-    if (deleteMfaField) deleteMfaField.style.display = hasMfa ? "" : "none";
+    const passkey = await getPasskeyMfaStatus();
+    const emailMfa = await getEmailMfaStatus();
+    deleteStepUp.totp = (factorData?.totp || []).some((f) => f.status === "verified");
+    deleteStepUp.passkey = Boolean(passkey.enabled);
+    deleteStepUp.email = Boolean(emailMfa.enabled);
+    const showCode = deleteStepUp.totp || (deleteStepUp.email && !deleteStepUp.passkey);
+    if (deleteMfaField) deleteMfaField.style.display = showCode ? "" : "none";
     if (confirmMfaInput) confirmMfaInput.value = "";
+    if (showCode && !deleteStepUp.totp) {
+      const label = deleteMfaField?.querySelector("label");
+      if (label) label.textContent = "Email code";
+      if (confirmMfaInput) confirmMfaInput.placeholder = "6-digit code from your email";
+      try {
+        await sendEmailMfaCode("login");
+        setFeedback(deleteFeedback, "Enter the code we just sent to your email.", "success");
+      } catch (error) {
+        setFeedback(deleteFeedback, error.message || "Send a code first, then enter it to confirm deletion.", "error");
+      }
+    }
   } catch {
     if (deleteMfaField) deleteMfaField.style.display = "none";
   }
@@ -1537,7 +1555,13 @@ async function deleteAccount() {
   }
 
   if (mfaVisible && !totpCode) {
-    setFeedback(deleteFeedback, "Please enter your authenticator code.", "error");
+    setFeedback(
+      deleteFeedback,
+      deleteStepUp.totp
+        ? "Please enter your authenticator code."
+        : "Send a code first, then enter it to confirm deletion.",
+      "error",
+    );
     return;
   }
 
@@ -1552,6 +1576,20 @@ async function deleteAccount() {
     confirmDeleteBtn.textContent = "Deleting...";
     setFeedback(deleteFeedback, "", "");
 
+    if (deleteStepUp.passkey) {
+      if (!passkeysAreSupported() && !deleteStepUp.totp && !deleteStepUp.email) {
+        setFeedback(deleteFeedback, "Use a device that can confirm your passkey before deleting this account.", "error");
+        return;
+      }
+      if (passkeysAreSupported()) {
+        confirmDeleteBtn.textContent = "Waiting for passkey...";
+        const optionsData = await invokePasskeyMfa({ action: "auth-options" });
+        const credential = await getPasskeyAssertion(optionsData.options);
+        await invokePasskeyMfa({ action: "auth-verify", credential });
+        confirmDeleteBtn.textContent = "Deleting...";
+      }
+    }
+
     // Get current session
     const session = await getSession();
     
@@ -1562,7 +1600,13 @@ async function deleteAccount() {
 
     const userId = session.user.id;
 
-    const payload = { userId, email, password, totpCode: totpCode || undefined };
+    const payload = {
+      userId,
+      email,
+      password,
+      totpCode: deleteStepUp.totp ? (totpCode || undefined) : undefined,
+      emailCode: deleteStepUp.email && !deleteStepUp.passkey && !deleteStepUp.totp ? (totpCode || undefined) : undefined,
+    };
     const { data: fnData, error: fnError } = await supabase.functions.invoke("delete-user", {
       body: payload,
     });
@@ -1595,7 +1639,11 @@ async function deleteAccount() {
       window.location.href = "/auth";
     }, 2000);
   } catch (error) {
-    setFeedback(deleteFeedback, error.message || "Failed to delete account. Password may be incorrect.", "error");
+    if (isPasskeyUserCancel(error)) {
+      setFeedback(deleteFeedback, "Passkey verification was cancelled.", "error");
+    } else {
+      setFeedback(deleteFeedback, passkeyErrorMessage(error, error.message || "Failed to delete account. Password may be incorrect."), "error");
+    }
   } finally {
     confirmDeleteBtn.disabled = false;
     confirmDeleteBtn.textContent = "Delete permanently";

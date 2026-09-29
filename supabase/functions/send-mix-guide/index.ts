@@ -1,10 +1,28 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
+import { clientIp, enforceRateLimit } from "../_shared/rate-limit.ts";
 
 const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const admin = supabaseUrl && serviceRoleKey ? createClient(supabaseUrl, serviceRoleKey) : null;
+
+const ipHits = new Map<string, { n: number; reset: number }>();
+
+function memoryAllow(ip: string) {
+  const now = Date.now();
+  const row = ipHits.get(ip);
+  if (!row || now >= row.reset) {
+    ipHits.set(ip, { n: 1, reset: now + 60 * 60 * 1000 });
+    return true;
+  }
+  if (row.n >= 5) return false;
+  row.n += 1;
+  return true;
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://maxcren.com",
@@ -22,14 +40,37 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  if (request.method !== "POST") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed." }), {
+      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   try {
     const { email } = await request.json();
-    const trimmedEmail = String(email || "").trim().toLowerCase();
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+    const trimmedEmail = String(email || "").trim().toLowerCase().slice(0, 320);
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       return new Response(JSON.stringify({ ok: false, error: "Valid email required." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const ip = clientIp(request);
+    if (!memoryAllow(ip)) {
+      return new Response(JSON.stringify({ ok: false, error: "Too many requests. Try again later." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (admin) {
+      const [byIp, byEmail] = await Promise.all([
+        enforceRateLimit(admin, "mix-guide-ip", ip, 8, 3600),
+        enforceRateLimit(admin, "mix-guide-email", trimmedEmail, 3, 3600),
+      ]);
+      if (!byIp.allowed || !byEmail.allowed) {
+        return new Response(JSON.stringify({ ok: false, error: "Too many requests. Try again later." }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(byIp.retryAfter || byEmail.retryAfter || 60) },
+        });
+      }
     }
 
     if (!resendApiKey) {
@@ -96,8 +137,8 @@ Deno.serve(async (request) => {
     });
 
     if (!sendRes.ok) {
-      const errBody = await sendRes.text();
-      return new Response(JSON.stringify({ ok: false, error: `Email delivery failed: ${errBody}` }), {
+      await sendRes.text().catch(() => "");
+      return new Response(JSON.stringify({ ok: false, error: "Email delivery failed." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

@@ -6,11 +6,12 @@
  * Targets completed requests ~2–10 days old so the client has had time to
  * download, listen, and feel ownership of the result.
  *
- * Schedule daily (pg_cron / external cron) or invoke manually:
- *   supabase functions invoke send-referral-followup --no-verify-jwt
+ * Schedule daily (pg_cron / external cron) or invoke manually with the service role key:
+ *   supabase functions invoke send-referral-followup
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveFromEmail, resolvePublicSiteUrl } from "../_shared/from-email.ts";
+import { requireServiceRoleOrAdmin } from "../_shared/privileged-caller.ts";
 
 const MIN_DAYS_AFTER_COMPLETE = 2;
 const MAX_DAYS_AFTER_COMPLETE = 10;
@@ -123,7 +124,7 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
-  if (request.method !== "POST" && request.method !== "GET") {
+  if (request.method !== "POST") {
     return new Response("Method not allowed", { status: 405, headers: corsHeaders });
   }
 
@@ -131,6 +132,14 @@ Deno.serve(async (request: Request) => {
     if (!supabaseUrl || !serviceRoleKey || !resendApiKey) {
       return new Response(JSON.stringify({ error: "Missing Supabase or Resend secrets." }), {
         status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const caller = await requireServiceRoleOrAdmin(request, admin, serviceRoleKey);
+    if (!caller.ok) {
+      return new Response(JSON.stringify({ error: caller.error }), {
+        status: caller.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

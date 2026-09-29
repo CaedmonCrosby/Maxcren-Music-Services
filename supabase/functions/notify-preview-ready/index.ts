@@ -44,16 +44,6 @@ async function assertAdmin(callerToken: string) {
     return { ok: true as const, userId };
   }
 
-  // Fallback: profiles.role
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .maybeSingle();
-  if (String(profile?.role || "").toLowerCase() === "admin") {
-    return { ok: true as const, userId };
-  }
-
   // Fallback: is_admin() as the calling user
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
   if (anonKey) {

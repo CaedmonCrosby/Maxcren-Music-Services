@@ -82,9 +82,7 @@ function extractBodyFromReceived(full: Record<string, unknown> | null) {
 
 function verifyResendWebhook(rawBody: string, headers: Headers) {
   if (!webhookSecret) {
-    // Allow first-time setup before secret is configured, but log loudly.
-    console.warn("resend-webhook: RESEND_WEBHOOK_SECRET not set — skipping signature verification.");
-    return JSON.parse(rawBody);
+    throw new Error("RESEND_WEBHOOK_SECRET is not configured.");
   }
 
   const wh = new Webhook(webhookSecret);
@@ -305,11 +303,6 @@ async function upsertInboxInbound({
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204 });
-  }
-
-  if (request.method === "GET") {
-    await ensureResendOpenTracking();
-    return jsonResponse({ ok: true });
   }
 
   if (request.method !== "POST") {

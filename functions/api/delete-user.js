@@ -43,6 +43,72 @@ async function supabaseJson(url, options = {}) {
   return { response, data };
 }
 
+function serviceHeaders(serviceRoleKey) {
+  return {
+    apikey: serviceRoleKey,
+    Authorization: `Bearer ${serviceRoleKey}`,
+    "Content-Type": "application/json",
+  };
+}
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function passkeyRecentlyUsed(supabaseUrl, serviceRoleKey, userId) {
+  const { response, data } = await supabaseJson(
+    `${supabaseUrl}/rest/v1/passkey_mfa_credentials?user_id=eq.${encodeURIComponent(userId)}&select=last_used_at`,
+    { headers: serviceHeaders(serviceRoleKey) }
+  );
+  const rows = response.ok && Array.isArray(data) ? data : [];
+  const fresh = rows.some((row) => {
+    const at = new Date(row.last_used_at || 0).getTime();
+    return Number.isFinite(at) && Date.now() - at < 5 * 60 * 1000;
+  });
+  return { enrolled: rows.length > 0, fresh };
+}
+
+async function emailMfaEnabled(supabaseUrl, serviceRoleKey, userId) {
+  const { response, data } = await supabaseJson(
+    `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=email_mfa_enabled`,
+    { headers: { ...serviceHeaders(serviceRoleKey), Accept: "application/json" } }
+  );
+  const row = response.ok && Array.isArray(data) ? data[0] : null;
+  return row?.email_mfa_enabled === true;
+}
+
+async function verifyEmailLoginCode(supabaseUrl, serviceRoleKey, userId, emailCode) {
+  const code = String(emailCode || "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(code)) return { ok: false, error: "That code is incorrect." };
+  const { response, data } = await supabaseJson(
+    `${supabaseUrl}/rest/v1/email_mfa_challenges?user_id=eq.${encodeURIComponent(userId)}&purpose=eq.login&select=id,code_hash,expires_at,attempts&order=created_at.desc&limit=1`,
+    { headers: serviceHeaders(serviceRoleKey) }
+  );
+  const challenge = response.ok && Array.isArray(data) ? data[0] : null;
+  if (!challenge) return { ok: false, error: "Send a code first, then enter it to confirm deletion." };
+  if (new Date(challenge.expires_at).getTime() < Date.now()) {
+    return { ok: false, error: "That code expired. Send a new one." };
+  }
+  if (Number(challenge.attempts || 0) >= 5) {
+    return { ok: false, error: "Too many attempts. Send a new code." };
+  }
+  const incoming = await sha256Hex(`${userId}:${code}:login`);
+  if (incoming !== challenge.code_hash) {
+    await fetch(`${supabaseUrl}/rest/v1/email_mfa_challenges?id=eq.${encodeURIComponent(challenge.id)}`, {
+      method: "PATCH",
+      headers: serviceHeaders(serviceRoleKey),
+      body: JSON.stringify({ attempts: Number(challenge.attempts || 0) + 1 }),
+    });
+    return { ok: false, error: "That code is incorrect." };
+  }
+  await fetch(`${supabaseUrl}/rest/v1/email_mfa_challenges?id=eq.${encodeURIComponent(challenge.id)}`, {
+    method: "DELETE",
+    headers: serviceHeaders(serviceRoleKey),
+  });
+  return { ok: true };
+}
+
 export async function onRequestPost(context) {
   try {
     const { supabaseUrl, serviceRoleKey, anonKey } = getEnv(context);
@@ -69,6 +135,7 @@ export async function onRequestPost(context) {
     const totpCode = String(payload?.totpCode || "")
       .trim()
       .replace(/\s/g, "");
+    const emailCode = String(payload?.emailCode || "").trim();
 
     if (!userId) {
       return jsonResponse({ error: "User ID required" }, 400);
@@ -117,34 +184,26 @@ export async function onRequestPost(context) {
       }
     );
 
-    if (factorsRes.ok) {
-      const verifiedTotp = (factorsData?.totp || factorsData?.all || [])
+    const verifiedTotp = factorsRes.ok
+      ? ((factorsData?.totp || factorsData?.all || [])
         .filter?.((f) => f?.factor_type === "totp" && f?.status === "verified")
         || (Array.isArray(factorsData) ? factorsData : [])
-          .filter((f) => f?.factor_type === "totp" && f?.status === "verified");
+          .filter((f) => f?.factor_type === "totp" && f?.status === "verified"))
+      : [];
 
-      // listFactors shape varies; also check factors array
-      let verified = verifiedTotp;
-      if (!verified.length && Array.isArray(factorsData?.factors)) {
-        verified = factorsData.factors.filter(
-          (f) => f?.factor_type === "totp" && f?.status === "verified"
-        );
-      }
-      if (!verified.length && Array.isArray(factorsData?.totp)) {
-        verified = factorsData.totp.filter((f) => f?.status === "verified");
-      }
+    // listFactors shape varies; also check factors array
+    let verified = verifiedTotp;
+    if (factorsRes.ok && !verified.length && Array.isArray(factorsData?.factors)) {
+      verified = factorsData.factors.filter(
+        (f) => f?.factor_type === "totp" && f?.status === "verified"
+      );
+    }
+    if (factorsRes.ok && !verified.length && Array.isArray(factorsData?.totp)) {
+      verified = factorsData.totp.filter((f) => f?.status === "verified");
+    }
 
-      if (verified.length > 0) {
-        if (!totpCode) {
-          return jsonResponse(
-            {
-              error: "Two-factor authentication code required.",
-              requiresMfa: true,
-            },
-            400
-          );
-        }
-
+    let totpOk = false;
+    if (verified.length > 0 && totpCode) {
         const factor = verified[0];
         const { response: challengeRes, data: challengeData } =
           await supabaseJson(`${supabaseUrl}/auth/v1/factors/${factor.id}/challenge`, {
@@ -189,8 +248,34 @@ export async function onRequestPost(context) {
             401
           );
         }
+        totpOk = true;
       }
-    }
+
+      const passkey = await passkeyRecentlyUsed(supabaseUrl, serviceRoleKey, userId);
+      const emailOn = await emailMfaEnabled(supabaseUrl, serviceRoleKey, userId);
+      let emailOk = false;
+      if (emailOn && emailCode) {
+        const checked = await verifyEmailLoginCode(supabaseUrl, serviceRoleKey, userId, emailCode);
+        if (!checked.ok) {
+          return jsonResponse({ error: checked.error, requiresMfa: true }, 401);
+        }
+        emailOk = true;
+      }
+
+      const needsStepUp = verified.length > 0 || passkey.enrolled || emailOn;
+      if (needsStepUp && !totpOk && !passkey.fresh && !emailOk) {
+        return jsonResponse(
+          {
+            error: passkey.enrolled
+              ? "Confirm this deletion with your passkey, then try again."
+              : "Two-factor authentication code required.",
+            requiresMfa: true,
+            needsPasskey: passkey.enrolled,
+            needsEmail: emailOn,
+          },
+          401
+        );
+      }
 
     // Confirm session user matches requested userId
     const { response: userRes, data: userData } = await supabaseJson(

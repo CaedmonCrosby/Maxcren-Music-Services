@@ -218,6 +218,17 @@ Deno.serve(async (request: Request) => {
         }
 
         user = created.data?.user || null;
+        const referralCode = String(body?.referralCode || body?.referral_code || "").trim();
+        if (user?.id && referralCode) {
+          const { data: referralData, error: referralError } = await admin.rpc("process_referral_signup", {
+            referred_user_id: user.id,
+            referral_code: referralCode,
+          });
+          if (referralError) {
+            console.warn("send-password-reset-email: referral signup failed", referralError.message);
+          }
+          user = { ...user, referralApplied: !referralError && referralData?.ok === true };
+        }
       }
 
       const magicAttempt = await admin.auth.admin.generateLink({
