@@ -4,7 +4,8 @@
  *
  * Register in Resend Dashboard → Webhooks → Add webhook:
  *   URL: https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook
- *   Events: email.received, email.opened
+ *   Events: email.received, email.opened, contact.updated
+ *   (add contact.topics.updated too if newsletter sends use a Resend topic)
  *
  * After creating the webhook, copy the signing secret into Supabase secrets:
  *   RESEND_WEBHOOK_SECRET=whsec_...
@@ -14,6 +15,12 @@
  *   ADMIN_EMAIL      — also email a short alert on email.received
  *   FROM_EMAIL       — sender for that alert (defaults via shared helper)
  *   SITE_URL         — links in admin alert (default https://maxcren.com)
+ *   RESEND_NEWSLETTER_TOPIC_ID — Resend topic id for the newsletter; when set,
+ *                      opting out of that topic also unsubscribes in Supabase
+ *
+ * Newsletter opt-out sync (see newsletter-optout.ts): a click on the hosted
+ * {{{RESEND_UNSUBSCRIBE_URL}}} link fires contact.updated with
+ * unsubscribed=true, and we set newsletter_subscriptions.subscribed = false.
  *
  * JWT verification must be OFF for this function (Resend cannot send a Supabase JWT).
  */
@@ -21,6 +28,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Webhook } from "https://esm.sh/svix@1.37.0";
 import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
 import { installOpenTracking } from "./tracking.ts";
+import { installNewsletterOptOut } from "./newsletter-optout.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -29,9 +37,11 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
+const newsletterTopicId = (Deno.env.get("RESEND_NEWSLETTER_TOPIC_ID") || "").trim();
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const { ensureResendOpenTracking, handleEmailOpened } = installOpenTracking(admin, resendApiKey);
+const { handleContactUpdated, handleContactTopicsUpdated } = installNewsletterOptOut(admin, newsletterTopicId);
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -337,6 +347,16 @@ Deno.serve(async (request) => {
     if (type === "email.opened") {
       const result = await handleEmailOpened(data, event.created_at);
       return jsonResponse({ ok: true, handled: type, ...result });
+    }
+
+    if (type === "contact.updated") {
+      const result = await handleContactUpdated(data, event.created_at);
+      return jsonResponse({ handled: type, ...result });
+    }
+
+    if (type === "contact.topics.updated") {
+      const result = await handleContactTopicsUpdated(data, event.created_at);
+      return jsonResponse({ handled: type, ...result });
     }
 
     // Acknowledge other events so Resend does not retry forever if subscribed later.

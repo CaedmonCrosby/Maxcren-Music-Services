@@ -145,3 +145,28 @@ Required secrets:
 Deploy:
 1. supabase functions deploy submit-mixing
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
+
+## resend-webhook (newsletter opt-out sync)
+Purpose: Verifies the Svix signature on every Resend webhook, then handles inbound mail (`email.received`), opens (`email.opened`), and newsletter opt-outs. When someone clicks the hosted unsubscribe link (`{{{RESEND_UNSUBSCRIBE_URL}}}`) in a newsletter broadcast, Resend sends `contact.updated` with `unsubscribed: true` and this function sets `newsletter_subscriptions.subscribed = false` for that email (case-insensitive). The sync only records opt-outs; it never re-subscribes anyone.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- RESEND_WEBHOOK_SECRET (signing secret `whsec_...` from the Resend webhook)
+
+Optional secrets:
+- RESEND_NEWSLETTER_TOPIC_ID (if broadcasts use a Resend topic, opting out of that topic also unsubscribes)
+- RESEND_API_KEY, ADMIN_EMAIL, FROM_EMAIL, SITE_URL (inbound mail features)
+
+Deploy:
+1. Run supabase/add_newsletter_unsubscribe_sync.sql in the SQL editor (adds `unsubscribed_at` and `unsubscribe_source`; the function still works without it).
+2. supabase functions deploy resend-webhook --no-verify-jwt
+3. In Resend → Webhooks, on the endpoint `https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook`, add the event `contact.updated` (and `contact.topics.updated` if you use a newsletter topic).
+4. supabase secrets set RESEND_WEBHOOK_SECRET=whsec_...
+
+Every newsletter broadcast must include, in its footer, the unsubscribe link and the mailing address shown on the site (`MAILING_ADDRESS` in js/site-chrome.js):
+
+```html
+<p>Maxcren Music Services · MAILING_ADDRESS_TBD</p>
+<p><a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a></p>
+```

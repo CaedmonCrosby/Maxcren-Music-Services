@@ -939,7 +939,9 @@ async function loadCommunicationPreferences(userId) {
     // Load newsletter subscription status
     const newsletterData = await getNewsletterSubscription(userId);
     if (newsletterSubscription) {
-      newsletterSubscription.checked = newsletterData?.subscribed ?? true;
+      // No row means the user never opted in. Default to unchecked so saving other
+      // preferences never subscribes someone without an explicit choice.
+      newsletterSubscription.checked = newsletterData?.subscribed === true;
     }
 
     // Load profile preferences

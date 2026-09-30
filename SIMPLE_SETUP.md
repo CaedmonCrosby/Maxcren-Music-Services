@@ -50,7 +50,7 @@ supabase secrets set RESEND_API_KEY=your-resend-api-key
 1. Deploy / ensure function `resend-webhook` is live (`verify_jwt` off).
 2. In Resend → **Webhooks** → **Add webhook**:
    - **Endpoint URL:** `https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook`
-   - **Events:** `email.received`
+   - **Events:** `email.received`, `email.opened`, `contact.updated` (newsletter unsubscribe sync; add `contact.topics.updated` if newsletters use a Resend topic)
 3. Copy the webhook **signing secret** (`whsec_…`) into Supabase:
    ```bash
    supabase secrets set RESEND_WEBHOOK_SECRET=whsec_your_secret

@@ -6,6 +6,28 @@
 (function initSiteChrome() {
   "use strict";
 
+  // Physical mailing address shown in the public footer and in every element
+  // marked data-mailing-address (e.g. privacy-policy.html). Newsletter emails
+  // must show the same address (CAN-SPAM).
+  // PLACEHOLDER: replace MAILING_ADDRESS_TBD with the real postal address
+  // before merging, and update the same fallback text in privacy-policy.html.
+  const MAILING_ADDRESS = "MAILING_ADDRESS_TBD";
+  window.MAXCREN_MAILING_ADDRESS = MAILING_ADDRESS;
+
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fillMailingAddress() {
+    document.querySelectorAll("[data-mailing-address]").forEach((node) => {
+      node.textContent = MAILING_ADDRESS;
+    });
+  }
+
   const path = String(window.location.pathname || "/").replace(/\/+$/, "") || "/";
   const skip = /\/(admin|dashboard|account-settings|auth|payment|free-preview)(\.html)?$/i.test(path)
     || path.startsWith("/admin");
@@ -100,8 +122,9 @@
   </div>
   <div style="max-width:1200px; margin:3rem auto 0; padding:2rem 0 0; position:relative; width:100%; box-sizing:border-box;">
     <div class="footer-gradient-bar" style="height:1px;width:100%;margin:0 auto 1.25rem;background:linear-gradient(90deg, transparent, var(--accent-red,#ff2d55), var(--accent-green,#00ff9d), var(--accent-red,#ff2d55), transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;" aria-hidden="true"></div>
-    <div style="display:flex; justify-content:center; align-items:center; font-size:0.9rem; text-align:center;">
+    <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; gap:0.4rem; font-size:0.9rem; text-align:center;">
       <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
+      <p class="footer-mailing-address" style="margin:0; font-size:0.85rem;">Maxcren Music Services · <span data-mailing-address>${escapeHtml(MAILING_ADDRESS)}</span></p>
     </div>
   </div>`;
   }
@@ -144,9 +167,11 @@
     document.addEventListener("DOMContentLoaded", () => {
       ensureNav();
       ensureFooter();
+      fillMailingAddress();
     });
   } else {
     ensureNav();
     ensureFooter();
+    fillMailingAddress();
   }
 })();
