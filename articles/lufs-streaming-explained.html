@@ -25,7 +25,7 @@
   <link rel="canonical" href="https://maxcren.com/articles/lufs-streaming-explained">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <title>Spotify Loudness Normalization: -14 LUFS and -1 dBTP Explained — Maxcren Music Services</title>
+  <title>Spotify Loudness: -14 LUFS &amp; -1 dBTP Explained | Maxcren</title>
   <script data-cfasync="false" type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -294,36 +294,9 @@
 
         <p>Spotify normalizes playback to <strong>−14 LUFS integrated</strong>, measured with the ITU-R BS.1770 standard. It recommends keeping true peak <strong>below −1 dBTP</strong>, or <strong>below −2 dBTP</strong> if your master is louder than −14 LUFS. Normalization only changes playback volume. Your file isn't altered. Other platforms normalize too, but none of the others we checked publish a number. (Source: <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists</a>.)</p>
 
-        <p>Below is exactly what Spotify publishes, what the other big platforms do and don't publish, and how to check your own master before you upload. Every platform figure here was checked against the platform's own documentation on September 30, 2026.</p>
-
-        <h2 id="spotify-numbers">What are Spotify's official loudness numbers?</h2>
-
-        <p>Spotify spells this out on its <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Loudness normalization on Spotify</a> page for artists (checked 2026-09-30). The short version:</p>
-
-        <ul>
-          <li><strong>Default level:</strong> −14 LUFS integrated, measured per ITU 1770. This is the "Normal" setting.</li>
-          <li><strong>When it happens:</strong> Spotify measures loudness when your track is uploaded and adjusts the volume during playback. It says it doesn't process or change your audio before playback.</li>
-          <li><strong>Lossless too:</strong> the same normalization applies to compressed and lossless (FLAC) playback.</li>
-          <li><strong>Exceptions:</strong> the web player and third-party devices (like TVs or speakers) don't use loudness normalization.</li>
-        </ul>
-
-        <h3 id="what-is-normalization">Turning down, and turning up</h3>
-
-        <p>If your master is louder than −14 LUFS, Spotify applies negative gain. It just plays quieter. Spotify notes that no extra distortion comes from this.</p>
-
-        <p>If your master is quieter than −14 LUFS, Spotify applies positive gain, but only as far as the true peak allows. It leaves 1 dB of headroom for lossy encodings. Spotify's own example: a track at −20 LUFS with a true peak of −5 dBFS only gets lifted to −16 LUFS. Raising it 4 dB puts the peak at −1 dB, and that's where it stops.</p>
-
-        <h3>Album vs. track normalization</h3>
-
-        <p>When someone plays an album, Spotify normalizes the whole album at once, so the gain doesn't change between tracks. Your quiet interlude stays as quiet as you meant it to be. When tracks are shuffled or played from a playlist, each track is adjusted on its own.</p>
-
-        <h3>Listener settings</h3>
-
-        <p>Premium listeners can pick a different normalization level in the app settings:</p>
-
         <div class="table-wrap">
           <table class="platform-table">
-            <caption>Spotify listener settings. Source: Spotify for Artists, checked 2026-09-30.</caption>
+            <caption>Spotify's official loudness levels. Normal is the default; Loud and Quiet are Premium listener settings. Source: Spotify for Artists, checked 2026-09-30.</caption>
             <thead>
               <tr>
                 <th>Setting</th>
@@ -350,6 +323,33 @@
             </tbody>
           </table>
         </div>
+
+        <p>Below is exactly what Spotify publishes, what the other big platforms do and don't publish, and how to check your own master before you upload. Every platform figure here was checked against the platform's own documentation on September 30, 2026.</p>
+
+        <h2 id="spotify-numbers">What are Spotify's official loudness numbers?</h2>
+
+        <p>Spotify spells this out on its <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Loudness normalization on Spotify</a> page for artists (checked 2026-09-30). The short version:</p>
+
+        <ul>
+          <li><strong>Default level:</strong> −14 LUFS integrated, measured per ITU 1770. This is the "Normal" setting.</li>
+          <li><strong>When it happens:</strong> Spotify measures loudness when your track is uploaded and adjusts the volume during playback. It says it doesn't process or change your audio before playback.</li>
+          <li><strong>Lossless too:</strong> the same normalization applies to compressed and lossless (FLAC) playback.</li>
+          <li><strong>Exceptions:</strong> the web player and third-party devices (like TVs or speakers) don't use loudness normalization.</li>
+        </ul>
+
+        <h3 id="what-is-normalization">Turning down, and turning up</h3>
+
+        <p>If your master is louder than −14 LUFS, Spotify applies negative gain. It just plays quieter. Spotify notes that no extra distortion comes from this.</p>
+
+        <p>If your master is quieter than −14 LUFS, Spotify applies positive gain, but only as far as the true peak allows. It leaves 1 dB of headroom for lossy encodings. Spotify's own example: a track at −20 LUFS with a true peak of −5 dBFS only gets lifted to −16 LUFS. Raising it 4 dB puts the peak at −1 dB, and that's where it stops.</p>
+
+        <h3>Album vs. track normalization</h3>
+
+        <p>When someone plays an album, Spotify normalizes the whole album at once, so the gain doesn't change between tracks. Your quiet interlude stays as quiet as you meant it to be. When tracks are shuffled or played from a playlist, each track is adjusted on its own.</p>
+
+        <h3>Listener settings</h3>
+
+        <p>Premium listeners can pick a different normalization level in the app settings: Loud (−11 LUFS), Normal (−14 LUFS, the default) or Quiet (−19 LUFS). The table at the top of this page has the details, including the limiter Spotify uses in Loud mode.</p>
 
         <h2 id="true-peak">What true peak should a streaming master have?</h2>
 
@@ -448,7 +448,7 @@
         <p>If you want a neutral reference point, the Audio Engineering Society's <a href="https://aes.org/wp-content/uploads/2024/01/20210924_TD1008_v3.13.pdf" target="_blank" rel="noopener">TD1008</a> recommendations for streaming suggest normalizing music to −16 LUFS per track (or −14 LUFS for the loudest track of an album under album normalization), with true peak no higher than −1 dBTP at the codec input. Those are guidelines for how streams are played out, not a rule your master has to hit.</p>
 
         <div class="callout green">
-          <p><strong>Want to hear how your song holds up?</strong> We'll master 30 seconds of one of your songs for free so you can hear it before you decide anything. It's one free preview per new artist. <a href="/mixing-mastering#free-preview-form">Get the free preview</a></p>
+          <p><strong>Not sure if your master is too loud or too quiet for Spotify?</strong> Send me one song and I'll master 30 seconds of it free, so you can hear the difference before you upload. One free preview per new artist. <a href="/mixing-mastering#free-preview-form">Get the free preview</a></p>
         </div>
 
         <h2 id="over-limiting">Why does my loud master sound flatter after normalization?</h2>
@@ -493,8 +493,8 @@
         <p class="article-sources"><strong>Sources (checked 2026-09-30):</strong> <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists: Loudness normalization on Spotify</a> · <a href="https://www.apple.com/apple-music/apple-digital-masters/docs/apple-digital-masters.pdf" target="_blank" rel="noopener">Apple Digital Masters (PDF)</a> · <a href="https://www.itu.int/rec/R-REC-BS.1770" target="_blank" rel="noopener">ITU-R BS.1770</a> · <a href="https://aes.org/wp-content/uploads/2024/01/20210924_TD1008_v3.13.pdf" target="_blank" rel="noopener">AES TD1008 (PDF)</a> · <a href="https://support.google.com/youtube/answer/7519898" target="_blank" rel="noopener">YouTube Help: Stats for nerds</a></p>
 
         <div class="article-cta">
-          <h3>Hear 30 seconds of your song mastered, free</h3>
-          <p>Send one song and we'll master 30 seconds of it, so you can hear the difference before you pay anything. One free preview per new artist. After that, Master Only is $49 and Mix + Master is $99. Pro ($29/month) includes 3 revision rounds.</p>
+          <h3>Wondering how your song will sound after normalization?</h3>
+          <p>Send me one song and I'll master a 30-second section for free, so you can compare it with your own version before you release. One free preview per new artist. If you want the whole song after that, Master Only is $49 and Mix + Master is $99.</p>
           <a href="/mixing-mastering#free-preview-form" class="btn-cta">Get the free preview <i class="fas fa-arrow-right"></i></a>
         </div>
 
