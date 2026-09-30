@@ -278,21 +278,18 @@
       <aside class="toc" aria-label="Table of contents">
         <p class="toc-label">In this article</p>
         <ol>
-          <li><a href="#spotify-numbers">Spotify's official numbers</a></li>
-          <li><a href="#true-peak">What true peak to use</a></li>
+          <li><a href="#spotify-numbers">What Spotify does to your song</a></li>
+          <li><a href="#true-peak">True peak: −1 or −2 dBTP?</a></li>
           <li><a href="#platform-targets">Apple, YouTube, Amazon and TIDAL</a></li>
-          <li><a href="#what-lufs-measures">What LUFS measures</a></li>
           <li><a href="#master-to-14">Should you master to −14?</a></li>
-          <li><a href="#over-limiting">Why loud masters sound flatter</a></li>
           <li><a href="#check-before-upload">Check your master before upload</a></li>
-          <li><a href="#faq">Quick answers</a></li>
         </ol>
       </aside>
 
       <!-- ARTICLE BODY -->
       <article class="article-prose">
 
-        <p>Spotify normalizes playback to <strong>−14 LUFS integrated</strong>, measured with the ITU-R BS.1770 standard. It recommends keeping true peak <strong>below −1 dBTP</strong>, or <strong>below −2 dBTP</strong> if your master is louder than −14 LUFS. Normalization only changes playback volume. Your file isn't altered. Other platforms normalize too, but none of the others we checked publish a number. (Source: <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists</a>.)</p>
+        <p>Short answer: according to <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists</a>, songs play back at <strong>−14 LUFS integrated</strong>, basically the average loudness of the whole song (ITU-R BS.1770). Keep true peak <strong>below −1 dBTP</strong>, or <strong>below −2 dBTP</strong> if your master is louder than −14. Your file isn't touched. It's a volume change at playback. Other services normalize too, but don't publish a number.</p>
 
         <div class="table-wrap">
           <table class="platform-table">
@@ -324,169 +321,57 @@
           </table>
         </div>
 
-        <p>First up is what Spotify itself says. After that: what Apple, YouTube, Amazon and TIDAL publish (mostly nothing), and a quick way to check your own master. We checked every platform figure against the platform's own docs on September 30, 2026.</p>
+        <p>Those are the three levels a Premium listener can pick in the app. Normal is the default, so that's the one worth planning around. Loud is the odd one out: Spotify sets it regardless of your true peak, which is why it puts a limiter on it.</p>
 
-        <h2 id="spotify-numbers">What are Spotify's official loudness numbers?</h2>
+        <h2 id="spotify-numbers">What Spotify actually does to your song</h2>
 
-        <p>Spotify keeps it all on one page for artists, <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Loudness normalization on Spotify</a> (we checked it on 2026-09-30). It boils down to four things:</p>
+        <p id="what-is-normalization">Here's how it works, going by Spotify's own <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">loudness normalization page</a> (checked September 30, 2026). When you upload, Spotify measures how loud the track is. Later, when someone hits play, it turns the song up or down to land at −14. Your audio isn't processed ahead of time, and the same thing happens whether the listener is on a compressed stream or lossless FLAC. There's one catch worth knowing about. The web player doesn't normalize at all, and neither do third-party devices like TVs or speakers.</p>
 
-        <ul>
-          <li><strong>Default level:</strong> −14 LUFS integrated, measured per ITU 1770. Spotify calls this "Normal".</li>
-          <li><strong>When it happens:</strong> loudness is measured when your track is uploaded, and the volume change happens during playback. Spotify says it doesn't process or change your audio before playback.</li>
-          <li><strong>Lossless too:</strong> FLAC playback gets the same normalization as the compressed streams.</li>
-          <li><strong>Exceptions:</strong> the web player doesn't normalize, and neither do third-party devices like TVs or speakers.</li>
-        </ul>
+        <p>Turning a loud song down is the simple part. Spotify just lowers the volume, and it says that adds no distortion. Turning a quiet song up is where it gets more interesting, because Spotify will do it, but it won't shove your peaks into trouble to get there. It leaves 1 dB of headroom for the lossy versions. Their own example is a song at −20 LUFS with a true peak of −5 dBFS. You'd think it would come up 6 dB to −14, right? It only comes up 4, to −16, since that's the point where the peak reaches −1.</p>
 
-        <h3 id="what-is-normalization">Turning down, and turning up</h3>
+        <p>Albums get handled a bit differently, and I think it's a nice touch. If somebody plays your record in order, Spotify uses one gain setting for the whole album, so your quiet interlude is still quiet next to the single. On shuffle, or when one of your songs pops up in a playlist, each track gets its own adjustment.</p>
 
-        <p>Louder than −14 LUFS? Spotify turns it down (negative gain), and that's it. Spotify says no extra distortion comes from this.</p>
+        <h2 id="true-peak">True peak: −1 or −2 dBTP?</h2>
 
-        <p>Quieter than −14? Spotify does turn it up, but only as far as the true peak allows, and it keeps 1 dB of headroom for lossy encodings. Its own example is a track at −20 LUFS with a true peak of −5 dBFS. That one only comes up to −16 LUFS, because 4 dB of lift puts the peak at −1 dB and Spotify stops there.</p>
+        <p>Spotify's tip is to keep true peak under −1 dBTP. If your master comes in louder than −14 LUFS, go further and keep it under −2, because louder tracks are more likely to pick up extra distortion when they get encoded. Why would encoding add anything? Your WAV gets turned into lossy files (Spotify names Ogg/Vorbis and AAC), and that conversion can create peaks in between the samples, peaks your regular meter never saw. A true-peak meter estimates them. So if your limiter or meter has a dBTP readout, that's the number to watch.</p>
 
-        <h3>Album vs. track normalization</h3>
+        <p>The Audio Engineering Society lands on the same −1 dBTP ceiling (more on them below), so it's a sensible baseline even for services that don't say anything about true peak.</p>
 
-        <p>Albums get treated as one piece. If someone plays yours in order, Spotify applies the same gain to every track, which means your quiet interlude is still quiet next to the single. On shuffle or in a playlist it's different: each track gets its own adjustment.</p>
+        <h2 id="platform-targets">What about Apple Music, YouTube, Amazon and TIDAL?</h2>
 
-        <h3>Listener settings</h3>
+        <p>You've probably seen those charts with a tidy LUFS number next to every logo. I get the appeal. But when this page was checked on September 30, 2026, Spotify was the only one of these services with an official, published loudness number. Everything else you see is either a product description or a measurement somebody took.</p>
 
-        <p>Premium listeners can switch the level in the app settings to Loud (−11 LUFS) or Quiet (−19 LUFS). Normal (−14 LUFS) is the default. The table up top has the details, including the limiter Spotify runs in Loud mode.</p>
+        <p>Apple's <a href="https://www.apple.com/apple-music/apple-digital-masters/" target="_blank" rel="noopener">Apple Digital Masters</a> guide talks about Sound Check, which measures each track and nudges the volume up or down so songs play at roughly the same level. It can work per album, too. What the guide doesn't give you is a LUFS target. The −16 LUFS you'll see quoted for Apple Music is a commonly measured figure, not an Apple spec.</p>
 
-        <h2 id="true-peak">What true peak should a streaming master have?</h2>
+        <p>YouTube normalizes as well, and it'll actually show you a bit of what it's doing. On a computer, right-click a video, open <a href="https://support.google.com/youtube/answer/7519898" target="_blank" rel="noopener">Stats for nerds</a>, and look for the "content loudness" line. There's still no published LUFS target behind it, though. Amazon Music and TIDAL both normalize playback too, but no official page from either one with a loudness number turned up. So if a blog tells you Amazon wants some exact figure, it's fair to ask where that came from.</p>
 
-        <p>Spotify's mastering tips put the ceiling at <strong>−1 dBTP</strong>. If your master is louder than −14 LUFS, go to <strong>−2 dBTP</strong> instead. Spotify's reason: louder tracks are more likely to pick up extra distortion when they're encoded for streaming.</p>
+        <p>Honestly, that's good news for you. You don't need five different masters. Spotify itself says one high-quality stereo master per track is all it needs, and every other service does its own level-matching on top of whatever you send.</p>
 
-        <p>Why true peak, and not the peak meter you already have? Your WAV gets converted to lossy formats (Spotify names Ogg/Vorbis and AAC), and that conversion can create peaks between samples. A regular sample-peak meter never sees those inter-sample peaks. A true-peak meter estimates them, so use one that reads dBTP.</p>
+        <h2 id="master-to-14">So should you master to exactly −14?</h2>
 
-        <p>You'll see −1 dBTP again in the AES recommendation further down. That makes it a reasonable ceiling for services that don't publish one.</p>
+        <p>No, and I'd push back on anyone who tells you that you have to. −14 is where Spotify plays things by default. It does suggest targeting that level, sure, but it's a playback reference. It isn't a delivery rule.</p>
 
-        <h2 id="platform-targets">What do Apple Music, YouTube, Amazon Music and TIDAL publish?</h2>
+        <p id="what-lufs-measures">A quick word on the number itself, since it confuses a lot of people. When a platform says −14 LUFS, it means integrated loudness: the whole song, start to finish, averaged the way <a href="https://www.itu.int/rec/R-REC-BS.1770" target="_blank" rel="noopener">ITU-R BS.1770</a> lays out. Your meter probably also shows short-term loudness over a 3-second window and momentary loudness over 400 ms. Those two jump around constantly. A chorus that reads −9 short-term doesn't make it a −9 song.</p>
 
-        <p>Every one of these services adjusts loudness somehow. Spotify's the only one we found that puts an official number on it. There are plenty of charts online with a tidy LUFS figure next to every logo, but we couldn't trace those figures to anything official. So here's what each platform actually says, and what's just commonly measured.</p>
+        <p id="over-limiting">Now picture a hypothetical. Say you've got a trap song, you've leaned on the limiter hard, and it measures −8 LUFS integrated. On Spotify's Normal setting it gets turned down about 6 dB. Now it's playing at the same level as a song mastered at −14, except yours still carries everything the limiter did to make it loud. The transients are squashed and the kick doesn't hit the same. Maybe there's some pumping in there. Cranked up, a lot of that feels like energy, but turned down next to something more open it can just sound flat. And because that master sits well above −14, Spotify's advice is true peak under −2 dBTP, not −1.</p>
 
-        <div class="table-wrap">
-          <table class="platform-table">
-            <caption>Official loudness numbers by platform. Checked 2026-09-30.</caption>
-            <thead>
-              <tr>
-                <th>Platform</th>
-                <th>Official loudness number</th>
-                <th>Official true-peak guidance</th>
-                <th>Source</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Spotify</strong></td>
-                <td><span class="platform-tag">−14 LUFS</span></td>
-                <td>Below −1 dBTP; below −2 dBTP if louder than −14 LUFS</td>
-                <td><a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists</a></td>
-                <td>Loud −11 / Quiet −19 for Premium listeners</td>
-              </tr>
-              <tr>
-                <td><strong>Apple Music</strong></td>
-                <td>None published</td>
-                <td>None published</td>
-                <td><a href="https://www.apple.com/apple-music/apple-digital-masters/docs/apple-digital-masters.pdf" target="_blank" rel="noopener">Apple Digital Masters guide</a></td>
-                <td>Uses Sound Check. Commonly measured around −16 LUFS, but that's a measurement, not an Apple spec.</td>
-              </tr>
-              <tr>
-                <td><strong>YouTube / YouTube Music</strong></td>
-                <td>None found</td>
-                <td>None found</td>
-                <td><a href="https://support.google.com/youtube/answer/7519898" target="_blank" rel="noopener">YouTube Help: Stats for nerds</a></td>
-                <td>Loudness is normalized. "Stats for nerds" shows a "content loudness" reading.</td>
-              </tr>
-              <tr>
-                <td><strong>Amazon Music</strong></td>
-                <td>None found</td>
-                <td>None found</td>
-                <td>No official page found</td>
-                <td>Normalizes playback, but no published number.</td>
-              </tr>
-              <tr>
-                <td><strong>TIDAL</strong></td>
-                <td>None found</td>
-                <td>None found</td>
-                <td>No official page found</td>
-                <td>Normalizes playback, but no published number.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <p>Does that mean you shouldn't master loud? Not at all. Trap and EDM are often mastered louder than −14 on purpose, because the density is part of the sound, and a quiet acoustic song can sit well under −14 and be exactly right. Me, I'd rather hear dynamics than chase a number. If a record really does sound better pushed, though, push it. Just don't do it to be louder on Spotify, because normalization takes that loudness away again.</p>
 
-        <p><strong>Apple Music.</strong> Apple's <a href="https://www.apple.com/apple-music/apple-digital-masters/" target="_blank" rel="noopener">Apple Digital Masters</a> guide describes Sound Check. It measures each track's loudness, then raises or lowers the volume so songs play back at about the same level. It can do that per album, too. What the guide doesn't give you is a LUFS target. The −16 LUFS you'll see quoted for Apple Music is a common measurement, not something Apple publishes.</p>
-
-        <p><strong>YouTube and YouTube Music.</strong> YouTube does normalize, and you can actually peek at what it's doing to a video. On a computer, right-click the player, pick <a href="https://support.google.com/youtube/answer/7519898" target="_blank" rel="noopener">Stats for nerds</a>, and find the "content loudness" line. There's no published LUFS target, though.</p>
-
-        <p><strong>Amazon Music and TIDAL.</strong> We came up empty here: no official page from either one with a loudness number. If a blog gives you a specific figure for them, it isn't quoting an official source.</p>
-
-        <p>So you don't need a separate master for every service. Spotify says you only need to send one high-quality stereo master per track. Get one master sounding right with the true peak under control, and let each service do its own volume matching.</p>
-
-        <h2 id="what-lufs-measures">What does LUFS measure?</h2>
-
-        <p>LUFS means <strong>Loudness Units relative to Full Scale</strong>. It comes from <a href="https://www.itu.int/rec/R-REC-BS.1770" target="_blank" rel="noopener">ITU-R BS.1770</a>, and the idea is to measure how loud something sounds to a person, not how high the waveform peaks. Two tracks can peak at the same level and still sound nothing alike in loudness. That gap is what LUFS picks up.</p>
-
-        <p>Most loudness meters give you three readings:</p>
-
-        <ul>
-          <li><strong>Integrated:</strong> the whole song, start to finish, averaged. Platforms use this one.</li>
-          <li><strong>Short-term:</strong> a rolling 3-second window. Good for watching a chorus or a drop.</li>
-          <li><strong>Momentary:</strong> a rolling 400 ms window, short enough to show a single snare hit or vocal phrase.</li>
-        </ul>
-
-        <p>So when a platform says −14 LUFS, it's talking about integrated loudness over the full track. Your chorus can read −9 short-term without the song measuring −9.</p>
-
-        <h2 id="master-to-14">Should I master to exactly −14 LUFS?</h2>
-
-        <p>No. −14 LUFS is the level Spotify plays tracks at by default. Spotify does suggest targeting it, but it's a normalization reference, not a delivery requirement.</p>
-
-        <p>Think about what happens either way. If it's louder than −14, it gets turned down. If it's quieter, it only comes up as far as its true peak allows, like that −20 LUFS example earlier.</p>
-
-        <p>This is where genre matters. Trap and EDM records are often mastered louder than −14 on purpose, because the density you get from limiting is part of the sound. A quiet acoustic song might sit well under −14 and sound exactly right. What you want is a master that still sounds good after Spotify turns it up or down. Hitting a particular number isn't the point.</p>
-
-        <p>If you'd like a neutral reference, the Audio Engineering Society's <a href="https://aes.org/wp-content/uploads/2024/01/20210924_TD1008_v3.13.pdf" target="_blank" rel="noopener">TD1008</a> recommendations for streaming say music should be normalized to −16 LUFS per track (−14 LUFS for the loudest track of an album under album normalization), with true peak no higher than −1 dBTP at the codec input. That's guidance for how streams get played out. It isn't a number your master has to hit.</p>
+        <p>If you want something neutral to point at, the AES has a document called <a href="https://aes.org/wp-content/uploads/2024/01/20210924_TD1008_v3.13.pdf" target="_blank" rel="noopener">TD1008</a>. It suggests streams normalize music to −16 LUFS per track (or −14 for the loudest track on an album, under album normalization), with true peak no higher than −1 dBTP going into the codec. That's guidance for the people running the streams. It's not a target your master has to hit.</p>
 
         <div class="callout green">
           <p><strong>Not sure if your master is too loud or too quiet for Spotify?</strong> Send me one song and I'll master 30 seconds of it free, so you can hear the difference before you upload. One free preview per new artist. <a href="/mixing-mastering#free-preview-form">Get the free preview</a></p>
         </div>
 
-        <h2 id="over-limiting">Why does my loud master sound flatter after normalization?</h2>
+        <h2 id="check-before-upload">Checking your master before you upload</h2>
 
-        <p>Because normalization took away the volume advantage and left the limiting behind. A −8 LUFS master gets turned down about 6 dB on Spotify's Normal setting. Now it's playing at the same level as a −14 LUFS master, but it still carries what the limiter did to get it that loud. The transients are squashed and the kick has less punch. Sometimes you'll hear pumping or a harsh top end, too.</p>
+        <p>You don't need much for this. Put a loudness meter on the full song and let it play the whole way through, because ten seconds of the chorus won't give you the integrated number. While it runs, note the maximum true peak, and make sure it's a dBTP reading rather than sample peak.</p>
 
-        <p>Cranked up, a lot of that reads as energy. Drop it 6 dB, sit it beside a track with more room in it, and the same master can come off flat or crowded. That's not a case against loud masters. Some records really do sound better pushed, so push them. Just skip it if the only goal is being louder on Spotify, since normalization hands that loudness right back.</p>
+        <p>Then hold those two numbers up against Spotify's. Under −1 dBTP? Good. Louder than −14 LUFS? Then you want under −2. Quieter than −14? Work out how far Spotify can lift it before the true peak hits −1 dB, because that's as far as it'll go.</p>
 
-        <p>One more thing: once you go louder than −14 LUFS, that's when Spotify wants true peak below −2 dBTP.</p>
+        <p>After that, stop staring at meters and listen. Match your master and a reference you love to the same loudness, then compare tone and punch. If one of them is louder, you'll end up judging volume instead of the master. And if you're on a Mac and want to be thorough, Apple's <code>afconvert</code> and <code>afclip</code> command-line tools (both covered in the Apple Digital Masters guide) let you encode to AAC and check the result for clipping.</p>
 
-        <h2 id="check-before-upload">How do I check my master before I upload?</h2>
-
-        <ol>
-          <li><strong>Measure integrated loudness over the whole song.</strong> Run the full track through a loudness meter. Ten seconds of the chorus won't tell you much.</li>
-          <li><strong>Read the maximum true peak.</strong> It has to be a dBTP reading. A sample-peak meter can miss the inter-sample peaks.</li>
-          <li><strong>Compare against Spotify's numbers.</strong> Is true peak below −1 dBTP? If integrated loudness is louder than −14 LUFS, is it below −2 dBTP? If the master is quieter than −14, check how far Spotify can raise it: it only lifts until the true peak reaches −1 dB.</li>
-          <li><strong>Listen level-matched against a reference.</strong> Bring your master and a reference track you like to the same loudness, then compare tone and punch. Otherwise you're comparing volume, not the master.</li>
-          <li><strong>Optional: test a lossy encode.</strong> Encode to AAC or Ogg and check the result for clipping. On a Mac, Apple's <code>afconvert</code> and <code>afclip</code> command-line tools, described in the Apple Digital Masters guide, do this.</li>
-        </ol>
-
-        <p>Still working on the mix? Start with <a href="/articles/how-to-prepare-stems-for-mastering">how to prepare your mix for mastering</a>. It covers <a href="/articles/how-to-prepare-stems-for-mastering#headroom">how much headroom to leave</a> and the <a href="/articles/how-to-prepare-stems-for-mastering#export-settings">export settings that matter</a>.</p>
-
-        <h2 id="faq">Quick answers</h2>
-
-        <h3>Is −14 LUFS required to upload to Spotify?</h3>
-        <p>No. That's the playback level, not an upload rule. Spotify recommends aiming for it, and anything louder just gets turned down.</p>
-
-        <h3>Does Spotify turn quiet songs up?</h3>
-        <p>Yes, with a limit: it keeps 1 dB of headroom for lossy encodings. In Spotify's example, a −20 LUFS track peaking at −5 dBFS only comes up to −16 LUFS.</p>
-
-        <h3>What LUFS does Apple Music use?</h3>
-        <p>There's no published figure. The Apple Digital Masters guide covers Sound Check without giving a LUFS number. You'll see −16 LUFS a lot, but that's measured, not an Apple spec.</p>
-
-        <h3>What true peak should I use for YouTube and Amazon Music?</h3>
-        <p>Neither one publishes a number we could verify. −1 dBTP is the baseline in both Spotify's tips and AES TD1008, so it's a sensible ceiling. For masters louder than −14 LUFS, go to −2 dBTP like Spotify suggests.</p>
-
-        <h3>Does normalization change my file?</h3>
-        <p>No. Spotify measures loudness at upload and changes the volume during playback. Your audio isn't processed or changed.</p>
+        <p>Still at the mix stage? Start with <a href="/articles/how-to-prepare-stems-for-mastering">how to prepare your mix for mastering</a>, especially the parts on <a href="/articles/how-to-prepare-stems-for-mastering#headroom">how much headroom to leave</a> and <a href="/articles/how-to-prepare-stems-for-mastering#export-settings">export settings</a>.</p>
 
         <hr>
 
