@@ -33,6 +33,7 @@ If you want recovery emails to arrive from `no-reply@maxcren.com` in production,
 
 - Enable custom SMTP.
 - Set the sender address to `no-reply@maxcren.com` or another dedicated auth mailbox.
+- Set the sender name to `Maxcren` (short so it isn't cut off in inboxes; matches the Edge Function emails).
 - Use SMTP credentials from your email provider such as Resend, SES, Postmark, or SendGrid.
 - Verify SPF, DKIM, and DMARC for the sending domain.
 - Keep auth email content separate from marketing email content.
@@ -46,7 +47,7 @@ supabase functions deploy send-password-reset-email
 supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 supabase secrets set RESEND_API_KEY=your-resend-api-key
-supabase secrets set FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
+supabase secrets set FROM_EMAIL='Maxcren <no-reply@maxcren.com>'
 supabase secrets set SITE_URL=https://maxcren.com
 ```
 
@@ -67,7 +68,7 @@ supabase secrets set SUPABASE_URL=https://your-project-ref.supabase.co
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 supabase secrets set RESEND_API_KEY=your-resend-api-key
 supabase secrets set ADMIN_EMAIL=you@example.com
-supabase secrets set FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
+supabase secrets set FROM_EMAIL='Maxcren <no-reply@maxcren.com>'
 supabase secrets set STRIPE_SECRET_KEY=sk_test_or_sk_live_your_secret_key
 supabase secrets set SITE_URL=https://maxcren.com
 ```

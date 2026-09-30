@@ -59,7 +59,7 @@ Summary:
 
 Browser runtime config should expose `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_REDIRECT_URL`, and `STRIPE_PUBLISHABLE_KEY`.
 
-Server-side secrets for Supabase Edge Functions include `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `ADMIN_EMAIL`, `FROM_EMAIL=Maxcren Music Services <no-reply@maxcren.com>`, and `STRIPE_SECRET_KEY`. Pages also needs Supabase URL + anon + service role for `/api/delete-user` only.
+Server-side secrets for Supabase Edge Functions include `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `ADMIN_EMAIL`, `FROM_EMAIL=Maxcren <no-reply@maxcren.com>`, and `STRIPE_SECRET_KEY`. Pages also needs Supabase URL + anon + service role for `/api/delete-user` only.
 
 Public anon keys can live in client-side runtime config. Private service-role keys and third-party API keys must never be committed.
 
