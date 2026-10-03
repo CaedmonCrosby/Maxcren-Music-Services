@@ -1,5 +1,6 @@
 ---
 title: "Spotify Loudness Normalization: -14 LUFS and -1 dBTP Explained"
+seo_title: "Spotify Loudness: -14 LUFS & -1 dBTP Explained | Maxcren"
 date: 2026-05-29
 tag: Mastering
 read_time: 8 min read
