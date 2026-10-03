@@ -9,9 +9,9 @@
   // Physical mailing address shown in the public footer and in every element
   // marked data-mailing-address (e.g. privacy-policy.html). Newsletter emails
   // must show the same address (CAN-SPAM).
-  // PLACEHOLDER: replace MAILING_ADDRESS_TBD with the real postal address
+  // PLACEHOLDER: replace [MY MAILING ADDRESS] with the real postal address
   // before merging, and update the same fallback text in privacy-policy.html.
-  const MAILING_ADDRESS = "MAILING_ADDRESS_TBD";
+  const MAILING_ADDRESS = "[MY MAILING ADDRESS]";
   window.MAXCREN_MAILING_ADDRESS = MAILING_ADDRESS;
 
   function escapeHtml(value) {

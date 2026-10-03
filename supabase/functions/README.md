@@ -167,6 +167,6 @@ Deploy:
 Every newsletter broadcast must include, in its footer, the unsubscribe link and the mailing address shown on the site (`MAILING_ADDRESS` in js/site-chrome.js):
 
 ```html
-<p>Maxcren Music Services · MAILING_ADDRESS_TBD</p>
+<p>Maxcren Music Services · [MY MAILING ADDRESS]</p>
 <p><a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a></p>
 ```
