@@ -77,10 +77,7 @@ Or use a `.dev.vars` file (never commit).
 
 ## Retired Netlify pieces
 
-| Path | Status |
-|------|--------|
-| `netlify.toml` | Retired stub only |
-| `netlify/edge-functions/` | Superseded by `functions/` |
+`netlify.toml` and `netlify/` have been removed. Cloudflare Pages uses `_redirects`, `_headers`, and `functions/`. The `/netlify/*` rule still returns 404 so that old path cannot be served.
 
 Do not re-enable Netlify for this domain.
 

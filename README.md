@@ -44,7 +44,6 @@ Static marketing site and customer portal for Maxcren Music Services.
 - `functions/` contains Cloudflare Pages Functions (`_middleware.js` auth UX guard, `/api/delete-user`).
 - `_redirects` and `_headers` configure clean URLs, security headers, and blocked paths on Pages.
 - `supabase/` contains SQL setup scripts, migrations, and Supabase Edge Functions (not served by Pages).
-- `netlify/` is **retired** (see `netlify/README.md`).
 
 ## Deployment
 

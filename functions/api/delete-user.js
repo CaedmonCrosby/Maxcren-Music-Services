@@ -1,6 +1,5 @@
 /**
  * Cloudflare Pages Function: POST /api/delete-user
- * Port of netlify/edge-functions/delete-user.ts
  *
  * Required Pages env (dashboard → Settings → Environment variables):
  *   SUPABASE_URL

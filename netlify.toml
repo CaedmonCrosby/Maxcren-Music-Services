@@ -1,8 +1,0 @@
-# RETIRED — Maxcren.com is hosted on Cloudflare Pages.
-# See CLOUDFLARE.md and functions/ for the active host configuration.
-# This file is kept only so accidental Netlify reconnects do not look "configured".
-# Do not re-enable Netlify builds for production.
-
-[build]
-  command = "echo Netlify hosting is retired. Use Cloudflare Pages. && exit 1"
-  publish = "."
