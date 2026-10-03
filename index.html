@@ -335,7 +335,6 @@
         padding-top: 0.55rem;
         gap: 0.4rem 1.1rem;
       }
-      .hero-quote { margin-top: 0.2rem; font-size: 0.82rem; }
       #proof-bar { margin-top: 0.55rem !important; }
     }
     .hero::before {
@@ -352,25 +351,6 @@
       flex-direction:column;
       align-items:center;
       gap:1.05rem;
-    }
-    .hero-quote {
-      margin-top: 0.55rem;
-      font-size: 0.88rem;
-      color: var(--text-soft);
-      font-style: italic;
-      max-width: 520px;
-      line-height: 1.5;
-    }
-    .hero-quote cite {
-      display: block;
-      margin-top: 0.35rem;
-      font-style: normal;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .hero-quote cite strong {
-      color: var(--text);
-      font-weight: 600;
     }
     .hero h1 {
       font-size:clamp(3.2rem,7.5vw,7rem); font-weight:800; letter-spacing:-2px; line-height:1.05;
@@ -944,32 +924,6 @@
       transform: translateY(-5px);
       box-shadow: 0 10px 30px rgba(0, 255, 157, 0.1);
     }
-    .testimonial-header {
-      margin-bottom: 1rem;
-    }
-    .testimonial-rating {
-      margin-bottom: 0.5rem;
-    }
-    .star {
-      color: var(--accent-green);
-      font-size: 1.2rem;
-    }
-    .testimonial-card cite {
-      font-style: italic;
-      color: var(--text);
-      font-size: 1rem;
-      line-height: 1.4;
-      display: block;
-    }
-    .testimonial-author {
-      margin-bottom: 1rem;
-      color: var(--accent-green);
-      font-size: 0.9rem;
-    }
-    .audio-proof {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 1rem;
-    }
     .audio-proof h4 {
       color: white;
       font-size: 1rem;
@@ -1175,7 +1129,6 @@
       <span class="hero-highlight" data-key="index.hl4">Requests and files live in one dashboard</span>
       <span class="hero-highlight" data-key="index.hl5">Copyright bundle · save 20%</span>
     </div>
-    <p class="hero-quote">“Clean, musical master — and the revision notes actually made sense.”<cite>— <strong>Client</strong></cite></p>
     <div id="proof-bar" style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.65rem 1.25rem;justify-content:center;font-size:0.86rem;color:var(--text-soft);">
       <span><strong style="color:var(--text);">2–4 day</strong> typical single-track turnaround</span>
       <span aria-hidden="true">·</span>
@@ -1256,7 +1209,7 @@
         </div>
       </div>
       <ul>
-        <li data-key="index.svc2_li1">Studios often charge $150–$400+ · Maxcren from $49 fixed</li>
+        <li data-key="index.svc2_li1">Fixed price: Master Only $49, Mix and Master $99</li>
         <li data-key="index.svc2_li2">Vocal balance, low-end control, and release-focused finishing</li>
         <li data-key="index.svc2_li3">You can add copyright filing on the same release</li>
       </ul>
@@ -1331,19 +1284,10 @@
     <div style="text-align:center;">
       <span class="section-kicker" data-key="index.kicker_testimonials">Demos</span>
     </div>
-    <h2>Testimonials & Audio Proofs</h2>
-    <p class="section-intro">Listen to the demos. These are real jobs.</p>
+    <h2 data-key="index.demos_h2">Before and after demos</h2>
+    <p class="section-intro" data-key="index.demos_intro">Listen to before-and-after demos.</p>
     <div class="testimonials-grid">
       <article class="testimonial-card">
-        <div class="testimonial-header">
-          <div class="testimonial-rating" aria-label="5 out of 5">
-            <span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span>
-          </div>
-          <cite data-key="index.testimonial1_cite">“The master translated on car speakers and earbuds without crushing the dynamics.”</cite>
-        </div>
-        <div class="testimonial-author">
-          <strong data-key="index.testimonial1_author">A cappella choir</strong>
-        </div>
         <div class="audio-proof">
           <h4 data-key="index.demo1_label">A cappella mastering demo</h4>
           <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
@@ -1353,15 +1297,6 @@
         </div>
       </article>
       <article class="testimonial-card">
-        <div class="testimonial-header">
-          <div class="testimonial-rating" aria-label="5 out of 5">
-            <span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span>
-          </div>
-          <cite data-key="index.testimonial2_cite">“Mix and master fixed the low end and kept the aggression.”</cite>
-        </div>
-        <div class="testimonial-author">
-          <strong data-key="index.testimonial2_author">Trap project</strong>
-        </div>
         <div class="audio-proof">
           <h4 data-key="index.demo2_label">Trap Mix &amp; Master Demo</h4>
           <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
@@ -1371,15 +1306,6 @@
         </div>
       </article>
       <article class="testimonial-card">
-        <div class="testimonial-header">
-          <div class="testimonial-rating" aria-label="5 out of 5">
-            <span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span>
-          </div>
-          <cite data-key="index.testimonial3_cite">“Fast, clear notes, and a loudness pass that still felt musical.”</cite>
-        </div>
-        <div class="testimonial-author">
-          <strong data-key="index.testimonial3_author">EDM producer</strong>
-        </div>
         <div class="audio-proof">
           <h4 data-key="index.demo3_label">EDM Mix + Master Demo</h4>
           <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">

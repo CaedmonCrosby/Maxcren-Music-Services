@@ -88,6 +88,9 @@ function auditPage(file) {
   if (h1Count !== 1 && !dynamicH1) errors.push(`expected exactly one <h1>, found ${h1Count}`);
   if (robots && /noindex/i.test(robots)) errors.push("public page contains noindex");
 
+  const warnings = [];
+  if (title.length > 60) warnings.push(`<title> is ${title.length} characters (over 60)`);
+
   for (const script of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       JSON.parse(script[1].trim());
@@ -107,7 +110,7 @@ function auditPage(file) {
     }
   }
 
-  return { file, errors };
+  return { file, errors, warnings };
 }
 
 function auditSitemap() {
@@ -123,14 +126,22 @@ function auditSitemap() {
 
 function main() {
   const failures = [];
+  const warnings = [];
   for (const file of PUBLIC_FILES) {
     if (!fs.existsSync(path.join(ROOT, file))) {
       failures.push(`${file}: file not found`);
       continue;
     }
-    for (const error of auditPage(file).errors) failures.push(`${file}: ${error}`);
+    const result = auditPage(file);
+    for (const error of result.errors) failures.push(`${file}: ${error}`);
+    for (const warning of result.warnings) warnings.push(`${file}: ${warning}`);
   }
   for (const error of auditSitemap()) failures.push(`sitemap.xml: ${error}`);
+
+  if (warnings.length) {
+    console.warn(`Public SEO audit warnings (${warnings.length}):`);
+    warnings.forEach((warning) => console.warn(`- ${warning}`));
+  }
 
   if (failures.length) {
     console.error(`Public SEO audit failed (${failures.length} issue(s)):`);
