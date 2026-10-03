@@ -22,8 +22,11 @@
 /auth.html https://maxcren.com/auth 301
 /payment.html https://maxcren.com/payment 301
 
-# Articles: do not 301 /articles → /articles/ (GSC flags that as Redirect error).
-# Bare /articles is served as 200 by functions/_middleware.js.
+# Articles: bare /articles is the only URL. It is rewritten to the index with 200.
+# Do not redirect /articles to /articles/ (Search Console treats that as a redirect error).
+# /articles/ 301s back to /articles so a trailing-slash 308 cannot become the canonical.
+/articles /articles/index.html 200
+/articles/ https://maxcren.com/articles 301
 /articles/how-to-prepare-stems-for-mastering.html https://maxcren.com/articles/how-to-prepare-stems-for-mastering 301
 /articles/lufs-streaming-explained.html https://maxcren.com/articles/lufs-streaming-explained 301
 
