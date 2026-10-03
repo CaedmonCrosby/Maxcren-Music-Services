@@ -108,7 +108,7 @@ Repo middleware also 301s `www` → apex **after** `www` is attached to the Page
 
 ### Sitemap / GSC hygiene
 
-- Sitemap lists **final** URLs only (e.g. `/FAQ` not `/faq`, `/articles/` not `/articles`).
+- Sitemap lists **final** URLs only (e.g. `/faq` not `/FAQ`, `/articles/` not `/articles`).
 - After deploy: GSC → **Sitemaps** → resubmit `https://maxcren.com/sitemap.xml`
 - Use **URL Inspection** on `https://maxcren.com/articles/` and `https://maxcren.com/terms-of-service` → **Request indexing** once live fetch is 200.
 
@@ -120,4 +120,4 @@ Repo middleware also 301s `www` → apex **after** `www` is attached to the Page
 4. Visit `/dashboard` logged out → redirect to `/auth`
 5. `POST /api/delete-user` with valid session works from account settings
 6. `/supabase/*` and `/netlify/*` return 404
-7. Marketing pages and clean URLs (`/about`, `/FAQ`, `/articles/`, `/terms-of-service`) resolve with **200**
+7. Marketing pages and clean URLs (`/about`, `/faq`, `/articles/`, `/terms-of-service`) resolve with **200**

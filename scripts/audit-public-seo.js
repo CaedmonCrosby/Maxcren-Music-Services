@@ -30,7 +30,7 @@ const FILE_BY_URL = new Map([
   ["/", "index.html"],
   ["/about", "about.html"],
   ["/copyright", "copyright.html"],
-  ["/FAQ", "FAQ.html"],
+  ["/faq", "FAQ.html"],
   ["/mixing-mastering", "mixing-mastering.html"],
   ["/jobs", "jobs.html"],
   ["/job-details", "job-details.html"],
