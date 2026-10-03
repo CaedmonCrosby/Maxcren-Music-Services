@@ -6,6 +6,7 @@ export const REQUEST_BENEFIT_FIELDS = [
   "Revision policy",
   "Dedicated track manager",
   "Assigned track manager",
+  "Estimated turnaround",
   "Guaranteed turnaround",
   "Monthly strategy consultation",
 ];
@@ -177,7 +178,9 @@ export function parseRequestBenefitSnapshot(description) {
     dedicatedTrackManager: descriptionFieldIsYes(description, "Dedicated track manager"),
     assignedTrackManager,
     trackManagerPending: rawAssignedTrackManager.toLowerCase() === "pending assignment",
-    guaranteedTurnaround: getDescriptionFieldValue(description, "Guaranteed turnaround"),
+    guaranteedTurnaround:
+      getDescriptionFieldValue(description, "Estimated turnaround")
+      || getDescriptionFieldValue(description, "Guaranteed turnaround"),
     monthlyStrategyConsultation:
       getDescriptionFieldValue(description, "Monthly strategy consultation").toLowerCase() === "included",
   };

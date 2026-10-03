@@ -892,7 +892,7 @@ Deno.serve(async (request: Request) => {
           "Priority queue": benefits.priority_queue ? "Yes" : "No",
           "Revision policy": benefits.revision_policy_label || "",
           "Dedicated track manager": benefits.dedicated_track_manager ? "Yes" : "No",
-          "Guaranteed turnaround": benefits.guaranteed_turnaround_label || "",
+          "Estimated turnaround": benefits.guaranteed_turnaround_label || "",
         }
       : {};
 
