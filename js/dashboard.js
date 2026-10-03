@@ -1305,7 +1305,6 @@ function getRevisionRoundsUsed(description) {
 function getIncludedRevisionRounds(request) {
   const benefits = parseRequestBenefitSnapshot(request?.description);
   const policy = String(benefits.revisionPolicy || "").toLowerCase();
-  if (/\bunlimited\b/.test(policy)) return 99;
   const fromPolicy = policy.match(/(\d+)\s*(round|revision)/i);
   if (fromPolicy) return Math.max(1, Number(fromPolicy[1]) || 1);
 
@@ -1349,9 +1348,9 @@ function buildRevisionRequestPanel(request) {
   const title = document.createElement("div");
   title.innerHTML = pending
     ? `<strong style="font-size:0.92rem;color:var(--text);">Revision in progress</strong>
-       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">We have your notes. Status is open again so the studio can revise. Rounds used: <strong style="color:#e2e8f0;">${used}</strong> of ${included === 99 ? "unlimited" : included} included.</p>`
+       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">We have your notes. Status is open again so the studio can revise. Rounds used: <strong style="color:#e2e8f0;">${used}</strong> of ${included} included.</p>`
     : `<strong style="font-size:0.92rem;color:var(--text);">Need a change?</strong>
-       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">Request a revision in one step. Included rounds left: <strong style="color:#e2e8f0;">${remaining === 99 || included === 99 ? "unlimited" : remaining}</strong> (${used} used of ${included === 99 ? "∞" : included}).</p>`;
+       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">Request a revision in one step. Included rounds left: <strong style="color:#e2e8f0;">${remaining}</strong> (${used} used of ${included}).</p>`;
   panel.appendChild(title);
 
   if (pending) {
@@ -1457,7 +1456,7 @@ async function submitMixingRevisionRequest(request, notes, meta = {}) {
         message: [
           `REVISION REQUEST for service request #${request.id}`,
           `Title: ${request.title || ""}`,
-          `Round: ${nextUsed} of ${included === 99 ? "unlimited" : included}${overAllowance ? " (over included allowance — quote if needed)" : ""}`,
+          `Round: ${nextUsed} of ${included}${overAllowance ? " (over included allowance — quote if needed)" : ""}`,
           `Notes: ${notes}`,
         ].join("\n"),
         reportContext: {

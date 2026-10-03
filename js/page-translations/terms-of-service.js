@@ -62,7 +62,7 @@
   "tos.s7_4_h3": "6.4 Chargebacks",
   "tos.s7_4_p": "You agree to contact us first to resolve billing issues. Fraudulent or bad-faith chargebacks may result in suspension of Services and legal recovery efforts.",
   "tos.s8_h2": "7. Revisions and Acceptance",
-  "tos.s8_p1": "Where an offer includes revisions, revisions are limited to the scope of the originally agreed Service for the same song/project. Scope-expanding requests may require additional fees.",
+  "tos.s8_p1": "Unless a different written agreement applies, standard single-song orders include 1 revision round; Pro subscriptions include 3 revision rounds for the same song/project within the original scope. Scope-expanding requests may require additional fees. Bundle related notes into each round for the fastest turnaround.",
   "tos.s8_p2": "Final acceptance occurs when You approve final files, release them publicly, or fail to respond within a commercially reasonable period after final delivery.",
   "tos.s9_h2": "8. Customer Content and Rights",
   "tos.s9_p1": "You retain ownership of Your original content. You grant us a non-exclusive, worldwide, royalty-free, limited license to host, reproduce, modify, and process submitted content solely to perform the requested Services, quality control, security checks, and backups.",

@@ -84,7 +84,7 @@ const PRO_BENEFITS = {
   dedicated_track_manager: true,
   monthly_strategy_consultation: true,
   guaranteed_turnaround_label: "3-5 business days",
-  revision_policy_label: "Unlimited revisions",
+  revision_policy_label: "3 revision rounds",
 };
 
 const SUBSCRIPTION_BENEFITS_BY_PLAN: Record<string, Record<string, unknown>> = {
