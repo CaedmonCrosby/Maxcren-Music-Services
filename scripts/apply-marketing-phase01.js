@@ -113,7 +113,7 @@ function replaceAll(text, pairs) {
     ],
     [
       'data-key="index.svc2_li1">Reference-led direction and mix-readiness feedback</li>',
-      'data-key="index.svc2_li1">Studios often charge $150–$400+ · Maxcren from $49 fixed</li>',
+      'data-key="index.svc2_li1">Fixed price: Master Only $49, Mix and Master $99</li>',
     ],
   ]);
 
