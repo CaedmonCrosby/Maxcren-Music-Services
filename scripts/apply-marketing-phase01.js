@@ -123,7 +123,7 @@ function replaceAll(text, pairs) {
       "</div>\n</section>\n\n<section class=\"section section-tight\" id=\"how-it-works\">",
       `</div>
   <div id="proof-bar" style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.65rem 1.25rem;justify-content:center;font-size:0.86rem;color:var(--text-soft);">
-    <span><strong style="color:var(--text);">2–4 day</strong> typical single-track turnaround</span>
+    <span><strong data-key="index.proof_turnaround" style="color:var(--text);">2–4 business days</strong> for a single song</span>
     <span>·</span>
     <span><strong style="color:var(--text);">Human</strong> review — not a generic AI chain</span>
     <span>·</span>
