@@ -355,7 +355,7 @@
   "learn_p9": "Le résultat est souvent un son sur-traité, sans vie, qui manque de la chaleur et du caractère du mastering humain.",
   "mm.pro_body": "29 $/mois. Une commande standard d'un seul titre comprend 1 cycle de révision. Pro comprend 3 cycles de révision au lieu d'un.",
   "mm.pro_link": "Paramètres du compte",
-  "mm.pro_title": "Abonnement Pro",
+  "mm.pro_title": "Pro (29 $/mois)",
   "nav.account.default_aria": "Compte",
   "nav.account.login_title": "Se connecter ou créer un compte",
   "nav.account.signed_in_title": "Connecté en tant que {email}",

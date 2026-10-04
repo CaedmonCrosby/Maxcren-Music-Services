@@ -355,7 +355,7 @@
   "learn_p9": "Il risultato è spesso un suono sovraelaborato, privo di vita, che manca del calore e del carattere del mastering umano.",
   "mm.pro_body": "$29/mese. Un ordine standard di un brano include 1 giro di revisione. Pro include 3 giri di revisione invece di 1.",
   "mm.pro_link": "Impostazioni account",
-  "mm.pro_title": "Abbonamento Pro",
+  "mm.pro_title": "Pro ($29/mese)",
   "nav.account.default_aria": "Account",
   "nav.account.login_title": "Accedi o crea un account",
   "nav.account.signed_in_title": "Accesso effettuato come {email}",

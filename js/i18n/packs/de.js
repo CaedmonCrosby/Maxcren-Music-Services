@@ -355,7 +355,7 @@
   "learn_p9": "Das Ergebnis ist oft überverarbeiteter, lebloser Klang, der die Wärme und den Charakter des menschlichen Masterings vermisst.",
   "mm.pro_body": "$29/Monat. Eine Standardbestellung für ein einzelnes Lied enthält 1 Revisionsrunde. Pro enthält 3 Revisionsrunden statt 1.",
   "mm.pro_link": "Kontoeinstellungen",
-  "mm.pro_title": "Pro-Abonnement",
+  "mm.pro_title": "Pro ($29/Monat)",
   "nav.account.default_aria": "Konto",
   "nav.account.login_title": "Anmelden oder Konto erstellen",
   "nav.account.signed_in_title": "Angemeldet als {email}",

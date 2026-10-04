@@ -355,7 +355,7 @@
   "learn_p9": "El resultado es a menudo un sonido sobreprocesado, sin vida, que carece del calor y carácter del mastering humano.",
   "mm.pro_body": "$29/mes. Un pedido estándar de una sola canción incluye 1 ronda de revisión. Pro incluye 3 rondas de revisión en lugar de 1.",
   "mm.pro_link": "Ajustes de la cuenta",
-  "mm.pro_title": "Suscripción Pro",
+  "mm.pro_title": "Pro ($29/mes)",
   "nav.account.default_aria": "Cuenta",
   "nav.account.login_title": "Inicia sesión o crea una cuenta",
   "nav.account.signed_in_title": "Has iniciado sesión como {email}",
