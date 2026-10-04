@@ -15,6 +15,7 @@
   "dash.stat_requests": "Requests",
   "dash.stat_latest": "Last update",
   "dash.stat_review": "Review target",
+  "dash.review_time": "2–4 business days",
   "dash.start_mastering_btn": "New mastering brief",
   "dash.open_copyright_btn": "Copyright filing",
   "dash.active_h2": "Active Work",

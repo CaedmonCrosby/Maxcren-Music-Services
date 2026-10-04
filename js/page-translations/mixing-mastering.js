@@ -32,7 +32,8 @@
   "footer_tos": "Terms of Service",
   "mm.pro_title": "Pro ($29/month)",
   "mm.pro_body": "$29/month. A standard single-song order includes 1 revision round. Pro includes 3 revision rounds instead of 1.",
-  "mm.pro_link": "Account settings"
+  "mm.pro_link": "Account settings",
+  "mm.turnaround": "2–4 business days"
 };
   window.translations = window.translations || {};
   window.translations.en = Object.assign({}, window.translations.en || {}, en);

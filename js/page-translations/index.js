@@ -36,6 +36,7 @@
   "index.hl1": "A person listens to every song",
   "index.hl2": "We’ll say if the mix isn’t ready",
   "index.hl3": "1 revision round standard · 3 with Pro ($29/month)",
+  "index.proof_turnaround": "2–4 business days",
   "index.hl4": "Requests and files live in one dashboard",
   "index.hl5": "Copyright bundle · save 20%",
   "index.kicker_how": "How it works",
