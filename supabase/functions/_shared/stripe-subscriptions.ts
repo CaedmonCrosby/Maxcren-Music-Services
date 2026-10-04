@@ -53,7 +53,7 @@ const FREE_BENEFITS = {
   priority_queue: false,
   dedicated_track_manager: false,
   monthly_strategy_consultation: false,
-  guaranteed_turnaround_label: "2-4 business days",
+  guaranteed_turnaround_label: "2–4 business days",
   revision_policy_label: "Standard revisions",
 };
 
@@ -63,7 +63,7 @@ const STARTER_BENEFITS = {
   priority_queue: false,
   dedicated_track_manager: false,
   monthly_strategy_consultation: false,
-  guaranteed_turnaround_label: "2-4 business days",
+  guaranteed_turnaround_label: "2–4 business days",
   revision_policy_label: "Standard revisions",
 };
 
@@ -73,7 +73,7 @@ const STUDIO_BENEFITS = {
   priority_queue: true,
   dedicated_track_manager: false,
   monthly_strategy_consultation: false,
-  guaranteed_turnaround_label: "2-4 business days",
+  guaranteed_turnaround_label: "2–4 business days",
   revision_policy_label: "2 credits/mo included",
 };
 
@@ -83,7 +83,7 @@ const PRO_BENEFITS = {
   priority_queue: true,
   dedicated_track_manager: true,
   monthly_strategy_consultation: true,
-  guaranteed_turnaround_label: "2-4 business days",
+  guaranteed_turnaround_label: "2–4 business days",
   revision_policy_label: "Unlimited revisions",
 };
 

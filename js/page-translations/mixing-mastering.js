@@ -29,7 +29,8 @@
   "footer_newsletter_helper": "Get the latest updates on our services and music production tips.",
   "footer.subscribe": "Subscribe",
   "footer_support_button": "Support",
-  "footer_tos": "Terms of Service"
+  "footer_tos": "Terms of Service",
+  "mm.turnaround": "2–4 business days"
 };
   window.translations = window.translations || {};
   window.translations.en = Object.assign({}, window.translations.en || {}, en);
