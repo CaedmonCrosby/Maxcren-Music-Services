@@ -8,6 +8,21 @@ import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lo
 let modalEl = null;
 let stylesInjected = false;
 
+function clearStoredReferralCode(code, result) {
+  const used = String(code || "").trim();
+  if (!used) return;
+  const redeemed = result?.referralFailed !== true;
+  if (window.MaxcrenReferral && typeof window.MaxcrenReferral.clearAfterSignup === "function") {
+    window.MaxcrenReferral.clearAfterSignup(used, { redeemed });
+    return;
+  }
+  try {
+    localStorage.removeItem("referralCode");
+  } catch {
+    /* ignore */
+  }
+}
+
 function injectStyles() {
   if (stylesInjected || document.getElementById("auth-gate-modal-styles")) return;
   stylesInjected = true;
@@ -360,12 +375,8 @@ export async function ensureSessionWithModal(options = {}) {
             /* ignore */
           }
           const result = await signUpWithEmail({ email, password, username, referralCode });
+          clearStoredReferralCode(referralCode, result);
           if (result?.session?.user?.id) {
-            try {
-              localStorage.removeItem("referralCode");
-            } catch {
-              /* ignore */
-            }
             finish(result.session);
             return;
           }

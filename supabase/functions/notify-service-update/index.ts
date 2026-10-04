@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveFromEmail, resolvePublicSiteUrl } from "./from-email.ts";
+import { buildReferralAskHtml } from "../_shared/referral-email.ts";
 
 interface NotifyPayload {
   request_id: number;
@@ -205,27 +206,22 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
           <p style="margin:0 0 8px;color:#ffffff;">You will receive your official certificate via mail within 6-8 weeks.</p>
           <p style="margin:0;color:#ffffff;">A digital copy of your filing confirmation is available in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
         </div>
+        ${buildReferralAskHtml(siteUrl)}
       `;
     case "mixing": {
       const downloadUrl = dashboardUrl;
       const reviewUrl = dashboardUrl.replace(/([?&])download=1/, "$1review=1");
-      const referralsUrl = `${siteUrl}/account-settings#referrals`;
       return `
         <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Mixing &amp; Mastering Complete</h3>
           <p style="margin:0 0 8px;color:#ffffff;">Your finished master is ready to download from your dashboard.</p>
-          <p style="margin:0 0 14px;color:#ffffff;">Open Active Requests, find this project, and tap <strong>Download master</strong>.</p>
+          <p style="margin:0 0 14px;color:#ffffff;">Open Active Requests, find this project, and tap <strong>Download master</strong>. When you are done with revisions, approve the final version on your dashboard.</p>
           <a href="${escapeHtml(downloadUrl)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#ffffff;color:#065f46;text-decoration:none;font-weight:800;font-size:0.95rem;">Download your master →</a>
         </div>
         <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:14px 16px;border-radius:14px;margin:12px 0;">
           <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">How did it turn out?</p>
           <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">After you download, leave a short review on your dashboard — about a minute.</p>
           <a href="${escapeHtml(reviewUrl)}" style="display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,0.1);color:#e2e8f0;text-decoration:none;font-size:0.88rem;font-weight:600;">Leave a review →</a>
-        </div>
-        <div style="background:rgba(124,106,255,0.12);border:1px solid rgba(124,106,255,0.28);padding:14px 16px;border-radius:14px;margin:12px 0;">
-          <p style="margin:0 0 6px;color:#e2e8f0;font-weight:600;">Know another artist finishing a release?</p>
-          <p style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;">Share Maxcren with them. You earn credit on their first paid service — only send it to people you would genuinely recommend us to.</p>
-          <a href="${escapeHtml(referralsUrl)}" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#7c6aff;color:#ffffff;text-decoration:none;font-size:0.88rem;font-weight:700;">Get your referral link →</a>
         </div>
       `;
     }

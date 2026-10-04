@@ -2,11 +2,11 @@
 /**
  * send-referral-followup
  *
- * Intentional post-delivery referral ask (not the completion email).
- * Targets completed requests ~2–10 days old so the client has had time to
- * download, listen, and feel ownership of the result.
- *
- * Schedule daily (pg_cron / external cron) or invoke manually with the service role key:
+ * NOT SCHEDULED. Do not add pg_cron, Supabase cron, or any other scheduler.
+ * The referral ask goes out when a mixing/mastering final version is approved
+ * (approve-final-version) and when a copyright request is completed
+ * (notify-service-update). This file stays in the tree and is not invoked
+ * on a delay. An admin can still call it by hand with the service role key:
  *   supabase functions invoke send-referral-followup
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -86,8 +86,8 @@ async function sendReferralEmail(toEmail: string, displayName: string, requestTi
     <div style="background:rgba(124,106,255,0.14);border:1px solid rgba(124,106,255,0.3);padding:16px 18px;border-radius:14px;margin:16px 0;">
       <p style="margin:0 0 8px;color:#e2e8f0;font-weight:700;">Why this matters</p>
       <p style="margin:0;color:#c4b5fd;font-size:0.95rem;line-height:1.55;">
-        A recommendation from someone who has already been through the process is worth more than any ad.
-        You earn credit on their first paid service — only send it to people you would genuinely vouch for.
+        They get 15% off their first order, and you get a 20% credit on it.
+        Only share it with people you'd genuinely recommend us to.
       </p>
     </div>
     <div style="text-align:center;margin:22px 0 10px;">

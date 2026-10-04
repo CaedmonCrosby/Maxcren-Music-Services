@@ -418,6 +418,7 @@ ${bodyHtml}
     </div>
   </footer>
 
+  <script src="/js/referral-capture.js"></script>
   <script src="/js/page-interactions.js"></script>
   <script src="/js/public-language.js"></script>
   <script src="/js/public-nav.js"></script>

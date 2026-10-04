@@ -34,6 +34,11 @@ export const REQUEST_INTERNAL_FIELDS = [
   "Latest revision notes",
   "Revision over allowance",
   "Referral followup sent",
+  "Referral friend discount reserved",
+  "Referral friend discount cents",
+  "Final version approved",
+  "Final version approved at",
+  "Referral ask emailed",
 ];
 
 export function getDescriptionFieldValue(description, label) {

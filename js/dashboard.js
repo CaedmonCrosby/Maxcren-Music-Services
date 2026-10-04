@@ -16,6 +16,7 @@ import {
 } from "./supabase-client.js?v=20260912a";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import {
+  descriptionFieldIsYes,
   getDescriptionFieldValue,
   parseDescriptionFields,
   parseRequestBenefitSnapshot,
@@ -36,6 +37,7 @@ import {
   getDeliverablePaths,
   buildFinishedMasterPanel as buildFinishedMasterPanelShared,
 } from "./dashboard/deliverables.js";
+import { REFERRAL_SHARE_TEXT } from "./referral-copy.js";
 
 const STATUS_ORDER = ["pending_payment", "pending_approval", "active", "rejected", "correction_in_progress", "resubmitted", "uncorrectable", "completed", "cancelled"];
 
@@ -1152,6 +1154,8 @@ function renderRequestList(requests) {
     if (detailGrid) body.appendChild(detailGrid);
     if (benefitPills) body.appendChild(benefitPills);
     if (notesEl) body.appendChild(notesEl);
+    const approvalPanel = buildFinalApprovalControl(request);
+    if (approvalPanel) body.appendChild(approvalPanel);
 
     // Opens a dedicated fix dialog (does not rely on scrolling the page)
     if (request.status === "rejected" || request.status === "uncorrectable") {
@@ -1290,6 +1294,8 @@ function renderServiceTrackerSection(requests) {
       wrapper.appendChild(buildRevisionRequestPanel(request));
     }
     if (request.status === "completed" && request.category === "mixing") {
+      const approvalPanel = buildFinalApprovalControl(request);
+      if (approvalPanel) wrapper.appendChild(approvalPanel);
       wrapper.appendChild(buildDeliveryReviewPanel(request));
     }
 
@@ -1795,6 +1801,7 @@ function renderRequests(requests) {
   renderRequestList(requests);
   renderRequestHistory(requests);
   renderServiceTrackerSection(requests);
+  renderReferralFinalBlock();
 }
 
 function renderNotes() {
@@ -2809,6 +2816,8 @@ function bindEvents() {
       devBanner.style.display = "none";
     });
   }
+
+  bindReferralFinalBlock();
 }
 
 async function init() {
@@ -2919,7 +2928,7 @@ async function init() {
   maybeApplyPresetFromUrl();
   updatePendingPaymentBanner();
   consumeDashboardSuccessFlash();
-  maybeShowReferralPrompt();
+  renderReferralFinalBlock();
 }
 
 /**
@@ -3042,23 +3051,174 @@ function consumeDashboardSuccessFlash() {
   }
 }
 
-function maybeShowReferralPrompt() {
-  const completed = (state.requests || []).some((r) => r.status === "completed");
-  if (!completed) return;
+function referralAskIsDue(requests) {
+  return (requests || []).some((request) => {
+    if (request?.category === "mixing" && descriptionFieldIsYes(request.description, "Final version approved")) {
+      return true;
+    }
+    return request?.category === "copyright" && request?.status === "completed";
+  });
+}
+
+function referralSignupUrl(code) {
+  const url = new URL("/auth", window.location.origin);
+  url.searchParams.set("mode", "signup");
+  if (code) url.searchParams.set("ref", code);
+  return url.toString();
+}
+
+async function ensureReferralSignupUrl(userId) {
+  const { data: existing, error: lookupError } = await supabase
+    .from("referral_codes")
+    .select("code")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (lookupError) return "";
+  if (existing?.code) return referralSignupUrl(existing.code);
+
+  let code = "";
   try {
-    if (sessionStorage.getItem("maxcren:referral-prompted")) return;
-    sessionStorage.setItem("maxcren:referral-prompted", "1");
+    const { data: generated, error: rpcError } = await supabase.rpc("generate_referral_code");
+    if (!rpcError && generated) code = String(generated).trim().toUpperCase();
   } catch {
-    // ignore
+    code = "";
   }
-  const host = document.querySelector(".profile-strip") || document.querySelector(".page-shell");
-  if (!host || document.getElementById("referral-nudge")) return;
-  const nudge = document.createElement("div");
-  nudge.id = "referral-nudge";
-  nudge.style.cssText = "margin:0.75rem 1.25rem 0;padding:0.85rem 1rem;border-radius:12px;border:1px solid rgba(124,106,255,0.3);background:rgba(124,106,255,0.1);color:var(--text);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;";
-  nudge.innerHTML = `<span>Finished a release? Share Maxcren and earn <strong>20% on their first service</strong>.</span>
-    <a href="/account-settings#referrals" style="padding:0.45rem 0.9rem;border-radius:999px;background:#7c6aff;color:#fff;text-decoration:none;font-weight:700;font-size:0.84rem;">Open referral link</a>`;
-  host.parentNode?.insertBefore(nudge, host.nextSibling);
+  if (!code) {
+    const normalized = String(userId || "").replace(/[^a-z0-9]/gi, "").toUpperCase();
+    const prefix = (normalized.slice(0, 4) || "MAXC").padEnd(4, "X");
+    const randomPart = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "X");
+    code = `${prefix}${randomPart}`.slice(0, 8);
+  }
+
+  const { data: inserted, error: insertError } = await supabase
+    .from("referral_codes")
+    .insert({ user_id: userId, code })
+    .select("code")
+    .maybeSingle();
+  if (!insertError && inserted?.code) return referralSignupUrl(inserted.code);
+
+  const { data: retry } = await supabase
+    .from("referral_codes")
+    .select("code")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return retry?.code ? referralSignupUrl(retry.code) : "";
+}
+
+function setReferralFinalFeedback(message, isError) {
+  const el = document.getElementById("referral-final-feedback");
+  if (!el) return;
+  el.hidden = !message;
+  el.textContent = message || "";
+  el.style.color = isError ? "#f87171" : "#6ee7b7";
+}
+
+async function fillReferralFinalLink() {
+  const input = document.getElementById("referral-final-link");
+  if (!input || input.value || !state.currentUser?.id) return;
+  try {
+    input.value = await ensureReferralSignupUrl(state.currentUser.id);
+  } catch {
+    input.value = "";
+  }
+}
+
+function renderReferralFinalBlock() {
+  const block = document.getElementById("referral-final-block");
+  if (!block) return;
+  const due = referralAskIsDue(state.requests);
+  block.hidden = !due;
+  if (!due) return;
+  fillReferralFinalLink();
+}
+
+function buildFinalApprovalControl(request) {
+  if (!request || request.category !== "mixing" || request.status !== "completed") return null;
+  const approved = descriptionFieldIsYes(request.description, "Final version approved");
+  const wrap = document.createElement("div");
+  wrap.className = "final-approval-panel";
+  wrap.style.cssText = "margin-top:0.85rem;padding:0.9rem 1rem;border-radius:14px;border:1px solid rgba(124,106,255,0.28);background:rgba(124,106,255,0.08);display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;justify-content:space-between;";
+
+  const copy = document.createElement("p");
+  copy.style.cssText = "margin:0;font-size:0.86rem;line-height:1.45;color:var(--text);flex:1 1 220px;";
+  copy.textContent = approved
+    ? "Final version approved."
+    : "Done with revisions? Approve this master as the final version.";
+  wrap.appendChild(copy);
+
+  if (!approved) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "request-action-btn";
+    button.textContent = "Approve final version";
+    button.addEventListener("click", () => approveFinalVersion(request, button));
+    wrap.appendChild(button);
+  }
+  return wrap;
+}
+
+async function approveFinalVersion(request, button) {
+  if (!request?.id) return;
+  button.disabled = true;
+  const idle = button.textContent;
+  button.textContent = "Approving…";
+  try {
+    const { data, error } = await supabase.functions.invoke("approve-final-version", {
+      body: { request_id: request.id },
+    });
+    if (error) {
+      let message = error.message || "Could not approve this version.";
+      try {
+        const body = await error.context?.json?.();
+        if (body?.error) message = body.error;
+      } catch {
+        /* keep the invoke error */
+      }
+      throw new Error(message);
+    }
+    if (data && data.ok === false) {
+      throw new Error(data.error || "Could not approve this version.");
+    }
+    await loadRequests();
+  } catch (err) {
+    button.disabled = false;
+    button.textContent = idle;
+    setFeedback(elements.historyFeedback, err?.message || "Could not approve this version.", true);
+  }
+}
+
+function bindReferralFinalBlock() {
+  const copyBtn = document.getElementById("referral-final-copy");
+  const shareBtn = document.getElementById("referral-final-share");
+  copyBtn?.addEventListener("click", async () => {
+    const url = document.getElementById("referral-final-link")?.value || "";
+    if (!url) return;
+    const idle = copyBtn.textContent;
+    try {
+      await navigator.clipboard.writeText(url);
+      copyBtn.textContent = "Copied";
+      setReferralFinalFeedback("Link copied.", false);
+      window.setTimeout(() => {
+        copyBtn.textContent = idle;
+      }, 1600);
+    } catch {
+      setReferralFinalFeedback("Could not copy the link. Select it and copy it manually.", true);
+    }
+  });
+  shareBtn?.addEventListener("click", async () => {
+    const url = document.getElementById("referral-final-link")?.value || "";
+    if (!url) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: REFERRAL_SHARE_TEXT, url });
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+    const tweet = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(REFERRAL_SHARE_TEXT)}`;
+    window.open(tweet, "_blank", "noopener");
+  });
 }
 
 function updatePendingPaymentBanner() {

@@ -25,6 +25,10 @@ import {
   isLegacyServiceRequestsSchemaError,
   upsertDescriptionFields,
 } from "../_shared/service-payment-drafts.ts";
+import {
+  priceReferralFriendDiscount,
+  REFERRAL_FRIEND_DISCOUNT_PERCENT,
+} from "../_shared/referral-friend-discount.ts";
 
 interface SessionPayload {
   request_id: number;
@@ -425,6 +429,12 @@ async function reserveReferralCredits(userId: string, requestedAmountCents: numb
   }
 }
 
+function listedDiscountCents(sessionData: Record<string, unknown>, extraCents: number) {
+  return Number(sessionData.subscriber_discount_amount_cents || 0)
+    + Number(sessionData.referral_friend_discount_cents || 0)
+    + Number(extraCents || 0);
+}
+
 async function applyReservedReferralCredits(
   requestRow: Record<string, unknown>,
   userId: string,
@@ -449,15 +459,14 @@ async function applyReservedReferralCredits(
       ),
       [amountBeforeCreditsCents, Number(sessionData.base_amount_cents || 0)],
     );
-    sessionData.discount_amount_cents =
-      Number(sessionData.subscriber_discount_amount_cents || 0) + storedAppliedCreditsCents;
+    sessionData.discount_amount_cents = listedDiscountCents(sessionData, storedAppliedCreditsCents);
     return;
   }
 
   if (maxApplicableCreditsCents <= 0) {
     sessionData.referral_credit_applied_cents = 0;
     sessionData.amount_cents = amountBeforeCreditsCents;
-    sessionData.discount_amount_cents = Number(sessionData.subscriber_discount_amount_cents || 0);
+    sessionData.discount_amount_cents = listedDiscountCents(sessionData, 0);
     return;
   }
 
@@ -467,8 +476,7 @@ async function applyReservedReferralCredits(
     amountBeforeCreditsCents - reservedCreditsCents,
     MIN_STRIPE_PAYMENT_AMOUNT_CENTS,
   );
-  sessionData.discount_amount_cents =
-    Number(sessionData.subscriber_discount_amount_cents || 0) + reservedCreditsCents;
+  sessionData.discount_amount_cents = listedDiscountCents(sessionData, reservedCreditsCents);
 
   if (reservedCreditsCents > 0) {
     requestRow.description = upsertDescriptionFields(requestRow.description, {
@@ -525,10 +533,19 @@ async function resolveSessionData(
     // Separate Stems Return: $9 per uploaded stem file (from description + attachments)
     const stemsReturnAddonCents = getMixingStemsReturnAddonCents(requestRow);
     const baseAmountCents = planAmountCents + stemsReturnAddonCents;
-    const discountedAmountCents = subscription.active
+    const afterSubscriberCents = subscription.active
       ? applyPercentageDiscount(baseAmountCents, discountPercent)
       : baseAmountCents;
-    const subscriberDiscountAmountCents = Math.max(baseAmountCents - discountedAmountCents, 0);
+    const friendPrice = await priceReferralFriendDiscount(
+      admin,
+      requestRow,
+      userId,
+      afterSubscriberCents,
+      MIN_STRIPE_PAYMENT_AMOUNT_CENTS,
+    );
+    const discountedAmountCents = friendPrice.amountCents;
+    const friendDiscountCents = friendPrice.discountCents;
+    const subscriberDiscountAmountCents = Math.max(baseAmountCents - afterSubscriberCents, 0);
     const storedReferralCreditAppliedCents = Math.min(
       getStoredReferralCreditAppliedCents(requestRow),
       getMaxApplicableReferralCreditCents(discountedAmountCents),
@@ -541,7 +558,7 @@ async function resolveSessionData(
       ),
       // Accept plan-only drafts as well as full base/discounted so legacy rows
       // with stems-return metadata still charge the recomputed total.
-      [planAmountCents, baseAmountCents, discountedAmountCents],
+      [planAmountCents, baseAmountCents, afterSubscriberCents, discountedAmountCents],
     );
 
     return {
@@ -552,8 +569,10 @@ async function resolveSessionData(
       amount_before_referral_credits_cents: discountedAmountCents,
       amount_cents: amountCents,
       subscriber_discount_amount_cents: subscriberDiscountAmountCents,
+      referral_friend_discount_cents: friendDiscountCents,
+      referral_friend_discount_percent: friendDiscountCents > 0 ? REFERRAL_FRIEND_DISCOUNT_PERCENT : 0,
       referral_credit_applied_cents: storedReferralCreditAppliedCents,
-      discount_amount_cents: subscriberDiscountAmountCents + storedReferralCreditAppliedCents,
+      discount_amount_cents: subscriberDiscountAmountCents + friendDiscountCents + storedReferralCreditAppliedCents,
       stems_return_addon_cents: stemsReturnAddonCents,
       currency,
       bundle_requested: bundleRequested,
@@ -589,10 +608,19 @@ async function resolveSessionData(
     const baseAmountCents = bundleState.bundle_applied
       ? Math.round(listAmountCents * (1 - BUNDLE_DISCOUNT_RATE))
       : listAmountCents;
-    const discountedAmountCents = subscription.active
+    const afterSubscriberCents = subscription.active
       ? applyPercentageDiscount(baseAmountCents, discountPercent)
       : baseAmountCents;
-    const subscriberDiscountAmountCents = Math.max(baseAmountCents - discountedAmountCents, 0);
+    const friendPrice = await priceReferralFriendDiscount(
+      admin,
+      requestRow,
+      userId,
+      afterSubscriberCents,
+      MIN_STRIPE_PAYMENT_AMOUNT_CENTS,
+    );
+    const discountedAmountCents = friendPrice.amountCents;
+    const friendDiscountCents = friendPrice.discountCents;
+    const subscriberDiscountAmountCents = Math.max(baseAmountCents - afterSubscriberCents, 0);
     const storedReferralCreditAppliedCents = Math.min(
       getStoredReferralCreditAppliedCents(requestRow),
       getMaxApplicableReferralCreditCents(discountedAmountCents),
@@ -603,7 +631,7 @@ async function resolveSessionData(
         discountedAmountCents - storedReferralCreditAppliedCents,
         MIN_STRIPE_PAYMENT_AMOUNT_CENTS,
       ),
-      [listAmountCents, baseAmountCents, discountedAmountCents],
+      [listAmountCents, baseAmountCents, afterSubscriberCents, discountedAmountCents],
     );
 
     return {
@@ -614,8 +642,10 @@ async function resolveSessionData(
       amount_before_referral_credits_cents: discountedAmountCents,
       amount_cents: amountCents,
       subscriber_discount_amount_cents: subscriberDiscountAmountCents,
+      referral_friend_discount_cents: friendDiscountCents,
+      referral_friend_discount_percent: friendDiscountCents > 0 ? REFERRAL_FRIEND_DISCOUNT_PERCENT : 0,
       referral_credit_applied_cents: storedReferralCreditAppliedCents,
-      discount_amount_cents: subscriberDiscountAmountCents + storedReferralCreditAppliedCents,
+      discount_amount_cents: subscriberDiscountAmountCents + friendDiscountCents + storedReferralCreditAppliedCents,
       currency,
       bundle_requested: bundleState.bundle_requested,
       bundle_applied: bundleState.bundle_applied,
@@ -648,13 +678,14 @@ function getStoredCheckoutSessionId(requestRow: Record<string, unknown>) {
 
 async function tryReuseExistingSession(
   requestRow: Record<string, unknown>,
+  expectedAmountCents: number,
 ): Promise<Stripe.Checkout.Session | null> {
   const storedId = getStoredCheckoutSessionId(requestRow);
   if (!storedId) return null;
 
   try {
     const session = await stripe.checkout.sessions.retrieve(storedId);
-    if (session.status === "open") {
+    if (session.status === "open" && Number(session.amount_total || 0) === Number(expectedAmountCents || 0)) {
       return session;
     }
     return null;
@@ -778,7 +809,7 @@ Deno.serve(async (request: Request) => {
     }
 
     // Reuse an existing open Stripe Checkout Session if possible
-    const existingSession = await tryReuseExistingSession(requestRow);
+    const existingSession = await tryReuseExistingSession(requestRow, sessionData.amount_cents);
     if (existingSession) {
       return jsonResponse({
         ok: true,
@@ -810,6 +841,9 @@ Deno.serve(async (request: Request) => {
         parts.push(
           `${sessionData.subscription_plan_name || "Subscriber"} discount applied`,
         );
+      }
+      if (sessionData.referral_friend_discount_cents > 0) {
+        parts.push("15% off your first order");
       }
       if (sessionData.referral_credit_applied_cents > 0) {
         parts.push("Referral credits applied");
@@ -896,12 +930,15 @@ Deno.serve(async (request: Request) => {
         }
       : {};
 
+    const friendDiscountCents = Number(sessionData.referral_friend_discount_cents || 0);
     const nextDescription = upsertDescriptionFields(requestRow.description, {
       "Checkout session id": checkoutSession.id,
       "Draft payment amount cents": sessionData.amount_cents,
       "Draft payment currency": sessionData.currency,
       "Draft payment expires at": expiresAt,
       "Referral credit applied cents": sessionData.referral_credit_applied_cents || "",
+      "Referral friend discount reserved": friendDiscountCents > 0 ? "Yes" : "",
+      "Referral friend discount cents": friendDiscountCents > 0 ? String(friendDiscountCents) : "",
       ...benefitFields,
     });
 

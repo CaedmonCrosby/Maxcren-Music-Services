@@ -202,9 +202,11 @@ function applyCheckoutCopy(checkout) {
   const amountCents = Number(checkout.amount_cents || 0);
   const subscriberDiscountAmountCents = Number(checkout.subscriber_discount_amount_cents || 0);
   const referralCreditAppliedCents = Number(checkout.referral_credit_applied_cents || 0);
+  const friendDiscountCents = Number(checkout.referral_friend_discount_cents || 0);
   const hasSubscriberDiscount =
     subscriberDiscountAmountCents > 0 && baseAmountCents > amountBeforeCreditsCents;
   const hasReferralCredits = referralCreditAppliedCents > 0;
+  const hasFriendDiscount = friendDiscountCents > 0;
   const checkoutLabel = getAudioCheckoutLabel(checkout);
   const requestNoun = getAudioRequestNoun(checkout);
 
@@ -241,6 +243,13 @@ function applyCheckoutCopy(checkout) {
         ".",
       );
     }
+    if (hasFriendDiscount) {
+      discountNotes.push(
+        "Referral discount on your first order: saved " +
+        formatAmount(friendDiscountCents, checkout.currency) +
+        " (15% off, without charging under $0.50).",
+      );
+    }
     if (hasReferralCredits) {
       discountNotes.push(
         "Referral credits applied: saved " +
@@ -267,6 +276,8 @@ function applyCheckoutCopy(checkout) {
       ? "Leaving this page keeps the draft alive until it expires. When payment succeeds, the saved bundle choice will carry you into the next discounted copyright step automatically."
       : hasReferralCredits
         ? "Referral credits are already applied here. Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft, refunds the reserved referral credits, and removes uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires."
+        : hasFriendDiscount
+        ? "Your 15% first-order referral discount is already applied here. Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires."
         : hasSubscriberDiscount
           ? "Your active subscription discount is already applied here. Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires."
           : "Leaving this page does not cancel the request. Explicit cancel deletes the unpaid draft and uploaded files immediately. Otherwise, you can resume payment from your dashboard until the hold expires.";
@@ -277,6 +288,8 @@ function applyCheckoutCopy(checkout) {
       ? "You will be taken to Stripe's secure checkout page. Your subscriber discount and referral credits are already reflected in the amount shown."
       : hasReferralCredits
         ? "You will be taken to Stripe's secure checkout page. Your referral credits are already applied, so the amount shown is the remaining balance."
+        : hasFriendDiscount
+        ? "You will be taken to Stripe's secure checkout page. Your 15% first-order referral discount is already applied to the amount shown."
         : hasSubscriberDiscount
           ? "You will be taken to Stripe's secure checkout page. Your subscriber discount is already applied to the amount shown."
           : "You will be taken to Stripe's secure checkout page to complete payment. Your draft is saved and you can return to it from your dashboard at any time.";

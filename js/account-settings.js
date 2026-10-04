@@ -26,6 +26,7 @@ import { createPasskeyCredential, getPasskeyAssertion, isPasskeyUserCancel, pass
 import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";
 import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lock.js";
+import { REFERRAL_SHARE_TEXT } from "./referral-copy.js";
 
 function esc(value) {
   return String(value ?? '')
@@ -2535,7 +2536,7 @@ async function init() {
 
   shareTwitterBtn?.addEventListener("click", () => {
     const url = encodeURIComponent(referralLink?.value || '');
-    const text = encodeURIComponent("Join me on Maxcren Music Services. Use my referral link to get started, and I can earn referral credits when you book your first service.");
+    const text = encodeURIComponent(REFERRAL_SHARE_TEXT);
     window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
   });
 

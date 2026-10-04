@@ -76,7 +76,12 @@
   "dash.open_account_btn": "Open account center",
   "dash.manage_comms_btn": "Communications",
   "dash.appearance_btn": "Appearance",
-  "dash.subscription_btn": "Subscription"
+  "dash.subscription_btn": "Subscription",
+  "dash.referral_final_copy": "Copy link",
+  "dash.referral_final_h2": "Share your link",
+  "dash.referral_final_link_label": "Referral link",
+  "dash.referral_final_p": "Know another artist finishing a release? Send them your link. They get 15% off their first order, and you get a 20% credit on it. Only share it with people you'd genuinely recommend us to.",
+  "dash.referral_final_share": "Share"
 };
   window.translations = window.translations || {};
   window.translations.en = Object.assign({}, window.translations.en || {}, en);

@@ -41,7 +41,11 @@ const packs = {
   },
   "notify-service-update": {
     verify_jwt: true,
-    files: load(["notify-service-update/index.ts", sharedFrom]),
+    files: load([
+      "notify-service-update/index.ts",
+      "notify-service-update/from-email.ts",
+      "_shared/referral-email.ts",
+    ]),
   },
   "send-mix-guide": {
     verify_jwt: true,
@@ -61,6 +65,7 @@ const packs = {
       "create-checkout-session/index.ts",
       sharedDrafts,
       sharedStripe,
+      "_shared/referral-friend-discount.ts",
     ]),
   },
   "get-service-payment-session": {
@@ -69,6 +74,16 @@ const packs = {
       "get-service-payment-session/index.ts",
       sharedDrafts,
       sharedStripe,
+      "_shared/referral-friend-discount.ts",
+    ]),
+  },
+  "approve-final-version": {
+    verify_jwt: true,
+    files: load([
+      "approve-final-version/index.ts",
+      sharedFrom,
+      sharedDrafts,
+      "_shared/referral-email.ts",
     ]),
   },
   "create-mixing-checkout": {

@@ -991,6 +991,21 @@ async function handleForgotPassword() {
   }
 }
 
+function clearStoredReferralCode(code, result) {
+  const used = String(code || "").trim();
+  if (!used) return;
+  const redeemed = result?.referralFailed !== true;
+  if (window.MaxcrenReferral && typeof window.MaxcrenReferral.clearAfterSignup === "function") {
+    window.MaxcrenReferral.clearAfterSignup(used, { redeemed });
+    return;
+  }
+  try {
+    localStorage.removeItem("referralCode");
+  } catch {
+    /* ignore */
+  }
+}
+
 async function handleSignup(event) {
   event.preventDefault();
   setMessage(signupError, "");
@@ -1026,12 +1041,7 @@ async function handleSignup(event) {
     setFormBusy(signupSubmitBtn, true);
     autoRedirectSuppressed = false;
     const result = await signUpWithEmail({ email, password, username, referralCode });
-
-    try {
-      localStorage.removeItem("referralCode");
-    } catch {
-      // Ignore localStorage cleanup failures.
-    }
+    clearStoredReferralCode(referralCode, result);
 
     if (result.session) {
       if (result.referralFailed) {
