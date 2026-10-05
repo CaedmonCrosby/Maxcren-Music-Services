@@ -38,7 +38,7 @@ Static marketing site and customer portal for Maxcren Music Services.
 
 ## Project layout
 
-- `index.html`, `about.html`, `copyright.html`, `mixing-mastering.html`, `FAQ.html`, `jobs.html`, and policy pages are the public site.
+- `index.html`, `about.html`, `copyright.html`, `mixing-mastering.html`, `faq.html`, `jobs.html`, and policy pages are the public site.
 - `auth.html`, `dashboard.html`, `admin.html`, and `account-settings.html` are authenticated or system pages.
 - `js/` contains the browser-side logic for auth, dashboard actions, navigation state, and form handling.
 - `functions/` contains Cloudflare Pages Functions (`_middleware.js` auth UX guard, `/api/delete-user`).
