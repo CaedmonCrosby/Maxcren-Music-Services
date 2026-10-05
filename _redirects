@@ -5,13 +5,20 @@
 /home https://maxcren.com/ 301
 /index https://maxcren.com/ 301
 /index.html https://maxcren.com/ 301
-/faq https://maxcren.com/FAQ 301
+# FAQ: /faq is the only public URL. Other casings 301 to it.
+# The file stays FAQ.html because Windows git cannot rename it by case.
+# /faq is a rewrite (200), so the browser address stays lowercase.
+# Middleware also 301s any other casing (/Faq, /FaQ, etc.).
+/faq /FAQ.html 200
+/FAQ https://maxcren.com/faq 301
+/Faq https://maxcren.com/faq 301
+/faq.html https://maxcren.com/faq 301
+/FAQ.html https://maxcren.com/faq 301
 /free-preview.html https://maxcren.com/free-preview 301
 /about.html https://maxcren.com/about 301
 /copyright.html https://maxcren.com/copyright 301
 /mixing-mastering.html https://maxcren.com/mixing-mastering 301
 /free-mastering-sample.html https://maxcren.com/free-mastering-sample 301
-/FAQ.html https://maxcren.com/FAQ 301
 /jobs.html https://maxcren.com/jobs 301
 /job-details.html https://maxcren.com/job-details 301
 /careers https://maxcren.com/jobs 301

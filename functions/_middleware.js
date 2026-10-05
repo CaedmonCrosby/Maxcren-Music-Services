@@ -102,6 +102,29 @@ async function serveBareArticlesIndex(context) {
   });
 }
 
+
+function faqCaseRedirect(request) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/faq" && url.pathname === "/faq") return null;
+  if (!/^\/faq(?:\.html)?$/i.test(path)) return null;
+
+  const dest = new URL("https://maxcren.com/faq");
+  dest.search = url.search;
+  return Response.redirect(dest.toString(), 301);
+}
+
+function serveLowercaseFaq(context) {
+  const url = new URL(context.request.url);
+  if (url.pathname !== "/faq") return null;
+  const assets = context.env?.ASSETS;
+  if (!assets?.fetch) return null;
+
+  const dest = new URL("/FAQ.html", url.origin);
+  dest.search = url.search;
+  return assets.fetch(new Request(dest.toString(), context.request));
+}
+
 async function withCsp(response, nonce) {
   if (!response) return response;
   const headers = new Headers(response.headers);
@@ -131,14 +154,21 @@ export async function onRequest(context) {
     const wwwRedirect = apexRedirectIfWww(request);
     if (wwwRedirect) return wwwRedirect;
 
+    const faqRedirect = faqCaseRedirect(request);
+    if (faqRedirect) return faqRedirect;
+
     const articlesSlashRedirect = redirectArticlesTrailingSlash(request);
     if (articlesSlashRedirect) return articlesSlashRedirect;
 
     const articlesPage = await serveBareArticlesIndex(context);
+    const faqPage = serveLowercaseFaq(context);
     const nonce = generateNonce();
 
     if (articlesPage) {
       return withCsp(articlesPage, nonce);
+    }
+    if (faqPage) {
+      return withCsp(await faqPage, nonce);
     }
 
     const url = new URL(request.url);

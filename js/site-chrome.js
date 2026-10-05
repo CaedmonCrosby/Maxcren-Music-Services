@@ -72,7 +72,7 @@
         <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
           <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" class="footer-link translate" data-key="footer_support_button">Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
-          <li><a href="/FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+          <li><a href="/faq" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
         </ul>
       </div>
       <div>
