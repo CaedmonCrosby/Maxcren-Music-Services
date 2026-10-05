@@ -202,7 +202,7 @@ function buildCompletionContent(category: string, dashboardUrl: string) {
         <div style="background:#10b981;padding:15px;border-radius:16px;margin:15px 0;">
           <h3 style="margin:0 0 10px;color:#ffffff;">Copyright Registration Complete</h3>
           <p style="margin:0 0 8px;color:#ffffff;">Your copyright application has been successfully filed with the U.S. Copyright Office.</p>
-          <p style="margin:0 0 8px;color:#ffffff;">You will receive your official certificate via mail within 6-8 weeks.</p>
+          <p style="margin:0 0 8px;color:#ffffff;">The Copyright Office mails the certificate once processing is complete (<a href="https://www.copyright.gov/help/faq/faq-what.html#certificate" style="color:#ffffff;text-decoration:underline;">Copyright Office FAQ</a>).</p>
           <p style="margin:0;color:#ffffff;">A digital copy of your filing confirmation is available in your <a href="${escapeHtml(dashboardUrl)}" style="color:#ffffff;text-decoration:underline;">dashboard</a>.</p>
         </div>
       `;

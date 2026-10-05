@@ -1,6 +1,8 @@
 ---
 title: "How to Prepare Your Mix for Mastering — What to Check Before You Export"
+seo_title: "How to Prepare Your Mix for Mastering | Maxcren"
 date: 2026-06-15
+updated: 2026-10-03
 tag: Mastering
 read_time: 7 min read
 description: "Before you send your mix to mastering, there are a few things that will either protect the quality of the master or quietly limit what's possible. Here's exactly what to do — and what not to do."

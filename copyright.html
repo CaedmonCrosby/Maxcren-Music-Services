@@ -443,13 +443,7 @@
     .why-section { background:#0a0a0a; padding:80px 5%; border-top:1px solid #222; border-bottom:1px solid #222; }
     .why-content { max-width:900px; margin:0 auto 3rem; text-align:center; }
     .why-content p { font-size:1.1rem; color:var(--text-soft); line-height:1.7; margin-bottom:1rem; }
-    .testimonials { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; max-width:1200px; margin:3rem auto 2rem; }
-    .testimonial-card { background:#161616; padding:2rem; border-radius:12px; border-left:3px solid var(--accent-green); }
-    .testimonial-card .stars { color:var(--accent-green); margin-bottom:0.8rem; font-size:1.1rem; }
-    .testimonial-card p { font-style:italic; color:var(--text-soft); margin-bottom:1rem; line-height:1.6; }
-    .testimonial-card .author { font-weight:600; color:white; font-size:0.9rem; }
-    .testimonial-card .author span { font-weight:400; color:var(--text-soft); font-size:0.85rem; }
-    .trust-line { text-align:center; color:var(--text-soft); font-size:0.95rem; margin-top:2rem; }
+    .benefit-card a { color:var(--accent-green); text-decoration:underline; }
 
     .faq-section { padding:80px 5%; max-width:900px; margin:0 auto; }
     .faq-item { background:#161616; border:1px solid #222; border-radius:12px; margin-bottom:1rem; overflow:hidden; transition:var(--transition); }
@@ -1051,7 +1045,6 @@
     .pricing-card .plan-description,
     .pricing-card ul,
     .pricing-note,
-    .testimonial-card p,
     .faq-answer,
     .bundle-note,
     .disclaimer-block p,
@@ -1112,7 +1105,6 @@
     .eligibility-card,
     .eligibility-result,
     .pricing-card,
-    .testimonial-card,
     .faq-item,
     .form-container,
     .intake-panel,
@@ -1304,10 +1296,6 @@
       border-color: rgba(0, 255, 157, 0.38);
     }
 
-    .testimonial-card {
-      border-left-color: var(--accent-green);
-    }
-
     .selected-plan-banner {
       background: linear-gradient(135deg, rgba(255, 45, 85, 0.12), rgba(0, 255, 157, 0.08));
       border-color: rgba(255,255,255,0.08);
@@ -1495,7 +1483,7 @@
       <div class="benefit-card">
         <i class="fas fa-unlock-alt"></i>
         <h3>Registration benefits</h3>
-        <p>Public record, and eligibility to sue for statutory damages (up to $150,000 per infringement) if you register in time.</p>
+        <p>Public record, and eligibility to sue for statutory damages if you register in time (up to $150,000 per work for willful infringement, <a href="https://www.copyright.gov/title17/92chap5.html#504">17 U.S.C. §504(c)(2)</a>).</p>
       </div>
       <div class="benefit-card">
         <i class="fas fa-compact-disc"></i>
@@ -1785,24 +1773,6 @@
       <h2 class="section-title">Why book this</h2>
       <p>We prepare the eCO application and file it with the U.S. Copyright Office. You still own the work. We are not a law firm.</p>
     </div>
-    <div class="testimonials">
-      <div class="testimonial-card">
-        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-        <p>"Made the whole process painless. I had my filing done in less than 48 hours and felt confident the entire way."</p>
-        <div class="author">Alex M. <span>Independent artist</span></div>
-      </div>
-      <div class="testimonial-card">
-        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-        <p>"Clear about what to upload. No legal lecture. They just filed it."</p>
-        <div class="author">Jordan T. <span>Independent artist</span></div>
-      </div>
-      <div class="testimonial-card">
-        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-        <p>"Saved me hours of eCO forms. They told me when something needed a second look."</p>
-        <div class="author">Sam R. <span>Independent artist</span></div>
-      </div>
-    </div>
-    <p class="trust-line">Independent artists in the U.S. using this for song and recording filings.</p>
   </section>
 
   <!-- FAQ Section -->
