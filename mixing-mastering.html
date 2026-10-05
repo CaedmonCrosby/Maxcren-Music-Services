@@ -1953,7 +1953,7 @@
         <aside class="hero-card">
           <span class="hero-card-kicker">Prices</span>
           <h2>Pick Master Only or Mix and Master.</h2>
-          <p>Master Only if the mix is done. Mix and Master if it still needs work. Copyright filing is optional and 20% off when you bundle.</p>
+          <p>Master Only if the mix is done. Mix and Master if it still needs work. Copyright filing is optional and 20% off when you bundle. <a href="/articles/mixing-vs-mastering">Mixing vs mastering explained</a>.</p>
           <div class="price-stack">
             <div class="price-row">
               <div>
@@ -2180,7 +2180,7 @@
 
     <section class="section-wrapper" id="packages">
       <h2 class="section-title">Packages</h2>
-      <p class="section-copy">Fixed prices for singles. Quotes for larger projects.</p>
+      <p class="section-copy">Fixed prices for singles. Quotes for larger projects. <a href="/articles/how-much-does-mastering-cost">How much does mastering cost?</a></p>
       <div class="packages-grid">
         <article class="package-card" data-plan-card="master-only">
           <h3>Master Only</h3>
@@ -2346,7 +2346,7 @@
       <div class="faq-grid">
         <article class="faq-card">
           <h3>How do I know if I need mastering or mix and master?</h3>
-          <p>If the balance already feels finished and you mainly need translation, loudness, and polish, choose Master Only. If vocals, low end, width, or energy still fight the record, choose Mix and Master. If you are unsure, contact support before checkout.</p>
+          <p>If the balance already feels finished and you mainly need translation, loudness, and polish, choose Master Only. If vocals, low end, width, or energy still fight the record, choose Mix and Master. If you are unsure, contact support before checkout. <a href="/articles/mixing-vs-mastering">Read the full mixing vs mastering guide</a>.</p>
         </article>
         <article class="faq-card">
           <h3>What if I am not sure my files are ready?</h3>
@@ -2369,7 +2369,7 @@
       <h2 style="font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:#fff;margin-bottom:0.65rem;letter-spacing:-0.5px;">Not ready to book? Hear 30 seconds mastered first.</h2>
       <p style="font-size:0.95rem;color:#c4c4c4;margin-bottom:1.75rem;line-height:1.6;">Upload a track. We master 30 seconds and email it back. No card. This is a teaser, not a free full master. The full master is $49.</p>
 
-      <form id="mm-preview-form" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.75rem;text-align:left;" onsubmit="return false;">
+      <form id="mm-preview-form" data-free-preview-form data-booking-href="#submission-form" data-source-page="/mixing-mastering#free-preview-form" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.75rem;text-align:left;" onsubmit="return false;">
         <div style="margin-bottom:0.9rem;">
           <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;" for="mm-email">Your email *</label>
           <input type="email" id="mm-email" name="email" required autocomplete="email" placeholder="you@example.com" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#e8edf2;font-size:0.92rem;outline:none;box-sizing:border-box;">
@@ -2378,136 +2378,34 @@
           <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;" for="mm-name">Name or artist name *</label>
           <input type="text" id="mm-name" name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Artist or stage name" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#e8edf2;font-size:0.92rem;outline:none;box-sizing:border-box;">
         </div>
-        <div style="margin-bottom:1.3rem;">
+        <div style="margin-bottom:0.9rem;">
           <label style="display:block;font-size:0.82rem;color:#c4c4c4;font-weight:600;margin-bottom:5px;" for="mm-track">Upload your track * <span style="font-weight:400;color:#a5a5a5;">(WAV or MP3, up to 150 MB)</span></label>
           <input type="file" id="mm-track" name="track" required accept=".wav,.mp3,.aiff,.aif,.flac" style="width:100%;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:#161616;color:#c4c4c4;font-size:0.88rem;box-sizing:border-box;">
         </div>
+        <div style="margin-bottom:1.3rem;">
+          <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.82rem;color:#c4c4c4;line-height:1.45;cursor:pointer;">
+            <input type="checkbox" id="mm-demo-consent" name="demo_consent" value="1" style="margin-top:0.2rem;flex:0 0 auto;">
+            <span>Maxcren may use a short before/after clip of this track as a demo.</span>
+          </label>
+        </div>
         <button type="submit" id="mm-submit" style="width:100%;padding:0.9rem;background:linear-gradient(90deg,#ff2d55,#ff5577);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 8px 24px rgba(255,45,85,0.25);">Get my 30s master preview — $0.00</button>
-        <div id="mm-progress" hidden style="display:none;margin-top:1.1rem;align-items:center;gap:0.9rem;">
-          <div id="mm-progress-ring" aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:conic-gradient(#00ff9d 0deg, rgba(255,255,255,0.08) 0deg);display:grid;place-items:center;flex:0 0 52px;">
-            <span style="width:40px;height:40px;border-radius:50%;background:#121212;display:grid;place-items:center;font-size:0.72rem;font-weight:700;color:#e8edf2;" id="mm-progress-pct">0%</span>
+        <div id="mm-progress" data-preview-progress hidden style="display:none;margin-top:1.1rem;align-items:center;gap:0.9rem;">
+          <div id="mm-progress-ring" data-preview-ring aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:conic-gradient(#00ff9d 0deg,rgba(255,255,255,0.08) 0deg);display:grid;place-items:center;flex:0 0 52px;">
+            <span style="width:40px;height:40px;border-radius:50%;background:#121212;display:grid;place-items:center;font-size:0.72rem;font-weight:700;color:#e8edf2;" id="mm-progress-pct" data-preview-pct>0%</span>
           </div>
           <div style="min-width:0;">
-            <p id="mm-progress-label" style="margin:0;font-size:0.88rem;color:#e8edf2;font-weight:600;">Uploading</p>
-            <p id="mm-progress-file" style="margin:0.2rem 0 0;font-size:0.75rem;color:#a5a5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></p>
+            <p id="mm-progress-label" data-preview-label style="margin:0;font-size:0.88rem;color:#e8edf2;font-weight:600;">Uploading</p>
+            <p id="mm-progress-file" data-preview-file style="margin:0.2rem 0 0;font-size:0.75rem;color:#a5a5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></p>
           </div>
         </div>
-        <p id="mm-msg" style="display:none;margin-top:0.85rem;text-align:center;font-size:0.88rem;"></p>
-        <p style="margin-top:0.7rem;font-size:0.75rem;color:#a5a5a5;text-align:center;">Delivered to your inbox within 1–2 business days. Or scroll down to book the full service.</p>
+        <p id="mm-msg" data-preview-msg style="display:none;margin-top:0.85rem;text-align:center;font-size:0.88rem;"></p>
+        <p style="margin-top:0.7rem;font-size:0.75rem;color:#a5a5a5;text-align:center;">Delivered to your inbox within 1–2 business days. One free preview per artist, for artists who haven't booked with Maxcren yet. Or scroll down to book the full service.</p>
       </form>
     </div>
   </section>
 
-  <script data-cfasync="false">
-  (function() {
-    var form = document.getElementById('mm-preview-form');
-    if (!form) return;
-    form.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      var email = (document.getElementById('mm-email').value || '').trim();
-      var name = (document.getElementById('mm-name').value || '').trim().replace(/\s+/g, ' ');
-      var file = document.getElementById('mm-track').files[0];
-      var btn = document.getElementById('mm-submit');
-      var msg = document.getElementById('mm-msg');
-      if (!email || !email.includes('@')) {
-        msg.style.color = '#f87171'; msg.style.display = 'block';
-        msg.textContent = 'Enter a valid email address.';
-        return;
-      }
-      if (!name || name.length < 2) {
-        msg.style.color = '#f87171'; msg.style.display = 'block';
-        msg.textContent = 'Enter your name or artist name (at least 2 characters).';
-        document.getElementById('mm-name').focus();
-        return;
-      }
-      if (!file) {
-        msg.style.color = '#f87171'; msg.style.display = 'block';
-        msg.textContent = 'Choose a track file to upload.';
-        return;
-      }
-      btn.disabled = true; btn.textContent = 'Uploading…';
-      msg.style.display = 'none';
-      var progress = document.getElementById('mm-progress');
-      var ring = document.getElementById('mm-progress-ring');
-      var pctEl = document.getElementById('mm-progress-pct');
-      var labelEl = document.getElementById('mm-progress-label');
-      var fileEl = document.getElementById('mm-progress-file');
-      function setProgress(pct, label) {
-        var n = Math.max(0, Math.min(100, Math.round(pct)));
-        if (progress) { progress.hidden = false; progress.style.display = 'flex'; }
-        if (ring) ring.style.background = 'conic-gradient(#00ff9d ' + (n * 3.6) + 'deg, rgba(255,255,255,0.08) 0deg)';
-        if (pctEl) pctEl.textContent = n + '%';
-        if (labelEl) labelEl.textContent = label || 'Uploading';
-        if (fileEl) fileEl.textContent = file.name || '';
-      }
-      setProgress(1, 'Starting upload');
-      try {
-        var sbUrl = (window.__SUPABASE_CONFIG__?.url || window.SUPABASE_URL || '').replace(/\/$/, '');
-        var anonKey = window.__SUPABASE_CONFIG__?.anonKey || window.SUPABASE_ANON_KEY || '';
-        var signRes = await fetch(sbUrl + '/functions/v1/submit-preview-request', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: 'Bearer ' + anonKey },
-          body: JSON.stringify({ action: 'signed-upload', filename: file.name }),
-        });
-        var signData = await signRes.json().catch(function(){ return { ok: false, error: 'Upload could not start.' }; });
-        if (!signData.ok || !signData.signedUrl || !signData.path) {
-          throw new Error(signData.error || 'Upload could not start.');
-        }
-        var trackPath = signData.path;
-        await new Promise(function(resolve, reject) {
-          var xhr = new XMLHttpRequest();
-          xhr.open('PUT', signData.signedUrl);
-          xhr.setRequestHeader('x-upsert', 'false');
-          if (signData.token) xhr.setRequestHeader('Authorization', 'Bearer ' + signData.token);
-          xhr.upload.onprogress = function(ev) {
-            if (ev.lengthComputable) setProgress((ev.loaded / ev.total) * 90, 'Uploading your track');
-          };
-          xhr.onload = function() {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              resolve();
-              return;
-            }
-            var ud = {};
-            try { ud = JSON.parse(xhr.responseText || '{}'); } catch (ignore) {}
-            var detail = ud.error || ud.message || ud.statusCode || ('HTTP ' + xhr.status);
-            reject(new Error(String(detail).indexOf('Bucket') >= 0
-              ? 'Upload storage is not ready (bucket missing). Please email hello@maxcren.com with your track.'
-              : ('Upload failed: ' + detail)));
-          };
-          xhr.onerror = function() { reject(new Error('Upload failed. Check your connection and try again.')); };
-          xhr.send(file);
-        });
-        setProgress(96, 'Saving your request');
-        btn.textContent = 'Submitting…';
-        var res = await fetch(sbUrl + '/functions/v1/submit-preview-request', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: 'Bearer ' + anonKey },
-          body: JSON.stringify({ email: email, name: name, track_path: trackPath }),
-        });
-        var data = await res.json().catch(function(){ return { ok: false, error: 'Server error' }; });
-        if (!data.ok) throw new Error(data.error || 'Submission failed');
-        setProgress(100, 'Submitted');
-        if (progress) { progress.hidden = true; progress.style.display = 'none'; }
-        var first = name.split(/\s+/)[0].replace(/[<>&]/g, '');
-        msg.style.color = '#00ff9d'; msg.style.display = 'block';
-        msg.innerHTML = '✓ Got it, ' + first + '! Check your inbox — your preview will arrive within 1–2 business days.'
-          + '<div style="margin-top:1rem;padding:1rem;border-radius:12px;border:1px solid rgba(0,255,157,0.25);background:rgba(0,255,157,0.06);text-align:left;">'
-          + '<strong style="color:#fff;display:block;margin-bottom:0.35rem;">Want the full mix/master next?</strong>'
-          + '<span style="color:#c4c4c4;font-size:0.88rem;line-height:1.5;">Join the Maxcren list for release tips and a first-order discount — not a free full master (labor is limited). Or book Master Only / Mix and Master below.</span>'
-          + '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.75rem;">'
-          + '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:#00ff9d;color:#04140e;font-weight:700;text-decoration:none;font-size:0.85rem;">Join newsletter</a>'
-          + '<a href="#submission-form" style="padding:0.55rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,0.2);color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Book full service</a>'
-          + '</div></div>';
-        form.style.display = 'none';
-      } catch(err) {
-        if (progress) { progress.hidden = true; progress.style.display = 'none'; }
-        btn.disabled = false; btn.textContent = 'Get my 30s master preview — $0.00';
-        msg.style.color = '#f87171'; msg.style.display = 'block';
-        msg.textContent = err.message || 'Something went wrong. Try again or email hello@maxcren.com.';
-      }
-    });
-  })();
-  </script>
+  <script data-cfasync="false" src="js/free-preview-form.js"></script>
+
 
   <section class="registration-form" id="submission-form">
     <div class="intake-shell">
@@ -2849,6 +2747,7 @@
           <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">SERVICES</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Audio Mixing &amp; Mastering</a></li>
+            <li><a href="/free-mastering-sample" class="footer-link">Free mastering sample</a></li>
             <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
           </ul>
         </div>

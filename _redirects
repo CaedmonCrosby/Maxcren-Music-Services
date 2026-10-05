@@ -10,6 +10,7 @@
 /about.html https://maxcren.com/about 301
 /copyright.html https://maxcren.com/copyright 301
 /mixing-mastering.html https://maxcren.com/mixing-mastering 301
+/free-mastering-sample.html https://maxcren.com/free-mastering-sample 301
 /FAQ.html https://maxcren.com/FAQ 301
 /jobs.html https://maxcren.com/jobs 301
 /job-details.html https://maxcren.com/job-details 301
@@ -26,6 +27,9 @@
 # Bare /articles is served as 200 by functions/_middleware.js.
 /articles/how-to-prepare-stems-for-mastering.html https://maxcren.com/articles/how-to-prepare-stems-for-mastering 301
 /articles/lufs-streaming-explained.html https://maxcren.com/articles/lufs-streaming-explained 301
+/articles/mixing-vs-mastering.html https://maxcren.com/articles/mixing-vs-mastering 301
+/articles/how-much-does-mastering-cost.html https://maxcren.com/articles/how-much-does-mastering-cost 301
+/articles/how-to-copyright-a-song.html https://maxcren.com/articles/how-to-copyright-a-song 301
 
 # Block sensitive / non-public sources
 /supabase/* 404
