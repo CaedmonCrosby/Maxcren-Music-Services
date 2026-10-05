@@ -8,12 +8,14 @@
 # FAQ: /faq is the only public URL. Other casings 301 to it.
 # The file stays FAQ.html because Windows git cannot rename it by case.
 # /faq is a rewrite (200), so the browser address stays lowercase.
-# Middleware also 301s any other casing (/Faq, /FaQ, etc.).
+# Middleware 301s /FAQ.html and any other casing (/Faq, /FaQ, etc.).
+# Serve FAQ.html at /faq without changing the browser URL.
+# Do NOT 301 /FAQ.html here: that loops with the rewrite and with
+# middleware ASSETS.fetch("/FAQ.html"). Middleware 301s /FAQ.html instead.
 /faq /FAQ.html 200
 /FAQ https://maxcren.com/faq 301
 /Faq https://maxcren.com/faq 301
 /faq.html https://maxcren.com/faq 301
-/FAQ.html https://maxcren.com/faq 301
 /free-preview.html https://maxcren.com/free-preview 301
 /about.html https://maxcren.com/about 301
 /copyright.html https://maxcren.com/copyright 301
