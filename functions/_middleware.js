@@ -59,15 +59,47 @@ function apexRedirectIfWww(request) {
   return Response.redirect(url.toString(), 301);
 }
 
-function serveBareArticlesIndex(context) {
+function redirectArticlesTrailingSlash(request) {
+  const url = new URL(request.url);
+  if (url.pathname !== "/articles/") return null;
+  url.pathname = "/articles";
+  return Response.redirect(url.toString(), 301);
+}
+
+async function serveBareArticlesIndex(context) {
   const url = new URL(context.request.url);
   if (url.pathname !== "/articles") return null;
   const assets = context.env?.ASSETS;
   if (!assets?.fetch) return null;
 
-  const dest = new URL("/articles/index.html", url.origin);
-  dest.search = url.search;
-  return assets.fetch(new Request(dest.toString(), context.request));
+  // Fetch the directory index directly. Use redirect:manual so a platform
+  // trailing-slash 308 on /articles/index.html does not leak to the client.
+  const indexUrl = new URL("/articles/index.html", url.origin);
+  indexUrl.search = url.search;
+  const assetInit = {
+    method: "GET",
+    headers: context.request.headers,
+    redirect: "manual",
+  };
+  let res = await assets.fetch(new Request(indexUrl.toString(), assetInit));
+
+  if (res.status >= 300 && res.status < 400) {
+    const loc = res.headers.get("Location");
+    if (!loc) return null;
+    const followed = new URL(loc, url.origin);
+    followed.search = url.search;
+    res = await assets.fetch(new Request(followed.toString(), assetInit));
+  }
+
+  if (!res.ok) return null;
+
+  const headers = new Headers(res.headers);
+  headers.delete("Location");
+  return new Response(res.body, {
+    status: 200,
+    statusText: "OK",
+    headers,
+  });
 }
 
 
@@ -125,12 +157,15 @@ export async function onRequest(context) {
     const faqRedirect = faqCaseRedirect(request);
     if (faqRedirect) return faqRedirect;
 
-    const articlesPage = serveBareArticlesIndex(context);
+    const articlesSlashRedirect = redirectArticlesTrailingSlash(request);
+    if (articlesSlashRedirect) return articlesSlashRedirect;
+
+    const articlesPage = await serveBareArticlesIndex(context);
     const faqPage = serveLowercaseFaq(context);
     const nonce = generateNonce();
 
     if (articlesPage) {
-      return withCsp(await articlesPage, nonce);
+      return withCsp(articlesPage, nonce);
     }
     if (faqPage) {
       return withCsp(await faqPage, nonce);

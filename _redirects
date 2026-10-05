@@ -30,8 +30,10 @@
 /auth.html https://maxcren.com/auth 301
 /payment.html https://maxcren.com/payment 301
 
-# Articles: do not 301 /articles → /articles/ (GSC flags that as Redirect error).
-# Bare /articles is served as 200 by functions/_middleware.js.
+# Articles index: bare /articles is served as 200 by functions/_middleware.js
+# (same index.html body; avoids a GSC Redirect error from /articles → /articles/).
+# /articles/ 301s to /articles in that middleware so the canonical matches other
+# site paths (no trailing slash). Keep this comment in sync with the middleware.
 /articles/how-to-prepare-stems-for-mastering.html https://maxcren.com/articles/how-to-prepare-stems-for-mastering 301
 /articles/lufs-streaming-explained.html https://maxcren.com/articles/lufs-streaming-explained 301
 /articles/mixing-vs-mastering.html https://maxcren.com/articles/mixing-vs-mastering 301
