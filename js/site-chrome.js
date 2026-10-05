@@ -99,7 +99,7 @@
     </div>
   </div>
   <div style="max-width:1200px; margin:3rem auto 0; padding:2rem 0 0; position:relative; width:100%; box-sizing:border-box;">
-    <div class="footer-gradient-bar" style="height:1px;width:100%;margin:0 auto 1.25rem;background:linear-gradient(90deg, transparent, var(--accent-red,#ff2d55), var(--accent-green,#00ff9d), var(--accent-red,#ff2d55), transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;" aria-hidden="true"></div>
+    <div class="footer-gradient-bar" style="height:1px;width:100%;margin:0 auto 1.25rem;background-image:linear-gradient(90deg, transparent, var(--accent-red,#ff2d55), var(--accent-green,#00ff9d), var(--accent-red,#ff2d55), transparent);background-size:300% 100%;background-repeat:no-repeat;animation:gradient-flow 8s linear infinite;" aria-hidden="true"></div>
     <div style="display:flex; justify-content:center; align-items:center; font-size:0.9rem; text-align:center;">
       <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
     </div>
