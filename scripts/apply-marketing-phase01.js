@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const REVISION =
-  "1 revision round on standard single-song orders; Pro includes 3 rounds. Bundle notes each round for fastest turnaround.";
+  "1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround.";
 
 function read(file) {
   return fs.readFileSync(file, "utf8");
@@ -176,11 +176,11 @@ function replaceAll(text, pairs) {
     ],
     [
       "<td>1 free or 3 with subscription</td>",
-      "<td>1 round standard · 3 with Pro</td>",
+      "<td>1 round standard · 3 with Pro ($29/month)</td>",
     ],
     [
       '<td class="highlight">1 free or 3 with subscription</td>',
-      '<td class="highlight">1 round standard · 3 with Pro</td>',
+      '<td class="highlight">1 round standard · 3 with Pro ($29/month)</td>',
     ],
     [
       "<strong>1 free revision without subscription, 3 with</strong>",
