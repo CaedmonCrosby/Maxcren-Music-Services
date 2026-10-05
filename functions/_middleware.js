@@ -114,17 +114,6 @@ function faqCaseRedirect(request) {
   return Response.redirect(dest.toString(), 301);
 }
 
-function serveLowercaseFaq(context) {
-  const url = new URL(context.request.url);
-  if (url.pathname !== "/faq") return null;
-  const assets = context.env?.ASSETS;
-  if (!assets?.fetch) return null;
-
-  const dest = new URL("/FAQ.html", url.origin);
-  dest.search = url.search;
-  return assets.fetch(new Request(dest.toString(), context.request));
-}
-
 async function withCsp(response, nonce) {
   if (!response) return response;
   const headers = new Headers(response.headers);
@@ -161,14 +150,10 @@ export async function onRequest(context) {
     if (articlesSlashRedirect) return articlesSlashRedirect;
 
     const articlesPage = await serveBareArticlesIndex(context);
-    const faqPage = serveLowercaseFaq(context);
     const nonce = generateNonce();
 
     if (articlesPage) {
       return withCsp(articlesPage, nonce);
-    }
-    if (faqPage) {
-      return withCsp(await faqPage, nonce);
     }
 
     const url = new URL(request.url);
