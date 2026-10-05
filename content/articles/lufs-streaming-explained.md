@@ -2,7 +2,7 @@
 title: "Spotify Loudness Normalization: -14 LUFS and -1 dBTP Explained"
 seo_title: "Spotify Loudness: -14 LUFS & -1 dBTP Explained | Maxcren"
 date: 2026-05-29
-updated: 2026-10-03
+updated: 2026-10-05
 tag: Mastering
 read_time: 8 min read
 description: "Spotify normalizes to -14 LUFS and asks for -1 dBTP true peak (-2 dBTP if louder). What each platform actually publishes, and how to master for it."
@@ -11,6 +11,7 @@ cta_heading: "Wondering how your song will sound after normalization?"
 cta_body: "Send me one song and I'll master a 30-second section for free, so you can compare it with your own version before you release. One free preview per new artist. If you want the whole song after that, Master Only is $49 and Mix + Master is $99."
 cta_link_label: "Get the free preview"
 cta_link_url: "/mixing-mastering#free-preview-form"
+author: "Caedmon Crosby"
 skip_build: true
 ---
 
