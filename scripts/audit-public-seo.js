@@ -38,7 +38,7 @@ const FILE_BY_URL = new Map([
   ["/job-details", "job-details.html"],
   ["/privacy-policy", "privacy-policy.html"],
   ["/terms-of-service", "terms-of-service.html"],
-  ["/articles/", "articles/index.html"],
+  ["/articles", "articles/index.html"],
 ]);
 
 for (const file of PUBLIC_FILES.filter((name) => name.startsWith("articles/"))) {

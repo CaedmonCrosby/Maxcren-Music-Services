@@ -11,6 +11,7 @@ cta_heading: "Not sure which one? Send it and we'll tell you"
 cta_body: "Pick Master Only ($49) if the mix is done, or Mix and Master ($99) if it still needs work. A person listens to every song, and we'll say if the mix isn't ready."
 cta_link_label: "See mixing and mastering"
 cta_link_url: "/mixing-mastering"
+author: "Caedmon Crosby"
 skip_build: false
 faq:
   - q: "Can I send stems for mastering only?"
