@@ -56,7 +56,7 @@ A person listens to every song at Maxcren. We'll say if the mix isn't ready. An 
 
 ## Adding copyright
 
-[Copyright filing](/copyright) starts at **$79**, with government filing fees included. Bundle it with audio work to save **20%** on Standard filing. More answers live in the [FAQ](/FAQ).
+[Copyright filing](/copyright) starts at **$79**, with government filing fees included. Bundle it with audio work to save **20%** on Standard filing. More answers live in the [FAQ](/faq).
 
 ## Try before you pay
 

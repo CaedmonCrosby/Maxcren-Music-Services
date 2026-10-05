@@ -70,4 +70,4 @@ You can file yourself in the Copyright Office's eCO system. Maxcren prepares and
 
 **This is administrative support, not legal advice.**
 
-For certificate timing, see the Copyright Office [registration page](https://www.copyright.gov/registration/) (processing times change). More everyday answers are in the [FAQ](/FAQ). If you are also finishing the audio, see [mixing vs mastering](/articles/mixing-vs-mastering) before you bundle.
+For certificate timing, see the Copyright Office [registration page](https://www.copyright.gov/registration/) (processing times change). More everyday answers are in the [FAQ](/faq). If you are also finishing the audio, see [mixing vs mastering](/articles/mixing-vs-mastering) before you bundle.

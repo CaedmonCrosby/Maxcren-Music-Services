@@ -54,7 +54,7 @@ You can also listen to the [before and after demos on the homepage](/#testimonia
 
 A master sits on top of the stereo file you send. It can balance tone and loudness across the whole song. It cannot turn up one vocal phrase, fix a muddy verse, or rebuild width that was never in the bounce.
 
-That is why Maxcren's site promise is plain: **we'll say if the mix isn't ready**. If Master Only will not get you there, we tell you before the work goes in the wrong direction. More detail lives in the [FAQ](/FAQ).
+That is why Maxcren's site promise is plain: **we'll say if the mix isn't ready**. If Master Only will not get you there, we tell you before the work goes in the wrong direction. More detail lives in the [FAQ](/faq).
 
 ## What it costs at Maxcren
 
