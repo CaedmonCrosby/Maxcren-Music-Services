@@ -8,6 +8,7 @@
  * Front matter fields:
  *   title, seo_title, date, updated, tag, read_time, description, keywords,
  *   cta_heading, cta_body, cta_link_label, cta_link_url,
+ *   author (optional; Person name, default "Caedmon Crosby"),
  *   faq (optional list of {q, a}),
  *   skip_build (boolean — if true, skips HTML generation but still updates index/sitemap)
  *
@@ -315,6 +316,10 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   const ctaBody    = fm.cta_body || 'Submit your mix and we\'ll handle the rest.';
   const ctaLabel   = fm.cta_link_label || 'See mastering services';
   const ctaUrl     = fm.cta_link_url || '/mixing-mastering';
+  const authorName = String(fm.author || 'Caedmon Crosby').trim() || 'Caedmon Crosby';
+  const authorByline = authorName === 'Caedmon Crosby'
+    ? 'By Caedmon Crosby, lead engineer'
+    : `By ${authorName}`;
   const faqItems   = normalizeFaq(fm.faq);
   const proseHtml  = `${bodyHtml}${buildFaqHtml(faqItems)}`;
   const faqJsonLd  = buildFaqJsonLd(faqItems);
@@ -338,7 +343,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Maxcren Music Services">
   <meta property="article:published_time" content="${publishedIso}">
-  <meta property="article:author" content="Maxcren Music Services">
+  <meta property="article:author" content="${esc(authorName)}">
   <meta property="article:section" content="${esc(tag)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(twitterTitle)}">
@@ -361,12 +366,12 @@ function buildArticleHtml(slug, fm, bodyHtml) {
     "dateModified": "${modifiedIso}",
     "inLanguage": "en-US",
     "author": {
-      "@type": "Organization",
-      "@id": "https://maxcren.com/#organization",
-      "name": "Maxcren Music Services"
+      "@type": "Person",
+      "name": "${escJson(authorName)}",
+      "url": "https://maxcren.com/about"
     },
     "publisher": { "@id": "https://maxcren.com/#organization" },
-    "isPartOf": { "@id": "https://maxcren.com/articles/#page" }
+    "isPartOf": { "@id": "https://maxcren.com/articles#page" }
   }
   <\/script>
 ${faqJsonLd}  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -410,7 +415,7 @@ ${faqJsonLd}  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@30
 
   <main id="main">
     <header class="article-hero">
-      <a href="/articles/" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
+      <a href="/articles" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
       <div><span class="article-tag">${esc(tag)}</span></div>
       <h1>${esc(title)}</h1>
       <div class="article-byline">
@@ -418,7 +423,7 @@ ${faqJsonLd}  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@30
         <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-clock"></i> ${esc(readTime)}</span>
         <span class="byline-divider">&middot;</span>
-        <span>By Maxcren Music Services</span>
+        <span>${esc(authorByline)}</span>
       </div>
     </header>
 
@@ -471,7 +476,7 @@ ${proseHtml}
           <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="/about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
-            <li><a href="/articles/" class="footer-link">Articles</a></li>
+            <li><a href="/articles" class="footer-link">Articles</a></li>
           </ul>
         </div>
         <div>

@@ -11,6 +11,7 @@ cta_heading: "Order a master — $49"
 cta_body: "Submit a finished mix for Master Only at $49, or choose Mix and Master at $99 if the song still needs work. A person listens to every song."
 cta_link_label: "See mixing and mastering"
 cta_link_url: "/mixing-mastering"
+author: "Caedmon Crosby"
 skip_build: false
 faq:
   - q: "Is there a per-song or subscription price?"
