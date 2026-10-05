@@ -213,7 +213,7 @@ function replaceAll(text, pairs) {
 
 // ── FAQ + about revision unify ─────────────────────────────────────────────
 {
-  let t = read("FAQ.html");
+  let t = read("faq.html");
   t = replaceAll(t, [
     [
       "1 free revision without subscription, 3 with subscription for standard service requests so you can reach the sound you want. Please bundle requested changes per round for the fastest turnaround.",
@@ -225,7 +225,7 @@ function replaceAll(text, pairs) {
     /1 free revision without subscription, 3 with subscription for standard service requests so you can reach the sound you want\. Please bundle requested changes per round for the fastest turnaround\./g,
     REVISION
   );
-  write("FAQ.html", t);
+  write("faq.html", t);
 }
 
 {

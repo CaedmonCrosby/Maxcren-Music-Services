@@ -16,7 +16,7 @@ const PAGE_MAP = {
   "copyright.html": "copyright.js",
   "mixing-mastering.html": "mixing-mastering.js",
   "404.html": "404.js",
-  "FAQ.html": "faq.js",
+  "faq.html": "faq.js",
   "auth.html": "auth.js",
   "payment.html": "payment.js",
   "privacy-policy.html": "privacy-policy.js",

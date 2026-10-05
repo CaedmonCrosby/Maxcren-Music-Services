@@ -1,7 +1,7 @@
 const fs = require("fs");
 
 const inserts = [
-  { file: "FAQ.html", src: "js/page-translations/faq.js", before: "js/public-language.js" },
+  { file: "faq.html", src: "js/page-translations/faq.js", before: "js/public-language.js" },
   { file: "auth.html", src: "js/page-translations/auth.js", before: "js/translations.js" },
   { file: "payment.html", src: "js/page-translations/payment.js", before: "js/translations.js" },
   { file: "privacy-policy.html", src: "js/page-translations/privacy-policy.js", before: "js/public-language.js" },

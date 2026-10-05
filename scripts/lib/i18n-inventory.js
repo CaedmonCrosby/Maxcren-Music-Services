@@ -32,7 +32,7 @@ const PUBLIC_PAGE_FILES = [
 const PUBLIC_HTML_GLOBS = [
   "index.html",
   "about.html",
-  "FAQ.html",
+  "faq.html",
   "faq.html",
   "mixing-mastering.html",
   "copyright.html",
