@@ -2,6 +2,7 @@
 title: "Spotify Loudness Normalization: -14 LUFS and -1 dBTP Explained"
 seo_title: "Spotify Loudness: -14 LUFS & -1 dBTP Explained | Maxcren"
 date: 2026-05-29
+updated: 2026-10-03
 tag: Mastering
 read_time: 8 min read
 description: "Spotify normalizes to -14 LUFS and asks for -1 dBTP true peak (-2 dBTP if louder). What each platform actually publishes, and how to master for it."

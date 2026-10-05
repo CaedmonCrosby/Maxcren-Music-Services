@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const REVISION =
-  "1 revision round on standard single-song orders; Pro includes 3 rounds. Bundle notes each round for fastest turnaround.";
+  "1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround.";
 
 function read(file) {
   return fs.readFileSync(file, "utf8");
@@ -123,7 +123,7 @@ function replaceAll(text, pairs) {
       "</div>\n</section>\n\n<section class=\"section section-tight\" id=\"how-it-works\">",
       `</div>
   <div id="proof-bar" style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.65rem 1.25rem;justify-content:center;font-size:0.86rem;color:var(--text-soft);">
-    <span><strong style="color:var(--text);">2–4 day</strong> typical single-track turnaround</span>
+    <span><strong data-key="index.proof_turnaround" style="color:var(--text);">2–4 business days</strong> for a single song</span>
     <span>·</span>
     <span><strong style="color:var(--text);">Human</strong> review — not a generic AI chain</span>
     <span>·</span>
@@ -176,11 +176,11 @@ function replaceAll(text, pairs) {
     ],
     [
       "<td>1 free or 3 with subscription</td>",
-      "<td>1 round standard · 3 with Pro</td>",
+      "<td>1 round standard · 3 with Pro ($29/month)</td>",
     ],
     [
       '<td class="highlight">1 free or 3 with subscription</td>',
-      '<td class="highlight">1 round standard · 3 with Pro</td>',
+      '<td class="highlight">1 round standard · 3 with Pro ($29/month)</td>',
     ],
     [
       "<strong>1 free revision without subscription, 3 with</strong>",

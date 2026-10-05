@@ -105,7 +105,11 @@ function auditPage(file) {
     if (!internalPath || internalPath.startsWith("/admin") || internalPath.startsWith("/dashboard")) continue;
     if (internalPath.endsWith(".html") || internalPath.includes("/content/") || internalPath.includes("/scripts/")) continue;
     if (internalPath === "/articles") continue;
-    if (!FILE_BY_URL.has(internalPath) && !fs.existsSync(path.join(ROOT, internalPath.replace(/^\//, "")))) {
+    const relativePath = internalPath.replace(/^\//, "").replace(/\/$/, "");
+    const publishedFile = FILE_BY_URL.has(internalPath)
+      || (relativePath && fs.existsSync(path.join(ROOT, relativePath)))
+      || (relativePath && fs.existsSync(path.join(ROOT, `${relativePath}.html`)));
+    if (!publishedFile) {
       errors.push(`internal link does not map to a published file: ${internalPath}`);
     }
   }
