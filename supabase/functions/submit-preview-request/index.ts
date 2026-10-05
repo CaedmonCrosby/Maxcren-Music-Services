@@ -86,6 +86,51 @@ Deno.serve(async (request) => {
       });
     }
 
+    const demoConsent = Boolean(body.demo_consent);
+    const sourcePageRaw = String(body.source_page || "").trim();
+    const sourcePage = sourcePageRaw.includes("free-mastering-sample")
+      ? "/free-mastering-sample#free-preview-form"
+      : (sourcePageRaw.includes("mixing-mastering")
+        ? "/mixing-mastering#free-preview-form"
+        : "/free-mastering-sample#free-preview-form");
+
+    // One free preview per artist; exclude artists who already booked.
+    const { data: priorPreview, error: priorPreviewErr } = await admin
+      .from("preview_submissions")
+      .select("id, status")
+      .ilike("email", email)
+      .neq("status", "cancelled")
+      .limit(1)
+      .maybeSingle();
+    if (priorPreviewErr) throw priorPreviewErr;
+    if (priorPreview?.id) {
+      return new Response(JSON.stringify({
+        ok: false,
+        error: "You've already used your free preview. Book a full master on the mixing & mastering page, or email hello@maxcren.com if you need an exception.",
+      }), {
+        status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { data: priorBooking, error: priorBookingErr } = await admin
+      .from("service_requests")
+      .select("id, status")
+      .ilike("contact_email", email)
+      .not("status", "in", "(cancelled,pending_payment)")
+      .limit(1)
+      .maybeSingle();
+    if (priorBookingErr) {
+      // contact_email may be missing on older schemas — skip booking check rather than hard-fail.
+      console.warn("service_requests eligibility check skipped:", priorBookingErr.message);
+    } else if (priorBooking?.id) {
+      return new Response(JSON.stringify({
+        ok: false,
+        error: "This email already has a Maxcren booking, so the free preview is for new artists only. Email hello@maxcren.com if you need an exception.",
+      }), {
+        status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const ipLimit = await enforceRateLimit(admin, "preview-submit-ip", ip, 8, 3600);
     const emailLimit = await enforceRateLimit(admin, "preview-submit-email", email, 8, 3600);
     if (!ipLimit.allowed || !emailLimit.allowed) {
@@ -98,7 +143,14 @@ Deno.serve(async (request) => {
 
     const { data: row, error: insertErr } = await admin
       .from("preview_submissions")
-      .insert({ email, name, client_notes: notes || null, track_path: trackPath || null, status: "pending" })
+      .insert({
+        email,
+        name,
+        client_notes: notes || null,
+        track_path: trackPath || null,
+        status: "pending",
+        demo_consent: demoConsent,
+      })
       .select("id, access_token")
       .single();
 
@@ -119,10 +171,11 @@ Deno.serve(async (request) => {
           name,
           notes: notes || null,
           track_path: trackPath || null,
+          demo_consent: demoConsent,
           preview_submission_id: row.id,
           access_token: row.access_token,
-          page: "/mixing-mastering#free-preview-form",
-          url: `${siteUrl}/mixing-mastering#free-preview-form`,
+          page: sourcePage,
+          url: `${siteUrl}${sourcePage}`,
         },
         sent_at: new Date().toISOString(),
       });
