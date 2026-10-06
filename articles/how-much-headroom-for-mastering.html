@@ -293,11 +293,11 @@
     </aside>
 
       <article class="article-prose">
-<p>Headroom is the gap between the loudest peak in your mix and 0 dBFS, the ceiling of a digital file. For mastering, your mix should never clip, and its loudest peak should land around -3 to -6 dBFS. Bypass the limiter and any clipper on the master bus before you export. At this stage the peak level matters. The LUFS reading doesn&#39;t yet.</p>
+<p>Headroom is the gap between the loudest peak in your mix and 0 dBFS, the ceiling of a 16- or 24-bit file. For mastering, your mix should never clip, and its loudest peak should land around -3 to -6 dBFS. Bypass the limiter and any clipper on the master bus before you export. At this stage the peak level matters. The LUFS reading doesn&#39;t yet.</p>
 <!-- TODO(Caedmon): confirm -3 to -6 dBFS is the range you want for incoming mixes, or give your own number. It's used in this paragraph, the meta description, the table and the FAQ. If you confirm it, Marketing suggests the seo_title "How Much Headroom to Leave for Mastering (-3 to -6 dBFS)". -->
 
 <h2 id="what-headroom-means" style="scroll-margin-top:calc(88px + 1.5rem)">What headroom means</h2>
-<p>A digital file has a hard ceiling at 0 dBFS (decibels relative to full scale). Nothing in a 24-bit WAV can go above it. When a mix tries to, the tops of the waveform get cut flat. That&#39;s clipping. Headroom is how far below the ceiling your loudest moment sits, so a mix that peaks at -5 dBFS has 5 dB of headroom.</p>
+<p>A fixed-point file (16- or 24-bit) has a hard ceiling at 0 dBFS (decibels relative to full scale). Nothing in a 24-bit WAV can go above it. When a mix tries to, the tops of the waveform get cut flat. That&#39;s clipping. Headroom is how far below the ceiling your loudest moment sits, so a mix that peaks at -5 dBFS has 5 dB of headroom.</p>
 <p>Most DAW meters show sample peak, the highest value among the stored samples. The waveform a converter actually plays back can rise a little above those values, in between samples. True-peak meters estimate that, using the method in <a href="https://www.itu.int/rec/R-REC-BS.1770">ITU-R BS.1770</a>. You don&#39;t need to chase true peak in a mix with a few dB of headroom. It matters on the final master, which the <a href="/articles/lufs-streaming-explained#true-peak">true peak section of the LUFS guide</a> covers.</p>
 <h2 id="how-much-headroom-should-a-mix-have" style="scroll-margin-top:calc(88px + 1.5rem)">How much headroom should a mix have?</h2>
 <p>Somewhere between -3 and -6 dBFS on the loudest peak. There&#39;s no official standard for this. Some engineers ask for -6 dBFS as a floor, and others are fine with less. The two things that matter are that nothing clips and that the master has room to move.</p>
@@ -317,9 +317,9 @@
 <p>Not yet. LUFS measures average loudness over time. Peak level measures the single loudest point. They answer different questions. A mix with no limiter will read quiet in LUFS, often well below a released song, and that&#39;s normal. Final loudness is set in mastering, and streaming services adjust playback volume anyway. Spotify, for example, normalizes to -14 LUFS by default. The details are in <a href="/articles/lufs-streaming-explained">LUFS for streaming</a>.</p>
 <h2 id="how-do-i-check-headroom-in-my-daw" style="scroll-margin-top:calc(88px + 1.5rem)">How do I check headroom in my DAW?</h2>
 <ol>
-<li>Bypass everything on the master bus, then play the whole song from the top. Don&#39;t just loop the chorus. The loudest peak might be a snare hit in the bridge.</li>
+<li>Bypass the limiter, any clipper, and anything else on the master bus that&#39;s there for loudness, then play the whole song from the top. Don&#39;t just loop the chorus. The loudest peak might be a snare hit in the bridge.</li>
 <li>Read the peak-hold number on the master meter. That&#39;s the highest value it reached, not where it&#39;s moving now.</li>
-<li>If the peak is above your target or the clip light came on, pull the master fader down until the peak sits in range. Don&#39;t use a limiter to do it. If you have a compressor or other dynamics on the master bus, lower the level before it instead (trim your tracks or the mix-bus gain), so the processing you&#39;ve dialed in keeps behaving the same.</li>
+<li>If the peak is above your target or the clip light came on, pull the master fader down until the peak sits in range. Don&#39;t use a limiter to do it. In most DAWs the master fader sits after the master-bus plugins, so turning it down won&#39;t change how a bus compressor you&#39;ve kept on is working.</li>
 <li>Export with normalize off and dither off.</li>
 <li>Check the exported file, not just the session. Drop it on a new track and play it through a meter, or read the peak in your DAW&#39;s file info if it shows one.</li>
 </ol>
@@ -373,7 +373,7 @@
 <p>If you still have the session, fix it and export again. It takes a few minutes and the master starts from a clean file. If you can&#39;t, because the session is gone or the beat came as a finished bounce, send what you have and say so in your notes. Turning a clipped file down doesn&#39;t undo the clipping, but knowing about it up front changes how the master is approached.</p>
 <!-- TODO(Caedmon): in one or two sentences, what do you do when a mix arrives clipped or limited? Ask for a re-export, or work with it? Replace the last sentence above with your answer. -->
 
-<p>If you want to hear how your mix holds up before you book, the <a href="/free-mastering-sample">free mastering sample</a> takes a WAV or MP3 up to 150 MB, and Caedmon, Maxcren&#39;s lead engineer, masters 30 seconds of it. One free sample per new artist.</p>
+<p>If you want to hear how your mix holds up before you book, the <a href="/free-mastering-sample">free mastering sample</a> takes a WAV or MP3 up to 150 MB, and you get 30 seconds of it back mastered.</p>
 
         <section class="article-faq" aria-labelledby="article-faq">
           <h2 id="article-faq" style="scroll-margin-top:calc(88px + 1.5rem)">Frequently asked questions</h2>

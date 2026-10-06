@@ -26,13 +26,13 @@ faq:
 skip_build: false
 ---
 
-Headroom is the gap between the loudest peak in your mix and 0 dBFS, the ceiling of a digital file. For mastering, your mix should never clip, and its loudest peak should land around -3 to -6 dBFS. Bypass the limiter and any clipper on the master bus before you export. At this stage the peak level matters. The LUFS reading doesn't yet.
+Headroom is the gap between the loudest peak in your mix and 0 dBFS, the ceiling of a 16- or 24-bit file. For mastering, your mix should never clip, and its loudest peak should land around -3 to -6 dBFS. Bypass the limiter and any clipper on the master bus before you export. At this stage the peak level matters. The LUFS reading doesn't yet.
 
 <!-- TODO(Caedmon): confirm -3 to -6 dBFS is the range you want for incoming mixes, or give your own number. It's used in this paragraph, the meta description, the table and the FAQ. If you confirm it, Marketing suggests the seo_title "How Much Headroom to Leave for Mastering (-3 to -6 dBFS)". -->
 
 ## What headroom means
 
-A digital file has a hard ceiling at 0 dBFS (decibels relative to full scale). Nothing in a 24-bit WAV can go above it. When a mix tries to, the tops of the waveform get cut flat. That's clipping. Headroom is how far below the ceiling your loudest moment sits, so a mix that peaks at -5 dBFS has 5 dB of headroom.
+A fixed-point file (16- or 24-bit) has a hard ceiling at 0 dBFS (decibels relative to full scale). Nothing in a 24-bit WAV can go above it. When a mix tries to, the tops of the waveform get cut flat. That's clipping. Headroom is how far below the ceiling your loudest moment sits, so a mix that peaks at -5 dBFS has 5 dB of headroom.
 
 Most DAW meters show sample peak, the highest value among the stored samples. The waveform a converter actually plays back can rise a little above those values, in between samples. True-peak meters estimate that, using the method in [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770). You don't need to chase true peak in a mix with a few dB of headroom. It matters on the final master, which the [true peak section of the LUFS guide](/articles/lufs-streaming-explained#true-peak) covers.
 
@@ -66,9 +66,9 @@ Not yet. LUFS measures average loudness over time. Peak level measures the singl
 
 ## How do I check headroom in my DAW?
 
-1. Bypass everything on the master bus, then play the whole song from the top. Don't just loop the chorus. The loudest peak might be a snare hit in the bridge.
+1. Bypass the limiter, any clipper, and anything else on the master bus that's there for loudness, then play the whole song from the top. Don't just loop the chorus. The loudest peak might be a snare hit in the bridge.
 2. Read the peak-hold number on the master meter. That's the highest value it reached, not where it's moving now.
-3. If the peak is above your target or the clip light came on, pull the master fader down until the peak sits in range. Don't use a limiter to do it. If you have a compressor or other dynamics on the master bus, lower the level before it instead (trim your tracks or the mix-bus gain), so the processing you've dialed in keeps behaving the same.
+3. If the peak is above your target or the clip light came on, pull the master fader down until the peak sits in range. Don't use a limiter to do it. In most DAWs the master fader sits after the master-bus plugins, so turning it down won't change how a bus compressor you've kept on is working.
 4. Export with normalize off and dither off.
 5. Check the exported file, not just the session. Drop it on a new track and play it through a meter, or read the peak in your DAW's file info if it shows one.
 
@@ -92,4 +92,4 @@ If you still have the session, fix it and export again. It takes a few minutes a
 
 <!-- TODO(Caedmon): in one or two sentences, what do you do when a mix arrives clipped or limited? Ask for a re-export, or work with it? Replace the last sentence above with your answer. -->
 
-If you want to hear how your mix holds up before you book, the [free mastering sample](/free-mastering-sample) takes a WAV or MP3 up to 150 MB, and Caedmon, Maxcren's lead engineer, masters 30 seconds of it. One free sample per new artist.
+If you want to hear how your mix holds up before you book, the [free mastering sample](/free-mastering-sample) takes a WAV or MP3 up to 150 MB, and you get 30 seconds of it back mastered.
