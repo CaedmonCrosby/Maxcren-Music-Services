@@ -491,7 +491,7 @@ ${proseHtml}
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
       <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
-        <p class="translate" data-key="footer_copyright" style="margin:0;">┬⌐ 2026 Maxcren Music Services. All rights reserved.</p>
+        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
       </div>
     </div>
   </footer>
@@ -600,9 +600,13 @@ function updateIndexHtml(articles) {
     return;
   }
 
-  // Sort newest first
+  // Sort newest first by publish date (the date shown on each card). gray-matter
+  // parses YAML dates into Date objects, so compare ISO strings, not String(Date).
+  // Ties fall back to the newer `updated`, then slug for a stable order.
   const sorted = [...articles].sort((a, b) =>
-    String(b.fm.date || '').localeCompare(String(a.fm.date || ''))
+    isoDate(b.fm.date).localeCompare(isoDate(a.fm.date)) ||
+    isoDate(b.fm.updated).localeCompare(isoDate(a.fm.updated)) ||
+    a.slug.localeCompare(b.slug)
   );
 
   const cards = sorted.map(a => buildIndexCard(a.slug, a.fm)).join('\n');
