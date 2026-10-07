@@ -21,6 +21,15 @@ const SIGNED_PATH_RE = /^tracks\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 
+function escapeHtml(value: string): string {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -106,7 +115,7 @@ Deno.serve(async (request) => {
     if (priorPreview?.id) {
       return new Response(JSON.stringify({
         ok: false,
-        error: "You've already used your free preview. Book a full master on the mixing & mastering page, or email hello@maxcren.com if you need an exception.",
+        error: "You've already used your free mastering sample. Book a full master on the mixing & mastering page, or email hello@maxcren.com if you need an exception.",
       }), {
         status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -125,7 +134,7 @@ Deno.serve(async (request) => {
     } else if (priorBooking?.id) {
       return new Response(JSON.stringify({
         ok: false,
-        error: "This email already has a Maxcren booking, so the free preview is for new artists only. Email hello@maxcren.com if you need an exception.",
+        error: "This email already has a Maxcren booking, so the free mastering sample is for new artists only. Email hello@maxcren.com if you need an exception.",
       }), {
         status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -134,7 +143,7 @@ Deno.serve(async (request) => {
     const ipLimit = await enforceRateLimit(admin, "preview-submit-ip", ip, 8, 3600);
     const emailLimit = await enforceRateLimit(admin, "preview-submit-email", email, 8, 3600);
     if (!ipLimit.allowed || !emailLimit.allowed) {
-      return new Response(JSON.stringify({ ok: false, error: "Too many preview requests. Try again later." }), {
+      return new Response(JSON.stringify({ ok: false, error: "Too many sample requests. Try again later." }), {
         status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(ipLimit.retryAfter || emailLimit.retryAfter || 60) },
       });
     }
@@ -185,6 +194,10 @@ Deno.serve(async (request) => {
     }
 
     // Notify admin email
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeFirstName = escapeHtml(firstName);
+
     if (adminEmail && resendApiKey) {
       await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -192,18 +205,18 @@ Deno.serve(async (request) => {
         body: JSON.stringify({
           from: fromEmail,
           to: adminEmail,
-          subject: `New free preview request from ${name}`,
-          html: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:12px;">
-            <h2 style="margin:0 0 16px;color:#fff;">New Free Preview Request</h2>
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p style="margin-top:16px;"><a href="${siteUrl}/admin" style="color:#60a5fa;">Open Notifications in Admin →</a></p>
+          subject: `New free sample request from ${name}`,
+          html: `<div style="font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;max-width:500px;margin:0 auto;padding:24px;background:#161616;color:#e0e0e0;border:1px solid #262626;border-radius:16px;">
+            <h2 style="margin:0 0 16px;color:#fff;">New free sample request</h2>
+            <p><strong>Name:</strong> ${safeName}</p>
+            <p><strong>Email:</strong> ${safeEmail}</p>
+            <p style="margin-top:16px;"><a href="${siteUrl}/admin" style="color:#00ff9d;">Open notifications in admin</a></p>
           </div>`,
         }),
       });
     }
 
-    // Confirm to client (personalized — name required)
+    // Confirmation to the artist (brand standard §5: sentence-case subject, one button, sign-off).
     if (resendApiKey) {
       const previewLink = `${siteUrl}/free-preview?t=${row.access_token}`;
       await fetch("https://api.resend.com/emails", {
@@ -212,14 +225,16 @@ Deno.serve(async (request) => {
         body: JSON.stringify({
           from: fromEmail,
           to: email,
-          subject: `${firstName}, we got your track — preview on the way`,
-          html: `<div style="font-family:sans-serif;max-width:540px;margin:0 auto;padding:28px;background:#0f172a;color:#e2e8f0;border-radius:14px;">
-            <img src="${siteUrl}/og-image-rect.png" alt="Maxcren" style="width:100%;border-radius:10px;margin-bottom:20px;">
-            <h1 style="margin:0 0 10px;font-size:1.25rem;color:#fff;">We got it, ${firstName}!</h1>
-            <p style="color:#94a3b8;line-height:1.6;margin-bottom:16px;">Your track is in the queue at a real studio — not a black hole. We'll mix/master a 30-second preview and send it over, usually within 1–2 business days. (Thirty seconds of proof, not a free full master.)</p>
-            <p style="color:#94a3b8;line-height:1.6;margin-bottom:20px;">When it's ready, use this link to listen — no account required:<br><a href="${previewLink}" style="color:#ff2d55;">${previewLink}</a></p>
-            <p style="margin:0 0 18px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#cbd5e1;line-height:1.55;">Want paid deliveries in one place later? Optionally <a href="${siteUrl}/auth?mode=signup" style="color:#fff;">create a free dashboard account</a> with this same email. Listening to this preview does not require that.</p>
-            <p style="font-size:0.82rem;color:#64748b;">Questions? Reply to this email or contact hello@maxcren.com.</p>
+          subject: `${firstName}, we got your track`,
+          html: `<div style="margin:0;padding:24px;background:#0f0f0f;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#e0e0e0;">
+            <div style="max-width:540px;margin:0 auto;background:#161616;border:1px solid #262626;border-radius:16px;padding:32px;">
+              <h1 style="margin:0 0 16px;font-size:22px;font-weight:800;line-height:1.3;color:#ffffff;">We got your track, ${safeFirstName}</h1>
+              <p style="margin:0 0 16px;line-height:1.6;">I'll master 30 seconds of your song and send it back, usually within 1–2 business days. It's a free 30-second sample, not a full master.</p>
+              <p style="margin:0 0 24px;line-height:1.6;">When it's ready, you can listen on this page. No account needed.</p>
+              <p style="margin:0 0 24px;"><a href="${previewLink}" style="display:inline-block;padding:12px 24px;background:#ff2d55;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:16px;">Open my sample page</a></p>
+              <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#a0a0a0;">Questions? Email <a href="mailto:hello@maxcren.com" style="color:#00ff9d;">hello@maxcren.com</a>.</p>
+              <p style="margin:0;line-height:1.6;">&mdash; Caedmon<br><span style="color:#a0a0a0;">Lead engineer, Maxcren</span></p>
+            </div>
           </div>`,
         }),
       });

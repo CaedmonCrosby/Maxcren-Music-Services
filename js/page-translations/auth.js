@@ -2,7 +2,7 @@
 // Non-EN packs live in /js/i18n/packs/{lang}.js and load on demand.
 (function () {
   const en = {
-  "auth.pitch_h1": "Customer Portal Access",
+  "auth.pitch_h1": "Customer portal access",
   "auth.pitch_p": "Create an account to track service requests, monitor order progress, and manage contact preferences.",
   "auth.pitch_li1": "View active, pending, completed, and cancelled requests",
   "auth.pitch_li2": "Submit service tickets and attach files",

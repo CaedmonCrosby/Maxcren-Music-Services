@@ -19,8 +19,8 @@
   <div class="nav-links-wrapper">
     <div class="nav-links" id="main-nav-links">
       <a href="/" class="translate" data-key="nav_home">Home</a>
-      <a href="/mixing-mastering" class="translate" data-key="nav_submit">Mixing/Mastering</a>
-      <a href="/copyright" class="translate" data-key="nav_copyright">Copyright Registration</a>
+      <a href="/mixing-mastering" class="translate" data-key="nav_submit">Mixing & mastering</a>
+      <a href="/copyright" class="translate" data-key="nav_copyright">Copyright filing</a>
       <a href="/about" class="translate" data-key="nav_why">About us</a>
     </div>
     <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" aria-controls="more-dropdown" type="button">More &#9660;</button>
@@ -55,7 +55,7 @@
         Mastering, mixing, and copyright filing. Fixed prices. A person on the session.
       </p>
       <div style="margin-top:2.5rem;">
-        <h4 data-key="footer.stay_updated" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
+        <h4 data-key="footer.stay_updated" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay updated</h4>
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get new articles and Maxcren service updates by email. Unsubscribe anytime.
         </p>
@@ -78,8 +78,8 @@
       <div>
         <h4 class="translate" data-key="footer_legal" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Legal</h4>
         <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
-          <li><a href="/privacy-policy" class="footer-link translate" data-key="footer_privacy">Privacy Policy</a></li>
-          <li><a href="/terms-of-service" class="footer-link" data-key="footer_tos">Terms of Service</a></li>
+          <li><a href="/privacy-policy" class="footer-link translate" data-key="footer_privacy">Privacy policy</a></li>
+          <li><a href="/terms-of-service" class="footer-link" data-key="footer_tos">Terms of service</a></li>
         </ul>
       </div>
       <div>
@@ -92,8 +92,8 @@
       <div>
         <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Services</h4>
         <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
-          <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Audio Mixing &amp; Mastering</a></li>
-          <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
+          <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Mixing &amp; mastering</a></li>
+          <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright filing</a></li>
         </ul>
       </div>
     </div>

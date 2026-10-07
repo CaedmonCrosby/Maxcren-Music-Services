@@ -60,7 +60,9 @@ check("resolveKey EN prices for services", () => {
   assert.ok(Core.resolveKey(dicts, "en", "index.svc1_price", "").includes("$49"));
   assert.ok(Core.resolveKey(dicts, "en", "index.svc2_price1val", "").includes("$49"));
   assert.ok(Core.resolveKey(dicts, "en", "index.svc2_price2val", "").includes("$99"));
-  assert.ok(Core.resolveKey(dicts, "en", "btn_about", "").includes("$0.00"));
+  // Brand standard §3: say "free", never "$0.00".
+  const sampleCta = Core.resolveKey(dicts, "en", "btn_about", "");
+  assert.ok(sampleCta.includes("free") && !sampleCta.includes("$0.00"), sampleCta);
 });
 
 check("resolveKey non-EN falls back to EN then pack", () => {

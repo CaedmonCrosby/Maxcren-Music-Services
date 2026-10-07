@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Mix Preview | Maxcren Music Services</title>
+  <title>Your free mastering sample | Maxcren Music Services</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,7 +39,7 @@
 <body>
   <div class="card" id="card">
     <div class="logo"><a href="/" style="color:inherit;text-decoration:none;">Maxcren Music Services</a></div>
-    <div style="text-align:center;padding:2rem 0;"><div class="spinner"></div><p style="color:var(--muted);font-size:0.9rem;">Loading your preview…</p></div>
+    <div style="text-align:center;padding:2rem 0;"><div class="spinner"></div><p style="color:var(--muted);font-size:0.9rem;">Loading your sample…</p></div>
   </div>
 
   <script data-cfasync="false" src="env.js"></script>
@@ -99,7 +99,7 @@
     const preferredPlan = params.get("plan") === "mix" ? "Mix and Master" : "Master Only";
 
     if (!token) {
-      card.innerHTML = logo + `<div class="status-pending"><h1>No preview found</h1><p>The link you followed is invalid or has expired. Please contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a> if you think this is an error.</p></div>`;
+      card.innerHTML = logo + `<div class="status-pending"><h1>No sample found</h1><p>The link you followed is invalid or has expired. Please contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a> if you think this is an error.</p></div>`;
       return;
     }
 
@@ -119,24 +119,24 @@
       const { data, error } = rpcResult || {};
       const rows = Array.isArray(data) ? data : (data ? [data] : []);
       if (error || !rows.length) {
-        card.innerHTML = logo + `<div class="status-pending"><h1>Preview not found</h1><p>Your link may have expired or the preview hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
+        card.innerHTML = logo + `<div class="status-pending"><h1>Sample not found</h1><p>Your link may have expired or the sample hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
         return;
       }
 
       const row = rows[0];
       const firstName = firstNameFrom(row.name);
       const pendingTitle = firstName
-        ? `We're working on it, ${escapeHtml(firstName)}!`
-        : "We're working on your preview!";
+        ? `We're working on it, ${escapeHtml(firstName)}`
+        : "We're working on your sample";
       const readyTitle = firstName
-        ? `Your preview is ready, ${escapeHtml(firstName)}!`
-        : "Your preview is ready!";
+        ? `Your sample is ready, ${escapeHtml(firstName)}`
+        : "Your sample is ready";
 
       // Queue state — no auth required
       if (!row.preview_path) {
         card.innerHTML = logo + `<div class="status-pending">
           <h1>${pendingTitle}</h1>
-          <p>Your track is in the queue. You'll receive an email when your 30-second preview is ready — usually within 1–2 business days.</p>
+          <p>Your track is in the queue. You'll get an email when your free 30-second sample is ready, usually within 1–2 business days.</p>
           <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Questions? <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a></p>
         </div>`;
         return;
@@ -155,7 +155,7 @@
         }
         try {
           return await openModal({
-            message: message || `Sign in with ${row.email} to listen to your preview on this page.`,
+            message: message || `Sign in with ${row.email} to listen to your sample on this page.`,
             fullAuthHref: authNextUrl(),
             email: row.email || "",
           });
@@ -192,7 +192,7 @@
             await sb.auth.signOut();
           } catch (_) { /* ignore */ }
           const session = await openPreviewAuthModal(
-            `Sign in with ${row.email} (this preview’s account) to listen.`,
+            `Sign in with ${row.email} (this sample’s account) to listen.`,
           );
           if (session?.user?.id) {
             window.location.reload();
@@ -213,12 +213,12 @@
       if (user && !isOwner && !isAdminViewer) {
         card.innerHTML = logo + `<div class="status-pending">
           <h1>Wrong account</h1>
-          <p>This preview belongs to <strong style="color:#fff;">${escapeHtml(row.email)}</strong>. You're signed in as ${escapeHtml(user.email || "another account")}.</p>
+          <p>This sample belongs to <strong style="color:#fff;">${escapeHtml(row.email)}</strong>. You're signed in as ${escapeHtml(user.email || "another account")}.</p>
           <p style="margin:1.25rem 0 0;">
             <button type="button" class="btn" id="preview-switch-btn">Switch account →</button>
           </p>
           <p style="margin:0.85rem 0 0;font-size:0.82rem;color:var(--muted);">
-            Or use the <a href="${authNextUrl()}" style="color:#93c5fd;">full sign-in page</a>
+            Or use the <a href="${authNextUrl()}" style="color:#00ff9d;">full sign-in page</a>
           </p>
         </div>`;
         wireAuthButtons();
@@ -247,7 +247,7 @@
       } catch (_) {}
 
       if (!previewUrl) {
-        card.innerHTML = logo + `<div class="status-pending"><h1>${readyTitle}</h1><p class="error-msg">We marked this preview ready, but the audio file could not be loaded. Email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
+        card.innerHTML = logo + `<div class="status-pending"><h1>${readyTitle}</h1><p class="error-msg">We marked this sample ready, but the audio file could not be loaded. Email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
         return;
       }
 
@@ -268,11 +268,11 @@
           : `${shortSource ? `<div class="warn-box">Only pay if the file you sent is the <strong>entire song</strong>, not a short demo clip.</div>` : ""}
           <label>
             <input type="checkbox" id="full-track-attest">
-            <span>I confirm I uploaded my <strong>full song</strong> for this free preview (not just a short snippet). Payment is for mastering that complete track.</span>
+            <span>I confirm I uploaded my <strong>full song</strong> for this free sample (not just a short snippet). Payment is for mastering that complete track.</span>
           </label>`;
 
       const adminBanner = (isAdminViewer && !isOwner)
-        ? `<div class="warn-box" style="text-align:left;">Admin view — this preview belongs to <strong>${escapeHtml(row.email)}</strong>. Checkout is hidden so you do not buy as the client.</div>`
+        ? `<div class="warn-box" style="text-align:left;">Admin view — this sample belongs to <strong>${escapeHtml(row.email)}</strong>. Checkout is hidden so you do not buy as the client.</div>`
         : "";
       const checkoutBox = (isAdminViewer && !isOwner)
         ? ""
@@ -283,23 +283,23 @@
           <div class="btn-row">
             <button type="button" class="btn" id="preview-signin-btn">Sign in to buy →</button>
           </div>
-          <p style="margin:0.75rem 0 0;font-size:0.82rem;color:var(--muted);">Prefer the full page? <a href="${authNextUrl()}" style="color:#93c5fd;">Open sign-in</a></p>
+          <p style="margin:0.75rem 0 0;font-size:0.82rem;color:var(--muted);">Prefer the full page? <a href="${authNextUrl()}" style="color:#00ff9d;">Open sign-in</a></p>
         </div>`
         : `<div class="cta-box">
           <p style="font-weight:700;color:#fff;margin-bottom:0.4rem;">Want the full master?</p>
           <p style="margin-bottom:0.65rem;">Pay once and we put the complete mastered file in your dashboard. You do not need to re-upload if this is already your full song.</p>
           ${attestBlock}
           <div class="btn-row">
-            <button type="button" class="btn" id="buy-master" data-plan="Master Only">Buy full master — $49</button>
+            <button type="button" class="btn" id="buy-master" data-plan="Master Only">Book Master Only — $49</button>
           </div>
-          <p class="preview-note" style="margin:0.75rem 0 0;">Need mixing first? <a href="/mixing-mastering#submission-form" style="color:#93c5fd;">Start a Mix + Master request</a> (best if this was stems or an unfinished mix).</p>
+          <p class="preview-note" style="margin:0.75rem 0 0;">Need mixing first? <a href="/mixing-mastering#submission-form" style="color:#00ff9d;">Start a Mix + Master request</a> (best if this was stems or an unfinished mix).</p>
           <p id="checkout-status" class="preview-note" style="margin:0.85rem 0 0;"></p>
         </div>`;
 
       card.innerHTML = logo + `<div class="status-ready">
         ${adminBanner}
-        <h1>${isAdminViewer && !isOwner ? "Client preview" : readyTitle}</h1>
-        <p class="subtitle">${isAdminViewer && !isOwner ? "This is the 30-second sample the client will hear." : "Here is a 30-second sample of your mastered preview — so you can hear the finish before you pay."}</p>
+        <h1>${isAdminViewer && !isOwner ? "Client sample" : readyTitle}</h1>
+        <p class="subtitle">${isAdminViewer && !isOwner ? "This is the 30-second sample the client will hear." : "Here are 30 seconds of your song, mastered, so you can hear the finish before you pay."}</p>
         <audio id="preview-audio" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" src="${previewUrl}"></audio>
         <p id="audio-status" class="preview-note">This plays a 30-second window, then stops. Press play again to re-listen.</p>
         ${checkoutBox}
@@ -318,7 +318,7 @@
         endSec = Math.min(audio.duration, startSec + PREVIEW_WINDOW);
         if (statusEl) {
           statusEl.style.color = "";
-          statusEl.textContent = `Preview window ${Math.round(startSec)}s–${Math.round(endSec)}s (${Math.max(1, Math.round(endSec - startSec))}s). Stops at the end — press play again to re-listen.`;
+          statusEl.textContent = `Sample window ${Math.round(startSec)}s–${Math.round(endSec)}s (${Math.max(1, Math.round(endSec - startSec))}s). Stops at the end — press play again to re-listen.`;
         }
       }
 
@@ -357,7 +357,7 @@
             seeking = false;
             if (statusEl) {
               statusEl.style.color = "#fbbf24";
-              statusEl.textContent = "Preview ended. Press play to hear the 30s window again, or unlock the full master below.";
+              statusEl.textContent = "Sample ended. Press play to hear the 30-second window again, or book the full master below.";
             }
           }
         });
@@ -371,7 +371,7 @@
             hitEnd = false;
             if (statusEl) {
               statusEl.style.color = "";
-              statusEl.textContent = `Playing preview window (${Math.round(startSec)}s–${Math.round(endSec)}s).`;
+              statusEl.textContent = `Playing sample window (${Math.round(startSec)}s–${Math.round(endSec)}s).`;
             }
           }
         });
@@ -416,11 +416,11 @@
           await sb.from("preview_submissions").update(patch).eq("id", row.id);
 
           const title = firstName
-            ? `Full master from free preview (${firstName})`
-            : "Full master from free preview";
+            ? `Full master from free mastering sample (${firstName})`
+            : "Full master from free mastering sample";
           const description = [
-            "Created from free 30s preview checkout.",
-            "Source form: Free preview unlock",
+            "Created from free mastering sample checkout.",
+            "Source form: Free mastering sample unlock",
             `Selected plan: ${plan}`,
             `plan: ${plan}`,
             `Contact email: ${row.email || ""}`,

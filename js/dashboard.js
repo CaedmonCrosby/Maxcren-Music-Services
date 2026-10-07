@@ -76,27 +76,27 @@ const STAGE_ICONS = {
 const CHECKPOINT_STAGES = {
   copyright: [
     { label: "Received", icon: "globe" },
-    { label: "Under Review", icon: "search" },
-    { label: "Filing Prepared", icon: "file" },
+    { label: "Under review", icon: "search" },
+    { label: "Filing prepared", icon: "file" },
     { label: "Submitted to USCO", icon: "send" },
-    { label: "Certificate Issued", icon: "check" },
+    { label: "Certificate issued", icon: "check" },
   ],
   mastering: [
     { label: "Received", icon: "globe" },
     { label: "Mastering", icon: "volume" },
-    { label: "Quality Check", icon: "gear" },
+    { label: "Quality check", icon: "gear" },
     { label: "Finished", icon: "check" },
   ],
   mixing: [
     { label: "Received", icon: "globe" },
     { label: "Mixing", icon: "sliders" },
     { label: "Mastering", icon: "volume" },
-    { label: "Quality Check", icon: "gear" },
+    { label: "Quality check", icon: "gear" },
     { label: "Finished", icon: "check" },
   ],
   project_bundle: [
     { label: "Received", icon: "globe" },
-    { label: "Project Review", icon: "search" },
+    { label: "Project review", icon: "search" },
     { label: "Production", icon: "sliders" },
     { label: "Mastering", icon: "volume" },
     { label: "Delivery", icon: "check" },
@@ -104,23 +104,23 @@ const CHECKPOINT_STAGES = {
   strategy: [
     { label: "Requested", icon: "globe" },
     { label: "Scheduled", icon: "file" },
-    { label: "Consultation Delivered", icon: "check" },
+    { label: "Consultation delivered", icon: "check" },
   ],
   technical: [
     { label: "Received", icon: "globe" },
     { label: "Investigating", icon: "search" },
-    { label: "In Progress", icon: "wrench" },
+    { label: "In progress", icon: "wrench" },
     { label: "Resolved", icon: "check" },
   ],
   distribution: [
     { label: "Reviewing", icon: "search" },
-    { label: "Preparing Release", icon: "file" },
+    { label: "Preparing release", icon: "file" },
     { label: "Sent to Stores", icon: "rocket" },
     { label: "Live", icon: "check" },
   ],
   other: [
     { label: "Received", icon: "globe" },
-    { label: "In Progress", icon: "gear" },
+    { label: "In progress", icon: "gear" },
     { label: "Completed", icon: "check" },
   ],
 };
@@ -1640,7 +1640,7 @@ function buildDeliveryReviewPanel(request) {
   showcaseRow.style.cssText = "display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.06);";
   const renderShowcaseState = (opted) => {
     if (opted === true) {
-      showcaseRow.innerHTML = `<span style="font-size:0.8rem;color:#00ff9d;">✓ You opted in to showcase this track.</span>`;
+      showcaseRow.innerHTML = `<span style="font-size:0.8rem;color:#00ff9d;">You opted in to showcase this track.</span>`;
     } else if (opted === false) {
       showcaseRow.innerHTML = `<span style="font-size:0.8rem;color:var(--text-soft);">✗ Showcase declined for this release.</span>`;
     } else {
@@ -2993,7 +2993,7 @@ function consumeDashboardSuccessFlash() {
       submitted:
         "Your project brief was received. It is listed below under Pending approval — we will review the scope and follow up.",
       "mixing-submitted":
-        "Payment received and your mixing/mastering request is in. Track progress in Active Requests below.",
+        "Payment received and your request is in. Track progress in Active requests below.",
       "copyright-submitted":
         "Copyright registration payment received. Your filing request is listed below.",
     };
@@ -3061,8 +3061,8 @@ function maybeShowReferralPrompt() {
   const nudge = document.createElement("div");
   nudge.id = "referral-nudge";
   nudge.style.cssText = "margin:0.75rem 1.25rem 0;padding:0.85rem 1rem;border-radius:8px;border:1px solid #262626;background:#161616;color:var(--text);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;";
-  nudge.innerHTML = `<span>Finished a release? Share Maxcren and earn <strong>20% on their first service</strong>.</span>
-    <a href="/account-settings#referrals" style="padding:0.45rem 0.9rem;border-radius:999px;border:1px solid rgba(255,255,255,0.14);color:#fff;text-decoration:none;font-weight:600;font-size:0.84rem;">Open referral link</a>`;
+  nudge.innerHTML = `<span>Finished a release? Refer a friend: they get 15% off their first order, and you get a 20% credit.</span>
+    <a href="/account-settings#referrals" style="padding:0.45rem 0.9rem;border-radius:999px;border:1px solid rgba(255,255,255,0.14);color:#fff;text-decoration:none;font-weight:600;font-size:0.84rem;">Get my referral link</a>`;
   host.parentNode?.insertBefore(nudge, host.nextSibling);
 }
 

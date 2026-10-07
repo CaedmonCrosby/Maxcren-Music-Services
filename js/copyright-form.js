@@ -70,7 +70,7 @@
     const selectedPlan = String(selectedPlanInput?.value || '').trim();
     bundlePreloadNote.hidden = false;
     bundlePreloadNote.textContent = selectedPlan === 'Standard'
-      ? 'Bundle pricing from your saved mixing/mastering request will be verified and applied to this Standard package at secure payment.'
+      ? 'Bundle pricing from your saved audio request will be verified and applied to this Standard package at secure payment.'
       : 'Bundle pricing only applies to the Standard package. Switching plans removes the discounted bundle checkout.';
   }
 

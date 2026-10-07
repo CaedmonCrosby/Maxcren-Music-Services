@@ -1,21 +1,21 @@
 ---
 title: "How much does mastering cost? A plain answer for independent artists"
-seo_title: "How Much Does Mastering Cost? Fixed $49 per Song"
+seo_title: "How much does mastering cost? Fixed $49 per song"
 date: 2026-10-05
 updated: 2026-10-05
 tag: Mastering
 read_time: 5 min read
-description: "What online mastering costs, what changes the price, and what you get. Maxcren: $49 Master Only, $99 Mix and Master, a person on every song."
+description: "What online mastering costs, what changes the price, and what you get. Maxcren: $49 Master Only, $99 Mix + Master, a person on every song."
 keywords: "how much does mastering cost, online mastering price, mixing and mastering cost per song, master a song cost"
-cta_heading: "Order a master — $49"
-cta_body: "Submit a finished mix for Master Only at $49, or choose Mix and Master at $99 if the song still needs work. A person listens to every song."
-cta_link_label: "See mixing and mastering"
-cta_link_url: "/mixing-mastering"
+cta_heading: "Master Only is $49/song"
+cta_body: "Submit a finished mix for Master Only at $49, or choose Mix + Master at $99 if the song still needs work. A person listens to every song."
+cta_link_label: "Book Master Only — $49"
+cta_link_url: "/mixing-mastering#packages"
 author: "Caedmon Crosby"
 skip_build: false
 faq:
   - q: "Is there a per-song or subscription price?"
-    a: "Per song: Master Only is $49 and Mix and Master is $99. Pro is $29/month and includes 3 revision rounds instead of 1 on standard single-song orders."
+    a: "Per song: Master Only is $49 and Mix + Master is $99. Pro is $29/month and includes 3 revision rounds instead of 1 on standard single-song orders."
   - q: "How many revisions are included?"
     a: "A standard single-song order includes 1 revision round. Pro ($29/month) includes 3 revision rounds instead of 1."
   - q: "How long does it take?"
@@ -24,7 +24,7 @@ faq:
     a: "Yes. Copyright filing starts at $79 with government filing fees included. Bundle it with audio work to save 20% on Standard filing."
 ---
 
-At Maxcren, mastering a finished single is **$49**, fixed. If the song still needs mixing, Mix and Master is **$99** per song. You pay for a single song when you submit. Bigger projects get a quote first.
+At Maxcren, mastering a finished single is **$49**, fixed. If the song still needs mixing, Mix + Master is **$99** per song. You pay for a single song when you submit. Bigger projects get a quote first.
 
 ## What decides the price anywhere
 
@@ -47,9 +47,9 @@ This page only lists Maxcren's live prices. It does not quote outside studio or 
 - Typical 2–4 business day turnaround for single tracks
 - Files and notes in your dashboard
 
-## When $99 Mix and Master is the better buy
+## When is $99 Mix + Master the better buy?
 
-Choose [Mix and Master](/mixing-mastering#mix-and-master-online) when vocals, low end, or balance still need work. Mastering alone cannot rebuild levels between parts. For the full decision guide, see [mixing vs mastering](/articles/mixing-vs-mastering).
+Choose [Mix + Master](/mixing-mastering#mix-and-master-online) when vocals, low end, or balance still need work. Mastering alone cannot rebuild levels between parts. For the full decision guide, see [mixing vs mastering](/articles/mixing-vs-mastering).
 
 ## Human vs automated mastering
 
@@ -61,6 +61,6 @@ A person listens to every song at Maxcren. We'll say if the mix isn't ready. An 
 
 ## Try before you pay
 
-Not ready to book? Upload a track for a [free 30-second master preview](/free-mastering-sample). No card. No account. It is a teaser, not a free full master.
+Not ready to book? Upload a track for a [free mastering sample](/free-mastering-sample). No card. No account. It’s 30 seconds, not a full master.
 
-When you are ready, [order Master Only for $49](/mixing-mastering#packages) or start Mix and Master at $99.
+When you are ready, [order Master Only for $49](/mixing-mastering#packages) or start Mix + Master at $99.

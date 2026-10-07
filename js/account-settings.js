@@ -313,18 +313,18 @@ function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
 
   if (manageSubscriptionBtn) {
     manageSubscriptionBtn.textContent = snapshot.active
-      ? "Manage Pro Plan"
-      : "Upgrade to Pro";
+      ? "Manage Pro"
+      : "Get Pro — $29/month";
   }
 
   if (billingOpenBtn) {
     billingOpenBtn.textContent = snapshot.customerExists
-      ? "Open Billing Portal"
-      : "Update Payment Method";
+      ? "Open billing portal"
+      : "Update payment method";
   }
 
   if (paymentMethodBtn) {
-    paymentMethodBtn.textContent = snapshot.customerExists ? "Open Portal" : "Set Up";
+    paymentMethodBtn.textContent = snapshot.customerExists ? "Open portal" : "Set up";
   }
 
   if (startSubscriptionBtn) {
@@ -998,7 +998,7 @@ async function updateCommunicationPreferences(userId) {
     setFeedback(communicationsFeedback, error.message || "Failed to update preferences.", "error");
   } finally {
     updatePreferencesBtn.disabled = false;
-    updatePreferencesBtn.textContent = "Update Preferences";
+    updatePreferencesBtn.textContent = "Update preferences";
   }
 }
 
@@ -1379,7 +1379,7 @@ async function exportUserData(userId) {
     setFeedback(settingsFeedback, error.message || "Failed to export data.", "error");
   } finally {
     exportDataBtn.disabled = false;
-    exportDataBtn.textContent = "Export My Data";
+    exportDataBtn.textContent = "Export my data";
   }
 }
 
@@ -2281,7 +2281,7 @@ function initMfa(userId) {
     ).map((el) => el.textContent).join("\n");
     try {
       await navigator.clipboard.writeText(codes);
-      copyCodesBtn.textContent = "✓ Copied!";
+      copyCodesBtn.textContent = "Copied";
       setTimeout(() => { copyCodesBtn.textContent = "Copy all codes"; }, 2000);
     } catch {
       setFeedback(backupCodesFeedback, "Copy failed — select and copy the codes manually.", "error");
@@ -2364,7 +2364,7 @@ async function saveNote() {
   }
   if (saveNotesBtn) {
     saveNotesBtn.disabled = false;
-    saveNotesBtn.textContent = "Save Note";
+    saveNotesBtn.textContent = "Save note";
   }
 }
 
@@ -2401,7 +2401,7 @@ async function clearAllNotes() {
   }
   if (clearNotesBtn) {
     clearNotesBtn.disabled = false;
-    clearNotesBtn.textContent = "Clear All";
+    clearNotesBtn.textContent = "Clear all";
   }
 }
 

@@ -1,6 +1,6 @@
 ---
 title: "How much headroom should you leave for mastering?"
-seo_title: "How Much Headroom to Leave for Mastering"
+seo_title: "How much headroom to leave for mastering"
 date: 2026-10-07
 updated: 2026-10-07
 author: "Caedmon Crosby"
@@ -10,7 +10,7 @@ description: "There is no exact peak number to hit before mastering. Your mix ne
 keywords: "how much headroom should I leave for mastering, headroom for mastering, mix peak level before mastering, clipping before mastering, master bus limiter before mastering, LUFS of mix before mastering"
 cta_heading: "Hear 30 seconds of your song mastered, free"
 cta_body: "Send your mix with the limiter off. Caedmon, Maxcren's lead engineer, masters 30 seconds and emails it back, usually within 1–2 business days. One free sample per new artist. No card. The full master is $49."
-cta_link_label: "Get the free sample"
+cta_link_label: "Get my free 30-second sample"
 cta_link_url: "/free-mastering-sample"
 faq:
   - q: "Is there a required amount of headroom?"
