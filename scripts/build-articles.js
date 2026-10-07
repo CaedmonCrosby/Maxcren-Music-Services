@@ -3,14 +3,15 @@
  * scripts/build-articles.js
  *
  * Reads markdown files from content/articles/, generates HTML article pages,
- * regenerates the articles/index.html card grid, and patches sitemap.xml.
+ * regenerates the articles/index.html card grid, patches sitemap.xml, and writes
+ * the RSS feed articles/feed.xml (every article, including skip_build ones).
  *
  * Front matter fields:
  *   title, seo_title, date, updated, tag, read_time, description, keywords,
  *   cta_heading, cta_body, cta_link_label, cta_link_url,
  *   author (optional; Person name, default "Caedmon Crosby"),
  *   faq (optional list of {q, a}),
- *   skip_build (boolean — if true, skips HTML generation but still updates index/sitemap)
+ *   skip_build (boolean — if true, skips HTML generation but still updates index/sitemap/feed)
  *
  * seo_title, when set, is used as-is for <title>, og:title, and twitter:title.
  * updated (ISO date) feeds dateModified and the sitemap lastmod; otherwise date is used.
@@ -31,6 +32,7 @@ const CONTENT_DIR = path.join(ROOT, 'content', 'articles');
 const ARTICLES_DIR = path.join(ROOT, 'articles');
 const INDEX_PATH  = path.join(ARTICLES_DIR, 'index.html');
 const SITEMAP_PATH = path.join(ROOT, 'sitemap.xml');
+const FEED_PATH   = path.join(ARTICLES_DIR, 'feed.xml');
 const SITE_URL    = 'https://maxcren.com';
 
 // ─── marked: auto-generate heading IDs ───────────────────────────────────────
@@ -376,6 +378,8 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   <\/script>
 ${faqJsonLd}  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/footer-fonts.css">
+  <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
+  <link rel="stylesheet" href="/email-signup.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>${ARTICLE_CSS}
   </style>
@@ -437,6 +441,16 @@ ${proseHtml}
           <p>${esc(ctaBody)}</p>
           <a href="${esc(ctaUrl)}" class="btn-cta">${esc(ctaLabel)} <i class="fas fa-arrow-right"></i></a>
         </div>
+        <section class="email-signup" aria-labelledby="email-signup-title">
+          <h2 id="email-signup-title" class="email-signup-title" data-key="articles.signup_h">Get new articles by email</h2>
+          <p class="email-signup-text" data-key="articles.signup_p">One email each time a new article is published. You'll confirm by email first, and you can unsubscribe anytime.</p>
+          <form class="email-signup-form" data-email-signup="articles" novalidate>
+            <label for="email-signup-input" class="sr-only" data-key="articles.signup_label">Email address</label>
+            <input id="email-signup-input" type="email" name="email" autocomplete="email" required placeholder="Email address" data-key="articles.signup_placeholder">
+            <button type="submit" data-key="footer.subscribe">Subscribe</button>
+          </form>
+          <p class="email-signup-message" role="status" aria-live="polite" hidden></p>
+        </section>
       </article>
     </div>
   </main>
@@ -448,7 +462,7 @@ ${proseHtml}
         <p class="translate" data-key="footer_tagline" style="line-height:1.55;max-width:310px;color:var(--text-soft);font-size:clamp(0.9rem,2vw,0.95rem);">Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.</p>
         <div style="margin-top:2.5rem;">
           <h4 data-key="footer.stay_updated" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1rem;font-weight:600;letter-spacing:0.5px;">Stay Updated</h4>
-          <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get the latest updates on our services and music production tips.</p>
+          <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get new articles and Maxcren service updates by email. Unsubscribe anytime.</p>
           <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
             <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:6px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
             <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:6px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
@@ -671,6 +685,56 @@ function updateSitemap(articles) {
   }
 }
 
+// ─── RSS feed ─────────────────────────────────────────────────────────────────
+
+/** RFC 822 date for RSS, at 12:00 UTC on the given YYYY-MM-DD. */
+function rssDate(value) {
+  const iso = isoDate(value);
+  if (!iso) return '';
+  return new Date(`${iso}T12:00:00Z`).toUTCString();
+}
+
+function writeFeed(articles) {
+  const sorted = [...articles]
+    .filter(a => isoDate(a.fm.date))
+    .sort((a, b) =>
+      isoDate(b.fm.date).localeCompare(isoDate(a.fm.date)) || a.slug.localeCompare(b.slug)
+    );
+  // Newest publish or update date, so rebuilding without changes keeps the file identical.
+  const newest = sorted
+    .map(a => isoDate(a.fm.updated) || isoDate(a.fm.date))
+    .sort()
+    .pop();
+
+  const items = sorted.map(({ slug, fm }) => {
+    const url = `${SITE_URL}/articles/${slug}`;
+    const author = String(fm.author || 'Caedmon Crosby').trim() || 'Caedmon Crosby';
+    return `    <item>
+      <title>${esc(fm.title || slug)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <pubDate>${rssDate(fm.date)}</pubDate>
+      <dc:creator>${esc(author)}</dc:creator>
+      <description>${esc(fm.description || '')}</description>
+    </item>`;
+  }).join('\n');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Maxcren Music Services articles</title>
+    <link>${SITE_URL}/articles</link>
+    <description>Articles on mastering, mixing, and music copyright from Maxcren Music Services.</description>
+    <language>en-us</language>
+    <atom:link href="${SITE_URL}/articles/feed.xml" rel="self" type="application/rss+xml"/>
+${newest ? `    <lastBuildDate>${rssDate(newest)}</lastBuildDate>\n` : ''}${items}
+  </channel>
+</rss>
+`;
+  fs.writeFileSync(FEED_PATH, xml, 'utf8');
+  console.log(`  ✔  articles/feed.xml (${sorted.length} items)`);
+}
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
@@ -715,6 +779,7 @@ function main() {
   console.log('');
   updateIndexHtml(allArticles);
   updateSitemap(allArticles);
+  writeFeed(allArticles);
   console.log('\nDone.\n');
 }
 

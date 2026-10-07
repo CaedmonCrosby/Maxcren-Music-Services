@@ -145,3 +145,23 @@ Required secrets:
 Deploy:
 1. supabase functions deploy submit-mixing
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
+
+## email-subscribe
+Purpose: Signups for the "New articles" and "Newsletter" email lists, with double opt-in. Used by the footer form, the "Get new articles by email" boxes, `/subscribe-confirm`, and Account settings → Communications.
+
+- Signed-out signups (or a different / unverified address) get a pending row and one confirmation email from `Maxcren <no-reply@maxcren.com>`. Nothing is turned on until the link is used.
+- Signed-in users whose verified account email matches are subscribed right away.
+- Confirmed lists are mirrored to Resend: contact in the General segment, topic "New articles" (`05b31605-16db-4a41-8cff-163b9caf846b`) and/or "Newsletter" (`cbe75873-5348-47f9-9f87-9f56d819a3aa`).
+- It sends no email other than the confirmation email. New-article broadcasts are not built; see `emails/new-article.html`.
+
+Required secrets (already set for other functions):
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- RESEND_API_KEY
+
+Optional secrets (the IDs above are the defaults): RESEND_ARTICLES_TOPIC_ID, RESEND_NEWSLETTER_TOPIC_ID, RESEND_GENERAL_SEGMENT_ID
+
+Deploy:
+1. Run supabase/add_article_subscriptions.sql.
+2. supabase functions deploy email-subscribe --no-verify-jwt
+3. Once the new signup forms are live, run supabase/retire_anonymous_newsletter_rpc.sql.

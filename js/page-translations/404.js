@@ -30,7 +30,7 @@
   "404_link": "Go back to the homepage",
   "footer_tagline": "Professional mastering, fixed-price mixing, and copyright support with clear pricing and revision flexibility.",
   "footer.stay_updated": "Stay Updated",
-  "footer_newsletter_helper": "Get the latest updates on our services and music production tips.",
+  "footer_newsletter_helper": "Get new articles and Maxcren service updates by email. Unsubscribe anytime.",
   "footer.subscribe": "Subscribe",
   "footer_support_button": "Support",
   "footer_tos": "Terms of Service",

@@ -57,7 +57,7 @@
       <div style="margin-top:2.5rem;">
         <h4 data-key="footer.stay_updated" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1rem; font-weight:600; letter-spacing:0.5px;">Stay Updated</h4>
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
-          Get the latest updates on our services and music production tips.
+          Get new articles and Maxcren service updates by email. Unsubscribe anytime.
         </p>
         <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
           <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:6px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;">

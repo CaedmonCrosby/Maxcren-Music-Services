@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <title>Confirm your subscription | Maxcren Music Services</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0f0f0f;--surface:#161616;--border:#262626;--text:#e0e0e0;--text-soft:#a0a0a0;--accent-red:#ff2d55;--accent-red-dark:#d91e48;--accent-green:#00ff9d;--error:#ff6b6b;--transition:all 0.35s cubic-bezier(0.16,1,0.3,1)}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 5%}
+    .wordmark{font-size:1.5rem;font-weight:700;letter-spacing:-0.5px;color:#ffffff;text-decoration:none;margin-bottom:32px}
+    .card{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px}
+    h1{font-size:1.5rem;font-weight:800;color:#ffffff;line-height:1.25;margin-bottom:12px}
+    p{margin-bottom:16px}
+    p:last-child{margin-bottom:0}
+    ul{margin:0 0 16px 20px}
+    .soft{color:var(--text-soft)}
+    .error{color:var(--error)}
+    .button{display:inline-block;padding:0.75rem 1.5rem;background:var(--accent-red);color:#ffffff;border:none;border-radius:999px;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;transition:var(--transition)}
+    .button:hover{background:var(--accent-red-dark);transform:translateY(-2px)}
+    .button:focus-visible,a:focus-visible{outline:2px solid var(--accent-green);outline-offset:2px}
+    .button:disabled{opacity:0.6;cursor:default;transform:none}
+    a.link{color:var(--accent-green);text-decoration:none}
+    a.link:hover{text-decoration:underline}
+    [hidden]{display:none !important}
+  </style>
+</head>
+<body>
+  <a href="/" class="wordmark">Maxcren Music Services</a>
+  <main class="card">
+    <section id="confirm-ready">
+      <h1>Confirm your subscription</h1>
+      <p class="soft">Press the button to start getting the emails you signed up for.</p>
+      <p><button type="button" id="confirm-btn" class="button">Confirm subscription</button></p>
+      <p id="confirm-error" class="error" role="alert" hidden></p>
+    </section>
+    <section id="confirm-done" hidden>
+      <h1>You're subscribed</h1>
+      <p class="soft">You'll get:</p>
+      <ul id="confirm-lists"></ul>
+      <p class="soft">Every email has an unsubscribe link. If you have an account, you can also change this in Account settings.</p>
+      <p><a href="/articles" class="link">Read the articles</a></p>
+    </section>
+    <section id="confirm-missing" hidden>
+      <h1>This link is incomplete</h1>
+      <p class="soft">Open the link from the confirmation email again, or sign up again on the <a href="/articles" class="link">articles page</a>.</p>
+    </section>
+  </main>
+
+  <script data-cfasync="false" src="/env.js"></script>
+  <script data-cfasync="false" src="/js/supabase-env.js"></script>
+  <script data-cfasync="false" src="/js/vendor/supabase-js.umd.min.js"></script>
+  <script data-cfasync="false" type="module" src="/js/subscribe-confirm.js"></script>
+</body>
+</html>
