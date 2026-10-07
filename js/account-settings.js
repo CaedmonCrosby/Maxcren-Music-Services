@@ -9,7 +9,7 @@ import {
   supabase,
   getProfile,
   getNewsletterSubscription,
-  setNewsletterSubscription,
+  setEmailPreferences,
   upsertProfile,
   getEmailMfaStatus,
   sendEmailMfaCode,
@@ -21,7 +21,7 @@ import {
   getMfaMethodPriority,
   saveMfaMethodPriority,
   normalizeMfaMethodPriority,
-} from "./supabase-client.js?v=20260928a";
+} from "./supabase-client.js?v=20261007s";
 import { createPasskeyCredential, getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260912b";
 import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";
@@ -64,6 +64,7 @@ const shareFacebookBtn = document.getElementById("share-facebook-btn");
 const emailNotifications = document.getElementById("email-notifications");
 const marketingEmails = document.getElementById("marketing-emails");
 const newsletterSubscription = document.getElementById("newsletter-subscription");
+const articleEmails = document.getElementById("article-emails");
 const updatePreferencesBtn = document.getElementById("update-preferences-btn");
 const communicationsFeedback = document.getElementById("communications-feedback");
 const currentPasswordInput = document.getElementById("current-password");
@@ -943,6 +944,9 @@ async function loadCommunicationPreferences(userId) {
       // preferences never subscribes someone without an explicit choice.
       newsletterSubscription.checked = newsletterData?.subscribed === true;
     }
+    if (articleEmails) {
+      articleEmails.checked = newsletterData?.articles === true;
+    }
 
     // Load profile preferences
     const profile = await getProfile(userId);
@@ -968,9 +972,12 @@ async function updateCommunicationPreferences(userId) {
     updatePreferencesBtn.disabled = true;
     updatePreferencesBtn.textContent = "Updating...";
 
-    // Update newsletter subscription
-    const newsletterSubscribed = newsletterSubscription.checked;
-    await setNewsletterSubscription(newsletterSubscribed);
+    // Newsletter and new-article emails (also synced to Resend by email-subscribe)
+    const emailLists = await setEmailPreferences({
+      newsletter: newsletterSubscription?.checked ?? false,
+      articles: articleEmails?.checked ?? false,
+    });
+    const pendingLists = Array.isArray(emailLists?.pending) ? emailLists.pending : [];
 
     // Update profile preferences
     const emailNotify = emailNotifications.checked;
@@ -980,7 +987,13 @@ async function updateCommunicationPreferences(userId) {
       marketing_emails: marketingEmailPrefs
     });
 
-    setFeedback(communicationsFeedback, "Communication preferences updated.", "success");
+    setFeedback(
+      communicationsFeedback,
+      pendingLists.length
+        ? "Preferences saved. Check your inbox and click the link from Maxcren to confirm your email list signup."
+        : "Communication preferences updated.",
+      "success"
+    );
   } catch (error) {
     setFeedback(communicationsFeedback, error.message || "Failed to update preferences.", "error");
   } finally {

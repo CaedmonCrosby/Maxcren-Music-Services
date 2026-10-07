@@ -9,11 +9,11 @@ import {
   getSubscriptionStatusSnapshot,
   listDashboardNotes,
   requireAuth,
-  setNewsletterSubscription,
+  setEmailPreferences,
   signOut,
   supabase,
   upsertProfile,
-} from "./supabase-client.js?v=20260912a";
+} from "./supabase-client.js?v=20261007s";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import {
   getDescriptionFieldValue,
@@ -2427,11 +2427,16 @@ async function toggleNewsletter(subscribed) {
   }
 
   try {
-    const data = await setNewsletterSubscription(subscribed);
-    renderNewsletterState(data);
+    // Keep the new-article setting as it is; only the newsletter changes here.
+    const current = await getNewsletterSubscription(state.currentUser.id, state.currentUser.email || null);
+    const result = await setEmailPreferences({ newsletter: subscribed, articles: current?.articles === true });
+    await refreshNewsletterState();
+    const pending = Array.isArray(result?.pending) && result.pending.includes("newsletter");
     setFeedback(
       elements.newsletterFeedback,
-      subscribed ? "Newsletter subscription enabled." : "Newsletter subscription disabled."
+      pending
+        ? "Check your inbox. Click the link in the email from Maxcren to confirm."
+        : subscribed ? "Newsletter subscription enabled." : "Newsletter subscription disabled."
     );
   } catch (error) {
     setFeedback(elements.newsletterFeedback, error.message || "Unable to update newsletter setting.", true);
