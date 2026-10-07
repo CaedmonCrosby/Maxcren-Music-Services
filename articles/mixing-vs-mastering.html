@@ -407,8 +407,10 @@
     </div>
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
-      <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.4rem;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
         <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
+        <!-- PLACEHOLDER: same postal address as MAILING_ADDRESS in js/site-chrome.js. -->
+        <p class="footer-mailing-address" style="margin:0;font-size:0.85rem;">Maxcren Music Services · <span data-mailing-address>[MY MAILING ADDRESS]</span></p>
       </div>
     </div>
   </footer>

@@ -283,8 +283,9 @@
   <p data-key="privacy.portal_p1">If You create an account, We process account and customer portal data to authenticate You, keep You signed in, and provide access to account-only features such as service request tracking, file access, order status updates, and communication preferences.</p>
   <p data-key="privacy.portal_p2">Portal data may include Your account email, profile details (such as full name, address, and preferred contact method), service request metadata, uploaded files, and status history. We use this data to deliver services, improve support quality, and maintain operational records.</p>
   <p data-key="privacy.portal_articles">If You sign up for new-article emails or the newsletter, We store Your email address, the lists You chose, and when You confirmed, and We add You to a list only after You click the link in Our confirmation email.</p>
-  <p data-key="privacy.portal_p3">We also offer newsletter and announcement subscriptions. Logged-in users can subscribe or unsubscribe using their account. When You subscribe, We process Your account email and subscription status to send updates, service announcements, and relevant offers. You may opt out at any time from Your account portal or by contacting Us.</p>
+  <p data-key="privacy.portal_p3">We also offer newsletter and announcement subscriptions. Logged-in users can subscribe or unsubscribe using their account. When You subscribe, We process Your email address and subscription status to send updates, service announcements, and relevant offers. You may opt out at any time: every newsletter email includes an unsubscribe link, and You can also turn the newsletter off in Account settings (Communications) or contact Us. We honor unsubscribe requests promptly and within 10 business days.</p>
   <p data-key="privacy.portal_p4">Transactional messages about active service requests may still be sent when necessary to deliver contracted services, even if You opt out of marketing-style newsletter communications.</p>
+  <p data-key="privacy.portal_p5">Newsletter emails are sent through Our email provider, Resend. When You click the unsubscribe link in an email, Resend records the opt-out and We update Your subscription status in Our records so You stop receiving newsletters. Each newsletter email also includes Our physical mailing address, which is listed in the Contact Us section below.</p>
 
   <h3 data-key="privacy.thirdparty_h3">Third-Party Authentication and Infrastructure</h3>
   <p data-key="privacy.thirdparty_p1">Our account system uses Supabase for authentication, session handling, and secure data storage. Supabase may process technical and account-related data (such as email address, authentication logs, and session tokens) as our service provider solely to provide infrastructure on our behalf.</p>
@@ -378,6 +379,8 @@
   <p data-key="privacy.contact_p">If you have any questions about this Privacy Policy, You can contact us:</p>
   <ul>
     <li>By email: <a href="mailto:support@maxcren.com?subject=Privacy%20Policy%20Inquiry" target="_blank">support@maxcren.com</a></li>
+    <!-- PLACEHOLDER: real postal address comes from MAILING_ADDRESS in js/site-chrome.js; replace this fallback text too before merging. -->
+    <li><span data-key="privacy.contact_mail">By mail:</span> <span data-mailing-address>[MY MAILING ADDRESS]</span></li>
   </ul>
   <p class="legal-note">For information about acceptable use of our services, please see our <a href="/terms-of-service">Terms of Service</a>.</p>
 </main>
@@ -467,7 +470,7 @@
 <script data-cfasync="false" src="js/page-interactions.js"></script>
 <script data-cfasync="false" src="js/page-translations/privacy-policy.js"></script>
 <script data-cfasync="false" src="js/public-language.js"></script>
-<script data-cfasync="false" src="js/site-chrome.js?v=20261007t"></script>
+<script data-cfasync="false" src="js/site-chrome.js?v=20261007u"></script>
 <script data-cfasync="false" src="js/public-nav.js"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>

@@ -8,11 +8,11 @@ Required secrets:
 - SUPABASE_SERVICE_ROLE_KEY
 - RESEND_API_KEY (get from https://resend.com)
 - ADMIN_EMAIL (your email address)
-- FROM_EMAIL (recommended: Maxcren Music Services <no-reply@maxcren.com>)
+- FROM_EMAIL (recommended: Maxcren <no-reply@maxcren.com>)
 
 Deploy:
 1. supabase functions deploy notify-new-submission
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... ADMIN_EMAIL=you@example.com FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... ADMIN_EMAIL=you@example.com FROM_EMAIL='Maxcren <no-reply@maxcren.com>'
 
 ## notify-service-update
 Purpose: Triggered when an admin changes a service request status. It records notification events and optionally calls an external webhook for email delivery.
@@ -21,12 +21,12 @@ Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
 - RESEND_API_KEY
-- FROM_EMAIL (recommended: Maxcren Music Services <no-reply@maxcren.com>)
+- FROM_EMAIL (recommended: Maxcren <no-reply@maxcren.com>)
 - NOTIFY_WEBHOOK_URL (optional alternative delivery path)
 
 Deploy:
 1. supabase functions deploy notify-service-update
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>'
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren <no-reply@maxcren.com>'
 
 ## send-password-reset-email
 Purpose: Generates a Supabase recovery link server-side and delivers the password reset email through Resend instead of relying on Supabase Auth SMTP.
@@ -35,14 +35,14 @@ Required secrets:
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY
 - RESEND_API_KEY
-- FROM_EMAIL (recommended: Maxcren Music Services <no-reply@maxcren.com>)
+- FROM_EMAIL (recommended: Maxcren <no-reply@maxcren.com>)
 
 Optional secrets:
 - SITE_URL
 
 Deploy:
 1. supabase functions deploy send-password-reset-email
-2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>' SITE_URL=https://maxcren.com
+2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren <no-reply@maxcren.com>' SITE_URL=https://maxcren.com
 
 ## submit-feedback
 Purpose: Accepts public or authenticated issue and idea submissions from the site feedback buttons and one-click error reports, then stores them in public.feedback_submissions.
@@ -145,6 +145,31 @@ Required secrets:
 Deploy:
 1. supabase functions deploy submit-mixing
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
+
+## resend-webhook (newsletter opt-out sync)
+Purpose: Verifies the Svix signature on every Resend webhook, then handles inbound mail (`email.received`), opens (`email.opened`), and newsletter opt-outs. When someone clicks the hosted unsubscribe link (`{{{RESEND_UNSUBSCRIBE_URL}}}`) in a newsletter broadcast, Resend sends `contact.updated` with `unsubscribed: true` and this function turns off both lists for that email (`subscribed` and `articles`, case-insensitive). Opting out of one Resend topic turns off only that list. The sync only records opt-outs; it never re-subscribes anyone.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- RESEND_WEBHOOK_SECRET (signing secret `whsec_...` from the Resend webhook)
+
+Optional secrets:
+- RESEND_NEWSLETTER_TOPIC_ID, RESEND_ARTICLES_TOPIC_ID (override the default topic IDs `cbe75873-5348-47f9-9f87-9f56d819a3aa` and `05b31605-16db-4a41-8cff-163b9caf846b`)
+- RESEND_API_KEY, ADMIN_EMAIL, FROM_EMAIL, SITE_URL (inbound mail features)
+
+Deploy:
+1. Run supabase/add_newsletter_unsubscribe_sync.sql in the SQL editor, after supabase/add_article_subscriptions.sql (adds `unsubscribed_at` and `unsubscribe_source`; the function still works without it).
+2. supabase functions deploy resend-webhook --no-verify-jwt
+3. In Resend → Webhooks, on the endpoint `https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook`, add the events `contact.updated` and `contact.topics.updated`.
+4. supabase secrets set RESEND_WEBHOOK_SECRET=whsec_...
+
+Every newsletter broadcast must include, in its footer, the unsubscribe link and the mailing address shown on the site (`MAILING_ADDRESS` in js/site-chrome.js):
+
+```html
+<p>Maxcren Music Services · [MY MAILING ADDRESS]</p>
+<p><a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a></p>
+```
 
 ## email-subscribe
 Purpose: Signups for the "New articles" and "Newsletter" email lists, with double opt-in. Used by the footer form, the "Get new articles by email" boxes, `/subscribe-confirm`, and Account settings → Communications.
