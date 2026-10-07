@@ -4,7 +4,8 @@
 -- rows unsubscribed when someone clicks the Resend hosted unsubscribe link
 -- ({{{RESEND_UNSUBSCRIBE_URL}}}) in a newsletter broadcast.
 --
--- Safe to re-run. The webhook still works before this is applied (it falls back
+-- Run supabase/add_article_subscriptions.sql first (it adds confirmed_at and
+-- confirm_token_hash, used by the backfill below). Safe to re-run. The webhook still works before this is applied (it falls back
 -- to updating only subscribed/updated_at), but apply it to keep an audit trail
 -- of when and how each opt-out happened.
 
@@ -30,9 +31,11 @@ begin
   if new.subscribed then
     new.unsubscribed_at := null;
     new.unsubscribe_source := null;
-  elsif tg_op = 'INSERT' or old.subscribed then
+  elsif tg_op = 'UPDATE' and old.subscribed then
+    -- Only a real opt-out counts. New rows start unsubscribed (pending
+    -- confirmations, article-only signups) and are not opt-outs.
     new.unsubscribed_at := coalesce(new.unsubscribed_at, now());
-    if tg_op = 'INSERT' or new.unsubscribe_source is not distinct from old.unsubscribe_source then
+    if new.unsubscribe_source is not distinct from old.unsubscribe_source then
       new.unsubscribe_source := coalesce(new.unsubscribe_source, 'site');
     end if;
   end if;
@@ -49,8 +52,12 @@ create trigger newsletter_subscriptions_track_unsubscribe
   execute function public.newsletter_subscriptions_track_unsubscribe();
 
 -- Backfill rows that were already unsubscribed before this migration.
+-- Skip rows from the email-subscribe flow (supabase/add_article_subscriptions.sql):
+-- pending or article-only signups never opted out of the newsletter.
 update public.newsletter_subscriptions
 set unsubscribed_at = coalesce(unsubscribed_at, updated_at),
     unsubscribe_source = coalesce(unsubscribe_source, 'site')
 where subscribed = false
-  and unsubscribed_at is null;
+  and unsubscribed_at is null
+  and confirmed_at is null
+  and confirm_token_hash is null;

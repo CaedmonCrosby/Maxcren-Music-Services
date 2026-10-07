@@ -8,9 +8,10 @@
  * This module mirrors that opt-out into Supabase so our own records agree.
  *
  * Handled events (the caller has already verified the Svix signature):
- *   contact.updated         data.unsubscribed === true → mark row unsubscribed
- *   contact.topics.updated  only when RESEND_NEWSLETTER_TOPIC_ID is set and that
- *                           topic changed to "opt_out" → mark row unsubscribed
+ *   contact.updated         data.unsubscribed === true → turn off both lists
+ *                           (subscribed = newsletter, articles = new articles)
+ *   contact.topics.updated  "Newsletter" topic → opt_out: subscribed = false
+ *                           "New articles" topic → opt_out: articles = false
  *
  * The sync is one-way for opt-outs only. A contact switching back to
  * subscribed in Resend does NOT re-subscribe anyone here; people re-subscribe
@@ -37,8 +38,10 @@ function isMissingColumnError(error) {
     || (message.includes("column") && message.includes("does not exist"));
 }
 
-export function installNewsletterOptOut(admin, newsletterTopicId = "") {
-  async function markUnsubscribed(rawEmail, reason, eventCreatedAt) {
+export function installNewsletterOptOut(admin, { newsletterTopicId = "", articlesTopicId = "" } = {}) {
+  // lists: which columns to turn off. Audit columns describe the newsletter
+  // (subscribed) opt-out, so they are only written when subscribed goes false.
+  async function markUnsubscribed(rawEmail, reason, eventCreatedAt, lists) {
     const email = normalizeEmail(rawEmail);
     if (!email || !isPlausibleEmail(email)) {
       return { ok: true, updated: 0, skipped: "no_valid_email" };
@@ -49,21 +52,26 @@ export function installNewsletterOptOut(admin, newsletterTopicId = "") {
       ? new Date(eventCreatedAt).toISOString()
       : now;
 
-    const base = { subscribed: false, updated_at: now };
-    const withAudit = { ...base, unsubscribed_at: at, unsubscribe_source: reason };
+    const base = { updated_at: now };
+    if (lists.includes("newsletter")) base.subscribed = false;
+    if (lists.includes("articles")) base.articles = false;
+    const withAudit = lists.includes("newsletter")
+      ? { ...base, unsubscribed_at: at, unsubscribe_source: reason }
+      : base;
 
+    const onFilter = lists.map((list) => `${list === "newsletter" ? "subscribed" : "articles"}.eq.true`).join(",");
     const run = (values) => admin
       .from("newsletter_subscriptions")
       .update(values)
       .ilike("email", escapeLike(email))
-      .eq("subscribed", true)
+      .or(onFilter)
       .select("email");
 
     let { data, error } = await run(withAudit);
-    if (error && isMissingColumnError(error)) {
+    if (error && withAudit !== base && isMissingColumnError(error)) {
       // Migration supabase/add_newsletter_unsubscribe_sync.sql not applied yet:
       // still honor the opt-out with the original columns.
-      console.warn("resend-webhook: newsletter audit columns missing; updating subscribed only");
+      console.warn("resend-webhook: newsletter audit columns missing; updating list columns only");
       ({ data, error } = await run(base));
     }
 
@@ -73,7 +81,7 @@ export function installNewsletterOptOut(admin, newsletterTopicId = "") {
     }
 
     const updated = Array.isArray(data) ? data.length : 0;
-    console.log("resend-webhook: newsletter opt-out", { reason, updated });
+    console.log("resend-webhook: list opt-out", { reason, lists, updated });
     return { ok: true, updated };
   }
 
@@ -81,22 +89,22 @@ export function installNewsletterOptOut(admin, newsletterTopicId = "") {
     if (data?.unsubscribed !== true) {
       return { ok: true, updated: 0, skipped: "not_unsubscribed" };
     }
-    return markUnsubscribed(data?.email, "resend_unsubscribe", eventCreatedAt);
+    return markUnsubscribed(data?.email, "resend_unsubscribe", eventCreatedAt, ["newsletter", "articles"]);
   }
 
   async function handleContactTopicsUpdated(data, eventCreatedAt) {
-    if (!newsletterTopicId) {
-      return { ok: true, updated: 0, skipped: "no_newsletter_topic_configured" };
-    }
     const topics = Array.isArray(data?.topics) ? data.topics : [];
-    const optedOut = topics.some((topic) =>
-      String(topic?.id || "") === newsletterTopicId
+    const optedOut = (topicId) => Boolean(topicId) && topics.some((topic) =>
+      String(topic?.id || "") === topicId
       && String(topic?.subscription || "").toLowerCase() === "opt_out"
     );
-    if (!optedOut) {
-      return { ok: true, updated: 0, skipped: "newsletter_topic_not_opted_out" };
+    const lists = [];
+    if (optedOut(newsletterTopicId)) lists.push("newsletter");
+    if (optedOut(articlesTopicId)) lists.push("articles");
+    if (!lists.length) {
+      return { ok: true, updated: 0, skipped: "no_list_topic_opted_out" };
     }
-    return markUnsubscribed(data?.email, "resend_topic_opt_out", eventCreatedAt);
+    return markUnsubscribed(data?.email, "resend_topic_opt_out", eventCreatedAt, lists);
   }
 
   return { handleContactUpdated, handleContactTopicsUpdated };

@@ -5,7 +5,7 @@
  * Register in Resend Dashboard → Webhooks → Add webhook:
  *   URL: https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook
  *   Events: email.received, email.opened, contact.updated
- *   (add contact.topics.updated too if newsletter sends use a Resend topic)
+ *   and contact.topics.updated (list emails use the Resend topics below)
  *
  * After creating the webhook, copy the signing secret into Supabase secrets:
  *   RESEND_WEBHOOK_SECRET=whsec_...
@@ -15,12 +15,15 @@
  *   ADMIN_EMAIL      — also email a short alert on email.received
  *   FROM_EMAIL       — sender for that alert (defaults via shared helper)
  *   SITE_URL         — links in admin alert (default https://maxcren.com)
- *   RESEND_NEWSLETTER_TOPIC_ID — Resend topic id for the newsletter; when set,
- *                      opting out of that topic also unsubscribes in Supabase
+ *   RESEND_NEWSLETTER_TOPIC_ID — overrides the "Newsletter" topic id
+ *                      (default cbe75873-5348-47f9-9f87-9f56d819a3aa)
+ *   RESEND_ARTICLES_TOPIC_ID   — overrides the "New articles" topic id
+ *                      (default 05b31605-16db-4a41-8cff-163b9caf846b)
  *
  * Newsletter opt-out sync (see newsletter-optout.ts): a click on the hosted
  * {{{RESEND_UNSUBSCRIBE_URL}}} link fires contact.updated with
- * unsubscribed=true, and we set newsletter_subscriptions.subscribed = false.
+ * unsubscribed=true, and we set newsletter_subscriptions.subscribed and
+ * articles to false. Opting out of one topic turns off only that list.
  *
  * JWT verification must be OFF for this function (Resend cannot send a Supabase JWT).
  */
@@ -37,11 +40,12 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
-const newsletterTopicId = (Deno.env.get("RESEND_NEWSLETTER_TOPIC_ID") || "").trim();
+const newsletterTopicId = (Deno.env.get("RESEND_NEWSLETTER_TOPIC_ID") || "cbe75873-5348-47f9-9f87-9f56d819a3aa").trim();
+const articlesTopicId = (Deno.env.get("RESEND_ARTICLES_TOPIC_ID") || "05b31605-16db-4a41-8cff-163b9caf846b").trim();
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
 const { ensureResendOpenTracking, handleEmailOpened } = installOpenTracking(admin, resendApiKey);
-const { handleContactUpdated, handleContactTopicsUpdated } = installNewsletterOptOut(admin, newsletterTopicId);
+const { handleContactUpdated, handleContactTopicsUpdated } = installNewsletterOptOut(admin, { newsletterTopicId, articlesTopicId });
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
