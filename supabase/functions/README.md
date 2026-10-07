@@ -147,7 +147,7 @@ Deploy:
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... STRIPE_SECRET_KEY=...
 
 ## resend-webhook (newsletter opt-out sync)
-Purpose: Verifies the Svix signature on every Resend webhook, then handles inbound mail (`email.received`), opens (`email.opened`), and newsletter opt-outs. When someone clicks the hosted unsubscribe link (`{{{RESEND_UNSUBSCRIBE_URL}}}`) in a newsletter broadcast, Resend sends `contact.updated` with `unsubscribed: true` and this function sets `newsletter_subscriptions.subscribed = false` for that email (case-insensitive). The sync only records opt-outs; it never re-subscribes anyone.
+Purpose: Verifies the Svix signature on every Resend webhook, then handles inbound mail (`email.received`), opens (`email.opened`), and newsletter opt-outs. When someone clicks the hosted unsubscribe link (`{{{RESEND_UNSUBSCRIBE_URL}}}`) in a newsletter broadcast, Resend sends `contact.updated` with `unsubscribed: true` and this function turns off both lists for that email (`subscribed` and `articles`, case-insensitive). Opting out of one Resend topic turns off only that list. The sync only records opt-outs; it never re-subscribes anyone.
 
 Required secrets:
 - SUPABASE_URL
@@ -155,13 +155,13 @@ Required secrets:
 - RESEND_WEBHOOK_SECRET (signing secret `whsec_...` from the Resend webhook)
 
 Optional secrets:
-- RESEND_NEWSLETTER_TOPIC_ID (if broadcasts use a Resend topic, opting out of that topic also unsubscribes)
+- RESEND_NEWSLETTER_TOPIC_ID, RESEND_ARTICLES_TOPIC_ID (override the default topic IDs `cbe75873-5348-47f9-9f87-9f56d819a3aa` and `05b31605-16db-4a41-8cff-163b9caf846b`)
 - RESEND_API_KEY, ADMIN_EMAIL, FROM_EMAIL, SITE_URL (inbound mail features)
 
 Deploy:
-1. Run supabase/add_newsletter_unsubscribe_sync.sql in the SQL editor (adds `unsubscribed_at` and `unsubscribe_source`; the function still works without it).
+1. Run supabase/add_newsletter_unsubscribe_sync.sql in the SQL editor, after supabase/add_article_subscriptions.sql (adds `unsubscribed_at` and `unsubscribe_source`; the function still works without it).
 2. supabase functions deploy resend-webhook --no-verify-jwt
-3. In Resend → Webhooks, on the endpoint `https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook`, add the event `contact.updated` (and `contact.topics.updated` if you use a newsletter topic).
+3. In Resend → Webhooks, on the endpoint `https://dqrrtrndszmeyggxvxfj.supabase.co/functions/v1/resend-webhook`, add the events `contact.updated` and `contact.topics.updated`.
 4. supabase secrets set RESEND_WEBHOOK_SECRET=whsec_...
 
 Every newsletter broadcast must include, in its footer, the unsubscribe link and the mailing address shown on the site (`MAILING_ADDRESS` in js/site-chrome.js):
@@ -170,3 +170,23 @@ Every newsletter broadcast must include, in its footer, the unsubscribe link and
 <p>Maxcren Music Services · [MY MAILING ADDRESS]</p>
 <p><a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a></p>
 ```
+
+## email-subscribe
+Purpose: Signups for the "New articles" and "Newsletter" email lists, with double opt-in. Used by the footer form, the "Get new articles by email" boxes, `/subscribe-confirm`, and Account settings → Communications.
+
+- Signed-out signups (or a different / unverified address) get a pending row and one confirmation email from `Maxcren <no-reply@maxcren.com>`. Nothing is turned on until the link is used.
+- Signed-in users whose verified account email matches are subscribed right away.
+- Confirmed lists are mirrored to Resend: contact in the General segment, topic "New articles" (`05b31605-16db-4a41-8cff-163b9caf846b`) and/or "Newsletter" (`cbe75873-5348-47f9-9f87-9f56d819a3aa`).
+- It sends no email other than the confirmation email. New-article broadcasts are not built; see `emails/new-article.html`.
+
+Required secrets (already set for other functions):
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- RESEND_API_KEY
+
+Optional secrets (the IDs above are the defaults): RESEND_ARTICLES_TOPIC_ID, RESEND_NEWSLETTER_TOPIC_ID, RESEND_GENERAL_SEGMENT_ID
+
+Deploy:
+1. Run supabase/add_article_subscriptions.sql.
+2. supabase functions deploy email-subscribe --no-verify-jwt
+3. Once the new signup forms are live, run supabase/retire_anonymous_newsletter_rpc.sql (revokes subscribe_newsletter_anonymous and set_newsletter_subscription).

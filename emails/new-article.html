@@ -1,0 +1,43 @@
+<!--
+  New-article email for the Resend "New articles" topic. Not wired to anything yet.
+
+  Before sending a broadcast:
+  1. Replace {{ARTICLE_TITLE}}, {{ARTICLE_DESCRIPTION}} and {{ARTICLE_URL}}
+     (title and description from the article's front matter, URL like
+     https://maxcren.com/articles/<slug>).
+  2. Replace [MY MAILING ADDRESS] with the postal address (same as
+     MAILING_ADDRESS in js/site-chrome.js). Required by CAN-SPAM.
+  3. Leave {{{RESEND_UNSUBSCRIBE_URL}}} as is. Resend fills it per contact.
+  4. Send to the General segment, topic "New articles"
+     (05b31605-16db-4a41-8cff-163b9caf846b), from "Maxcren <no-reply@maxcren.com>",
+     reply-to hello@maxcren.com.
+  5. Subject: "New article: " + the title, 50 characters or fewer, sentence case.
+     Shorten the title if needed.
+
+  Layout follows the Maxcren brand standard (§5 email, §8 visual system).
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ARTICLE_TITLE}}</title>
+</head>
+<body style="margin:0;padding:24px;background:#0f0f0f;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#e0e0e0;">
+  <div style="max-width:560px;margin:0 auto;background:#161616;border:1px solid #262626;border-radius:16px;padding:32px;">
+    <img src="https://maxcren.com/images/email-mark.png" width="48" height="48" alt="Maxcren" style="display:block;border:0;margin:0 0 24px;">
+    <p style="margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#a0a0a0;">New article</p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:800;line-height:1.3;color:#ffffff;">{{ARTICLE_TITLE}}</h1>
+    <p style="margin:0 0 24px;line-height:1.6;">{{ARTICLE_DESCRIPTION}}</p>
+    <p style="margin:0 0 32px;">
+      <a href="{{ARTICLE_URL}}" style="display:inline-block;padding:12px 24px;background:#ff2d55;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:16px;">Read the article</a>
+    </p>
+    <p style="margin:0;line-height:1.6;">&mdash; Caedmon<br><span style="color:#a0a0a0;">Lead engineer, Maxcren</span></p>
+  </div>
+  <div style="max-width:560px;margin:24px auto 0;padding:0 32px;font-size:13px;line-height:1.6;color:#a0a0a0;">
+    <p style="margin:0 0 8px;">You're getting this because you signed up for new-article emails on maxcren.com.</p>
+    <p style="margin:0 0 8px;"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#00ff9d;">Unsubscribe</a></p>
+    <p style="margin:0;">Maxcren Music Services &middot; [MY MAILING ADDRESS]</p>
+  </div>
+</body>
+</html>

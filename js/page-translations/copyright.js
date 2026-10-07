@@ -27,7 +27,7 @@
   "footer_copyright": "© 2026 Maxcren Music Services. All rights reserved.",
   "footer_tagline": "Mastering, mixing, and copyright filing. Fixed prices. A person on the session.",
   "footer.stay_updated": "Stay Updated",
-  "footer_newsletter_helper": "Get the latest updates on our services and music production tips.",
+  "footer_newsletter_helper": "Get new articles and Maxcren service updates by email. Unsubscribe anytime.",
   "footer.subscribe": "Subscribe",
   "footer_support_button": "Support",
   "footer_tos": "Terms of Service"
