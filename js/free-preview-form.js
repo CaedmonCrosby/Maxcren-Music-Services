@@ -1,5 +1,5 @@
 /**
- * Shared free 30s preview form binder.
+ * Shared free mastering sample form binder.
  * Finds forms with id ending in "-preview-form" or [data-free-preview-form].
  * Expects named fields: email, name, track, demo_consent (optional checkbox).
  */
@@ -173,14 +173,14 @@
           msg.style.color = "#00ff9d";
           msg.style.display = "block";
           msg.innerHTML =
-            "✓ Got it, " +
+            "Got it, " +
             first +
-            "! Check your inbox — your preview will arrive within 1–2 business days." +
-            '<div style="margin-top:1rem;padding:1rem;border-radius:16px;border:1px solid rgba(0,255,157,0.25);background:rgba(0,255,157,0.06);text-align:left;">' +
-            '<strong style="color:#fff;display:block;margin-bottom:0.35rem;">Want the full mix/master next?</strong>' +
-            '<span style="color:#a0a0a0;font-size:0.88rem;line-height:1.5;">Join the Maxcren list for release tips and a first-order discount — not a free full master (labor is limited). Or book Master Only / Mix and Master.</span>' +
+            ". Your free mastering sample usually arrives in your inbox within 1–2 business days." +
+            '<div style="margin-top:1rem;padding:1rem;border-radius:16px;border:1px solid #262626;background:#161616;text-align:left;">' +
+            '<strong style="color:#fff;display:block;margin-bottom:0.35rem;">Want the full master next?</strong>' +
+            '<span style="color:#a0a0a0;font-size:0.88rem;line-height:1.5;">Book Master Only ($49/song) or Mix + Master ($99/song) when you’re ready. Or subscribe for new articles and service updates.</span>' +
             '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.75rem;">' +
-            '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:#00ff9d;color:#0f0f0f;font-weight:700;text-decoration:none;font-size:0.85rem;">Join newsletter</a>' +
+            '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:#ff2d55;color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Subscribe</a>' +
             '<a href="' +
             escapeHtml(bookingHref) +
             '" style="padding:0.55rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,0.2);color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Book full service</a>' +
@@ -194,7 +194,7 @@
         }
         if (btn) {
           btn.disabled = false;
-          btn.textContent = "Get my 30s master preview — $0.00";
+          btn.textContent = "Get my free 30-second sample";
         }
         showErr((err && err.message) || "Something went wrong. Try again or email hello@maxcren.com.");
       }

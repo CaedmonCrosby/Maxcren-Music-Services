@@ -1,6 +1,6 @@
 ---
 title: "Mixing vs mastering: which one does your song need?"
-seo_title: "Mixing vs Mastering: Which Does Your Song Need?"
+seo_title: "Mixing vs mastering: which does your song need?"
 date: 2026-10-05
 updated: 2026-10-05
 tag: Mixing
@@ -8,16 +8,16 @@ read_time: 6 min read
 description: "Mixing balances the parts of your song. Mastering finishes the stereo file for release. How to tell which your track needs, and what each costs."
 keywords: "mixing vs mastering, difference between mixing and mastering, do I need mixing or mastering, master only vs mix and master"
 cta_heading: "Not sure which one? Send it and we'll tell you"
-cta_body: "Pick Master Only ($49) if the mix is done, or Mix and Master ($99) if it still needs work. A person listens to every song, and we'll say if the mix isn't ready."
-cta_link_label: "See mixing and mastering"
-cta_link_url: "/mixing-mastering"
+cta_body: "Pick Master Only ($49) if the mix is done, or Mix + Master ($99) if it still needs work. A person listens to every song, and we'll say if the mix isn't ready."
+cta_link_label: "Book Master Only — $49"
+cta_link_url: "/mixing-mastering#packages"
 author: "Caedmon Crosby"
 skip_build: false
 faq:
   - q: "Can I send stems for mastering only?"
-    a: "No. Master Only is for a finished stereo mix. If you have stems and the balance still needs work, choose Mix and Master."
+    a: "No. Master Only is for a finished stereo mix. If you have stems and the balance still needs work, choose Mix + Master."
   - q: "Do I need both for a single?"
-    a: "Not always. If the mix is finished, Master Only is enough. If vocals, low end, width, or energy still fight the record, choose Mix and Master."
+    a: "Not always. If the mix is finished, Master Only is enough. If vocals, low end, width, or energy still fight the record, choose Mix + Master."
   - q: "Can I add copyright filing to the same release?"
     a: "Yes. You can bundle Standard copyright filing with 20% savings on the same release. See the copyright page for filing options."
 ---
@@ -28,7 +28,7 @@ Mixing balances the separate tracks of your song: vocal level, low end, space. M
 
 Mixing works from stems or separate tracks. A mixer sets vocal placement, low end, balance, and width so the parts of the song sit together. If one section is too loud, a vocal is buried, or the low end fights the kick, that is mixing work — not mastering.
 
-When you need that kind of work on a Maxcren order, choose [Mix and Master](/mixing-mastering#mix-and-master-online).
+When you need that kind of work on a Maxcren order, choose [Mix + Master](/mixing-mastering#mix-and-master-online).
 
 ## What mastering does
 
@@ -41,7 +41,7 @@ For how loudness targets work on streaming platforms, see [LUFS and streaming ex
 Use the same rule as the [mixing and mastering page](/mixing-mastering):
 
 - If the balance already feels finished and you mainly need translation, loudness, and polish, choose **Master Only**.
-- If vocals, low end, width, or energy still fight the record, choose **Mix and Master**.
+- If vocals, low end, width, or energy still fight the record, choose **Mix + Master**.
 
 Checklist:
 
@@ -63,8 +63,8 @@ Prices are fixed per single song:
 
 | Service | Price |
 | --- | --- |
-| Master Only | $49 / song |
-| Mix and Master | $99 / song |
+| Master Only | $49/song |
+| Mix + Master | $99/song |
 
 A standard single-song order includes 1 revision round. Pro ($29/month) includes 3 revision rounds instead of 1. Typical single-track turnaround is 2–4 business days. EPs and albums get a quote first.
 
@@ -72,6 +72,6 @@ You can [add copyright filing](/copyright) on the same release, with 20% savings
 
 ## Not sure? Hear 30 seconds first
 
-Not ready to book? Upload a track for a [free 30-second master preview](/free-mastering-sample). No card. No account. It is a teaser, not a free full master — the full Master Only pass is $49.
+Not ready to book? Upload a track for a [free mastering sample](/free-mastering-sample). No card. No account. It’s 30 seconds, not a full master — the full Master Only pass is $49.
 
 When you know which path you need, [start a mixing or mastering request](/mixing-mastering#submission-form).

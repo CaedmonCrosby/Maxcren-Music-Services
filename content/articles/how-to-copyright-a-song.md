@@ -1,15 +1,15 @@
 ---
 title: "How to copyright a song and its recording in the U.S."
-seo_title: "How to Copyright a Song (and the Recording) in the U.S."
+seo_title: "How to copyright a song (and the recording) in the U.S."
 date: 2026-10-05
 updated: 2026-10-05
 tag: Copyright
 read_time: 7 min read
 description: "Composition vs sound recording, Form PA vs SR, when one filing covers both, and what it costs. Or let Maxcren file it from $79, fees included."
 keywords: "how to copyright a song, copyright a song vs sound recording, Form SR vs PA, how much does it cost to copyright a song"
-cta_heading: "Start a copyright filing — from $79, fees included"
+cta_heading: "Copyright filing from $79, government fee included"
 cta_body: "Maxcren prepares and submits your filing as your authorized agent and reviews every submission before it goes in. This is administrative support, not legal advice."
-cta_link_label: "See copyright filing options"
+cta_link_label: "Start a copyright filing"
 cta_link_url: "/copyright"
 author: "Caedmon Crosby"
 skip_build: false

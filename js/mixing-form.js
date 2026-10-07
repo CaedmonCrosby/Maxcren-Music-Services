@@ -33,6 +33,10 @@
     ];
     let currentMixingStep = 0;
 
+    // Plan codes stay as stored values; show canonical names (brand standard §3).
+    const PLAN_DISPLAY_NAMES = { 'Mix and Master': 'Mix + Master', 'Project Bundle': 'Project bundle' };
+    const displayPlanName = (name) => PLAN_DISPLAY_NAMES[name] || name;
+
     const fixedPlanPricing = {
       'Master Only': '$49',
       'Mix and Master': '$99',
@@ -70,7 +74,7 @@
         const total = ADDON_STEMS_RETURN_PER_STEM * stemCount;
         badge.textContent = `+$${total} (${stemCount} × $9/stem)`;
       } else {
-        badge.textContent = '+$9 / stem';
+        badge.textContent = '+$9/stem';
       }
     }
 
@@ -103,10 +107,10 @@
         return 'Song count = finished songs in the release — not how many stem files you upload. One song with many stems still counts as 1 song.';
       }
       if (/^[2-5]$/.test(trackValue)) {
-        return trackValue + '-song releases use Project Bundle so we can quote the whole release correctly. Stems for each song can be multiple files.';
+        return trackValue + '-song releases use a project bundle so we can quote the whole release correctly. Stems for each song can be multiple files.';
       }
       if (trackValue === '6plus') {
-        return '6+ song releases use Project Bundle so we can scope the full project together. Stems for each song can be multiple files.';
+        return '6+ song releases use a project bundle so we can scope the full project together. Stems for each song can be multiple files.';
       }
       return 'Choose how many finished songs are in this release (not the number of stem files), then select the matching package below.';
     }
@@ -145,7 +149,7 @@
         return 'Reminder: you selected 1 song. Every file you upload is treated as a stem or production track for that same song — not as separate songs.';
       }
       if (trackValue === '1' && planName === 'Master Only') {
-        return 'Master Only needs one stereo export. If you have separate stems, choose Mix and Master instead.';
+        return 'Master Only needs one stereo export. If you have separate stems, choose Mix + Master instead.';
       }
       if (getTrackCountQuantity(trackValue) >= 2) {
         return 'Tip: name files like SongTitle_StemName.wav so we never mix up songs and stems.';
@@ -239,7 +243,7 @@
         if (getTrackCountQuantity(trackValue) >= 2) {
           selectPlan('Project Bundle', trackValue);
           if (selectedPlanCopy) {
-            selectedPlanCopy.textContent = guidance + ' We switched your request to Project Bundle.';
+            selectedPlanCopy.textContent = guidance + ' We switched your request to a project bundle.';
             selectedPlanCopy.style.color = '';
           }
         } else {
@@ -264,8 +268,8 @@
       }
 
       selectedPlanInput.value = planName;
-      selectedPlanLabel.textContent = planName + ' package selected';
-      selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so you can upload files and complete payment on this page.';
+      selectedPlanLabel.textContent = displayPlanName(planName) + ' selected';
+      selectedPlanCopy.textContent = 'Your request will include ' + displayPlanName(planName) + ' so you can upload files and complete payment on this page.';
       selectedPlanCopy.style.color = '';
       selectedPlanBanner?.classList.remove('error');
 
@@ -299,7 +303,7 @@
 
     function updateMixingSummary() {
       if (mixSummaryPlan) {
-        mixSummaryPlan.textContent = selectedPlanInput?.value || 'Not selected';
+        mixSummaryPlan.textContent = selectedPlanInput?.value ? displayPlanName(selectedPlanInput.value) : 'Not selected';
       }
 
       if (mixSummaryRelease) {
@@ -360,8 +364,8 @@
         if (totalLabel) {
           const addonNote = addonTotal > 0 ? ` (${stemsAddonNote})` : '';
           mixPaymentHint.textContent = bundleCheckbox?.checked
-            ? `${selectedPlan} is a fixed-price plan. You will upload your files first, complete payment for ${totalLabel}${addonNote}, then continue into discounted Standard copyright checkout.`
-            : `${selectedPlan} is a fixed-price plan. You will upload your files first, then open the secure payment form for ${totalLabel}${addonNote}.`;
+            ? `${displayPlanName(selectedPlan)} is a fixed-price plan. You will upload your files first, complete payment for ${totalLabel}${addonNote}, then continue into discounted Standard copyright checkout.`
+            : `${displayPlanName(selectedPlan)} is a fixed-price plan. You will upload your files first, then open the secure payment form for ${totalLabel}${addonNote}.`;
         } else {
           const addonNote = formatStemsReturn?.checked
             ? ' Separate stems return ($9 per stem file) will be included in your quote.'
@@ -387,7 +391,7 @@
       if (selectedPlanCopy) {
         selectedPlanCopy.textContent = trackValue
           ? getPlanGuidance(trackValue)
-          : 'Select a package below to continue with your mixing/mastering request.';
+          : 'Select a package below to continue with your request.';
         selectedPlanCopy.style.color = 'var(--accent-red)';
       }
 

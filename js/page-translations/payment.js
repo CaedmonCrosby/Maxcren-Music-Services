@@ -4,7 +4,7 @@
   const en = {
   "hero_h1": "Maxcren Music Services",
   "payment.return_dashboard": "Return to dashboard",
-  "payment.eyebrow": "Dedicated payment page",
+  "payment.eyebrow": "Secure payment",
   "payment.heading": "Secure checkout",
   "payment.summary_copy": "We keep unpaid drafts for 48 hours so you can leave and come back from your dashboard without rebuilding the request.",
   "payment.amount_due": "Amount due",
