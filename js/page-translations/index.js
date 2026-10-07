@@ -151,7 +151,7 @@
   "index.copyright_btn1": "Get Started",
   "index.copyright_btn2": "Learn More",
   "footer.stay_updated": "Stay Updated",
-  "footer_newsletter_helper": "Get the latest updates on our services and music production tips.",
+  "footer_newsletter_helper": "Get new articles and Maxcren service updates by email. Unsubscribe anytime.",
   "footer.subscribe": "Subscribe",
   "footer_support_button": "Support",
   "faq_btn": "FAQ",

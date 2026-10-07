@@ -734,57 +734,10 @@ export async function setSubscriptionPreference({ enabled, planCode = null, note
   return data;
 }
 
-export async function setNewsletterSubscription(subscribed) {
-  const { data, error } = await supabase.rpc("set_newsletter_subscription", {
-    p_subscribed: subscribed,
-  });
-
-  if (!error) return data;
-
-  const message = String(error.message || "").toLowerCase();
-  const isLegacyEmailConflict =
-    message.includes("duplicate key value") && message.includes("newsletter_subscriptions_pkey");
-
-  if (!isLegacyEmailConflict) {
-    throw error;
-  }
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError) throw userError;
-  const userEmail = user?.email;
-  if (!userEmail) {
-    throw new Error("Unable to resolve your account email for newsletter updates.");
-  }
-
-  if (subscribed) {
-    const { data: compatibilityData, error: compatibilityError } = await supabase.rpc(
-      "subscribe_newsletter_anonymous",
-      {
-        p_email: userEmail,
-      }
-    );
-
-    if (compatibilityError) throw compatibilityError;
-
-    return {
-      subscribed: true,
-      updated_at: compatibilityData?.updated_at || new Date().toISOString(),
-    };
-  }
-
-  throw new Error(
-    "Your newsletter record is from an older schema and needs a one-time migration before unsubscribe is available."
-  );
-}
-
 export async function getNewsletterSubscription(userId) {
   const { data, error } = await supabase
     .from("newsletter_subscriptions")
-    .select("subscribed, updated_at")
+    .select("subscribed, articles, updated_at")
     .eq("user_id", userId)
     .maybeSingle();
 
@@ -799,13 +752,44 @@ export async function getNewsletterSubscription(userId) {
   return data;
 }
 
-export async function subscribeNewsletterAnonymous(email) {
-  const { data, error } = await supabase.rpc("subscribe_newsletter_anonymous", {
-    p_email: email,
-  });
+async function invokeEmailSubscribe(body, fallbackMessage) {
+  const { data, error } = await supabase.functions.invoke("email-subscribe", { body });
+  if (error) {
+    const raw = String(error.message || "");
+    if (/failed to fetch|networkerror|cors/i.test(raw)) {
+      throw new Error("Could not reach the signup service. Check your connection and try again.");
+    }
+    throw new Error(data?.error || await getEdgeFunctionErrorMessage(error, fallbackMessage));
+  }
+  if (data && data.ok === false) throw new Error(data.error || fallbackMessage);
+  return data || {};
+}
 
-  if (error) throw error;
-  return data;
+/**
+ * Sign up for email lists ("articles", "newsletter"). Signed-out visitors get a
+ * confirmation email first; returns { status: "pending" | "subscribed" }.
+ */
+export async function emailSubscribe(email, lists, source = "site") {
+  return invokeEmailSubscribe(
+    { email: String(email || "").trim().toLowerCase(), lists, source },
+    "We couldn't sign up that email right now. Try again in a minute."
+  );
+}
+
+/** Account settings: set the signed-in user's newsletter and article emails. */
+export async function setEmailPreferences({ newsletter, articles }) {
+  return invokeEmailSubscribe(
+    { action: "preferences", newsletter: Boolean(newsletter), articles: Boolean(articles) },
+    "Failed to update email preferences."
+  );
+}
+
+/** Confirmation page: use the token from the emailed link. */
+export async function confirmEmailSubscription(token) {
+  return invokeEmailSubscribe(
+    { action: "confirm", token: String(token || "") },
+    "This confirmation link is not valid or has expired. Sign up again to get a new one."
+  );
 }
 
 export async function resetPasswordForEmail(email) {
