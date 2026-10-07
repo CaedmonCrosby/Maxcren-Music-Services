@@ -49,10 +49,10 @@ function ensureStyles() {
     .stripe-payment-panel {
       width: min(560px, 100%);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
+      border-radius: 16px;
       background: linear-gradient(180deg, rgba(19, 21, 25, 0.98), rgba(10, 11, 14, 0.98));
       box-shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
-      color: #f4f4f4;
+      color: #e0e0e0;
       overflow: hidden;
     }
 
@@ -124,7 +124,7 @@ function ensureStyles() {
       position: relative;
       min-height: 76px;
       padding: 1rem;
-      border-radius: 18px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
@@ -142,10 +142,10 @@ function ensureStyles() {
 
     .stripe-payment-error {
       padding: 0.85rem 1rem;
-      border-radius: 14px;
+      border-radius: 8px;
       background: rgba(255, 107, 107, 0.12);
       border: 1px solid rgba(255, 107, 107, 0.35);
-      color: #ffb3b3;
+      color: #ff6b6b;
       font-size: 0.92rem;
       line-height: 1.45;
     }
@@ -193,8 +193,8 @@ function ensureStyles() {
     }
 
     .stripe-payment-confirm {
-      background: linear-gradient(90deg, #00ff9d, #00d884);
-      color: #04110a;
+      background: linear-gradient(90deg, #00ff9d, #00cc7a);
+      color: #0f0f0f;
       box-shadow: 0 12px 32px rgba(0, 255, 157, 0.18);
     }
 
@@ -532,11 +532,11 @@ export function openStripePaymentModal(options) {
       theme: "night",
       variables: {
         colorPrimary: "#00ff9d",
-        colorBackground: "#111214",
-        colorText: "#f4f4f4",
+        colorBackground: "#0f0f0f",
+        colorText: "#e0e0e0",
         colorDanger: "#ff6b6b",
-        borderRadius: "14px",
-        fontFamily: "Manrope, Inter, system-ui, sans-serif",
+        borderRadius: "8px",
+        fontFamily: "Inter, system-ui, sans-serif",
       },
     },
   });

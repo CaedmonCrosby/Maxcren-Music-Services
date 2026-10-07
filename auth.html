@@ -9,24 +9,22 @@
   <title>Account Access | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon" sizes="any">
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="modulepreload" href="js/supabase-client.js?v=20260928a">
   <link rel="modulepreload" href="js/auth-page.js?v=20260929a">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <style>
     :root {
-      --bg: #0d1016;
-      --panel: #141a22;
-      --panel-2: #1a2230;
-      --text: #ebf0f8;
-      --muted: #9fa8b8;
-      --accent: #2cd4a6;
-      --accent-2: #26a5ff;
-      --danger: #ff6d79;
-      --border: #2a3345;
+      --bg: #0f0f0f;
+      --panel: #161616;
+      --panel-2: #1a1a1a;
+      --text: #e0e0e0;
+      --muted: #a0a0a0;
+      --accent: #00ff9d;
+      --accent-2: #00ff9d;
+      --danger: #ff6b6b;
+      --border: #262626;
     }
 
     /* ── Global theme overrides from Appearance Studio ─────────────────── */
@@ -71,10 +69,7 @@
       min-height: 100vh;
       font-family: Inter, system-ui, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 20% 15%, rgba(38,165,255,0.14), transparent 42%),
-        radial-gradient(circle at 80% 82%, rgba(44,212,166,0.11), transparent 44%),
-        linear-gradient(180deg, #0b0f15 0%, #080a10 100%);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       padding: clamp(1rem, 2.4vw, 2rem) clamp(0.9rem, 2.6vw, 1.5rem) 1.5rem;
@@ -93,15 +88,15 @@
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
       border: 1px solid var(--border);
-      border-radius: 24px;
+      border-radius: 16px;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      background: var(--panel);
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
     }
 
     .pitch {
       padding: 2.5rem;
-      background: linear-gradient(180deg, rgba(38,165,255,0.08), rgba(44,212,166,0.05));
+      background: rgba(255,255,255,0.02);
       border-right: 1px solid var(--border);
     }
 
@@ -180,8 +175,8 @@
     }
 
     .tab.active {
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      color: #041421;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
     }
 
     .auth-panel h2 {
@@ -201,35 +196,52 @@
       width: 100%;
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 8px;
       color: var(--text);
       padding: 0.8rem 0.95rem;
       font-size: 0.95rem;
     }
 
     input:focus {
-      outline: none;
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 3px rgba(38,165,255,0.2);
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+      border-color: transparent;
     }
 
     .btn {
       width: 100%;
       border: 0;
-      border-radius: 12px;
+      border-radius: 999px;
       min-height: 48px;
-      padding: 0.9rem 1rem;
-      font-weight: 700;
+      padding: 0.75rem 1.5rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
       cursor: pointer;
-      color: #031423;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #fff;
+      background: #ff2d55;
+      transition: background 0.35s cubic-bezier(0.16,1,0.3,1), transform 0.35s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #d91e48;
+      transform: translateY(-2px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid #00ff9d;
+      outline-offset: 2px;
     }
 
     .btn.ghost {
       margin-top: 0.75rem;
-      color: var(--text);
-      border: 1px solid var(--border);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.14);
       background: transparent;
+    }
+
+    .btn.ghost:hover:not(:disabled) {
+      background: rgba(255,255,255,0.05);
     }
 
     .forgot-password {
@@ -278,22 +290,22 @@
     .message {
       display: none;
       margin-top: 0.85rem;
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 0.75rem 0.85rem;
       font-size: 0.9rem;
       line-height: 1.4;
     }
 
     .message.error {
-      color: #ffd5da;
-      background: rgba(255, 109, 121, 0.14);
-      border: 1px solid rgba(255, 109, 121, 0.35);
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.12);
+      border: 1px solid rgba(255, 107, 107, 0.35);
     }
 
     .message.success {
-      color: #c7ffe9;
-      background: rgba(44, 212, 166, 0.14);
-      border: 1px solid rgba(44, 212, 166, 0.35);
+      color: #00ff9d;
+      background: rgba(0, 255, 157, 0.1);
+      border: 1px solid rgba(0, 255, 157, 0.3);
     }
 
     .back-home {
@@ -342,7 +354,7 @@
       }
 
       .auth-shell {
-        border-radius: 20px;
+        border-radius: 16px;
       }
 
       .pitch,
@@ -432,9 +444,9 @@
           <button class="btn" type="submit" data-key="auth.btn_login">Login</button>
           <p id="login-error" class="message error" role="alert"></p>
           <p id="login-success" class="message success"></p>
-          <div id="resend-verification-section" style="display:none; margin-top:0.75rem; padding:0.9rem 1rem; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); text-align:center;">
+          <div id="resend-verification-section" style="display:none; margin-top:0.75rem; padding:0.9rem 1rem; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); text-align:center;">
             <p style="margin:0 0 0.6rem; font-size:0.85rem; color:#aaa;">Didn't receive a verification email, or the link expired?</p>
-            <button id="resend-verification-btn" type="button" style="padding:7px 16px; font-size:0.85rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#e2e8f0; cursor:pointer;">Resend verification email</button>
+            <button id="resend-verification-btn" type="button" style="padding:0.5rem 1rem; font-family:inherit; font-size:0.85rem; font-weight:600; border-radius:999px; border:1px solid rgba(255,255,255,0.14); background:transparent; color:#fff; cursor:pointer;">Resend verification email</button>
             <p id="resend-verification-message" class="message" style="margin-top:0.5rem; font-size:0.82rem;"></p>
           </div>
         </form>

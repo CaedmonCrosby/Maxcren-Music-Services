@@ -276,7 +276,7 @@
           border-radius: 8px;
           border: 1px solid rgba(255,255,255,0.12);
           background: rgba(255,255,255,0.04);
-          color: #e8e8e8;
+          color: #e0e0e0;
           font: inherit;
           font-size: 0.92rem;
           font-weight: 600;

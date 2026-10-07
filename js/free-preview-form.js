@@ -40,7 +40,7 @@
 
       function showErr(text) {
         if (!msg) return;
-        msg.style.color = "#f87171";
+        msg.style.color = "#ff6b6b";
         msg.style.display = "block";
         msg.textContent = text;
       }
@@ -176,11 +176,11 @@
             "✓ Got it, " +
             first +
             "! Check your inbox — your preview will arrive within 1–2 business days." +
-            '<div style="margin-top:1rem;padding:1rem;border-radius:12px;border:1px solid rgba(0,255,157,0.25);background:rgba(0,255,157,0.06);text-align:left;">' +
+            '<div style="margin-top:1rem;padding:1rem;border-radius:16px;border:1px solid rgba(0,255,157,0.25);background:rgba(0,255,157,0.06);text-align:left;">' +
             '<strong style="color:#fff;display:block;margin-bottom:0.35rem;">Want the full mix/master next?</strong>' +
-            '<span style="color:#c4c4c4;font-size:0.88rem;line-height:1.5;">Join the Maxcren list for release tips and a first-order discount — not a free full master (labor is limited). Or book Master Only / Mix and Master.</span>' +
+            '<span style="color:#a0a0a0;font-size:0.88rem;line-height:1.5;">Join the Maxcren list for release tips and a first-order discount — not a free full master (labor is limited). Or book Master Only / Mix and Master.</span>' +
             '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.75rem;">' +
-            '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:#00ff9d;color:#04140e;font-weight:700;text-decoration:none;font-size:0.85rem;">Join newsletter</a>' +
+            '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:#00ff9d;color:#0f0f0f;font-weight:700;text-decoration:none;font-size:0.85rem;">Join newsletter</a>' +
             '<a href="' +
             escapeHtml(bookingHref) +
             '" style="padding:0.55rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,0.2);color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Book full service</a>' +

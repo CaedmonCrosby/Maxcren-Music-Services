@@ -8,26 +8,24 @@
   <link rel="canonical" href="https://maxcren.com/dashboard">
   <title>Client Dashboard | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <script data-cfasync="false" src="js/theme-loader.js"></script>
   <style>
     /* -- Variables ---------------------------------------- */
     :root {
-      --bg: #08080e;
-      --panel: rgba(255, 255, 255, 0.04);
-      --panel-hover: rgba(255, 255, 255, 0.07);
-      --text: #ede9ff;
-      --muted: #7d7899;
-      --border: rgba(255, 255, 255, 0.09);
-      --accent: #7c6aff;
-      --accent-2: #a78bfa;
+      --bg: #0f0f0f;
+      --panel: #161616;
+      --panel-hover: #1a1a1a;
+      --text: #e0e0e0;
+      --muted: #a0a0a0;
+      --border: #262626;
+      --accent: #00ff9d;
+      --accent-2: #00cc7a;
       --warning: #f9bf4b;
-      --danger: #ff6d79;
+      --danger: #ff6b6b;
       --shadow: 0 4px 32px rgba(0, 0, 0, 0.5);
-      --radius: 11px;
+      --radius: 16px;
     }
 
     :root[data-theme="graphite"] {
@@ -74,7 +72,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      font-family: 'Manrope', system-ui, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       font-size: 15px;
       color: var(--text);
       background-color: var(--bg);
@@ -199,15 +197,14 @@
 
     .button.primary {
       border: 0;
-      background: linear-gradient(135deg, #6055ee, #9278ff);
+      background: #ff2d55;
       color: #fff;
-      font-weight: 700;
-      box-shadow: 0 1px 8px rgba(96, 85, 238, 0.4);
+      font-weight: 600;
     }
 
     .button.primary:hover {
-      opacity: 0.9;
-      box-shadow: 0 2px 14px rgba(96, 85, 238, 0.5);
+      background: #d91e48;
+      transform: translateY(-2px);
     }
 
     .button.ghost { background: transparent; }
@@ -270,7 +267,7 @@
       gap: 0.18rem;
       padding: 0.55rem 0.85rem;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--panel);
       min-width: 72px;
     }
@@ -343,7 +340,7 @@
     #overall-progress-fill {
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #6055ee, #a78bfa);
+      background: var(--accent);
       transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
       width: 0%;
     }
@@ -521,16 +518,14 @@
     .request-card-art {
       width: 64px;
       height: 64px;
-      border-radius: 14px;
+      border-radius: 16px;
       display: grid;
       place-items: center;
       font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.03em;
-      color: #0b1220;
-      background:
-        linear-gradient(145deg, #00ff9d 0%, #58d0ff 55%, #7c6aff 100%);
-      box-shadow: 0 8px 22px rgba(0, 255, 157, 0.18);
+      color: #0f0f0f;
+      background: #00ff9d;
       flex-shrink: 0;
     }
 
@@ -596,7 +591,7 @@
       grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 0.55rem 0.75rem;
       padding: 0.7rem 0.8rem;
-      border-radius: 12px;
+      border-radius: 16px;
       background: rgba(0, 0, 0, 0.22);
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
@@ -679,7 +674,7 @@
     .request-card-actions .request-file-btn:hover,
     .request-card-actions .request-payment-link:hover {
       border-color: rgba(0, 255, 157, 0.35);
-      color: #b8ffe4;
+      color: #e0e0e0;
       background: rgba(0, 255, 157, 0.08);
     }
 
@@ -701,7 +696,7 @@
       .request-card-art {
         width: 48px;
         height: 48px;
-        border-radius: 12px;
+        border-radius: 16px;
         font-size: 1.05rem;
       }
       .request-card-top {
@@ -728,10 +723,10 @@
     .status-pill.pending_payment  { background: rgba(249,191,75,0.12); border-color: rgba(249,191,75,0.28);  color: #ffe29e; }
     .status-pill.pending_approval { background: rgba(249,191,75,0.12); border-color: rgba(249,191,75,0.28);  color: #ffe29e; }
     .status-pill.active           { background: rgba(124,106,255,0.15); border-color: rgba(124,106,255,0.3);  color: #ccc4ff; }
-    .status-pill.rejected         { background: rgba(239,68,68,0.14);   border-color: rgba(239,68,68,0.28);   color: #fca5a5; }
+    .status-pill.rejected         { background: rgba(239,68,68,0.14);   border-color: rgba(239,68,68,0.28);   color: #ff6b6b; }
     .status-pill.correction_in_progress { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.26); color: #fcd34d; }
     .status-pill.resubmitted      { background: rgba(124,106,255,0.15); border-color: rgba(124,106,255,0.3);  color: #ccc4ff; }
-    .status-pill.uncorrectable    { background: rgba(127,29,29,0.3);   border-color: rgba(239,68,68,0.32);   color: #f87171; }
+    .status-pill.uncorrectable    { background: rgba(127,29,29,0.3);   border-color: rgba(239,68,68,0.32);   color: #ff6b6b; }
     .status-pill.completed        { background: rgba(57,211,168,0.14); border-color: rgba(57,211,168,0.26);  color: #a8f5de; }
     .status-pill.cancelled        { background: rgba(255,109,121,0.12);border-color: rgba(255,109,121,0.26); color: #ffccd2; }
 
@@ -742,7 +737,7 @@
       border-radius: 8px;
       background: rgba(127, 29, 29, 0.22);
       border: 1px solid rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
+      color: #ff6b6b;
       font-size: 0.84rem;
       line-height: 1.5;
     }
@@ -753,7 +748,7 @@
       border-radius: 8px;
       background: rgba(127, 29, 29, 0.22);
       border: 1px solid rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
+      color: #ff6b6b;
       font-size: 0.83rem;
       line-height: 1.5;
     }
@@ -907,9 +902,9 @@
     }
 
     .milestone-step.is-current .milestone-dot {
-      background: #1a2a4a;
-      border-color: #58d0ff;
-      box-shadow: 0 0 0 5px rgba(88, 208, 255, 0.18), 0 0 20px rgba(88, 208, 255, 0.28);
+      background: #1a1a1a;
+      border-color: #00ff9d;
+      box-shadow: 0 0 0 5px rgba(0, 255, 157, 0.14);
       transform: scale(1.08);
     }
 
@@ -918,8 +913,7 @@
       width: 8px;
       height: 8px;
       border-radius: 999px;
-      background: #58d0ff;
-      box-shadow: 0 0 10px rgba(88, 208, 255, 0.7);
+      background: #00ff9d;
     }
 
     .milestone-step.is-pending .milestone-dot {
@@ -938,7 +932,7 @@
     }
 
     .milestone-step.is-completed .milestone-label {
-      color: #b8ffe4;
+      color: #e0e0e0;
     }
 
     .milestone-step.is-current .milestone-label {
@@ -1012,7 +1006,7 @@
       min-height: 180px;
       padding: 1.2rem;
       border: 1px dashed rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.015);
       text-align: center;
     }
@@ -1046,7 +1040,7 @@
 
     input, textarea {
       width: 100%;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
@@ -1056,7 +1050,7 @@
 
     select {
       width: 100%;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: #100d1e;
       color: var(--text);
@@ -1104,7 +1098,7 @@
       display: none;
       margin-top: 0.75rem;
       padding: 0.7rem 0.88rem;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid rgba(124, 106, 255, 0.24);
       background: rgba(124, 106, 255, 0.09);
       color: #ddd5ff;
@@ -1183,7 +1177,7 @@
       display: grid;
       gap: 0.28rem;
       padding: 0.9rem 1rem;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
     }
@@ -1207,7 +1201,7 @@
       display: grid;
       gap: 0.5rem;
       padding: 0.85rem;
-      border-radius: 12px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.025);
     }
@@ -1235,7 +1229,7 @@
       position: sticky;
       top: 14px;
       z-index: 60;
-      border-radius: 14px;
+      border-radius: 8px;
       border: 1px solid rgba(130, 164, 197, 0.2);
       background: rgba(8, 13, 21, 0.95);
       backdrop-filter: blur(16px);
@@ -1352,7 +1346,7 @@
     /* Collapsible Active Work cards — mobile + desktop */
     #request-feed details.dash-collapsible {
       border: 1px solid var(--border, rgba(255,255,255,0.1));
-      border-radius: 14px;
+      border-radius: 16px;
       background: rgba(255,255,255,0.02);
       overflow: hidden;
       min-width: 0;
@@ -1362,7 +1356,7 @@
       cursor: pointer;
       padding: 0.9rem 1.1rem;
       font-weight: 700;
-      color: var(--text, #e8edf2);
+      color: var(--text, #e0e0e0);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1374,7 +1368,7 @@
       content: "Show";
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--muted, #94a3b8);
+      color: var(--muted, #a0a0a0);
       flex: 0 0 auto;
     }
     #request-feed details.dash-collapsible[open] > summary::after {
@@ -1420,7 +1414,7 @@
 
       .stage-step { min-width: 100px; }
 
-      .stage-node { width: 36px; height: 36px; border-radius: 11px; }
+      .stage-node { width: 36px; height: 36px; border-radius: 8px; }
 
       .stage-connector { min-width: 28px; }
 
@@ -1626,7 +1620,7 @@
           </div>
           <div class="card-body" style="padding: 0;">
             <div id="service-tracker-list">
-              <div class="empty-state" style="margin: 0.85rem; border-radius: 10px; min-height: 140px;">
+              <div class="empty-state" style="margin: 0.85rem; border-radius: 8px; min-height: 140px;">
                 <strong data-key="dash.loading_progress">Loading...</strong>
                 <p data-key="dash.loading_progress_p">Your request stages will appear here.</p>
               </div>

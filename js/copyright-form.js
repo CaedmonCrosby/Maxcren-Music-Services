@@ -923,11 +923,11 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0d1118;
+      --bg: #0f0f0f;
       --panel: rgba(255, 255, 255, 0.06);
       --border: rgba(255, 255, 255, 0.1);
-      --copy: #eef2f7;
-      --muted: #a7b2c4;
+      --copy: #e0e0e0;
+      --muted: #a0a0a0;
       --accent: #ff2d55;
     }
     * { box-sizing: border-box; }
@@ -939,14 +939,14 @@
       padding: 2rem;
       background:
         radial-gradient(circle at top left, rgba(255, 45, 85, 0.18), transparent 30%),
-        linear-gradient(180deg, #101722 0%, #0a0f17 100%);
+        linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
       color: var(--copy);
-      font-family: Manrope, system-ui, sans-serif;
+      font-family: Inter, system-ui, sans-serif;
     }
     .status-card {
       width: min(520px, 100%);
       padding: 1.5rem;
-      border-radius: 24px;
+      border-radius: 16px;
       background: var(--panel);
       border: 1px solid var(--border);
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
@@ -1094,11 +1094,11 @@
     if (!banner) {
       banner = document.createElement('div');
       banner.className = 'step-val-err';
-      banner.style.cssText = 'background:rgba(220,50,70,0.13);border-left:3px solid var(--accent-red,#e05);padding:0.75rem 1rem;border-radius:6px;margin-bottom:1rem;';
+      banner.style.cssText = 'background:rgba(220,50,70,0.13);border-left:3px solid var(--accent-red,#ff2d55);padding:0.75rem 1rem;border-radius:8px;margin-bottom:1rem;';
       panel.insertBefore(banner, panel.firstChild);
     }
     banner.style.display = 'block';
-    banner.innerHTML = '<strong style="color:var(--accent-red,#e05);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
+    banner.innerHTML = '<strong style="color:var(--accent-red,#ff2d55);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
       messages.map((m) => `<li>${m}</li>`).join('') + '</ul>';
     banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -1122,7 +1122,7 @@
 
     function flagField(field, msg) {
       if (field && !flaggedFields.has(field)) {
-        field.style.outline = '2px solid var(--accent-red,#e05)';
+        field.style.outline = '2px solid var(--accent-red,#ff2d55)';
         firstBad = firstBad || field;
         flaggedFields.add(field);
       }
@@ -1241,7 +1241,7 @@
       removeBtn.type = 'button';
       removeBtn.textContent = '×';
       removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
-      removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#e05);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
+      removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#ff2d55);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
       removeBtn.addEventListener('click', () => {
         const dt = new DataTransfer();
         Array.from(copyrightFilesInput.files).forEach((f, i) => {

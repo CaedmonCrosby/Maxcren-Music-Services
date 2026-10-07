@@ -58,7 +58,7 @@
         width: min(560px, 100%);
         border-radius: 16px;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        background: linear-gradient(150deg, #121722 0%, #0b0f17 56%, #0a0f1a 100%);
+        background: linear-gradient(150deg, #0f0f0f 0%, #0f0f0f 56%, #0f0f0f 100%);
         box-shadow: 0 30px 90px rgba(0, 0, 0, 0.62);
         padding: 16px;
       }
@@ -66,16 +66,16 @@
       .footer-feedback-title {
         margin: 0 0 12px;
         font-size: 1.15rem;
-        color: #f8fbff;
+        color: #e0e0e0;
       }
 
       .footer-feedback-panel textarea {
         width: 100%;
         min-height: 120px;
         border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
+        border-radius: 8px;
         background: rgba(7, 10, 16, 0.86);
-        color: #dbe5ff;
+        color: #e0e0e0;
         resize: vertical;
         padding: 14px;
         line-height: 1.45;
@@ -98,7 +98,7 @@
       }
 
       .footer-feedback-hint {
-        color: var(--text-soft, #b6bfd6);
+        color: var(--text-soft, #a0a0a0);
         font-size: 0.92rem;
       }
 
@@ -109,8 +109,8 @@
         border: 0;
         border-radius: 999px;
         padding: 8px 14px;
-        background: linear-gradient(90deg, #e5e7eb 0%, #d1d5db 100%);
-        color: #0f172a;
+        background: linear-gradient(90deg, #e0e0e0 0%, #e0e0e0 100%);
+        color: #0f0f0f;
         font-weight: 700;
         cursor: pointer;
       }
@@ -126,18 +126,18 @@
         font-size: 0.77rem;
         letter-spacing: 0.02em;
         background: rgba(15, 23, 42, 0.15);
-        color: #1f2937;
+        color: #0f0f0f;
       }
 
       .footer-feedback-status {
         min-height: 1.25rem;
         margin: 10px 0 0;
-        color: #dbe5ff;
+        color: #e0e0e0;
         font-size: 0.9rem;
       }
 
       .footer-feedback-status.error {
-        color: #fda4af;
+        color: #ff6b6b;
       }
 
       @media (max-width: 640px) {
@@ -201,7 +201,7 @@
       <textarea name="message" placeholder="Tell us what happened or what you want improved." required></textarea>
       <div class="footer-feedback-row">
         <div class="footer-feedback-hint">Choose issue for something broken and idea for a feature or improvement.</div>
-        <label style="display:block;font-size:0.8rem;color:var(--text-soft,#9aa);margin:0.35rem 0 0.5rem;">
+        <label style="display:block;font-size:0.8rem;color:var(--text-soft,#a0a0a0);margin:0.35rem 0 0.5rem;">
           Optional screenshot (max 2 images)
           <input type="file" name="feedback-images" accept="image/*" multiple style="display:block;margin-top:0.35rem;font-size:0.8rem;">
         </label>

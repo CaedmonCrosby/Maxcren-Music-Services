@@ -695,7 +695,7 @@
   "settings.theme_light": "Luz de estudio",
   "settings.theme_light_desc": "Modo de luz limpia cuando quieras menos contraste.",
   "settings.theme_midnight": "Medianoche",
-  "settings.theme_midnight_desc": "Consola oscura predeterminada con reflejos azules.",
+  "settings.theme_midnight_desc": "Tema oscuro predeterminado con los colores de Maxcren.",
   "settings.top_referrers_h3": "Principales referentes",
   "settings.update_payment_btn": "Actualizar método de pago",
   "settings.update_prefs_btn": "Actualizar preferencias",

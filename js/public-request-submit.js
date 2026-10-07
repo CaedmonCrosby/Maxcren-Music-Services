@@ -84,13 +84,13 @@ function ensureSelectedFilesPanel(fileInput) {
     "margin-top: 0.85rem",
     "padding: 0.9rem 1rem",
     "border: 1px solid rgba(255, 255, 255, 0.08)",
-    "border-radius: 12px",
+    "border-radius: 16px",
     "background: rgba(255, 255, 255, 0.03)",
   ].join("; ");
 
   const summary = document.createElement("div");
   summary.className = "selected-files-summary";
-  summary.style.cssText = "font-size: 0.92rem; color: #d7d7d7; margin-bottom: 0.65rem;";
+  summary.style.cssText = "font-size: 0.92rem; color: #e0e0e0; margin-bottom: 0.65rem;";
 
   const list = document.createElement("ul");
   list.className = "selected-files-list";
@@ -114,7 +114,7 @@ function ensureSelectedFilesPanel(fileInput) {
     "border: 1px solid rgba(255, 255, 255, 0.14)",
     "border-radius: 999px",
     "background: transparent",
-    "color: #f1f1f1",
+    "color: #e0e0e0",
     "cursor: pointer",
     "font-size: 0.85rem",
   ].join("; ");
@@ -163,7 +163,7 @@ function renderSelectedFiles(fileInput, files, onClear, onRemove) {
       "border-radius: 8px",
       "background: rgba(255, 255, 255, 0.025)",
       "font-size: 0.88rem",
-      "color: #cfcfcf",
+      "color: #e0e0e0",
     ].join("; ");
 
     const name = document.createElement("span");
@@ -172,7 +172,7 @@ function renderSelectedFiles(fileInput, files, onClear, onRemove) {
 
     const size = document.createElement("span");
     size.textContent = formatFileSize(file.size || 0);
-    size.style.cssText = "flex-shrink: 0; color: #9f9f9f;";
+    size.style.cssText = "flex-shrink: 0; color: #a0a0a0;";
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
@@ -460,7 +460,7 @@ function showDraftRestoredNotice(form, fileNames) {
     el.style.cssText = [
       "margin:0 0 1rem",
       "padding:0.85rem 1rem",
-      "border-radius:12px",
+      "border-radius:8px",
       "border:1px solid rgba(249,191,75,0.45)",
       "background:rgba(249,191,75,0.12)",
       "color:#ffe29e",
@@ -486,10 +486,10 @@ function ensureSubmitStatusPanel(form) {
   el.style.cssText = [
     "margin:0 0 1rem",
     "padding:0.85rem 1rem",
-    "border-radius:12px",
+    "border-radius:16px",
     "border:1px solid rgba(88,208,255,0.35)",
     "background:rgba(88,208,255,0.1)",
-    "color:#c8efff",
+    "color:#e0e0e0",
     "font-size:0.92rem",
     "line-height:1.5",
     "display:none",
@@ -507,9 +507,9 @@ function showSubmitStatusPanel(form, message, tone = "info") {
     return;
   }
   const colors = {
-    info: { border: "rgba(88,208,255,0.35)", bg: "rgba(88,208,255,0.1)", color: "#c8efff" },
-    success: { border: "rgba(0,255,157,0.35)", bg: "rgba(0,255,157,0.1)", color: "#b8ffe4" },
-    error: { border: "rgba(255,80,100,0.4)", bg: "rgba(255,80,100,0.12)", color: "#ffc9d0" },
+    info: { border: "rgba(88,208,255,0.35)", bg: "rgba(88,208,255,0.1)", color: "#e0e0e0" },
+    success: { border: "rgba(0,255,157,0.35)", bg: "rgba(0,255,157,0.1)", color: "#e0e0e0" },
+    error: { border: "rgba(255,80,100,0.4)", bg: "rgba(255,80,100,0.12)", color: "#e0e0e0" },
     warn: { border: "rgba(249,191,75,0.45)", bg: "rgba(249,191,75,0.12)", color: "#ffe29e" },
   };
   const palette = colors[tone] || colors.info;

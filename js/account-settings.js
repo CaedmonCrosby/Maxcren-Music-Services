@@ -142,9 +142,9 @@ const THEME_LABELS = {
 
 const THEME_PRESETS = {
   midnight: {
-    accent: "#58d0ff",
-    glow: "#50f4d2",
-    panel: "#162236",
+    accent: "#00ff9d",
+    glow: "#ff2d55",
+    panel: "#161616",
   },
   graphite: {
     accent: "#ffb56b",
@@ -162,9 +162,9 @@ const THEME_PRESETS = {
     panel: "#f6f9ff",
   },
   custom: {
-    accent: "#58d0ff",
-    glow: "#50f4d2",
-    panel: "#162236",
+    accent: "#00ff9d",
+    glow: "#ff2d55",
+    panel: "#161616",
   },
 };
 

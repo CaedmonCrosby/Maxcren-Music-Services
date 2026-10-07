@@ -7,9 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://maxcren.com/admin">
   <title>Admin Portal | Maxcren Music Services</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <script data-cfasync="false" src="js/theme-loader.js"></script>
   <style>
@@ -130,7 +128,7 @@
       border: 1px solid var(--border);
       background: var(--soft);
       color: var(--text);
-      border-radius: 10px;
+      border-radius: 999px;
       padding: 0.55rem 0.85rem;
       cursor: pointer;
       text-decoration: none;
@@ -190,7 +188,7 @@
 
     .kpi {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       background: var(--soft);
       padding: 0.7rem;
     }
@@ -346,7 +344,7 @@
       border: 1px solid var(--border);
       background: var(--soft);
       color: var(--text);
-      border-radius: 6px;
+      border-radius: 999px;
       padding: 0.3rem 0.5rem;
       cursor: pointer;
       font-size: 0.78rem;
@@ -497,7 +495,7 @@
       font-size: 0.72rem;
       font-weight: 700;
       padding: 0.18em 0.55em;
-      border-radius: 6px;
+      border-radius: 8px;
       background: rgba(255,255,255,0.06);
       border: 1px solid rgba(255,255,255,0.12);
       color: var(--text);
@@ -519,7 +517,7 @@
     #rejection-reason-modal {
       background: var(--card, #1a1e2a);
       border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 0;
       max-width: 520px;
       width: calc(100vw - 2rem);
@@ -551,7 +549,7 @@
       padding: 0.8rem 1rem;
       background: rgba(0,0,0,0.3);
       border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
+      border-radius: 8px;
       color: var(--text, #e2e8f0);
       font-size: 0.92rem;
       font-family: inherit;
@@ -691,7 +689,7 @@
       </div>
       <a class="button" href="/dashboard">Customer Dashboard</a>
       <a class="button" href="/">Main Site</a>
-      <button id="refresh-btn" type="button" class="button" title="Reload the entire admin panel"><span aria-hidden="true" style="font-family:system-ui,sans-serif;font-size:1.05rem;line-height:1;">↻</span> Refresh</button>
+      <button id="refresh-btn" type="button" class="button" title="Reload the entire admin panel"><span aria-hidden="true" style="font-family:'Inter',system-ui,sans-serif;font-size:1.05rem;line-height:1;">↻</span> Refresh</button>
     </div>
   </header>
 

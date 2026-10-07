@@ -516,11 +516,11 @@
       if (!banner) {
         banner = document.createElement('div');
         banner.className = 'step-val-err';
-        banner.style.cssText = 'background:rgba(220,50,70,0.13);border-left:3px solid var(--accent-red,#e05);padding:0.75rem 1rem;border-radius:6px;margin-bottom:1rem;';
+        banner.style.cssText = 'background:rgba(220,50,70,0.13);border-left:3px solid var(--accent-red,#ff2d55);padding:0.75rem 1rem;border-radius:8px;margin-bottom:1rem;';
         panel.insertBefore(banner, panel.firstChild);
       }
       banner.style.display = 'block';
-      banner.innerHTML = '<strong style="color:var(--accent-red,#e05);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
+      banner.innerHTML = '<strong style="color:var(--accent-red,#ff2d55);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
         messages.map((m) => `<li>${m}</li>`).join('') + '</ul>';
       banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -546,7 +546,7 @@
           const labelEl = document.querySelector(`label[for="${field.id}"]`) || panel.querySelector(`label[for="${field.id}"]`);
           const fieldName = labelEl?.textContent?.trim().replace(/:$/, '') || field.placeholder || field.name || 'A required field';
           errors.push(fieldName + ' is required');
-          field.style.outline = '2px solid var(--accent-red,#e05)';
+          field.style.outline = '2px solid var(--accent-red,#ff2d55)';
           firstBad = firstBad || field;
         } else {
           field.style.outline = '';
@@ -613,7 +613,7 @@
         removeBtn.type = 'button';
         removeBtn.textContent = '×';
         removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
-        removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#e05);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
+        removeBtn.style.cssText = 'background:none;border:none;color:var(--accent-red,#ff2d55);cursor:pointer;font-size:1.1rem;line-height:1;padding:0 0.2rem;flex-shrink:0;';
         removeBtn.addEventListener('click', () => {
           const dt = new DataTransfer();
           Array.from(audioFilesInput.files).forEach((f, i) => {

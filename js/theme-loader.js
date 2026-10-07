@@ -50,9 +50,9 @@
       return "#" + cl(c.r) + cl(c.g) + cl(c.b);
     }
 
-    var a = stored.custom.accent || "#58d0ff";
-    var g = stored.custom.glow   || "#50f4d2";
-    var p = stored.custom.panel  || "#162236";
+    var a = stored.custom.accent || "#00ff9d";
+    var g = stored.custom.glow   || "#ff2d55";
+    var p = stored.custom.panel  || "#161616";
 
     root.style.setProperty("--accent",         a);
     root.style.setProperty("--accent-strong",  shade(a, 0.88));

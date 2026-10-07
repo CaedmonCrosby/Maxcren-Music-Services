@@ -58,7 +58,7 @@
   "settings.appearance_h2": "Appearance Studio",
   "settings.appearance_p": "Dark mode is the default. Switch to a preset or build a custom theme. Changes stay inside your dashboard and settings area.",
   "settings.theme_midnight": "Midnight",
-  "settings.theme_midnight_desc": "Default dark console with blue highlights.",
+  "settings.theme_midnight_desc": "Default dark theme in the Maxcren colors.",
   "settings.theme_graphite": "Graphite",
   "settings.theme_graphite_desc": "Warmer, cinematic contrast with amber accents.",
   "settings.theme_aurora": "Aurora",

@@ -94,9 +94,7 @@
       ]
     }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
@@ -116,11 +114,11 @@
 
     .left-tab {
       position:fixed; left:0; top:50%; transform:translateY(-50%);
-      width:38px; height:203px; background:#161616; border-radius:0 15px 15px 0;
+      width:38px; height:203px; background:#161616; border-radius:0 16px 16px 0;
       display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px;
       z-index:9999; box-shadow:3px 0 10px rgba(0,0,0,0.3); padding:5px 0;
     }
-    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:var(--transition); color:var(--text); text-decoration:none; }
+    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:8px; transition:var(--transition); color:var(--text); text-decoration:none; }
     .left-tab a:hover { background:rgba(255,255,255,0.05); transform:translateX(2px); }
     .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
     .left-tab .fa-spotify { color:#1DB954; }
@@ -146,18 +144,18 @@
     .nav-links a:hover::after { width:100%; }
 
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
-    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
+    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:8px; border:none; font-size:0.9rem; cursor:pointer; }
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; }
     .account-btn:hover { color:white; }
-    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
     .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
-    .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
+    .dropdown-divider { border:none; border-top:1px solid #262626; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
-    .logout:hover { color:#ff8787 !important; }
+    .logout:hover { color:#ff6b6b !important; }
 
     .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
-    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
 
@@ -168,9 +166,7 @@
     .content a.link-glow:hover { color:white; text-shadow:0 0 8px rgba(255,255,255,0.6); }
     .content h1 {
       font-size:clamp(2.5rem,5vw,4rem); font-weight:800; margin-bottom:2rem;
-      background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
-      background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
-      animation:gradient-shift 6s ease-in-out infinite;
+      color:#fff;
     }
     .content h2 {
       font-size:1.6rem; font-weight:700; color:white; margin:2.5rem 0 1rem;
@@ -202,10 +198,10 @@
 
     .feedback-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center; }
     .feedback-modal.active { display:flex; }
-    .feedback-modal-content { background:#151515; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); }
+    .feedback-modal-content { background:#161616; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); }
     .feedback-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
-    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:12px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
-    .feedback-modal-content button { width:100%; padding:1rem; background:linear-gradient(90deg,var(--accent-red),var(--accent-green)); color:white; border:none; border-radius:12px; font-weight:600; cursor:pointer; }
+    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:8px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
+    .feedback-modal-content button { width:100%; padding:1rem; background:var(--accent-red); color:white; border:none; border-radius:999px; font-weight:600; cursor:pointer; }
 
     .feedback-btn {
       position:fixed; bottom:24px; right:24px; background:rgba(15,15,15,0.85); backdrop-filter:blur(12px);
@@ -322,15 +318,15 @@
   </div>
 
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.85rem;max-width:920px;margin:0 auto 1.5rem;text-align:left;" aria-label="How we prove we can help">
-    <div style="background:#131313;border:1px solid #252525;border-radius:12px;padding:1.1rem 1rem;">
+    <div style="background:#161616;border:1px solid #262626;border-radius:16px;padding:1.1rem 1rem;">
       <strong style="display:block;font-size:0.95rem;color:#fff;margin-bottom:0.35rem;">Do we understand the problem?</strong>
       <span style="font-size:0.86rem;color:var(--text-soft);line-height:1.5;">Yes — weak translation, unclear lows, vocal balance, and “is this ready for DSPs?” are the daily work.</span>
     </div>
-    <div style="background:#131313;border:1px solid #252525;border-radius:12px;padding:1.1rem 1rem;">
+    <div style="background:#161616;border:1px solid #262626;border-radius:16px;padding:1.1rem 1rem;">
       <strong style="display:block;font-size:0.95rem;color:#fff;margin-bottom:0.35rem;">Have we solved it before?</strong>
       <span style="font-size:0.86rem;color:var(--text-soft);line-height:1.5;">Hear before/after finishes and try a free 30s master on <em>your</em> track before you pay.</span>
     </div>
-    <div style="background:#131313;border:1px solid #252525;border-radius:12px;padding:1.1rem 1rem;">
+    <div style="background:#161616;border:1px solid #262626;border-radius:16px;padding:1.1rem 1rem;">
       <strong style="display:block;font-size:0.95rem;color:#fff;margin-bottom:0.35rem;">What do you get?</strong>
       <span style="font-size:0.86rem;color:var(--text-soft);line-height:1.5;">Fixed $49 master or $99 mix+master singles, portal tracking, revision rounds, optional copyright bundle.</span>
     </div>
@@ -342,19 +338,19 @@
   </p>
 
   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1.2rem; margin:2.1rem 0 3.2rem;">
-    <article style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-green); border-radius:14px; padding:1.6rem;">
+    <article style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-green); border-radius:16px; padding:1.6rem;">
       <p data-key="about.svc1_label" style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.5rem;">Audio Service 1</p>
       <h3 data-key="about.svc1_h3" style="color:white; font-size:1.08rem; font-weight:700; margin-bottom:0.55rem;">Mastering</h3>
       <p data-key="about.svc1_p" style="color:var(--text-soft); font-size:0.94rem; line-height:1.68; margin:0;">Mastering is for mixes that are complete and ready for final enhancement. We handle tonal balance, loudness optimization, stereo width, and multi-format delivery so your track translates across earbuds, headphones, car systems, clubs, streaming, and broadcast. Every decision made in your service is driven by critical listening and genre context.</p>
       <a href="/mixing-mastering#packages" class="btn btn-learn" style="text-decoration:none; display:inline-block;" data-key="about.svc1_cta">See Mastering Details</a>
     </article>
-    <article style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-red); border-radius:14px; padding:1.6rem;">
+    <article style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-red); border-radius:16px; padding:1.6rem;">
       <p data-key="about.svc2_label" style="color:var(--accent-red); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.5rem;">Audio Service 2</p>
       <h3 data-key="about.svc2_h3" style="color:white; font-size:1.08rem; font-weight:700; margin-bottom:0.55rem;">Mixing + Mastering</h3>
       <p data-key="about.svc2_p" style="color:var(--text-soft); font-size:0.94rem; line-height:1.68; margin:0;">Mixing plus mastering is the full-service path: we take your stems, build a cohesive mix with proper balance and depth, then master it for consistency and platform readiness. It eliminates the handoff gap that can happen when mix and master are separate stages, and ensures sonic continuity from start to finish.</p>
       <a href="/mixing-mastering#packages" class="btn btn-learn" style="text-decoration:none; display:inline-block;" data-key="about.svc2_cta">See Full Packages</a>
     </article>
-    <article style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-green); border-radius:14px; padding:1.6rem;">
+    <article style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-green); border-radius:16px; padding:1.6rem;">
       <p data-key="about.svc3_label" style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.5rem;">Legal Service</p>
       <h3 data-key="about.svc3_h3" style="color:white; font-size:1.08rem; font-weight:700; margin-bottom:0.55rem;">Copyright Filing</h3>
       <p data-key="about.svc3_p" style="color:var(--text-soft); font-size:0.94rem; line-height:1.68; margin:0;">Copyright filing is the legal foundation for your release. We guide you through U.S. Copyright Office registration with clarity on ownership, composition vs. sound recording, and group vs. individual filings. You get the protection your music deserves without the administrative confusion.</p>
@@ -402,29 +398,29 @@
   <h2 data-key="about.future_h2">On the Horizon</h2>
   <p data-key="about.future_p" style="color:var(--text-soft); line-height:1.75; margin-bottom:2rem;">Maxcren is actively expanding. The following services are in development and planned for future availability. If any of these align with your needs, reach out — early interest helps us prioritize.</p>
   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-bottom:3.2rem;">
-    <div style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-green); border-radius:14px; padding:1.4rem 1.6rem;">
+    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-green); border-radius:16px; padding:1.4rem 1.6rem;">
       <p style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming Soon</p>
       <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Music Distribution Support</h3>
       <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">Guided distribution to major streaming platforms with metadata optimization, release scheduling, and platform submission support.</p>
     </div>
-    <div style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-red); border-radius:14px; padding:1.4rem 1.6rem;">
+    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-red); border-radius:16px; padding:1.4rem 1.6rem;">
       <p style="color:var(--accent-red); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming Soon</p>
       <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Full-Scale Music Production</h3>
       <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">End-to-end production services from composition and arrangement through recording, mixing, and mastering in a single workflow.</p>
     </div>
-    <div style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-green); border-radius:14px; padding:1.4rem 1.6rem;">
+    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-green); border-radius:16px; padding:1.4rem 1.6rem;">
       <p style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming Soon</p>
       <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Video Editing &amp; Content Creation Support</h3>
       <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">Music video editing, lyric video production, and short-form content creation for artists building a visual presence alongside their releases.</p>
     </div>
-    <div style="background:#131313; border:1px solid #252525; border-left:3px solid var(--accent-red); border-radius:14px; padding:1.4rem 1.6rem;">
+    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-red); border-radius:16px; padding:1.4rem 1.6rem;">
       <p style="color:var(--accent-red); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming Soon</p>
       <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Expanded Trademark Registration</h3>
       <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">Artist name and brand trademark filing support through the USPTO, extending our legal services beyond copyright into full identity protection.</p>
     </div>
   </div>
 
-  <div style="background:linear-gradient(135deg, rgba(255,45,85,0.07) 0%, rgba(0,255,157,0.07) 100%); border:1px solid #2a2a2a; border-radius:16px; padding:2.4rem; text-align:center; margin-top:2.2rem;">
+  <div style="background:#161616; border:1px solid #262626; border-radius:16px; padding:2.4rem; text-align:center; margin-top:2.2rem;">
     <h2 data-key="about.cta_h2" style="background:none; -webkit-text-fill-color:white; animation:none; margin:0 0 0.8rem; font-size:1.72rem; text-align:center;">Ready to plan your release?</h2>
     <p data-key="about.cta_p" style="color:var(--text-soft); max-width:610px; margin:0 auto 1.4rem; line-height:1.7;">Choose your path below. Audio services are on the Mixing/Mastering page, and filing support is on the Copyright page.</p>
     <div style="display:flex; justify-content:center; gap:0.8rem; flex-wrap:wrap;">
@@ -442,7 +438,7 @@
   </div>
 </div>
 
-<footer class="support-footer" style="padding:60px 5% 40px; background:#0a0a0a; border-top:1px solid #222; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
+<footer class="support-footer" style="padding:60px 5% 40px; background:#0f0f0f; border-top:1px solid #262626; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
   <div class="support-footer-layout">
 
     <div class="support-footer-brand">
@@ -463,13 +459,13 @@
             id="footer-newsletter-email"
             placeholder="Enter your email"
             required
-            style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:6px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+            style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
           >
           <button
             type="submit"
             id="footer-newsletter-submit"
             data-key="footer.subscribe"
-            style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:6px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
+            style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
           >
             Subscribe
           </button>

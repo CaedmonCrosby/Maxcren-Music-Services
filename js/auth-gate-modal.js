@@ -23,12 +23,12 @@ function injectStyles() {
     }
     .auth-gate-panel {
       width: min(420px, 100%);
-      background: #151515;
-      border: 1px solid #2a2a2a;
+      background: #161616;
+      border: 1px solid #262626;
       border-radius: 16px;
       box-shadow: 0 24px 64px rgba(0,0,0,0.55);
       padding: 1.35rem 1.4rem 1.25rem;
-      color: #e8e8e8;
+      color: #e0e0e0;
       font-family: Inter, system-ui, sans-serif;
     }
     .auth-gate-panel h2 {
@@ -41,7 +41,7 @@ function injectStyles() {
     .auth-gate-panel .auth-gate-lead {
       margin: 0 0 1rem;
       font-size: 0.88rem;
-      color: #9a9a9a;
+      color: #a0a0a0;
       line-height: 1.5;
     }
     .auth-gate-tabs {
@@ -51,7 +51,7 @@ function injectStyles() {
       flex: 1;
       min-height: 38px;
       border-radius: 999px;
-      border: 1px solid #333;
+      border: 1px solid #262626;
       background: transparent;
       color: #a0a0a0;
       font-weight: 650;
@@ -61,24 +61,24 @@ function injectStyles() {
     .auth-gate-tabs button.is-active {
       border-color: rgba(0,255,157,0.4);
       background: rgba(0,255,157,0.1);
-      color: #b8ffe4;
+      color: #e0e0e0;
     }
     .auth-gate-field { margin-bottom: 0.75rem; }
     .auth-gate-field label {
       display: block;
       font-size: 0.78rem;
       font-weight: 650;
-      color: #9a9a9a;
+      color: #a0a0a0;
       margin-bottom: 0.35rem;
     }
     .auth-gate-field input {
       width: 100%;
       box-sizing: border-box;
       min-height: 42px;
-      border-radius: 10px;
-      border: 1px solid #333;
+      border-radius: 8px;
+      border: 1px solid #262626;
       background: #1a1a1a;
-      color: #e8e8e8;
+      color: #e0e0e0;
       padding: 0.55rem 0.75rem;
       font-size: 0.95rem;
     }
@@ -94,7 +94,7 @@ function injectStyles() {
       border: none;
       border-radius: 999px;
       background: linear-gradient(90deg, #00ff9d, #00cc7a);
-      color: #0a0a0a;
+      color: #0f0f0f;
       font-weight: 800;
       font-size: 0.95rem;
       cursor: pointer;
@@ -105,7 +105,7 @@ function injectStyles() {
     }
     .auth-gate-cancel {
       min-height: 40px;
-      border: 1px solid #333;
+      border: 1px solid #262626;
       border-radius: 999px;
       background: transparent;
       color: #a0a0a0;
@@ -116,7 +116,7 @@ function injectStyles() {
     .auth-gate-error {
       margin: 0.5rem 0 0;
       font-size: 0.84rem;
-      color: #ff8fa3;
+      color: #ff6b6b;
       line-height: 1.45;
       display: none;
     }
@@ -134,7 +134,7 @@ function injectStyles() {
       text-align: center;
       margin-top: 0.65rem;
       font-size: 0.8rem;
-      color: #6b7280;
+      color: #a0a0a0;
     }
     .auth-gate-fullpage a { color: #93c5fd; }
     .auth-gate-username { display: none; }

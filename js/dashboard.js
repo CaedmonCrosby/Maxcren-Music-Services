@@ -630,7 +630,7 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
 
   if (!notes) {
     if (statusEl) {
-      statusEl.style.color = "#fca5a5";
+      statusEl.style.color = "#ff6b6b";
       statusEl.textContent = "Please describe what you fixed (even a short note helps us refile correctly).";
     }
     notesEl?.focus();
@@ -643,7 +643,7 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
     submitBtn.textContent = "Sending…";
   }
   if (statusEl) {
-    statusEl.style.color = "#94a3b8";
+    statusEl.style.color = "#a0a0a0";
     statusEl.textContent = "Saving your corrections…";
   }
 
@@ -686,7 +686,7 @@ async function handleCopyrightCorrectionSubmit(request, { fileInput, notesEl, su
   } catch (error) {
     const msg = error?.message || "Unable to submit corrections. Try again or email support@maxcren.com.";
     if (statusEl) {
-      statusEl.style.color = "#fca5a5";
+      statusEl.style.color = "#ff6b6b";
       statusEl.textContent = msg;
     }
     if (elements.flashBanner && elements.flashBannerCopy) {
@@ -1158,7 +1158,7 @@ function renderRequestList(requests) {
       const fixBtn = document.createElement("button");
       fixBtn.type = "button";
       fixBtn.className = "request-action-btn";
-      fixBtn.style.cssText = "color:#0a0a0a;font-weight:750;background:linear-gradient(90deg,#fca5a5,#f87171);border:none;border-radius:999px;padding:0.45rem 0.95rem;cursor:pointer;";
+      fixBtn.style.cssText = "color:#0f0f0f;font-weight:750;background:#ff6b6b;border:none;border-radius:999px;padding:0.45rem 0.95rem;cursor:pointer;";
       fixBtn.textContent = request.status === "rejected"
         ? "Fix this filing"
         : "View refund details";
@@ -1269,7 +1269,7 @@ function renderServiceTrackerSection(requests) {
     if (request.status === "rejected" || request.status === "uncorrectable") {
       const fixBtn = document.createElement("button");
       fixBtn.type = "button";
-      fixBtn.style.cssText = "display:inline-flex;margin-top:0.65rem;min-height:38px;align-items:center;padding:0.4rem 0.95rem;border-radius:999px;border:none;cursor:pointer;font-weight:750;font-size:0.86rem;color:#0a0a0a;background:linear-gradient(90deg,#fca5a5,#f87171);";
+      fixBtn.style.cssText = "display:inline-flex;margin-top:0.65rem;min-height:38px;align-items:center;padding:0.4rem 0.95rem;border-radius:999px;border:none;cursor:pointer;font-weight:750;font-size:0.86rem;color:#0f0f0f;background:#ff6b6b;";
       fixBtn.textContent = request.status === "rejected"
         ? "Fix this filing"
         : "View refund details";
@@ -1336,7 +1336,7 @@ function buildRevisionRequestPanel(request) {
   const panel = document.createElement("div");
   panel.className = "revision-request-panel";
   panel.id = `revision-request-${request.id}`;
-  panel.style.cssText = "margin-top:0.9rem;padding:1rem 1.05rem;border-radius:14px;background:rgba(88,208,255,0.06);border:1px solid rgba(88,208,255,0.2);display:flex;flex-direction:column;gap:0.75rem;";
+  panel.style.cssText = "margin-top:0.9rem;padding:1rem 1.05rem;border-radius:16px;background:rgba(88,208,255,0.06);border:1px solid rgba(88,208,255,0.2);display:flex;flex-direction:column;gap:0.75rem;";
 
   const used = getRevisionRoundsUsed(request.description);
   const included = getIncludedRevisionRounds(request);
@@ -1349,16 +1349,16 @@ function buildRevisionRequestPanel(request) {
   const title = document.createElement("div");
   title.innerHTML = pending
     ? `<strong style="font-size:0.92rem;color:var(--text);">Revision in progress</strong>
-       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">We have your notes. Status is open again so the studio can revise. Rounds used: <strong style="color:#e2e8f0;">${used}</strong> of ${included === 99 ? "unlimited" : included} included.</p>`
+       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">We have your notes. Status is open again so the studio can revise. Rounds used: <strong style="color:#e0e0e0;">${used}</strong> of ${included === 99 ? "unlimited" : included} included.</p>`
     : `<strong style="font-size:0.92rem;color:var(--text);">Need a change?</strong>
-       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">Request a revision in one step. Included rounds left: <strong style="color:#e2e8f0;">${remaining === 99 || included === 99 ? "unlimited" : remaining}</strong> (${used} used of ${included === 99 ? "∞" : included}).</p>`;
+       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);line-height:1.45;">Request a revision in one step. Included rounds left: <strong style="color:#e0e0e0;">${remaining === 99 || included === 99 ? "unlimited" : remaining}</strong> (${used} used of ${included === 99 ? "∞" : included}).</p>`;
   panel.appendChild(title);
 
   if (pending) {
     const lastNotes = getDescriptionFieldValue(request.description, "Latest revision notes");
     if (lastNotes) {
       const noteBox = document.createElement("p");
-      noteBox.style.cssText = "margin:0;font-size:0.84rem;color:#c8efff;line-height:1.5;padding:0.65rem 0.75rem;border-radius:10px;background:rgba(0,0,0,0.22);";
+      noteBox.style.cssText = "margin:0;font-size:0.84rem;color:#e0e0e0;line-height:1.5;padding:0.65rem 0.75rem;border-radius:8px;background:rgba(0,0,0,0.22);";
       noteBox.textContent = `Your notes: ${lastNotes}`;
       panel.appendChild(noteBox);
     }
@@ -1375,7 +1375,7 @@ function buildRevisionRequestPanel(request) {
   const label = document.createElement("label");
   label.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;";
   label.innerHTML = `What should we change?
-    <textarea rows="3" maxlength="2000" placeholder="Example: vocal a bit quieter in the chorus, more low-end on kick, match the reference more from 0:45…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+    <textarea rows="3" maxlength="2000" placeholder="Example: vocal a bit quieter in the chorus, more low-end on kick, match the reference more from 0:45…" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
   const textarea = label.querySelector("textarea");
   panel.appendChild(label);
 
@@ -1384,7 +1384,7 @@ function buildRevisionRequestPanel(request) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.textContent = overAllowance ? "Request paid revision quote" : "Request revision";
-  btn.style.cssText = "min-height:36px;padding:0.45rem 1.05rem;border-radius:999px;border:1px solid rgba(88,208,255,0.4);background:rgba(88,208,255,0.14);color:#c8efff;font-weight:700;font-size:0.84rem;cursor:pointer;";
+  btn.style.cssText = "min-height:36px;padding:0.45rem 1.05rem;border-radius:999px;border:1px solid rgba(88,208,255,0.4);background:rgba(88,208,255,0.14);color:#e0e0e0;font-weight:700;font-size:0.84rem;cursor:pointer;";
   const status = document.createElement("span");
   status.style.cssText = "font-size:0.78rem;color:var(--muted);";
   actions.append(btn, status);
@@ -1393,7 +1393,7 @@ function buildRevisionRequestPanel(request) {
   btn.addEventListener("click", async () => {
     const notes = String(textarea?.value || "").trim();
     if (notes.length < 8) {
-      status.style.color = "#f87171";
+      status.style.color = "#ff6b6b";
       status.textContent = "Add a short note (at least a few words) so we know what to change.";
       textarea?.focus();
       return;
@@ -1412,7 +1412,7 @@ function buildRevisionRequestPanel(request) {
     } catch (err) {
       btn.disabled = false;
       btn.textContent = idle;
-      status.style.color = "#f87171";
+      status.style.color = "#ff6b6b";
       status.textContent = err?.message || "Could not send revision request. Try again or email hello@maxcren.com.";
     }
   });
@@ -1492,7 +1492,7 @@ function buildDeliveryReviewPanel(request) {
   const panel = document.createElement("div");
   panel.className = "delivery-review-panel";
   panel.id = `delivery-review-${request.id}`;
-  panel.style.cssText = "margin-top:0.9rem;padding:1rem 1.05rem;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:0.85rem;";
+  panel.style.cssText = "margin-top:0.9rem;padding:1rem 1.05rem;border-radius:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:0.85rem;";
 
   const existing = state.deliveryReviewsByRequestId?.[String(request.id)] || null;
 
@@ -1520,7 +1520,7 @@ function buildDeliveryReviewPanel(request) {
     btn.textContent = String(i);
     btn.dataset.nps = String(i);
     btn.setAttribute("aria-pressed", selectedNps === i ? "true" : "false");
-    btn.style.cssText = `min-width:2.1rem;min-height:2.1rem;border-radius:8px;border:1px solid ${selectedNps === i ? "rgba(0,255,157,0.55)" : "rgba(255,255,255,0.12)"};background:${selectedNps === i ? "rgba(0,255,157,0.16)" : "rgba(255,255,255,0.04)"};color:${selectedNps === i ? "#b8ffe4" : "var(--text)"};font-weight:700;font-size:0.82rem;cursor:pointer;`;
+    btn.style.cssText = `min-width:2.1rem;min-height:2.1rem;border-radius:8px;border:1px solid ${selectedNps === i ? "rgba(0,255,157,0.55)" : "rgba(255,255,255,0.12)"};background:${selectedNps === i ? "rgba(0,255,157,0.16)" : "rgba(255,255,255,0.04)"};color:${selectedNps === i ? "#e0e0e0" : "var(--text)"};font-weight:700;font-size:0.82rem;cursor:pointer;`;
     btn.addEventListener("click", () => {
       selectedNps = i;
       scale.querySelectorAll("button").forEach((b) => {
@@ -1528,7 +1528,7 @@ function buildDeliveryReviewPanel(request) {
         b.setAttribute("aria-pressed", on ? "true" : "false");
         b.style.borderColor = on ? "rgba(0,255,157,0.55)" : "rgba(255,255,255,0.12)";
         b.style.background = on ? "rgba(0,255,157,0.16)" : "rgba(255,255,255,0.04)";
-        b.style.color = on ? "#b8ffe4" : "var(--text)";
+        b.style.color = on ? "#e0e0e0" : "var(--text)";
       });
     });
     scale.appendChild(btn);
@@ -1538,14 +1538,14 @@ function buildDeliveryReviewPanel(request) {
   const goodLabel = document.createElement("label");
   goodLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;";
   goodLabel.innerHTML = `What worked well?
-    <textarea class="delivery-review-good" rows="3" placeholder="Tone, balance, loudness, communication, turnaround…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+    <textarea class="delivery-review-good" rows="3" placeholder="Tone, balance, loudness, communication, turnaround…" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
   goodLabel.querySelector("textarea").value = existing?.what_worked || "";
   panel.appendChild(goodLabel);
 
   const improveLabel = document.createElement("label");
   improveLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;";
   improveLabel.innerHTML = `What still needs improvement?
-    <textarea class="delivery-review-improve" rows="3" placeholder="Anything you’d change next time — mix, master, process, communication…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+    <textarea class="delivery-review-improve" rows="3" placeholder="Anything you’d change next time — mix, master, process, communication…" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
   improveLabel.querySelector("textarea").value = existing?.what_to_improve || "";
   panel.appendChild(improveLabel);
 
@@ -1554,7 +1554,7 @@ function buildDeliveryReviewPanel(request) {
   const submitBtn = document.createElement("button");
   submitBtn.type = "button";
   submitBtn.textContent = existing ? "Update review" : "Submit review";
-  submitBtn.style.cssText = "min-height:36px;padding:0.45rem 1rem;border-radius:999px;border:1px solid rgba(0,255,157,0.35);background:rgba(0,255,157,0.12);color:#b8ffe4;font-weight:700;font-size:0.84rem;cursor:pointer;";
+  submitBtn.style.cssText = "min-height:36px;padding:0.45rem 1rem;border-radius:999px;border:1px solid rgba(0,255,157,0.35);background:rgba(0,255,157,0.12);color:#e0e0e0;font-weight:700;font-size:0.84rem;cursor:pointer;";
   const status = document.createElement("span");
   status.style.cssText = "font-size:0.78rem;color:var(--muted);";
   actions.append(submitBtn, status);
@@ -1562,14 +1562,14 @@ function buildDeliveryReviewPanel(request) {
 
   submitBtn.addEventListener("click", async () => {
     if (selectedNps == null || Number.isNaN(selectedNps)) {
-      status.style.color = "#f87171";
+      status.style.color = "#ff6b6b";
       status.textContent = "Pick an NPS score from 0–10 first.";
       return;
     }
     const whatWorked = goodLabel.querySelector("textarea").value.trim();
     const whatToImprove = improveLabel.querySelector("textarea").value.trim();
     if (!whatWorked && !whatToImprove) {
-      status.style.color = "#f87171";
+      status.style.color = "#ff6b6b";
       status.textContent = "Add at least a short note on what worked or what to improve.";
       return;
     }
@@ -1627,7 +1627,7 @@ function buildDeliveryReviewPanel(request) {
       title.innerHTML = `<strong style="font-size:0.92rem;color:var(--text);">Thanks — your review is saved</strong>
         <p style="margin:0.25rem 0 0;font-size:0.8rem;color:var(--muted);">You can update it anytime. NPS ${selectedNps}/10 (${npsBucketLabel(selectedNps)})</p>`;
     } catch (err) {
-      status.style.color = "#f87171";
+      status.style.color = "#ff6b6b";
       status.textContent = err?.message || "Could not save review.";
       submitBtn.textContent = existing ? "Update review" : "Submit review";
     } finally {
@@ -1748,7 +1748,7 @@ function renderCopyrightActionNeeded(requests) {
     title.style.cssText = "font-size:0.95rem;color:#fff;";
     title.textContent = request.title || `Copyright request #${request.id}`;
     const meta = document.createElement("span");
-    meta.style.cssText = "font-size:0.8rem;color:#fca5a5;";
+    meta.style.cssText = "font-size:0.8rem;color:#ff6b6b;";
     meta.textContent = `#${request.id} · ${getStatusLabel(request.status)}`;
     left.append(title, meta);
 
@@ -3055,9 +3055,9 @@ function maybeShowReferralPrompt() {
   if (!host || document.getElementById("referral-nudge")) return;
   const nudge = document.createElement("div");
   nudge.id = "referral-nudge";
-  nudge.style.cssText = "margin:0.75rem 1.25rem 0;padding:0.85rem 1rem;border-radius:12px;border:1px solid rgba(124,106,255,0.3);background:rgba(124,106,255,0.1);color:var(--text);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;";
+  nudge.style.cssText = "margin:0.75rem 1.25rem 0;padding:0.85rem 1rem;border-radius:8px;border:1px solid #262626;background:#161616;color:var(--text);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;";
   nudge.innerHTML = `<span>Finished a release? Share Maxcren and earn <strong>20% on their first service</strong>.</span>
-    <a href="/account-settings#referrals" style="padding:0.45rem 0.9rem;border-radius:999px;background:#7c6aff;color:#fff;text-decoration:none;font-weight:700;font-size:0.84rem;">Open referral link</a>`;
+    <a href="/account-settings#referrals" style="padding:0.45rem 0.9rem;border-radius:999px;border:1px solid rgba(255,255,255,0.14);color:#fff;text-decoration:none;font-weight:600;font-size:0.84rem;">Open referral link</a>`;
   host.parentNode?.insertBefore(nudge, host.nextSibling);
 }
 

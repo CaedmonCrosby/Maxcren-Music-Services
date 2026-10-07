@@ -34,8 +34,8 @@ export function buildFinishedMasterPanel(request, options = {}) {
   panel.id = `finished-master-${request.id}`;
   panel.dataset.requestId = String(request.id);
   panel.style.cssText = compact
-    ? "margin-top:0.75rem;padding:0.85rem 0.95rem;border-radius:12px;background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.28);"
-    : "margin-top:0.85rem;padding:1rem 1.05rem;border-radius:14px;background:linear-gradient(145deg,rgba(0,255,157,0.12),rgba(0,180,120,0.06));border:1px solid rgba(0,255,157,0.35);box-shadow:0 8px 28px rgba(0,0,0,0.2);";
+    ? "margin-top:0.75rem;padding:0.85rem 0.95rem;border-radius:16px;background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.28);"
+    : "margin-top:0.85rem;padding:1rem 1.05rem;border-radius:16px;background:linear-gradient(145deg,rgba(0,255,157,0.12),rgba(0,180,120,0.06));border:1px solid rgba(0,255,157,0.35);box-shadow:0 8px 28px rgba(0,0,0,0.2);";
 
   const heading = document.createElement("strong");
   heading.style.cssText = "display:block;font-size:0.95rem;color:#6ee7b7;margin:0 0 0.35rem;";
@@ -44,7 +44,7 @@ export function buildFinishedMasterPanel(request, options = {}) {
     : "Marked complete — files not listed yet";
 
   const hint = document.createElement("p");
-  hint.style.cssText = "margin:0 0 0.75rem;font-size:0.84rem;line-height:1.45;color:var(--text-soft,#9aa);";
+  hint.style.cssText = "margin:0 0 0.75rem;font-size:0.84rem;line-height:1.45;color:var(--text-soft,#a0a0a0);";
   hint.textContent = paths.length
     ? "Your finished file is ready. Use the download button below to save it to your device."
     : "This request is completed, but no downloadable master is attached yet. Email support@maxcren.com or reply to your completion email and we’ll sort it out.";
@@ -71,7 +71,7 @@ export function buildFinishedMasterPanel(request, options = {}) {
         "cursor:pointer",
         "border:none",
         "background:linear-gradient(90deg,#00ff9d,#00cc7a)",
-        "color:#0a0a0a",
+        "color:#0f0f0f",
       ].join(";");
       button.addEventListener("click", () => onAfterDownload?.(request));
       actions.appendChild(button);

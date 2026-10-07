@@ -85,7 +85,7 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
   panel.style.cssText = [
     "margin-top:0.85rem",
     "padding:1.05rem 1.1rem",
-    "border-radius:14px",
+    "border-radius:16px",
     "background:rgba(127,29,29,0.2)",
     "border:1px solid rgba(239,68,68,0.35)",
     "display:flex",
@@ -109,8 +109,8 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
 
   if (reason) {
     const reasonBox = document.createElement("div");
-    reasonBox.style.cssText = "padding:0.75rem 0.85rem;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid rgba(248,113,113,0.25);";
-    reasonBox.innerHTML = `<div style="font-size:0.75rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#fca5a5;margin-bottom:0.35rem;">Why it was rejected</div>`;
+    reasonBox.style.cssText = "padding:0.75rem 0.85rem;border-radius:8px;background:rgba(0,0,0,0.28);border:1px solid rgba(248,113,113,0.25);";
+    reasonBox.innerHTML = `<div style="font-size:0.75rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ff6b6b;margin-bottom:0.35rem;">Why it was rejected</div>`;
     const reasonText = document.createElement("p");
     reasonText.style.cssText = "margin:0;font-size:0.9rem;line-height:1.5;color:#fff;font-style:italic;";
     reasonText.textContent = reason;
@@ -120,7 +120,7 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
 
   if (!isUncorrectable && deadline) {
     const windowEl = document.createElement("p");
-    windowEl.style.cssText = `margin:0;font-size:0.84rem;line-height:1.45;color:${deadline.expired ? "#fca5a5" : "#fde68a"};`;
+    windowEl.style.cssText = `margin:0;font-size:0.84rem;line-height:1.45;color:${deadline.expired ? "#ff6b6b" : "#fde68a"};`;
     windowEl.textContent = deadline.expired
       ? `The usual ~90-day Copyright Office correction window may have closed (deadline was ${deadline.label}). Contact us anyway — we will check options.`
       : `Aim to send corrections soon. Approximate refile window ends around ${deadline.label} (~${deadline.daysLeft} day${deadline.daysLeft === 1 ? "" : "s"} left).`;
@@ -129,7 +129,7 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
 
   if (!isUncorrectable) {
     const steps = document.createElement("ol");
-    steps.style.cssText = "margin:0;padding-left:1.2rem;font-size:0.86rem;line-height:1.55;color:#e2e8f0;";
+    steps.style.cssText = "margin:0;padding-left:1.2rem;font-size:0.86rem;line-height:1.55;color:#e0e0e0;";
     steps.innerHTML = `
       <li><strong>Read the reason above</strong> — that is what the Copyright Office flagged.</li>
       <li><strong>Gather fixes</strong> — corrected deposit copy, ownership names, titles, or whatever the reason asks for.</li>
@@ -139,7 +139,7 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
     panel.appendChild(steps);
 
     const fileLabel = document.createElement("label");
-    fileLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.03em;";
+    fileLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#ff6b6b;text-transform:uppercase;letter-spacing:0.03em;";
     fileLabel.innerHTML = `Upload corrected file (optional if you only need to explain a text fix)
       <input type="file" class="copyright-correction-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.wav,.mp3,.aiff,.aif,.flac,.zip,.doc,.docx,.txt,application/pdf,image/*,audio/*" style="font-size:0.84rem;font-weight:500;text-transform:none;letter-spacing:normal;color:var(--text);" />`;
     const fileInput = fileLabel.querySelector("input");
@@ -147,9 +147,9 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
     panel.appendChild(fileLabel);
 
     const noteLabel = document.createElement("label");
-    noteLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.03em;";
+    noteLabel.style.cssText = "display:grid;gap:0.35rem;font-size:0.78rem;font-weight:700;color:#ff6b6b;text-transform:uppercase;letter-spacing:0.03em;";
     noteLabel.innerHTML = `What did you fix? (required)
-      <textarea class="copyright-correction-notes" rows="3" maxlength="2500" placeholder="Example: Re-exported deposit as 24-bit WAV, corrected co-writer legal name to match ID, updated title to match the audio…" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(0,0,0,0.28);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
+      <textarea class="copyright-correction-notes" rows="3" maxlength="2500" placeholder="Example: Re-exported deposit as 24-bit WAV, corrected co-writer legal name to match ID, updated title to match the audio…" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:rgba(0,0,0,0.28);color:var(--text);padding:0.65rem 0.75rem;font:inherit;font-size:0.88rem;font-weight:500;resize:vertical;text-transform:none;letter-spacing:normal;"></textarea>`;
     const notesEl = noteLabel.querySelector("textarea");
     panel.appendChild(noteLabel);
 
@@ -160,7 +160,7 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
     submitBtn.type = "button";
     submitBtn.className = "copyright-correction-submit";
     submitBtn.textContent = "Submit corrections";
-    submitBtn.style.cssText = "min-height:42px;padding:0.55rem 1.15rem;border-radius:999px;border:none;background:linear-gradient(90deg,#f87171,#ef4444);color:#fff;font-weight:750;font-size:0.9rem;cursor:pointer;";
+    submitBtn.style.cssText = "min-height:42px;padding:0.55rem 1.15rem;border-radius:999px;border:none;background:linear-gradient(90deg,#ff6b6b,#ef4444);color:#fff;font-weight:750;font-size:0.9rem;cursor:pointer;";
     submitBtn.addEventListener("click", () => {
       if (typeof handlers.onSubmit === "function") {
         handlers.onSubmit(request, { fileInput, notesEl, submitBtn, panel });
@@ -179,7 +179,7 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
     const status = document.createElement("p");
     status.className = "copyright-correction-status";
     status.setAttribute("role", "status");
-    status.style.cssText = "margin:0;font-size:0.82rem;line-height:1.45;color:#94a3b8;min-height:1.2em;";
+    status.style.cssText = "margin:0;font-size:0.82rem;line-height:1.45;color:#a0a0a0;min-height:1.2em;";
     panel.appendChild(status);
   } else {
     const actions = document.createElement("div");
@@ -233,14 +233,14 @@ export function renderCopyrightActionBanner(requests, {
     title.style.cssText = "font-size:0.95rem;color:#fff;";
     title.textContent = request.title || `Copyright request #${request.id}`;
     const meta = document.createElement("span");
-    meta.style.cssText = "font-size:0.8rem;color:#fca5a5;";
+    meta.style.cssText = "font-size:0.8rem;color:#ff6b6b;";
     meta.textContent = `#${request.id} · ${getStatusLabel?.(request.status) || request.status}`;
     left.append(title, meta);
 
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = request.status === "uncorrectable" ? "View details" : "Fix this filing";
-    btn.style.cssText = "min-height:40px;padding:0.45rem 1rem;border-radius:999px;border:none;cursor:pointer;font-weight:750;font-size:0.88rem;color:#0a0a0a;background:linear-gradient(90deg,#fca5a5,#f87171);";
+    btn.style.cssText = "min-height:40px;padding:0.45rem 1rem;border-radius:999px;border:none;cursor:pointer;font-weight:750;font-size:0.88rem;color:#0f0f0f;background:#ff6b6b;";
     btn.addEventListener("click", () => onFix?.(request));
 
     row.append(left, btn);
@@ -276,7 +276,7 @@ export function openCopyrightCorrectionModal(request, handlers = {}) {
     body.appendChild(panel);
   } else {
     const empty = document.createElement("p");
-    empty.style.cssText = "margin:0;color:#fca5a5;";
+    empty.style.cssText = "margin:0;color:#ff6b6b;";
     empty.textContent = "This request cannot be corrected here. Email support@maxcren.com with your request number.";
     body.appendChild(empty);
   }
@@ -361,7 +361,7 @@ export function createFixFilingButton(request, { onClick } = {}) {
   const fixBtn = document.createElement("button");
   fixBtn.type = "button";
   fixBtn.className = "request-action-btn copyright-fix-filing-btn";
-  fixBtn.style.cssText = "color:#0a0a0a;font-weight:750;background:linear-gradient(90deg,#fca5a5,#f87171);border:none;border-radius:999px;padding:0.45rem 0.95rem;cursor:pointer;";
+  fixBtn.style.cssText = "color:#0f0f0f;font-weight:750;background:#ff6b6b;border:none;border-radius:999px;padding:0.45rem 0.95rem;cursor:pointer;";
   fixBtn.textContent = request.status === "uncorrectable"
     ? "View refund details"
     : "Fix this filing";

@@ -9,24 +9,22 @@
   <title>Secure Payment | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon" sizes="any">
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/footer-fonts.css">
   <style>
     :root {
-      --bg: #090b10;
+      --bg: #0f0f0f;
       --bg-soft: rgba(255, 255, 255, 0.04);
-      --panel: rgba(16, 18, 24, 0.92);
-      --panel-strong: rgba(20, 23, 31, 0.98);
-      --text: #f5f7fa;
-      --muted: rgba(245, 247, 250, 0.68);
-      --border: rgba(255, 255, 255, 0.1);
+      --panel: #161616;
+      --panel-strong: #1a1a1a;
+      --text: #e0e0e0;
+      --muted: #a0a0a0;
+      --border: #262626;
       --accent-red: #ff2d55;
       --accent-green: #00ff9d;
-      --accent-green-deep: #00d884;
-      --danger: #ff6e7c;
+      --accent-green-deep: #00cc7a;
+      --danger: #ff6b6b;
       --warning: #ffd166;
-      --info: #69b7ff;
       --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
     }
 
@@ -45,11 +43,7 @@
       margin: 0;
       font-family: Inter, system-ui, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 18% 18%, rgba(255, 45, 85, 0.18), transparent 34%),
-        radial-gradient(circle at 82% 20%, rgba(0, 255, 157, 0.16), transparent 36%),
-        radial-gradient(circle at 50% 100%, rgba(105, 183, 255, 0.11), transparent 38%),
-        linear-gradient(180deg, #07090e 0%, #0a0d13 50%, #06080d 100%);
+      background: var(--bg);
     }
 
     a {
@@ -86,18 +80,6 @@
       letter-spacing: 0.01em;
     }
 
-    .payment-brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-family: Manrope, Inter, sans-serif;
-      font-weight: 800;
-      color: #07110d;
-      background: linear-gradient(135deg, var(--accent-red), var(--accent-green));
-      box-shadow: 0 16px 34px rgba(0, 255, 157, 0.18);
-    }
 
     .payment-top-link {
       display: inline-flex;
@@ -128,7 +110,7 @@
     .payment-summary,
     .payment-card {
       border: 1px solid var(--border);
-      border-radius: 28px;
+      border-radius: 16px;
       background: var(--panel);
       box-shadow: var(--shadow);
       backdrop-filter: blur(14px);
@@ -159,7 +141,7 @@
 
     .payment-summary h1 {
       margin: 0;
-      font-family: Manrope, Inter, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       font-size: clamp(2rem, 4vw, 2.7rem);
       line-height: 1.02;
     }
@@ -178,7 +160,7 @@
 
     .summary-card {
       padding: 1rem 1.05rem;
-      border-radius: 20px;
+      border-radius: 16px;
       background: var(--bg-soft);
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
@@ -193,7 +175,7 @@
     }
 
     .summary-amount {
-      font-family: Manrope, Inter, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       font-size: clamp(1.9rem, 4vw, 2.5rem);
       line-height: 1;
     }
@@ -231,8 +213,8 @@
     .summary-note {
       margin: 0;
       padding: 0.95rem 1rem;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(255, 45, 85, 0.11), rgba(0, 255, 157, 0.08));
+      border-radius: 16px;
+      background: var(--panel-strong);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: rgba(245, 247, 250, 0.86);
       line-height: 1.6;
@@ -253,7 +235,7 @@
 
     .payment-card-title {
       margin: 0;
-      font-family: Manrope, Inter, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       font-size: clamp(1.2rem, 2vw, 1.45rem);
     }
 
@@ -291,8 +273,8 @@
     }
 
     .status-pill.ready {
-      color: #05110a;
-      background: linear-gradient(90deg, var(--accent-green), var(--accent-green-deep));
+      color: #0f0f0f;
+      background: var(--accent-green);
       border-color: transparent;
     }
 
@@ -302,29 +284,29 @@
     }
 
     .status-pill.error {
-      color: #fff3f4;
-      background: rgba(255, 110, 124, 0.16);
-      border-color: rgba(255, 110, 124, 0.4);
+      color: #e0e0e0;
+      background: rgba(255, 107, 107, 0.16);
+      border-color: rgba(255, 107, 107, 0.4);
     }
 
     .banner {
       margin-bottom: 1rem;
       padding: 0.95rem 1rem;
-      border-radius: 18px;
+      border-radius: 16px;
       border: 1px solid transparent;
       line-height: 1.55;
     }
 
     .banner.info {
-      color: #dff0ff;
-      background: rgba(105, 183, 255, 0.12);
-      border-color: rgba(105, 183, 255, 0.3);
+      color: #e0e0e0;
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
     }
 
     .banner.error {
-      color: #ffd8dc;
-      background: rgba(255, 110, 124, 0.12);
-      border-color: rgba(255, 110, 124, 0.32);
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.12);
+      border-color: rgba(255, 107, 107, 0.32);
     }
 
     .checkout-redirect-shell {
@@ -362,12 +344,13 @@
       align-items: center;
       justify-content: center;
       min-height: 52px;
-      padding: 0.9rem 1.2rem;
+      padding: 0.75rem 1.5rem;
       border-radius: 999px;
       border: 1px solid transparent;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), opacity 0.35s cubic-bezier(0.16,1,0.3,1), border-color 0.35s cubic-bezier(0.16,1,0.3,1), background 0.35s cubic-bezier(0.16,1,0.3,1);
     }
 
     .button:disabled {
@@ -378,31 +361,35 @@
     }
 
     .button.primary {
-      color: #04110a;
-      background: linear-gradient(90deg, var(--accent-green), var(--accent-green-deep));
-      box-shadow: 0 18px 40px rgba(0, 255, 157, 0.2);
+      color: #fff;
+      background: var(--accent-red);
     }
 
     .button.primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 24px 44px rgba(0, 255, 157, 0.24);
+      background: #d91e48;
+      transform: translateY(-2px);
+    }
+
+    .button:focus-visible,
+    .button-link:focus-visible {
+      outline: 2px solid var(--accent-green);
+      outline-offset: 2px;
     }
 
     .button.ghost,
     .button-link.ghost {
-      color: rgba(255, 255, 255, 0.86);
-      background: rgba(255, 255, 255, 0.04);
-      border-color: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     .button.ghost:hover,
     .button-link.ghost:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
     }
 
     .button.danger {
-      color: #ffd8dc;
+      color: #ff6b6b;
       background: rgba(255, 45, 85, 0.12);
       border-color: rgba(255, 45, 85, 0.28);
     }
@@ -442,7 +429,7 @@
 
       .payment-card,
       .payment-summary {
-        border-radius: 24px;
+        border-radius: 16px;
       }
 
       .payment-actions,
@@ -462,7 +449,6 @@
   <main class="payment-page">
     <div class="payment-topbar">
       <a class="payment-brand" href="/dashboard">
-        <span class="payment-brand-mark">M</span>
         <span data-key="hero_h1">Maxcren Music Services</span>
       </a>
       <a class="payment-top-link" href="/dashboard" data-key="payment.return_dashboard">Return to dashboard</a>
@@ -474,7 +460,7 @@
         <h1 id="payment-page-heading" data-key="payment.heading">Secure checkout</h1>
         <p class="payment-summary-copy" id="payment-page-copy" data-key="payment.summary_copy">Your unpaid request is held for 48 hours—complete payment before the hold expires or the draft and uploads may be removed. Resume anytime from your dashboard.</p>
 
-        <div id="payment-value-stack" style="margin:0 0 1rem;padding:0.85rem 1rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);font-size:0.88rem;line-height:1.5;color:var(--muted,#94a3b8);">
+        <div id="payment-value-stack" style="margin:0 0 1rem;padding:0.85rem 1rem;border-radius:16px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);font-size:0.88rem;line-height:1.5;color:var(--muted,#a0a0a0);">
           <strong style="color:inherit;opacity:0.95;display:block;margin-bottom:0.35rem;">What you’re securing</strong>
           Human finishing · 1 revision round standard · 3 with Pro ($29/month) · Dashboard delivery · 48-hour draft hold
         </div>
@@ -525,7 +511,7 @@
         </div>
 
         <p class="payment-note"><strong data-key="payment.note_strong">Secure payment:</strong> <span data-key="payment.note_text">Stripe takes the card details — we never see them. We’ll be here with your confirmation when you’re done.</span></p>
-        <p class="payment-handoff" data-key="payment.handoff" style="margin:0.65rem 0 0;font-size:0.88rem;color:var(--muted,#94a3b8);line-height:1.45;">Stripe handles the portal. See you on the other side — with a receipt, not a cliffhanger.</p>
+        <p class="payment-handoff" data-key="payment.handoff" style="margin:0.65rem 0 0;font-size:0.88rem;color:var(--muted,#a0a0a0);line-height:1.45;">Stripe handles the portal. See you on the other side — with a receipt, not a cliffhanger.</p>
 
         <div class="payment-actions">
           <button class="button danger" id="cancel-draft-btn" type="button" data-key="payment.btn_cancel_draft">Cancel draft</button>

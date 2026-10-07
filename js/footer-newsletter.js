@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function applyMessageStyles(type) {
     const isSuccess = type === "success";
     messageDiv.style.padding = "0.85rem 0.95rem";
-    messageDiv.style.borderRadius = "10px";
+    messageDiv.style.borderRadius = "8px";
     messageDiv.style.lineHeight = "1.45";
     messageDiv.style.border = isSuccess
       ? "1px solid rgba(44, 212, 166, 0.45)"
