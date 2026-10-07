@@ -52,10 +52,10 @@ export function openUiModal(options = {}) {
     "margin:0 auto",
     "border-radius:16px",
     "border:1px solid rgba(255,255,255,0.12)",
-    "background:linear-gradient(165deg,#1a1218 0%,#0f172a 70%)",
+    "background:linear-gradient(165deg,#1a1a1a 0%,#0f0f0f 70%)",
     "box-shadow:0 28px 80px rgba(0,0,0,0.55)",
     "padding:1.15rem 1.2rem 1.25rem",
-    "color:#e2e8f0",
+    "color:#e0e0e0",
   ].join(";");
 
   const header = document.createElement("div");
@@ -65,13 +65,13 @@ export function openUiModal(options = {}) {
   if (title) {
     const h = document.createElement("h2");
     h.id = titleId;
-    h.style.cssText = "margin:0;font-size:1.1rem;color:#e2e8f0;font-weight:750;";
+    h.style.cssText = "margin:0;font-size:1.1rem;color:#e0e0e0;font-weight:750;";
     h.textContent = title;
     titleWrap.appendChild(h);
   }
   if (subtitle) {
     const sub = document.createElement("p");
-    sub.style.cssText = "margin:0.3rem 0 0;font-size:0.84rem;color:#94a3b8;";
+    sub.style.cssText = "margin:0.3rem 0 0;font-size:0.84rem;color:#a0a0a0;";
     sub.textContent = subtitle;
     titleWrap.appendChild(sub);
   }
@@ -80,7 +80,7 @@ export function openUiModal(options = {}) {
   closeBtn.type = "button";
   closeBtn.setAttribute("aria-label", "Close");
   closeBtn.textContent = "✕";
-  closeBtn.style.cssText = "background:transparent;border:none;color:#94a3b8;font-size:1.15rem;cursor:pointer;padding:0 4px;line-height:1;";
+  closeBtn.style.cssText = "background:transparent;border:none;color:#a0a0a0;font-size:1.15rem;cursor:pointer;padding:0 4px;line-height:1;";
 
   header.append(titleWrap, closeBtn);
 

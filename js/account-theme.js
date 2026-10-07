@@ -5,11 +5,11 @@
 export const ACCOUNT_THEME_STORAGE_KEY = "maxcren-account-theme-v1";
 
 export const ACCOUNT_THEME_PRESETS = {
-  midnight: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
+  midnight: { accent: "#00ff9d", glow: "#ff2d55", panel: "#161616" },
   graphite: { accent: "#ffb56b", glow: "#7b82ff", panel: "#241f29" },
   aurora: { accent: "#4decc6", glow: "#726fff", panel: "#102d39" },
   light: { accent: "#1a5cff", glow: "#8ac7ff", panel: "#f6f9ff" },
-  custom: { accent: "#58d0ff", glow: "#50f4d2", panel: "#162236" },
+  custom: { accent: "#00ff9d", glow: "#ff2d55", panel: "#161616" },
 };
 
 export function normalizeAppearanceTheme(themePreference) {

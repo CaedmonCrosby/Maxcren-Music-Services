@@ -703,7 +703,7 @@
   "settings.theme_light": "Studio Luce",
   "settings.theme_light_desc": "Modalità luce pulita quando desideri meno contrasto.",
   "settings.theme_midnight": "Mezzanotte",
-  "settings.theme_midnight_desc": "Console scura predefinita con evidenziazioni blu.",
+  "settings.theme_midnight_desc": "Tema scuro predefinito con i colori di Maxcren.",
   "settings.top_referrers_h3": "I migliori referrer",
   "settings.update_payment_btn": "Aggiorna metodo di pagamento",
   "settings.update_prefs_btn": "Aggiorna preferenze",

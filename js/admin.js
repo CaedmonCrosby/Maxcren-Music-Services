@@ -134,7 +134,7 @@ function ensureAdminFeedbackToast() {
     "max-width:min(540px,calc(100vw - 28px))",
     "width:max-content",
     "padding:12px 16px",
-    "border-radius:12px",
+    "border-radius:8px",
     "border:1px solid rgba(255,255,255,0.14)",
     "background:rgba(15,23,42,0.96)",
     "box-shadow:0 16px 48px rgba(0,0,0,0.55)",
@@ -482,8 +482,8 @@ async function resolveNotification(id, rowEl, itemSnapshot = null) {
 
   let undone = false;
   const toast = document.createElement("div");
-  toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:12px;font-size:0.88rem;z-index:10001;box-shadow:0 8px 32px rgba(0,0,0,0.4);";
-  toast.innerHTML = `<span>Notification resolved.</span><button type="button" style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#93c5fd;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;">Undo</button>`;
+  toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:10px 18px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:12px;font-size:0.88rem;z-index:10001;box-shadow:0 8px 32px rgba(0,0,0,0.4);";
+  toast.innerHTML = `<span>Notification resolved.</span><button type="button" style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#93c5fd;padding:3px 10px;border-radius:999px;cursor:pointer;font-size:0.82rem;font-weight:600;">Undo</button>`;
   document.body.appendChild(toast);
 
   const undoBtn = toast.querySelector("button");
@@ -1059,7 +1059,7 @@ function showNotificationDetails(item) {
   const box = document.createElement("div");
   box.className = "admin-notif-details-box";
   box.setAttribute("data-maxcren-scroll", "");
-  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;overscroll-behavior:contain;";
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:16px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;color:#e2e8f0;overscroll-behavior:contain;";
 
   const titleColor = freePreview ? "#a78bfa" : inboundEmail ? "#7dd3fc" : "#f87171";
   const titleText = freePreview
@@ -1069,14 +1069,14 @@ function showNotificationDetails(item) {
       : "⚠ Error Report Details";
 
   const resolveInHeader = !freePreview && item.id
-    ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:700;">${inboundEmail ? "Done" : "Resolve"}</button>`
+    ? `<button type="button" id="notif-details-resolve" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:999px;cursor:pointer;font-size:0.8rem;font-weight:700;">${inboundEmail ? "Done" : "Resolve"}</button>`
     : "";
 
   const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
     <h3 style="margin:0;font-size:1rem;color:${titleColor};">${titleText}</h3>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       ${resolveInHeader}
-      <button type="button" id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Copy</button>
+      <button type="button" id="notif-details-copy" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#93c5fd;padding:4px 12px;border-radius:999px;cursor:pointer;font-size:0.8rem;">Copy</button>
       <button type="button" id="notif-details-close" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;padding:0 4px;" aria-label="Close">✕</button>
     </div>
   </div>`;
@@ -1106,11 +1106,11 @@ function showNotificationDetails(item) {
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <label style="display:block;font-size:0.78rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0;">Body</label>
           <span style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${emailId ? `<button type="button" id="notif-load-inbound-body" style="background:rgba(125,211,252,0.12);border:1px solid rgba(125,211,252,0.35);color:#7dd3fc;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Load body</button>` : ""}
-          <button type="button" id="notif-open-inbox-reply" style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Reply in Inbox</button>
+          ${emailId ? `<button type="button" id="notif-load-inbound-body" style="background:rgba(125,211,252,0.12);border:1px solid rgba(125,211,252,0.35);color:#7dd3fc;padding:4px 12px;border-radius:999px;cursor:pointer;font-size:0.78rem;font-weight:600;">Load body</button>` : ""}
+          <button type="button" id="notif-open-inbox-reply" style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:4px 12px;border-radius:999px;cursor:pointer;font-size:0.78rem;font-weight:600;">Reply in Inbox</button>
           </span>
         </div>
-        <pre id="notif-inbound-body" style="margin:0;padding:12px 14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:0.86rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;max-height:min(50vh,420px);overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${escapeHtml(bodyText || emptyHint)}</pre>
+        <pre id="notif-inbound-body" style="margin:0;padding:12px 14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:0.86rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;max-height:min(50vh,420px);overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${escapeHtml(bodyText || emptyHint)}</pre>
         <div id="notif-inbound-body-status" style="display:none;margin-top:8px;font-size:0.85rem;line-height:1.45;" role="status"></div>
       </div>`;
     })()
@@ -1123,7 +1123,7 @@ function showNotificationDetails(item) {
     ? `<div style="margin:16px 0 0;border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;">
         <label style="display:block;font-size:0.78rem;color:#f87171;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 8px;">Screenshots</label>
         <div style="display:grid;gap:10px;">
-          ${feedbackImages.map((src, i) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="Feedback screenshot ${i + 1}" style="max-width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.12);"></a>`).join("")}
+          ${feedbackImages.map((src, i) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="Feedback screenshot ${i + 1}" style="max-width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);"></a>`).join("")}
         </div>
       </div>`
     : "";
@@ -1145,7 +1145,7 @@ function showNotificationDetails(item) {
           ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client page</a>` : ""}
           <input type="file" id="notif-preview-file" accept="audio/*" hidden>
         </div>
-        <fieldset id="notif-full-track-fieldset" style="margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;">
+        <fieldset id="notif-full-track-fieldset" style="margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:8px;">
           <legend style="font-size:0.78rem;color:#fbbf24;font-weight:700;padding:0 4px;">What did they upload?</legend>
           <p style="margin:0 0 8px;font-size:0.8rem;color:#94a3b8;line-height:1.45;">Listen to their file first. The choice saves as soon as you pick it.</p>
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
@@ -1167,7 +1167,7 @@ function showNotificationDetails(item) {
           </label>
           <button type="button" id="notif-save-clip-start" style="background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.35);color:#93c5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Save start time</button>
         </div>
-        <div id="notif-preview-status" style="display:none;margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);font-size:0.84rem;line-height:1.45;color:#e2e8f0;" role="status"></div>
+        <div id="notif-preview-status" style="display:none;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.22);font-size:0.84rem;line-height:1.45;color:#e2e8f0;" role="status"></div>
       </div>`
     : "";
 

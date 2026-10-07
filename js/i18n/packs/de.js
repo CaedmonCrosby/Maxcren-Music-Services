@@ -703,7 +703,7 @@
   "settings.theme_light": "Studiolicht",
   "settings.theme_light_desc": "Clean-Light-Modus, wenn Sie weniger Kontrast wünschen.",
   "settings.theme_midnight": "Mitternacht",
-  "settings.theme_midnight_desc": "Standardmäßige dunkle Konsole mit blauen Highlights.",
+  "settings.theme_midnight_desc": "Standardmäßiges dunkles Design in den Maxcren-Farben.",
   "settings.top_referrers_h3": "Top-Empfehler",
   "settings.update_payment_btn": "Zahlungsmethode aktualisieren",
   "settings.update_prefs_btn": "Aktualisieren Sie die Einstellungen",

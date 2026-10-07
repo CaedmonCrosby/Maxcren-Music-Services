@@ -8,39 +8,39 @@
   <link rel="canonical" href="https://maxcren.com/account-settings">
   <title>Account Settings | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <style>
     :root {
       color-scheme: dark;
-      --bg: #08111d;
-      --bg-deep: #040812;
-      --bg-accent-1: rgba(72, 169, 255, 0.22);
-      --bg-accent-2: rgba(80, 244, 210, 0.16);
-      --panel: rgba(12, 20, 33, 0.9);
-      --panel-soft: rgba(20, 31, 48, 0.92);
-      --panel-elevated: rgba(29, 42, 64, 0.96);
-      --text: #edf4ff;
-      --muted: #98abc8;
-      --border: rgba(160, 184, 220, 0.18);
-      --accent: #58d0ff;
-      --accent-strong: #26b8f2;
-      --accent-soft: rgba(88, 208, 255, 0.16);
-      --danger: #ff7b8d;
-      --danger-soft: rgba(255, 123, 141, 0.12);
-      --success-bg: rgba(48, 210, 135, 0.14);
-      --success-text: #93f1ba;
-      --success-border: rgba(103, 227, 160, 0.28);
-      --error-bg: rgba(255, 123, 141, 0.12);
-      --error-text: #ffc3cc;
-      --error-border: rgba(255, 143, 157, 0.28);
+      --bg: #0f0f0f;
+      --bg-deep: #0f0f0f;
+      --bg-accent-1: rgba(255, 45, 85, 0.06);
+      --bg-accent-2: rgba(0, 255, 157, 0.05);
+      --panel: #161616;
+      --panel-soft: #1a1a1a;
+      --panel-elevated: #1a1a1a;
+      --text: #e0e0e0;
+      --muted: #a0a0a0;
+      --border: #262626;
+      --accent: #00ff9d;
+      --accent-strong: #00cc7a;
+      --accent-soft: rgba(0, 255, 157, 0.12);
+      --primary: #ff2d55;
+      --primary-hover: #d91e48;
+      --danger: #ff6b6b;
+      --danger-soft: rgba(255, 107, 107, 0.12);
+      --success-bg: rgba(0, 255, 157, 0.1);
+      --success-text: #00ff9d;
+      --success-border: rgba(0, 255, 157, 0.28);
+      --error-bg: rgba(255, 107, 107, 0.12);
+      --error-text: #ff6b6b;
+      --error-border: rgba(255, 107, 107, 0.28);
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
-      --radius: 18px;
-      --topbar-bg: rgba(6, 10, 17, 0.82);
+      --radius: 16px;
+      --topbar-bg: rgba(15, 15, 15, 0.9);
       --stat-bg: rgba(255, 255, 255, 0.03);
-      --modal-backdrop: rgba(3, 7, 14, 0.72);
+      --modal-backdrop: rgba(0, 0, 0, 0.72);
     }
 
     :root[data-theme="graphite"] {
@@ -188,13 +188,14 @@
     }
 
     .button {
-      padding: 0.68rem 1rem;
+      padding: 0.75rem 1.5rem;
       border: 1px solid transparent;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-family: inherit;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -205,27 +206,30 @@
     }
 
     .button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--primary, #ff2d55);
+      border-color: var(--primary, #ff2d55);
       color: #fff;
     }
 
     .button.primary:hover {
-      background: var(--accent-strong);
-      border-color: var(--accent-strong);
-      transform: translateY(-1px);
+      background: var(--primary-hover, #d91e48);
+      border-color: var(--primary-hover, #d91e48);
+      transform: translateY(-2px);
     }
 
     .button.ghost {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: var(--border);
-      color: var(--text);
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #fff;
     }
 
     .button.ghost:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.07);
-      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .button:focus-visible {
+      outline: 2px solid #00ff9d;
+      outline-offset: 2px;
     }
 
     .icon-button {
@@ -300,7 +304,7 @@
       display: flex;
       align-items: center;
       gap: 0.55rem;
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 0.68rem 0.74rem;
       font-size: 0.93rem;
       color: var(--text);
@@ -408,7 +412,7 @@
     .quick-card {
       border: 1px solid var(--border);
       background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 0.85rem;
       min-height: 130px;
       display: flex;
@@ -450,7 +454,7 @@
       min-height: 138px;
       padding: 0.92rem;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 8px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
       color: var(--text);
       text-align: left;
@@ -476,14 +480,14 @@
     .theme-swatch {
       display: block;
       height: 54px;
-      border-radius: 12px;
+      border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background-size: cover;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .theme-swatch[data-swatch="midnight"] {
-      background: linear-gradient(135deg, #09111c, #101e33 52%, #18395a);
+      background: linear-gradient(135deg, #0f0f0f, #161616 52%, #262626);
     }
 
     .theme-swatch[data-swatch="graphite"] {
@@ -495,11 +499,11 @@
     }
 
     .theme-swatch[data-swatch="light"] {
-      background: linear-gradient(135deg, #f8fbff, #dfe9f8 48%, #b9cdf2);
+      background: linear-gradient(135deg, #e0e0e0, #dfe9f8 48%, #b9cdf2);
     }
 
     .theme-swatch[data-swatch="custom"] {
-      background: linear-gradient(135deg, #09111c, #152540 50%, #58d0ff);
+      background: linear-gradient(135deg, #0f0f0f, #161616 50%, #00ff9d);
     }
 
     .appearance-tools {
@@ -511,7 +515,7 @@
       inline-size: 100%;
       min-height: 46px;
       padding: 0.35rem;
-      border-radius: 11px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--panel-soft);
       cursor: pointer;
@@ -560,7 +564,7 @@
     select {
       padding: 0.66rem 0.78rem;
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 8px;
       background: var(--panel-soft);
       color: var(--text);
       font-family: inherit;
@@ -593,7 +597,7 @@
 
     .stat {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 0.8rem;
       background: var(--stat-bg);
     }
@@ -625,7 +629,7 @@
     .profile-aside {
       padding: 0.95rem;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.03);
       display: grid;
       gap: 0.7rem;
@@ -659,7 +663,7 @@
       display: grid;
       gap: 0.55rem;
       padding: 0.9rem;
-      border-radius: 14px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.03);
     }
@@ -705,7 +709,7 @@
       min-height: 180px;
       padding: 1.15rem;
       border: 1px dashed var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.025);
       text-align: center;
     }
@@ -791,7 +795,7 @@
 
     .feedback {
       padding: 0.75rem 0.85rem;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 0.88rem;
       margin-top: 1rem;
       border: 1px solid transparent;
@@ -903,7 +907,7 @@
 
     .plan-tier {
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 1rem;
       display: flex;
       flex-direction: column;
@@ -917,35 +921,7 @@
     }
 
     .plan-tier--studio {
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.07);
       position: relative;
-    }
-
-    .plan-tier--studio::before {
-      content: "Most Popular";
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #f59e0b;
-      color: #000;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      padding: 3px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .plan-tier--studio .plan-feature-list li::before {
-      color: #f59e0b;
-    }
-
-    .plan-tier--studio .plan-tier-price {
-      color: #f59e0b;
-      font-weight: 700;
     }
 
     .plan-tier-head {
@@ -1267,7 +1243,7 @@
           <button type="button" class="theme-option active" data-theme-option="midnight">
             <span class="theme-swatch" data-swatch="midnight" aria-hidden="true"></span>
             <strong data-key="settings.theme_midnight">Midnight</strong>
-            <small data-key="settings.theme_midnight_desc">Default dark console with blue highlights.</small>
+            <small data-key="settings.theme_midnight_desc">Default dark theme in the Maxcren colors.</small>
           </button>
 
           <button type="button" class="theme-option" data-theme-option="graphite">
@@ -1303,17 +1279,17 @@
 
           <div class="field">
             <label for="theme-accent" data-key="settings.label_theme_accent">Accent color</label>
-            <input type="color" id="theme-accent" value="#58d0ff">
+            <input type="color" id="theme-accent" value="#00ff9d">
           </div>
 
           <div class="field">
             <label for="theme-glow" data-key="settings.label_theme_glow">Ambient glow</label>
-            <input type="color" id="theme-glow" value="#50f4d2">
+            <input type="color" id="theme-glow" value="#ff2d55">
           </div>
 
           <div class="field">
             <label for="theme-panel" data-key="settings.label_theme_panel">Panel tint</label>
-            <input type="color" id="theme-panel" value="#162236">
+            <input type="color" id="theme-panel" value="#161616">
           </div>
         </div>
 
@@ -1368,8 +1344,8 @@
               <li data-key="settings.studio_li7">20% copyright bundle discount</li>
             </ul>
             <span id="studio-plan-status" class="plan-tier-label" style="display:none;">Available</span>
-            <p style="font-size:0.78rem; color:#a38040; margin:0.5rem 0 0.3rem; text-align:center;">2 masters/mo ≈ $24.50 each &mdash; vs $49 individually</p>
-            <button id="upgrade-studio-btn" type="button" class="button" style="margin-top:auto; border-color:#f59e0b; color:#f59e0b; text-align:center; display:block; width:100%; cursor:pointer;" data-key="settings.upgrade_studio_btn">Get Studio Plan</button>
+            <p style="font-size:0.78rem; color:var(--muted); margin:0.5rem 0 0.3rem; text-align:center;">2 masters/mo ≈ $24.50 each &mdash; vs $49 individually</p>
+            <button id="upgrade-studio-btn" type="button" class="button ghost" style="margin-top:auto; text-align:center; display:block; width:100%; cursor:pointer;" data-key="settings.upgrade_studio_btn">Get Studio Plan</button>
           </div>
 
           <div class="plan-tier plan-tier--pro">
@@ -1672,7 +1648,7 @@
             </div>
           </div>
 
-          <div id="mfa-setup-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:18px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
+          <div id="mfa-setup-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:16px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
               <button type="button" id="mfa-method-qr" class="button ghost" data-mfa-method="qr" data-key="settings.mfa_method_qr">Scan QR code</button>
               <button type="button" id="mfa-method-key" class="button ghost" data-mfa-method="key" data-key="settings.mfa_method_key">Enter setup key</button>
@@ -1792,7 +1768,7 @@
           <h3 style="margin:0; font-size:1rem;" data-key="settings.backup_h3">Backup Codes</h3>
           <p class="supporting-text" style="margin-top:0.35rem;" data-key="settings.backup_p">Single-use codes to sign in if you lose access to your authenticator app. Only available when 2FA is enabled.</p>
 
-          <div id="backup-codes-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:18px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
+          <div id="backup-codes-panel" style="display:none; margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:16px; background:color-mix(in srgb, var(--panel) 90%, transparent);">
             <p class="supporting-text" style="margin:0 0 0.75rem;" data-key="settings.backup_panel_p">Save these codes somewhere safe. Each code can only be used once. After viewing, they cannot be shown again.</p>
             <div id="backup-codes-list" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:0.5rem; margin-bottom:1rem;"></div>
             <div class="actions">

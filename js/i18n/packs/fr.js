@@ -703,7 +703,7 @@
   "settings.theme_light": "Lumière de studio",
   "settings.theme_light_desc": "Mode lumière claire lorsque vous souhaitez moins de contraste.",
   "settings.theme_midnight": "Minuit",
-  "settings.theme_midnight_desc": "Console sombre par défaut avec des reflets bleus.",
+  "settings.theme_midnight_desc": "Thème sombre par défaut aux couleurs de Maxcren.",
   "settings.top_referrers_h3": "Meilleurs référents",
   "settings.update_payment_btn": "Mettre à jour le mode de paiement",
   "settings.update_prefs_btn": "Mettre à jour les préférences",

@@ -77,7 +77,7 @@
     ]
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/footer-fonts.css">
   <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
   <link rel="stylesheet" href="/email-signup.css">
@@ -109,19 +109,19 @@
     .nav-links a:hover::after,.nav-links a.active::after{width:100%}
     .nav-links a.active{color:white}
     .nav-right{display:flex;align-items:center;gap:1rem;margin-left:1.2rem}
-    .lang-select{background:#1a1a1a;color:white;padding:0.5rem 1rem;border-radius:6px;border:none;font-size:0.9rem;cursor:pointer}
+    .lang-select{background:#1a1a1a;color:white;padding:0.5rem 1rem;border-radius:8px;border:none;font-size:0.9rem;cursor:pointer}
     .account-btn{background:none;border:none;color:var(--text-soft);font-size:1.8rem;cursor:pointer;padding:0;transition:color 0.3s ease;position:relative}
     .account-btn:hover{color:white}
-    .account-dropdown{display:none;position:absolute;top:100%;right:0;background:#151515;border:1px solid #222;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.6);padding:12px 0;min-width:160px;z-index:1000}
+    .account-dropdown{display:none;position:absolute;top:100%;right:0;background:#161616;border:1px solid #262626;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.6);padding:12px 0;min-width:160px;z-index:1000}
     .dropdown-item{display:block;padding:10px 20px;color:var(--text-soft);text-decoration:none;font-size:0.95rem;white-space:nowrap}
     .dropdown-item:hover{color:white;background:rgba(255,255,255,0.05)}
-    .dropdown-divider{border:none;border-top:1px solid #333;margin:8px 0}
+    .dropdown-divider{border:none;border-top:1px solid #262626;margin:8px 0}
     .logout{color:#ff6b6b !important}
-    .logout:hover{color:#ff8787 !important}
+    .logout:hover{color:#ff6b6b !important}
     .more-btn{background:none;border:none;color:var(--accent-green);font-weight:600;font-size:1rem;cursor:pointer;padding:0.5rem 0.9rem;border-radius:8px;display:none;align-items:center;gap:0.35rem}
     .more-btn:hover{background:rgba(255,255,255,0.05)}
     .more-btn[aria-expanded="true"]{background:rgba(255,255,255,0.07)}
-    .more-dropdown{position:absolute;top:100%;right:0;background:#151515;border:1px solid #222;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.5);padding:12px;min-width:180px;z-index:1000;display:none}
+    .more-dropdown{position:absolute;top:100%;right:0;background:#161616;border:1px solid #262626;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.5);padding:12px;min-width:180px;z-index:1000;display:none}
     .more-dropdown.open{display:block}
     .more-dropdown a{display:block;padding:8px 12px;color:var(--text-soft);text-decoration:none}
     .more-dropdown a:hover{color:white;background:rgba(255,255,255,0.05)}
@@ -133,51 +133,51 @@
     .byline-divider{color:rgba(160,160,160,0.45);user-select:none}
     .back-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;color:var(--text-soft);text-decoration:none;margin-bottom:1.5rem;transition:color 0.2s}
     .back-link:hover{color:var(--accent-green)}
-    .article-outer{max-width:1280px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:240px minmax(0,900px);gap:clamp(2.5rem,5vw,4rem);justify-content:center;align-items:start}
+    .article-outer{max-width:1200px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:240px minmax(0,900px);gap:clamp(2.5rem,5vw,4rem);justify-content:center;align-items:start}
     .toc{position:sticky;top:calc(var(--nav-height) + 2rem)}
-    .toc-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#444;margin-bottom:1rem}
-    .toc ol{list-style:none;padding:0;margin:0;border-left:2px solid #242424;padding-left:1rem;display:flex;flex-direction:column;gap:0.1rem}
+    .toc-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#a0a0a0;margin-bottom:1rem}
+    .toc ol{list-style:none;padding:0;margin:0;border-left:2px solid #262626;padding-left:1rem;display:flex;flex-direction:column;gap:0.1rem}
     .toc ol li a{display:block;font-size:0.88rem;color:var(--text-soft);text-decoration:none;padding:0.35rem 0;transition:color 0.2s,padding-left 0.2s;line-height:1.4}
     .toc ol li a:hover{color:var(--accent-green);padding-left:0.25rem}
     .toc ol li a.toc-active{color:var(--accent-green);padding-left:0.25rem}
-    .toc-cta{margin-top:2rem;background:rgba(0,255,157,0.06);border:1px solid rgba(0,255,157,0.18);border-radius:12px;padding:1.1rem 1.2rem}
+    .toc-cta{margin-top:2rem;background:rgba(0,255,157,0.06);border:1px solid rgba(0,255,157,0.18);border-radius:16px;padding:1.1rem 1.2rem}
     .toc-cta p{font-size:0.85rem;color:var(--text-soft);line-height:1.5;margin-bottom:0.75rem}
     .toc-cta a{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:600;color:var(--accent-green);text-decoration:none;transition:gap 0.2s}
     .toc-cta a:hover{gap:0.65rem}
     .article-prose{min-width:0}
     .article-prose h2{font-size:clamp(1.4rem,3vw,1.75rem);font-weight:700;color:#fff;letter-spacing:-0.5px;margin:2.75rem 0 1rem;line-height:1.25}
     .article-prose h2:first-child{margin-top:0}
-    .article-prose h3{font-size:1.1rem;font-weight:600;color:#d0d0d0;margin:2rem 0 0.75rem;line-height:1.35}
-    .article-prose p{font-size:clamp(1rem,2vw,1.05rem);line-height:1.8;color:#c8c8c8;margin-bottom:1.35rem}
+    .article-prose h3{font-size:1.1rem;font-weight:600;color:#e0e0e0;margin:2rem 0 0.75rem;line-height:1.35}
+    .article-prose p{font-size:clamp(1rem,2vw,1.05rem);line-height:1.8;color:#e0e0e0;margin-bottom:1.35rem}
     .article-prose p:last-child{margin-bottom:0}
     .article-prose strong{color:#fff;font-weight:600}
     .article-prose a{color:var(--accent-green);text-decoration:underline;text-underline-offset:3px}
     .article-prose a:hover{color:var(--accent-green-dark)}
     .article-prose ul,.article-prose ol{margin:0.5rem 0 1.35rem 1.5rem;display:flex;flex-direction:column;gap:0.5rem}
-    .article-prose li{font-size:clamp(1rem,2vw,1.05rem);line-height:1.75;color:#c8c8c8}
-    .article-prose code{font-family:'Courier New',Courier,monospace;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:4px;padding:0.15em 0.45em;font-size:0.9em;color:var(--accent-green)}
+    .article-prose li{font-size:clamp(1rem,2vw,1.05rem);line-height:1.75;color:#e0e0e0}
+    .article-prose code{font-family:'Courier New',Courier,monospace;background:#1a1a1a;border:1px solid #262626;border-radius:8px;padding:0.15em 0.45em;font-size:0.9em;color:var(--accent-green)}
     .article-prose blockquote{border-left:3px solid var(--accent-green);padding:0.75rem 1.25rem;margin:1.5rem 0;background:rgba(0,255,157,0.04);border-radius:0 8px 8px 0}
     .article-prose blockquote p{color:var(--text-soft);font-style:italic;margin-bottom:0}
-    .article-prose hr{border:none;border-top:1px solid #1e1e1e;margin:2.5rem 0}
+    .article-prose hr{border:none;border-top:1px solid #1a1a1a;margin:2.5rem 0}
     .platform-table{width:100%;border-collapse:collapse;margin:1.5rem 0}
-    .platform-table th{text-align:left;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#555;padding:0.6rem 1rem;border-bottom:1px solid #242424}
-    .platform-table td{padding:0.85rem 1rem;font-size:0.95rem;color:#c8c8c8;border-bottom:1px solid #1a1a1a;vertical-align:middle}
+    .platform-table th{text-align:left;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#a0a0a0;padding:0.6rem 1rem;border-bottom:1px solid #262626}
+    .platform-table td{padding:0.85rem 1rem;font-size:0.95rem;color:#e0e0e0;border-bottom:1px solid #1a1a1a;vertical-align:middle}
     .platform-table tr:last-child td{border-bottom:none}
     .platform-table tr:hover td{background:rgba(255,255,255,0.02)}
     .platform-tag{display:inline-block;font-size:0.75rem;font-weight:600;background:rgba(0,255,157,0.08);color:var(--accent-green);border:1px solid rgba(0,255,157,0.18);border-radius:999px;padding:0.18rem 0.55rem}
-    .callout{background:rgba(255,45,85,0.06);border:1px solid rgba(255,45,85,0.2);border-radius:10px;padding:1.1rem 1.3rem;margin:1.5rem 0}
+    .callout{background:rgba(255,45,85,0.06);border:1px solid rgba(255,45,85,0.2);border-radius:16px;padding:1.1rem 1.3rem;margin:1.5rem 0}
     .callout.green{background:rgba(0,255,157,0.06);border-color:rgba(0,255,157,0.2)}
     .callout.warn{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.25)}
     .callout p{font-size:0.95rem;color:var(--text-soft);margin:0;line-height:1.65}
     .callout strong{color:#fff}
     .checklist{width:100%;border-collapse:collapse;margin:1.5rem 0}
-    .checklist th{text-align:left;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#555;padding:0.6rem 0.9rem;border-bottom:1px solid #242424;background:rgba(255,255,255,0.03)}
-    .checklist td{padding:0.75rem 0.9rem;font-size:0.93rem;color:#c8c8c8;border-bottom:1px solid #1a1a1a;vertical-align:top}
+    .checklist th{text-align:left;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#a0a0a0;padding:0.6rem 0.9rem;border-bottom:1px solid #262626;background:rgba(255,255,255,0.03)}
+    .checklist td{padding:0.75rem 0.9rem;font-size:0.93rem;color:#e0e0e0;border-bottom:1px solid #1a1a1a;vertical-align:top}
     .checklist tr:last-child td{border-bottom:none}
     .checklist td:first-child{color:white;font-weight:500;white-space:nowrap}
     .ok{color:#00ff9d}
     .bad{color:#ff6b6b}
-    .article-cta{margin-top:3.5rem;background:rgba(20,20,20,0.8);border:1px solid #2a2a2a;border-left:3px solid var(--accent-green);border-radius:12px;padding:2rem 2rem 2rem 1.75rem}
+    .article-cta{margin-top:3.5rem;background:rgba(20,20,20,0.8);border:1px solid #262626;border-left:3px solid var(--accent-green);border-radius:16px;padding:2rem 2rem 2rem 1.75rem}
     .article-cta h3{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:0.6rem}
     .article-cta p{font-size:0.95rem;color:var(--text-soft);line-height:1.65;margin-bottom:1.25rem}
     .btn-cta{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.95rem;font-weight:600;padding:0.75rem 1.5rem;background:var(--accent-red);color:white;border-radius:999px;text-decoration:none;transition:var(--transition)}
@@ -187,12 +187,12 @@
     .support-footer-links{flex:2 1 500px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px}
     .footer-link{color:var(--text-soft);text-decoration:none;display:block;padding:5px 0;transition:color 0.3s;line-height:2.1}
     .footer-link:hover{color:white}
-    .newsletter-message{padding:8px 12px;border-radius:4px;font-weight:500}
+    .newsletter-message{padding:8px 12px;border-radius:8px;font-weight:500}
     .newsletter-message.success{background:rgba(0,255,157,0.1);color:var(--accent-green);border:1px solid var(--accent-green)}
     .newsletter-message.error{background:rgba(255,45,85,0.1);color:var(--accent-red);border:1px solid var(--accent-red)}
     @media(max-width:900px){
       .article-outer{grid-template-columns:1fr;gap:0}
-      .toc{position:static;border:1px solid #1e1e1e;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:3rem}
+      .toc{position:static;border:1px solid #1a1a1a;border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:3rem}
       .toc-cta{display:none}
     }
     @media(max-width:768px){
@@ -358,7 +358,7 @@
     </div>
   </main>
 
-  <footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
+  <footer class="support-footer" style="padding:60px 5% 40px;background:#0f0f0f;border-top:1px solid #262626;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
     <div class="support-footer-layout">
       <div class="support-footer-brand">
         <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem);font-weight:700;color:#fff;margin-bottom:1.1rem;letter-spacing:-0.3px;">Maxcren Music Services</h3>
@@ -367,8 +367,8 @@
           <h4 data-key="footer.stay_updated" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1rem;font-weight:600;letter-spacing:0.5px;">Stay Updated</h4>
           <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get new articles and Maxcren service updates by email. Unsubscribe anytime.</p>
           <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
-            <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:6px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
-            <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:6px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
+            <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
+            <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:999px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
           </form>
           <div id="footer-newsletter-message" class="newsletter-message" style="display:none;margin-top:10px;font-size:0.85rem;"></div>
         </div>

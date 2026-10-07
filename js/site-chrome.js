@@ -60,8 +60,8 @@
           Get new articles and Maxcren service updates by email. Unsubscribe anytime.
         </p>
         <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
-          <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:6px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;">
-          <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red,#ff2d55); color:white; border:none; border-radius:6px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; white-space:nowrap;">Subscribe</button>
+          <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;">
+          <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red,#ff2d55); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; white-space:nowrap;">Subscribe</button>
         </form>
         <div id="footer-newsletter-message" class="newsletter-message" style="display:none; margin-top:10px; font-size:0.85rem;"></div>
       </div>
@@ -128,7 +128,7 @@
       if (document.querySelector("footer.portal-footer")) return;
       footer = document.createElement("footer");
       footer.className = "support-footer";
-      footer.style.cssText = "padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #222;color:var(--text-soft,#a3a3a3);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;";
+      footer.style.cssText = "padding:60px 5% 40px;background:#0f0f0f;border-top:1px solid #262626;color:var(--text-soft,#a0a0a0);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;";
       const scripts = document.querySelector("script");
       if (scripts && scripts.parentNode === document.body) {
         document.body.insertBefore(footer, scripts);

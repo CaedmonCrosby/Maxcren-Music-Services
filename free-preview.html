@@ -6,32 +6,34 @@
   <title>Your Mix Preview | Maxcren Music Services</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/footer-fonts.css">
   <style>
-    :root { --bg:#0f0f0f; --text:#e2e8f0; --muted:#94a3b8; --accent-red:#ff2d55; --accent-green:#00ff9d; --border:rgba(255,255,255,0.1); }
+    :root { --bg:#0f0f0f; --text:#e0e0e0; --muted:#a0a0a0; --accent-red:#ff2d55; --accent-green:#00ff9d; --border:#262626; }
     *{box-sizing:border-box;margin:0;padding:0}
-    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
-    .card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:18px;padding:2.5rem 2rem;max-width:560px;width:100%;text-align:center;}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
+    .card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:16px;padding:2.5rem 2rem;max-width:560px;width:100%;text-align:center;}
     .logo{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:2rem;letter-spacing:-0.3px;}
     .status-pending{padding:2rem 0;}
     .status-pending h1,.status-ready h1{font-size:1.4rem;margin-bottom:0.75rem;color:#fff;}
     .status-pending p,.status-ready .subtitle{color:var(--muted);line-height:1.6;font-size:0.95rem;}
     .status-ready .subtitle{margin-bottom:1.5rem;}
-    audio{width:100%;border-radius:10px;margin:0.75rem 0;accent-color:var(--accent-red);}
+    audio{width:100%;border-radius:8px;margin:0.75rem 0;accent-color:var(--accent-red);}
     .preview-note{font-size:0.78rem;color:var(--muted);margin-bottom:1.25rem;}
-    .cta-box{background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-top:1rem;text-align:left;}
+    .cta-box{background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2);border-radius:16px;padding:1.25rem 1.5rem;margin-top:1rem;text-align:left;}
     .cta-box p{font-size:0.9rem;color:var(--text);margin-bottom:0.85rem;line-height:1.5;}
     .cta-box label{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.84rem;color:var(--muted);line-height:1.45;margin:0.75rem 0 1rem;cursor:pointer;}
     .cta-box input[type=checkbox]{margin-top:0.2rem;accent-color:var(--accent-red);}
     .btn-row{display:flex;flex-wrap:wrap;gap:0.6rem;}
-    .btn{display:inline-block;padding:0.7rem 1.25rem;background:var(--accent-red);color:#fff;text-decoration:none;border:none;border-radius:999px;font-weight:700;font-size:0.92rem;cursor:pointer;transition:opacity 0.2s;font-family:inherit;}
+    .btn{display:inline-block;padding:0.7rem 1.25rem;background:var(--accent-red);color:#fff;text-decoration:none;border:none;border-radius:999px;font-weight:600;font-size:0.92rem;cursor:pointer;transition:opacity 0.2s;font-family:inherit;}
     .btn:hover{opacity:0.88;}
     .btn:disabled{opacity:0.45;cursor:not-allowed;}
-    .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;}
-    .error-msg{color:#f87171;font-size:0.9rem;margin-top:1rem;}
+    .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#e0e0e0;}
+    .error-msg{color:#ff6b6b;font-size:0.9rem;margin-top:1rem;}
     .ok-msg{color:#6ee7b7;font-size:0.88rem;margin-top:0.75rem;}
     .spinner{display:inline-block;width:28px;height:28px;border:3px solid rgba(255,255,255,0.15);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;margin-bottom:1rem;}
     @keyframes spin{to{transform:rotate(360deg)}}
-    .warn-box{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:10px;padding:0.85rem 1rem;font-size:0.82rem;color:#fde68a;line-height:1.45;margin-bottom:0.85rem;}
+    .warn-box{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:8px;padding:0.85rem 1rem;font-size:0.82rem;color:#fde68a;line-height:1.45;margin-bottom:0.85rem;}
   </style>
 </head>
 <body>
@@ -393,7 +395,7 @@
         const allowedByClient = Boolean(attestEl?.checked);
         if (!allowedByStudio && !allowedByClient) {
           if (checkoutStatus) {
-            checkoutStatus.style.color = "#f87171";
+            checkoutStatus.style.color = "#ff6b6b";
             checkoutStatus.textContent = studioMarkedPartial
               ? "This source was marked as a partial clip. Check the box only if that is wrong, or start Mix + Master with the full song."
               : "Check the full-song confirmation before paying. This protects you if only a partial clip was uploaded.";
@@ -403,7 +405,7 @@
         const btnMaster = document.getElementById("buy-master");
         if (btnMaster) btnMaster.disabled = true;
         if (checkoutStatus) {
-          checkoutStatus.style.color = "#94a3b8";
+          checkoutStatus.style.color = "#a0a0a0";
           checkoutStatus.textContent = "Creating your order…";
         }
 
@@ -466,7 +468,7 @@
         } catch (err) {
           console.error(err);
           if (checkoutStatus) {
-            checkoutStatus.style.color = "#f87171";
+            checkoutStatus.style.color = "#ff6b6b";
             checkoutStatus.textContent = err.message || "Checkout failed. Try again or email hello@maxcren.com.";
           }
           if (btnMaster) btnMaster.disabled = false;

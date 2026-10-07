@@ -12,7 +12,7 @@
     .article-standard-hero .back-link { justify-content: center; }
     .article-standard-hero h1 { margin-left: auto; margin-right: auto; }
     .article-standard-hero .article-byline { justify-content: center; }
-    .article-standard .article-outer { max-width: 1280px; grid-template-columns: 240px minmax(0, 900px); gap: clamp(2.5rem, 5vw, 4rem); justify-content: center; }
+    .article-standard .article-outer { max-width: 1200px; grid-template-columns: 240px minmax(0, 900px); gap: clamp(2.5rem, 5vw, 4rem); justify-content: center; }
     .article-standard .toc { position: sticky; top: calc(var(--nav-height) + 2rem); }
     .article-standard .article-prose { max-width: none; }
     .article-standard .article-tag { color: #00ff9d; background: rgba(0,255,157,0.08); border-color: rgba(0,255,157,0.2); }

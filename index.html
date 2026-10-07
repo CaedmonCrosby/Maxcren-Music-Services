@@ -198,6 +198,7 @@
   </script>
   
   
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <style>
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
@@ -214,20 +215,20 @@
     }
 
     * { margin:0; padding:0; box-sizing:border-box; }
-    body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; }
 
     .skip-link {
-      position:absolute; top:-40px; left:6px; background:var(--accent-red); color:white; padding:8px; border-radius:4px; z-index:10000;
+      position:absolute; top:-40px; left:6px; background:var(--accent-red); color:white; padding:8px; border-radius:8px; z-index:10000;
     }
     .skip-link:focus { top:6px; }
 
     .left-tab {
       position:fixed; left:0; top:50%; transform:translateY(-50%);
-      width:38px; height:203px; background:#161616; border-radius:0 15px 15px 0;
+      width:38px; height:203px; background:#161616; border-radius:0 16px 16px 0;
       display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px;
       z-index:9999; box-shadow:3px 0 10px rgba(0,0,0,0.3); padding:5px 0;
     }
-    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:var(--transition); color:var(--text); text-decoration:none; }
+    .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:8px; transition:var(--transition); color:var(--text); text-decoration:none; }
     .left-tab a:hover { background:rgba(255,255,255,0.03); transform:translateX(2px); }
     .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
     .left-tab img { width:25px; height:25px; transition:.12s; display:block; }
@@ -273,15 +274,15 @@
     .nav-links a:hover::after { width:100%; }
 
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
-    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:6px; border:none; font-size:0.9rem; cursor:pointer; }
+    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:8px; border:none; font-size:0.9rem; cursor:pointer; }
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; display:inline-flex; align-items:center; }
     .account-btn svg { display:block; }
-    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
     .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
-    .dropdown-divider { border:none; border-top:1px solid #333; margin:8px 0; }
+    .dropdown-divider { border:none; border-top:1px solid #262626; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
-    .logout:hover { color:#ff8787 !important; }
+    .logout:hover { color:#ff6b6b !important; }
 
     .more-btn {
       background:none; border:none; color:var(--accent-green); font-weight:600; font-size:1rem; letter-spacing:0.01em;
@@ -289,7 +290,7 @@
     }
     .more-btn:hover { background:rgba(255,255,255,0.05); }
     .more-btn[aria-expanded="true"] { background:rgba(255,255,255,0.07); }
-    .more-dropdown { position:absolute; top:100%; right:0; background:#151515; border:1px solid #222; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:180px; z-index:1000; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:180px; z-index:1000; display:none; }
     .more-dropdown.open { display:block; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
@@ -355,16 +356,14 @@
     .hero h1 {
       font-size:clamp(3.2rem,7.5vw,7rem); font-weight:800; letter-spacing:-2px; line-height:1.05;
       margin:0; padding-bottom:0.14em;
-      background:linear-gradient(90deg,#fff,var(--accent-red),var(--accent-green),var(--accent-red),#fff);
-      background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
-      animation:gradient-shift 6s ease-in-out infinite;
+      color:#fff;
     }
     @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
     @keyframes gradient-flow { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
     .hero-subline {
       font-size:clamp(0.95rem,2.2vw,1.25rem);
       color:rgba(255,255,255,0.45);
-      font-weight:300;
+      font-weight:400;
       letter-spacing:0.5px;
       margin:0;
     }
@@ -403,16 +402,17 @@
     }
 
     .btn {
-      font-size:clamp(0.88rem,2vw,1rem); font-weight:600; padding:clamp(0.55rem,1.5vw,0.72rem) clamp(1.3rem,3.5vw,2rem); border-radius:999px;
+      font-size:1rem; font-weight:600; padding:0.75rem 1.5rem; border-radius:999px;
       cursor:pointer; transition:var(--transition); text-decoration:none; display:inline-block;
     }
-    .btn-submit { background:var(--accent-red); color:white; border:none; box-shadow:0 10px 30px rgba(255,45,85,0.25); }
-    .btn-submit:hover { background:var(--accent-red-dark); transform:translateY(-3px); box-shadow:0 20px 40px rgba(255,45,85,0.35); }
-    .btn-learn { background:transparent; border:2px solid var(--accent-green); color:var(--accent-green); }
-    .btn-learn:hover { background:var(--accent-green); color:black; transform:translateY(-3px); }
+    .btn:focus-visible { outline:2px solid var(--accent-green); outline-offset:2px; }
+    .btn-submit { background:var(--accent-red); color:white; border:none; }
+    .btn-submit:hover { background:var(--accent-red-dark); transform:translateY(-2px); }
+    .btn-learn { background:transparent; border:1px solid rgba(255,255,255,0.14); color:#fff; }
+    .btn-learn:hover { background:rgba(255,255,255,0.05); }
 
-    .section { padding:110px 5% 85px; }
-    .section-tight { padding:80px 5% 64px; }
+    .section { padding:96px 5%; }
+    .section-tight { padding:96px 5%; }
     .section-shell { max-width: 1200px; margin: 0 auto; }
     #submit { padding-top: 25px; }
     #client-dashboard-preview { padding-bottom: 15px; }
@@ -439,13 +439,11 @@
     }
     h2 {
       font-size:clamp(2.8rem,6vw,4.8rem); font-weight:800; text-align:center; margin-bottom:3rem;
-      background:linear-gradient(90deg,var(--accent-red),var(--accent-green),var(--accent-red));
-      background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
-      animation:gradient-shift 6s ease-in-out infinite;
+      color:#fff;
     }
     .form-section {
       background:rgba(20,20,20,0.6); backdrop-filter:blur(16px); border:1px solid transparent;
-      border-radius:24px; padding:3.5rem; max-width:1100px; margin:0 auto;
+      border-radius:16px; padding:3.5rem; max-width:1100px; margin:0 auto;
       box-shadow:0 30px 80px rgba(0,0,0,0.6);
     }
     .form-container {
@@ -455,16 +453,16 @@
     .form-column-title { font-size:1.5rem; font-weight:700; color:#fff; margin-bottom:0.5rem; text-align:left; }
     .form-column-desc { font-size:0.95rem; color:var(--text-soft); line-height:1.6; margin-bottom:1rem; }
     .cta-link-group { display:flex; gap:1rem; flex-wrap:wrap; }
-    .form-column-box { background:rgba(20,20,20,0.4); border:1px solid #2a2a2a; border-radius:16px; padding:2rem; }
+    .form-column-box { background:rgba(20,20,20,0.4); border:1px solid #262626; border-radius:16px; padding:2rem; }
     .form-column-highlight { border-left:4px solid var(--accent-green); }
     .form-group { margin-bottom:1.5rem; }
     .form-group label { display:block; margin-bottom:0.5rem; color:var(--text); font-weight:500; font-size:clamp(0.9rem,2vw,0.95rem); }
-    .form-group input, .form-group select, .form-group textarea { width:100%; padding:clamp(0.8rem,2vw,1rem); border-radius:8px; background:#1a1a1a; border:1px solid #333; color:var(--text); font-size:clamp(0.9rem,2vw,1rem); transition:border-color 0.3s; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; padding:clamp(0.8rem,2vw,1rem); border-radius:8px; background:#1a1a1a; border:1px solid #262626; color:var(--text); font-size:clamp(0.9rem,2vw,1rem); transition:border-color 0.3s; }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent-green); }
     .form-group textarea { min-height:clamp(100px,20vw,120px); resize:vertical; font-family:inherit; }
     .ownership-confirm, .terms-confirm {
-      display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #2b2b2b;
-      border-radius:12px; padding:0.9rem 1rem; margin-bottom:1.2rem;
+      display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #262626;
+      border-radius:16px; padding:0.9rem 1rem; margin-bottom:1.2rem;
     }
     .ownership-confirm input, .terms-confirm input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .ownership-confirm label, .terms-confirm label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
@@ -478,7 +476,7 @@
     }
     .how-step {
       background: rgba(20, 20, 20, 0.75);
-      border: 1px solid #252525;
+      border: 1px solid #262626;
       border-radius: 16px;
       padding: 1.5rem;
       position: relative;
@@ -501,8 +499,8 @@
       height: 34px;
       border-radius: 999px;
       font-weight: 700;
-      color: #0b0b0b;
-      background: linear-gradient(90deg, var(--accent-green), #77ffd0);
+      color: #0f0f0f;
+      background: var(--accent-green);
       margin-bottom: 0.9rem;
     }
     .step-icon {
@@ -521,8 +519,8 @@
     .service-card {
       position: relative;
       background: linear-gradient(155deg, rgba(19, 19, 19, 0.96) 0%, rgba(15, 15, 15, 0.98) 100%);
-      border: 1px solid #292929;
-      border-radius: 18px;
+      border: 1px solid #262626;
+      border-radius: 16px;
       padding: 1.9rem;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
       transition: var(--transition);
@@ -533,12 +531,12 @@
       width: 100%;
       height: 150px;
       object-fit: cover;
-      border-radius: 12px;
+      border-radius: 8px;
       margin-bottom: 1rem;
     }
     .service-card:hover {
       transform: translateY(-4px);
-      border-color: #3a3a3a;
+      border-color: #262626;
     }
     .service-pill {
       display: inline-block;
@@ -547,9 +545,9 @@
       font-size: 0.78rem;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: #0f0f0f;
+      color: #fff;
       font-weight: 700;
-      background: linear-gradient(90deg, var(--accent-red), #ff6d8d);
+      background: var(--accent-red);
       margin-bottom: 1rem;
     }
     .service-card h3 { font-size: 1.45rem; color: #fff; margin-bottom: 0.65rem; }
@@ -581,11 +579,11 @@
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
     }
     .service-card-featured .service-pill {
-      background: linear-gradient(90deg, var(--accent-green), #7af5c4);
-      color: #07120d;
+      background: var(--accent-green);
+      color: #0f0f0f;
     }
     .service-card-lead {
-      color: #f2f2f2;
+      color: #e0e0e0;
       font-size: 0.96rem;
       margin-bottom: 1rem;
       line-height: 1.6;
@@ -601,7 +599,7 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 0.8rem 0.95rem;
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(255, 255, 255, 0.035);
       color: var(--text-soft);
@@ -636,12 +634,12 @@
 
     .split-cta {
       padding: 2rem;
-      border-radius: 20px;
-      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      border: 1px solid #262626;
       background:
         radial-gradient(circle at 8% 10%, rgba(255, 45, 85, 0.16) 0%, transparent 35%),
         radial-gradient(circle at 92% 90%, rgba(0, 255, 157, 0.16) 0%, transparent 35%),
-        #121212;
+        #0f0f0f;
       display: grid;
       grid-template-columns: 1.2fr 1fr;
       gap: 1.5rem;
@@ -658,8 +656,8 @@
 
     .dashboard-preview {
       display: none;
-      border: 1px solid #293432;
-      border-radius: 18px;
+      border: 1px solid #262626;
+      border-radius: 16px;
       background: linear-gradient(160deg, rgba(11, 18, 17, 0.95), rgba(17, 17, 17, 0.95));
       padding: 1.5rem;
     }
@@ -674,7 +672,7 @@
     .dashboard-preview-item {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 0.95rem;
     }
     .dashboard-preview-item strong { color: #fff; display: block; margin-bottom: 0.35rem; }
@@ -685,7 +683,7 @@
     }
     .policy-modal.active { display:flex; }
     .policy-modal-content {
-      background:#151515; padding:2rem; border-radius:16px; max-width:700px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); max-height:80vh; overflow-y:auto;
+      background:#161616; padding:2rem; border-radius:16px; max-width:700px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); max-height:80vh; overflow-y:auto;
     }
 
     .modal-open { overflow: hidden; }
@@ -702,11 +700,11 @@
     }
     .feedback-modal.active { display:flex; }
     .feedback-modal-content {
-      background:#151515; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8);
+      background:#161616; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8);
     }
     .feedback-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
-    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:12px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
-    .feedback-modal-content button { width:100%; padding:1rem; background:linear-gradient(90deg,var(--accent-red),var(--accent-green)); color:white; border:none; border-radius:12px; font-weight:600; cursor:pointer; }
+    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:8px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
+    .feedback-modal-content button { width:100%; padding:1rem; background:var(--accent-red); color:white; border:none; border-radius:999px; font-weight:600; cursor:pointer; }
 
     .feedback-btn {
       position: fixed;
@@ -792,7 +790,7 @@
       .nav-links { gap:1.2rem; flex-wrap:nowrap; }
       .nav-links-wrapper { width:100%; order:3; }
       .nav-right { order:4; }
-      .section { padding:100px 5% 60px; }
+      .section, .section-tight { padding:64px 5%; }
       .form-section { padding:2rem; }
       .form-container { grid-template-columns:1fr; gap:2rem; }
       iframe { height:1400px; }
@@ -890,7 +888,7 @@
 
     .newsletter-message {
       padding: 8px 12px;
-      border-radius: 4px;
+      border-radius: 8px;
       font-weight: 500;
     }
     .newsletter-message.success {
@@ -955,17 +953,17 @@
     .dev-banner {
       --dev-banner-bg: rgba(12, 16, 24, 0.94);
       --dev-banner-border: rgba(184, 196, 214, 0.22);
-      --dev-banner-copy: #f5f7fb;
-      --dev-banner-muted: #c5cfdd;
+      --dev-banner-copy: #e0e0e0;
+      --dev-banner-muted: #e0e0e0;
       --dev-banner-icon-bg: rgba(255, 255, 255, 0.06);
       --dev-banner-icon-border: rgba(255, 255, 255, 0.12);
-      --dev-banner-icon-color: #f5f7fb;
+      --dev-banner-icon-color: #e0e0e0;
       width: min(860px, calc(100vw - 24px));
       margin: 96px auto 0;
       position: sticky;
       top: 96px;
       z-index: 60;
-      border-radius: 18px;
+      border-radius: 16px;
       border: 1px solid var(--dev-banner-border);
       background: var(--dev-banner-bg);
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
@@ -1417,7 +1415,7 @@
             <h3 class="form-column-title" data-key="index.copyright_col_h3">Copyright Registration</h3>
             <p class="form-column-desc" data-key="index.copyright_col_p">We file with the U.S. Copyright Office. You send the files and ownership details; we prepare the application.</p>
 
-            <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:12px; border-left:3px solid var(--accent-green);">
+            <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:16px; border-left:3px solid var(--accent-green);">
               <p data-key="index.copyright_col_price" style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">Starting at $79</p>
               <p data-key="index.copyright_col_price_note" style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
             </div>
@@ -1428,19 +1426,19 @@
 
             <ul style="list-style:none; padding:0; margin:1.5rem 0; color:var(--text-soft); font-size:0.95rem;">
               <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;" aria-hidden="true">✓</span>
+                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
                 Sound Recording and Composition registration support
               </li>
               <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;" aria-hidden="true">✓</span>
+                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
                 Group filing guidance for EPs and albums
               </li>
               <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;" aria-hidden="true">✓</span>
+                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
                 Eligibility review before the final filing step
               </li>
               <li style="padding-left:1.5rem; position:relative;">
-                <span style="position:absolute; left:0; color:var(--accent-green); font-weight:bold;" aria-hidden="true">✓</span>
+                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
                 20% bundle savings when paired with audio work
               </li>
             </ul>
@@ -1457,35 +1455,35 @@
 </section>
 
 <!-- -- Free 30s Preview Offer ------------------------------------------------ -->
-<section id="free-preview-offer" style="padding:5.5rem 5%;background:linear-gradient(135deg,rgba(124,58,237,0.18) 0%,rgba(109,40,217,0.10) 50%,rgba(79,70,229,0.14) 100%);border-top:1px solid rgba(139,92,246,0.2);border-bottom:1px solid rgba(139,92,246,0.12);">
+<section id="free-preview-offer" class="section" style="background:#161616;border-top:1px solid #262626;border-bottom:1px solid #262626;">
   <div style="max-width:760px;margin:0 auto;text-align:center;">
-    <span style="display:inline-block;background:rgba(139,92,246,0.18);border:1px solid rgba(139,92,246,0.4);color:#c4b5fd;border-radius:999px;padding:4px 16px;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.1rem;">1–2 business days · No card · No account</span>
+    <span style="display:inline-block;border:1px solid #262626;color:var(--text-soft);border-radius:999px;padding:4px 16px;font-size:0.78rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1.1rem;">1–2 business days · No card · No account</span>
 
     <div style="margin-bottom:1.1rem;">
-      <span style="font-size:1rem;color:#9ca3af;text-decoration:line-through;margin-right:10px;">$49</span>
-      <span style="font-size:2rem;font-weight:900;color:#a78bfa;letter-spacing:-1px;">$0.00</span>
+      <span style="font-size:1rem;color:var(--text-soft);text-decoration:line-through;margin-right:10px;">$49</span>
+      <span style="font-size:2rem;font-weight:800;color:#fff;letter-spacing:-1px;">$0.00</span>
     </div>
 
-    <h2 style="font-size:clamp(1.75rem,4.5vw,2.75rem);font-weight:900;color:#fff;margin-bottom:1rem;letter-spacing:-0.75px;line-height:1.1;">Hear 30 seconds of your song mastered first.</h2>
-    <p style="font-size:clamp(0.95rem,2.2vw,1.1rem);color:#c4b5fd;max-width:540px;margin:0 auto 0.9rem;line-height:1.65;">Upload a track. We master 30 seconds and email it to you. Free.</p>
+    <h2 style="font-size:clamp(1.8rem,4vw,3rem);font-weight:800;color:#fff;margin-bottom:1rem;letter-spacing:-0.75px;line-height:1.1;">Hear 30 seconds of your song mastered first.</h2>
+    <p style="font-size:clamp(0.95rem,2.2vw,1.1rem);color:var(--text-soft);max-width:540px;margin:0 auto 0.9rem;line-height:1.65;">Upload a track. We master 30 seconds and email it to you. Free.</p>
 
     <ul style="list-style:none;padding:0;margin:0 auto 2rem;max-width:400px;text-align:left;display:inline-block;">
-      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">• Your song, not a stock demo</li>
-      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">• Done by a person, not a preset</li>
-      <li style="color:#d1d5db;font-size:0.92rem;margin-bottom:0.45rem;">• No card or account</li>
-      <li style="color:#d1d5db;font-size:0.92rem;">• 30 seconds only — not a free full master</li>
+      <li style="color:var(--text);font-size:0.92rem;margin-bottom:0.45rem;">• Your song, not a stock demo</li>
+      <li style="color:var(--text);font-size:0.92rem;margin-bottom:0.45rem;">• Done by a person, not a preset</li>
+      <li style="color:var(--text);font-size:0.92rem;margin-bottom:0.45rem;">• No card or account</li>
+      <li style="color:var(--text);font-size:0.92rem;">• 30 seconds only — not a free full master</li>
     </ul>
 
     <div>
-      <a href="/free-mastering-sample#free-preview-form" style="display:inline-block;padding:1rem 2.4rem;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;text-decoration:none;border-radius:999px;font-weight:800;font-size:1.05rem;letter-spacing:-0.2px;box-shadow:0 0 32px rgba(124,58,237,0.45);transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 0 48px rgba(124,58,237,0.65)'" onmouseout="this.style.boxShadow='0 0 32px rgba(124,58,237,0.45)'">Get my 30s master preview — $0.00 →</a>
+      <a href="/free-mastering-sample#free-preview-form" class="btn btn-submit">Get my 30s master preview — $0.00 →</a>
     </div>
-    <p style="margin-top:0.9rem;font-size:0.78rem;color:#9ca3af;">Usually in your inbox within 1–2 business days.</p>
+    <p style="margin-top:0.9rem;font-size:0.78rem;color:var(--text-soft);">Usually in your inbox within 1–2 business days.</p>
   </div>
 </section>
 
 </main>
 
-<footer class="support-footer" style="padding:60px 5% 40px; background:#0a0a0a; border-top:1px solid #222; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
+<footer class="support-footer" style="padding:60px 5% 40px; background:#0f0f0f; border-top:1px solid #262626; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
   <div class="support-footer-layout">
 
     <div class="support-footer-brand">
@@ -1506,13 +1504,13 @@
             id="footer-newsletter-email"
             placeholder="Enter your email"
             required
-            style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:6px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+            style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
           >
           <button
             type="submit"
             id="footer-newsletter-submit"
             data-key="footer.subscribe"
-            style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:6px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
+            style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
           >
             Subscribe
           </button>

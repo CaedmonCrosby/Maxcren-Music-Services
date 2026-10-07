@@ -422,7 +422,7 @@ function openCompose({ to = "", subject = "", parent = null, threadKey = "", inR
 
   const box = document.createElement("div");
   box.setAttribute("data-maxcren-scroll", "");
-  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:640px;width:100%;padding:22px;color:#e2e8f0;";
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:16px;max-width:640px;width:100%;padding:22px;color:#e2e8f0;";
 
   const title = parent ? "Reply" : "Write email";
   const savedFrom = getSavedFrom();
@@ -549,7 +549,7 @@ function openThread(thread) {
 
   const box = document.createElement("div");
   box.setAttribute("data-maxcren-scroll", "");
-  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:14px;max-width:720px;width:100%;max-height:calc(100vh - 4vh - 40px);overflow-y:auto;padding:22px;color:#e2e8f0;overscroll-behavior:contain;";
+  box.style.cssText = "background:#1e293b;border:1px solid rgba(255,255,255,0.12);border-radius:16px;max-width:720px;width:100%;max-height:calc(100vh - 4vh - 40px);overflow-y:auto;padding:22px;color:#e2e8f0;overscroll-behavior:contain;";
 
   const messagesHtml = thread.messages.map((msg) => {
     const mine = msg.direction === "out";
@@ -560,7 +560,7 @@ function openThread(thread) {
     const copy = code
       ? `<div style="margin-top:8px;"><button type="button" class="button ghost inbox-copy-code" data-code="${escapeHtml(code)}">Copy code</button></div>`
       : "";
-    return `<article style="margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid ${mine ? "rgba(52,211,153,0.28)" : "rgba(255,255,255,0.08)"};background:${mine ? "rgba(16,185,129,0.08)" : "rgba(0,0,0,0.22)"};">
+    return `<article style="margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid ${mine ? "rgba(52,211,153,0.28)" : "rgba(255,255,255,0.08)"};background:${mine ? "rgba(16,185,129,0.08)" : "rgba(0,0,0,0.22)"};">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
         <strong style="font-size:0.86rem;">${escapeHtml(mine ? `You (${extractEmail(msg.from_address) || "support@maxcren.com"})` : msg.from_address)}</strong>
         <span style="font-size:0.75rem;color:#94a3b8;">${escapeHtml(formatWhen(msg.created_at))}</span>

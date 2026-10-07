@@ -1094,7 +1094,7 @@ function init() {
       if (!email) {
         if (resendVerificationMessage) {
           resendVerificationMessage.textContent = "Enter your email in the login form first.";
-          resendVerificationMessage.style.color = "#f87171";
+          resendVerificationMessage.style.color = "#ff6b6b";
         }
         return;
       }
@@ -1110,7 +1110,7 @@ function init() {
       } catch (err) {
         if (resendVerificationMessage) {
           resendVerificationMessage.textContent = err.message || "Could not resend the verification email.";
-          resendVerificationMessage.style.color = "#f87171";
+          resendVerificationMessage.style.color = "#ff6b6b";
         }
       } finally {
         resendVerificationBtn.disabled = false;

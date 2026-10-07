@@ -95,7 +95,7 @@
         min-height: 120px;
         margin-top: 12px;
         padding: 14px;
-        border-radius: 12px;
+        border-radius: 8px;
         border: 1px solid rgba(255, 255, 255, 0.08);
         background: rgba(8, 12, 19, 0.9);
         color: inherit;
@@ -143,7 +143,7 @@
         width: 100%;
         padding: 12px 14px;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 14px;
+        border-radius: 8px;
         background: rgba(255, 255, 255, 0.04);
         color: inherit;
         text-align: left;
@@ -181,7 +181,7 @@
       }
 
       .feedback-inline-status.error {
-        color: #fda4af;
+        color: #ff6b6b;
       }
 
       @media (max-width: 640px) {
