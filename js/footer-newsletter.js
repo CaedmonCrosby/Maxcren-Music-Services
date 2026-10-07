@@ -81,7 +81,7 @@ function setupSignupForm({ form, input, button, message, lists, source, renderMe
     button.textContent = t("newsletter.status.subscribing", "Subscribing...");
 
     try {
-      const { emailSubscribe } = await import("./supabase-client.js");
+      const { emailSubscribe } = await import("./supabase-client.js?v=20261007s");
       const result = await emailSubscribe(input.value, lists, source);
       form.reset();
       if (result?.status === "subscribed") {

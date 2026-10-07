@@ -520,7 +520,7 @@ ${proseHtml}
   <script src="/js/translations.js"></script>
   <script src="/js/mobile-optimizations.js"></script>
   <script type="module" src="/js/nav-auth.js"></script>
-  <script type="module" src="/js/footer-newsletter.js"></script>
+  <script type="module" src="/js/footer-newsletter.js?v=20261007s"></script>
   <script src="/js/footer-feedback.js"></script>
   <form name="footer-feedback" method="POST" hidden aria-hidden="true">
     <input type="hidden" name="form-name" value="footer-feedback">

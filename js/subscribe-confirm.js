@@ -27,7 +27,7 @@ if (!token) {
     const idle = button.textContent;
     button.textContent = "Confirming...";
     try {
-      const { confirmEmailSubscription } = await import("./supabase-client.js");
+      const { confirmEmailSubscription } = await import("./supabase-client.js?v=20261007s");
       const result = await confirmEmailSubscription(token);
       const lists = Array.isArray(result?.lists) ? result.lists : [];
       listEl.replaceChildren(...lists.filter((l) => LIST_TEXT[l]).map((l) => {
