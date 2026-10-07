@@ -164,4 +164,4 @@ Optional secrets (the IDs above are the defaults): RESEND_ARTICLES_TOPIC_ID, RES
 Deploy:
 1. Run supabase/add_article_subscriptions.sql.
 2. supabase functions deploy email-subscribe --no-verify-jwt
-3. Once the new signup forms are live, run supabase/retire_anonymous_newsletter_rpc.sql.
+3. Once the new signup forms are live, run supabase/retire_anonymous_newsletter_rpc.sql (revokes subscribe_newsletter_anonymous and set_newsletter_subscription).

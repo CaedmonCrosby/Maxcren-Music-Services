@@ -347,13 +347,17 @@ async function setPreferences({ user, wanted, origin }) {
   const verified = Boolean(user.email_confirmed_at);
   const values = {};
   const needConfirm = [];
+  let turningOn = false;
   for (const list of LISTS) {
     if (typeof wanted[list] !== "boolean") continue;
     const current = existing?.[LIST_COLUMN[list]] === true;
-    if (wanted[list] && !current && !verified) needConfirm.push(list);
-    else values[LIST_COLUMN[list]] = wanted[list];
+    if (wanted[list] && !current && !verified) {
+      needConfirm.push(list);
+    } else {
+      values[LIST_COLUMN[list]] = wanted[list];
+      if (wanted[list] && !current) turningOn = true;
+    }
   }
-  const turningOn = Object.values(values).some((v) => v === true);
   if (!existing && !turningOn && !needConfirm.length) {
     return { newsletter: false, articles: false, pending: [] };
   }
