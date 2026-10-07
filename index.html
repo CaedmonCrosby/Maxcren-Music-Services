@@ -46,7 +46,7 @@
             "@type": "ContactPoint",
             "contactType": "customer support",
             "email": "support@maxcren.com",
-            "url": "https://maxcren.com/FAQ",
+            "url": "https://maxcren.com/faq",
             "availableLanguage": "English"
           },
           "knowsAbout": ["Audio mixing", "Music mastering", "Music copyright registration", "Music production", "Independent music releases"],
@@ -113,7 +113,7 @@
             "@type": "SearchAction",
             "target": {
               "@type": "EntryPoint",
-              "urlTemplate": "https://maxcren.com/FAQ?q={search_term_string}"
+              "urlTemplate": "https://maxcren.com/faq?q={search_term_string}"
             },
             "query-input": "required name=search_term_string"
           }
@@ -335,7 +335,6 @@
         padding-top: 0.55rem;
         gap: 0.4rem 1.1rem;
       }
-      .hero-quote { margin-top: 0.2rem; font-size: 0.82rem; }
       #proof-bar { margin-top: 0.55rem !important; }
     }
     .hero::before {
@@ -352,25 +351,6 @@
       flex-direction:column;
       align-items:center;
       gap:1.05rem;
-    }
-    .hero-quote {
-      margin-top: 0.55rem;
-      font-size: 0.88rem;
-      color: var(--text-soft);
-      font-style: italic;
-      max-width: 520px;
-      line-height: 1.5;
-    }
-    .hero-quote cite {
-      display: block;
-      margin-top: 0.35rem;
-      font-style: normal;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .hero-quote cite strong {
-      color: var(--text);
-      font-weight: 600;
     }
     .hero h1 {
       font-size:clamp(3.2rem,7.5vw,7rem); font-weight:800; letter-spacing:-2px; line-height:1.05;
@@ -944,32 +924,6 @@
       transform: translateY(-5px);
       box-shadow: 0 10px 30px rgba(0, 255, 157, 0.1);
     }
-    .testimonial-header {
-      margin-bottom: 1rem;
-    }
-    .testimonial-rating {
-      margin-bottom: 0.5rem;
-    }
-    .star {
-      color: var(--accent-green);
-      font-size: 1.2rem;
-    }
-    .testimonial-card cite {
-      font-style: italic;
-      color: var(--text);
-      font-size: 1rem;
-      line-height: 1.4;
-      display: block;
-    }
-    .testimonial-author {
-      margin-bottom: 1rem;
-      color: var(--accent-green);
-      font-size: 0.9rem;
-    }
-    .audio-proof {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 1rem;
-    }
     .audio-proof h4 {
       color: white;
       font-size: 1rem;
@@ -1166,18 +1120,17 @@
     <p class="hero-subline" data-key="index.hero_subline">Master Only $49 · Mix + Master $99 · Copyright from $79</p>
     <div class="hero-buttons">
       <a href="/mixing-mastering#submission-form" class="btn btn-submit translate" data-key="btn_submit">Get a release-ready master</a>
-      <a href="/mixing-mastering#free-preview-form" class="btn btn-learn translate notranslate" data-key="btn_about" data-i18n-html translate="no">Hear a free preview — <span class="price-literal" translate="no">$0.00</span></a>
+      <a href="/free-mastering-sample#free-preview-form" class="btn btn-learn translate notranslate" data-key="btn_about" data-i18n-html translate="no">Hear a free preview — <span class="price-literal" translate="no">$0.00</span></a>
     </div>
     <div class="hero-highlights">
       <span class="hero-highlight" data-key="index.hl1">A person listens to every song</span>
       <span class="hero-highlight" data-key="index.hl2">We’ll say if the mix isn’t ready</span>
-      <span class="hero-highlight" data-key="index.hl3">1 revision round standard · 3 with Pro</span>
+      <span class="hero-highlight" data-key="index.hl3">1 revision round standard · 3 with Pro ($29/month)</span>
       <span class="hero-highlight" data-key="index.hl4">Requests and files live in one dashboard</span>
       <span class="hero-highlight" data-key="index.hl5">Copyright bundle · save 20%</span>
     </div>
-    <p class="hero-quote">“Clean, musical master — and the revision notes actually made sense.”<cite>— <strong>Client</strong></cite></p>
     <div id="proof-bar" style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.65rem 1.25rem;justify-content:center;font-size:0.86rem;color:var(--text-soft);">
-      <span><strong style="color:var(--text);">2–4 day</strong> typical single-track turnaround</span>
+      <span><strong data-key="index.proof_turnaround" style="color:var(--text);">2–4 business days</strong> for a single song</span>
       <span aria-hidden="true">·</span>
       <span><strong style="color:var(--text);">$49 / $99</strong> fixed singles</span>
     </div>
@@ -1231,13 +1184,14 @@
       <div class="price" data-key="index.svc1_price">$49 / song · fixed</div>
       <p data-key="index.svc1_p">Stereo mastering for mixes that are already done. Tone, loudness, and width without squashing the song.</p>
       <ul>
-        <li data-key="index.svc1_li1">1 revision round on standard single-song orders; Pro includes 3 rounds. Bundle notes each round for fastest turnaround.</li>
+        <li data-key="index.svc1_li1">1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround.</li>
         <li data-key="index.svc1_li2">Release-ready exports for streaming</li>
         <li data-key="index.svc1_li3">Strong fit for singles and final EP passes</li>
       </ul>
       <div class="service-actions">
         <a href="mixing-mastering#submission-form" class="service-link" data-key="index.svc1_link1">Start mastering request</a>
         <a href="mixing-mastering#mastering-for-singles" class="service-link" data-key="index.svc1_link2">See mastering for singles</a>
+        <a href="/articles/how-much-does-mastering-cost" class="service-link">How much does mastering cost?</a>
       </div>
     </article>
     <article class="service-card service-card-featured">
@@ -1256,7 +1210,7 @@
         </div>
       </div>
       <ul>
-        <li data-key="index.svc2_li1">Studios often charge $150–$400+ · Maxcren from $49 fixed</li>
+        <li data-key="index.svc2_li1">Fixed price: Master Only $49, Mix and Master $99</li>
         <li data-key="index.svc2_li2">Vocal balance, low-end control, and release-focused finishing</li>
         <li data-key="index.svc2_li3">You can add copyright filing on the same release</li>
       </ul>
@@ -1302,6 +1256,7 @@
         <div class="service-actions">
           <a href="mixing-mastering#mastering-for-singles" class="service-link" data-key="index.guide1_link1">Open mastering guide</a>
           <a href="mixing-mastering#packages" class="service-link" data-key="index.guide1_link2">Compare mastering pricing</a>
+          <a href="/articles/mixing-vs-mastering" class="service-link">Mixing vs mastering</a>
         </div>
       </article>
       <article class="service-card service-card-featured">
@@ -1331,19 +1286,10 @@
     <div style="text-align:center;">
       <span class="section-kicker" data-key="index.kicker_testimonials">Demos</span>
     </div>
-    <h2>Testimonials & Audio Proofs</h2>
-    <p class="section-intro">Listen to the demos. These are real jobs.</p>
+    <h2 data-key="index.demos_h2">Before and after demos</h2>
+    <p class="section-intro" data-key="index.demos_intro">Listen to before-and-after demos.</p>
     <div class="testimonials-grid">
       <article class="testimonial-card">
-        <div class="testimonial-header">
-          <div class="testimonial-rating" aria-label="5 out of 5">
-            <span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span>
-          </div>
-          <cite data-key="index.testimonial1_cite">“The master translated on car speakers and earbuds without crushing the dynamics.”</cite>
-        </div>
-        <div class="testimonial-author">
-          <strong data-key="index.testimonial1_author">A cappella choir</strong>
-        </div>
         <div class="audio-proof">
           <h4 data-key="index.demo1_label">A cappella mastering demo</h4>
           <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
@@ -1353,15 +1299,6 @@
         </div>
       </article>
       <article class="testimonial-card">
-        <div class="testimonial-header">
-          <div class="testimonial-rating" aria-label="5 out of 5">
-            <span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span>
-          </div>
-          <cite data-key="index.testimonial2_cite">“Mix and master fixed the low end and kept the aggression.”</cite>
-        </div>
-        <div class="testimonial-author">
-          <strong data-key="index.testimonial2_author">Trap project</strong>
-        </div>
         <div class="audio-proof">
           <h4 data-key="index.demo2_label">Trap Mix &amp; Master Demo</h4>
           <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
@@ -1371,15 +1308,6 @@
         </div>
       </article>
       <article class="testimonial-card">
-        <div class="testimonial-header">
-          <div class="testimonial-rating" aria-label="5 out of 5">
-            <span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span><span class="star" aria-hidden="true">&#9733;</span>
-          </div>
-          <cite data-key="index.testimonial3_cite">“Fast, clear notes, and a loudness pass that still felt musical.”</cite>
-        </div>
-        <div class="testimonial-author">
-          <strong data-key="index.testimonial3_author">EDM producer</strong>
-        </div>
         <div class="audio-proof">
           <h4 data-key="index.demo3_label">EDM Mix + Master Demo</h4>
           <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
@@ -1453,7 +1381,7 @@
             <p data-key="index.mastering_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">For a finished mix that needs tone, loudness, and a file ready for streaming.</p>
             <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
               <li data-key="index.mastering_li1" style="margin-bottom:0.6rem;">Stereo mastering for finished mixes</li>
-              <li data-key="index.mastering_li2" style="margin-bottom:0.6rem;">1 revision round standard · 3 with Pro</li>
+              <li data-key="index.mastering_li2" style="margin-bottom:0.6rem;">1 revision round standard · 3 with Pro ($29/month)</li>
               <li data-key="index.mastering_li3">Release-ready WAV delivery with practical notes</li>
             </ul>
           </div>
@@ -1549,7 +1477,7 @@
     </ul>
 
     <div>
-      <a href="/mixing-mastering#free-preview-form" style="display:inline-block;padding:1rem 2.4rem;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;text-decoration:none;border-radius:999px;font-weight:800;font-size:1.05rem;letter-spacing:-0.2px;box-shadow:0 0 32px rgba(124,58,237,0.45);transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 0 48px rgba(124,58,237,0.65)'" onmouseout="this.style.boxShadow='0 0 32px rgba(124,58,237,0.45)'">Get my 30s master preview — $0.00 →</a>
+      <a href="/free-mastering-sample#free-preview-form" style="display:inline-block;padding:1rem 2.4rem;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;text-decoration:none;border-radius:999px;font-weight:800;font-size:1.05rem;letter-spacing:-0.2px;box-shadow:0 0 32px rgba(124,58,237,0.45);transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 0 48px rgba(124,58,237,0.65)'" onmouseout="this.style.boxShadow='0 0 32px rgba(124,58,237,0.45)'">Get my 30s master preview — $0.00 →</a>
     </div>
     <p style="margin-top:0.9rem;font-size:0.78rem;color:#9ca3af;">Usually in your inbox within 1–2 business days.</p>
   </div>
@@ -1599,7 +1527,7 @@
         <ul style="list-style:none; padding:0; margin:0;">
           <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="footer_support_button">Support</a></li>
           <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
-          <li><a href="/FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+          <li><a href="/faq" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
         </ul>
       </div>
 
@@ -1615,7 +1543,7 @@
         <h4 class="translate" data-key="footer_company" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Company</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="/about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
-          <li><a href="/articles/" class="footer-link">Articles</a></li>
+          <li><a href="/articles" class="footer-link">Articles</a></li>
         </ul>
       </div>
 
@@ -1623,6 +1551,7 @@
         <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Services</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Audio Mixing & Mastering</a></li>
+          <li><a href="/free-mastering-sample" class="footer-link">Free mastering sample</a></li>
           <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright Registration</a></li>
         </ul>
       </div>
@@ -1635,7 +1564,7 @@
       width: 100%;
       max-width: 100%;
       margin: 0 auto 1.25rem;
-      background: linear-gradient(90deg, transparent, var(--accent-red), var(--accent-green), var(--accent-red), transparent);
+      background-image: linear-gradient(90deg, transparent, var(--accent-red), var(--accent-green), var(--accent-red), transparent);
       background-size: 300% 100%;
       animation: gradient-flow 8s linear infinite;
     " aria-hidden="true"></div>
@@ -1648,7 +1577,7 @@
 
 <script data-cfasync="false" defer src="js/page-interactions.js"></script>
 <script data-cfasync="false" defer src="js/public-language.js"></script>
-<script data-cfasync="false" defer src="js/site-chrome.js?v=20260930a"></script>
+<script data-cfasync="false" defer src="js/site-chrome.js?v=20261007n"></script>
 <script data-cfasync="false" defer src="js/public-nav.js"></script>
 <script data-cfasync="false" defer src="js/page-translations/index.js"></script>
 <script data-cfasync="false" defer src="js/i18n-core.js"></script>

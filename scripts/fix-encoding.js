@@ -31,22 +31,6 @@ fix("index.html", [
   ["Fran\uFFFDais", "Français"],
   ["Espa\uFFFDol", "Español"],
   ["&nbsp;\uFFFD&nbsp;", "&nbsp;·&nbsp;"],
-  [
-    "\uFFFDClean, musical master \uFFFD and the revision notes actually made sense.\uFFFD \uFFFD ",
-    "“Clean, musical master — and the revision notes actually made sense.” — ",
-  ],
-  [
-    "\uFFFDThe master translated on car speakers and earbuds without crushing the dynamics.\uFFFD",
-    "“The master translated on car speakers and earbuds without crushing the dynamics.”",
-  ],
-  [
-    "\uFFFDMix + master in one lane fixed the low end and kept the aggression.\uFFFD",
-    "“Mix + master in one lane fixed the low end and kept the aggression.”",
-  ],
-  [
-    "\uFFFDFast, clear notes, and a loudness pass that still felt musical.\uFFFD",
-    "“Fast, clear notes, and a loudness pass that still felt musical.”",
-  ],
   ["$45\uFFFD$85", "$45–$85"],
   ["Limited spots \uFFFD No card \uFFFD No account", "Limited spots · No card · No account"],
   ["inbox \uFFFD on us.", "inbox — on us."],

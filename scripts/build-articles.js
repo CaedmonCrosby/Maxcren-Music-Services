@@ -6,9 +6,14 @@
  * regenerates the articles/index.html card grid, and patches sitemap.xml.
  *
  * Front matter fields:
- *   title, date, tag, read_time, description, keywords,
+ *   title, seo_title, date, updated, tag, read_time, description, keywords,
  *   cta_heading, cta_body, cta_link_label, cta_link_url,
+ *   author (optional; Person name, default "Caedmon Crosby"),
+ *   faq (optional list of {q, a}),
  *   skip_build (boolean — if true, skips HTML generation but still updates index/sitemap)
+ *
+ * seo_title, when set, is used as-is for <title>, og:title, and twitter:title.
+ * updated (ISO date) feeds dateModified and the sitemap lastmod; otherwise date is used.
  */
 
 'use strict';
@@ -59,7 +64,13 @@ function esc(str) {
 }
 
 function escJson(str) {
-  return String(str || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return String(str || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n')
+    .replace(/\t/g, '\\t')
+    .replace(/</g, '\\u003c');
 }
 
 /** Format a YYYY-MM-DD string OR a JS Date as "June 15, 2026" */
@@ -70,6 +81,63 @@ function formatDate(date) {
     : new Date(String(date).length === 10 ? String(date) + 'T12:00:00Z' : String(date));
   if (isNaN(d.getTime())) return '';
   return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** YYYY-MM-DD from a front-matter date string or a Date parsed by gray-matter. */
+function isoDate(value) {
+  if (!value) return '';
+  if (value instanceof Date) {
+    if (isNaN(value.getTime())) return '';
+    return value.toISOString().substring(0, 10);
+  }
+  const match = String(value).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
+}
+
+function normalizeFaq(faq) {
+  if (!Array.isArray(faq)) return [];
+  return faq.map((item) => {
+    if (!item || typeof item !== 'object') return null;
+    const q = String(item.q || '').replace(/\s+/g, ' ').trim();
+    const a = String(item.a || '').replace(/\s+/g, ' ').trim();
+    if (!q || !a) return null;
+    return { q, a };
+  }).filter(Boolean);
+}
+
+function buildFaqHtml(items) {
+  if (!items.length) return '';
+  const blocks = items.map((item) => `        <div class="faq-item">
+          <h3>${esc(item.q)}</h3>
+          <p>${esc(item.a)}</p>
+        </div>`).join('\n');
+  return `
+        <section class="article-faq" aria-labelledby="article-faq">
+          <h2 id="article-faq" style="scroll-margin-top:calc(88px + 1.5rem)">Frequently asked questions</h2>
+${blocks}
+        </section>`;
+}
+
+function buildFaqJsonLd(items) {
+  if (!items.length) return '';
+  const entities = items.map((item) => `    {
+      "@type": "Question",
+      "name": "${escJson(item.q)}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "${escJson(item.a)}"
+      }
+    }`).join(',\n');
+  return `  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+${entities}
+    ]
+  }
+  <\/script>
+`;
 }
 
 /** Extract h2 headings (with IDs) from rendered HTML for the TOC sidebar */
@@ -237,16 +305,26 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   const keywords   = fm.keywords || '';
   const tag        = fm.tag || 'Mastering';
   const readTime   = fm.read_time || '5 min read';
-  const dateIso    = fm.date instanceof Date
-    ? fm.date.toISOString().substring(0, 10)
-    : String(fm.date || '').substring(0, 10);
+  const seoTitle   = String(fm.seo_title || '').trim();
+  const documentTitle = seoTitle || `${title} — Maxcren Music Services`;
+  const ogTitle    = seoTitle || `${title} — Maxcren`;
+  const twitterTitle = seoTitle || title;
+  const publishedIso = isoDate(fm.date);
+  const modifiedIso = isoDate(fm.updated) || publishedIso;
   const dateHuman  = formatDate(fm.date);
   const ctaHeading = fm.cta_heading || 'Ready to release?';
   const ctaBody    = fm.cta_body || 'Submit your mix and we\'ll handle the rest.';
   const ctaLabel   = fm.cta_link_label || 'See mastering services';
   const ctaUrl     = fm.cta_link_url || '/mixing-mastering';
+  const authorName = String(fm.author || 'Caedmon Crosby').trim() || 'Caedmon Crosby';
+  const authorByline = authorName === 'Caedmon Crosby'
+    ? 'By Caedmon Crosby, lead engineer'
+    : `By ${authorName}`;
+  const faqItems   = normalizeFaq(fm.faq);
+  const proseHtml  = `${bodyHtml}${buildFaqHtml(faqItems)}`;
+  const faqJsonLd  = buildFaqJsonLd(faqItems);
 
-  const tocItems = extractTocItems(bodyHtml);
+  const tocItems = extractTocItems(proseHtml);
   const tocHtml  = buildTocHtml(tocItems, ctaHeading, ctaLabel, ctaUrl);
 
   return `<!DOCTYPE html>
@@ -258,24 +336,24 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   <meta name="keywords" content="${esc(keywords)}">
   <meta name="application-name" content="Maxcren Music Services">
   <meta name="apple-mobile-web-app-title" content="Maxcren Music Services">
-  <meta property="og:title" content="${esc(title)} — Maxcren">
+  <meta property="og:title" content="${esc(ogTitle)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:image" content="https://maxcren.com/og-image-rect.png">
   <meta property="og:url" content="${url}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Maxcren Music Services">
-  <meta property="article:published_time" content="${dateIso}">
-  <meta property="article:author" content="Maxcren Music Services">
+  <meta property="article:published_time" content="${publishedIso}">
+  <meta property="article:author" content="${esc(authorName)}">
   <meta property="article:section" content="${esc(tag)}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:title" content="${esc(twitterTitle)}">
   <meta name="twitter:description" content="${esc(desc)}">
   <meta name="twitter:image" content="https://maxcren.com/og-image-rect.png">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${url}">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <title>${esc(title)} — Maxcren Music Services</title>
+  <title>${esc(documentTitle)}</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -284,19 +362,19 @@ function buildArticleHtml(slug, fm, bodyHtml) {
     "headline": "${escJson(title)}",
     "description": "${escJson(desc)}",
     "url": "${url}",
-    "datePublished": "${dateIso}",
-    "dateModified": "${dateIso}",
+    "datePublished": "${publishedIso}",
+    "dateModified": "${modifiedIso}",
     "inLanguage": "en-US",
     "author": {
-      "@type": "Organization",
-      "@id": "https://maxcren.com/#organization",
-      "name": "Maxcren Music Services"
+      "@type": "Person",
+      "name": "${escJson(authorName)}",
+      "url": "https://maxcren.com/about"
     },
     "publisher": { "@id": "https://maxcren.com/#organization" },
-    "isPartOf": { "@id": "https://maxcren.com/articles/#page" }
+    "isPartOf": { "@id": "https://maxcren.com/articles#page" }
   }
   <\/script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+${faqJsonLd}  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/footer-fonts.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>${ARTICLE_CSS}
@@ -337,7 +415,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
 
   <main id="main">
     <header class="article-hero">
-      <a href="/articles/" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
+      <a href="/articles" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
       <div><span class="article-tag">${esc(tag)}</span></div>
       <h1>${esc(title)}</h1>
       <div class="article-byline">
@@ -345,7 +423,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
         <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-clock"></i> ${esc(readTime)}</span>
         <span class="byline-divider">&middot;</span>
-        <span>By Maxcren Music Services</span>
+        <span>${esc(authorByline)}</span>
       </div>
     </header>
 
@@ -353,7 +431,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
 ${tocHtml}
 
       <article class="article-prose">
-${bodyHtml}
+${proseHtml}
         <div class="article-cta">
           <h3>${esc(ctaHeading)}</h3>
           <p>${esc(ctaBody)}</p>
@@ -384,7 +462,7 @@ ${bodyHtml}
           <ul style="list-style:none;padding:0;margin:0;">
             <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="footer_support_button">Support</a></li>
             <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
-            <li><a href="/FAQ" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+            <li><a href="/faq" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
           </ul>
         </div>
         <div>
@@ -398,7 +476,7 @@ ${bodyHtml}
           <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">COMPANY</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="/about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
-            <li><a href="/articles/" class="footer-link">Articles</a></li>
+            <li><a href="/articles" class="footer-link">Articles</a></li>
           </ul>
         </div>
         <div>
@@ -412,8 +490,10 @@ ${bodyHtml}
     </div>
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
-      <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
-        <p class="translate" data-key="footer_copyright" style="margin:0;">┬⌐ 2026 Maxcren Music Services. All rights reserved.</p>
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.4rem;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
+        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
+        <!-- PLACEHOLDER: same postal address as MAILING_ADDRESS in js/site-chrome.js. -->
+        <p class="footer-mailing-address" style="margin:0;font-size:0.85rem;">Maxcren Music Services · <span data-mailing-address>[MY MAILING ADDRESS]</span></p>
       </div>
     </div>
   </footer>
@@ -522,9 +602,13 @@ function updateIndexHtml(articles) {
     return;
   }
 
-  // Sort newest first
+  // Sort newest first by publish date (the date shown on each card). gray-matter
+  // parses YAML dates into Date objects, so compare ISO strings, not String(Date).
+  // Ties fall back to the newer `updated`, then slug for a stable order.
   const sorted = [...articles].sort((a, b) =>
-    String(b.fm.date || '').localeCompare(String(a.fm.date || ''))
+    isoDate(b.fm.date).localeCompare(isoDate(a.fm.date)) ||
+    isoDate(b.fm.updated).localeCompare(isoDate(a.fm.updated)) ||
+    a.slug.localeCompare(b.slug)
   );
 
   const cards = sorted.map(a => buildIndexCard(a.slug, a.fm)).join('\n');
@@ -547,29 +631,45 @@ function updateSitemap(articles) {
 
   let xml = fs.readFileSync(SITEMAP_PATH, 'utf8');
   let added = 0;
+  let updated = 0;
 
   for (const { slug, fm } of articles) {
     const locUrl = `${SITE_URL}/articles/${slug}`;
-    if (xml.includes(locUrl)) continue;
+    const dateIso = isoDate(fm.updated) || isoDate(fm.date) || new Date().toISOString().substring(0, 10);
+    const locTag = `<loc>${locUrl}</loc>`;
+    const locAt = xml.indexOf(locTag);
 
-    const dateIso = String(fm.date || new Date().toISOString()).substring(0, 10);
-    const entry = `
+    if (locAt === -1) {
+      const entry = `
   <url>
     <loc>${locUrl}</loc>
     <lastmod>${dateIso}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>`;
+      xml = xml.replace('</urlset>', entry + '\n</urlset>');
+      added++;
+      continue;
+    }
 
-    xml = xml.replace('</urlset>', entry + '\n</urlset>');
-    added++;
+    const urlStart = xml.lastIndexOf('<url>', locAt);
+    const urlEnd = xml.indexOf('</url>', locAt);
+    if (urlStart === -1 || urlEnd === -1) continue;
+    const block = xml.slice(urlStart, urlEnd);
+    const next = /<lastmod>[^<]*<\/lastmod>/.test(block)
+      ? block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${dateIso}</lastmod>`)
+      : block.replace(locTag, `${locTag}\n    <lastmod>${dateIso}</lastmod>`);
+    if (next !== block) {
+      xml = xml.slice(0, urlStart) + next + xml.slice(urlEnd);
+      updated++;
+    }
   }
 
-  if (added > 0) {
+  if (added > 0 || updated > 0) {
     fs.writeFileSync(SITEMAP_PATH, xml, 'utf8');
-    console.log(`  ✔  sitemap.xml — added ${added} new URL(s)`);
+    console.log(`  ✔  sitemap.xml — added ${added} URL(s), updated ${updated} lastmod value(s)`);
   } else {
-    console.log('  ✔  sitemap.xml — all URLs already present');
+    console.log('  ✔  sitemap.xml — article URLs already current');
   }
 }
 

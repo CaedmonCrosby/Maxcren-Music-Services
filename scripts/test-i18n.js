@@ -288,7 +288,7 @@ check("LIVE_MACHINE_TRANSLATE is false and offline path is gated", () => {
 
 // --- 11) High-traffic pages still wire i18n scripts ---
 check("high-traffic public pages load i18n scripts", () => {
-  for (const page of ["index.html", "mixing-mastering.html", "about.html", "FAQ.html"]) {
+  for (const page of ["index.html", "mixing-mastering.html", "about.html", "faq.html"]) {
     const html = fs.readFileSync(path.join(root, page), "utf8");
     assert.ok(html.includes("translations.js"), `${page} missing translations.js`);
     assert.ok(html.includes("i18n-core.js") || html.includes("public-language.js"), `${page} missing i18n helpers`);

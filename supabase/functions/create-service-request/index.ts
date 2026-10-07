@@ -153,7 +153,7 @@ function buildRequestDescription(description: unknown, subscriptionContext: Reco
     "Revision policy": benefits?.revision_policy_label || "",
     "Dedicated track manager": benefits?.dedicated_track_manager ? "Yes" : "No",
     "Assigned track manager": benefits?.dedicated_track_manager ? "Pending assignment" : "",
-    "Guaranteed turnaround": benefits?.guaranteed_turnaround_label || "",
+    "Estimated turnaround": benefits?.guaranteed_turnaround_label || "",
     "Monthly strategy consultation": benefits?.monthly_strategy_consultation ? "Included" : "",
   });
 }

@@ -59,15 +59,59 @@ function apexRedirectIfWww(request) {
   return Response.redirect(url.toString(), 301);
 }
 
-function serveBareArticlesIndex(context) {
+function redirectArticlesTrailingSlash(request) {
+  const url = new URL(request.url);
+  if (url.pathname !== "/articles/") return null;
+  url.pathname = "/articles";
+  return Response.redirect(url.toString(), 301);
+}
+
+async function serveBareArticlesIndex(context) {
   const url = new URL(context.request.url);
   if (url.pathname !== "/articles") return null;
   const assets = context.env?.ASSETS;
   if (!assets?.fetch) return null;
 
-  const dest = new URL("/articles/index.html", url.origin);
+  // Fetch the directory index directly. Use redirect:manual so a platform
+  // trailing-slash 308 on /articles/index.html does not leak to the client.
+  const indexUrl = new URL("/articles/index.html", url.origin);
+  indexUrl.search = url.search;
+  const assetInit = {
+    method: "GET",
+    headers: context.request.headers,
+    redirect: "manual",
+  };
+  let res = await assets.fetch(new Request(indexUrl.toString(), assetInit));
+
+  if (res.status >= 300 && res.status < 400) {
+    const loc = res.headers.get("Location");
+    if (!loc) return null;
+    const followed = new URL(loc, url.origin);
+    followed.search = url.search;
+    res = await assets.fetch(new Request(followed.toString(), assetInit));
+  }
+
+  if (!res.ok) return null;
+
+  const headers = new Headers(res.headers);
+  headers.delete("Location");
+  return new Response(res.body, {
+    status: 200,
+    statusText: "OK",
+    headers,
+  });
+}
+
+
+function faqCaseRedirect(request) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/faq" && url.pathname === "/faq") return null;
+  if (!/^\/faq(?:\.html)?$/i.test(path)) return null;
+
+  const dest = new URL("https://maxcren.com/faq");
   dest.search = url.search;
-  return assets.fetch(new Request(dest.toString(), context.request));
+  return Response.redirect(dest.toString(), 301);
 }
 
 async function withCsp(response, nonce) {
@@ -99,11 +143,17 @@ export async function onRequest(context) {
     const wwwRedirect = apexRedirectIfWww(request);
     if (wwwRedirect) return wwwRedirect;
 
-    const articlesPage = serveBareArticlesIndex(context);
+    const faqRedirect = faqCaseRedirect(request);
+    if (faqRedirect) return faqRedirect;
+
+    const articlesSlashRedirect = redirectArticlesTrailingSlash(request);
+    if (articlesSlashRedirect) return articlesSlashRedirect;
+
+    const articlesPage = await serveBareArticlesIndex(context);
     const nonce = generateNonce();
 
     if (articlesPage) {
-      return withCsp(await articlesPage, nonce);
+      return withCsp(articlesPage, nonce);
     }
 
     const url = new URL(request.url);

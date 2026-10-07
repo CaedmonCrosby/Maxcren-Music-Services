@@ -5,12 +5,19 @@
 /home https://maxcren.com/ 301
 /index https://maxcren.com/ 301
 /index.html https://maxcren.com/ 301
-/faq https://maxcren.com/FAQ 301
+# FAQ: /faq is the only public URL (file is faq.html).
+# Cloudflare serves /faq from faq.html natively. Do not rewrite to a
+# differently-cased filename — that causes a 308 /faq→/FAQ that loops with
+# the /FAQ→/faq 301 below. Middleware also 301s odd casings to /faq.
+/FAQ https://maxcren.com/faq 301
+/Faq https://maxcren.com/faq 301
+/faq.html https://maxcren.com/faq 301
+/FAQ.html https://maxcren.com/faq 301
 /free-preview.html https://maxcren.com/free-preview 301
 /about.html https://maxcren.com/about 301
 /copyright.html https://maxcren.com/copyright 301
 /mixing-mastering.html https://maxcren.com/mixing-mastering 301
-/FAQ.html https://maxcren.com/FAQ 301
+/free-mastering-sample.html https://maxcren.com/free-mastering-sample 301
 /jobs.html https://maxcren.com/jobs 301
 /job-details.html https://maxcren.com/job-details 301
 /careers https://maxcren.com/jobs 301
@@ -22,10 +29,15 @@
 /auth.html https://maxcren.com/auth 301
 /payment.html https://maxcren.com/payment 301
 
-# Articles: do not 301 /articles → /articles/ (GSC flags that as Redirect error).
-# Bare /articles is served as 200 by functions/_middleware.js.
+# Articles index: bare /articles is served as 200 by functions/_middleware.js
+# (same index.html body; avoids a GSC Redirect error from /articles → /articles/).
+# /articles/ 301s to /articles in that middleware so the canonical matches other
+# site paths (no trailing slash). Keep this comment in sync with the middleware.
 /articles/how-to-prepare-stems-for-mastering.html https://maxcren.com/articles/how-to-prepare-stems-for-mastering 301
 /articles/lufs-streaming-explained.html https://maxcren.com/articles/lufs-streaming-explained 301
+/articles/mixing-vs-mastering.html https://maxcren.com/articles/mixing-vs-mastering 301
+/articles/how-much-does-mastering-cost.html https://maxcren.com/articles/how-much-does-mastering-cost 301
+/articles/how-to-copyright-a-song.html https://maxcren.com/articles/how-to-copyright-a-song 301
 
 # Block sensitive / non-public sources
 /supabase/* 404
