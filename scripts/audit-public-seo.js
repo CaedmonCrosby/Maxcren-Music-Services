@@ -54,8 +54,8 @@ function countMatches(html, pattern) {
   return [...html.matchAll(pattern)].length;
 }
 
-function firstMatch(html, pattern) {
-  return html.match(pattern)?.[1]?.trim() || "";
+function firstMatch(html, pattern, group = 1) {
+  return html.match(pattern)?.[group]?.trim() || "";
 }
 
 function getInternalPath(href) {
@@ -81,7 +81,8 @@ function auditPage(file) {
   const robots = firstMatch(html, /<meta\b[^>]*name=["']robots["'][^>]*content=["']([^"']*)["'][^>]*>/i);
   const canonical = firstMatch(html, /<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["'][^>]*>/i);
   const title = firstMatch(html, /<title\b[^>]*>([\s\S]*?)<\/title>/i);
-  const description = firstMatch(html, /<meta\b[^>]*name=["']description["'][^>]*content=["']([^"']*)["'][^>]*>/i);
+  // Group 1 is the opening quote; the backreference lets the other quote type appear inside the value (e.g. an apostrophe in "doesn't").
+  const description = firstMatch(html, /<meta\b[^>]*name=["']description["'][^>]*content=(["'])(.*?)\1[^>]*>/i, 2);
   const dynamicH1 = /\.innerHTML\s*=|\.textContent\s*=/.test(html) && /<h1\b/i.test(html);
 
   if (titleCount !== 1 || !title) errors.push(`expected one non-empty <title>, found ${titleCount}`);
