@@ -230,7 +230,7 @@ Deno.serve(async (request) => {
             <div style="max-width:540px;margin:0 auto;background:#161616;border:1px solid #262626;border-radius:16px;padding:32px;">
               <h1 style="margin:0 0 16px;font-size:22px;font-weight:800;line-height:1.3;color:#ffffff;">We got your track, ${safeFirstName}</h1>
               <p style="margin:0 0 16px;line-height:1.6;">I'll master 30 seconds of your song and send it back, usually within 1–2 business days. It's a free 30-second sample, not a full master.</p>
-              <p style="margin:0 0 24px;line-height:1.6;">When it's ready, you can listen on this page. No account needed.</p>
+              <p style="margin:0 0 24px;line-height:1.6;">When it's ready, listen on your sample page. No account needed.</p>
               <p style="margin:0 0 24px;"><a href="${previewLink}" style="display:inline-block;padding:12px 24px;background:#ff2d55;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:16px;">Open my sample page</a></p>
               <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#a0a0a0;">Questions? Email <a href="mailto:hello@maxcren.com" style="color:#00ff9d;">hello@maxcren.com</a>.</p>
               <p style="margin:0;line-height:1.6;">&mdash; Caedmon<br><span style="color:#a0a0a0;">Lead engineer, Maxcren</span></p>
