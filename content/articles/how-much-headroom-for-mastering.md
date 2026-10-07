@@ -6,7 +6,7 @@ updated: 2026-10-07
 author: "Caedmon Crosby"
 tag: Mastering
 read_time: 6 min read
-description: "Your mix doesn't need an exact peak number for mastering. It needs no clipping and no limiter on the master bus. Why it matters and how to check it."
+description: "There is no exact peak number to hit before mastering. Your mix needs no clipping and no limiter on the master bus. Why it matters and how to check it."
 keywords: "how much headroom should I leave for mastering, headroom for mastering, mix peak level before mastering, clipping before mastering, master bus limiter before mastering, LUFS of mix before mastering"
 cta_heading: "Hear 30 seconds of your song mastered, free"
 cta_body: "Send your mix with the limiter off. Caedmon, Maxcren's lead engineer, masters 30 seconds and emails it back, usually within 1–2 business days. One free sample per new artist. No card. The full master is $49."
