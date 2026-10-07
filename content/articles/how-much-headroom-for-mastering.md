@@ -1,20 +1,20 @@
 ---
 title: "How much headroom should you leave for mastering?"
 seo_title: "How Much Headroom to Leave for Mastering"
-date: 2026-10-06
-updated: 2026-10-06
+date: 2026-10-07
+updated: 2026-10-07
 author: "Caedmon Crosby"
 tag: Mastering
 read_time: 6 min read
-description: "Leave headroom so your mix never clips: peaks roughly -3 to -6 dBFS, no limiter on the master bus. Why it matters and how to check it before you export."
-keywords: "how much headroom should I leave for mastering, headroom for mastering, mix peak level before mastering, -6 dB headroom mastering, master bus limiter before mastering, LUFS of mix before mastering"
+description: "Your mix doesn't need an exact peak number for mastering. It needs no clipping and no limiter on the master bus. Why it matters and how to check it."
+keywords: "how much headroom should I leave for mastering, headroom for mastering, mix peak level before mastering, clipping before mastering, master bus limiter before mastering, LUFS of mix before mastering"
 cta_heading: "Hear 30 seconds of your song mastered, free"
 cta_body: "Send your mix with the limiter off. Caedmon, Maxcren's lead engineer, masters 30 seconds and emails it back, usually within 1–2 business days. One free sample per new artist. No card. The full master is $49."
 cta_link_label: "Get the free sample"
 cta_link_url: "/free-mastering-sample"
 faq:
-  - q: "Is -6 dB of headroom required?"
-    a: "No. There's no official standard for mix headroom. -3 to -6 dBFS is a working range. The real rules are that nothing clips and the mastering chain has room to work."
+  - q: "Is there a required amount of headroom?"
+    a: "No. There's no official standard for mix headroom. What matters is that nothing clips and there's no limiter or clipper on the master bus."
   - q: "Is headroom the same as LUFS?"
     a: "No. Headroom is about your single loudest peak. LUFS measures average loudness over time. A mix can have plenty of headroom and still read loud or quiet in LUFS."
   - q: "Should I normalize my mix before sending it?"
@@ -26,9 +26,7 @@ faq:
 skip_build: false
 ---
 
-Headroom is the gap between the loudest peak in your mix and 0 dBFS, the ceiling of a 16- or 24-bit file. For mastering, your mix should never clip, and its loudest peak should land around -3 to -6 dBFS. Bypass the limiter and any clipper on the master bus before you export. At this stage the peak level matters. The LUFS reading doesn't yet.
-
-<!-- TODO(Caedmon): confirm -3 to -6 dBFS is the range you want for incoming mixes, or give your own number. It's used in this paragraph, the meta description, the table and the FAQ. If you confirm it, Marketing suggests the seo_title "How Much Headroom to Leave for Mastering (-3 to -6 dBFS)". -->
+Headroom is the gap between the loudest peak in your mix and 0 dBFS, the ceiling of a 16- or 24-bit file. You don't need to hit an exact number for mastering. Two things matter: the mix never clips, and there's no limiter or clipper on the master bus making it louder. Leave some room below 0 dBFS, bypass those plugins before you export, and the file is ready. At this stage the peak level matters. The LUFS reading doesn't yet.
 
 ## What headroom means
 
@@ -38,17 +36,17 @@ Most DAW meters show sample peak, the highest value among the stored samples. Th
 
 ## How much headroom should a mix have?
 
-Somewhere between -3 and -6 dBFS on the loudest peak. There's no official standard for this. Some engineers ask for -6 dBFS as a floor, and others are fine with less. The two things that matter are that nothing clips and that the master has room to move.
+Enough that nothing clips. There's no official standard for mix headroom, and engineers ask for different amounts. If the loudest peak in the whole song stays below 0 dBFS and nothing on the master bus is there to make it louder, the mix has the room mastering needs.
 
-It's a range rather than one number because the exact figure changes very little. A mix peaking at -4 dBFS and the same mix peaking at -6 dBFS are the same mix, 2 dB apart, and mastering sets the final level either way. A mix that clipped on export is a different file. The flattened peaks are part of it now.
+The exact figure matters very little. The same mix peaking a couple of dB higher or lower is still the same mix, and mastering sets the final level either way. A mix that clipped on export is a different file. The flattened peaks are part of it now.
 
-If your session runs in 32-bit float, watch the export. Inside a float session the master meter can go past 0 without anything clipping. The clip happens when you bounce to a 24-bit file, because 24-bit can't store anything above 0 dBFS. Treat 0 as a hard wall on the meter even when your DAW doesn't.
+If your session runs in 32-bit float, watch the export. Inside a float session the master meter can go past 0 without anything clipping. The clip happens when you bounce to a 16- or 24-bit file, because neither can store anything above 0 dBFS. Treat 0 as a hard wall on the meter even when your DAW doesn't.
 
-<!-- TODO(Caedmon): the stems guide says to export at 24-bit. Do you also accept 32-bit float WAVs? If yes, add a line here and update the table. -->
+Export a 24-bit WAV if you can. If the only version you have is a 16-bit WAV, I'll take that too.
 
 ## Why does mastering need headroom?
 
-Mastering is EQ, compression and limiting on one stereo file. A low-end boost raises peaks. Some compression settings do too. The limiter at the end raises the level to release loudness and catches those peaks. If your file arrives at 0 dBFS, the first move has to be turning it down before anything else. That's fine if the file is clean. If it already clipped, turning it down only gives you a quieter clipped file.
+Mastering is EQ, compression and limiting on one stereo file. A low-end boost raises peaks. Some compression settings do too. The limiter at the end raises the level to release loudness and catches those peaks. If your file arrives peaking at 0 dBFS, it usually gets turned down first. That's fine if the file is clean. If it already clipped, turning it down only gives you a quieter clipped file.
 
 A mix bounced through a limiter has a different problem. The transients the limiter flattened are gone, and no plugin puts them back. Everything in the master then sits on top of that.
 
@@ -58,8 +56,6 @@ Yes, for the file you send. Bypass the limiter, the clipper, and anything else o
 
 If the mix falls apart without the limiter, with the vocal jumping out or the low end swelling, the limiter was doing mix work. Fix that in the mix first. [Mixing vs mastering](/articles/mixing-vs-mastering) covers how to tell which stage a problem belongs to.
 
-<!-- TODO(Caedmon): do you want a second bounce with the limiter on, as a reference for the feel you're after? If yes, add one or two sentences here. If no, delete this note. -->
-
 ## Does the mix's LUFS matter?
 
 Not yet. LUFS measures average loudness over time. Peak level measures the single loudest point. They answer different questions. A mix with no limiter will read quiet in LUFS, often well below a released song, and that's normal. Final loudness is set in mastering, and streaming services adjust playback volume anyway. Spotify, for example, normalizes to -14 LUFS by default. The details are in [LUFS for streaming](/articles/lufs-streaming-explained).
@@ -68,7 +64,7 @@ Not yet. LUFS measures average loudness over time. Peak level measures the singl
 
 1. Bypass the limiter, any clipper, and anything else on the master bus that's there for loudness, then play the whole song from the top. Don't just loop the chorus. The loudest peak might be a snare hit in the bridge.
 2. Read the peak-hold number on the master meter. That's the highest value it reached, not where it's moving now.
-3. If the peak is above your target or the clip light came on, pull the master fader down until the peak sits in range. Don't use a limiter to do it. In most DAWs the master fader sits after the master-bus plugins, so turning it down won't change how a bus compressor you've kept on is working.
+3. If the peak hits 0 dBFS or the clip light came on, pull the master fader down until the peak sits comfortably below 0. Don't use a limiter to do it. In most DAWs the master fader sits after the master-bus plugins, so turning it down won't change how a bus compressor you've kept on is working.
 4. Export with normalize off and dither off.
 5. Check the exported file, not just the session. Drop it on a new track and play it through a meter, or read the peak in your DAW's file info if it shows one.
 
@@ -76,10 +72,10 @@ Not yet. LUFS measures average loudness over time. Peak level measures the singl
 
 | Setting | What to send | Why |
 | --- | --- | --- |
-| Peak level | -3 to -6 dBFS, never 0 | Room for EQ, compression and limiting |
+| Peak level | Below 0 dBFS, no clipping | Room for EQ, compression and limiting |
 | Master-bus processing | Bypassed | Limiting can't be undone |
 | Format | WAV or AIFF | Uncompressed. MP3 throws audio away |
-| Bit depth | 24-bit | Keeps low-level detail. Dither comes later |
+| Bit depth | 24-bit preferred, 16-bit accepted | 24-bit keeps more low-level detail. Dither comes later |
 | Sample rate | Your session's rate | Any conversion happens in mastering |
 | Dither | Off | Applied once, on the final master |
 | Normalize | Off | It can push the peak back to 0 dBFS |
@@ -88,8 +84,8 @@ For the rest of what goes with the file, such as reference tracks and notes, see
 
 ## What if I already exported too hot, or limited?
 
-If you still have the session, fix it and export again. It takes a few minutes and the master starts from a clean file. If you can't, because the session is gone or the beat came as a finished bounce, send what you have and say so in your notes. Turning a clipped file down doesn't undo the clipping, but knowing about it up front changes how the master is approached.
+If you still have the session, fix it and export again. It takes a few minutes and the master starts from a clean file. If you can't, because the session is gone or the beat came as a finished bounce, send what you have and say so in your notes.
 
-<!-- TODO(Caedmon): in one or two sentences, what do you do when a mix arrives clipped or limited? Ask for a re-export, or work with it? Replace the last sentence above with your answer. -->
+When a mix comes in clipped or limited, I ask for a re-export. If the clipping is minor, I turn the gain down, run iZotope RX 9 De-clip, and carry on with the request. That helps, but it doesn't fully restore the peaks, so a clean export is always better.
 
 If you want to hear how your mix holds up before you book, the [free mastering sample](/free-mastering-sample) takes a WAV or MP3 up to 150 MB, and you get 30 seconds of it back mastered.
