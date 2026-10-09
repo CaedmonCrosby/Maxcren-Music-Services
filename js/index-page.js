@@ -10,7 +10,6 @@ function bootSignedInBits() {
       if (preview) preview.classList.remove("active");
     });
   import("./nav-auth.js?v=20260912a").catch(() => {});
-  import("./footer-newsletter.js?v=20261007s").catch(() => {});
 }
 
 if (document.readyState === "complete") {
