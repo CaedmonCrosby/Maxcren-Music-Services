@@ -204,42 +204,65 @@ function renderSelectedFiles(fileInput, files, onClear, onRemove) {
   panel.hidden = false;
 }
 
+const SIXTEEN_BIT_NOTE = "These are 16-bit, and we can use them. 24-bit is better if you still have the session.";
+
+function syncQualityNote(form, validation) {
+  const note = form.querySelector("#mix-quality-note");
+  if (!note) return;
+  const show = validation.errors.length === 0 && validation.warnings.includes(SIXTEEN_BIT_NOTE);
+  note.hidden = !show;
+  note.textContent = show ? SIXTEEN_BIT_NOTE : "";
+}
+
 function renderValidationMessage(form, fileInput, validation) {
   const existingMsg = form.querySelector(".file-validation-msg");
   if (existingMsg) {
     existingMsg.remove();
   }
 
-  if (validation.warnings.length === 0 && validation.errors.length === 0) {
+  syncQualityNote(form, validation);
+
+  const otherWarnings = validation.warnings.filter((msg) => msg !== SIXTEEN_BIT_NOTE);
+  const showSixteenBit = validation.errors.length === 0 && validation.warnings.includes(SIXTEEN_BIT_NOTE);
+  if (validation.errors.length === 0 && otherWarnings.length === 0 && !showSixteenBit) {
     return;
   }
 
   const msgDiv = document.createElement("div");
   msgDiv.className = "file-validation-msg";
-  msgDiv.style.cssText = "margin-top: 1rem; padding: 1rem; border-radius: 8px; font-size: 0.9rem;";
+  msgDiv.style.cssText = "margin-top: 1rem; padding: 1rem; border-radius: 8px; font-size: 0.95rem; line-height: 1.45;";
 
   if (validation.errors.length > 0) {
     msgDiv.style.background = "rgba(255, 45, 85, 0.1)";
     msgDiv.style.border = "1px solid var(--accent-red)";
-    msgDiv.style.color = "var(--accent-red)";
-    const errLabel = document.createElement("strong");
-    errLabel.textContent = "Errors:";
-    msgDiv.appendChild(errLabel);
+    msgDiv.style.color = "#ffc9d0";
     for (const msg of validation.errors) {
-      msgDiv.appendChild(document.createElement("br"));
-      msgDiv.appendChild(document.createTextNode(msg));
+      const line = document.createElement("p");
+      line.textContent = msg;
+      line.style.margin = "0 0 0.4rem";
+      msgDiv.appendChild(line);
+    }
+  } else if (otherWarnings.length > 0) {
+    msgDiv.style.background = "rgba(249, 191, 75, 0.12)";
+    msgDiv.style.border = "1px solid rgba(249, 191, 75, 0.45)";
+    msgDiv.style.color = "#ffe29e";
+    for (const msg of otherWarnings) {
+      const line = document.createElement("p");
+      line.textContent = msg;
+      line.style.margin = "0 0 0.4rem";
+      msgDiv.appendChild(line);
     }
   } else {
-    msgDiv.style.background = "rgba(255, 193, 7, 0.1)";
-    msgDiv.style.border = "1px solid #ffc107";
-    msgDiv.style.color = "#856404";
-    const warnLabel = document.createElement("strong");
-    warnLabel.textContent = "Warnings:";
-    msgDiv.appendChild(warnLabel);
-    for (const msg of validation.warnings) {
-      msgDiv.appendChild(document.createElement("br"));
-      msgDiv.appendChild(document.createTextNode(msg));
-    }
+    msgDiv.style.background = "rgba(249, 191, 75, 0.12)";
+    msgDiv.style.border = "1px solid rgba(249, 191, 75, 0.45)";
+    msgDiv.style.color = "#ffe29e";
+  }
+
+  if (showSixteenBit) {
+    const line = document.createElement("p");
+    line.textContent = SIXTEEN_BIT_NOTE;
+    line.style.margin = "0";
+    msgDiv.appendChild(line);
   }
 
   fileInput.parentNode?.appendChild(msgDiv);
@@ -519,6 +542,7 @@ function showSubmitStatusPanel(form, message, tone = "info") {
   el.hidden = false;
   el.style.display = "block";
   el.textContent = message;
+  el.style.whiteSpace = "pre-line";
 }
 
 const LAST_SUBMIT_ATTEMPT_KEY = "maxcren-last-submit-attempt-v1";
@@ -919,11 +943,14 @@ async function analyzeMixingAudioFile(file) {
     return { errors, warnings, sampleRate: null };
   }
 
-  const isValidPcm24 = metadata.bitsPerSample === 24 && !metadata.isFloat;
-  const isValidFloat32 = metadata.bitsPerSample === 32 && metadata.isFloat;
+  const isPcm16 = metadata.bitsPerSample === 16 && !metadata.isFloat;
+  const isPcm24 = metadata.bitsPerSample === 24 && !metadata.isFloat;
+  const isFloat32 = metadata.bitsPerSample === 32 && metadata.isFloat;
 
-  if (!isValidPcm24 && !isValidFloat32) {
-    errors.push(`File "${file.name}" must be 24-bit PCM or 32-bit float.`);
+  if (isPcm16) {
+    warnings.push(`bit16:${file.name}`);
+  } else if (!isPcm24 && !isFloat32) {
+    errors.push(`bitbad:${file.name}`);
   }
 
   if (metadata.sampleRate < MIXING_MIN_SAMPLE_RATE) {
@@ -931,7 +958,7 @@ async function analyzeMixingAudioFile(file) {
   }
 
   if (metadata.container === "AIFC" && metadata.isFloat !== true) {
-    errors.push(`File "${file.name}" uses unsupported AIFF-C compression. Export uncompressed 24-bit AIFF or 32-bit float AIFF-C.`);
+    errors.push(`We can't use ${file.name} yet. Export it again as a WAV. 16-bit or 24-bit both work.`);
   }
 
   if (errors.length > 0) {
@@ -973,18 +1000,24 @@ async function validateMixingAudioFiles(files) {
   const warnings = [];
   const errors = [];
   const sampleRates = new Set();
+  const sixteenBitNames = [];
+  const rejectedNames = [];
 
   for (const file of files) {
     const result = await analyzeMixingAudioFile(file);
 
     for (const warning of result.warnings) {
-      if (!warnings.includes(warning)) {
+      if (warning.startsWith("bit16:")) {
+        sixteenBitNames.push(warning.slice("bit16:".length));
+      } else if (!warnings.includes(warning)) {
         warnings.push(warning);
       }
     }
 
     for (const error of result.errors) {
-      if (!errors.includes(error)) {
+      if (error.startsWith("bitbad:")) {
+        rejectedNames.push(error.slice("bitbad:".length));
+      } else if (!errors.includes(error)) {
         errors.push(error);
       }
     }
@@ -992,6 +1025,16 @@ async function validateMixingAudioFiles(files) {
     if (Number.isFinite(result.sampleRate)) {
       sampleRates.add(result.sampleRate);
     }
+  }
+
+  if (sixteenBitNames.length > 0) {
+    warnings.unshift(SIXTEEN_BIT_NOTE);
+  }
+
+  if (rejectedNames.length === 1) {
+    errors.push(`We can't use ${rejectedNames[0]} yet. Export it again as a WAV. 16-bit or 24-bit both work.`);
+  } else if (rejectedNames.length > 1) {
+    errors.push(`We can't use these yet: ${rejectedNames.join(", ")}. Export them again as a WAV. 16-bit or 24-bit both work.`);
   }
 
   if (sampleRates.size > 1) {
@@ -1091,6 +1134,7 @@ function showFormError(form, message) {
     }
   }
   errorEl.textContent = message;
+  errorEl.style.whiteSpace = "pre-line";
   errorEl.style.display = message ? "" : "none";
   if (message) {
     const status = ensureSubmitStatusPanel(form);

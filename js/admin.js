@@ -2408,7 +2408,7 @@ function showRejectionModal(requestTitle, category = "") {
       { id: "duplicate", label: "Appears to be a duplicate filing" },
     ],
     mixing: [
-      { id: "tech_req", label: "Files fail technical requirements (WAV/AIFF, bit depth)" },
+      { id: "tech_req", label: "Files need a new WAV export" },
       { id: "clipping", label: "Clipping / excessive limiting — re-export with headroom" },
       { id: "incomplete_stems", label: "Incomplete stems submission" },
       { id: "corrupt", label: "Files corrupted or unreadable" },
@@ -2430,7 +2430,7 @@ function showRejectionModal(requestTitle, category = "") {
     ownership_unclear: "Ownership or chain-of-title is not clear enough to file. Please provide documentation of ownership/authorization.",
     eligibility: "Eligibility for U.S. copyright registration is unclear. Please confirm treaty/eligibility details and resubmit.",
     duplicate: "This appears to duplicate an existing filing or request. Please confirm before we proceed.",
-    tech_req: "Uploaded files do not meet the minimum technical requirements (24-bit WAV/AIFF required).",
+    tech_req: "Please send a WAV. 16-bit is fine. 24-bit is better if you still have the session.",
     clipping: "Files are clipping or have excessive limiting — please re-export with headroom.",
     incomplete_stems: "Incomplete stems submission — all required tracks must be uploaded.",
     corrupt: "The uploaded files appear corrupted or cannot be opened.",

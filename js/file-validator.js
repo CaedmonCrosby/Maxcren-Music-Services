@@ -3,7 +3,7 @@
  * Client-side audio file quality validation for the mixing/mastering intake form.
  *
  * Checks per file (WAV):
- *   - Bit depth: reports 24-bit PCM / 32-bit float as preferred, but accepts other WAV depths
+ *   - Bit depth: 16-bit and 24-bit WAV are accepted. 24-bit is the better export.
  *   - Sample rate: reports 44.1 kHz+ as preferred, but accepts lower rates
  *   - True peak: if any sample >= 0 dBFS, flagged as "Potential Clipping"
  *     (skipped for 32-bit float — those files cannot clip in the digital domain)
@@ -228,16 +228,12 @@
 
         var is32Float = (info.audioFormat === 3 || info.bitsPerSample === 32);
         // --- Bit depth ---
-        if (info.bitsPerSample === 24 || is32Float) {
-          badges.appendChild(makeBadge(
-            is32Float ? '32-bit float' : '24-bit',
-            'ok'
-          ));
+        if (info.bitsPerSample === 16 && !is32Float) {
+          badges.appendChild(makeBadge('16-bit', 'info'));
+        } else if (info.bitsPerSample === 24 || is32Float) {
+          badges.appendChild(makeBadge(is32Float ? '32-bit' : '24-bit', 'ok'));
         } else {
-          badges.appendChild(makeBadge(
-            info.bitsPerSample + '-bit — 24-bit or 32-bit float preferred',
-            'warn'
-          ));
+          badges.appendChild(makeBadge('Export this again', 'warn'));
         }
 
         // --- Sample rate ---
@@ -251,7 +247,6 @@
 
         // --- True peak (skip for 32-bit float) ---
         if (is32Float) {
-          badges.appendChild(makeBadge('Peak scan skipped (32-bit float)', 'info'));
           return;
         }
 
