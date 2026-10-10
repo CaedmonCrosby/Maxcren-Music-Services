@@ -4,12 +4,10 @@
 
 export const ACCOUNT_THEME_STORAGE_KEY = "maxcren-account-theme-v1";
 
+// Maxcren has one look. Alternate and custom themes were retired; any saved
+// choice other than Midnight is ignored and the default colors are used.
 export const ACCOUNT_THEME_PRESETS = {
   midnight: { accent: "#00ff9d", glow: "#ff2d55", panel: "#161616" },
-  graphite: { accent: "#ffb56b", glow: "#7b82ff", panel: "#241f29" },
-  aurora: { accent: "#4decc6", glow: "#726fff", panel: "#102d39" },
-  light: { accent: "#1a5cff", glow: "#8ac7ff", panel: "#f6f9ff" },
-  custom: { accent: "#00ff9d", glow: "#ff2d55", panel: "#161616" },
 };
 
 export function normalizeAppearanceTheme(themePreference) {
@@ -25,17 +23,9 @@ export function normalizeAppearanceTheme(themePreference) {
     return null;
   }
 
-  const custom = themePreference.custom && typeof themePreference.custom === "object"
-    ? {
-        accent: themePreference.custom.accent || ACCOUNT_THEME_PRESETS.custom.accent,
-        glow: themePreference.custom.glow || ACCOUNT_THEME_PRESETS.custom.glow,
-        panel: themePreference.custom.panel || ACCOUNT_THEME_PRESETS.custom.panel,
-      }
-    : null;
-
   return {
     theme: themeKey,
-    custom: themeKey === "custom" ? custom || { ...ACCOUNT_THEME_PRESETS.custom } : null,
+    custom: null,
   };
 }
 
@@ -108,34 +98,9 @@ export function clearCustomThemeProperties() {
 }
 
 export function applyAccountTheme(themePreference, { persistLocally = true } = {}) {
-  const normalizedTheme = normalizeAppearanceTheme(themePreference);
-  if (!normalizedTheme) {
-    return;
-  }
-
-  const root = document.documentElement;
-  root.dataset.theme = normalizedTheme.theme;
-
-  if (normalizedTheme.theme !== "custom") {
-    clearCustomThemeProperties();
-    if (persistLocally) {
-      writeStoredAppearanceTheme(normalizedTheme);
-    }
-    return;
-  }
-
-  const colors = normalizedTheme.custom || ACCOUNT_THEME_PRESETS.custom;
-  root.style.setProperty("--accent", colors.accent);
-  root.style.setProperty("--accent-strong", shadeHex(colors.accent, 0.88));
-  root.style.setProperty("--accent-soft", rgbaFromHex(colors.accent, 0.16));
-  root.style.setProperty("--border", rgbaFromHex(colors.accent, 0.18));
-  root.style.setProperty("--panel", rgbaFromHex(colors.panel, 0.9));
-  root.style.setProperty("--panel-soft", rgbaFromHex(colors.panel, 0.94));
-  root.style.setProperty("--panel-elevated", rgbaFromHex(colors.panel, 0.98));
-  root.style.setProperty("--bg-accent-1", rgbaFromHex(colors.glow, 0.22));
-  root.style.setProperty("--bg-accent-2", rgbaFromHex(colors.accent, 0.16));
-  root.style.setProperty("--topbar-bg", rgbaFromHex(colors.panel, 0.82));
-  root.style.setProperty("--stat-bg", rgbaFromHex(colors.accent, 0.08));
+  const normalizedTheme = normalizeAppearanceTheme(themePreference) || { theme: "midnight", custom: null };
+  document.documentElement.dataset.theme = normalizedTheme.theme;
+  clearCustomThemeProperties();
   if (persistLocally) {
     writeStoredAppearanceTheme(normalizedTheme);
   }

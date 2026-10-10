@@ -24,7 +24,7 @@ import {
   stripRequestInternalFields,
   upsertDescriptionFields,
 } from "./request-benefits.js";
-import { applyAccountTheme } from "./account-theme.js";
+import { applyAccountTheme } from "./account-theme.js?v=20261010a";
 import {
   needsCopyrightCorrection,
   isCopyrightRequest as isCopyrightRequestShared,
@@ -342,15 +342,6 @@ function maybeApplyPresetFromUrl() {
     return;
   }
 
-  if (requestedPreset === "strategy" && !isStrategyConsultationAvailable()) {
-    setFeedback(
-      elements.ticketFeedback,
-      "Monthly strategy consultations are available once your Pro subscription is active.",
-      true,
-    );
-    return;
-  }
-
   const presetButton = elements.requestPresetButtons.find(
     (button) => String(button.dataset.requestCategory || "").trim().toLowerCase() === requestedPreset,
   );
@@ -470,14 +461,6 @@ function buildRequestBenefitPills(request) {
         ? `Track manager: ${benefitSnapshot.assignedTrackManager}`
         : "Track manager pending"
     );
-  }
-
-  if (benefitSnapshot.monthlyStrategyConsultation && request.category === "strategy") {
-    pills.push("Strategy consultation");
-  }
-
-  if (benefitSnapshot.guaranteedTurnaround) {
-    pills.push(benefitSnapshot.guaranteedTurnaround);
   }
 
   if (!pills.length) {

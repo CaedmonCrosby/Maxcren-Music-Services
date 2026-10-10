@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
-  <script data-cfasync="false" src="js/theme-loader.js"></script>
+  <script data-cfasync="false" src="js/theme-loader.js?v=20261010a"></script>
   <style>
     /* -- Variables ---------------------------------------- */
     :root {
@@ -26,38 +26,6 @@
       --danger: #ff6b6b;
       --shadow: 0 4px 32px rgba(0, 0, 0, 0.5);
       --radius: 16px;
-    }
-
-    :root[data-theme="graphite"] {
-      --accent:     #9b7dff;
-      --accent-2:   #c4a8ff;
-      --bg:         #0a0812;
-      --border:     rgba(255, 255, 255, 0.09);
-      --text:       #f6f0ff;
-      --muted:      #9590a8;
-    }
-
-    :root[data-theme="aurora"] {
-      --accent:     #8066ff;
-      --accent-2:   #b89eff;
-      --bg:         #04040e;
-      --border:     rgba(255, 255, 255, 0.09);
-      --text:       #efeeff;
-      --muted:      #8480a0;
-    }
-
-    :root[data-theme="light"] {
-      color-scheme: light;
-      --accent:     #5e52cc;
-      --accent-2:   #4a3db8;
-      --panel:      rgba(255, 255, 255, 0.88);
-      --panel-hover: rgba(240, 236, 255, 0.95);
-      --bg:         #eeeaf8;
-      --border:     rgba(80, 60, 140, 0.12);
-      --text:       #14111c;
-      --muted:      #6b6585;
-      --danger:     #cf2647;
-      --shadow:     0 2px 12px rgba(0, 0, 0, 0.08);
     }
 
     /* -- Base --------------------------------------- */
@@ -1688,7 +1656,6 @@
                   <label for="ticket-category" data-key="dash.label_category">Category</label>
                   <select id="ticket-category" name="category" required>
                     <option value="" data-key="dash.opt_select_category">Select a category</option>
-                    <option value="strategy" id="strategy-category-option" hidden disabled>Strategy consultation</option>
                     <option value="technical" data-key="dash.opt_technical">Technical support</option>
                     <option value="other" data-key="dash.opt_other">Other</option>
                   </select>
@@ -1769,21 +1736,6 @@
             </div>
           </article>
 
-          <article class="launch-card" id="strategy-launch-card" hidden>
-            <span class="launch-tag" data-key="dash.tag_pro">Pro benefit</span>
-            <h3 data-key="dash.strategy_h3">Strategy consultation</h3>
-            <p data-key="dash.strategy_p">Use your Pro plan slot for release planning and project direction.</p>
-            <div class="launch-actions">
-              <button
-                type="button"
-                class="button primary request-preset-btn"
-                data-request-category="strategy"
-                data-request-title="Monthly strategy consultation"
-                data-request-description="I want to use my monthly strategy consultation to plan release timing, scope upcoming work, and align the next project steps."
-                data-key="dash.book_strategy_btn">Book strategy request</button>
-              <a class="button ghost" href="account-settings#subscription" data-key="dash.manage_sub_btn">Manage subscription</a>
-            </div>
-          </article>
         </div>
       </div>
     </section>
@@ -1880,9 +1832,9 @@
   <script data-cfasync="false" src="js/supabase-env.js"></script>
   <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
-  <script data-cfasync="false" src="js/page-translations/dashboard.js"></script>
+  <script data-cfasync="false" src="js/page-translations/dashboard.js?v=20261010a"></script>
 <script data-cfasync="false" src="js/translations.js"></script>
-  <script data-cfasync="false" type="module" crossorigin src="js/dashboard.js?v=20261007s"></script>
+  <script data-cfasync="false" type="module" crossorigin src="js/dashboard.js?v=20261010a"></script>
   <script data-cfasync="false" src="js/checkbox-escape.js"></script>
 
 </body>

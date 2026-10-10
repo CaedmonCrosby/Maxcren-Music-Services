@@ -12,7 +12,7 @@ import { lockBodyScroll, unlockBodyScroll, trapOverlayScroll } from "./scroll-lo
 import {
   applyAccountTheme,
   resetAccountThemeToDefault,
-} from "./account-theme.js";
+} from "./account-theme.js?v=20261010a";
 import { initAdminInbox, loadInbox, openInboxForAddresses } from "./admin/inbox.js?v=20260905a";
 
 function t(key, fallback, vars) {
