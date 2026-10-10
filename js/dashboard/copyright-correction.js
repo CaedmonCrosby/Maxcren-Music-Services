@@ -120,7 +120,7 @@ export function buildCopyrightRejectionPanel(request, handlers = {}) {
 
   if (!isUncorrectable && deadline) {
     const windowEl = document.createElement("p");
-    windowEl.style.cssText = `margin:0;font-size:0.84rem;line-height:1.45;color:${deadline.expired ? "#ff6b6b" : "#fde68a"};`;
+    windowEl.style.cssText = `margin:0;font-size:0.84rem;line-height:1.45;color:${deadline.expired ? "#ff6b6b" : "#fbbf24"};`;
     windowEl.textContent = deadline.expired
       ? `The usual ~90-day Copyright Office correction window may have closed (deadline was ${deadline.label}). Contact us anyway — we will check options.`
       : `Aim to send corrections soon. Approximate refile window ends around ${deadline.label} (~${deadline.daysLeft} day${deadline.daysLeft === 1 ? "" : "s"} left).`;

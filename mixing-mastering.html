@@ -130,7 +130,7 @@
   <script data-cfasync="false" src="js/public-language.js"></script>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="footer-fonts.css">
+  <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
@@ -220,7 +220,7 @@
       left: 0;
       width: 0;
       height: 2px;
-      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      background: var(--accent-red);
       transition: width 0.4s ease;
     }
     .nav-links a:hover::after { width: 100%; }
@@ -279,10 +279,7 @@
       position: relative;
       overflow: hidden;
       padding: 150px 5% 110px;
-      background:
-        radial-gradient(circle at top left, rgba(255, 45, 85, 0.14), transparent 34%),
-        radial-gradient(circle at bottom right, rgba(0, 255, 157, 0.12), transparent 30%),
-        linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
+      background: linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
     }
     .hero::before {
       content: '';
@@ -872,9 +869,7 @@
       padding: 0.85rem 0.95rem 0.95rem;
       border: 1px solid rgba(255, 45, 85, 0.14);
       border-radius: 16px;
-      background:
-        radial-gradient(circle at 10% -20%, rgba(255, 45, 85, 0.16), transparent 35%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
         rgba(20, 16, 18, 0.76);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 34px rgba(0, 0, 0, 0.22);
     }
@@ -914,7 +909,7 @@
       position: absolute;
       inset: -16px -10px;
       border-radius: 999px;
-      background: radial-gradient(circle at var(--intake-progress) 50%, rgba(255, 45, 85, 0.2), transparent 18%);
+      background: none;
       filter: blur(18px);
       opacity: 0.86;
       pointer-events: none;
@@ -1400,7 +1395,7 @@
       margin-top: 0.25rem;
     }
     .format-badge.included { background: rgba(0,255,157,0.1); color: var(--accent-green); border: 1px solid rgba(0,255,157,0.18); }
-    .format-badge.addon    { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.28); }
+    .format-badge.addon    { background: rgba(251, 191, 36,0.12); color: #fbbf24; border: 1px solid rgba(251, 191, 36,0.28); }
     .step-actions {
       display: flex;
       align-items: center;
@@ -1526,10 +1521,7 @@
 
     body {
       font-family: 'Inter', system-ui, sans-serif;
-      background:
-        radial-gradient(circle at 14% 18%, rgba(255, 45, 85, 0.16), transparent 28%),
-        radial-gradient(circle at 82% 12%, rgba(0, 255, 157, 0.14), transparent 30%),
-        linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
+      background: linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
     }
 
     nav {
@@ -1567,10 +1559,7 @@
 
     .hero {
       padding: 158px 5% 118px;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(255, 45, 85, 0.18), transparent 34%),
-        radial-gradient(circle at 88% 14%, rgba(0, 255, 157, 0.14), transparent 30%),
-        linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
+      background: linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
     }
 
     .hero-inner {
@@ -1688,9 +1677,7 @@
 
     .hero-card {
       padding: 2rem;
-      background:
-        radial-gradient(circle at top right, rgba(255, 45, 85, 0.16), transparent 34%),
-        linear-gradient(180deg, rgba(24, 17, 20, 0.96), rgba(13, 10, 11, 0.96));
+      background: linear-gradient(180deg, rgba(24, 17, 20, 0.96), rgba(13, 10, 11, 0.96));
       border-color: rgba(255, 45, 85, 0.18);
       position: relative;
     }
@@ -1953,13 +1940,6 @@
               </div>
               <div class="price-value">Custom</div>
             </div>
-            <div class="price-row" style="border:1px solid rgba(255,45,85,0.28);border-radius:16px;padding:0.75rem 0.85rem;margin-top:0.35rem;background:rgba(255,45,85,0.06);">
-              <div>
-                <strong>Release Director (high-touch)</strong>
-                <span>Album finishing + priority queue + copyright strategy — custom quote</span>
-              </div>
-              <div class="price-value" style="font-size:1rem;">Quote</div>
-            </div>
           </div>
           <div class="hero-card-footer">
             <strong>Bundle option</strong>
@@ -2183,7 +2163,7 @@
         </article>
         <article class="package-card" data-plan-card="project-bundle">
           <h3>Project bundle</h3>
-          <div class="package-price">Custom <span>EP, album, or high-touch release</span></div>
+          <div class="package-price">Custom <span>EP or album</span></div>
           <p>For EPs and albums that need to sit together, not just as separate singles.</p>
           <ul class="package-list">
             <li>Level matching across tracks</li>
@@ -2191,18 +2171,6 @@
             <li>Custom quote by song count</li>
           </ul>
           <button type="button" class="plan-select" data-plan="Project Bundle" data-track="">Request a quote</button>
-        </article>
-        <article class="package-card" data-plan-card="release-director" style="border-color:rgba(255,45,85,0.35);box-shadow:0 0 0 1px rgba(255,45,85,0.12);">
-          <h3>Release Director</h3>
-          <div class="package-price">Custom quote <span>high-touch package</span></div>
-          <p>Priority scheduling and extra review rounds. Typical jobs start around four figures depending on song count and turnaround. You get a written scope before anything is billed.</p>
-          <ul class="package-list">
-            <li>Priority queue + extra review rounds</li>
-            <li>Multi-song cohesion + delivery package</li>
-            <li>Copyright strategy consult included (filing billed separately if needed)</li>
-            <li>Scoped quote before work starts — no surprise scope creep</li>
-          </ul>
-          <a class="plan-select" href="mailto:hello@maxcren.com?subject=Release%20Director%20inquiry" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">Request a quote</a>
         </article>
       </div>
       <aside class="bundle-banner" id="pro-subscription" aria-label="Pro ($29/month)">
@@ -2731,7 +2699,7 @@
       </div>
     </div>
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
-      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#262626;"></div>
       <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
         <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
       </div>
@@ -2741,7 +2709,7 @@
 <script data-cfasync="false" src="js/page-interactions.js"></script>
 <script data-cfasync="false" src="js/page-translations/mixing-mastering.js"></script>
   <script data-cfasync="false" src="js/public-language.js"></script>
-  <script data-cfasync="false" src="js/site-chrome.js?v=20261010c"></script>
+  <script data-cfasync="false" src="js/site-chrome.js?v=20261010e"></script>
   <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
 <script data-cfasync="false" src="js/file-validator.js?v=20261009a"></script>
 <script data-cfasync="false" src="env.js"></script>
@@ -2751,8 +2719,8 @@
 <script data-cfasync="false" src="js/mixing-form.js?v=5"></script>
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
-<script data-cfasync="false" src="js/translations.js"></script>
-<script data-cfasync="false" src="js/mobile-optimizations.js"></script>
+<script data-cfasync="false" src="js/translations.js?v=20261010e"></script>
+<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
 <script data-cfasync="false" type="module" src="js/mixing-mastering-page.js?v=20261009a"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js?v=20260912a"></script>

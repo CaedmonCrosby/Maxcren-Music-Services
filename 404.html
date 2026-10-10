@@ -8,7 +8,7 @@
   <title>404 – Page not found | Maxcren Music Services</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="footer-fonts.css">
+  <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <script data-cfasync="false" src="js/public-language.js"></script>
   <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
@@ -34,10 +34,7 @@
     }
     .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:8px; transition:var(--transition); color:var(--text); text-decoration:none; }
     .left-tab a:hover { background:rgba(255,255,255,0.05); transform:translateX(2px); }
-    .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
-    .left-tab .fa-spotify { color:#1DB954; }
-    .left-tab .fa-youtube { color:#FF0000; }
-    .left-tab .fa-amazon { color:#00AEEF; }
+    .left-tab i { font-size:25px; line-height:1; color:var(--text-soft,#a0a0a0); transition:.12s; }
     .left-tab a::after, .left-tab a:hover::after { display:none !important; width:0 !important; }
 
     nav {
@@ -54,7 +51,7 @@
     .nav-links { display:flex; align-items:center; gap:1.75rem; }
     .nav-links a { color:var(--text-soft); text-decoration:none; font-weight:500; font-size:1rem; letter-spacing:0.01em; white-space:nowrap; position:relative; transition:var(--transition); }
     .nav-links a:hover { color:white; }
-    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
+    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:var(--accent-red); transition:width 0.4s ease; }
     .nav-links a:hover::after { width:100%; }
 
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
@@ -327,7 +324,7 @@
     </div>
   </div>
   <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
-    <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+    <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#262626;"></div>
     <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
       <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
     </div>
@@ -336,7 +333,7 @@
 
 <script data-cfasync="false" src="js/page-translations/404.js"></script>
 <script data-cfasync="false" src="js/public-language.js"></script>
-<script data-cfasync="false" src="js/site-chrome.js?v=20261010c"></script>
+<script data-cfasync="false" src="js/site-chrome.js?v=20261010e"></script>
 <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
 <script data-cfasync="false" src="js/page-interactions.js"></script>
 <script data-cfasync="false" src="env.js"></script>
@@ -344,8 +341,8 @@
 <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
-<script data-cfasync="false" src="js/translations.js"></script>
-<script data-cfasync="false" src="js/mobile-optimizations.js"></script>
+<script data-cfasync="false" src="js/translations.js?v=20261010e"></script>
+<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js"></script>
 <script data-cfasync="false" src="js/footer-feedback.js"></script>

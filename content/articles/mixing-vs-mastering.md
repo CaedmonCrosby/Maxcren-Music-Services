@@ -7,8 +7,8 @@ tag: Mixing
 read_time: 6 min read
 description: "Mixing balances the parts of your song. Mastering finishes the stereo file for release. How to tell which your track needs, and what each costs."
 keywords: "mixing vs mastering, difference between mixing and mastering, do I need mixing or mastering, master only vs mix and master"
-cta_heading: "Not sure which one? Send it and we'll tell you"
-cta_body: "Pick Master Only ($49) if the mix is done, or Mix + Master ($99) if it still needs work. A person listens to every song, and we'll say if the mix isn't ready."
+cta_heading: "Not sure which one? Send it and I'll tell you"
+cta_body: "Pick Master Only ($49) if the mix is done, or Mix + Master ($99) if it still needs work. I listen to every song myself, and I'll tell you if the mix isn't ready."
 cta_link_label: "Book Master Only — $49"
 cta_link_url: "/mixing-mastering#packages"
 author: "Caedmon Crosby"

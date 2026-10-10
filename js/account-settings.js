@@ -60,7 +60,6 @@ const referralStatus = document.getElementById("referral-status");
 const referralLink = document.getElementById("referral-link");
 const copyReferralBtn = document.getElementById("copy-referral-btn");
 const shareTwitterBtn = document.getElementById("share-twitter-btn");
-const shareFacebookBtn = document.getElementById("share-facebook-btn");
 const emailNotifications = document.getElementById("email-notifications");
 const marketingEmails = document.getElementById("marketing-emails");
 const newsletterSubscription = document.getElementById("newsletter-subscription");
@@ -321,9 +320,6 @@ function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
       }
       if (benefits.priority_queue) {
         noteParts.push("New requests are tagged into the priority queue.");
-      }
-      if (benefits.dedicated_track_manager) {
-        noteParts.push("Dedicated track manager assignment is now attached to new requests.");
       }
       subscriptionBenefitsNote.textContent = noteParts.join(" ") || `${snapshot.planName || "Paid"} benefits are active.`;
       subscriptionBenefitsNote.style.display = "block";
@@ -2526,10 +2522,6 @@ async function init() {
     window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
   });
 
-  shareFacebookBtn?.addEventListener("click", () => {
-    const url = encodeURIComponent(referralLink?.value || '');
-    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
-  });
 
   saveNotesBtn?.addEventListener("click", saveNote);
   clearNotesBtn?.addEventListener("click", clearAllNotes);

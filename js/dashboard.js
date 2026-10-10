@@ -31,7 +31,7 @@ import {
   openCopyrightCorrectionModal as openCopyrightCorrectionModalShared,
   submitCopyrightCorrection,
   createFixFilingButton,
-} from "./dashboard/copyright-correction.js";
+} from "./dashboard/copyright-correction.js?v=20261010e";
 import {
   getDeliverablePaths,
   buildFinishedMasterPanel as buildFinishedMasterPanelShared,
@@ -453,14 +453,6 @@ function buildRequestBenefitPills(request) {
 
   if (benefitSnapshot.priorityQueue) {
     pills.push("Priority queue");
-  }
-
-  if (benefitSnapshot.dedicatedTrackManager) {
-    pills.push(
-      benefitSnapshot.assignedTrackManager
-        ? `Track manager: ${benefitSnapshot.assignedTrackManager}`
-        : "Track manager pending"
-    );
   }
 
   if (!pills.length) {
@@ -1350,7 +1342,7 @@ function buildRevisionRequestPanel(request) {
 
   if (overAllowance) {
     const warn = document.createElement("p");
-    warn.style.cssText = "margin:0;font-size:0.82rem;color:#fde68a;line-height:1.45;";
+    warn.style.cssText = "margin:0;font-size:0.82rem;color:#fbbf24;line-height:1.45;";
     warn.textContent = "You have used your included revision rounds. You can still send notes — we will reply with a short paid quote before more work, unless we waive it.";
     panel.appendChild(warn);
   }
