@@ -937,9 +937,7 @@
       display: grid;
       place-items: center;
       padding: 2rem;
-      background:
-        radial-gradient(circle at top left, rgba(255, 45, 85, 0.18), transparent 30%),
-        linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
+      background: linear-gradient(180deg, #0f0f0f 0%, #0f0f0f 100%);
       color: var(--copy);
       font-family: Inter, system-ui, sans-serif;
     }

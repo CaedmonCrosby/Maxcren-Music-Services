@@ -197,7 +197,7 @@
   </script>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="footer-fonts.css">
+  <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
@@ -263,16 +263,14 @@
       transform: translateX(2px);
     }
 
+    .left-tab a:hover i { color: #ffffff; }
+
     .left-tab i {
       font-size: 25px;
       line-height: 1;
-      color: var(--text);
+      color:var(--text-soft,#a0a0a0);
       transition: 0.12s;
     }
-
-    .left-tab .fa-spotify { color: #1DB954; }
-    .left-tab .fa-youtube { color: #FF0000; }
-    .left-tab .fa-amazon { color: #00AEEF; }
     .left-tab a::after,
     .left-tab a:hover::after { display: none !important; width: 0 !important; }
 
@@ -343,7 +341,7 @@
       left: 0;
       width: 0;
       height: 2px;
-      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      background: var(--accent-red);
       transition: width 0.4s ease;
     }
 
@@ -462,7 +460,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: radial-gradient(circle at 30% 40%, rgba(255, 45, 85, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(0, 255, 157, 0.1) 0%, transparent 50%);
+      background: none;
       pointer-events: none;
     }
 
@@ -1119,7 +1117,7 @@
       </div>
     </div>
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
-      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#262626;"></div>
       <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
         <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
       </div>
@@ -1128,14 +1126,14 @@
 
 <script data-cfasync="false" src="js/page-interactions.js"></script>
   <script data-cfasync="false" src="js/public-language.js"></script>
-  <script data-cfasync="false" src="js/site-chrome.js?v=20261010c"></script>
+  <script data-cfasync="false" src="js/site-chrome.js?v=20261010e"></script>
   <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
   <script data-cfasync="false" src="env.js"></script>
   <script data-cfasync="false" src="js/supabase-env.js"></script>
   <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
-  <script data-cfasync="false" src="js/translations.js"></script>
-  <script data-cfasync="false" src="js/mobile-optimizations.js"></script>
+  <script data-cfasync="false" src="js/translations.js?v=20261010e"></script>
+  <script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
   <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js"></script>
   <script data-cfasync="false" type="module" src="js/footer-newsletter.js?v=20261009a"></script>

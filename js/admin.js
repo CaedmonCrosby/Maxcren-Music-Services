@@ -209,7 +209,7 @@ function setFeedback(message, options = {}) {
   if (useToast) {
     const host = ensureAdminFeedbackToast();
     host.style.display = text ? "block" : "none";
-    host.style.color = looksLikeError ? "#fca5a5" : "#fde68a";
+    host.style.color = looksLikeError ? "#fca5a5" : "#fbbf24";
     host.style.borderColor = looksLikeError
       ? "rgba(248,113,113,0.45)"
       : "rgba(251,191,36,0.4)";
@@ -1430,7 +1430,7 @@ function showNotificationDetails(item) {
         return;
       }
       const color = tone
-        || (isError ? "#fca5a5" : "#fde68a");
+        || (isError ? "#fca5a5" : "#fbbf24");
       const border = isError
         ? "rgba(248,113,113,0.4)"
         : "rgba(251,191,36,0.35)";

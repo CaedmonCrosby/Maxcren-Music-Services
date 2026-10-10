@@ -209,14 +209,15 @@ async function main() {
     assert.ok(!/images\.unsplash\.com\/photo-1511379938547-c1f69419868d\?q=80&w=2070/.test(indexHtml));
   });
 
-  await check("footer gradient bar is 1px and animated", () => {
+  await check("footer top line is a solid 1px #262626 bar", () => {
     const css = read("footer-fonts.css");
     const chrome = read("js/site-chrome.js");
     assert.ok(/height:\s*1px\s*!important/.test(css));
-    assert.ok(css.includes("animation: gradient-flow"));
-    assert.ok(css.includes("@keyframes gradient-flow"));
+    assert.ok(css.includes("background:#262626 !important"));
+    assert.ok(!css.includes("animation: gradient-flow"));
     assert.ok(chrome.includes("height:1px"));
-    assert.ok(chrome.includes("animation:gradient-flow"));
+    assert.ok(chrome.includes("background:#262626"));
+    assert.ok(!chrome.includes("animation:gradient-flow"));
     assert.ok(!chrome.includes("height:2px"));
   });
 
@@ -277,10 +278,10 @@ async function main() {
     assert.ok(signOutFn.includes("revokeMfaDevices"));
   });
 
-  await check("release-ready master CTA points at mixing-mastering form", () => {
+  await check("home hero Master Only CTA points at mixing-mastering form", () => {
     const indexHtml = read("index.html");
     assert.ok(indexHtml.includes('href="/mixing-mastering#submission-form"'));
-    assert.ok(indexHtml.includes("Get a release-ready master"));
+    assert.ok(indexHtml.includes("Book Master Only — $49"));
     const mm = read("mixing-mastering.html");
     assert.ok(mm.includes('id="submission-form"'));
   });

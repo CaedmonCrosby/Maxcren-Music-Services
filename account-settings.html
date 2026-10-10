@@ -9,7 +9,7 @@
   <title>Account settings | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="footer-fonts.css">
+  <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
     :root {
@@ -61,10 +61,7 @@
       min-height: 100vh;
       font-family: Inter, system-ui, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 12% 8%, var(--bg-accent-1), transparent 28%),
-        radial-gradient(circle at 88% 0%, var(--bg-accent-2), transparent 32%),
-        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
     }
 
     a {
@@ -294,7 +291,7 @@
       position: absolute;
       inset: auto -10% -45% 42%;
       height: 180px;
-      background: radial-gradient(circle, var(--accent-soft), transparent 68%);
+      background: none;
       pointer-events: none;
     }
 
@@ -1334,7 +1331,6 @@
               <path d="M18.244 2H21.5l-7.11 8.127L22.75 22h-6.544l-5.124-6.706L5.214 22H1.956l7.606-8.694L1.5 2h6.71l4.632 6.117L18.244 2zm-1.142 18h1.804L7.228 3.895H5.292L17.102 20z"/>
             </svg>
           </button>
-          <button id="share-facebook-btn" class="button ghost" type="button" data-key="settings.share_fb_btn">Share on Facebook</button>
         </div>
 
         <div class="referral-history" style="margin-top: 2rem;">
@@ -1648,9 +1644,9 @@
   <script data-cfasync="false" src="js/supabase-env.js"></script>
   <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
-  <script data-cfasync="false" src="js/page-translations/account-settings.js?v=20261010a"></script>
-  <script data-cfasync="false" src="js/translations.js"></script>
-  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20261010b"></script>
+  <script data-cfasync="false" src="js/page-translations/account-settings.js?v=20261010e"></script>
+  <script data-cfasync="false" src="js/translations.js?v=20261010e"></script>
+  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20261010e"></script>
   <script data-cfasync="false" src="js/checkbox-escape.js"></script>
 </body>
 </html>

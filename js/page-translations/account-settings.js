@@ -110,7 +110,6 @@
   "settings.label_total_referrals": "Total referrals",
   "settings.label_earned_credits": "Earned credits",
   "settings.copy_referral_btn": "Copy my referral link",
-  "settings.share_fb_btn": "Share on Facebook",
   "settings.referral_history_h3": "Referral history",
   "settings.th_date": "Date",
   "settings.th_referred_user": "Referred user",

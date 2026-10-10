@@ -95,7 +95,7 @@
     }
   </script>
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="footer-fonts.css">
+  <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
@@ -121,10 +121,7 @@
     }
     .left-tab a { width:35px; height:35px; display:flex; align-items:center; justify-content:center; border-radius:8px; transition:var(--transition); color:var(--text); text-decoration:none; }
     .left-tab a:hover { background:rgba(255,255,255,0.05); transform:translateX(2px); }
-    .left-tab i { font-size:25px; line-height:1; color:var(--text); transition:.12s; }
-    .left-tab .fa-spotify { color:#1DB954; }
-    .left-tab .fa-youtube { color:#FF0000; }
-    .left-tab .fa-amazon { color:#00AEEF; }
+    .left-tab i { font-size:25px; line-height:1; color:var(--text-soft,#a0a0a0); transition:.12s; }
     .left-tab a::after, .left-tab a:hover::after { display:none !important; width:0 !important; }
 
     nav {
@@ -141,7 +138,7 @@
     .nav-links { display:flex; align-items:center; gap:1.75rem; }
     .nav-links a { color:var(--text-soft); text-decoration:none; font-weight:500; font-size:1rem; letter-spacing:0.01em; white-space:nowrap; position:relative; transition:var(--transition); }
     .nav-links a:hover { color:white; }
-    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent-red), var(--accent-green)); transition:width 0.4s ease; }
+    .nav-links a::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px; background:var(--accent-red); transition:width 0.4s ease; }
     .nav-links a:hover::after { width:100%; }
 
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
@@ -395,31 +392,6 @@
   <p data-key="about.why_p3">Pricing stays boring in the good way. Fixed singles mean no mystery invoice. Larger bundles and involved filings get scoped before billing. No surprise fees. No package switcheroo at the last minute.</p>
   <p data-key="about.why_p4">Our job is to help you finish the release, file the rights when you need it, and make the next release less chaotic than the last.</p>
 
-  <h2 data-key="about.future_h2">On the horizon</h2>
-  <p data-key="about.future_p" style="color:var(--text-soft); line-height:1.75; margin-bottom:2rem;">Maxcren is actively expanding. The following services are in development and planned for future availability. If any of these align with your needs, reach out — early interest helps us prioritize.</p>
-  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-bottom:3.2rem;">
-    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-green); border-radius:16px; padding:1.4rem 1.6rem;">
-      <p style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming soon</p>
-      <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Music distribution support</h3>
-      <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">Guided distribution to major streaming platforms with metadata optimization, release scheduling, and platform submission support.</p>
-    </div>
-    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-red); border-radius:16px; padding:1.4rem 1.6rem;">
-      <p style="color:var(--accent-red); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming soon</p>
-      <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Full-scale music production</h3>
-      <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">End-to-end production services from composition and arrangement through recording, mixing, and mastering in a single workflow.</p>
-    </div>
-    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-green); border-radius:16px; padding:1.4rem 1.6rem;">
-      <p style="color:var(--accent-green); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming soon</p>
-      <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Video editing &amp; content creation support</h3>
-      <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">Music video editing, lyric video production, and short-form content creation for artists building a visual presence alongside their releases.</p>
-    </div>
-    <div style="background:#161616; border:1px solid #262626; border-left:3px solid var(--accent-red); border-radius:16px; padding:1.4rem 1.6rem;">
-      <p style="color:var(--accent-red); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin:0 0 0.4rem;">Coming soon</p>
-      <h3 style="color:white; font-size:1rem; font-weight:700; margin:0 0 0.5rem;">Expanded trademark registration</h3>
-      <p style="color:var(--text-soft); font-size:0.92rem; line-height:1.65; margin:0;">Artist name and brand trademark filing support through the USPTO, extending our filing help beyond copyright.</p>
-    </div>
-  </div>
-
   <div style="background:#161616; border:1px solid #262626; border-radius:16px; padding:2.4rem; text-align:center; margin-top:2.2rem;">
     <h2 data-key="about.cta_h2" style="background:none; -webkit-text-fill-color:white; animation:none; margin:0 0 0.8rem; font-size:1.72rem; text-align:center;">Ready to plan your release?</h2>
     <p data-key="about.cta_p" style="color:var(--text-soft); max-width:610px; margin:0 auto 1.4rem; line-height:1.7;">Choose your path below. Audio services are on the mixing & mastering page, and filing help is on the copyright page.</p>
@@ -518,9 +490,7 @@
       left: 0;
       right: 0;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent-red), var(--accent-green), var(--accent-red), transparent);
-      background-size: 300% 100%;
-      animation: gradient-flow 8s linear infinite;
+      background:#262626;
     "></div>
 
     <div style="display:flex; justify-content:center; align-items:center; font-size:0.9rem; position:relative; z-index:1; text-align:center;">
@@ -532,15 +502,15 @@
 <script data-cfasync="false" src="js/page-interactions.js"></script>
 <script data-cfasync="false" src="js/page-translations/about.js"></script>
 <script data-cfasync="false" src="js/public-language.js"></script>
-<script data-cfasync="false" src="js/site-chrome.js?v=20261010c"></script>
+<script data-cfasync="false" src="js/site-chrome.js?v=20261010e"></script>
 <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>
 <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
-<script data-cfasync="false" src="js/translations.js"></script>
-<script data-cfasync="false" src="js/mobile-optimizations.js"></script>
+<script data-cfasync="false" src="js/translations.js?v=20261010e"></script>
+<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js"></script>
 <script data-cfasync="false" type="module" src="js/footer-newsletter.js?v=20261009a"></script>

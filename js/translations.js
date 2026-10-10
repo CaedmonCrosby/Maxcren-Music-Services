@@ -1,3 +1,5 @@
+// Bump when any js/i18n/packs/*.js file changes so returning visitors get it.
+var I18N_PACK_VERSION = "20261010e";
 (function initLanguageKeys() {
   const STORAGE_KEY = "lang";
   // v4: invalidate caches that may hold corrupt machine translations / pre-key era
@@ -383,7 +385,7 @@
     const promise = new Promise((resolve) => {
       const script = document.createElement("script");
       const base = scriptBasePath();
-      script.src = `${base}/i18n/packs/${normalized}.js`;
+      script.src = `${base}/i18n/packs/${normalized}.js?v=${I18N_PACK_VERSION}`;
       script.async = true;
       script.onload = () => {
         if (window.__I18N_DEFERRED && window.__I18N_DEFERRED[normalized]) {

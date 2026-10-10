@@ -136,7 +136,7 @@
       bottom: 0 !important;
       width: 100% !important;
       height: 2px;
-      background: linear-gradient(90deg, var(--accent-red), var(--accent-green)) !important;
+      background: var(--accent-red) !important;
       transform: scaleX(0);
       transform-origin: left center;
       transition: transform 0.35s ease !important;

@@ -9,7 +9,7 @@
   <title>Client Dashboard | Maxcren Music Services</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="footer-fonts.css">
+  <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <script data-cfasync="false" src="js/theme-loader.js?v=20261010a"></script>
   <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
@@ -693,7 +693,7 @@
     .status-pill.pending_approval { background: rgba(249,191,75,0.12); border-color: rgba(249,191,75,0.28);  color: #ffe29e; }
     .status-pill.active           { background: rgba(124,106,255,0.15); border-color: rgba(124,106,255,0.3);  color: #ccc4ff; }
     .status-pill.rejected         { background: rgba(239,68,68,0.14);   border-color: rgba(239,68,68,0.28);   color: #ff6b6b; }
-    .status-pill.correction_in_progress { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.26); color: #fcd34d; }
+    .status-pill.correction_in_progress { background: rgba(251, 191, 36,0.14); border-color: rgba(251, 191, 36,0.26); color: #fbbf24; }
     .status-pill.resubmitted      { background: rgba(124,106,255,0.15); border-color: rgba(124,106,255,0.3);  color: #ccc4ff; }
     .status-pill.uncorrectable    { background: rgba(127,29,29,0.3);   border-color: rgba(239,68,68,0.32);   color: #ff6b6b; }
     .status-pill.completed        { background: rgba(57,211,168,0.14); border-color: rgba(57,211,168,0.26);  color: #a8f5de; }
@@ -948,9 +948,7 @@
       padding: 1.05rem 1.1rem 1.15rem;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
-      background:
-        radial-gradient(circle at 0% 0%, rgba(88, 208, 255, 0.06), transparent 42%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
     }
 
     .tracker-item + .tracker-item { margin-top: 0; }
@@ -1834,8 +1832,8 @@
   <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
   <script data-cfasync="false" src="js/page-translations/dashboard.js?v=20261010a"></script>
-<script data-cfasync="false" src="js/translations.js"></script>
-  <script data-cfasync="false" type="module" crossorigin src="js/dashboard.js?v=20261010a"></script>
+<script data-cfasync="false" src="js/translations.js?v=20261010e"></script>
+  <script data-cfasync="false" type="module" crossorigin src="js/dashboard.js?v=20261010e"></script>
   <script data-cfasync="false" src="js/checkbox-escape.js"></script>
 
 </body>

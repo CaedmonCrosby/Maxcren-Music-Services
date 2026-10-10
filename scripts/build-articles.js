@@ -11,6 +11,7 @@
  *   cta_heading, cta_body, cta_link_label, cta_link_url,
  *   author (optional; Person name, default "Caedmon Crosby"),
  *   faq (optional list of {q, a}),
+ *   toc_cta_prompt, toc_cta_label, toc_cta_url (TOC footer link; default Master Only)
  *   skip_build (boolean — if true, skips HTML generation but still updates index/sitemap/feed)
  *
  * seo_title, when set, is used as-is for <title>, og:title, and twitter:title.
@@ -163,8 +164,8 @@ function buildTocHtml(items, ctaHeading, ctaLinkLabel, ctaLinkUrl) {
 ${links}
       </ol>
       <div class="toc-cta">
-        <p>${esc(ctaHeading || 'Ready to release?')}</p>
-        <a href="${esc(ctaLinkUrl || '/mixing-mastering')}">${esc(ctaLinkLabel || 'See mastering services')} <i class="fas fa-arrow-right"></i></a>
+        <p>${esc(ctaHeading)}</p>
+        <a href="${esc(ctaLinkUrl)}">${esc(ctaLinkLabel)}</a>
       </div>
     </aside>`;
 }
@@ -194,7 +195,7 @@ const ARTICLE_CSS = `
     .nav-links{display:flex;align-items:center;gap:1.75rem}
     .nav-links a{color:var(--text-soft);text-decoration:none;font-weight:500;font-size:1rem;position:relative;transition:var(--transition)}
     .nav-links a:hover{color:white}
-    .nav-links a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--accent-red),var(--accent-green));transition:width 0.4s ease}
+    .nav-links a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:2px;background:var(--accent-red);transition:width 0.4s ease}
     .nav-links a:hover::after,.nav-links a.active::after{width:100%}
     .nav-links a.active{color:white}
     .nav-right{display:flex;align-items:center;gap:1rem;margin-left:1.2rem}
@@ -223,16 +224,6 @@ const ARTICLE_CSS = `
     .back-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;color:var(--text-soft);text-decoration:none;margin-bottom:1.5rem;transition:color 0.2s}
     .back-link:hover{color:var(--link)}
     .article-outer{max-width:1200px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:240px minmax(0,900px);gap:clamp(2.5rem,5vw,4rem);justify-content:center;align-items:start}
-    .toc{position:sticky;top:calc(var(--nav-height) + 2rem)}
-    .toc-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#a0a0a0;margin-bottom:1rem}
-    .toc ol{list-style:none;padding:0;margin:0;border-left:2px solid #262626;padding-left:1rem;display:flex;flex-direction:column;gap:0.1rem}
-    .toc ol li a{display:block;font-size:0.88rem;color:var(--text-soft);text-decoration:none;padding:0.35rem 0;transition:color 0.2s,padding-left 0.2s;line-height:1.4}
-    .toc ol li a:hover{color:var(--link);padding-left:0.25rem}
-    .toc ol li a.toc-active{color:var(--link);padding-left:0.25rem}
-    .toc-cta{margin-top:2rem;background:rgba(0,255,157,0.06);border:1px solid rgba(0,255,157,0.18);border-radius:16px;padding:1.1rem 1.2rem}
-    .toc-cta p{font-size:0.85rem;color:var(--text-soft);line-height:1.5;margin-bottom:0.75rem}
-    .toc-cta a{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:600;color:var(--link);text-decoration:none;transition:gap 0.2s}
-    .toc-cta a:hover{gap:0.65rem}
     .article-prose{min-width:0}
     .article-prose h2{font-size:clamp(1.4rem,3vw,1.75rem);font-weight:700;color:#fff;letter-spacing:-0.5px;margin:2.75rem 0 1rem;line-height:1.25}
     .article-prose h2:first-child{margin-top:0}
@@ -256,7 +247,7 @@ const ARTICLE_CSS = `
     .platform-tag{display:inline-block;font-size:0.75rem;font-weight:600;background:rgba(0,255,157,0.08);color:var(--accent-green);border:1px solid rgba(0,255,157,0.18);border-radius:999px;padding:0.18rem 0.55rem}
     .callout{background:rgba(255,45,85,0.06);border:1px solid rgba(255,45,85,0.2);border-radius:16px;padding:1.1rem 1.3rem;margin:1.5rem 0}
     .callout.green{background:rgba(0,255,157,0.06);border-color:rgba(0,255,157,0.2)}
-    .callout.warn{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.25)}
+    .callout.warn{background:rgba(251, 191, 36,0.06);border-color:rgba(251, 191, 36,0.25)}
     .callout p{font-size:0.95rem;color:var(--text-soft);margin:0;line-height:1.65}
     .callout strong{color:#fff}
     .checklist{width:100%;border-collapse:collapse;margin:1.5rem 0}
@@ -281,8 +272,6 @@ const ARTICLE_CSS = `
     .newsletter-message.error{background:rgba(255,45,85,0.1);color:var(--accent-red);border:1px solid var(--accent-red)}
     @media(max-width:900px){
       .article-outer{grid-template-columns:1fr;gap:0}
-      .toc{position:static;border:1px solid #1a1a1a;border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:3rem}
-      .toc-cta{display:none}
     }
     @media(max-width:768px){
       nav{padding:1rem 5%}
@@ -315,7 +304,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   const modifiedIso = isoDate(fm.updated) || publishedIso;
   const dateHuman  = formatDate(fm.date);
   const ctaHeading = fm.cta_heading || 'Ready to release?';
-  const ctaBody    = fm.cta_body || 'Submit your mix and we\'ll handle the rest.';
+  const ctaBody    = fm.cta_body || 'Send me your mix and I\'ll master it.';
   const ctaLabel   = fm.cta_link_label || 'See mastering services';
   const ctaUrl     = fm.cta_link_url || '/mixing-mastering';
   const authorName = String(fm.author || 'Caedmon Crosby').trim() || 'Caedmon Crosby';
@@ -331,7 +320,14 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   const faqJsonLd  = buildFaqJsonLd(faqItems);
 
   const tocItems = extractTocItems(proseHtml);
-  const tocHtml  = buildTocHtml(tocItems, ctaHeading, ctaLabel, ctaUrl);
+  // The TOC footer link uses the brand standard's exact CTA label for the offer
+  // (default: Master Only). Override per article with toc_cta_* front matter.
+  const tocHtml  = buildTocHtml(
+    tocItems,
+    fm.toc_cta_prompt || 'Ready to send your mix?',
+    fm.toc_cta_label || 'Book Master Only — $49',
+    fm.toc_cta_url || '/mixing-mastering#packages',
+  );
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -381,10 +377,11 @@ function buildArticleHtml(slug, fm, bodyHtml) {
   }
   <\/script>
 ${faqJsonLd}  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/footer-fonts.css">
+  <link rel="stylesheet" href="/footer-fonts.css?v=20261010e">
   <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
   <link rel="stylesheet" href="/email-signup.css">
   <link rel="stylesheet" href="/article-tables.css">
+  <link rel="stylesheet" href="/article-toc.css?v=20261010a">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>${ARTICLE_CSS}
@@ -509,7 +506,7 @@ ${proseHtml}
       </div>
     </div>
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
-      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-red),var(--accent-green),var(--accent-red),transparent);background-size:300% 100%;animation:gradient-flow 8s linear infinite;"></div>
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#262626;"></div>
       <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
         <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
       </div>
@@ -523,8 +520,8 @@ ${proseHtml}
   <script src="/js/supabase-env.js"></script>
   <script src="/js/vendor/supabase-js.umd.min.js"></script>
   <script src="/js/feedback-core.js"></script>
-  <script src="/js/translations.js"></script>
-  <script src="/js/mobile-optimizations.js"></script>
+  <script src="/js/translations.js?v=20261010e"></script>
+  <script src="/js/mobile-optimizations.js?v=20261010e"></script>
   <script type="module" src="/js/nav-auth.js"></script>
   <script type="module" src="/js/footer-newsletter.js?v=20261009a"></script>
   <script src="/js/footer-feedback.js"></script>

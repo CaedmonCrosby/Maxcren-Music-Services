@@ -11,6 +11,9 @@ cta_heading: "Copyright filing from $79, government fee included"
 cta_body: "Maxcren prepares and submits your filing as your authorized agent and reviews every submission before it goes in. This is administrative support, not legal advice."
 cta_link_label: "Start a copyright filing"
 cta_link_url: "/copyright"
+toc_cta_prompt: "Ready to file?"
+toc_cta_label: "Start a copyright filing"
+toc_cta_url: "/copyright"
 author: "Caedmon Crosby"
 skip_build: false
 faq:
