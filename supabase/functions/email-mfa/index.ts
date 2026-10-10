@@ -53,21 +53,26 @@ function randomCode() {
   return String(100000 + (bytes[0] * 65536 + bytes[1] * 256 + bytes[2]) % 900000);
 }
 
-async function sendCodeEmail(to, code) {
-  const copyUrl = `https://maxcren.com/copy-2fa?c=${encodeURIComponent(code)}`;
-  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:16px;">
-    <h1 style="margin:0 0 12px;color:#fff;font-size:22px;">Your Maxcren sign-in code</h1>
-    <p style="margin:0 0 16px;line-height:1.6;">Your verification code is ${code}. It expires in 10 minutes.</p>
-    <p style="margin:0 0 8px;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;">Verification code</p>
-    <p style="margin:0 0 18px;font-size:32px;letter-spacing:0.18em;font-weight:700;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">${code}</p>
-    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
-      <tr>
-        <td style="border-radius:8px;background:#38bdf8;">
-          <a href="${copyUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;color:#0f172a;font-weight:700;text-decoration:none;font-size:15px;">Copy code</a>
-        </td>
-      </tr>
-    </table>
-  </div>`;
+const CODE_REASONS = {
+  login: "finish signing in",
+  enable: "turn on email 2FA",
+  disable: "turn off email 2FA",
+};
+
+// No links or buttons: email clients can't copy to the clipboard, and a link
+// would put the code in a URL. The code sits on its own line so it is easy to
+// select, and it leads the subject and text so mail apps can offer to copy it.
+async function sendCodeEmail(to, code, purpose) {
+  const reason = CODE_REASONS[purpose] || CODE_REASONS.login;
+  const html = `<div style="background:#0f0f0f;padding:24px 12px;">
+  <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#0f0f0f;color:#e0e0e0;border:1px solid #262626;border-radius:16px;">
+    <h1 style="margin:0 0 12px;color:#ffffff;font-size:22px;font-weight:700;">Your Maxcren verification code</h1>
+    <p style="margin:0 0 20px;line-height:1.6;">Enter this code on maxcren.com to ${reason}. It expires in 10 minutes.</p>
+    <p style="margin:0 0 20px;padding:16px 20px;background:#1a1a1a;border:1px solid #262626;border-radius:8px;text-align:center;font-size:32px;line-height:1.2;letter-spacing:0.18em;font-weight:700;color:#ffffff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-user-select:all;user-select:all;">${code}</p>
+    <p style="margin:0 0 24px;line-height:1.6;color:#a0a0a0;font-size:14px;">If you didn't ask for this code, someone may know your password. Change it in your account settings.</p>
+    <p style="margin:0;line-height:1.6;">— Caedmon<br>Lead engineer, Maxcren</p>
+  </div>
+</div>`;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -78,7 +83,7 @@ async function sendCodeEmail(to, code) {
       from: fromEmail,
       to: [to],
       subject: `${code} is your Maxcren verification code`,
-      text: `${code} is your Maxcren verification code.\n\nIt expires in 10 minutes.\n\n@maxcren.com #${code}\n`,
+      text: `${code} is your Maxcren verification code.\n\nEnter it on maxcren.com to ${reason}. It expires in 10 minutes.\n\nIf you didn't ask for this code, someone may know your password. Change it in your account settings.\n\n— Caedmon\nLead engineer, Maxcren\n`,
       html,
     }),
   });
@@ -176,7 +181,7 @@ Deno.serve(async (request) => {
     if (insertErr) return json({ error: insertErr.message || "Could not start email verification." }, 200, request);
     if (!email) return json({ error: "This account has no email address." }, 200, request);
     try {
-      await sendCodeEmail(email, code);
+      await sendCodeEmail(email, code, safePurpose);
     } catch (sendErr) {
       return json({ error: sendErr?.message || "Unable to send the verification email." }, 200, request);
     }
