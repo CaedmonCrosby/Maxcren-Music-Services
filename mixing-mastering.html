@@ -2777,31 +2777,3 @@
   }, true);
 })();
 </script>
-<script data-cfasync="false">
-(function() {
-  var form = document.getElementById('inline-email-capture');
-  var msg  = document.getElementById('inline-capture-msg');
-  if (!form || !msg) return;
-  form.addEventListener('submit', async function(e) {
-    e.preventDefault();
-    var email = (document.getElementById('inline-capture-email').value || '').trim();
-    if (!email) return;
-    var btn = document.getElementById('inline-capture-btn');
-    btn.disabled = true;
-    btn.textContent = 'Sending...';
-    try {
-      msg.classList.remove('error');
-      msg.textContent = 'Thanks! We\'ll be in touch soon.';
-      msg.classList.add('success');
-      form.reset();
-    } catch (err) {
-      msg.classList.remove('success');
-      msg.classList.add('error');
-      msg.textContent = 'Something went wrong. Please try again.';
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Join Now';
-    }
-  });
-})();
-</script>
