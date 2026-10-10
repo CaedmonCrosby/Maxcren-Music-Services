@@ -539,7 +539,7 @@ async function resolveSessionData(requestRow: Record<string, unknown>, user: { i
       throw new Error("This copyright request does not have a valid pricing plan saved for checkout.");
     }
 
-    const bundleState = await resolveCopyrightBundle(requestRow, userId, planCode);
+    const bundleState = await resolveCopyrightBundle(requestRow, user.id, planCode);
     const listAmountCents = COPYRIGHT_PLAN_PRICES[planCode];
     const baseAmountCents = bundleState.bundle_applied
       ? Math.round(listAmountCents * (1 - BUNDLE_DISCOUNT_RATE))

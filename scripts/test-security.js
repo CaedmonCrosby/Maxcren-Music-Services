@@ -285,18 +285,28 @@ async function main() {
     assert.ok(mm.includes('id="submission-form"'));
   });
 
-  await check("email 2FA codes have a copy control", () => {
+  await check("article TOC script is external and no page uses javascript: URLs", () => {
+    const tpl = read("scripts/build-articles.js");
+    assert.ok(tpl.includes('src="/js/article-toc.js'));
+    assert.ok(!/<script>\s*\(function\(\) \{\s*const headings/.test(tpl));
+    assert.ok(fs.existsSync(path.join(root, "js/article-toc.js")));
+    const pages = fs.readdirSync(root).filter((f) => f.endsWith(".html"))
+      .concat(fs.readdirSync(path.join(root, "articles")).filter((f) => f.endsWith(".html")).map((f) => `articles/${f}`));
+    for (const page of pages) assert.ok(!/href=["']javascript:/i.test(read(page)), page);
+  });
+
+  await check("email 2FA codes are shown plainly, with no copy link", () => {
     const emailFn = read("supabase/functions/email-mfa/index.ts");
-    const copyPage = read("copy-2fa.html");
     const authHtml = read("auth.html");
-    assert.ok(emailFn.includes("copy-2fa?c="));
-    assert.ok(emailFn.includes(">Copy code</a>"));
-    assert.ok(copyPage.includes("URLSearchParams"));
+    assert.ok(!fs.existsSync(path.join(root, "copy-2fa.html")));
+    assert.ok(!emailFn.includes("copy-2fa"));
+    assert.ok(!emailFn.includes("<a "));
+    assert.ok(!/#0f172a|#94a3b8|#38bdf8/i.test(emailFn));
+    assert.ok(emailFn.includes("subject: `${code} is your Maxcren verification code`"));
+    assert.ok(emailFn.includes("text: `${code} is your Maxcren verification code."));
+    assert.ok(emailFn.includes("user-select:all"));
     assert.ok(!read("account-settings.html").includes("copy-email-mfa-code-btn"));
     assert.ok(read("js/account-settings.js").includes("Remove this passkey?"));
-    assert.ok(emailFn.includes("@maxcren.com #"));
-    assert.ok(copyPage.includes("navigator.clipboard.writeText"));
-    assert.ok(copyPage.includes("execCommand"));
     assert.ok(!authHtml.includes("copy-mfa-email-code-btn"));
   });
 
