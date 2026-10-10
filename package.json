@@ -3,11 +3,13 @@
   "private": true,
   "description": "Maxcren Music Services — Cloudflare Pages static site + Pages Functions",
   "scripts": {
-    "build": "node scripts/audit-public-seo.js && node scripts/build-articles.js",
+    "build": "node scripts/audit-public-seo.js && node scripts/check-link-colors.js && node scripts/build-articles.js",
     "audit:seo": "node scripts/audit-public-seo.js",
     "dev": "node server.js",
     "pages:dev": "npx wrangler pages dev . --compatibility-date=2026-05-16",
     "check:utf8": "node scripts/check-utf8.js && node scripts/article-encoding.js --check",
+    "check:link-colors": "node scripts/check-link-colors.js",
+    "check:contrast": "node scripts/check-contrast.js",
     "fix:article-encoding": "node scripts/article-encoding.js --fix",
     "i18n:coverage": "node scripts/check-i18n-coverage.js",
     "i18n:fill-packs": "node scripts/fill-i18n-packs.js",
@@ -15,8 +17,10 @@
     "security:test": "node scripts/test-security.js"
   },
   "devDependencies": {
+    "axe-core": "^4.14.0",
     "gray-matter": "^4.0.3",
     "marked": "^14.0.0",
+    "playwright-core": "^1.64.0",
     "wrangler": "^4.0.0"
   }
 }

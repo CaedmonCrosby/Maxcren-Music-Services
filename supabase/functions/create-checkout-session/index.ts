@@ -36,9 +36,14 @@ const MIXING_PLAN_PRICES: Record<string, number> = {
 };
 
 const COPYRIGHT_PLAN_PRICES: Record<string, number> = {
-  Basic: 9900,
+  Basic: 7900,
   Standard: 14900,
   Premium: 19900,
+};
+
+// Drafts saved before Basic moved to $79 stored 9900; treat that as a list price so they reprice to 7900.
+const LEGACY_COPYRIGHT_PLAN_PRICES: Record<string, number[]> = {
+  Basic: [9900],
 };
 
 const BUNDLE_ELIGIBLE_PLAN = "Standard";
@@ -603,7 +608,7 @@ async function resolveSessionData(
         discountedAmountCents - storedReferralCreditAppliedCents,
         MIN_STRIPE_PAYMENT_AMOUNT_CENTS,
       ),
-      [listAmountCents, baseAmountCents, discountedAmountCents],
+      [listAmountCents, baseAmountCents, discountedAmountCents, ...(LEGACY_COPYRIGHT_PLAN_PRICES[planCode] || [])],
     );
 
     return {

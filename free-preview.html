@@ -8,6 +8,7 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/footer-fonts.css">
+  <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
     :root { --bg:#0f0f0f; --text:#e0e0e0; --muted:#a0a0a0; --accent-red:#ff2d55; --accent-green:#00ff9d; --border:#262626; }
     *{box-sizing:border-box;margin:0;padding:0}
@@ -25,7 +26,7 @@
     .cta-box label{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.84rem;color:var(--muted);line-height:1.45;margin:0.75rem 0 1rem;cursor:pointer;}
     .cta-box input[type=checkbox]{margin-top:0.2rem;accent-color:var(--accent-red);}
     .btn-row{display:flex;flex-wrap:wrap;gap:0.6rem;}
-    .btn{display:inline-block;padding:0.7rem 1.25rem;background:var(--accent-red);color:#fff;text-decoration:none;border:none;border-radius:999px;font-weight:600;font-size:0.92rem;cursor:pointer;transition:opacity 0.2s;font-family:inherit;}
+    .btn{display:inline-block;padding:0.7rem 1.25rem;background:var(--button-red);color:#fff;text-decoration:none;border:none;border-radius:999px;font-weight:600;font-size:0.92rem;cursor:pointer;transition:opacity 0.2s;font-family:inherit;}
     .btn:hover{opacity:0.88;}
     .btn:disabled{opacity:0.45;cursor:not-allowed;}
     .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#e0e0e0;}
@@ -99,7 +100,7 @@
     const preferredPlan = params.get("plan") === "mix" ? "Mix and Master" : "Master Only";
 
     if (!token) {
-      card.innerHTML = logo + `<div class="status-pending"><h1>No sample found</h1><p>The link you followed is invalid or has expired. Please contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a> if you think this is an error.</p></div>`;
+      card.innerHTML = logo + `<div class="status-pending"><h1>No sample found</h1><p>The link you followed is invalid or has expired. Please contact <a href="mailto:hello@maxcren.com">hello@maxcren.com</a> if you think this is an error.</p></div>`;
       return;
     }
 
@@ -119,7 +120,7 @@
       const { data, error } = rpcResult || {};
       const rows = Array.isArray(data) ? data : (data ? [data] : []);
       if (error || !rows.length) {
-        card.innerHTML = logo + `<div class="status-pending"><h1>Sample not found</h1><p>Your link may have expired or the sample hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
+        card.innerHTML = logo + `<div class="status-pending"><h1>Sample not found</h1><p>Your link may have expired or the sample hasn't been set up yet. Check your email for updates, or contact <a href="mailto:hello@maxcren.com">hello@maxcren.com</a>.</p></div>`;
         return;
       }
 
@@ -137,7 +138,7 @@
         card.innerHTML = logo + `<div class="status-pending">
           <h1>${pendingTitle}</h1>
           <p>Your track is in the queue. You'll get an email when your free 30-second sample is ready, usually within 1–2 business days.</p>
-          <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Questions? <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a></p>
+          <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Questions? <a href="mailto:hello@maxcren.com">hello@maxcren.com</a></p>
         </div>`;
         return;
       }
@@ -218,7 +219,7 @@
             <button type="button" class="btn" id="preview-switch-btn">Switch account →</button>
           </p>
           <p style="margin:0.85rem 0 0;font-size:0.82rem;color:var(--muted);">
-            Or use the <a href="${authNextUrl()}" style="color:#00ff9d;">full sign-in page</a>
+            Or use the <a href="${authNextUrl()}">full sign-in page</a>
           </p>
         </div>`;
         wireAuthButtons();
@@ -247,7 +248,7 @@
       } catch (_) {}
 
       if (!previewUrl) {
-        card.innerHTML = logo + `<div class="status-pending"><h1>${readyTitle}</h1><p class="error-msg">We marked this sample ready, but the audio file could not be loaded. Email <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p></div>`;
+        card.innerHTML = logo + `<div class="status-pending"><h1>${readyTitle}</h1><p class="error-msg">We marked this sample ready, but the audio file could not be loaded. Email <a href="mailto:hello@maxcren.com">hello@maxcren.com</a>.</p></div>`;
         return;
       }
 
@@ -283,7 +284,7 @@
           <div class="btn-row">
             <button type="button" class="btn" id="preview-signin-btn">Sign in to buy →</button>
           </div>
-          <p style="margin:0.75rem 0 0;font-size:0.82rem;color:var(--muted);">Prefer the full page? <a href="${authNextUrl()}" style="color:#00ff9d;">Open sign-in</a></p>
+          <p style="margin:0.75rem 0 0;font-size:0.82rem;color:var(--muted);">Prefer the full page? <a href="${authNextUrl()}">Open sign-in</a></p>
         </div>`
         : `<div class="cta-box">
           <p style="font-weight:700;color:#fff;margin-bottom:0.4rem;">Want the full master?</p>
@@ -292,7 +293,7 @@
           <div class="btn-row">
             <button type="button" class="btn" id="buy-master" data-plan="Master Only">Book Master Only — $49</button>
           </div>
-          <p class="preview-note" style="margin:0.75rem 0 0;">Need mixing first? <a href="/mixing-mastering#submission-form" style="color:#00ff9d;">Start a Mix + Master request</a> (best if this was stems or an unfinished mix).</p>
+          <p class="preview-note" style="margin:0.75rem 0 0;">Need mixing first? <a href="/mixing-mastering#submission-form">Start a Mix + Master request</a> (best if this was stems or an unfinished mix).</p>
           <p id="checkout-status" class="preview-note" style="margin:0.85rem 0 0;"></p>
         </div>`;
 
@@ -487,8 +488,8 @@
       card.innerHTML = logo + `<div class="status-pending"><h1>Could not load preview</h1>
         <p class="error-msg">${escapeHtml(msg)}</p>
         <p style="margin-top:1rem;color:var(--muted);">Try refreshing. If this keeps happening, email
-        <a href="mailto:hello@maxcren.com" style="color:var(--accent-red);">hello@maxcren.com</a>.</p>
-        <p style="margin-top:1rem;"><a class="btn" href="javascript:location.reload()">Refresh</a>
+        <a href="mailto:hello@maxcren.com">hello@maxcren.com</a>.</p>
+        <p style="margin-top:1rem;"><a class="btn" href="">Refresh</a>
         <a class="btn btn-secondary" href="/" style="margin-left:0.5rem;">Home</a></p></div>`;
     }
   })();

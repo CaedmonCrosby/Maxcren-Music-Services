@@ -285,6 +285,16 @@ async function main() {
     assert.ok(mm.includes('id="submission-form"'));
   });
 
+  await check("article TOC script is external and no page uses javascript: URLs", () => {
+    const tpl = read("scripts/build-articles.js");
+    assert.ok(tpl.includes('src="/js/article-toc.js'));
+    assert.ok(!/<script>\s*\(function\(\) \{\s*const headings/.test(tpl));
+    assert.ok(fs.existsSync(path.join(root, "js/article-toc.js")));
+    const pages = fs.readdirSync(root).filter((f) => f.endsWith(".html"))
+      .concat(fs.readdirSync(path.join(root, "articles")).filter((f) => f.endsWith(".html")).map((f) => `articles/${f}`));
+    for (const page of pages) assert.ok(!/href=["']javascript:/i.test(read(page)), page);
+  });
+
   await check("email 2FA codes are shown plainly, with no copy link", () => {
     const emailFn = read("supabase/functions/email-mfa/index.ts");
     const authHtml = read("auth.html");
