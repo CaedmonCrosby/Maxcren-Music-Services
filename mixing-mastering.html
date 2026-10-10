@@ -132,6 +132,7 @@
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
     html { scroll-behavior: smooth; }
     :root {
@@ -223,7 +224,7 @@
       transition: width 0.4s ease;
     }
     .nav-links a:hover::after { width: 100%; }
-    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-btn { background:none; border:none; color:var(--link); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
     .more-dropdown { position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
@@ -343,7 +344,7 @@
       transition: var(--transition);
     }
     .cta-primary {
-      background: var(--accent-red);
+      background: var(--button-red);
       color: white;
     }
     .cta-secondary {
@@ -543,7 +544,7 @@
     }
 
     .path-link:hover {
-      color: var(--accent-green);
+      color: var(--link);
     }
 
     .comparison-panel {
@@ -710,7 +711,7 @@
       text-decoration: none;
       font-weight: 600;
       color: white;
-      background: var(--accent-red);
+      background: var(--button-red);
     }
     .package-card .plan-select {
       width: 100%;
@@ -718,7 +719,7 @@
       padding: 0.75rem 1.5rem;
       border: none;
       border-radius: 999px;
-      background: var(--accent-red);
+      background: var(--button-red);
       color: white;
       font-weight: 600;
       cursor: pointer;
@@ -743,8 +744,6 @@
     .bundle-banner span { color: var(--text-soft); }
     .bundle-banner a {
       text-decoration: none;
-      color: #0f0f0f;
-      background: var(--accent-green);
       padding: 0.9rem 1.2rem;
       border-radius: 999px;
       font-weight: 800;
@@ -819,7 +818,7 @@
     .bundle-toggle input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .bundle-toggle div { margin:0; font-weight:600; color:white; }
     .bundle-toggle small { display:block; color:var(--text-soft); margin-top:0.2rem; }
-    .form-submit { width:100%; padding:0.75rem 1.5rem; background:var(--accent-red); color: #fff; border:none; border-radius:999px; font-weight:600; font-size:1rem; cursor:pointer; transition:var(--transition); }
+    .form-submit { width:100%; padding:0.75rem 1.5rem; background:var(--button-red); color: #fff; border:none; border-radius:999px; font-weight:600; font-size:1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); }
 
     .intake-shell {
@@ -1329,7 +1328,7 @@
       transition: var(--transition);
     }
     .support-help-link.primary {
-      background: var(--accent-red);
+      background: var(--button-red);
       color: #fff;
     }
     .support-help-link.secondary {
@@ -1415,12 +1414,10 @@
       line-height: 1.55;
     }
     .step-hint a {
-      color: var(--accent-green);
-      text-decoration: none;
-      font-weight: 700;
-    }
-    .step-hint a:hover {
+      color: var(--link);
       text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 700;
     }
     .step-action-btn {
       border: 1px solid rgba(255,255,255,0.12);
@@ -1434,7 +1431,7 @@
     }
     .step-action-btn.primary {
       border: none;
-      background: var(--accent-red);
+      background: var(--button-red);
       color: #fff;
     }
     .step-action-btn:hover {
@@ -1465,7 +1462,7 @@
     .feedback-modal-content { background: #161616; padding: 2rem; border-radius: 16px; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
     .feedback-modal-content h3 { font-size: 1.8rem; margin-bottom: 1rem; color: white; text-align: center; }
     .feedback-modal-content textarea { width: 100%; padding: 1rem; border-radius: 8px; background: #1a1a1a; color: var(--text); border: none; min-height: 150px; margin-bottom: 1rem; }
-    .feedback-modal-content button { width: 100%; padding: 1rem; background: var(--accent-red); color: white; border: none; border-radius: 999px; font-weight: 600; cursor: pointer; }
+    .feedback-modal-content button { width: 100%; padding: 1rem; background: var(--button-red); color: white; border: none; border-radius: 999px; font-weight: 600; cursor: pointer; }
 
     .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
     button.footer-link { background: none; border: 0; cursor: pointer; font: inherit; text-align: left; width: 100%; }
@@ -1625,7 +1622,7 @@
     .package-card .plan-select,
     .form-submit,
     .bundle-banner a {
-      background: var(--accent-red);
+      background: var(--button-red);
       color: white;
     }
 
@@ -2367,7 +2364,7 @@
             <span>Maxcren may use a short before/after clip of this track as a demo.</span>
           </label>
         </div>
-        <button type="submit" id="mm-submit" style="width:100%;padding:0.75rem 1.5rem;background:#ff2d55;color:#fff;border:none;border-radius:999px;font-family:inherit;font-weight:600;font-size:1rem;cursor:pointer;">Get my free 30-second sample</button>
+        <button type="submit" id="mm-submit" style="width:100%;padding:0.75rem 1.5rem;background:var(--button-red);color:#fff;border:none;border-radius:999px;font-family:inherit;font-weight:600;font-size:1rem;cursor:pointer;">Get my free 30-second sample</button>
         <div id="mm-progress" data-preview-progress hidden style="display:none;margin-top:1.1rem;align-items:center;gap:0.9rem;">
           <div id="mm-progress-ring" data-preview-ring aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:conic-gradient(#00ff9d 0deg,rgba(255,255,255,0.08) 0deg);display:grid;place-items:center;flex:0 0 52px;">
             <span style="width:40px;height:40px;border-radius:50%;background:#161616;display:grid;place-items:center;font-size:0.72rem;font-weight:700;color:var(--text);" id="mm-progress-pct" data-preview-pct>0%</span>
@@ -2383,7 +2380,7 @@
     </div>
   </section>
 
-  <script data-cfasync="false" src="js/free-preview-form.js"></script>
+  <script data-cfasync="false" src="js/free-preview-form.js?v=20261010c"></script>
 
 
   <section class="registration-form" id="submission-form">
@@ -2692,7 +2689,7 @@
               type="submit"
               id="footer-newsletter-submit"
               data-key="footer.subscribe"
-              style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
+              style="padding:10px clamp(12px,2vw,16px); background:var(--button-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
             >
               Subscribe
             </button>
@@ -2744,7 +2741,7 @@
 <script data-cfasync="false" src="js/page-interactions.js"></script>
 <script data-cfasync="false" src="js/page-translations/mixing-mastering.js"></script>
   <script data-cfasync="false" src="js/public-language.js"></script>
-  <script data-cfasync="false" src="js/site-chrome.js?v=20261010b"></script>
+  <script data-cfasync="false" src="js/site-chrome.js?v=20261010c"></script>
   <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
 <script data-cfasync="false" src="js/file-validator.js?v=20261009a"></script>
 <script data-cfasync="false" src="env.js"></script>

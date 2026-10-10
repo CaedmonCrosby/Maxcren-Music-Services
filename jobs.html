@@ -199,6 +199,7 @@
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
     :root {
       --bg: #0f0f0f;
@@ -407,7 +408,7 @@
     .more-btn {
       background: none;
       border: none;
-      color: var(--accent-green);
+      color: var(--link);
       font-weight: 500;
       cursor: pointer;
       padding: 0.5rem 1rem;
@@ -611,15 +612,16 @@
     }
 
     .main-content a,
-    .apply-panel a,
-    .role-card a {
-      color: var(--accent-green);
-      text-decoration: none;
+    .apply-panel a {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    .main-content a:hover,
-    .apply-panel a:hover,
-    .role-card a:hover { text-decoration: underline; }
+    .role-card a {
+      color: var(--link);
+      text-decoration: none;
+    }
 
     .job-details-btn {
       margin-top: 0.85rem;
@@ -690,7 +692,7 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-left: none;
       border-radius: 0 8px 8px 0;
-      background: var(--accent-red);
+      background: var(--button-red);
       color: white;
       cursor: pointer;
       transition: var(--transition);
@@ -773,7 +775,7 @@
     .feedback-modal-content button {
       width: 100%;
       padding: 1rem;
-      background: var(--accent-red);
+      background: var(--button-red);
       color: white;
       border: none;
       border-radius: 999px;
@@ -1076,7 +1078,7 @@
               type="submit"
               id="footer-newsletter-submit"
               data-key="footer.subscribe"
-              style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
+              style="padding:10px clamp(12px,2vw,16px); background:var(--button-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
             >
               Subscribe
             </button>
@@ -1126,7 +1128,7 @@
 
 <script data-cfasync="false" src="js/page-interactions.js"></script>
   <script data-cfasync="false" src="js/public-language.js"></script>
-  <script data-cfasync="false" src="js/site-chrome.js?v=20261010b"></script>
+  <script data-cfasync="false" src="js/site-chrome.js?v=20261010c"></script>
   <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
   <script data-cfasync="false" src="env.js"></script>
   <script data-cfasync="false" src="js/supabase-env.js"></script>

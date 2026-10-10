@@ -180,7 +180,7 @@
             '<strong style="color:#fff;display:block;margin-bottom:0.35rem;">Want the full master next?</strong>' +
             '<span style="color:#a0a0a0;font-size:0.88rem;line-height:1.5;">Book Master Only ($49/song) or Mix + Master ($99/song) when you’re ready. Or subscribe for new articles and service updates.</span>' +
             '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.75rem;">' +
-            '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:#ff2d55;color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Subscribe</a>' +
+            '<a href="#footer-newsletter-form" style="padding:0.55rem 1rem;border-radius:999px;background:var(--button-red);color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Subscribe</a>' +
             '<a href="' +
             escapeHtml(bookingHref) +
             '" style="padding:0.55rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,0.2);color:#fff;font-weight:600;text-decoration:none;font-size:0.85rem;">Book full service</a>' +

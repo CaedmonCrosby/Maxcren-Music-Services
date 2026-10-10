@@ -27,3 +27,10 @@ If a clever line and a clear line both work, **ship the clear one**.
 - Supabase (auth, DB, storage, Edge Functions)
 - Prefer small, local, reversible changes; commit and push to `main` when the user expects it
 - Do not invent metrics, fake social proof, or unlimited free revisions
+
+## Link and text contrast
+
+- All text meets WCAG AA: 4.5:1, or 3:1 for large text (24px, or 18.66px bold). Hold every link to 4.5:1 in every state (default, hover, focus, visited).
+- Links use `var(--link)` (#ffffff) from `link-colors.css`, which every page loads. Underline links that sit inside text.
+- Red buttons with white text use `var(--button-red)` (#d91e48, 4.96:1). White on #ff2d55 is 3.6:1, so keep #ff2d55 for accents, not button fills.
+- `npm run build` runs `check:link-colors` and fails on any other link color. `npm run check:contrast` renders every page and fails on any contrast problem; it runs on every pull request.
