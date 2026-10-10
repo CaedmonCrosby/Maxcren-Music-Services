@@ -21,7 +21,7 @@
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/footer-fonts.css?v=20261010e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/link-colors.css?v=1">
+  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
   <style>
     :root {
       --bg: #0f0f0f;
@@ -118,14 +118,14 @@
     .dropdown-divider { border:none; border-top:1px solid #262626; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
     .logout:hover { color:#ff6b6b !important; }
-    .more-btn { background:none; border:none; color:var(--link); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
+    .more-btn { background:none; border:none; color:var(--accent-green); font-weight:500; cursor:pointer; padding:0.5rem 1rem; display:none; }
     .more-dropdown { position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:160px; z-index:1000; display:none; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
     .support-legal-email,
     .support-legal-email:link,
     .support-legal-email:visited {
-      color: var(--link);
+      color: var(--accent-green);
       text-decoration: underline;
       text-decoration-color: currentColor;
       text-underline-offset: 0.18em;
@@ -142,7 +142,7 @@
     }
     .content a:not(.footer-link),
     .content a:not(.footer-link):visited {
-      color: var(--link);
+      color: var(--accent-green);
     }
     .content a:not(.footer-link):hover,
     .content a:not(.footer-link):focus-visible {
@@ -174,7 +174,7 @@
     .toc h2 { font-size: 1.15rem; margin-bottom: 0.7rem; }
     .toc ol { padding-left: 1.2rem; }
     .toc li { margin-bottom: 0.3rem; }
-    .toc a { color: var(--link); text-decoration: none; }
+    .toc a { color: var(--accent-green); text-decoration: none; }
     .toc a:hover { text-decoration: underline; }
 
     .section {
@@ -503,7 +503,7 @@
               type="submit"
               id="footer-newsletter-submit"
               data-key="footer.subscribe"
-              style="padding:10px clamp(12px,2vw,16px); background:var(--button-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
+              style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; transition:var(--transition); white-space:nowrap;"
             >
               Subscribe
             </button>
@@ -554,7 +554,7 @@
 <script data-cfasync="false" src="js/page-interactions.js"></script>
   <script data-cfasync="false" src="js/page-translations/terms-of-service.js"></script>
 <script data-cfasync="false" src="js/public-language.js"></script>
-  <script data-cfasync="false" src="js/site-chrome.js?v=20261010e"></script>
+  <script data-cfasync="false" src="js/site-chrome.js?v=20261010h"></script>
   <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>

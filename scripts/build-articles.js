@@ -208,7 +208,7 @@ const ARTICLE_CSS = `
     .dropdown-divider{border:none;border-top:1px solid #262626;margin:8px 0}
     .logout{color:#ff6b6b !important}
     .logout:hover{color:#ff6b6b !important}
-    .more-btn{background:none;border:none;color:var(--link);font-weight:600;font-size:1rem;cursor:pointer;padding:0.5rem 0.9rem;border-radius:8px;display:none;align-items:center;gap:0.35rem}
+    .more-btn{background:none;border:none;color:var(--accent-green);font-weight:600;font-size:1rem;cursor:pointer;padding:0.5rem 0.9rem;border-radius:8px;display:none;align-items:center;gap:0.35rem}
     .more-btn:hover{background:rgba(255,255,255,0.05)}
     .more-btn[aria-expanded="true"]{background:rgba(255,255,255,0.07)}
     .more-dropdown{position:absolute;top:100%;right:0;background:#161616;border:1px solid #262626;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.5);padding:12px;min-width:180px;z-index:1000;display:none}
@@ -222,7 +222,7 @@ const ARTICLE_CSS = `
     .article-byline span{display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap}
     .byline-divider{color:rgba(160,160,160,0.45);user-select:none}
     .back-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;color:var(--text-soft);text-decoration:none;margin-bottom:1.5rem;transition:color 0.2s}
-    .back-link:hover{color:var(--link)}
+    .back-link:hover{color:var(--accent-green)}
     .article-outer{max-width:1200px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:240px minmax(0,900px);gap:clamp(2.5rem,5vw,4rem);justify-content:center;align-items:start}
     .article-prose{min-width:0}
     .article-prose h2{font-size:clamp(1.4rem,3vw,1.75rem);font-weight:700;color:#fff;letter-spacing:-0.5px;margin:2.75rem 0 1rem;line-height:1.25}
@@ -231,8 +231,8 @@ const ARTICLE_CSS = `
     .article-prose p{font-size:clamp(1rem,2vw,1.05rem);line-height:1.8;color:#e0e0e0;margin-bottom:1.35rem}
     .article-prose p:last-child{margin-bottom:0}
     .article-prose strong{color:#fff;font-weight:600}
-    .article-prose a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
-    .article-prose a:hover{color:var(--link)}
+    .article-prose a{color:var(--accent-green);text-decoration:underline;text-underline-offset:3px}
+    .article-prose a:hover{color:var(--accent-green-dark)}
     .article-prose ul,.article-prose ol{margin:0.5rem 0 1.35rem 1.5rem;display:flex;flex-direction:column;gap:0.5rem}
     .article-prose li{font-size:clamp(1rem,2vw,1.05rem);line-height:1.75;color:#e0e0e0}
     .article-prose code{font-family:'Courier New',Courier,monospace;background:#1a1a1a;border:1px solid #262626;border-radius:8px;padding:0.15em 0.45em;font-size:0.9em;color:var(--accent-green)}
@@ -260,7 +260,7 @@ const ARTICLE_CSS = `
     .article-cta{margin-top:3.5rem;background:rgba(20,20,20,0.8);border:1px solid #262626;border-left:3px solid var(--accent-green);border-radius:16px;padding:2rem 2rem 2rem 1.75rem}
     .article-cta h3{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:0.6rem}
     .article-cta p{font-size:0.95rem;color:var(--text-soft);line-height:1.65;margin-bottom:1.25rem}
-    .btn-cta{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.95rem;font-weight:600;padding:0.75rem 1.5rem;background:var(--button-red);color:white;border-radius:999px;text-decoration:none;transition:var(--transition)}
+    .btn-cta{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.95rem;font-weight:600;padding:0.75rem 1.5rem;background:var(--accent-red);color:white;border-radius:999px;text-decoration:none;transition:var(--transition)}
     .btn-cta:hover{background:var(--accent-red-dark);transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,45,85,0.3)}
     .support-footer-layout{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start}
     .support-footer-brand{flex:1 1 300px;max-width:340px;min-width:0}
@@ -381,9 +381,9 @@ ${faqJsonLd}  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="fo
   <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
   <link rel="stylesheet" href="/email-signup.css">
   <link rel="stylesheet" href="/article-tables.css">
-  <link rel="stylesheet" href="/article-toc.css?v=20261010a">
+  <link rel="stylesheet" href="/article-toc.css?v=20261010h">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/link-colors.css?v=1">
+  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
   <style>${ARTICLE_CSS}
   </style>
 </head>
@@ -468,7 +468,7 @@ ${proseHtml}
           <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get new articles and Maxcren service updates by email. Unsubscribe anytime.</p>
           <form id="footer-newsletter-form" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
             <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
-            <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--button-red);color:white;border:none;border-radius:999px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
+            <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:999px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
           </form>
           <div id="footer-newsletter-message" class="newsletter-message" style="display:none;margin-top:10px;font-size:0.85rem;"></div>
         </div>

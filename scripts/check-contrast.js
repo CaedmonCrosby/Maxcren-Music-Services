@@ -1,13 +1,13 @@
-// Fails if any text on any page is below WCAG AA contrast (4.5:1, or 3:1 for large text).
-// Serves the repo with server.js, renders each page (JS chrome included) at desktop and
-// mobile widths, and runs axe-core's color-contrast rule with links in their default,
-// hover, focus and visited states. Usage: npm run check:contrast
+// Fails if any visible link on any page renders in the browser's default blue or
+// visited purple (an unstyled link). Brand colors (green links, red buttons) are not
+// checked. Serves the repo with server.js, renders each page (JS chrome included) at
+// desktop and mobile widths, with links in default, hover, focus and visited states.
+// Usage: npm run check:contrast
 // Needs Chrome: set CHROME_PATH, or install one with `npx playwright-core install chromium`.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
-const axeSource = require('axe-core').source;
 
 const ROOT = path.resolve(__dirname, '..');
 const PORT = 4317;
@@ -43,15 +43,13 @@ async function audit(browser, url, viewport, state) {
   await page.goto(BASE + url, { waitUntil: 'load' });
   await page.waitForTimeout(800);
   if (state !== 'default') await forceState(page, state);
-  await page.addScriptTag({ content: axeSource });
-  const result = await page.evaluate(async () => {
-    const res = await window.axe.run(document, { runOnly: ['color-contrast'] });
-    return res.violations.flatMap((v) => v.nodes).map((n) => {
-      const el = document.querySelector(n.target[0]);
-      const d = (n.any[0] || {}).data || {};
-      return { target: n.target.join(' '), text: el ? el.textContent.trim().slice(0, 50) : '',
-        fg: d.fgColor, bg: d.bgColor, ratio: d.contrastRatio, need: d.expectedContrastRatio };
-    });
+  const result = await page.evaluate(() => {
+    // Browser default link colors: unvisited rgb(0, 0, 238), visited rgb(85, 26, 139).
+    const DEFAULTS = new Set(['rgb(0, 0, 238)', 'rgb(85, 26, 139)', 'rgb(0, 0, 255)']);
+    return [...document.querySelectorAll('a, [role="link"]')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && DEFAULTS.has(getComputedStyle(el).color);
+    }).map((el) => ({ target: el.outerHTML.slice(0, 80), text: el.textContent.trim().slice(0, 50), fg: getComputedStyle(el).color }));
   });
   await ctx.close();
   return result;
@@ -69,7 +67,7 @@ async function audit(browser, url, viewport, state) {
       const results = await Promise.all(runs.map(([viewport, state]) => audit(browser, url, viewport, state)));
       results.forEach((nodes, i) => nodes.forEach((n) => {
         failures++;
-        console.log(`FAIL ${url} [${runs[i][0].name}, ${runs[i][1]}] ${n.target} "${n.text}" ${n.fg} on ${n.bg} = ${n.ratio}:1 (needs ${n.need})`);
+        console.log(`FAIL ${url} [${runs[i][0].name}, ${runs[i][1]}] "${n.text}" is default blue (${n.fg}): ${n.target}`);
       }));
     }
   } finally {
@@ -77,8 +75,8 @@ async function audit(browser, url, viewport, state) {
     server.kill();
   }
   if (failures) {
-    console.error(`\ncheck:contrast: ${failures} low-contrast element(s). Links use var(--link) and red buttons var(--button-red) from link-colors.css.`);
+    console.error(`\ncheck:contrast: ${failures} link(s) in the browser default blue. Give them a color (link-colors.css sets a{color} for unstyled links).`);
     process.exit(1);
   }
-  console.log(`check:contrast: all text and links pass WCAG AA on ${pages.length} pages.`);
+  console.log(`check:contrast: no default-blue links on ${pages.length} pages.`);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -8,7 +8,7 @@
 .toc a:hover,.toc a.toc-active{color:white;border-left-color:var(--accent-red)}
 .toc-cta{margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.07)}
 .toc-cta p{font-size:0.8rem;color:var(--text-soft);margin-bottom:0.5rem;line-height:1.4}
-.toc-cta a{font-size:0.82rem;color:var(--link);text-decoration:none;display:flex;align-items:center;gap:0.4rem;border-left:0;padding-left:0}
+.toc-cta a{font-size:0.82rem;color:var(--accent-green);text-decoration:none;display:flex;align-items:center;gap:0.4rem;border-left:0;padding-left:0}
 .toc-cta a:hover,.toc-cta a:focus-visible{text-decoration:underline;text-decoration-color:var(--accent-red)}
 
 /* Narrow screens: the article is one column, so the TOC sits above the text. */
