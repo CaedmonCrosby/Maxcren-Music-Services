@@ -2426,7 +2426,7 @@
         <div class="intake-panel">
           <h3>What to send</h3>
           <ul class="intake-aside-list">
-            <li>Submit a WAV file. 24-bit PCM or 32-bit float at 44.1 kHz or higher is preferred, but standard WAV files are accepted.</li>
+            <li>Send a WAV. 16-bit is fine. 24-bit is better if you still have the session.</li>
             <li>Whether the mix is final or still needs mix work.</li>
             <li>Reference songs if you have a loudness or vocal target.</li>
           </ul>
@@ -2527,7 +2527,7 @@
                 <label for="file-upload">Upload audio files *</label>
                 <input type="file" id="file-upload" name="file-upload" multiple required accept=".wav,audio/wav,audio/x-wav">
                 <ul id="file-upload-list" aria-label="Selected files" style="list-style:none;padding:0;margin:0;display:none;"></ul>
-                <small id="file-upload-guidance">Upload WAV files only. Standard WAV files are accepted; 24-bit PCM or 32-bit float at 44.1 kHz or higher is preferred. Quality issues are reviewed after upload.</small>
+                <small id="file-upload-guidance">WAV files. 16-bit is fine. 24-bit is better if you still have the session.</small>
                 <p id="file-stem-reminder" hidden style="margin:0.65rem 0 0;padding:0.7rem 0.85rem;border-radius:8px;border:1px solid rgba(0,255,157,0.22);background:rgba(0,255,157,0.07);color:#e0e0e0;font-size:0.88rem;line-height:1.5;"></p>
               </div>
             </div>
@@ -2536,7 +2536,7 @@
               <strong>Submission policy:</strong>
               <ul class="intake-aside-list" style="margin-top:0.85rem;">
                 <li><strong>Songs vs stems:</strong> song count is how many finished songs you are releasing. Stems (kick, vocal, bass, etc.) for one song are multiple files under 1 song — do not raise song count to match stem count.</li>
-                <li>Upload WAV files only. 24-bit PCM or 32-bit float at 44.1 kHz or higher is preferred, but standard WAV files are accepted and reviewed.</li>
+                <li>Upload a WAV. 16-bit is fine. 24-bit is better if you still have the session.</li>
                 <li>Name every file clearly by song, stem, and version (e.g. MySong_Vox.wav) so the review can stay organized from the first pass.</li>
                 <li>Leave at least 1 dB of headroom when possible, avoid clipping or heavy master-bus limiting, and expect true-peak/manual review on intake.</li>
                 <li>Reference tracks and detailed notes help us match the tone, width, impact, and vocal feel you want.</li>
@@ -2643,6 +2643,7 @@
               <strong>Storage &amp; files:</strong> project files and delivered masters are retained for <strong>24 months</strong> after delivery or final project closure (see Terms of Service §8) so we can support revisions and re-downloads. Maximum <strong>500 MB</strong> per file. Contact us for larger projects. Unpaid payment drafts may be removed after 48 hours.
             </div>
 
+            <p id="mix-quality-note" hidden style="margin:0 0 0.85rem;padding:0.85rem 1rem;border-radius:10px;border:1px solid rgba(249,191,75,0.45);background:rgba(249,191,75,0.12);color:#ffe29e;font-size:0.95rem;line-height:1.45;"></p>
             <button type="submit" class="form-submit">Continue to secure payment</button>
 
             <div class="step-actions">
@@ -2745,7 +2746,7 @@
   <script data-cfasync="false" src="js/public-language.js"></script>
   <script data-cfasync="false" src="js/site-chrome.js?v=20261007t"></script>
   <script data-cfasync="false" src="js/public-nav.js"></script>
-<script data-cfasync="false" src="js/file-validator.js"></script>
+<script data-cfasync="false" src="js/file-validator.js?v=20261009a"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>
 <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
@@ -2755,7 +2756,7 @@
 <script data-cfasync="false" src="js/i18n-core.js"></script>
 <script data-cfasync="false" src="js/translations.js"></script>
 <script data-cfasync="false" src="js/mobile-optimizations.js"></script>
-<script data-cfasync="false" type="module" src="js/mixing-mastering-page.js?v=20260928a"></script>
+<script data-cfasync="false" type="module" src="js/mixing-mastering-page.js?v=20261009a"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js?v=20260912a"></script>
 <script data-cfasync="false" type="module" src="js/footer-newsletter.js?v=20261009a"></script>
