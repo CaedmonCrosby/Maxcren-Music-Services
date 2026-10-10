@@ -26,7 +26,7 @@ const corsHeaders = {
 };
 
 const PLAN_PRICES: Record<string, number> = {
-  Basic: 9900,
+  Basic: 7900,
   Standard: 14900,
   Premium: 19900,
 };
