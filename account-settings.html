@@ -43,81 +43,6 @@
       --modal-backdrop: rgba(0, 0, 0, 0.72);
     }
 
-    :root[data-theme="graphite"] {
-      --bg-accent-1: rgba(255, 171, 89, 0.18);
-      --bg-accent-2: rgba(146, 162, 255, 0.14);
-      --panel: rgba(19, 18, 24, 0.92);
-      --panel-soft: rgba(30, 28, 37, 0.94);
-      --panel-elevated: rgba(41, 38, 50, 0.97);
-      --text: #f7f3ee;
-      --muted: #b8aca3;
-      --border: rgba(255, 211, 175, 0.14);
-      --accent: #ffb56b;
-      --accent-strong: #ff9f41;
-      --accent-soft: rgba(255, 181, 107, 0.14);
-      --danger: #ff8f8b;
-      --danger-soft: rgba(255, 143, 139, 0.12);
-      --success-bg: rgba(117, 231, 182, 0.12);
-      --success-text: #b5ffd7;
-      --success-border: rgba(117, 231, 182, 0.24);
-      --error-bg: rgba(255, 143, 139, 0.12);
-      --error-text: #ffd2cd;
-      --error-border: rgba(255, 162, 158, 0.28);
-      --topbar-bg: rgba(13, 11, 16, 0.84);
-      --stat-bg: rgba(255, 255, 255, 0.04);
-    }
-
-    :root[data-theme="aurora"] {
-      --bg-accent-1: rgba(46, 215, 196, 0.22);
-      --bg-accent-2: rgba(114, 111, 255, 0.16);
-      --panel: rgba(8, 23, 31, 0.9);
-      --panel-soft: rgba(15, 35, 46, 0.94);
-      --panel-elevated: rgba(24, 48, 61, 0.97);
-      --text: #ecfeff;
-      --muted: #96c3c9;
-      --border: rgba(104, 230, 211, 0.18);
-      --accent: #4decc6;
-      --accent-strong: #25d0ab;
-      --accent-soft: rgba(77, 236, 198, 0.14);
-      --danger: #ff8ca3;
-      --danger-soft: rgba(255, 140, 163, 0.12);
-      --topbar-bg: rgba(4, 17, 23, 0.82);
-      --stat-bg: rgba(255, 255, 255, 0.035);
-    }
-
-    :root[data-theme="light"] {
-      color-scheme: light;
-      --bg: #eef2f8;
-      --bg-deep: #e4ebf5;
-      --bg-accent-1: rgba(26, 92, 255, 0.12);
-      --bg-accent-2: rgba(67, 138, 255, 0.08);
-      --panel: rgba(255, 255, 255, 0.92);
-      --panel-soft: rgba(246, 249, 255, 0.96);
-      --panel-elevated: rgba(255, 255, 255, 0.98);
-      --text: #171c26;
-      --muted: #5b677a;
-      --border: rgba(41, 63, 102, 0.12);
-      --accent: #1a5cff;
-      --accent-strong: #164fdd;
-      --accent-soft: rgba(26, 92, 255, 0.1);
-      --danger: #cf2647;
-      --danger-soft: rgba(207, 38, 71, 0.1);
-      --success-bg: rgba(15, 177, 83, 0.1);
-      --success-text: #0c6f32;
-      --success-border: rgba(15, 177, 83, 0.2);
-      --error-bg: rgba(207, 38, 71, 0.08);
-      --error-text: #92223a;
-      --error-border: rgba(207, 38, 71, 0.18);
-      --shadow: 0 18px 36px rgba(19, 28, 43, 0.1);
-      --topbar-bg: rgba(255, 255, 255, 0.82);
-      --stat-bg: rgba(18, 24, 36, 0.03);
-      --modal-backdrop: rgba(12, 16, 24, 0.56);
-    }
-
-    :root[data-theme="custom"] {
-      color-scheme: dark;
-    }
-
     * {
       box-sizing: border-box;
     }
@@ -404,7 +329,7 @@
 
     .quick-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.8rem;
       margin-top: 0.95rem;
     }
@@ -438,87 +363,6 @@
       font-size: 0.86rem;
       color: var(--muted);
       line-height: 1.45;
-    }
-
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.85rem;
-      margin-bottom: 1rem;
-    }
-
-    .theme-option {
-      display: grid;
-      gap: 0.45rem;
-      align-content: start;
-      min-height: 138px;
-      padding: 0.92rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .theme-option:hover,
-    .theme-option:focus-visible,
-    .theme-option.active {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.22);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
-      outline: none;
-    }
-
-    .theme-option small {
-      color: var(--muted);
-      font-size: 0.84rem;
-      line-height: 1.4;
-    }
-
-    .theme-swatch {
-      display: block;
-      height: 54px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background-size: cover;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .theme-swatch[data-swatch="midnight"] {
-      background: linear-gradient(135deg, #0f0f0f, #161616 52%, #262626);
-    }
-
-    .theme-swatch[data-swatch="graphite"] {
-      background: linear-gradient(135deg, #151219, #2d2730 52%, #6b4a2a);
-    }
-
-    .theme-swatch[data-swatch="aurora"] {
-      background: linear-gradient(135deg, #091d28, #103846 48%, #195b57);
-    }
-
-    .theme-swatch[data-swatch="light"] {
-      background: linear-gradient(135deg, #e0e0e0, #dfe9f8 48%, #b9cdf2);
-    }
-
-    .theme-swatch[data-swatch="custom"] {
-      background: linear-gradient(135deg, #0f0f0f, #161616 50%, #00ff9d);
-    }
-
-    .appearance-tools {
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      align-items: end;
-    }
-
-    input[type="color"] {
-      inline-size: 100%;
-      min-height: 46px;
-      padding: 0.35rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-soft);
-      cursor: pointer;
     }
 
     .card-head {
@@ -944,6 +788,7 @@
       list-style: none;
       display: grid;
       gap: 0.4rem;
+      align-content: start;
       flex: 1;
     }
 
@@ -963,8 +808,13 @@
       font-size: 0.8rem;
     }
 
-    .plan-feature-list li:first-child { color: var(--text); font-weight: 600; }
-    .plan-feature-list li:first-child::before { content: ""; }
+    .plan-feature-list li.plan-feature-lead { padding-left: 0; color: var(--text); font-weight: 600; }
+    .plan-feature-list li.plan-feature-lead::before { content: none; }
+
+    .plan-feature-list--modal {
+      margin: 0.5rem 0 1rem;
+      flex: none;
+    }
 
     .plan-tier-label {
       font-size: 0.8rem;
@@ -1023,11 +873,15 @@
       }
 
       .quick-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 640px) {
+      .quick-grid {
+        grid-template-columns: 1fr;
+      }
+
       .page-head {
         flex-direction: column;
         align-items: flex-start;
@@ -1068,7 +922,7 @@
       }
     }
   </style>
-  <script data-cfasync="false" src="js/theme-loader.js"></script>
+  <script data-cfasync="false" src="js/theme-loader.js?v=20261010a"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1085,7 +939,6 @@
       <nav class="nav-list">
         <a href="#overview" class="nav-link active" data-key="settings.nav_overview">Account overview</a>
         <a href="#profile" class="nav-link" data-key="settings.nav_profile">Profile</a>
-        <a href="#appearance" class="nav-link" data-key="settings.nav_appearance">Appearance</a>
         <a href="#subscription" class="nav-link" data-key="settings.nav_subscription">Subscription</a>
         <a href="#billing" class="nav-link" data-key="settings.nav_billing">Payment method</a>
         <a href="#communications" class="nav-link" data-key="settings.nav_communications">Communications</a>
@@ -1101,7 +954,7 @@
       <article class="page-head">
         <div>
           <h1 data-key="settings.h1">My account settings</h1>
-          <p data-key="settings.h1_sub">Manage profile details, notes, appearance, billing, communication preferences, and account lifecycle actions from one place.</p>
+          <p data-key="settings.h1_sub">Manage profile details, notes, billing, communication preferences, and account lifecycle actions from one place.</p>
 
           <div class="quick-grid">
             <article class="quick-card">
@@ -1114,10 +967,10 @@
 
             <article class="quick-card">
               <div>
-                <h3 data-key="settings.qc_appearance_h3">Appearance studio</h3>
-                <p data-key="settings.qc_appearance_p">Switch presets or build a custom console theme.</p>
+                <h3 data-key="settings.qc_subscription_h3">Subscription</h3>
+                <p data-key="settings.qc_subscription_p">Compare Free, Pro, and Studio, or change your plan.</p>
               </div>
-              <button id="appearance-center-btn" type="button" class="button ghost" data-key="settings.qc_customize_btn">Customize</button>
+              <button id="subscription-center-btn" type="button" class="button ghost" data-key="settings.qc_view_plans_btn">View plans</button>
             </article>
 
             <article class="quick-card">
@@ -1231,78 +1084,6 @@
         </div>
       </section>
 
-      <section id="appearance" class="card" style="--delay: 60ms;">
-        <div class="card-head">
-          <div>
-            <h2 data-key="settings.appearance_h2">Appearance studio</h2>
-            <p data-key="settings.appearance_p">Dark mode is the default. Switch to a preset or build a custom theme. Changes stay inside your dashboard and settings area.</p>
-          </div>
-        </div>
-
-        <div class="theme-grid" aria-label="Theme presets">
-          <button type="button" class="theme-option active" data-theme-option="midnight">
-            <span class="theme-swatch" data-swatch="midnight" aria-hidden="true"></span>
-            <strong data-key="settings.theme_midnight">Midnight</strong>
-            <small data-key="settings.theme_midnight_desc">Default dark theme in the Maxcren colors.</small>
-          </button>
-
-          <button type="button" class="theme-option" data-theme-option="graphite">
-            <span class="theme-swatch" data-swatch="graphite" aria-hidden="true"></span>
-            <strong data-key="settings.theme_graphite">Graphite</strong>
-            <small data-key="settings.theme_graphite_desc">Warmer, cinematic contrast with amber accents.</small>
-          </button>
-
-          <button type="button" class="theme-option" data-theme-option="aurora">
-            <span class="theme-swatch" data-swatch="aurora" aria-hidden="true"></span>
-            <strong data-key="settings.theme_aurora">Aurora</strong>
-            <small data-key="settings.theme_aurora_desc">Teal-forward palette for a brighter studio feel.</small>
-          </button>
-
-          <button type="button" class="theme-option" data-theme-option="light">
-            <span class="theme-swatch" data-swatch="light" aria-hidden="true"></span>
-            <strong data-key="settings.theme_light">Studio light</strong>
-            <small data-key="settings.theme_light_desc">Clean light mode when you want less contrast.</small>
-          </button>
-
-          <button type="button" class="theme-option" data-theme-option="custom">
-            <span class="theme-swatch" data-swatch="custom" aria-hidden="true"></span>
-            <strong data-key="settings.theme_custom">Custom studio</strong>
-            <small data-key="settings.theme_custom_desc">Build your own accent, glow, and panel tint.</small>
-          </button>
-        </div>
-
-        <div class="form-grid appearance-tools">
-          <div class="field">
-            <label for="theme-status" data-key="settings.label_theme_status">Current theme</label>
-            <input type="text" id="theme-status" value="Midnight" readonly style="opacity: 0.8;">
-          </div>
-
-          <div class="field">
-            <label for="theme-accent" data-key="settings.label_theme_accent">Accent color</label>
-            <input type="color" id="theme-accent" value="#00ff9d">
-          </div>
-
-          <div class="field">
-            <label for="theme-glow" data-key="settings.label_theme_glow">Ambient glow</label>
-            <input type="color" id="theme-glow" value="#ff2d55">
-          </div>
-
-          <div class="field">
-            <label for="theme-panel" data-key="settings.label_theme_panel">Panel tint</label>
-            <input type="color" id="theme-panel" value="#161616">
-          </div>
-        </div>
-
-        <p class="supporting-text" data-key="settings.appearance_note">Preset changes apply immediately. Custom studio edits preview live and can be saved for future visits on this device.</p>
-
-        <div class="actions">
-          <button id="save-theme-btn" class="button primary" type="button" data-key="settings.save_appearance_btn">Save appearance</button>
-          <button id="reset-theme-btn" class="button ghost" type="button" data-key="settings.reset_theme_btn">Reset to Midnight</button>
-        </div>
-
-        <p id="appearance-feedback" class="feedback" role="status" style="display:none;"></p>
-      </section>
-
       <section id="subscription" class="card" style="--delay: 80ms;">
         <div class="card-head">
           <div>
@@ -1319,7 +1100,7 @@
               <span class="plan-tier-price">Free</span>
             </div>
             <ul class="plan-feature-list">
-              <li data-key="settings.free_li1">Your current plan</li>
+              <li class="plan-feature-lead" data-key="settings.free_li1">Your current plan</li>
               <li data-key="settings.free_li2">Submit service requests</li>
               <li data-key="settings.free_li3">1 revision per project</li>
               <li data-key="settings.free_li4">Email status updates</li>
@@ -1329,13 +1110,28 @@
             <span id="free-plan-status" class="plan-tier-label">Active now</span>
           </div>
 
+          <div class="plan-tier plan-tier--pro">
+            <div class="plan-tier-head">
+              <strong data-key="settings.plan_pro">Pro</strong>
+              <span class="plan-tier-price">$29/month</span>
+            </div>
+            <ul class="plan-feature-list">
+              <li class="plan-feature-lead" data-key="settings.pro_li1">Everything in the free plan, plus:</li>
+              <li data-key="settings.pro_li2">Priority processing queue</li>
+              <li data-key="settings.pro_li3">3 revision rounds per order</li>
+              <li data-key="settings.pro_li5">2–4 business days</li>
+            </ul>
+            <span id="pro-plan-status" class="plan-tier-label" style="display:none;">Available</span>
+            <button id="manage-subscription-btn" class="button primary" type="button" style="margin-top: auto;" data-key="settings.upgrade_btn">Get Pro — $29/month</button>
+          </div>
+
           <div class="plan-tier plan-tier--studio">
             <div class="plan-tier-head">
               <strong data-key="settings.plan_studio">Studio</strong>
               <span class="plan-tier-price">$49/month</span>
             </div>
             <ul class="plan-feature-list">
-              <li data-key="settings.studio_li1">Everything in the free plan, plus:</li>
+              <li class="plan-feature-lead" data-key="settings.studio_li1">Everything in the free plan, plus:</li>
               <li data-key="settings.studio_li2">2 Master Only credits/month</li>
               <li data-key="settings.studio_li3">Credits roll over up to 1 month</li>
               <li data-key="settings.studio_li4">Priority processing queue</li>
@@ -1346,22 +1142,6 @@
             <span id="studio-plan-status" class="plan-tier-label" style="display:none;">Available</span>
             <p style="font-size:0.78rem; color:var(--muted); margin:0.5rem 0 0.3rem; text-align:center;">2 masters a month, about $24.50 each instead of $49</p>
             <button id="upgrade-studio-btn" type="button" class="button ghost" style="margin-top:auto; text-align:center; display:block; width:100%; cursor:pointer;" data-key="settings.upgrade_studio_btn">Get Studio — $49/month</button>
-          </div>
-
-          <div class="plan-tier plan-tier--pro">
-            <div class="plan-tier-head">
-              <strong data-key="settings.plan_pro">Pro</strong>
-              <span class="plan-tier-price">$29/month</span>
-            </div>
-            <ul class="plan-feature-list">
-              <li data-key="settings.pro_li1">Everything in the free plan, plus:</li>
-              <li data-key="settings.pro_li2">Priority processing queue</li>
-              <li data-key="settings.pro_li3">3 revision rounds per order</li>
-              <li data-key="settings.pro_li5">2–4 business days</li>
-              <li data-key="settings.pro_li7">Monthly strategy consultation</li>
-            </ul>
-            <span id="pro-plan-status" class="plan-tier-label" style="display:none;">Available</span>
-            <button id="manage-subscription-btn" class="button primary" type="button" style="margin-top: auto;" data-key="settings.upgrade_btn">Get Pro — $29/month</button>
           </div>
         </div>
 
@@ -1378,9 +1158,6 @@
 
         <p id="subscription-feedback" class="feedback" role="status" style="display:none;"></p>
         <p id="subscription-benefits-note" class="supporting-text" style="display:none; margin-top:0.9rem;"></p>
-        <div class="actions" style="margin-top: 0.9rem;">
-          <button id="strategy-consultation-btn" class="button ghost" type="button" hidden data-key="settings.strategy_btn">Use monthly strategy consultation</button>
-        </div>
       </section>
 
       <section id="billing" class="card" style="--delay: 110ms;">
@@ -1817,13 +1594,12 @@
   <div id="subscription-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">
       <h2 data-key="settings.upgrade_modal_h2">Upgrade to Pro</h2>
-      <p data-key="settings.upgrade_modal_p1">Pro is $29/month. You get 3 revision rounds per order instead of 1, plus priority queue placement and a monthly strategy consultation.</p>
+      <p data-key="settings.upgrade_modal_p1">Pro is $29/month. You get 3 revision rounds per order instead of 1, plus priority queue placement.</p>
       <p data-key="settings.upgrade_modal_p2">Secure checkout opens through Stripe. After checkout, you can manage payment methods and cancellations from this same account page.</p>
-      <ul class="plan-feature-list" style="margin: 0.5rem 0 1rem; padding: 0;">
-        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><svg viewBox="0 0 448 512" width="12" height="12" fill="currentColor" style="position:absolute;left:0;top:0.3em;color:var(--accent);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>Priority processing queue</li>
-        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><svg viewBox="0 0 448 512" width="12" height="12" fill="currentColor" style="position:absolute;left:0;top:0.3em;color:var(--accent);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>3 revision rounds per order</li>
-        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.4rem;"><svg viewBox="0 0 448 512" width="12" height="12" fill="currentColor" style="position:absolute;left:0;top:0.3em;color:var(--accent);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>2–4 business days</li>
-        <li style="padding-left: 1.25rem; position: relative; font-size: 0.875rem; color: var(--muted);"><svg viewBox="0 0 448 512" width="12" height="12" fill="currentColor" style="position:absolute;left:0;top:0.3em;color:var(--accent);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>Monthly strategy consultation</li>
+      <ul class="plan-feature-list plan-feature-list--modal">
+        <li data-key="settings.modal_li1">Priority processing queue</li>
+        <li data-key="settings.modal_li2">3 revision rounds per order</li>
+        <li data-key="settings.modal_li3">2–4 business days</li>
       </ul>
       <div class="modal-actions">
         <button id="cancel-subscription-btn" class="button ghost" type="button" data-key="settings.cancel_subscription_btn">Maybe later</button>
@@ -1871,9 +1647,9 @@
   <script data-cfasync="false" src="js/supabase-env.js"></script>
   <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
-  <script data-cfasync="false" src="js/page-translations/account-settings.js"></script>
+  <script data-cfasync="false" src="js/page-translations/account-settings.js?v=20261010a"></script>
   <script data-cfasync="false" src="js/translations.js"></script>
-  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20261007s"></script>
+  <script data-cfasync="false" type="module" src="js/account-settings.js?v=20261010a"></script>
   <script data-cfasync="false" src="js/checkbox-escape.js"></script>
 </body>
 </html>

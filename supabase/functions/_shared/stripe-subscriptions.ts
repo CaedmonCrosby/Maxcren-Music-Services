@@ -82,9 +82,9 @@ const PRO_BENEFITS = {
   discount_percent: 10,
   priority_queue: true,
   dedicated_track_manager: true,
-  monthly_strategy_consultation: true,
+  monthly_strategy_consultation: false,
   guaranteed_turnaround_label: "2–4 business days",
-  revision_policy_label: "Unlimited revisions",
+  revision_policy_label: "3 revision rounds",
 };
 
 const SUBSCRIPTION_BENEFITS_BY_PLAN: Record<string, Record<string, unknown>> = {

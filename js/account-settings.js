@@ -53,7 +53,7 @@ const billingRefreshBtn = document.getElementById("billing-refresh-btn");
 const billingFeedback = document.getElementById("billing-feedback");
 const orderHistoryBtn = document.getElementById("order-history-btn");
 const referralCenterBtn = document.getElementById("referral-center-btn");
-const appearanceCenterBtn = document.getElementById("appearance-center-btn");
+const subscriptionCenterBtn = document.getElementById("subscription-center-btn");
 const historyLastEntry = document.getElementById("history-last-entry");
 const historyTotalRequests = document.getElementById("history-total-requests");
 const referralStatus = document.getElementById("referral-status");
@@ -80,7 +80,6 @@ const subscriptionFeedback = document.getElementById("subscription-feedback");
 const subscriptionBenefitsNote = document.getElementById("subscription-benefits-note");
 const subscriptionStatusField = document.getElementById("subscription-status-field");
 const subscriptionNextBillingField = document.getElementById("subscription-next-billing-field");
-const strategyConsultationBtn = document.getElementById("strategy-consultation-btn");
 const subscriptionModal = document.getElementById("subscription-modal");
 const cancelSubscriptionBtn = document.getElementById("cancel-subscription-btn");
 const startSubscriptionBtn = document.getElementById("start-subscription-btn");
@@ -133,12 +132,9 @@ const DEFAULT_SUBSCRIPTION_SNAPSHOT = {
   benefits: null,
 };
 
+// Maxcren has one look. Saved themes from older versions fall back to Midnight.
 const THEME_LABELS = {
   midnight: "Midnight",
-  graphite: "Graphite",
-  aurora: "Aurora",
-  light: "Studio Light",
-  custom: "Custom Studio",
 };
 
 const THEME_PRESETS = {
@@ -146,21 +142,6 @@ const THEME_PRESETS = {
     accent: "#00ff9d",
     glow: "#ff2d55",
     panel: "#161616",
-  },
-  graphite: {
-    accent: "#ffb56b",
-    glow: "#7b82ff",
-    panel: "#241f29",
-  },
-  aurora: {
-    accent: "#4decc6",
-    glow: "#726fff",
-    panel: "#102d39",
-  },
-  light: {
-    accent: "#1a5cff",
-    glow: "#8ac7ff",
-    panel: "#f6f9ff",
   },
   custom: {
     accent: "#00ff9d",
@@ -276,7 +257,6 @@ function getSubscriptionStatusLabel(snapshot = currentSubscriptionSnapshot) {
 
 function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
   const benefits = snapshot?.benefits || {};
-  const hasStrategyConsultation = Boolean(snapshot.active && (benefits.monthly_strategy_consultation || benefits.monthlyStrategyConsultation));
   const discountPercent = Number(benefits.discount_percent || benefits.discountPercent || 0);
 
   if (planBadge) {
@@ -351,10 +331,6 @@ function updateSubscriptionUi(snapshot = currentSubscriptionSnapshot) {
       subscriptionBenefitsNote.style.display = "none";
       subscriptionBenefitsNote.textContent = "";
     }
-  }
-
-  if (strategyConsultationBtn) {
-    strategyConsultationBtn.hidden = !hasStrategyConsultation;
   }
 }
 
@@ -2481,10 +2457,6 @@ async function init() {
     await startSubscriptionCheckout(upgradeStudioBtn, "studio");
   });
 
-  strategyConsultationBtn?.addEventListener("click", () => {
-    window.location.href = "/dashboard?request=strategy";
-  });
-
   subscriptionModal?.addEventListener("click", (e) => {
     if (e.target === subscriptionModal) {
       closeSubscriptionModal();
@@ -2503,9 +2475,9 @@ async function init() {
     setFeedback(billingFeedback, "Start secure checkout to add a saved payment method.", "error");
   });
 
-  appearanceCenterBtn?.addEventListener("click", () => {
-    document.querySelector("#appearance")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setActiveNavLink("appearance");
+  subscriptionCenterBtn?.addEventListener("click", () => {
+    document.querySelector("#subscription")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveNavLink("subscription");
   });
 
   billingOpenBtn?.addEventListener("click", async () => {
