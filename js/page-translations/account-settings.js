@@ -73,6 +73,7 @@
   "settings.pro_li1": "Everything in the free plan, plus:",
   "settings.pro_li2": "Priority processing queue",
   "settings.pro_li3": "3 revision rounds per order",
+  "settings.pro_li6": "10% off services",
   "settings.pro_li5": "2–4 business days",
   "settings.upgrade_btn": "Get Pro — $29/month",
   "settings.label_current_status": "Current status",
@@ -164,7 +165,7 @@
   "settings.danger_p": "Deleting your account is permanent and will remove your history and request records.",
   "settings.delete_account_btn": "Delete account",
   "settings.upgrade_modal_h2": "Upgrade to Pro",
-  "settings.upgrade_modal_p1": "Pro is $29/month. You get 3 revision rounds per order instead of 1, plus priority queue placement.",
+  "settings.upgrade_modal_p1": "Pro is $29/month. You get 3 revision rounds per order instead of 1, 10% off services, and priority queue placement.",
   "settings.upgrade_modal_p2": "Secure checkout opens through Stripe. After checkout, you can manage payment methods and cancellations from this same account page.",
   "settings.cancel_subscription_btn": "Maybe later",
   "settings.start_subscription_btn": "Start secure checkout",
@@ -180,6 +181,7 @@
   "settings.qc_view_plans_btn": "View plans",
   "settings.modal_li1": "Priority processing queue",
   "settings.modal_li2": "3 revision rounds per order",
+  "settings.modal_li4": "10% off services",
   "settings.modal_li3": "2–4 business days",
 };
   window.translations = window.translations || {};

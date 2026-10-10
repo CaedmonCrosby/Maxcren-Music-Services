@@ -319,7 +319,7 @@
   "index.svc3_link2": "Voir les voies de dépôt",
   "index.svc3_p": "Prise en charge du dépôt administratif aux États-Unis qui peut rester connecté au même flux de travail de publication que votre travail audio.",
   "index.svc3_price": "À partir de $79, frais officiels inclus",
-  "mm.pro_body": "29 $/mois. Une commande standard d'un seul titre comprend 1 cycle de révision. Pro comprend 3 cycles de révision au lieu d'un.",
+  "mm.pro_body": "29 $/mois. Une commande standard d'un seul titre comprend 1 cycle de révision. Pro comprend 3 cycles de révision au lieu d'un, plus 10 % de réduction sur les services.",
   "mm.pro_link": "Paramètres du compte",
   "mm.pro_title": "Pro (29 $/mois)",
   "mm.turnaround": "2 à 4 jours ouvrés",
@@ -593,6 +593,7 @@
   "settings.pro_li1": "Tout le plan gratuit, plus :",
   "settings.pro_li2": "File d'attente de traitement prioritaire",
   "settings.pro_li3": "3 tours de révision par commande",
+  "settings.pro_li6": "10 % de réduction sur les services",
   "settings.pro_li5": "2 à 4 jours ouvrés",
   "settings.profile_h2": "Profil",
   "settings.profile_p": "Définissez les paramètres d'identité et de contact par défaut que l'équipe voit en premier lorsqu'elle traite vos demandes.",
@@ -644,7 +645,7 @@
   "settings.update_pw_btn": "Mettre à jour le mot de passe",
   "settings.upgrade_btn": "Passer à Pro — $29/mois",
   "settings.upgrade_modal_h2": "Passer à Pro",
-  "settings.upgrade_modal_p1": "Pro coûte $29/mois. Vous avez 3 tours de révision par commande au lieu de 1, plus une place prioritaire dans la file.",
+  "settings.upgrade_modal_p1": "Pro coûte $29/mois. Vous avez 3 tours de révision par commande au lieu de 1, 10 % de réduction sur les services et une place prioritaire dans la file.",
   "settings.upgrade_modal_p2": "Le paiement sécurisé s'ouvre via Stripe. Après le paiement, vous pouvez gérer les modes de paiement et les annulations à partir de cette même page de compte.",
   "settings.upgrade_studio_btn": "Passer à Studio — $49/mois",
   "settings.view_dashboard_btn": "Afficher le résumé du tableau de bord",
@@ -757,6 +758,7 @@
   "settings.qc_view_plans_btn": "Voir les offres",
   "settings.modal_li1": "File d'attente de traitement prioritaire",
   "settings.modal_li2": "3 tours de révision par commande",
+  "settings.modal_li4": "10 % de réduction sur les services",
   "settings.modal_li3": "2 à 4 jours ouvrés",
 };
   window.__I18N_DEFERRED = window.__I18N_DEFERRED || {};

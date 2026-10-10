@@ -319,7 +319,7 @@
   "index.svc3_link2": "Ver líneas de presentación",
   "index.svc3_p": "Soporte administrativo para la presentación de archivos en EE. UU. que puede permanecer conectado al mismo flujo de trabajo de lanzamiento que su trabajo de audio.",
   "index.svc3_price": "Desde $79, tasa oficial incluida",
-  "mm.pro_body": "$29/mes. Un pedido estándar de una sola canción incluye 1 ronda de revisión. Pro incluye 3 rondas de revisión en lugar de 1.",
+  "mm.pro_body": "$29/mes. Un pedido estándar de una sola canción incluye 1 ronda de revisión. Pro incluye 3 rondas de revisión en lugar de 1, más 10% de descuento en servicios.",
   "mm.pro_link": "Ajustes de la cuenta",
   "mm.pro_title": "Pro ($29/mes)",
   "mm.turnaround": "2–4 días hábiles",
@@ -593,6 +593,7 @@
   "settings.pro_li1": "Todo lo del plan gratuito, más:",
   "settings.pro_li2": "Cola de procesamiento prioritario",
   "settings.pro_li3": "3 rondas de revisión por pedido",
+  "settings.pro_li6": "10% de descuento en servicios",
   "settings.pro_li5": "2–4 días hábiles",
   "settings.profile_h2": "Perfil",
   "settings.profile_p": "Establezca los valores predeterminados de identidad y contacto que el equipo ve primero cuando trabaja con sus solicitudes.",
@@ -644,7 +645,7 @@
   "settings.update_pw_btn": "Actualizar contraseña",
   "settings.upgrade_btn": "Obtener Pro — $29/mes",
   "settings.upgrade_modal_h2": "Actualízate a Pro",
-  "settings.upgrade_modal_p1": "Pro cuesta $29/mes. Tienes 3 rondas de revisión por pedido en lugar de 1, además de prioridad en la cola.",
+  "settings.upgrade_modal_p1": "Pro cuesta $29/mes. Tienes 3 rondas de revisión por pedido en lugar de 1, 10% de descuento en servicios y prioridad en la cola.",
   "settings.upgrade_modal_p2": "El pago seguro se abre a través de Stripe. Después del pago, puede administrar los métodos de pago y cancelaciones desde esta misma página de cuenta.",
   "settings.upgrade_studio_btn": "Obtener Studio — $49/mes",
   "settings.view_dashboard_btn": "Ver resumen del panel",
@@ -757,6 +758,7 @@
   "settings.qc_view_plans_btn": "Ver planes",
   "settings.modal_li1": "Cola de procesamiento prioritario",
   "settings.modal_li2": "3 rondas de revisión por pedido",
+  "settings.modal_li4": "10% de descuento en servicios",
   "settings.modal_li3": "2–4 días hábiles",
 };
   window.__I18N_DEFERRED = window.__I18N_DEFERRED || {};

@@ -1,5 +1,5 @@
 // Bump when any js/i18n/packs/*.js file changes so returning visitors get it.
-var I18N_PACK_VERSION = "20261010f";
+var I18N_PACK_VERSION = "20261010g";
 (function initLanguageKeys() {
   const STORAGE_KEY = "lang";
   // v4: invalidate caches that may hold corrupt machine translations / pre-key era
