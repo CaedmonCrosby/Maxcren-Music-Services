@@ -59,7 +59,7 @@
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get new articles and Maxcren service updates by email. Unsubscribe anytime.
         </p>
-        <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
+        <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
           <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;">
           <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px); background:var(--accent-red,#ff2d55); color:white; border:none; border-radius:999px; font-size:clamp(0.8rem,1vw,0.9rem); font-weight:500; cursor:pointer; white-space:nowrap;">Subscribe</button>
         </form>
@@ -140,13 +140,31 @@
     void prefix;
   }
 
-  if (document.readyState === "loading") {
+  // Keep the footer signup form on the page until js/footer-newsletter.js
+  // attaches its own submit handler (CSP blocks inline onsubmit attributes).
+  document.addEventListener("submit", (event) => {
+    if (event.target instanceof HTMLFormElement && event.target.id === "footer-newsletter-form") {
+      event.preventDefault();
+    }
+  }, true);
+
+  // Render as soon as the static nav/footer are parsed. Pages that load this
+  // script synchronously at the end of <body> are still "loading" here; waiting
+  // for DOMContentLoaded would replace the nav after public-nav.js, the account
+  // menu and the language select have bound to the old nodes (no mobile Menu).
+  const navParsed = document.getElementById("nav") || document.querySelector("body > nav");
+  const footerParsed = document.querySelector("footer.support-footer, footer.portal-footer");
+
+  if (document.readyState !== "loading" || (navParsed && footerParsed)) {
+    ensureNav();
+    ensureFooter();
+  } else if (navParsed) {
+    ensureNav();
+    document.addEventListener("DOMContentLoaded", ensureFooter);
+  } else {
     document.addEventListener("DOMContentLoaded", () => {
       ensureNav();
       ensureFooter();
     });
-  } else {
-    ensureNav();
-    ensureFooter();
   }
 })();

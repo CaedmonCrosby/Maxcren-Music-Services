@@ -45,11 +45,16 @@
     const gap = 6;
     moreDropdown.style.position = "fixed";
     moreDropdown.style.top = `${Math.round(rect.bottom + gap)}px`;
-    moreDropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
-    moreDropdown.style.left = "auto";
     moreDropdown.style.zIndex = "10060";
     if (isMobile()) {
+      // The mobile Menu button sits at the left of the header, so open the
+      // panel rightward from it instead of off the left edge of the screen.
       moreDropdown.style.minWidth = "min(280px, calc(100vw - 16px))";
+      moreDropdown.style.left = `${Math.max(8, Math.round(rect.left))}px`;
+      moreDropdown.style.right = "auto";
+    } else {
+      moreDropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
+      moreDropdown.style.left = "auto";
     }
   }
 
@@ -214,7 +219,18 @@
     closeMoreDropdown();
     scheduleNavOverflowDebounced();
   });
-  window.addEventListener("i18n:languagechange", () => {
+  // translations.js re-emits i18n:languagechange after every DOM-driven
+  // refresh, not only when the language changes. Only close the menu on a
+  // real language switch, or it snaps shut right after opening on pages with
+  // live DOM updates (home page).
+  let navLanguage = document.documentElement.lang || "";
+  window.addEventListener("i18n:languagechange", (event) => {
+    const nextLanguage = String(event?.detail?.language || "");
+    if (nextLanguage && nextLanguage === navLanguage) {
+      if (!isMoreOpen()) scheduleNavOverflowDebounced();
+      return;
+    }
+    navLanguage = nextLanguage;
     closeMoreDropdown();
     scheduleNavOverflowDebounced();
   });

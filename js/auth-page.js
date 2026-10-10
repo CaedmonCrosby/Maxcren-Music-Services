@@ -1,6 +1,6 @@
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";
 import { getSession, getEmailMfaStatus, getMfaMethodPriority, getPasskeyMfaStatus, invokePasskeyMfa, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260928a";
-import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20260912b";
+import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20261010b";
 import { hashBackupCode } from "./backup-code-hash.js";
 
 const loginForm = document.getElementById("login-form");
@@ -41,6 +41,11 @@ const tabsContainer = document.querySelector(".tabs");
 const loginSubmitBtn = loginForm?.querySelector('button[type="submit"]');
 const signupSubmitBtn = signupForm?.querySelector('button[type="submit"]');
 const mfaSubmitBtn = mfaForm?.querySelector('button[type="submit"]');
+// applyMfaMode() sets this button's label and the hint for each 2FA method.
+// Without this, translations.js re-applies the data-key text ("Verify and
+// continue" and the authenticator hint) on top of the passkey wording.
+mfaSubmitBtn?.removeAttribute("data-key");
+mfaEmailHint?.removeAttribute("data-key");
 const resetSubmitBtn = resetPasswordForm?.querySelector('button[type="submit"]');
 
 let mfaMode = "totp";
@@ -828,10 +833,10 @@ function showPasskeyPreparing() {
   if (mfaMode !== "passkey") return;
   if (mfaSubmitBtn) {
     mfaSubmitBtn.disabled = true;
-    mfaSubmitBtn.textContent = "Getting Windows Hello ready…";
+    mfaSubmitBtn.textContent = "Getting your passkey ready…";
   }
   setMessage(mfaError, "");
-  setMessage(mfaSuccess, "Getting Windows Hello ready…");
+  setMessage(mfaSuccess, "Getting your passkey ready…");
 }
 
 function showPasskeyReady() {
@@ -841,7 +846,7 @@ function showPasskeyReady() {
     mfaSubmitBtn.textContent = "Continue with passkey";
   }
   setMessage(mfaError, "");
-  setMessage(mfaSuccess, "Windows Hello is ready. Click Continue with passkey.");
+  setMessage(mfaSuccess, "Your passkey is ready.");
 }
 
 function notePasskeyPreparation() {
@@ -862,7 +867,7 @@ function notePasskeyPreparation() {
         mfaSubmitBtn.textContent = "Continue with passkey";
       }
       setMessage(mfaSuccess, "");
-      setMessage(mfaError, "Unable to prepare Windows Hello. Click Continue with passkey to try again.");
+      setMessage(mfaError, "Your passkey couldn't be prepared. Try again.");
     });
 }
 
@@ -876,7 +881,7 @@ async function handlePasskeyChallenge() {
   }
   let verified = false;
   try {
-    if (mfaSubmitBtn) mfaSubmitBtn.textContent = "Waiting for Windows Hello…";
+    if (mfaSubmitBtn) mfaSubmitBtn.textContent = "Waiting for your passkey…";
     try { window.focus(); mfaSubmitBtn?.focus(); } catch { /* ignore */ }
     const credential = await getPasskeyAssertion(options);
     if (mfaSubmitBtn) mfaSubmitBtn.textContent = "Continue with passkey";

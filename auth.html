@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon" sizes="any">
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
   <link rel="modulepreload" href="js/supabase-client.js?v=20260928a">
-  <link rel="modulepreload" href="js/auth-page.js?v=20260929a">
+  <link rel="modulepreload" href="js/auth-page.js?v=20261010b">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
@@ -396,7 +396,7 @@
 
       <div class="auth-panel" data-auth-panel="login">
         <h2 data-key="auth.login_h2">Sign in to your account</h2>
-        <form id="login-form" method="post" action="" onsubmit="return false;">
+        <form id="login-form" method="post" action="">
           <div class="field">
             <label for="login-email" data-key="auth.label_email">Email</label>
             <input id="login-email" name="email" type="email" autocomplete="username" required>
@@ -422,7 +422,7 @@
 
       <div class="auth-panel" data-auth-panel="signup" style="display:none;">
         <h2 data-key="auth.signup_h2">Create your account</h2>
-        <form id="signup-form" method="post" action="" onsubmit="return false;">
+        <form id="signup-form" method="post" action="">
           <div class="field">
             <label for="signup-username" data-key="auth.label_username">Name</label>
             <input id="signup-username" name="username" type="text" maxlength="50" minlength="1" autocomplete="name" required>
@@ -456,7 +456,7 @@
         <p id="mfa-email-hint" data-key="auth.mfa_hint" aria-live="polite" style="margin:0 0 1rem; color: rgba(255,255,255,0.74); font-size: 0.95rem; line-height: 1.5;">
           Enter the 6-digit code from your authenticator app to finish signing in.
         </p>
-        <form id="mfa-form" method="post" action="" onsubmit="return false;">
+        <form id="mfa-form" method="post" action="">
           <div class="field" id="mfa-totp-field">
             <label for="mfa-code" data-key="auth.label_mfa_code">Authenticator code</label>
             <input id="mfa-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
@@ -483,7 +483,7 @@
 
       <div id="reset-password-panel" style="display:none;">
         <h2 data-key="auth.reset_h2">Set new password</h2>
-        <form id="reset-password-form" method="post" action="" onsubmit="return false;">
+        <form id="reset-password-form" method="post" action="">
           <div class="field">
             <label for="reset-new-password" data-key="auth.label_new_password">New password</label>
             <input id="reset-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
@@ -512,7 +512,7 @@
   <script data-cfasync="false" src="js/page-translations/auth.js"></script>
 <script data-cfasync="false" src="js/translations.js"></script>
 <script data-cfasync="false" src="js/referral-capture.js"></script>
-  <script data-cfasync="false" type="module" src="js/auth-page.js?v=20260929a"></script>
+  <script data-cfasync="false" type="module" src="js/auth-page.js?v=20261010b"></script>
 
 
   <script data-cfasync="false">
