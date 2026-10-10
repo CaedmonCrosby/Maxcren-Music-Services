@@ -80,7 +80,7 @@ export function passkeyErrorMessage(error, fallback) {
     return "The operation is not allowed at this time because the page does not have focus.";
   }
   if (/unexpected authentication response challenge/i.test(raw)) {
-    return "Passkey verification failed. The sign-in challenge expired. Click Continue with passkey and try once more.";
+    return "Passkey verification failed. The sign-in challenge expired. Try once more.";
   }
   return raw || fallback;
 }

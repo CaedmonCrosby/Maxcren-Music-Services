@@ -323,7 +323,11 @@ function buildArticleHtml(slug, fm, bodyHtml) {
     ? 'By Caedmon Crosby, lead engineer'
     : `By ${authorName}`;
   const faqItems   = normalizeFaq(fm.faq);
-  const proseHtml  = `${bodyHtml}${buildFaqHtml(faqItems)}`;
+  // Give every markdown table the shared frame from /article-tables.css.
+  const tableHtml = bodyHtml
+    .replace(/<table>/g, '<div class="article-table-wrap">\n<table class="article-table">')
+    .replace(/<\/table>/g, '</table>\n</div>');
+  const proseHtml  = `${tableHtml}${buildFaqHtml(faqItems)}`;
   const faqJsonLd  = buildFaqJsonLd(faqItems);
 
   const tocItems = extractTocItems(proseHtml);
@@ -380,6 +384,7 @@ ${faqJsonLd}  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="fo
   <link rel="stylesheet" href="/footer-fonts.css">
   <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
   <link rel="stylesheet" href="/email-signup.css">
+  <link rel="stylesheet" href="/article-tables.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>${ARTICLE_CSS}
   </style>
@@ -463,7 +468,7 @@ ${proseHtml}
         <div style="margin-top:2.5rem;">
           <h4 data-key="footer.stay_updated" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1rem;font-weight:600;letter-spacing:0.5px;">Stay updated</h4>
           <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get new articles and Maxcren service updates by email. Unsubscribe anytime.</p>
-          <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
+          <form id="footer-newsletter-form" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
             <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
             <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:999px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
           </form>
@@ -512,7 +517,7 @@ ${proseHtml}
 
   <script src="/js/page-interactions.js"></script>
   <script src="/js/public-language.js"></script>
-  <script src="/js/public-nav.js"></script>
+  <script src="/js/public-nav.js?v=20261010b"></script>
   <script src="/env.js"></script>
   <script src="/js/supabase-env.js"></script>
   <script src="/js/vendor/supabase-js.umd.min.js"></script>

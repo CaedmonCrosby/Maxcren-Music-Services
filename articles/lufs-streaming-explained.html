@@ -111,6 +111,7 @@
   <link rel="stylesheet" href="/footer-fonts.css">
   <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
   <link rel="stylesheet" href="/email-signup.css">
+  <link rel="stylesheet" href="/article-tables.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -326,8 +327,8 @@
 
         <p>Short answer: according to <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists</a>, songs play back at <strong>−14 LUFS integrated</strong>, basically the average loudness of the whole song (ITU-R BS.1770). Keep true peak <strong>below −1 dBTP</strong>, or <strong>below −2 dBTP</strong> if your master is louder than −14. Your file isn't touched. It's a volume change at playback. Other services normalize too, but don't publish a number.</p>
 
-        <div class="table-wrap">
-          <table class="platform-table">
+        <div class="article-table-wrap">
+          <table class="article-table">
             <caption>Spotify's official loudness levels. Normal is the default; Loud and Quiet are Premium listener settings. Source: Spotify for Artists, checked 2026-09-30.</caption>
             <thead>
               <tr>
@@ -452,7 +453,7 @@
         <div style="margin-top:2.5rem;">
           <h4 data-key="footer.stay_updated" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1rem;font-weight:600;letter-spacing:0.5px;">Stay updated</h4>
           <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get new articles and Maxcren service updates by email. Unsubscribe anytime.</p>
-          <form id="footer-newsletter-form" onsubmit="return false;" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
+          <form id="footer-newsletter-form" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
             <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
             <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:999px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
           </form>
@@ -501,8 +502,8 @@
 
   <script data-cfasync="false" src="/js/page-interactions.js"></script>
   <script data-cfasync="false" src="/js/public-language.js"></script>
-  <script data-cfasync="false" src="/js/site-chrome.js?v=20261007t"></script>
-  <script data-cfasync="false" src="/js/public-nav.js"></script>
+  <script data-cfasync="false" src="/js/site-chrome.js?v=20261010b"></script>
+  <script data-cfasync="false" src="/js/public-nav.js?v=20261010b"></script>
   <script data-cfasync="false" src="/env.js"></script>
   <script data-cfasync="false" src="/js/supabase-env.js"></script>
   <script data-cfasync="false" src="/js/vendor/supabase-js.umd.min.js"></script>
