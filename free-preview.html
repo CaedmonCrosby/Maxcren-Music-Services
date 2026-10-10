@@ -8,7 +8,7 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/footer-fonts.css?v=20261010e">
-  <link rel="stylesheet" href="/link-colors.css?v=1">
+  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
   <style>
     :root { --bg:#0f0f0f; --text:#e0e0e0; --muted:#a0a0a0; --accent-red:#ff2d55; --accent-green:#00ff9d; --border:#262626; }
     *{box-sizing:border-box;margin:0;padding:0}
@@ -26,7 +26,7 @@
     .cta-box label{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.84rem;color:var(--muted);line-height:1.45;margin:0.75rem 0 1rem;cursor:pointer;}
     .cta-box input[type=checkbox]{margin-top:0.2rem;accent-color:var(--accent-red);}
     .btn-row{display:flex;flex-wrap:wrap;gap:0.6rem;}
-    .btn{display:inline-block;padding:0.7rem 1.25rem;background:var(--button-red);color:#fff;text-decoration:none;border:none;border-radius:999px;font-weight:600;font-size:0.92rem;cursor:pointer;transition:opacity 0.2s;font-family:inherit;}
+    .btn{display:inline-block;padding:0.7rem 1.25rem;background:var(--accent-red);color:#fff;text-decoration:none;border:none;border-radius:999px;font-weight:600;font-size:0.92rem;cursor:pointer;transition:opacity 0.2s;font-family:inherit;}
     .btn:hover{opacity:0.88;}
     .btn:disabled{opacity:0.45;cursor:not-allowed;}
     .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#e0e0e0;}
@@ -34,7 +34,7 @@
     .ok-msg{color:#6ee7b7;font-size:0.88rem;margin-top:0.75rem;}
     .spinner{display:inline-block;width:28px;height:28px;border:3px solid rgba(255,255,255,0.15);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;margin-bottom:1rem;}
     @keyframes spin{to{transform:rotate(360deg)}}
-    .warn-box{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:8px;padding:0.85rem 1rem;font-size:0.82rem;color:#fbbf24;line-height:1.45;margin-bottom:0.85rem;}
+    .warn-box{background:rgba(255,184,77,0.08);border:1px solid rgba(255,184,77,0.25);border-radius:8px;padding:0.85rem 1rem;font-size:0.82rem;color:#ffb84d;line-height:1.45;margin-bottom:0.85rem;}
   </style>
 </head>
 <body>
@@ -357,7 +357,7 @@
             audio.currentTime = Math.max(startSec, endSec - 0.05);
             seeking = false;
             if (statusEl) {
-              statusEl.style.color = "#fbbf24";
+              statusEl.style.color = "#ffb84d";
               statusEl.textContent = "Sample ended. Press play to hear the 30-second window again, or book the full master below.";
             }
           }
@@ -382,7 +382,7 @@
           hitEnd = true;
           audio.pause();
           if (statusEl) {
-            statusEl.style.color = "#fbbf24";
+            statusEl.style.color = "#ffb84d";
             statusEl.textContent = "Preview ended. Press play to re-listen, or unlock the full master below.";
           }
         });

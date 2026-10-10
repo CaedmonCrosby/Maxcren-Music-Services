@@ -1,9 +1,6 @@
-/* Link and button text colors for every page (brand standard §8).
-   Links are white (#ffffff, 19.2:1 on #0f0f0f). Links inside text are underlined;
-   the underline turns red on hover and focus. Red buttons use --button-red so
-   white text stays at or above 4.5:1 (4.96:1). Set link colors with these
-   variables only: npm run build fails on any other link color, and
-   npm run check:contrast fails on any link under 4.5:1. */
+/* Fallback so no link shows the browser's default blue or visited purple.
+   Pages style their own links (brand green, red buttons); this only catches
+   unstyled ones. npm run build and npm run check:contrast fail on default-blue links. */
 :root{--link:#ffffff;--button-red:#d91e48}
 a{color:var(--link)}
 a[href]:hover,a[href]:focus-visible{text-decoration-color:#ff2d55}

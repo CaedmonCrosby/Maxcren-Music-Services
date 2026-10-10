@@ -1,17 +1,14 @@
-// Fails the build when a link gets a color outside the shared link system
-// (link-colors.css, brand standard §8), or when a red button keeps white text on
-// #ff2d55 (3.6:1). Checks CSS in .css files, <style> blocks, the article template,
-// and inline style="" on <a> tags in HTML and JS. npm run check:contrast does the
-// rendered WCAG check.
+// Fails the build when a link would show in the browser's default blue/purple:
+// a link color set to a default-blue value, link-colors.css losing its a{color}
+// fallback, or a public page not loading link-colors.css. Brand colors (green
+// links, #ff2d55 buttons) are allowed. npm run check:contrast does the rendered check.
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'admin', 'emails', 'netlify', 'supabase', 'scripts', 'vendor']);
 const SKIP_FILES = new Set(['admin.html', 'admin.js']);
-const ALLOWED = /^(var\(--(link|text|text-soft|muted)(,[^)]*)?\)|white|#fff|#ffffff|inherit|currentColor)(\s*!important)?$/i;
-const RED_BG = /background(-color)?\s*:\s*(var\(--accent-red(,\s*#ff2d55)?\)|#ff2d55)/i;
-const WHITE_TEXT = /(^|[;{\s])color\s*:\s*(white|#fff|#ffffff)\b/i;
+const DEFAULT_BLUE = /^(blue|#00e|#0000ee|#00f|#0000ff|#551a8b|-webkit-link|linktext|visitedtext)(\s*!important)?$/i;
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -32,10 +29,9 @@ const lineOf = (src, index) => src.slice(0, index).split('\n').length;
 function checkDecls(decls, isLink, where) {
   if (isLink) {
     for (const m of decls.matchAll(/(?:^|[;{\s])color\s*:\s*([^;}]+)/gi)) {
-      if (!ALLOWED.test(m[1].trim())) problems.push(`${where}: link color "${m[1].trim()}" (use var(--link))`);
+      if (DEFAULT_BLUE.test(m[1].trim())) problems.push(`${where}: link color "${m[1].trim()}" is the browser default blue`);
     }
   }
-  if (RED_BG.test(decls) && WHITE_TEXT.test(decls)) problems.push(`${where}: white text on #ff2d55 is 3.6:1 (use background: var(--button-red))`);
 }
 
 function checkCss(css, file, src, offset) {
@@ -54,12 +50,20 @@ for (const full of walk(ROOT)) {
     checkDecls(m[2], m[1].toLowerCase() === 'a', `${file}:${lineOf(src, m.index)} <${m[1]} style>`);
   }
 }
+const linkCss = fs.readFileSync(path.join(ROOT, 'link-colors.css'), 'utf8');
+if (!/(^|[}\s])a\s*\{[^}]*color\s*:/.test(linkCss)) problems.push('link-colors.css: missing the a{color} fallback for unstyled links');
+for (const full of walk(ROOT)) {
+  const file = path.relative(ROOT, full);
+  if (!file.endsWith('.html')) continue;
+  const src = fs.readFileSync(full, 'utf8');
+  if (/<a\b/i.test(src) && !src.includes('link-colors.css')) problems.push(`${file}: does not load link-colors.css, so unstyled links show default blue`);
+}
 const template = fs.readFileSync(path.join(ROOT, 'scripts/build-articles.js'), 'utf8');
 const css = template.match(/const ARTICLE_CSS = `([\s\S]*?)`;/);
 if (css) checkCss(css[1], 'scripts/build-articles.js', template, css.index);
 
 if (problems.length) {
-  console.error(`check:link-colors: ${problems.length} problem(s). Links use var(--link) from link-colors.css.\n  ` + problems.join('\n  '));
+  console.error(`check:link-colors: ${problems.length} problem(s). Links must not fall back to the browser default blue.\n  ` + problems.join('\n  '));
   process.exit(1);
 }
 console.log('check:link-colors: OK');

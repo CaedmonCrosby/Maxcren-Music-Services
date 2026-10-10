@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
-  <link rel="stylesheet" href="/link-colors.css?v=1">
+  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
   <style>
     :root {
       color-scheme: dark;
@@ -99,7 +99,7 @@
 
     .brand-link:hover,
     .brand-link:focus-visible {
-      color: var(--link);
+      color: var(--accent);
       opacity: 1;
       outline: none;
     }
@@ -257,7 +257,7 @@
     .nav-link:hover,
     .nav-link.active {
       background: var(--accent-soft);
-      color: var(--link);
+      color: var(--accent);
       font-weight: 600;
     }
 
@@ -1117,6 +1117,7 @@
               <li class="plan-feature-lead" data-key="settings.pro_li1">Everything in the free plan, plus:</li>
               <li data-key="settings.pro_li2">Priority processing queue</li>
               <li data-key="settings.pro_li3">3 revision rounds per order</li>
+              <li data-key="settings.pro_li6">10% off services</li>
               <li data-key="settings.pro_li5">2–4 business days</li>
             </ul>
             <span id="pro-plan-status" class="plan-tier-label" style="display:none;">Available</span>
@@ -1591,11 +1592,12 @@
   <div id="subscription-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">
       <h2 data-key="settings.upgrade_modal_h2">Upgrade to Pro</h2>
-      <p data-key="settings.upgrade_modal_p1">Pro is $29/month. You get 3 revision rounds per order instead of 1, plus priority queue placement.</p>
+      <p data-key="settings.upgrade_modal_p1">Pro is $29/month. You get 3 revision rounds per order instead of 1, 10% off services, and priority queue placement.</p>
       <p data-key="settings.upgrade_modal_p2">Secure checkout opens through Stripe. After checkout, you can manage payment methods and cancellations from this same account page.</p>
       <ul class="plan-feature-list plan-feature-list--modal">
         <li data-key="settings.modal_li1">Priority processing queue</li>
         <li data-key="settings.modal_li2">3 revision rounds per order</li>
+        <li data-key="settings.modal_li4">10% off services</li>
         <li data-key="settings.modal_li3">2–4 business days</li>
       </ul>
       <div class="modal-actions">
@@ -1644,8 +1646,8 @@
   <script data-cfasync="false" src="js/supabase-env.js"></script>
   <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
   <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
-  <script data-cfasync="false" src="js/page-translations/account-settings.js?v=20261010e"></script>
-  <script data-cfasync="false" src="js/translations.js?v=20261010e"></script>
+  <script data-cfasync="false" src="js/page-translations/account-settings.js?v=20261010g"></script>
+  <script data-cfasync="false" src="js/translations.js?v=20261010g"></script>
   <script data-cfasync="false" type="module" src="js/account-settings.js?v=20261010e"></script>
   <script data-cfasync="false" src="js/checkbox-escape.js"></script>
 </body>

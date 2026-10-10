@@ -278,10 +278,12 @@ async function main() {
     assert.ok(signOutFn.includes("revokeMfaDevices"));
   });
 
-  await check("home hero Master Only CTA points at mixing-mastering form", () => {
+  await check("home hero: free sample primary, See pricing secondary", () => {
     const indexHtml = read("index.html");
-    assert.ok(indexHtml.includes('href="/mixing-mastering#submission-form"'));
-    assert.ok(indexHtml.includes("Book Master Only — $49"));
+    assert.ok(indexHtml.includes('<a href="/free-mastering-sample" class="btn btn-submit translate" data-key="btn_about">Get my free 30-second sample</a>'));
+    assert.ok(indexHtml.includes('<a href="/mixing-mastering" class="btn btn-learn translate" data-key="btn_pricing">See pricing</a>'));
+    const hero = indexHtml.slice(indexHtml.indexOf('<div class="hero-buttons">'), indexHtml.indexOf('<div class="hero-highlights">'));
+    assert.ok(hero.length > 0 && !hero.includes("Book Master Only"));
     const mm = read("mixing-mastering.html");
     assert.ok(mm.includes('id="submission-form"'));
   });
