@@ -2,7 +2,7 @@
 import { getSession, supabase } from "./supabase-client.js";
 
 const COPYRIGHT_PLAN_PRICES = {
-  Basic: 9900,
+  Basic: 7900,
   Standard: 14900,
   Premium: 19900,
 };
