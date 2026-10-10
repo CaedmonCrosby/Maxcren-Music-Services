@@ -1,5 +1,17 @@
 # Supabase Edge Functions
 
+## Shared code: redeploy every importer
+
+When a file in `_shared/` changes, redeploy every function that imports it. A deploy bundles its own copy of `_shared/`, so functions you skip keep running the old code.
+
+Find the importers (from the repo root):
+
+```sh
+rg -l '_shared/stripe-subscriptions\.ts' supabase/functions --glob '*/index.ts'
+```
+
+Swap in the changed file's name. No `_shared` file imports another `_shared` file today, so direct importers are the full list; check with `rg 'from "\./' supabase/functions/_shared` if that changes. Some functions also keep a local copy (for example `create-copyright-checkout/rate-limit.ts`), so update those as well.
+
 ## notify-new-submission
 Purpose: Triggered when a new service request is submitted. Sends email notifications to admin using Resend API.
 
