@@ -11,6 +11,7 @@
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css">
   <script data-cfasync="false" src="js/theme-loader.js?v=20261010a"></script>
+  <link rel="stylesheet" href="/link-colors.css?v=1">
   <style>
     /* -- Variables ---------------------------------------- */
     :root {
@@ -165,7 +166,7 @@
 
     .button.primary {
       border: 0;
-      background: #ff2d55;
+      background: var(--button-red);
       color: #fff;
       font-weight: 600;
     }
@@ -355,13 +356,13 @@
 
     .section-link {
       font-size: 0.84rem;
-      color: var(--accent-2);
+      color: var(--link);
       text-decoration: none;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .section-link:hover { color: var(--accent); }
+    .section-link:hover { color: var(--link); }
 
     /* -- Card --------------------------------------- */
     .card {
@@ -642,7 +643,7 @@
     .request-card-actions .request-file-btn:hover,
     .request-card-actions .request-payment-link:hover {
       border-color: rgba(0, 255, 157, 0.35);
-      color: #e0e0e0;
+      color: var(--text);
       background: rgba(0, 255, 157, 0.08);
     }
 
@@ -1423,7 +1424,7 @@
       align-items: center;
       padding: 0.45rem 0.9rem;
       border-radius: 999px;
-      background: #ff2d55;
+      background: var(--button-red);
       color: #fff !important;
       text-decoration: none;
       font-weight: 700;
@@ -1445,7 +1446,7 @@
     body.dashboard-auth-ready .dashboard-flash-banner.is-visible { display: flex; }
     .dashboard-flash-banner strong { color: #fff; }
     .dashboard-flash-banner a {
-      color: #9ef0ff;
+      color: var(--link);
       font-weight: 700;
       text-decoration: underline;
       text-underline-offset: 2px;
