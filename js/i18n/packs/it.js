@@ -96,7 +96,7 @@
   "btn_about": "Ottieni il mio campione gratuito di 30 secondi",
   "btn_back": "Ritorno a casa",
   "btn_send_feedback": "Invia",
-  "btn_submit": "Prenota Master Only — $49",
+  "btn_pricing": "Vedi i prezzi",
   "contact_support": "Contatta il supporto",
   "dash.account_summary_h2": "Account",
   "dash.active_h2": "Lavoro attivo",

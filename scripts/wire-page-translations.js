@@ -45,13 +45,13 @@ for (const { file, src, before } of inserts) {
 if (fs.existsSync("index.html")) {
   let index = fs.readFileSync("index.html", "utf8");
   const ordered =
-    '<script src="js/page-translations/index.js?v=20261010e"></script>\n' +
+    '<script src="js/page-translations/index.js?v=20261010f"></script>\n' +
     '<script src="js/public-language.js"></script>\n' +
     '<script src="js/public-nav.js"></script>';
   const unordered =
     '<script src="js/public-language.js"></script>\n' +
     '<script src="js/public-nav.js"></script>\n' +
-    '<script src="js/page-translations/index.js?v=20261010e"></script>';
+    '<script src="js/page-translations/index.js?v=20261010f"></script>';
   if (index.includes(unordered)) {
     index = index.split(unordered).join(ordered);
     fs.writeFileSync("index.html", index, "utf8");

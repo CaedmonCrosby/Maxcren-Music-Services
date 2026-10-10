@@ -34,7 +34,7 @@
     .ok-msg{color:#6ee7b7;font-size:0.88rem;margin-top:0.75rem;}
     .spinner{display:inline-block;width:28px;height:28px;border:3px solid rgba(255,255,255,0.15);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;margin-bottom:1rem;}
     @keyframes spin{to{transform:rotate(360deg)}}
-    .warn-box{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:8px;padding:0.85rem 1rem;font-size:0.82rem;color:#fbbf24;line-height:1.45;margin-bottom:0.85rem;}
+    .warn-box{background:rgba(255,184,77,0.08);border:1px solid rgba(255,184,77,0.25);border-radius:8px;padding:0.85rem 1rem;font-size:0.82rem;color:#ffb84d;line-height:1.45;margin-bottom:0.85rem;}
   </style>
 </head>
 <body>
@@ -357,7 +357,7 @@
             audio.currentTime = Math.max(startSec, endSec - 0.05);
             seeking = false;
             if (statusEl) {
-              statusEl.style.color = "#fbbf24";
+              statusEl.style.color = "#ffb84d";
               statusEl.textContent = "Sample ended. Press play to hear the 30-second window again, or book the full master below.";
             }
           }
@@ -382,7 +382,7 @@
           hitEnd = true;
           audio.pause();
           if (statusEl) {
-            statusEl.style.color = "#fbbf24";
+            statusEl.style.color = "#ffb84d";
             statusEl.textContent = "Preview ended. Press play to re-listen, or unlock the full master below.";
           }
         });

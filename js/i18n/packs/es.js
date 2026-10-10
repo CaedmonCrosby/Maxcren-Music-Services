@@ -96,7 +96,7 @@
   "btn_about": "Obtener mi muestra gratis de 30 segundos",
   "btn_back": "Volver a Inicio",
   "btn_send_feedback": "Enviar",
-  "btn_submit": "Reservar Master Only — $49",
+  "btn_pricing": "Ver precios",
   "contact_support": "Contactar soporte",
   "dash.account_summary_h2": "Cuenta",
   "dash.active_h2": "Trabajo Activo",

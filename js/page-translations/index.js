@@ -4,7 +4,7 @@
   const en = {
   "hero_h1": "Maxcren Music Services",
   "hero_p": "Mastering, mixing, and copyright filing for independent artists. Fixed prices. Straight answers.",
-  "btn_submit": "Book Master Only — $49",
+  "btn_pricing": "See pricing",
   "btn_about": "Get my free 30-second sample",
   "account_btn": "Account",
   "upload_h2": "Upload your track",

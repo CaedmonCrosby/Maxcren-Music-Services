@@ -96,7 +96,7 @@
   "btn_about": "Mein kostenloses 30-Sekunden-Sample holen",
   "btn_back": "Zurück nach Hause",
   "btn_send_feedback": "Senden",
-  "btn_submit": "Master Only buchen — $49",
+  "btn_pricing": "Preise ansehen",
   "contact_support": "Support kontaktieren",
   "dash.account_summary_h2": "Konto",
   "dash.active_h2": "Aktive Arbeit",

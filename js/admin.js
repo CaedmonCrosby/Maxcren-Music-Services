@@ -209,10 +209,10 @@ function setFeedback(message, options = {}) {
   if (useToast) {
     const host = ensureAdminFeedbackToast();
     host.style.display = text ? "block" : "none";
-    host.style.color = looksLikeError ? "#fca5a5" : "#fbbf24";
+    host.style.color = looksLikeError ? "#fca5a5" : "#ffb84d";
     host.style.borderColor = looksLikeError
       ? "rgba(248,113,113,0.45)"
-      : "rgba(251,191,36,0.4)";
+      : "rgba(255,184,77,0.4)";
     renderFeedbackMessage(host, message, reportOptions);
     clearAdminPanelFeedback();
   } else {
@@ -1140,13 +1140,13 @@ function showNotificationDetails(item) {
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button type="button" id="notif-download-track" style="background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#c4b5fd;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Download their track</button>
           <button type="button" id="notif-upload-preview" style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">Upload 30s preview</button>
-          <button type="button" id="notif-email-preview" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Optional. Their listen page already works after you upload.">Email listen link</button>
+          <button type="button" id="notif-email-preview" style="background:rgba(255,184,77,0.12);border:1px solid rgba(255,184,77,0.35);color:#ffb84d;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Optional. Their listen page already works after you upload.">Email listen link</button>
           <button type="button" id="notif-dismiss-preview" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#6ee7b7;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;" title="Finish this preview without sending email. It leaves the active list.">Mark done</button>
           ${previewLink ? `<a id="notif-client-link" href="${previewLink}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#93c5fd;padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;text-decoration:none;">Open client page</a>` : ""}
           <input type="file" id="notif-preview-file" accept="audio/*" hidden>
         </div>
         <fieldset id="notif-full-track-fieldset" style="margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:8px;">
-          <legend style="font-size:0.78rem;color:#fbbf24;font-weight:700;padding:0 4px;">What did they upload?</legend>
+          <legend style="font-size:0.78rem;color:#ffb84d;font-weight:700;padding:0 4px;">What did they upload?</legend>
           <p style="margin:0 0 8px;font-size:0.8rem;color:#94a3b8;line-height:1.45;">Listen to their file first. The choice saves as soon as you pick it.</p>
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
             <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
@@ -1155,7 +1155,7 @@ function showNotificationDetails(item) {
             </label>
             <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;cursor:pointer;">
               <input type="radio" name="notif-source-full" id="notif-source-full-no" value="no"${p.source_is_full_track === false ? " checked" : ""}>
-              <span><strong style="color:#fbbf24;">Short clip / demo</strong> — they must confirm it is full before paying</span>
+              <span><strong style="color:#ffb84d;">Short clip / demo</strong> — they must confirm it is full before paying</span>
             </label>
           </div>
         </fieldset>
@@ -1430,10 +1430,10 @@ function showNotificationDetails(item) {
         return;
       }
       const color = tone
-        || (isError ? "#fca5a5" : "#fbbf24");
+        || (isError ? "#fca5a5" : "#ffb84d");
       const border = isError
         ? "rgba(248,113,113,0.4)"
-        : "rgba(251,191,36,0.35)";
+        : "rgba(255,184,77,0.35)";
       previewStatus.style.display = "block";
       previewStatus.style.color = color;
       previewStatus.style.borderColor = border;

@@ -96,7 +96,7 @@
   "btn_about": "Obtenir mon extrait gratuit de 30 secondes",
   "btn_back": "Retour à la maison",
   "btn_send_feedback": "Envoyer",
-  "btn_submit": "Réserver Master Only — $49",
+  "btn_pricing": "Voir les tarifs",
   "contact_support": "Contacter le support",
   "dash.account_summary_h2": "Compte",
   "dash.active_h2": "Travail actif",
