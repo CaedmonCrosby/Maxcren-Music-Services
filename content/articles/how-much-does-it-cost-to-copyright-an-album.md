@@ -69,7 +69,6 @@ There are 3 common routes for a released album. Each one comes with eligibility 
 
 **Song-by-song filings.** If ownership changes from track to track, such as a feature, a co-writer on two songs, or a leased beat, a group filing may not fit. Then each track gets its own application, at $45 or $65 each, depending on which form fits.
 
-<!-- TODO(Caedmon): for album filings under Standard, which route do you actually use: a Standard Application as a collective work, or GRAM? In one or two sentences, why? I won't guess your process. -->
 
 | Situation | Likely option | Check this first |
 | --- | --- | --- |
@@ -79,7 +78,6 @@ There are 3 common routes for a released album. Each one comes with eligibility 
 | The album isn't released yet | GRUW, up to 10 unpublished works | GRUW page; GRAM is for published works only |
 | You want each song listed on its own | Separate filings or GRAM | How each option lists titles in the record |
 
-<!-- TODO(Caedmon): when an album has one co-written or featured track, what do you do: move it to Premium, or file that track separately? -->
 
 If you're still mixing the record, I can [master the songs](/mixing-mastering) before you file, and a filing bundled with a mixing or mastering order gets 20% off Standard.
 
@@ -111,4 +109,3 @@ You can file on the [Copyright Office's eCO system](https://www.copyright.gov/ec
 
 The 10-track limit on Standard is my package limit, not a Copyright Office rule. GRAM allows up to 20. Maxcren isn't a law firm. I prepare and submit the application as your authorized agent, and you approve it before anything is filed. The bundle discount is also covered on the [FAQ page](/faq).
 
-<!-- TODO(Caedmon): do you want a redacted screenshot of the dashboard filing status view here, with no client names? If not, delete this note. If you want a filing turnaround stated, give it as an estimate; the 48-hour line on /copyright can't be reused. -->
