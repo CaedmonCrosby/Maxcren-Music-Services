@@ -56,7 +56,7 @@ In short: 24-bit WAV, native sample rate, no normalize, no dither, nothing on th
 
 <h2 id="what-to-send">What should I send for Master Only vs Mix + Master?</h2>
 
-What you send depends on the service. Both are on the [mixing and mastering page](/mixing-mastering).
+What you send depends on the service. Both are on the [mixing and mastering page](/mixing-mastering), which is also where you submit your files.
 
 ### Master Only
 
@@ -71,9 +71,7 @@ Send stems or individual tracks in WAV or AIFF, not a stereo bounce. I need the 
 - Use the same sample rate and bit depth for every file.
 - Name each file so I can tell what it is without opening it, for example "Lead vocal" or "Bass DI".
 
-TODO(Caedmon): how you want stems grouped (by instrument group or every track separately), whether effects like reverb and delay should be printed, sent as separate returns, or left off, and whether you'll take the multitrack session or only stems.
-
-TODO(Caedmon): any maximum stem count or file-size limit, and the upload method for Mix + Master if it differs from what /mixing-mastering shows.
+How I want stems grouped, and whether to print reverb and delay, is covered on the same page. You submit everything there too.
 
 ### Notes to include with either service
 
@@ -94,9 +92,7 @@ A reference is a released song whose overall tone, width and energy are close to
 
 Pick songs you know well on the speakers or headphones you mix on. You know how those tracks sound in your room, so you can hear how your mix compares.
 
-Send 1–3 references. More than that tends to pull in different directions. The track name and artist are enough. You don't need to send the audio file.
-
-TODO(Caedmon): confirm the track name and artist are still enough, or whether you'd rather have the audio files.
+Send 1–3 references. More than that tends to pull in different directions. For a widely available song, the track name and artist are enough. You don't need to send the audio file.
 
 <h2 id="common-mistakes">What are the most common mix prep mistakes?</h2>
 
@@ -105,8 +101,6 @@ TODO(Caedmon): confirm the track name and artist are still enough, or whether yo
 3. **Sending an MP3 as the final mix.** Send WAV or AIFF for a paid master.
 4. **Over-compressing single tracks.** Mastering can't bring back transients that were squashed in the mix.
 5. **Sending no notes.** A file with no context on references, release plans or deadline is harder to master well.
-
-TODO(Caedmon): one "in my experience" line on the prep problem you see most often (no client names). Leave this out if you'd rather not.
 
 I don't need a separate limited version of your mix to compare against. Send the clean export only.
 
