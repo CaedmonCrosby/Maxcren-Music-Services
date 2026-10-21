@@ -40,8 +40,6 @@ Services differ in the details. Here is how it runs at Maxcren:
 4. **You send notes for the revision round.** Standard single-song orders include 1 round. Pro ($29/month) includes 3.
 5. **You approve.** The finished WAV master is in your dashboard.
 
-<!-- TODO(Caedmon): 2–4 sentences in your words. How do you listen to a new mix and its references, and what do you write back to the artist? -->
-
 One rule is worth knowing before you book. If I miss a note that was in your brief, I recut it at no extra charge. A change of taste after the first pass uses the included round.
 
 ## How is it different from mastering in a studio?
@@ -64,7 +62,7 @@ Neither setup is better by default. A strong engineer and a finished mix matter 
 
 An automated tool analyzes the file you upload and applies a processing chain to it. It masters whatever you give it, including a mix that still needs work.
 
-A person can read your notes, compare against your references and stop to say the vocal is buried before you pay for a master. At Maxcren a person listens to every song. I cover this in a little more detail, along with prices, in [how much mastering costs](/articles/how-much-does-mastering-cost).
+A person can read your notes, compare against your references and stop to say the vocal is buried before you pay for a master. At Maxcren a person listens to every song. Prices for both are in [how much mastering costs](/articles/how-much-does-mastering-cost).
 
 ## When is online mastering worth it for an indie artist?
 
@@ -85,8 +83,8 @@ Online mastering is the wrong spend in a few cases:
 - **The mix still has balance problems.** Mastering works on the whole stereo file. It can't raise the vocal without raising everything with it. Mix + Master, or more mix work on your end, is the better use of the money. The difference is laid out in [mixing vs mastering](/articles/mixing-vs-mastering).
 - **You want to be in the room** for the decisions. An upload-and-notes session doesn't give you that.
 - **You won't send notes or references.** Without them the engineer is guessing what you want. That's true in a studio too, but online there's no conversation to fill the gap.
+- **You need a Dolby Atmos master or a live remote session.** Maxcren doesn't offer either right now.
 
-<!-- TODO(Caedmon): Do you offer Dolby Atmos masters, or live remote sessions where the artist listens along? If not, I'll add one line saying so. If yes, I'll describe them accurately. -->
 
 ## How can you test online mastering before you pay?
 
