@@ -852,6 +852,39 @@
     .intake-note strong {
       color: white;
     }
+    .registration-form [hidden] { display: none !important; }
+    .author-section-label {
+      display: block;
+      color: #e0e0e0;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .author-list { display: grid; gap: 0.85rem; margin: 0.75rem 0; }
+    .author-row {
+      display: grid;
+      gap: 0.75rem;
+      padding: 0.95rem;
+      border: 1px solid #262626;
+      border-radius: 16px;
+      background: #0f0f0f;
+    }
+    .author-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .author-row-head strong { color: #fff; }
+    .author-remove {
+      background: transparent;
+      border: 0;
+      color: #ff2d55;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.25rem 0.1rem;
+    }
+    #add-author { margin-top: 0.15rem; }
+    #review-price-card { display: grid; gap: 0.75rem; }
     .stacked-checks {
       display: grid;
       gap: 0.9rem;
@@ -1820,7 +1853,7 @@
     </div>
     <div class="faq-item">
       <div class="faq-question">What information do we need from you?</div>
-      <div class="faq-answer">Song/Album title(s), creation/publication dates, author/owner names, digital files (MP3 + PDF lyrics/sheet music if needed), and confirmation of facts.</div>
+      <div class="faq-answer" data-key="copyright.form.faq_files">Song/Album title(s), creation/publication dates, author/owner names, digital files (MP3 or WAV, plus PDF lyrics or sheet music if needed), and confirmation of facts.</div>
     </div>
   </section>
 
@@ -1864,7 +1897,7 @@
           <h3>What we need</h3>
           <ul class="intake-aside-list">
             <li>Whether you are filing the composition, the master, or both.</li>
-            <li>Co-writers, producers, beat leases, or split sheets, if any.</li>
+            <li data-key="copyright.form.aside_authors">Each author's name, citizenship, and what they created.</li>
             <li>The audio, plus lyrics or ownership notes if you have them.</li>
           </ul>
         </div>
@@ -1986,6 +2019,11 @@
                 </select>
                 <small>If "Yes", the employer or commissioning party — not the creator — becomes the legal author on the eCO form.</small>
               </div>
+              <div class="form-group" id="work-for-hire-party-group" hidden>
+                <label for="work-for-hire-party" data-key="copyright.form.wfh_party_label">Employer or commissioning party *</label>
+                <input type="text" id="work-for-hire-party" name="work-for-hire-party" autocomplete="organization" placeholder="Legal name of the employer or commissioning party">
+                <p class="step-hint" data-key="copyright.form.wfh_party_help">Required when the work was made for hire. This name is the legal author on the eCO application.</p>
+              </div>
             </div>
 
             <div class="field-grid two-up">
@@ -2003,17 +2041,6 @@
                 <label for="nation-of-first-publication">Nation of first publication</label>
                 <input type="text" id="nation-of-first-publication" name="nation-of-first-publication" autocomplete="country-name" placeholder="United States">
                 <small>Required only when the work has already been published.</small>
-              </div>
-              <div class="form-group">
-                <label for="author-citizenship">Author citizenship / domicile *</label>
-                <select id="author-citizenship" name="author-citizenship" required>
-                  <option value="">Select...</option>
-                  <option value="us-citizen">U.S. citizen</option>
-                  <option value="us-domicile">U.S. domiciliary (permanent / long-term resident)</option>
-                  <option value="treaty-country">Citizen of a treaty country</option>
-                  <option value="not-sure">Not sure</option>
-                </select>
-                <small>Required on the eCO application. Determines eligibility and treaty protection coverage.</small>
               </div>
             </div>
 
@@ -2033,17 +2060,13 @@
             <div class="field-grid">
               <div class="form-group">
                 <label for="file-upload">Upload copyright files *</label>
-                <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.jpg,.jpeg,.png,.pdf">
+                <input type="file" id="file-upload" name="file-upload" multiple required accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf,audio/mpeg,audio/wav">
                 <ul id="file-upload-list" aria-label="Selected files" style="list-style:none;padding:0;margin:0;display:none;"></ul>
-                <small>Upload MP3 files for sound recordings. Upload JPG, JPEG, PNG, or PDF files for composition materials that should match the eCO deposit. For GRUW, upload a separate file for each work/title.</small>
+                <small data-key="copyright.form.file_help">Upload MP3 or WAV files for sound recordings. Upload JPG, JPEG, PNG, or PDF files for composition materials that should match the eCO deposit. For GRUW, upload a separate file for each work/title.</small>
               </div>
             </div>
 
             <div class="field-grid two-up">
-              <div class="form-group">
-                <label for="co-writers">Co-writers / producers / featured creators</label>
-                <input type="text" id="co-writers" name="co-writers" placeholder="List names">
-              </div>
               <div class="form-group">
                 <label for="claimant-setup">Claimant / ownership setup *</label>
                 <select id="claimant-setup" name="claimant-setup" required>
@@ -2065,7 +2088,105 @@
                   <option value="yes-other">Yes — other preexisting material</option>
                   <option value="not-sure">Not sure</option>
                 </select>
-                <small>If "Yes", eCO requires identifying the preexisting material. Add details in Special Notes below.</small>
+              </div>
+              <div class="form-group">
+                <label for="previously-registered" data-key="copyright.form.previously_label">Previously registered? *</label>
+                <select id="previously-registered" name="previously-registered" required>
+                  <option value="" data-key="copyright.form.select">Select...</option>
+                  <option value="no" data-key="copyright.form.previously_no">No</option>
+                  <option value="yes" data-key="copyright.form.previously_yes">Yes</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group" id="preexisting-material-group" hidden>
+                <label for="preexisting-material" data-key="copyright.form.preexisting_label">Preexisting material *</label>
+                <textarea id="preexisting-material" name="preexisting-material" placeholder="For example, licensed Splice loops"></textarea>
+                <p class="step-hint" data-key="copyright.form.preexisting_help">Required for any derivative or sampled work. Describe the preexisting material, such as licensed Splice loops, a beat lease, or the song you covered.</p>
+              </div>
+              <div class="form-group" id="prior-registration-group" hidden>
+                <label for="prior-registration-number" data-key="copyright.form.prior_number_label">Registration number *</label>
+                <input type="text" id="prior-registration-number" name="prior-registration-number" placeholder="For example, SRu001234567" autocomplete="off">
+                <p class="step-hint" data-key="copyright.form.prior_number_help">Enter the registration number from the earlier Copyright Office registration.</p>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group" id="authors-group">
+                <span class="author-section-label" id="authors-label" data-key="copyright.form.authors_label">Authors *</span>
+                <p class="step-hint" data-key="copyright.form.authors_help">Add one entry for each author: legal name, citizenship or domicile, and what they created.</p>
+                <div id="author-list" class="author-list" aria-labelledby="authors-label"></div>
+                <button type="button" class="step-action-btn" id="add-author" data-key="copyright.form.add_author">Add another author</button>
+                <p class="step-hint" id="author-percent-note" hidden data-key="copyright.form.author_percent_help">When ownership is split, enter each author's share. The shares must total 100%.</p>
+              </div>
+            </div>
+
+            <template id="author-row-template">
+              <div class="author-row">
+                <div class="author-row-head">
+                  <strong><span data-key="copyright.form.author_label">Author</span> <span data-author-index>1</span></strong>
+                  <button type="button" class="author-remove" data-author-remove data-key="copyright.form.remove_author">Remove</button>
+                </div>
+                <div class="field-grid two-up">
+                  <div class="form-group">
+                    <label data-key="copyright.form.author_name_label">Name *</label>
+                    <input type="text" name="author-name" required autocomplete="name" placeholder="Legal name">
+                  </div>
+                  <div class="form-group">
+                    <label data-key="copyright.form.author_citizenship_label">Citizenship / domicile *</label>
+                    <select name="author-citizenship" required>
+                      <option value="" data-key="copyright.form.select">Select...</option>
+                      <option value="us-citizen" data-key="copyright.form.citizenship_us">U.S. citizen</option>
+                      <option value="us-domicile" data-key="copyright.form.citizenship_us_domicile">U.S. domiciliary (permanent / long-term resident)</option>
+                      <option value="treaty-country" data-key="copyright.form.citizenship_treaty">Citizen of a treaty country</option>
+                      <option value="not-sure" data-key="copyright.form.citizenship_unsure">Not sure</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label data-key="copyright.form.author_created_label">What they created *</label>
+                    <input type="text" name="author-contribution" required placeholder="Music, lyrics, sound recording">
+                  </div>
+                  <div class="form-group author-percent-field" hidden>
+                    <label data-key="copyright.form.author_percent_label">Ownership percentage *</label>
+                    <input type="number" name="author-ownership-percent" min="0.01" max="100" step="0.01" inputmode="decimal" placeholder="50">
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <div class="field-grid two-up">
+              <div class="form-group">
+                <label for="claimant-legal-name" data-key="copyright.form.claimant_name_label">Claimant legal name *</label>
+                <input type="text" id="claimant-legal-name" name="claimant-legal-name" required autocomplete="name" placeholder="Person or organization that owns the copyright">
+              </div>
+              <div class="form-group">
+                <label for="claimant-is-author" data-key="copyright.form.claimant_is_author_label">Is the claimant an author of this work? *</label>
+                <select id="claimant-is-author" name="claimant-is-author" required>
+                  <option value="" data-key="copyright.form.select">Select...</option>
+                  <option value="yes" data-key="copyright.form.claimant_is_author_yes">Yes, the claimant is an author</option>
+                  <option value="no" data-key="copyright.form.claimant_is_author_no">No, the claimant is not an author</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group">
+                <label data-key="copyright.form.claimant_address_label">Claimant address *</label>
+                <div class="address-fields" style="display:grid;gap:0.5rem;">
+                  <input type="text" id="claimant-street" name="claimant-street" required autocomplete="address-line1" placeholder="Street address" aria-label="Claimant street address">
+                  <input type="text" id="claimant-city" name="claimant-city" required autocomplete="address-level2" placeholder="City" aria-label="Claimant city">
+                  <input type="text" id="claimant-region" name="claimant-region" required autocomplete="address-level1" placeholder="State / province / region" aria-label="Claimant state, province, or region">
+                  <input type="text" id="claimant-postal" name="claimant-postal" required autocomplete="postal-code" placeholder="Postal code" aria-label="Claimant postal code">
+                  <select id="claimant-country" name="claimant-country" required autocomplete="country" aria-label="Claimant country">
+                    <option value="" data-key="copyright.form.country_placeholder">Country *</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group" id="rights-transfer-group" hidden>
+                <label for="rights-transfer-statement" data-key="copyright.form.transfer_label">Transfer statement *</label>
+                <textarea id="rights-transfer-statement" name="rights-transfer-statement" placeholder="How the claimant acquired the rights from the author"></textarea>
+                <p class="step-hint" data-key="copyright.form.transfer_help">Required when the claimant is not the author. Describe the transfer, such as a written assignment.</p>
               </div>
             </div>
 
@@ -2076,7 +2197,9 @@
               </div>
             </div>
 
-            <details class="intake-note intake-more"><summary>How quoting works</summary> submit the files first. We review eligibility, confirm whether the package still matches the filing path, and only then send the final quote and next action into your dashboard.
+            <details class="intake-note intake-more">
+              <summary data-key="copyright.form.payment_summary">How payment works</summary>
+              <p data-key="copyright.form.payment_body">You pay the package total when you submit. If the filing path needs to change, we contact you before we file.</p>
             </details>
 
             <div class="step-actions">
@@ -2092,6 +2215,18 @@
               <p>Your contact details and authorization.</p>
             </div>
 
+            <div class="intake-note" id="review-price-card">
+              <div class="intake-summary-row">
+                <span data-key="copyright.form.review_package_label">Package</span>
+                <strong id="review-package-name">Not selected</strong>
+              </div>
+              <div class="intake-summary-row">
+                <span data-key="copyright.form.review_total_label">Total</span>
+                <strong id="review-package-total">—</strong>
+              </div>
+              <p class="step-hint" id="review-price-note" data-key="copyright.form.review_total_note">Government filing fee included. You pay this total when you submit.</p>
+            </div>
+
             <div class="intake-note" id="bundle-preload-note" hidden>
               Bundle pricing from your saved audio request will be verified and applied to the Standard package at secure payment.
             </div>
@@ -2102,7 +2237,7 @@
                 <div class="address-fields" style="display: grid; gap: 0.5rem;">
                   <select id="client-country" name="client-country" required autocomplete="country">
                     <option value="">Country *</option>
-                    <option value="United States" selected>United States</option>
+                    <option value="United States">United States</option>
                     <option value="Afghanistan">Afghanistan</option>
                     <option value="Albania">Albania</option>
                     <option value="Algeria">Algeria</option>
@@ -2320,20 +2455,43 @@
               </div>
             </div>
 
+            <p class="intake-note" id="copyright-office-notice" data-key="copyright.form.office_decides" data-i18n-html>The U.S. Copyright Office decides whether to register this work. Approval and timing are not guaranteed. If the Copyright Office rejects the filing, Maxcren refunds the service fee and keeps the government fee. See the <a href="/terms-of-service">Terms of Service</a>.</p>
+
             <div class="stacked-checks">
               <div class="ownership-confirm check-card" data-checkbox-target="contact-accuracy-confirm">
                 <input type="checkbox" id="contact-accuracy-confirm" name="contact-accuracy-confirm" required>
-                <label for="contact-accuracy-confirm">I confirm that <strong>all information is accurate</strong>, especially my <strong>email address</strong> and <strong>phone number</strong>. The Copyright Office and Maxcren will use these to contact me about this filing.</label>
+                <label for="contact-accuracy-confirm" data-key="copyright.form.check_contact">I confirm that all information in this form is accurate, including my email address and phone number.</label>
               </div>
+              <p class="step-hint" data-key="copyright.form.check_contact_note">The Copyright Office and Maxcren will use this email address and phone number to contact you about this filing.</p>
 
               <div class="ownership-confirm check-card" data-checkbox-target="ownership-confirm">
                 <input type="checkbox" id="ownership-confirm" name="ownership-confirm" required>
-                <label for="ownership-confirm">I confirm that I am the sole owner or authorized representative of the copyright for this work, and there are no undisclosed third-party ownership claims.</label>
+                <label for="ownership-confirm"><span id="ownership-confirm-text" data-key="copyright.form.own_default">I confirm that I am the owner or authorized claimant of the copyright in this work.</span></label>
+              </div>
+
+              <div class="ownership-confirm check-card" data-checkbox-target="undisclosed-claims-confirm">
+                <input type="checkbox" id="undisclosed-claims-confirm" name="undisclosed-claims-confirm" required>
+                <label for="undisclosed-claims-confirm" data-key="copyright.form.check_undisclosed">I confirm that there are no undisclosed third-party ownership claims on this work.</label>
               </div>
 
               <div class="terms-confirm check-card" data-checkbox-target="terms-confirm">
                 <input type="checkbox" id="terms-confirm" name="terms-confirm" required>
-                <label for="terms-confirm">I agree to the <a href="/terms-of-service" target="_blank">Terms of Service</a> and understand that Maxcren provides administrative filing assistance only.</label>
+                <label for="terms-confirm" data-key="copyright.form.check_terms" data-i18n-html>I agree to the <a href="/terms-of-service" target="_blank">Terms of Service</a>.</label>
+              </div>
+
+              <div class="terms-confirm check-card" data-checkbox-target="admin-assistance-confirm">
+                <input type="checkbox" id="admin-assistance-confirm" name="admin-assistance-confirm" required>
+                <label for="admin-assistance-confirm" data-key="copyright.form.check_admin">I understand that Maxcren provides administrative filing assistance only.</label>
+              </div>
+
+              <div class="agent-authorize check-card" data-checkbox-target="certification-confirm">
+                <input type="checkbox" id="certification-confirm" name="certification-confirm" required>
+                <label for="certification-confirm" data-key="copyright.form.check_certify">I certify that the information in this application is true to the best of my knowledge, and I authorize Maxcren to certify the application as my agent. I understand that a knowingly false statement may result in a fine under 17 U.S.C. § 506(e).</label>
+              </div>
+
+              <div class="agent-authorize check-card" data-checkbox-target="deposit-exact-confirm">
+                <input type="checkbox" id="deposit-exact-confirm" name="deposit-exact-confirm" required>
+                <label for="deposit-exact-confirm" data-key="copyright.form.check_deposit">I confirm that the uploaded file is the exact work being registered.</label>
               </div>
 
               <div class="agent-authorize check-card" data-checkbox-target="agent-authorize">
@@ -2468,13 +2626,13 @@
 <script data-cfasync="false" src="js/supabase-env.js"></script>
 <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
 <script data-cfasync="false" src="js/form-memory.js?v=20261025a"></script>
-<script data-cfasync="false" src="js/copyright-form.js?v=20261010e"></script>
+<script data-cfasync="false" src="js/copyright-form.js?v=20261025a"></script>
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
 <script data-cfasync="false" src="js/translations.js?v=20261010g"></script>
 <script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
 <script data-cfasync="false" type="module" src="js/date-formatting.js"></script>
-<script data-cfasync="false" type="module" src="js/copyright-page.js?v=20261010p"></script>
+<script data-cfasync="false" type="module" src="js/copyright-page.js?v=20261025a"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js?v=20260912a"></script>
 <script data-cfasync="false" type="module" src="js/footer-newsletter.js?v=20261009a"></script>
