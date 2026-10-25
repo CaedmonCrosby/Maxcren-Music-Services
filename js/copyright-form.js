@@ -141,6 +141,8 @@
       if (!isPublished) {
         firstPublicationDateInput.value = '';
       }
+      const pubNote = document.getElementById('first-publication-date-note');
+      if (pubNote) pubNote.hidden = isPublished;
     }
 
     if (nationOfFirstPublicationInput) {
@@ -1666,10 +1668,16 @@
     }
 
     const nameParts = normalizedValue.split(' ').filter(Boolean);
+    const note = document.getElementById(inputEl.id + '-note');
     if (nameParts.length < 3) {
-      inputEl.setCustomValidity('Please enter your full legal name including middle name.');
+      const msg = nameParts.length === 2
+        ? 'Middle name missing. Type it between your first and last name (for example, ' + nameParts[0] + ' Middle ' + nameParts[1] + ').'
+        : 'Please enter your full legal name including middle name.';
+      inputEl.setCustomValidity(msg);
+      if (note) { note.textContent = msg; note.hidden = false; }
       return false;
     }
+    if (note) { note.hidden = true; note.textContent = ''; }
 
     return true;
   }
@@ -1680,7 +1688,7 @@
     inputEl.addEventListener('blur', function() {
       if (!this.value.trim()) return;
       if (!validateFullLegalName(this, { normalize: true })) {
-        this.setCustomValidity('Please enter your full legal name including middle name.');
+        // message set by validateFullLegalName
       } else {
         this.setCustomValidity('');
       }
@@ -1689,6 +1697,8 @@
     inputEl.addEventListener('input', function() {
       if (!this.value.trim()) {
         this.setCustomValidity('');
+        const note = document.getElementById(this.id + '-note');
+        if (note) note.hidden = true;
         return;
       }
 

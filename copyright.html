@@ -1954,7 +1954,8 @@
             <div class="field-grid two-up">
               <div class="form-group">
                 <label for="fullname">Full legal name (include middle name) *</label>
-                <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" title="Please enter your full legal name including middle name.">
+                <input type="text" id="fullname" name="fullname" required placeholder="First Middle Last" title="Please enter your full legal name including middle name." aria-describedby="fullname-note">
+                <p class="field-note field-note-error" id="fullname-note" hidden></p>
               </div>
               <div class="form-group">
                 <label for="artist-name">Artist/performer name *</label>
@@ -2035,8 +2036,9 @@
               </div>
               <div class="form-group">
                 <label for="first-publication-date">First publication date</label>
-                <input type="date" id="first-publication-date" name="first-publication-date">
+                <input type="date" id="first-publication-date" name="first-publication-date" aria-describedby="first-publication-date-note">
                 <small>Required only when the work has already been published.</small>
+                <p class="field-note" id="first-publication-date-note" hidden>Only for published works. To enter a date, set Publication status to "Published / already released."</p>
               </div>
               <div class="form-group">
                 <label for="nation-of-first-publication">Nation of first publication</label>
@@ -2510,13 +2512,12 @@
               <strong>Administrative note:</strong> Maxcren prepares and submits the filing as your authorized agent. This is administrative support, not legal advice. Upload your files first, then complete payment on this page to submit the request.
             </div>
 
-            <div class="step-actions">
+            <div class="step-actions step-actions-inline">
               <button type="button" class="step-action-btn" id="preview-authorization-agreement">Open autofilled authorization agreement</button>
             </div>
 
-            <button type="submit" class="form-submit">Continue to secure payment</button>
-
             <div class="step-actions">
+              <button type="submit" class="form-submit">Continue to secure payment</button>
               <button type="button" class="step-action-btn" data-copyright-step-prev>Back</button>
               <p class="step-hint">Package pricing is collected on submission. If the filing path needs to change, we will contact you before moving ahead.</p>
             </div>
