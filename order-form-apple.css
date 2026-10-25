@@ -1,0 +1,85 @@
+/* Apple-style order forms (preview). Presentation only: no field, id, or logic changes. */
+.registration-form { padding-top: 3rem; padding-bottom: 3rem; }
+.registration-form .intake-shell { grid-template-columns: minmax(0, 1fr) 300px; gap: 2.5rem; align-items: start; }
+.registration-form .intake-form-panel { order: 1; background: transparent; border: 0; box-shadow: none; padding: 0; }
+.registration-form .intake-sidebar { order: 2; position: sticky; top: 88px; display: flex; flex-direction: column; gap: 1rem; }
+
+/* One quiet sidebar: short title, progress, live summary. Step blurbs and checklists fold away. */
+.registration-form .intake-step-list span,
+.registration-form .intake-sidebar > .intake-panel:last-child:not(.intake-summary) { display: none; }
+.registration-form .intake-step-list { gap: 0.35rem; }
+.registration-form .intake-panel { background: #1a1a1a; border: 1px solid #262626; border-radius: 18px; padding: 1.25rem; box-shadow: none; }
+.registration-form .intake-panel h2 { font-size: 1.35rem; margin-bottom: 0.35rem; }
+.registration-form .intake-summary-row { padding: 0.55rem 0; border-bottom: 1px solid #262626; }
+.registration-form .intake-summary-row:last-child { border-bottom: 0; }
+.registration-form .intake-summary strong { color: #fff; }
+
+/* Headline and plan banner */
+.registration-form .intake-form-panel > h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); letter-spacing: -0.02em; margin-bottom: 1rem; color: #fff; }
+.registration-form .selected-plan-banner { border-radius: 14px; padding: 0.75rem 1rem; }
+.registration-form .selected-plan-banner span { display: none; }
+.registration-form .step-tabs { display: none; }
+
+/* One step at a time, sized to the viewport, actions always reachable */
+.registration-form .step-panel.is-active {
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 210px); min-height: 320px;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: #161616; border: 1px solid #262626; border-radius: 22px;
+  padding: 1.75rem 1.75rem 0;
+}
+.registration-form .step-panel-head span { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #a0a0a0; }
+.registration-form .step-panel-head h3 { font-size: 1.5rem; color: #fff; margin: 0.25rem 0 0.35rem; }
+.registration-form .step-panel-head p { font-size: 1rem; color: #a0a0a0; margin-bottom: 1.25rem; }
+.registration-form .step-actions {
+  position: sticky; bottom: 0; margin: auto -1.75rem 0; padding: 1rem 1.75rem;
+  background: #161616; border-top: 1px solid #262626; z-index: 2;
+}
+
+/* Big option cards */
+.registration-form .intake-plan-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.registration-form .intake-plan-card {
+  text-align: left; padding: 1.1rem 1.15rem; border-radius: 16px; border: 1.5px solid #262626; background: #1a1a1a;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.registration-form .intake-plan-card:hover { border-color: #a0a0a0; }
+.registration-form .intake-plan-card.selected { border-color: #ff2d55; background: #1a1a1a; }
+.registration-form .intake-plan-card strong { font-size: 1.05rem; color: #fff; }
+.registration-form .intake-plan-price { font-size: 1.5rem; color: #fff; margin: 0.25rem 0; }
+.registration-form .intake-plan-card span { font-size: 0.88rem; color: #a0a0a0; line-height: 1.4; }
+
+/* Fields: single column, larger targets, help text appears only on focus */
+.registration-form .field-grid,
+.registration-form .field-grid.two-up { grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+.registration-form .form-group label { font-size: 0.92rem; color: #e0e0e0; font-weight: 600; }
+.registration-form .form-group input:not([type="checkbox"]):not([type="radio"]),
+.registration-form .form-group select,
+.registration-form .form-group textarea { min-height: 48px; border-radius: 12px; font-size: 1rem; }
+.registration-form .form-group small { display: none; }
+.registration-form .form-group:focus-within small,
+.registration-form .form-group small#track-package-guidance { display: block; }
+
+/* Long rules fold into one line */
+.registration-form details.intake-more { padding: 0.85rem 1rem; border-radius: 14px; margin-bottom: 1rem; }
+.registration-form details.intake-more summary { cursor: pointer; color: #fff; font-weight: 600; }
+.registration-form details.intake-more[open] summary { margin-bottom: 0.6rem; }
+
+/* Short laptops (~700px tall) */
+@media (max-height: 820px) and (min-width: 961px) {
+  .registration-form { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .registration-form .intake-sidebar { top: 72px; }
+  .registration-form .intake-step-list { display: none; }
+  .registration-form .step-panel.is-active { max-height: calc(100vh - 170px); padding-top: 1.25rem; }
+  .registration-form .intake-form-panel > h2 { font-size: 1.5rem; margin-bottom: 0.6rem; }
+}
+
+/* Tablet and phone: summary moves under the form as a compact bar */
+@media (max-width: 960px) {
+  .registration-form .intake-shell { grid-template-columns: 1fr; gap: 1rem; }
+  .registration-form .intake-sidebar { position: static; order: 0; }
+  .registration-form .intake-sidebar > .intake-panel:first-child p,
+  .registration-form .intake-step-list { display: none; }
+  .registration-form .step-panel.is-active { max-height: none; overflow: visible; padding: 1.25rem 1.1rem 0; border-radius: 18px; }
+  .registration-form .step-actions { margin: 1rem -1.1rem 0; padding: 0.85rem 1.1rem; }
+  .registration-form .intake-plan-grid { grid-template-columns: 1fr; }
+}

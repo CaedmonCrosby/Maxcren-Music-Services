@@ -1890,6 +1890,7 @@
       .section-wrapper, .registration-form { padding-top:64px; padding-bottom:64px; }
     }
   </style>
+<link rel="stylesheet" href="order-form-apple.css?v=20261025a">
 </head>
 <body>
   <nav id="nav" role="navigation">
@@ -2478,7 +2479,7 @@
             <div class="step-panel-head">
               <span>Step 1</span>
               <h3>Scope your release</h3>
-              <p>Pick the service level, tell us what the project is, and define how much finishing support you need.</p>
+              <p>Pick a package and tell us about the release.</p>
             </div>
 
             <div class="intake-plan-grid">
@@ -2532,7 +2533,7 @@
             </div>
 
             <div class="step-actions">
-              <p class="step-hint">Choose a package inside the form or from the pricing section above. We keep both in sync.</p>
+              <p class="step-hint">Next: upload your files.</p>
               <button type="button" class="step-action-btn primary" data-mixing-step-next>Continue to files</button>
             </div>
           </section>
@@ -2541,7 +2542,7 @@
             <div class="step-panel-head">
               <span>Step 2</span>
               <h3>Upload files and sonic direction</h3>
-              <p>Send the files, references, and production notes we need to review the job properly the first time.</p>
+              <p>Your files and any notes.</p>
             </div>
 
             <div class="field-grid">
@@ -2554,8 +2555,7 @@
               </div>
             </div>
 
-            <div class="intake-note">
-              <strong>Submission policy:</strong>
+            <details class="intake-note intake-more"><summary>File and submission rules</summary>
               <ul class="intake-aside-list" style="margin-top:0.85rem;">
                 <li><strong>Songs vs stems:</strong> song count is how many finished songs you are releasing. Stems (kick, vocal, bass, etc.) for one song are multiple files under 1 song — do not raise song count to match stem count.</li>
                 <li>Upload a WAV. 16-bit is fine. 24-bit is better if you still have the session.</li>
@@ -2565,7 +2565,7 @@
                 <li>You must own the files or have explicit permission to submit every element in the project.</li>
                 <li>Fixed-price single-song plans are billed after upload; larger project bundles are reviewed and quoted by scope before billing.</li>
               </ul>
-            </div>
+            </details>
 
             <div class="support-help-card">
               <div class="support-help-copy">
@@ -2596,7 +2596,7 @@
             <div class="step-panel-head">
               <span>Step 3</span>
               <h3>Review and send</h3>
-              <p>Confirm who is submitting the material, where we should send updates, and whether this release should bundle into copyright support.</p>
+              <p>Your contact details and add-ons.</p>
             </div>
 
             <div class="field-grid two-up">
@@ -2661,9 +2661,8 @@
               </label>
             </div>
 
-            <div class="intake-note">
-              <strong>Storage &amp; files:</strong> project files and delivered masters are retained for <strong>24 months</strong> after delivery or final project closure (see Terms of Service §8) so we can support revisions and re-downloads. Maximum <strong>500 MB</strong> per file. Contact us for larger projects. Unpaid payment drafts may be removed after 48 hours.
-            </div>
+            <details class="intake-note intake-more"><summary>Storage and file limits</summary> project files and delivered masters are retained for <strong>24 months</strong> after delivery or final project closure (see Terms of Service §8) so we can support revisions and re-downloads. Maximum <strong>500 MB</strong> per file. Contact us for larger projects. Unpaid payment drafts may be removed after 48 hours.
+            </details>
 
             <p id="mix-quality-note" hidden style="margin:0 0 0.85rem;padding:0.85rem 1rem;border-radius:10px;border:1px solid rgba(249,191,75,0.45);background:rgba(249,191,75,0.12);color:#ffe29e;font-size:0.95rem;line-height:1.45;"></p>
             <button type="submit" class="form-submit">Continue to secure payment</button>
