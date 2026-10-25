@@ -51,6 +51,12 @@ marked.use({
       }
       return `<h${depth}>${text}</h${depth}>\n`;
     },
+    // External links open in a new tab; site links use the default renderer.
+    link({ href, title, tokens }) {
+      if (!/^https?:\/\//.test(href)) return false;
+      const t = title ? ` title="${title}"` : '';
+      return `<a href="${href}"${t} target="_blank" rel="noopener">${this.parser.parseInline(tokens)}</a>`;
+    },
   },
   gfm: true,
   breaks: false,
