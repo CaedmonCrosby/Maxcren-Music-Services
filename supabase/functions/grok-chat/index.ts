@@ -289,6 +289,7 @@ Deno.serve(async (request) => {
         stream: true,
         temperature: 0.2,
         reasoning_effort: "low",
+        max_tokens: 1200,
         messages: [
           { role: "system", content: SYSTEM_PROMPTS[context] },
           ...messages,

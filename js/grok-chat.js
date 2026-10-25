@@ -261,7 +261,8 @@
     function bubble(role, content) {
       const node = document.createElement("div");
       node.className = "mx-grok-chat-bubble mx-grok-chat-bubble-" + (role === "user" ? "user" : "assistant");
-      node.textContent = content;
+      if (role === "user") node.textContent = content;
+      else renderAnswer(node, content);
       return node;
     }
 
@@ -327,6 +328,20 @@
       }, delay);
     }
 
+    let truncated = false;
+    function renderAnswer(node, text) {
+      node.textContent = "";
+      String(text).split(/(\*\*[^*]+\*\*)/).forEach(function part(chunk) {
+        if (/^\*\*[^*]+\*\*$/.test(chunk)) {
+          const b = document.createElement("strong");
+          b.textContent = chunk.slice(2, -2);
+          node.appendChild(b);
+        } else if (chunk) {
+          node.appendChild(document.createTextNode(chunk));
+        }
+      });
+    }
+
     async function readSse(response, onDelta) {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -347,6 +362,7 @@
             continue;
           }
           const delta = json && json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content;
+          if (json && json.choices && json.choices[0] && json.choices[0].finish_reason === "length") truncated = true;
           if (typeof delta === "string" && delta) {
             full += delta;
             onDelta(delta);
@@ -431,8 +447,10 @@
 
         const type = response.headers.get("content-type") || "";
         let answer = "";
+        truncated = false;
         if (type.indexOf("application/json") !== -1) {
           const data = await response.json();
+          if (data && data.choices && data.choices[0] && data.choices[0].finish_reason === "length") truncated = true;
           answer = data && data.choices && data.choices[0] && data.choices[0].message
             ? String(data.choices[0].message.content || "")
             : "";
@@ -456,7 +474,13 @@
           setStatus(t("chat.error", "The assistant could not answer just now. Please try again."));
           return;
         }
-        pending.textContent = answer;
+        if (truncated) {
+          const cut = Math.max(answer.lastIndexOf(". "), answer.lastIndexOf(".\n"), answer.lastIndexOf("? "), answer.lastIndexOf("! "));
+          if (cut > 0) answer = answer.slice(0, cut + 1);
+          answer += "\n\n" + t("chat.truncated", "That answer was getting long. Ask a follow-up for more, or use the form on this page.");
+        }
+        renderAnswer(pending, answer);
+        log.scrollTop = log.scrollHeight;
         history.push({ role: "assistant", content: answer });
         saveHistory(context, history);
         applyCap();
