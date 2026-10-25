@@ -42,6 +42,7 @@
   "chat.intro_mixing": "Questions about mixing, mastering, and preparing session files. This chat does not take orders or payments.",
   "chat.disclaimer": "This is general information, not legal advice.",
   "chat.placeholder": "Ask a question",
+  "chat.empty": "Ask a question about registering your music.",
   "chat.send": "Send",
   "chat.close": "Close",
   "chat.thinking": "Thinking…",

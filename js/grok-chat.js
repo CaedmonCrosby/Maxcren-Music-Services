@@ -82,11 +82,11 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = [
-      ".mx-grok-chat{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:10020;font-family:Inter,system-ui,sans-serif;color:#e0e0e0}",
+      ".mx-grok-chat{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:10020;font-family:Inter,system-ui,sans-serif;color:#e0e0e0}",
       ".mx-grok-chat-launch{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.45rem .95rem;border-radius:999px;border:1px solid #262626;background:#1a1a1a;color:#fff;font:600 .9rem/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.45)}",
       ".mx-grok-chat-launch:hover{border-color:#a0a0a0}",
       ".mx-grok-chat-launch:focus-visible,.mx-grok-chat-close:focus-visible,.mx-grok-chat-send:focus-visible,.mx-grok-chat-input:focus-visible{outline:2px solid #ff2d55;outline-offset:2px}",
-      ".mx-grok-chat-panel{position:absolute;left:0;bottom:calc(100% + 10px);width:min(340px,calc(100vw - 32px));max-height:min(520px,calc(100dvh - 96px));display:flex;flex-direction:column;background:#161616;border:1px solid #262626;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden}",
+      ".mx-grok-chat-panel{position:absolute;right:0;bottom:calc(100% + 10px);width:min(340px,calc(100vw - 32px));max-height:min(520px,calc(100dvh - 96px));display:flex;flex-direction:column;background:#161616;border:1px solid #262626;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden}",
       ".mx-grok-chat-panel[hidden]{display:none}",
       ".mx-grok-chat-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.9rem 1rem;border-bottom:1px solid #262626}",
       ".mx-grok-chat-head h2{margin:0;color:#fff;font-size:1rem;letter-spacing:-.02em;font-weight:650}",
@@ -94,13 +94,14 @@
       ".mx-grok-chat-intro,.mx-grok-chat-disclaimer,.mx-grok-chat-status{margin:0;padding:.65rem 1rem 0;color:#a0a0a0;font-size:.8rem;line-height:1.4}",
       ".mx-grok-chat-disclaimer{padding-top:.35rem}",
       ".mx-grok-chat-status:empty{display:none}",
-      ".mx-grok-chat-log{flex:1;overflow:auto;overscroll-behavior:contain;padding:.85rem 1rem;display:flex;flex-direction:column;gap:.65rem;min-height:120px}",
+      ".mx-grok-chat-log{flex:1;overflow:auto;overscroll-behavior:contain;padding:.85rem 1rem;display:flex;flex-direction:column;gap:.65rem;min-height:72px}",
+      ".mx-grok-chat-log:empty::before{content:attr(data-empty);color:#a0a0a0;font-size:.9rem;line-height:1.45}",
       ".mx-grok-chat-bubble{max-width:100%;padding:.7rem .85rem;border-radius:16px;border:1px solid #262626;white-space:pre-wrap;word-break:break-word;font-size:.92rem;line-height:1.45}",
       ".mx-grok-chat-bubble-user{align-self:flex-end;background:#1a1a1a;color:#fff}",
       ".mx-grok-chat-bubble-assistant{align-self:flex-start;background:#111;color:#e0e0e0}",
       ".mx-grok-chat-form{display:flex;gap:.5rem;align-items:flex-end;padding:.85rem 1rem 1rem;border-top:1px solid #262626;background:#161616}",
-      ".mx-grok-chat-input{flex:1;min-height:48px;max-height:120px;resize:vertical;border-radius:12px;border:1px solid #262626;background:#0f0f0f;color:#fff;padding:.65rem .75rem;font:1rem/1.4 Inter,system-ui,sans-serif}",
-      ".mx-grok-chat-send{min-height:48px;padding:.45rem 1rem;border-radius:999px;border:1px solid #fff;background:#fff;color:#111;font:600 .9rem/1 Inter,system-ui,sans-serif;cursor:pointer}",
+      ".mx-grok-chat-input{flex:1 1 auto;min-width:0;width:100%;resize:none;box-sizing:border-box;min-height:48px;max-height:120px;border-radius:12px;border:1px solid #262626;background:#0f0f0f;color:#fff;padding:.65rem .75rem;font:1rem/1.4 Inter,system-ui,sans-serif}",
+      ".mx-grok-chat-send{flex:0 0 auto;min-height:48px;padding:.45rem 1rem;border-radius:999px;border:1px solid #fff;background:#fff;color:#111;font:600 .9rem/1 Inter,system-ui,sans-serif;cursor:pointer}",
       ".mx-grok-chat-send:disabled,.mx-grok-chat-input:disabled{opacity:.55;cursor:not-allowed}",
       ".mx-grok-chat-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
       "@media (max-width:640px){.mx-grok-chat-panel{position:fixed;left:12px;right:12px;bottom:72px;width:auto;max-height:calc(100dvh - 96px)}}",
@@ -210,6 +211,7 @@
 
     const log = document.createElement("div");
     log.className = "mx-grok-chat-log notranslate";
+    log.dataset.empty = t("chat.empty", "Ask a question about registering your music.");
     log.setAttribute("role", "log");
     log.setAttribute("aria-live", "polite");
     log.setAttribute("aria-relevant", "additions");
