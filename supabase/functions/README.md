@@ -177,3 +177,19 @@ Deploy:
 1. Run supabase/add_article_subscriptions.sql.
 2. supabase functions deploy email-subscribe --no-verify-jwt
 3. Once the new signup forms are live, run supabase/retire_anonymous_newsletter_rpc.sql (revokes subscribe_newsletter_anonymous and set_newsletter_subscription).
+
+## grok-chat
+Purpose: Information-only Q&A for `/copyright` and `/mixing-mastering`. The widget posts questions here. The function adds the system prompt, enforces rate limits, and streams the answer from the xAI chat completions API. It does not take orders, bookings, or payments.
+
+The model id lives in one constant in `supabase/functions/grok-chat/index.ts`.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- GROK_API_KEY (xAI key; set in Supabase by Caedmon. Never put it in the repo or the browser.)
+
+Rate limits use the existing `claim_edge_rate_limit` function (`supabase/add_edge_rate_limits.sql`). Anonymous visitors are limited by a hash of their IP (10 per 10 minutes, 30 per 24 hours). Signed-in visitors are limited by user id (25 per 10 minutes, 80 per 24 hours). A 429 response includes `retry_after` seconds and a wait message.
+
+Deploy:
+1. supabase functions deploy grok-chat --no-verify-jwt
+2. Caedmon sets the secret: supabase secrets set GROK_API_KEY=...

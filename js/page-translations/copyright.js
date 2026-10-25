@@ -33,7 +33,23 @@
   "footer_newsletter_helper": "Get new articles and Maxcren service updates by email. Unsubscribe anytime.",
   "footer.subscribe": "Subscribe",
   "footer_support_button": "Support",
-  "footer_tos": "Terms of service"
+  "footer_tos": "Terms of service",
+  "chat.button_copyright": "Ask about copyright",
+  "chat.button_mixing": "Ask about mixing",
+  "chat.title_copyright": "Copyright questions",
+  "chat.title_mixing": "Mixing and mastering questions",
+  "chat.intro_copyright": "Questions about U.S. copyright registration. This chat does not take orders or payments.",
+  "chat.intro_mixing": "Questions about mixing, mastering, and preparing session files. This chat does not take orders or payments.",
+  "chat.disclaimer": "This is general information, not legal advice.",
+  "chat.placeholder": "Ask a question",
+  "chat.send": "Send",
+  "chat.close": "Close",
+  "chat.thinking": "Thinking…",
+  "chat.error": "The assistant could not answer just now. Please try again.",
+  "chat.unavailable": "The assistant is unavailable right now. Use the form on this page.",
+  "chat.message_cap_copyright": "That is enough questions for this visit. Use the intake form on this page for the rest.",
+  "chat.message_cap_mixing": "That is enough questions for this visit. Use the form on this page for a quote.",
+  "chat.rate_limit": "Too many questions. Please wait {minutes} minutes {seconds} seconds."
 };
   window.translations = window.translations || {};
   window.translations.en = Object.assign({}, window.translations.en || {}, en);
