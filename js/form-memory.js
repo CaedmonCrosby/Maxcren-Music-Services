@@ -264,7 +264,38 @@
 
     // Priority: local sticky (most recent intent) > last request > profile
     const merged = { ...profileData, ...(fromRequest || {}), ...(local || {}) };
-    const filled = applyStickyFields(form, merged);
+    const hasSaved = Object.values(merged).some((v) => v != null && String(v).trim() !== "");
+    const t = (k, f) => (global.i18n && global.i18n.t && global.i18n.t(k, f)) || f;
+    const fill = () => {
+      const filled = applyStickyFields(form, merged);
+      if (typeof options.onFilled === "function") {
+        options.onFilled({ filled, userId, data: merged });
+      }
+      return filled;
+    };
+    if (hasSaved && !form.querySelector(".form-memory-prompt")) {
+      const box = document.createElement("div");
+      box.className = "form-memory-prompt";
+      box.setAttribute("role", "region");
+      box.setAttribute("aria-label", t("form_memory_prompt", "Use your details from last time?"));
+      const msg = document.createElement("p");
+      msg.textContent = t("form_memory_prompt", "Use your details from last time?");
+      const actions = document.createElement("div");
+      actions.className = "form-memory-actions";
+      const yes = document.createElement("button");
+      yes.type = "button";
+      yes.className = "form-memory-fill";
+      yes.textContent = t("form_memory_fill", "Fill them in");
+      const no = document.createElement("button");
+      no.type = "button";
+      no.className = "form-memory-fresh";
+      no.textContent = t("form_memory_fresh", "Start fresh");
+      yes.addEventListener("click", () => { fill(); box.remove(); });
+      no.addEventListener("click", () => { box.remove(); });
+      actions.append(yes, no);
+      box.append(msg, actions);
+      form.insertBefore(box, form.firstChild);
+    }
 
     // Keep saving as they type
     const persist = () => {
@@ -281,11 +312,7 @@
       persist();
     });
 
-    if (typeof options.onFilled === "function") {
-      options.onFilled({ filled, userId });
-    }
-
-    return { filled, userId, data: merged };
+    return { filled: 0, pending: hasSaved, userId, data: merged };
   }
 
   global.MaxcrenFormMemory = {

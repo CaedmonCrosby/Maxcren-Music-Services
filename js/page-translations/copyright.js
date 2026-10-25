@@ -2,6 +2,9 @@
 // Non-EN packs live in /js/i18n/packs/{lang}.js and load on demand.
 (function () {
   const en = {
+  "form_memory_prompt": "Use your details from last time?",
+  "form_memory_fill": "Fill them in",
+  "form_memory_fresh": "Start fresh",
   "hero_h1": "Maxcren Music Services",
   "nav_home": "Home",
   "nav_submit": "Mixing & mastering",
