@@ -1,5 +1,5 @@
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";
-import { getSession, getEmailMfaStatus, getMfaMethodPriority, getPasskeyMfaStatus, invokePasskeyMfa, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260928a";
+import { getSession, getEmailMfaStatus, getMfaMethodPriority, getPasskeyMfaStatus, invokePasskeyMfa, onAuthEvent, persistAccessTokenCookie, resendSignupConfirmation, resetPasswordForEmail, sendEmailMfaCode, sessionNeedsSecondFactor, signInWithEmail, signUpWithEmail, supabase, trustCurrentMfaDevice, updateUserPassword, verifyEmailMfaCode } from "./supabase-client.js?v=20260928a";
 import { getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20261010b";
 import { hashBackupCode } from "./backup-code-hash.js";
 
@@ -406,8 +406,10 @@ async function getSecondFactorNeeds() {
   }
 
   let email = false;
+  let emailEnabled = false;
   try {
     const status = await getEmailMfaStatus();
+    emailEnabled = Boolean(status?.enabled);
     email = Boolean(status?.enabled && !status?.approved);
   } catch {
     email = false;
@@ -426,6 +428,23 @@ async function getSecondFactorNeeds() {
     priority = await getMfaMethodPriority();
   } catch {
     // Keep the default order if the profile column is missing.
+  }
+
+  // Reconcile with the same gate protected pages use (requireAuth ->
+  // sessionNeedsSecondFactor). If this page thinks no second factor is
+  // needed but the gate disagrees, redirecting would bounce straight back
+  // here and loop. Ask for a code instead of redirecting.
+  if (!totp && !email && !passkey) {
+    let gateNeedsMfa = false;
+    try {
+      gateNeedsMfa = await sessionNeedsSecondFactor();
+    } catch {
+      gateNeedsMfa = false;
+    }
+    if (gateNeedsMfa) {
+      if (emailEnabled) email = true;
+      else totp = true;
+    }
   }
 
   return { totp, email, passkey, priority };
