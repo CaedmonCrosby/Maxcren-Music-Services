@@ -95,3 +95,11 @@
   .registration-form .step-panel.is-active { max-height: calc(100dvh - var(--of-header) - 120px); min-height: 260px; padding-top: 1rem; }
   .registration-form .step-panel-head p { margin-bottom: 0.75rem; }
 }
+
+/* Saved-details prompt (fills only on request) */
+.registration-form .form-memory-prompt { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 1rem; padding: 0.75rem 1rem; background: #1a1a1a; border: 1px solid #262626; border-radius: 14px; }
+.registration-form .form-memory-prompt p { margin: 0; color: #fff; font-size: 0.95rem; font-weight: 600; }
+.registration-form .form-memory-actions { display: flex; gap: 0.5rem; }
+.registration-form .form-memory-actions button { min-height: 40px; padding: 0.45rem 1rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.registration-form .form-memory-fill { background: #fff; color: #111; border: 1px solid #fff; }
+.registration-form .form-memory-fresh { background: transparent; color: #e0e0e0; border: 1px solid #555; }
