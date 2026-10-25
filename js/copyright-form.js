@@ -1184,7 +1184,36 @@
     banner.style.display = 'block';
     banner.innerHTML = '<strong style="color:var(--accent-red,#ff2d55);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
       messages.map((m) => `<li>${m}</li>`).join('') + '</ul>';
-    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    scrollWithinStepPanel(panel, banner);
+  }
+
+  // Scroll inside the step's own scroll box so the page itself does not jump.
+  function scrollWithinStepPanel(panel, el) {
+    if (!panel || !el) return;
+    if (panel.scrollHeight > panel.clientHeight + 1) {
+      const offset = el.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+      panel.scrollTo({ top: panel.scrollTop + offset - panel.clientHeight / 2 + el.offsetHeight / 2, behavior: 'smooth' });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function setCheckboxError(field, show) {
+    const card = field.closest('.check-card');
+    if (!card) return;
+    let msg = card.nextElementSibling;
+    if (!msg || !msg.classList.contains('check-err')) {
+      if (!show) return;
+      msg = document.createElement('p');
+      msg.className = 'check-err';
+      msg.setAttribute('role', 'alert');
+      msg.style.cssText = 'color:var(--accent-red,#ff2d55);font-size:0.85rem;margin:-0.25rem 0 0.75rem;';
+      msg.textContent = copyrightT('copyright.form.err_check_required', 'Check this box to continue.');
+      card.after(msg);
+      field.addEventListener('change', () => { if (field.checked) setCheckboxError(field, false); });
+    }
+    msg.hidden = !show;
+    card.style.outline = show ? '2px solid var(--accent-red,#ff2d55)' : '';
   }
 
   function clearStepValidationError(panel) {
@@ -1506,6 +1535,16 @@
 
     const requiredFields = Array.from(panel.querySelectorAll('input, select, textarea')).filter((field) => field.required);
     for (const field of requiredFields) {
+      if (field.type === 'checkbox') {
+        setCheckboxError(field, !field.checked);
+        if (!field.checked && !flaggedFields.has(field)) {
+          const text = (document.querySelector(`label[for="${field.id}"]`)?.textContent || field.name).trim();
+          firstBad = firstBad || field;
+          flaggedFields.add(field);
+          errors.push(copyrightT('copyright.form.err_check_prefix', 'Check the box:') + ' ' + text);
+        }
+        continue;
+      }
       if (!field.checkValidity() && !flaggedFields.has(field)) {
         const labelEl = document.querySelector(`label[for="${field.id}"]`) || panel.querySelector(`label[for="${field.id}"]`);
         const fieldName = labelEl?.textContent?.trim().replace(/:$/, '') || field.placeholder || field.name || 'A required field';
@@ -1527,7 +1566,7 @@
     if (errors.length > 0) {
       showStepValidationError(panel, errors);
       if (firstBad) {
-        firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollWithinStepPanel(panel, firstBad.closest('.check-card') || firstBad);
         firstBad.focus({ preventScroll: true });
       }
       return false;
@@ -1915,6 +1954,19 @@
       return;
     }
 
+    // Use the same in-form error box as steps 1 and 2 instead of the browser's native bubbles.
+    for (let i = 0; i < copyrightStepPanels.length; i += 1) {
+      if (!validateCopyrightStep(i)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (i !== currentCopyrightStep) {
+          setCopyrightStep(i);
+          validateCopyrightStep(i);
+        }
+        return;
+      }
+    }
+
     const hasPlan = validatePlanSelection();
     const filesValid = runFileValidation();
     const filingScopeValid = !trackCountSelect || validateFilingScopeEligibility();
@@ -2047,12 +2099,15 @@
       document.querySelectorAll('.faq-question').forEach(q => {
         q.classList.remove('active');
         q.nextElementSibling.classList.remove('active');
+        q.nextElementSibling.style.maxHeight = '';
       });
       
       // Toggle current FAQ
       if (!isActive) {
         this.classList.add('active');
         answer.classList.add('active');
+        // Fit the real content height so long answers are never clipped by the CSS cap.
+        answer.style.maxHeight = answer.scrollHeight + 'px';
       }
     });
   });
