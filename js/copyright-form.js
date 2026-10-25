@@ -47,7 +47,21 @@
     'Upload files and ownership details',
     'Review and send',
   ];
-  const copyrightAudioExtensions = new Set(['.mp3']);
+  const copyrightAudioExtensions = new Set(['.mp3', '.wav']);
+  const COPYRIGHT_DISPLAY_PRICES = { Basic: 7900, Standard: 14900, Premium: 19900 };
+  const COPYRIGHT_BUNDLE_DISCOUNT_RATE = 0.2;
+
+  function copyrightT(key, fallback, vars) {
+    const translate = window.i18n && typeof window.i18n.t === 'function'
+      ? window.i18n.t.bind(window.i18n)
+      : null;
+    const text = translate ? translate(key, fallback, vars) : fallback;
+    if (translate || !vars) return text;
+    return Object.entries(vars).reduce(
+      (resolved, [token, value]) => resolved.replaceAll(`{${token}}`, value == null ? '' : String(value)),
+      String(text || '')
+    );
+  }
   const copyrightCompositionExtensions = new Set(['.jpg', '.jpeg', '.png', '.pdf']);
   const activeAgreementPdfUrls = new Set();
   let currentCopyrightStep = 0;
@@ -127,6 +141,8 @@
       if (!isPublished) {
         firstPublicationDateInput.value = '';
       }
+      const pubNote = document.getElementById('first-publication-date-note');
+      if (pubNote) pubNote.hidden = isPublished;
     }
 
     if (nationOfFirstPublicationInput) {
@@ -325,7 +341,11 @@
 
     if (categorizedFiles.invalidFiles.length > 0) {
       copyrightFilesInput.setCustomValidity(
-        'Only MP3 audio and JPG, JPEG, PNG, or PDF composition files are accepted for eCO-ready review. Remove: ' + categorizedFiles.invalidFiles.join(', ')
+        copyrightT(
+          'copyright.form.err_audio_types',
+          'Only MP3 or WAV audio and JPG, JPEG, PNG, or PDF composition files are accepted. Remove: {files}',
+          { files: categorizedFiles.invalidFiles.join(', ') }
+        )
       );
       return false;
     }
@@ -360,7 +380,7 @@
     const audioValid = validateTrackFiles(
       copyrightFilesInput,
       trackType,
-      'MP3 audio files',
+      'Audio files',
       true,
       categorizedFiles.audioFiles.length
     );
@@ -417,7 +437,7 @@
         title: 'Your case needs a quick ownership review',
         copy: 'You selected at least one unsure answer. That usually means we should look at your release structure before confirming whether a combined filing is appropriate.',
         points: [
-          'Standard is a good starting point if you want us to review and quote quickly.',
+          'Standard is a good starting point if you want us to review the filing quickly.',
           'Premium is better if there are multiple owners, documents, or transfers involved.',
           'Include any split-sheet or beat lease details in the notes field.'
         ],
@@ -455,10 +475,69 @@
     renderEligibilityResult('likely');
   }
 
+  function getDisplayedCopyrightTotalCents() {
+    const planName = String(selectedPlanInput?.value || '').trim();
+    const base = COPYRIGHT_DISPLAY_PRICES[planName];
+    if (!base) return null;
+    if (planName === 'Standard' && isBundlePreloaded()) {
+      return Math.round(base * (1 - COPYRIGHT_BUNDLE_DISCOUNT_RATE));
+    }
+    return base;
+  }
+
+  function formatDisplayedCopyrightTotal(cents) {
+    if (cents == null) return copyrightT('copyright.form.total_empty', '—');
+    if (cents % 100 === 0) return `$${cents / 100}`;
+    return `$${(cents / 100).toFixed(2)}`;
+  }
+
+  function updateOwnershipConfirmText() {
+    const text = document.getElementById('ownership-confirm-text');
+    if (!text) return;
+    const choice = claimantSetupSelect?.value || '';
+    const copy = {
+      'sole-owner': ['copyright.form.own_sole', 'I confirm that I am the sole owner of the copyright in this work.'],
+      'split-owners': ['copyright.form.own_split', 'I confirm that I am authorized to file this work for the owners listed on this form.'],
+      'label-admin': ['copyright.form.own_label', 'I confirm that I am the authorized representative of the claimant for this work.'],
+      'not-sure': ['copyright.form.own_unsure', 'I confirm that I am authorized to submit this filing for the claimant.'],
+    }[choice] || ['copyright.form.own_default', 'I confirm that I am the owner or authorized claimant of the copyright in this work.'];
+    text.dataset.key = copy[0];
+    text.textContent = copyrightT(copy[0], copy[1]);
+  }
+
   function updateCopyrightSummary() {
     if (copyrightSummaryPlan) {
-      copyrightSummaryPlan.textContent = selectedPlanInput?.value || 'Not selected';
+      const planName = String(selectedPlanInput?.value || '').trim();
+      const totalCents = getDisplayedCopyrightTotalCents();
+      copyrightSummaryPlan.textContent = planName
+        ? `${planName} · ${formatDisplayedCopyrightTotal(totalCents)}`
+        : copyrightT('copyright.form.not_selected', 'Not selected');
     }
+
+    const reviewPackageName = document.getElementById('review-package-name');
+    const reviewPackageTotal = document.getElementById('review-package-total');
+    const reviewPriceNote = document.getElementById('review-price-note');
+    if (reviewPackageName || reviewPackageTotal || reviewPriceNote) {
+      const planName = String(selectedPlanInput?.value || '').trim();
+      const totalCents = getDisplayedCopyrightTotalCents();
+      const bundlePriced = planName === 'Standard' && isBundlePreloaded();
+      if (reviewPackageName) {
+        reviewPackageName.textContent = planName || copyrightT('copyright.form.not_selected', 'Not selected');
+      }
+      if (reviewPackageTotal) {
+        reviewPackageTotal.textContent = totalCents == null
+          ? copyrightT('copyright.form.total_empty', '—')
+          : formatDisplayedCopyrightTotal(totalCents);
+      }
+      if (reviewPriceNote) {
+        const noteKey = bundlePriced ? 'copyright.form.review_total_bundle_note' : 'copyright.form.review_total_note';
+        const noteFallback = bundlePriced
+          ? 'Government filing fee included. This total includes the 20% bundle discount and is confirmed when you pay.'
+          : 'Government filing fee included. You pay this total when you submit.';
+        reviewPriceNote.textContent = copyrightT(noteKey, noteFallback);
+      }
+    }
+    updateOwnershipConfirmText();
 
     if (copyrightSummaryRelease) {
       const artist = document.getElementById('artist-name')?.value.trim() || '';
@@ -492,8 +571,13 @@
     if (copyrightSummaryFiles) {
       const categorizedFiles = categorizeCopyrightFiles(Array.from(copyrightFilesInput?.files || []));
       const summaryParts = [];
-      if (categorizedFiles.audioFiles.length > 0) {
-        summaryParts.push(`${categorizedFiles.audioFiles.length} MP3${categorizedFiles.audioFiles.length === 1 ? '' : 's'}`);
+      const mp3Count = categorizedFiles.audioFiles.filter((file) => getFileExtension(file?.name) === '.mp3').length;
+      const wavCount = categorizedFiles.audioFiles.filter((file) => getFileExtension(file?.name) === '.wav').length;
+      if (mp3Count > 0) {
+        summaryParts.push(`${mp3Count} MP3${mp3Count === 1 ? '' : 's'}`);
+      }
+      if (wavCount > 0) {
+        summaryParts.push(`${wavCount} WAV${wavCount === 1 ? '' : 's'}`);
       }
       if (categorizedFiles.compositionFiles.length > 0) {
         summaryParts.push(`${categorizedFiles.compositionFiles.length} composition file${categorizedFiles.compositionFiles.length === 1 ? '' : 's'}`);
@@ -526,13 +610,10 @@
   }
 
   function getAgreementAuthorNames() {
-    const mainName = fullNameInput?.value.trim() || '';
-    const additionalAuthors = String(document.getElementById('co-writers')?.value || '')
-      .split(',')
-      .map((name) => name.trim())
+    const names = Array.from(document.querySelectorAll('#author-list [name="author-name"]'))
+      .map((input) => input.value.trim())
       .filter(Boolean);
-    const authors = [mainName, ...additionalAuthors].filter(Boolean);
-    return authors.length ? authors.join(', ') : 'Not provided';
+    return names.length ? names.join(', ') : 'Not provided';
   }
 
   function sanitizeAgreementFileName(value) {
@@ -590,6 +671,7 @@
         ? (nationOfFirstPublication || 'Not provided')
         : 'Not applicable (unpublished)',
       claimantSetup: claimantSetupSelect?.selectedOptions?.[0]?.textContent?.trim() || 'Not provided',
+      claimantName: document.getElementById('claimant-legal-name')?.value.trim() || 'Not provided',
       signature: signatureInput?.value.trim() || fullName,
     };
   }
@@ -792,6 +874,7 @@
       { label: 'First publication date', value: agreement.firstPublicationDate },
       { label: 'Nation of first publication', value: agreement.nationOfFirstPublication },
       { label: 'Claimant / ownership setup', value: agreement.claimantSetup },
+      { label: 'Claimant', value: agreement.claimantName },
     ]);
 
     writeParagraph(
@@ -820,7 +903,10 @@
       'The service is administrative assistance only and does not constitute legal advice.',
       'Maxcren Music Services makes no guarantee of registration approval.',
       'The Client is responsible for reviewing all submitted information for accuracy.',
-      'Fees paid for the service are non-refundable upon submission to the Copyright Office.',
+      copyrightT(
+        'copyright.form.agreement_refund',
+        'If the U.S. Copyright Office rejects the filing, Maxcren refunds the service fee and keeps the government fee.'
+      ),
     ]);
 
     drawSectionHeading('Signature');
@@ -1098,7 +1184,36 @@
     banner.style.display = 'block';
     banner.innerHTML = '<strong style="color:var(--accent-red,#ff2d55);display:block;margin-bottom:0.4rem;">Before continuing, please fix:</strong><ul style="margin:0;padding-left:1.3rem;font-size:0.9rem;">' +
       messages.map((m) => `<li>${m}</li>`).join('') + '</ul>';
-    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    scrollWithinStepPanel(panel, banner);
+  }
+
+  // Scroll inside the step's own scroll box so the page itself does not jump.
+  function scrollWithinStepPanel(panel, el) {
+    if (!panel || !el) return;
+    if (panel.scrollHeight > panel.clientHeight + 1) {
+      const offset = el.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+      panel.scrollTo({ top: panel.scrollTop + offset - panel.clientHeight / 2 + el.offsetHeight / 2, behavior: 'smooth' });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function setCheckboxError(field, show) {
+    const card = field.closest('.check-card');
+    if (!card) return;
+    let msg = card.nextElementSibling;
+    if (!msg || !msg.classList.contains('check-err')) {
+      if (!show) return;
+      msg = document.createElement('p');
+      msg.className = 'check-err';
+      msg.setAttribute('role', 'alert');
+      msg.style.cssText = 'color:var(--accent-red,#ff2d55);font-size:0.85rem;margin:-0.25rem 0 0.75rem;';
+      msg.textContent = copyrightT('copyright.form.err_check_required', 'Check this box to continue.');
+      card.after(msg);
+      field.addEventListener('change', () => { if (field.checked) setCheckboxError(field, false); });
+    }
+    msg.hidden = !show;
+    card.style.outline = show ? '2px solid var(--accent-red,#ff2d55)' : '';
   }
 
   function clearStepValidationError(panel) {
@@ -1106,7 +1221,261 @@
     if (banner) banner.style.display = 'none';
   }
 
+  function isWorkForHireYes(value) {
+    return value === 'yes-employee' || value === 'yes-commissioned';
+  }
+
+  function setConditionalField(group, input, enabled) {
+    if (group) group.hidden = !enabled;
+    if (!input) return;
+    input.disabled = !enabled;
+    input.required = Boolean(enabled);
+    if (!enabled) {
+      input.value = '';
+      input.setCustomValidity('');
+    }
+  }
+
+  function syncAuthorPercentFields() {
+    const split = claimantSetupSelect?.value === 'split-owners';
+    const note = document.getElementById('author-percent-note');
+    if (note) note.hidden = !split;
+    const rows = Array.from(document.querySelectorAll('#author-list .author-row'));
+    rows.forEach((row, index) => {
+      const indexEl = row.querySelector('[data-author-index]');
+      if (indexEl) indexEl.textContent = String(index + 1);
+      const removeButton = row.querySelector('[data-author-remove]');
+      if (removeButton) removeButton.hidden = rows.length < 2;
+      const percentField = row.querySelector('.author-percent-field');
+      const percentInput = row.querySelector('[name="author-ownership-percent"]');
+      if (percentField) percentField.hidden = !split;
+      if (percentInput) {
+        percentInput.required = split;
+        percentInput.disabled = !split;
+        if (!split) {
+          percentInput.value = '';
+          percentInput.setCustomValidity('');
+        }
+      }
+    });
+  }
+
+  function syncConditionalCopyrightFields() {
+    const workForHire = document.getElementById('work-made-for-hire')?.value || '';
+    setConditionalField(
+      document.getElementById('work-for-hire-party-group'),
+      document.getElementById('work-for-hire-party'),
+      isWorkForHireYes(workForHire)
+    );
+
+    const derivative = document.getElementById('derivative-work')?.value || '';
+    setConditionalField(
+      document.getElementById('preexisting-material-group'),
+      document.getElementById('preexisting-material'),
+      derivative.startsWith('yes-')
+    );
+
+    const previously = document.getElementById('previously-registered')?.value || '';
+    setConditionalField(
+      document.getElementById('prior-registration-group'),
+      document.getElementById('prior-registration-number'),
+      previously === 'yes'
+    );
+
+    const claimantIsAuthor = document.getElementById('claimant-is-author')?.value || '';
+    setConditionalField(
+      document.getElementById('rights-transfer-group'),
+      document.getElementById('rights-transfer-statement'),
+      claimantIsAuthor === 'no'
+    );
+
+    syncAuthorPercentFields();
+  }
+
+  function requireTrimmedText(input, message) {
+    if (!input || input.disabled) return true;
+    const value = input.value.trim();
+    if (!value) {
+      input.setCustomValidity(message);
+      return false;
+    }
+    input.value = value;
+    input.setCustomValidity('');
+    return true;
+  }
+
+  function validateWorkForHireParty() {
+    const input = document.getElementById('work-for-hire-party');
+    if (!input || input.disabled) return true;
+    if (!requireTrimmedText(input, copyrightT('copyright.form.err_wfh_party', "Enter the employer or commissioning party's legal name."))) {
+      return false;
+    }
+    if (input.value.trim().length < 2) {
+      input.setCustomValidity(copyrightT('copyright.form.err_wfh_party', "Enter the employer or commissioning party's legal name."));
+      return false;
+    }
+    input.setCustomValidity('');
+    return true;
+  }
+
+  function validateClaimantIdentity() {
+    const fields = [
+      [document.getElementById('claimant-legal-name'), copyrightT('copyright.form.err_claimant_name', 'Enter the claimant legal name.')],
+      [document.getElementById('claimant-street'), copyrightT('copyright.form.err_claimant_street', 'Enter the claimant street address.')],
+      [document.getElementById('claimant-city'), copyrightT('copyright.form.err_claimant_city', 'Enter the claimant city.')],
+      [document.getElementById('claimant-region'), copyrightT('copyright.form.err_claimant_region', 'Enter the claimant state, province, or region.')],
+      [document.getElementById('claimant-postal'), copyrightT('copyright.form.err_claimant_postal', 'Enter the claimant postal code.')],
+    ];
+    let valid = true;
+    fields.forEach(([input, message]) => {
+      if (input && !requireTrimmedText(input, message)) valid = false;
+    });
+    const country = document.getElementById('claimant-country');
+    if (country && !country.value) {
+      country.setCustomValidity(copyrightT('copyright.form.err_claimant_country', 'Select the claimant country.'));
+      valid = false;
+    } else if (country) {
+      country.setCustomValidity('');
+    }
+    return valid;
+  }
+
+  function validateTransferStatement() {
+    const input = document.getElementById('rights-transfer-statement');
+    if (!input || input.disabled) return true;
+    if (!requireTrimmedText(input, copyrightT('copyright.form.err_transfer', 'Describe how the claimant received the rights from the author.'))) {
+      return false;
+    }
+    if (input.value.trim().length < 8) {
+      input.setCustomValidity(copyrightT('copyright.form.err_transfer', 'Describe how the claimant received the rights from the author.'));
+      return false;
+    }
+    input.setCustomValidity('');
+    return true;
+  }
+
+  function validatePreexistingMaterial() {
+    const input = document.getElementById('preexisting-material');
+    if (!input || input.disabled) return true;
+    if (!requireTrimmedText(input, copyrightT('copyright.form.err_preexisting', 'Describe the preexisting material, such as licensed Splice loops.'))) {
+      return false;
+    }
+    if (input.value.trim().length < 3) {
+      input.setCustomValidity(copyrightT('copyright.form.err_preexisting', 'Describe the preexisting material, such as licensed Splice loops.'));
+      return false;
+    }
+    input.setCustomValidity('');
+    return true;
+  }
+
+  function validatePriorRegistrationNumber() {
+    const input = document.getElementById('prior-registration-number');
+    if (!input || input.disabled) return true;
+    const value = input.value.trim();
+    if (!/^[A-Za-z0-9][A-Za-z0-9\- ]{3,39}$/.test(value)) {
+      input.setCustomValidity(copyrightT('copyright.form.err_reg_number', 'Enter the registration number from the earlier registration.'));
+      return false;
+    }
+    input.value = value;
+    input.setCustomValidity('');
+    return true;
+  }
+
+  function validateAuthorRows() {
+    const rows = Array.from(document.querySelectorAll('#author-list .author-row'));
+    if (!rows.length) return false;
+    const split = claimantSetupSelect?.value === 'split-owners';
+    let valid = true;
+    let percentSum = 0;
+    const percentInputs = [];
+
+    rows.forEach((row) => {
+      const name = row.querySelector('[name="author-name"]');
+      const citizenship = row.querySelector('[name="author-citizenship"]');
+      const contribution = row.querySelector('[name="author-contribution"]');
+      const percent = row.querySelector('[name="author-ownership-percent"]');
+
+      if (name && !requireTrimmedText(name, copyrightT('copyright.form.err_author_name', "Enter this author's legal name."))) {
+        valid = false;
+      }
+      if (citizenship) {
+        if (!citizenship.value) {
+          citizenship.setCustomValidity(copyrightT('copyright.form.err_author_citizenship', "Select this author's citizenship or domicile."));
+          valid = false;
+        } else {
+          citizenship.setCustomValidity('');
+        }
+      }
+      if (contribution && !requireTrimmedText(contribution, copyrightT('copyright.form.err_author_created', 'Describe what this author created.'))) {
+        valid = false;
+      }
+      if (percent && split && !percent.disabled) {
+        const number = Number(percent.value);
+        if (!percent.value.trim() || !Number.isFinite(number) || number <= 0 || number > 100) {
+          percent.setCustomValidity(copyrightT('copyright.form.err_author_percent', 'Enter an ownership percentage from 0.01 to 100.'));
+          valid = false;
+        } else {
+          percent.setCustomValidity('');
+          percentSum += number;
+          percentInputs.push(percent);
+        }
+      }
+    });
+
+    if (split && percentInputs.length === rows.length) {
+      const rounded = Math.round(percentSum * 100) / 100;
+      if (Math.abs(rounded - 100) > 0.02) {
+        percentInputs[0].setCustomValidity(copyrightT('copyright.form.err_author_percent_total', 'Ownership percentages must total 100%.'));
+        valid = false;
+      }
+    }
+
+    return valid;
+  }
+
+  let authorRowSerial = 0;
+
+  function addAuthorRow() {
+    const template = document.getElementById('author-row-template');
+    const list = document.getElementById('author-list');
+    if (!template || !list) return null;
+    const row = template.content.firstElementChild.cloneNode(true);
+    authorRowSerial += 1;
+    const serial = authorRowSerial;
+    row.querySelectorAll('label').forEach((label) => {
+      const field = label.parentElement?.querySelector('input, select, textarea');
+      if (!field) return;
+      const id = `${field.name}-${serial}`;
+      field.id = id;
+      label.htmlFor = id;
+    });
+    row.querySelector('[data-author-remove]')?.addEventListener('click', () => {
+      if (document.querySelectorAll('#author-list .author-row').length < 2) return;
+      row.remove();
+      syncAuthorPercentFields();
+    });
+    list.appendChild(row);
+    syncAuthorPercentFields();
+    return row;
+  }
+
+  function populateClaimantCountries() {
+    const source = document.getElementById('client-country');
+    const target = document.getElementById('claimant-country');
+    if (!source || !target || target.dataset.filled === '1') return;
+    Array.from(source.options).forEach((option, index) => {
+      if (index === 0) return;
+      const clone = option.cloneNode(true);
+      clone.selected = false;
+      clone.removeAttribute('selected');
+      target.appendChild(clone);
+    });
+    target.value = '';
+    target.dataset.filled = '1';
+  }
+
   function validateCopyrightStep(stepIndex) {
+    syncConditionalCopyrightFields();
     if (stepIndex === 0 && !validatePlanSelection()) {
       return false;
     }
@@ -1145,12 +1514,37 @@
       }
     }
 
-    if (stepIndex === 2 && signatureInput && !validateFullLegalName(signatureInput, { normalize: true })) {
-      flagField(signatureInput, signatureInput?.validationMessage || 'Signature must match the legal name provided');
+    if (stepIndex === 0) {
+      validateWorkForHireParty();
+    }
+
+    if (stepIndex === 1) {
+      if (!document.querySelector('#author-list .author-row')) {
+        errors.push(copyrightT('copyright.form.err_authors_missing', 'Add at least one author.'));
+      }
+      validateAuthorRows();
+      validateClaimantIdentity();
+      validateTransferStatement();
+      validatePreexistingMaterial();
+      validatePriorRegistrationNumber();
+    }
+
+    if (stepIndex === 2 && signatureInput && !validateSignatureMatchesLegalName({ normalize: true })) {
+      flagField(signatureInput, signatureInput?.validationMessage || copyrightT('copyright.form.err_signature_match', 'Type the same full legal name you entered in step 1.'));
     }
 
     const requiredFields = Array.from(panel.querySelectorAll('input, select, textarea')).filter((field) => field.required);
     for (const field of requiredFields) {
+      if (field.type === 'checkbox') {
+        setCheckboxError(field, !field.checked);
+        if (!field.checked && !flaggedFields.has(field)) {
+          const text = (document.querySelector(`label[for="${field.id}"]`)?.textContent || field.name).trim();
+          firstBad = firstBad || field;
+          flaggedFields.add(field);
+          errors.push(copyrightT('copyright.form.err_check_prefix', 'Check the box:') + ' ' + text);
+        }
+        continue;
+      }
       if (!field.checkValidity() && !flaggedFields.has(field)) {
         const labelEl = document.querySelector(`label[for="${field.id}"]`) || panel.querySelector(`label[for="${field.id}"]`);
         const fieldName = labelEl?.textContent?.trim().replace(/:$/, '') || field.placeholder || field.name || 'A required field';
@@ -1172,7 +1566,7 @@
     if (errors.length > 0) {
       showStepValidationError(panel, errors);
       if (firstBad) {
-        firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollWithinStepPanel(panel, firstBad.closest('.check-card') || firstBad);
         firstBad.focus({ preventScroll: true });
       }
       return false;
@@ -1277,6 +1671,25 @@
   });
   nationOfFirstPublicationInput?.addEventListener('blur', validateNationOfFirstPublication);
 
+  function normalizePersonName(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  }
+
+  function validateSignatureMatchesLegalName(options = {}) {
+    if (!signatureInput) return true;
+    if (!validateFullLegalName(signatureInput, { normalize: Boolean(options.normalize) })) {
+      return false;
+    }
+    const legal = normalizePersonName(fullNameInput?.value || '');
+    const signed = normalizePersonName(signatureInput.value);
+    if (!legal || signed !== legal) {
+      signatureInput.setCustomValidity(copyrightT('copyright.form.err_signature_match', 'Type the same full legal name you entered in step 1.'));
+      return false;
+    }
+    signatureInput.setCustomValidity('');
+    return true;
+  }
+
   function validateFullLegalName(inputEl, options = {}) {
     if (!inputEl) return true;
 
@@ -1294,10 +1707,16 @@
     }
 
     const nameParts = normalizedValue.split(' ').filter(Boolean);
+    const note = document.getElementById(inputEl.id + '-note');
     if (nameParts.length < 3) {
-      inputEl.setCustomValidity('Please enter your full legal name including middle name.');
+      const msg = nameParts.length === 2
+        ? 'Middle name missing. Type it between your first and last name (for example, ' + nameParts[0] + ' Middle ' + nameParts[1] + ').'
+        : 'Please enter your full legal name including middle name.';
+      inputEl.setCustomValidity(msg);
+      if (note) { note.textContent = msg; note.hidden = false; }
       return false;
     }
+    if (note) { note.hidden = true; note.textContent = ''; }
 
     return true;
   }
@@ -1308,7 +1727,7 @@
     inputEl.addEventListener('blur', function() {
       if (!this.value.trim()) return;
       if (!validateFullLegalName(this, { normalize: true })) {
-        this.setCustomValidity('Please enter your full legal name including middle name.');
+        // message set by validateFullLegalName
       } else {
         this.setCustomValidity('');
       }
@@ -1317,6 +1736,8 @@
     inputEl.addEventListener('input', function() {
       if (!this.value.trim()) {
         this.setCustomValidity('');
+        const note = document.getElementById(this.id + '-note');
+        if (note) note.hidden = true;
         return;
       }
 
@@ -1427,7 +1848,29 @@
   }
 
   bindFullLegalNameValidation(fullNameInput);
-  bindFullLegalNameValidation(signatureInput);
+  function bindSignatureValidation(inputEl) {
+    if (!inputEl) return;
+    inputEl.addEventListener('input', () => {
+      if (!inputEl.value.trim()) {
+        inputEl.setCustomValidity('');
+        return;
+      }
+      validateSignatureMatchesLegalName({ normalize: false });
+    });
+    inputEl.addEventListener('blur', () => {
+      if (!inputEl.value.trim()) {
+        inputEl.setCustomValidity('');
+        return;
+      }
+      validateSignatureMatchesLegalName({ normalize: true });
+    });
+  }
+  bindSignatureValidation(signatureInput);
+  fullNameInput?.addEventListener('input', () => {
+    if (signatureInput?.value.trim()) {
+      validateSignatureMatchesLegalName({ normalize: false });
+    }
+  });
   bindPhoneFormatting(phoneInput);
   syncAddressFieldsToCountry();
   clientCountryInput?.addEventListener('change', syncAddressFieldsToCountry);
@@ -1444,7 +1887,20 @@
     validateNationOfFirstPublication();
     updateCopyrightSummary();
   });
-  claimantSetupSelect?.addEventListener('change', updateCopyrightSummary);
+  claimantSetupSelect?.addEventListener('change', () => {
+    syncConditionalCopyrightFields();
+    updateCopyrightSummary();
+  });
+  document.getElementById('work-made-for-hire')?.addEventListener('change', syncConditionalCopyrightFields);
+  document.getElementById('derivative-work')?.addEventListener('change', syncConditionalCopyrightFields);
+  document.getElementById('previously-registered')?.addEventListener('change', syncConditionalCopyrightFields);
+  document.getElementById('claimant-is-author')?.addEventListener('change', syncConditionalCopyrightFields);
+  document.getElementById('add-author')?.addEventListener('click', () => {
+    addAuthorRow();
+  });
+  populateClaimantCountries();
+  addAuthorRow();
+  syncConditionalCopyrightFields();
   document.getElementById('artist-name')?.addEventListener('input', updateCopyrightSummary);
   document.getElementById('song-title')?.addEventListener('input', updateCopyrightSummary);
   previewAgreementButton?.addEventListener('click', downloadAgreementPdf);
@@ -1498,14 +1954,34 @@
       return;
     }
 
+    // Use the same in-form error box as steps 1 and 2 instead of the browser's native bubbles.
+    for (let i = 0; i < copyrightStepPanels.length; i += 1) {
+      if (!validateCopyrightStep(i)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (i !== currentCopyrightStep) {
+          setCopyrightStep(i);
+          validateCopyrightStep(i);
+        }
+        return;
+      }
+    }
+
     const hasPlan = validatePlanSelection();
     const filesValid = runFileValidation();
     const filingScopeValid = !trackCountSelect || validateFilingScopeEligibility();
     const creationYearValid = !yearOfCreationInput || validateYearOfCreation();
     const firstPublicationDateValid = !firstPublicationDateInput || validateFirstPublicationDate();
     const nationValid = !nationOfFirstPublicationInput || validateNationOfFirstPublication();
+    syncConditionalCopyrightFields();
+    validateWorkForHireParty();
+    validateAuthorRows();
+    validateClaimantIdentity();
+    validateTransferStatement();
+    validatePreexistingMaterial();
+    validatePriorRegistrationNumber();
     const mainNameValid = !fullNameInput || validateFullLegalName(fullNameInput, { normalize: true });
-    const signatureValid = !signatureInput || validateFullLegalName(signatureInput, { normalize: true });
+    const signatureValid = !signatureInput || validateSignatureMatchesLegalName({ normalize: true });
     if (!hasPlan) {
       event.preventDefault();
       setCopyrightStep(0, { scroll: true });
@@ -1623,12 +2099,15 @@
       document.querySelectorAll('.faq-question').forEach(q => {
         q.classList.remove('active');
         q.nextElementSibling.classList.remove('active');
+        q.nextElementSibling.style.maxHeight = '';
       });
       
       // Toggle current FAQ
       if (!isActive) {
         this.classList.add('active');
         answer.classList.add('active');
+        // Fit the real content height so long answers are never clipped by the CSS cap.
+        answer.style.maxHeight = answer.scrollHeight + 'px';
       }
     });
   });

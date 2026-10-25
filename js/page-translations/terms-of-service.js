@@ -59,6 +59,7 @@
   "tos.s7_3_h3": "6.3 Refunds",
   "tos.s7_3_p1": "You may request cancellation by emailing support@maxcren.com. Before work begins, we will refund amounts paid for the cancelled Service, less any non-refundable third-party fees that You approved or that were already incurred. After work begins, refunds are limited to the portion of the Service not performed, less non-refundable third-party fees, unless applicable law requires a different result or the applicable service agreement states otherwise.",
   "tos.s7_3_p2": "For audio Services, if You report a material failure to follow the agreed written brief within fourteen (14) days after delivery, we will review the report and, where reasonably possible, correct the affected work through the included revision process. A refund or credit may be available for an unresolved material failure, subject to the liability limits and mandatory rights that apply by law.",
+  "tos.copyright_reject_refund": "If the U.S. Copyright Office rejects the filing, Maxcren Music Services refunds the Maxcren service fee and keeps the government filing fee.",
   "tos.s7_4_h3": "6.4 Chargebacks",
   "tos.s7_4_p": "You agree to contact us first to resolve billing issues. Fraudulent or bad-faith chargebacks may result in suspension of Services and legal recovery efforts.",
   "tos.s8_h2": "7. Revisions and Acceptance",
