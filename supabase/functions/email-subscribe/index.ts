@@ -314,7 +314,7 @@ function welcomeEmail(unsubUrl) {
     </p>
     <p style="margin:0 0 24px;line-height:1.6;">If you like it, it's $49 to master the full song, or $99 for mix and master. Both are fixed prices.</p>
     <p style="margin:0 0 24px;line-height:1.6;">Talk soon,<br>Caedmon</p>
-    <p style="margin:0;padding-top:16px;border-top:1px solid #262626;line-height:1.6;font-size:13px;color:#a0a0a0;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:#00ff9d;">Unsubscribe</a><br>Maxcren Music Services, ${escapeHtml(MAILING_ADDRESS)}</p>
+    <p style="margin:0;padding-top:16px;border-top:1px solid #262626;line-height:1.6;font-size:13px;color:#a0a0a0;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:#00ff9d;">Unsubscribe</a><br>Maxcren Music Services, <span style="color:#a0a0a0;text-decoration:none;">${escapeHtml(MAILING_ADDRESS).replace(/ /g, " &#8203;")}</span></p>
   </div>
 </body>
 </html>`;
