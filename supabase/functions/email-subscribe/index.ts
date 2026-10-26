@@ -282,7 +282,7 @@ async function sendConfirmation(email, link, lists) {
 // Brand standard §5 and CAN-SPAM: the newsletter footer needs a physical
 // mailing address. Until Caedmon provides one, the welcome email is not sent.
 // Placeholder, same as PR #13: replace before shipping.
-const MAILING_ADDRESS = "MAILING_ADDRESS_TBD";
+const MAILING_ADDRESS = "744 Fountain Brook Ln, Fountain Inn, SC 29644";
 const WELCOME_SUBJECT = "Your free 30-second master is waiting";
 const SAMPLE_URL = `${SITE_URL}/free-mastering-sample`;
 
