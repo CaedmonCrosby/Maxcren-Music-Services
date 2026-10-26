@@ -14,7 +14,11 @@
  *   { action: "preferences", newsletter, articles }   (signed in only)
  *       Account settings → Communications.
  *
- * This function sends no email other than the confirmation email.
+ *   GET ?action=unsubscribe&email=&sig=   (also one-click POST, RFC 8058)
+ *       Unsubscribe link in the welcome email. Turns the Newsletter list off.
+ *
+ * Emails: the confirmation email, and one welcome email the first time the
+ * Newsletter list is turned on (guarded by welcome_sent_at).
  * Sender and layout follow the Maxcren brand standard (§5, §8).
  * Deploy with verify_jwt = false (it reads the optional Bearer token itself).
  */
@@ -267,6 +271,130 @@ async function sendConfirmation(email, link, lists) {
   }
 }
 
+// ─── Welcome email (issue #11) ───────────────────────────────────────────────
+//
+// Sent once, when the Newsletter list is turned on for an address that has
+// never had it. welcome_sent_at (supabase/add_article_subscriptions.sql) is
+// claimed before sending, so retries and re-subscribes don't send it again.
+
+// Copy approved by Caedmon in issue #11 (Sep 30), verbatim; CTA points to
+// /free-mastering-sample now that it has shipped.
+// Brand standard §5 and CAN-SPAM: the newsletter footer needs a physical
+// mailing address. Until Caedmon provides one, the welcome email is not sent.
+// Placeholder, same as PR #13: replace before shipping.
+const MAILING_ADDRESS = "MAILING_ADDRESS_TBD";
+const WELCOME_SUBJECT = "Your free 30-second master is waiting";
+const SAMPLE_URL = `${SITE_URL}/free-mastering-sample`;
+
+async function unsubscribeSig(email) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(serviceRoleKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`unsubscribe:${email}`));
+  return btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function unsubscribeUrl(email) {
+  const params = new URLSearchParams({ action: "unsubscribe", email, sig: await unsubscribeSig(email) });
+  return `${supabaseUrl}/functions/v1/email-subscribe?${params}`;
+}
+
+function welcomeEmail(unsubUrl) {
+  const font = "Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif";
+  const p = "margin:0 0 16px;line-height:1.6;";
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#0f0f0f;font-family:${font};color:#e0e0e0;">
+  <div style="max-width:520px;margin:0 auto;background:#161616;border:1px solid #262626;border-radius:16px;padding:32px;">
+    <img src="${SITE_URL}/images/email-mark.png" width="48" height="48" alt="Maxcren" style="display:block;border:0;margin:0 0 24px;">
+    <p style="${p}">Hey, thanks for joining the Maxcren list.</p>
+    <p style="${p}">I'm Caedmon, the lead engineer behind Maxcren. I listen to every song myself, and I'll tell you honestly if a mix isn't ready for mastering yet.</p>
+    <p style="margin:0 0 24px;line-height:1.6;">If you have a track you're finishing, send me 30 seconds of it and I'll master it for free. You don't need a card or an account, and you'll hear it back within 1 to 2 business days.</p>
+    <p style="margin:0 0 24px;">
+      <a href="${SAMPLE_URL}" style="display:inline-block;padding:12px 24px;background:#ff2d55;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:16px;">Get my free preview &rarr;</a>
+    </p>
+    <p style="margin:0 0 24px;line-height:1.6;">If you like it, it's $49 to master the full song, or $99 for mix and master. Both are fixed prices.</p>
+    <p style="margin:0 0 24px;line-height:1.6;">Talk soon,<br>Caedmon</p>
+    <p style="margin:0;padding-top:16px;border-top:1px solid #262626;line-height:1.6;font-size:13px;color:#a0a0a0;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:#00ff9d;">Unsubscribe</a><br>Maxcren Music Services, ${escapeHtml(MAILING_ADDRESS)}</p>
+  </div>
+</body>
+</html>`;
+  const text = [
+    "Hey, thanks for joining the Maxcren list.",
+    "",
+    "I'm Caedmon, the lead engineer behind Maxcren. I listen to every song myself, and I'll tell you honestly if a mix isn't ready for mastering yet.",
+    "",
+    "If you have a track you're finishing, send me 30 seconds of it and I'll master it for free. You don't need a card or an account, and you'll hear it back within 1 to 2 business days.",
+    "",
+    `Get my free preview → ${SAMPLE_URL}`,
+    "",
+    "If you like it, it's $49 to master the full song, or $99 for mix and master. Both are fixed prices.",
+    "",
+    "Talk soon,",
+    "Caedmon",
+    "",
+    "---",
+    "You're getting this because you subscribed to the Maxcren newsletter.",
+    `Unsubscribe: ${unsubUrl}`,
+    `Maxcren Music Services, ${MAILING_ADDRESS}`,
+  ].join("\n");
+  return { html, text };
+}
+
+/** Send the welcome email if this row just got the Newsletter list and never had one. */
+async function maybeSendWelcome(row) {
+  if (!row?.subscribed || row.welcome_sent_at) return;
+  if (!MAILING_ADDRESS || MAILING_ADDRESS === "MAILING_ADDRESS_TBD") {
+    console.warn("email-subscribe: welcome email skipped, MAILING_ADDRESS not set");
+    return;
+  }
+  if (!resendApiKey) return;
+  // Claim first so only one request ever sends it.
+  const { data: claimed, error } = await admin
+    .from("newsletter_subscriptions")
+    .update({ welcome_sent_at: new Date().toISOString() })
+    .eq("email", row.email)
+    .eq("subscribed", true)
+    .is("welcome_sent_at", null)
+    .select("email");
+  if (error || !claimed?.length) {
+    if (error) console.error("email-subscribe: welcome claim failed", error.message);
+    return;
+  }
+  try {
+    const unsubUrl = await unsubscribeUrl(row.email);
+    const { html, text } = welcomeEmail(unsubUrl);
+    const res = await resend("POST", "/emails", {
+      from: FROM,
+      reply_to: REPLY_TO,
+      to: [row.email],
+      subject: WELCOME_SUBJECT,
+      html,
+      text,
+      headers: {
+        "List-Unsubscribe": `<${unsubUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status} ${JSON.stringify(res.data)}`);
+  } catch (err) {
+    console.error("email-subscribe: welcome send failed", err?.message || err);
+    // Release the claim so a later confirm can try again.
+    await admin.from("newsletter_subscriptions").update({ welcome_sent_at: null }).eq("email", row.email);
+  }
+}
+
+/** One-click unsubscribe from the welcome email: Newsletter off, Resend synced. */
+async function unsubscribeLink(email, sig) {
+  email = normalizeEmail(email);
+  if (!isPlausibleEmail(email) || !sig || sig !== await unsubscribeSig(email)) return false;
+  const existing = await findRow({ email, userId: null });
+  if (!existing) return true;
+  const row = await saveRow(existing, { subscribed: false });
+  await syncResendContact(row);
+  return true;
+}
+
 // ─── Flows ───────────────────────────────────────────────────────────────────
 
 async function startDoubleOptIn({ email, lists, source, origin, userId }) {
@@ -316,6 +444,7 @@ async function subscribeVerified({ user, lists, source }) {
   }
   const row = await saveRow(existing, values);
   await syncResendContact(row);
+  if (lists.includes("newsletter") && existing?.subscribed !== true) await maybeSendWelcome(row);
   return row;
 }
 
@@ -338,6 +467,7 @@ async function confirmToken(token) {
   for (const list of lists) values[LIST_COLUMN[list]] = true;
   const saved = await saveRow(row, values);
   await syncResendContact(saved);
+  if (lists.includes("newsletter") && row.subscribed !== true) await maybeSendWelcome(saved);
   return { row: saved, lists };
 }
 
@@ -374,6 +504,7 @@ async function setPreferences({ user, wanted, origin }) {
   if (Object.keys(values).length) {
     row = await saveRow(existing, values);
     await syncResendContact(row);
+    if (values.subscribed === true && existing?.subscribed !== true) await maybeSendWelcome(row);
   }
   if (needConfirm.length) {
     await startDoubleOptIn({ email, lists: needConfirm, source: "account", origin, userId: user.id });
@@ -390,6 +521,19 @@ async function setPreferences({ user, wanted, origin }) {
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin") || "";
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  const url = new URL(request.url);
+  if (url.searchParams.get("action") === "unsubscribe" && (request.method === "GET" || request.method === "POST")) {
+    const limit = await enforceRateLimit(admin, "email-subscribe-unsub-ip", clientIp(request), 30, 3600);
+    if (!limit.allowed) return new Response("Too many requests.", { status: 429 });
+    let ok = false;
+    try {
+      ok = await unsubscribeLink(url.searchParams.get("email"), url.searchParams.get("sig"));
+    } catch (error) {
+      console.error("email-subscribe unsubscribe failed:", error?.message || error);
+    }
+    if (request.method === "POST") return new Response(null, { status: ok ? 200 : 400 });
+    return Response.redirect(`${SITE_URL}/?unsubscribed=${ok ? "1" : "0"}`, 302);
+  }
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405, origin);
 
   let body;
