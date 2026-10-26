@@ -103,6 +103,9 @@ Deno.serve(async (request) => {
         ? "/mixing-mastering#free-preview-form"
         : "/free-mastering-sample#free-preview-form");
 
+    const attribution = body.attribution || {};
+    const clip = (value, max) => String(value || "").trim().slice(0, max) || null;
+
     // One free preview per artist; exclude artists who already booked.
     const { data: priorPreview, error: priorPreviewErr } = await admin
       .from("preview_submissions")
@@ -159,6 +162,11 @@ Deno.serve(async (request) => {
         track_path: trackPath || null,
         status: "pending",
         demo_consent: demoConsent,
+        source_page: sourcePage,
+        referrer: clip(attribution.referrer, 500),
+        utm_source: clip(attribution.utm_source, 100),
+        utm_medium: clip(attribution.utm_medium, 100),
+        utm_campaign: clip(attribution.utm_campaign, 100),
       })
       .select("id, access_token")
       .single();

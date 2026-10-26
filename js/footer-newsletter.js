@@ -13,6 +13,27 @@ import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 const t = (key, fallback, vars) => window.i18n?.t(key, fallback, vars) || fallback;
 const busy = new WeakSet();
 const hideTimers = new WeakMap();
+const ATTRIBUTION_KEY = "mx_attribution";
+
+function landingAttribution() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ATTRIBUTION_KEY) || "null");
+    if (saved) return saved;
+    const params = new URLSearchParams(location.search);
+    const first = {
+      referrer: document.referrer || "",
+      utm_source: params.get("utm_source") || "",
+      utm_medium: params.get("utm_medium") || "",
+      utm_campaign: params.get("utm_campaign") || "",
+    };
+    sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(first));
+    return first;
+  } catch {
+    return {};
+  }
+}
+
+landingAttribution();
 
 function kindOf(form) {
   if (!(form instanceof HTMLFormElement)) return "";
@@ -139,8 +160,11 @@ async function submitForm(form, kind) {
   button.textContent = t("newsletter.status.subscribing", "Subscribing...");
 
   try {
-    const { emailSubscribe } = await import("./supabase-client.js?v=20261007s");
-    const result = await emailSubscribe(input.value, lists, source);
+    const { emailSubscribe } = await import("./supabase-client.js?v=20261026a");
+    const result = await emailSubscribe(input.value, lists, source, {
+      ...landingAttribution(),
+      signup_path: location.pathname,
+    });
     form.reset();
     if (result?.status === "subscribed") {
       show(message, t("email_signup.subscribed", "You're subscribed. You can change this in Account settings."), "success", kind);

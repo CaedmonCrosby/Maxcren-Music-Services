@@ -124,6 +124,17 @@ async function findRow({ email, userId }) {
   return data;
 }
 
+const ATTRIBUTION_LIMITS = { signup_path: 200, referrer: 500, utm_source: 100, utm_medium: 100, utm_campaign: 100 };
+
+function cleanAttribution(raw) {
+  const out = {};
+  for (const [key, max] of Object.entries(ATTRIBUTION_LIMITS)) {
+    const value = String(raw?.[key] || "").trim().slice(0, max);
+    if (value) out[key] = value;
+  }
+  return out;
+}
+
 async function saveRow(existing, values) {
   const now = new Date().toISOString();
   if (existing) {
@@ -269,7 +280,7 @@ async function sendConfirmation(email, link, lists) {
 
 // ─── Flows ───────────────────────────────────────────────────────────────────
 
-async function startDoubleOptIn({ email, lists, source, origin, userId }) {
+async function startDoubleOptIn({ email, lists, source, attribution, origin, userId }) {
   const existing = await findRow({ email, userId: null });
   const alreadyOn = lists.every((list) => existing?.[LIST_COLUMN[list]] === true);
   if (alreadyOn) return; // Same response as a new signup; no email needed.
@@ -294,6 +305,7 @@ async function startDoubleOptIn({ email, lists, source, origin, userId }) {
   if (!existing) {
     values.email = email;
     values.source = source;
+    Object.assign(values, attribution);
     if (userId) values.user_id = userId;
   }
   await saveRow(existing, values);
@@ -302,7 +314,7 @@ async function startDoubleOptIn({ email, lists, source, origin, userId }) {
   await sendConfirmation(email, `${base}/subscribe-confirm?token=${encodeURIComponent(token)}`, pending);
 }
 
-async function subscribeVerified({ user, lists, source }) {
+async function subscribeVerified({ user, lists, source, attribution = {} }) {
   const email = normalizeEmail(user.email);
   const existing = await findRow({ email, userId: user.id });
   const values = { confirmed_at: new Date().toISOString() };
@@ -310,6 +322,7 @@ async function subscribeVerified({ user, lists, source }) {
   if (!existing) {
     values.email = email;
     values.source = source;
+    Object.assign(values, attribution);
     values.user_id = user.id;
   } else if (!existing.user_id) {
     values.user_id = user.id;
@@ -437,6 +450,7 @@ Deno.serve(async (request) => {
     if (!isPlausibleEmail(email)) return json({ ok: false, error: "Enter a valid email address." }, 400, origin);
     if (!lists.length) return json({ ok: false, error: "Choose what to subscribe to." }, 400, origin);
     const source = String(body?.source || "").trim().slice(0, 40) || "site";
+    const attribution = cleanAttribution(body?.attribution);
 
     const ipLimit = await enforceRateLimit(admin, "email-subscribe-ip", ip, 10, 3600);
     const emailLimit = await enforceRateLimit(admin, "email-subscribe-email", email, 3, 3600);
@@ -448,11 +462,11 @@ Deno.serve(async (request) => {
 
     const user = await getAuthUser(request);
     if (user && user.email_confirmed_at && normalizeEmail(user.email) === email) {
-      await subscribeVerified({ user, lists, source });
+      await subscribeVerified({ user, lists, source, attribution });
       return json({ ok: true, status: "subscribed", lists }, 200, origin);
     }
 
-    await startDoubleOptIn({ email, lists, source, origin, userId: null });
+    await startDoubleOptIn({ email, lists, source, attribution, origin, userId: null });
     return json({ ok: true, status: "pending" }, 200, origin);
   } catch (error) {
     console.error("email-subscribe failed:", error?.message || error);
