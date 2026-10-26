@@ -430,6 +430,8 @@ ${faqJsonLd}  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="fo
       <a href="/articles" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
       <h1>${esc(title)}</h1>
       <div class="article-byline">
+        <span class="article-category">${esc(tag)}</span>
+        <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
         <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-clock"></i> ${esc(readTime)}</span>
@@ -554,7 +556,7 @@ function buildIndexCard(slug, fm) {
           <h2>${esc(fm.title || '')}</h2>
           <p>${esc(fm.description || '')}</p>
           <div class="article-meta">
-            <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
+            <span class="article-category">${esc(fm.tag || 'Mastering')} &middot; ${dateHuman}</span>
             <span><i class="fa-regular fa-clock"></i> ${esc(fm.read_time || '')}</span>
           </div>
           <span class="article-read-more">Read article <i class="fas fa-arrow-right"></i></span>
