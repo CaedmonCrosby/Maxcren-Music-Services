@@ -21,7 +21,7 @@ import {
   getMfaMethodPriority,
   saveMfaMethodPriority,
   normalizeMfaMethodPriority,
-} from "./supabase-client.js?v=20261007s";
+} from "./supabase-client.js?v=20261026a";
 import { createPasskeyCredential, getPasskeyAssertion, isPasskeyUserCancel, passkeyErrorMessage, passkeysAreSupported } from "./passkey-mfa-client.js?v=20261010b";
 import { hashBackupCode } from "./backup-code-hash.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260912b";

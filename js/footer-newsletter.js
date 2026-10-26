@@ -23,6 +23,7 @@ function kindOf(form) {
 
 function partsOf(form, kind) {
   const input = form.querySelector('input[type="email"]');
+  const nameInput = form.querySelector('input[name="first_name"]');
   const button = form.querySelector('button[type="submit"]');
   if (!input || !button) return null;
 
@@ -31,6 +32,7 @@ function partsOf(form, kind) {
     if (!message) return null;
     return {
       input,
+      nameInput,
       button,
       message,
       lists: ["newsletter", "articles"],
@@ -44,7 +46,7 @@ function partsOf(form, kind) {
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-  return { input, button, message, lists, source: "article" };
+  return { input, nameInput, button, message, lists, source: "article" };
 }
 
 function hide(message) {
@@ -123,11 +125,31 @@ function validate(input, message, kind, { showFeedback = false } = {}) {
   return true;
 }
 
+const FIRST_NAME_MAX = 50;
+
+function validateName(nameInput, message, kind, { showFeedback = false } = {}) {
+  if (!nameInput) return true;
+  const name = String(nameInput.value || "").trim().slice(0, FIRST_NAME_MAX);
+  nameInput.value = name;
+  if (!name) {
+    const text = t("newsletter.validation.enter_first_name", "Enter your first name to subscribe.");
+    setValidity(nameInput, text);
+    if (showFeedback) show(message, text, "error", kind);
+    return false;
+  }
+  setValidity(nameInput, "");
+  return true;
+}
+
 async function submitForm(form, kind) {
   const parts = partsOf(form, kind);
   if (!parts) return;
-  const { input, button, message, lists, source } = parts;
+  const { input, nameInput, button, message, lists, source } = parts;
   if (busy.has(form)) return;
+  if (!validateName(nameInput, message, kind, { showFeedback: true })) {
+    nameInput.focus();
+    return;
+  }
   if (!validate(input, message, kind, { showFeedback: true })) {
     input.focus();
     return;
@@ -139,8 +161,8 @@ async function submitForm(form, kind) {
   button.textContent = t("newsletter.status.subscribing", "Subscribing...");
 
   try {
-    const { emailSubscribe } = await import("./supabase-client.js?v=20261007s");
-    const result = await emailSubscribe(input.value, lists, source);
+    const { emailSubscribe } = await import("./supabase-client.js?v=20261026a");
+    const result = await emailSubscribe(input.value, lists, source, nameInput?.value || "");
     form.reset();
     if (result?.status === "subscribed") {
       show(message, t("email_signup.subscribed", "You're subscribed. You can change this in Account settings."), "success", kind);
@@ -174,6 +196,16 @@ document.addEventListener("submit", (event) => {
 
 document.addEventListener("input", (event) => {
   const input = event.target;
+  if (input instanceof HTMLInputElement && input.name === "first_name") {
+    const kind = kindOf(input.form);
+    if (!kind) return;
+    const parts = partsOf(input.form, kind);
+    if (parts && parts.nameInput === input && String(input.value || "").trim()) {
+      setValidity(input, "");
+      hide(parts.message);
+    }
+    return;
+  }
   if (!(input instanceof HTMLInputElement) || input.type !== "email") return;
   const form = input.form;
   const kind = kindOf(form);
