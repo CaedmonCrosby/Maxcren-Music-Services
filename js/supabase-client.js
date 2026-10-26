@@ -769,9 +769,14 @@ async function invokeEmailSubscribe(body, fallbackMessage) {
  * Sign up for email lists ("articles", "newsletter"). Signed-out visitors get a
  * confirmation email first; returns { status: "pending" | "subscribed" }.
  */
-export async function emailSubscribe(email, lists, source = "site") {
+export async function emailSubscribe(email, lists, source = "site", firstName = "") {
   return invokeEmailSubscribe(
-    { email: String(email || "").trim().toLowerCase(), lists, source },
+    {
+      email: String(email || "").trim().toLowerCase(),
+      lists,
+      source,
+      first_name: String(firstName || "").trim().slice(0, 50),
+    },
     "We couldn't sign up that email right now. Try again in a minute."
   );
 }
