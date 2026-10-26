@@ -26,7 +26,6 @@
   "footer_copyright_service": "Copyright filing",
   "footer_copyright": "© 2026 Maxcren Music Services. All rights reserved.",
   "footer_tagline": "Mastering, mixing, and copyright filing. Fixed prices. A person on the session.",
-  "about.eyebrow": "Can we solve your release problem?",
   "about.h1": "Your song is almost done. We help finish it.",
   "about.intro_p": "If your mix feels muddy, your master doesn’t translate, or copyright filing feels like a maze, Maxcren can help. A person mixes and masters every song, singles have fixed prices, and copyright filing comes with plain answers. We stay small on purpose, so every track gets real ears, not an AI-only chain.",
   "about.svc1_label": "Audio service 1",

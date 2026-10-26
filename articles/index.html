@@ -87,7 +87,6 @@
 
     /* PAGE HEADER */
     .articles-header{padding:calc(var(--nav-height) + 4.5rem) 5% 3.5rem;text-align:center;border-bottom:1px solid #1a1a1a}
-    .section-kicker{display:inline-block;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-green);border:1px solid rgba(0,255,157,0.25);border-radius:999px;padding:0.32rem 0.7rem;margin-bottom:1.1rem;font-weight:700}
     .articles-header h1{font-size:clamp(3rem,7vw,5rem);font-weight:800;letter-spacing:-2px;line-height:1.05;margin-bottom:1rem; color:#fff; }
     .articles-header p{color:var(--text-soft);font-size:clamp(1rem,2.2vw,1.15rem);max-width:600px;margin:0 auto;line-height:1.65}
 
@@ -96,7 +95,6 @@
     .articles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem}
     .article-card{background:rgba(20,20,20,0.8);border:1px solid #262626;border-radius:16px;padding:2rem;text-decoration:none;display:flex;flex-direction:column;gap:0.9rem;transition:var(--transition);position:relative;overflow:hidden}
     .article-card:hover{border-color:#262626;transform:translateY(-4px);box-shadow:0 24px 48px rgba(0,0,0,0.55)}
-    .article-tag{display:inline-flex;align-items:center;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--accent-green);background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2);border-radius:999px;padding:0.22rem 0.65rem;width:fit-content}
     .article-card h2{font-size:clamp(1.05rem,2.2vw,1.2rem);font-weight:700;color:#fff;line-height:1.35;letter-spacing:-0.25px;background:none;-webkit-background-clip:unset;background-clip:unset;animation:none;text-align:left;margin:0}
     .article-card p{color:var(--text-soft);font-size:0.93rem;line-height:1.65;flex:1}
     .article-meta{display:flex;align-items:center;gap:1.1rem;font-size:0.8rem;color:#a0a0a0;margin-top:auto;padding-top:0.85rem;border-top:1px solid #1a1a1a}
@@ -164,7 +162,6 @@
 
   <main id="main">
     <header class="articles-header">
-      <span class="section-kicker">From Maxcren</span>
       <h1>Articles</h1>
       <p>Practical writing on mastering, mixing, and music copyright — for independent artists who want to understand the process, not just pay for it.</p>
     </header>
@@ -173,7 +170,6 @@
       <div class="articles-grid">
 
         <a href="/articles/is-online-mastering-worth-it" class="article-card">
-          <span class="article-tag">Mastering</span>
           <h2>Is online mastering worth it? An honest answer</h2>
           <p>Online mastering vs a studio session: what you get, when it is worth it for an indie release, and when it is not. Try a free mastering sample of your song.</p>
           <div class="article-meta">
@@ -184,7 +180,6 @@
         </a>
 
         <a href="/articles/how-much-does-it-cost-to-copyright-an-album" class="article-card">
-          <span class="article-tag">Copyright</span>
           <h2>How much does it cost to copyright an album or EP?</h2>
           <p>U.S. Copyright Office fees for an album: one Standard filing or a GRAM group of up to 20 tracks for $65, or song-by-song filings. Checked Oct 2026.</p>
           <div class="article-meta">
@@ -195,7 +190,6 @@
         </a>
 
         <a href="/articles/how-much-headroom-for-mastering" class="article-card">
-          <span class="article-tag">Mastering</span>
           <h2>How much headroom should you leave for mastering?</h2>
           <p>There is no exact peak number to hit before mastering. Your mix needs no clipping and no limiter on the master bus. Why it matters and how to check it.</p>
           <div class="article-meta">
@@ -206,7 +200,6 @@
         </a>
 
         <a href="/articles/how-much-does-mastering-cost" class="article-card">
-          <span class="article-tag">Mastering</span>
           <h2>How much does mastering cost? A plain answer for independent artists</h2>
           <p>What online mastering costs, what changes the price, and what you get. Maxcren: $49 Master Only, $99 Mix + Master, a person on every song.</p>
           <div class="article-meta">
@@ -217,7 +210,6 @@
         </a>
 
         <a href="/articles/how-to-copyright-a-song" class="article-card">
-          <span class="article-tag">Copyright</span>
           <h2>How to copyright a song and its recording in the U.S.</h2>
           <p>Composition vs sound recording, Form PA vs SR, when one filing covers both, and what it costs. Or let Maxcren file it from $79, fees included.</p>
           <div class="article-meta">
@@ -228,7 +220,6 @@
         </a>
 
         <a href="/articles/mixing-vs-mastering" class="article-card">
-          <span class="article-tag">Mixing</span>
           <h2>Mixing vs mastering: which one does your song need?</h2>
           <p>Mixing balances the parts of your song. Mastering finishes the stereo file for release. How to tell which your track needs, and what each costs.</p>
           <div class="article-meta">
@@ -239,7 +230,6 @@
         </a>
 
         <a href="/articles/how-to-prepare-stems-for-mastering" class="article-card">
-          <span class="article-tag">Mastering</span>
           <h2>How to prepare your mix and stems for mastering</h2>
           <p>What to send for mastering: a clean WAV or AIFF mix or stems, nothing on the master bus, native sample rate, dither off, plus 1–3 references and notes.</p>
           <div class="article-meta">
@@ -250,7 +240,6 @@
         </a>
 
         <a href="/articles/lufs-streaming-explained" class="article-card">
-          <span class="article-tag">Mastering</span>
           <h2>LUFS for streaming: what each platform actually publishes</h2>
           <p>Spotify normalizes to -14 LUFS and asks for -1 dBTP true peak (-2 dBTP if louder). What each platform actually publishes, and how to master for it.</p>
           <div class="article-meta">
