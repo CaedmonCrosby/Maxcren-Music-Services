@@ -222,7 +222,6 @@ const ARTICLE_CSS = `
     .more-dropdown a{display:block;padding:8px 12px;color:var(--text-soft);text-decoration:none}
     .more-dropdown a:hover{color:white;background:rgba(255,255,255,0.05)}
     .article-hero{padding:calc(var(--nav-height) + 3.5rem) 5% 2.75rem;border-bottom:1px solid #1a1a1a;max-width:860px;margin:0 auto;text-align:left}
-    .article-tag{display:inline-flex;align-items:center;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--accent-green);background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2);border-radius:999px;padding:0.22rem 0.65rem;margin-bottom:1rem}
     .article-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-0.03em;line-height:1.18;color:#fff;margin:0 0 1.1rem}
     .article-byline{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem 0.65rem;font-size:0.88rem;color:var(--text-soft);line-height:1.4}
     .article-byline span{display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap}
@@ -429,9 +428,10 @@ ${faqJsonLd}  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="fo
   <main id="main">
     <header class="article-hero">
       <a href="/articles" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
-      <div><span class="article-tag">${esc(tag)}</span></div>
       <h1>${esc(title)}</h1>
       <div class="article-byline">
+        <span class="article-category">${esc(tag)}</span>
+        <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
         <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-clock"></i> ${esc(readTime)}</span>
@@ -541,7 +541,7 @@ ${proseHtml}
     <textarea name="message"></textarea>
   </form>
   <script src="/js/checkbox-escape.js"></script>
-  <script src="/js/article-format.js?v=20260822b"></script>
+  <script src="/js/article-format.js?v=20261026a"></script>
   <script src="/js/article-toc.js?v=20261010a"></script>
 </body>
 </html>`;
@@ -553,11 +553,10 @@ function buildIndexCard(slug, fm) {
   const dateHuman = formatDate(fm.date);
   return `
         <a href="/articles/${slug}" class="article-card">
-          <span class="article-tag">${esc(fm.tag || 'Mastering')}</span>
           <h2>${esc(fm.title || '')}</h2>
           <p>${esc(fm.description || '')}</p>
           <div class="article-meta">
-            <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
+            <span class="article-category">${esc(fm.tag || 'Mastering')} &middot; ${dateHuman}</span>
             <span><i class="fa-regular fa-clock"></i> ${esc(fm.read_time || '')}</span>
           </div>
           <span class="article-read-more">Read article <i class="fas fa-arrow-right"></i></span>

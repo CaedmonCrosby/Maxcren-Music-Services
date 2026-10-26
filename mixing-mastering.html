@@ -340,18 +340,6 @@
       gap: 2rem;
       align-items: center;
     }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.55rem 0.95rem;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.03);
-      color: var(--text-soft);
-      font-size: 0.9rem;
-      margin-bottom: 1.25rem;
-    }
     .hero h1 {
       font-size: clamp(2.8rem, 6vw, 5.3rem);
       line-height: 1.02;
@@ -445,23 +433,6 @@
       color: var(--text-soft);
       max-width: 760px;
       margin: 0 auto 2.5rem;
-    }
-
-    .section-kicker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: max-content;
-      gap: 0.5rem;
-      margin: 0 auto 1rem;
-      padding: 0.5rem 0.9rem;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.03);
-      color: var(--text-soft);
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
 
     .proof-strip {
@@ -881,18 +852,6 @@
     }
     .intake-panel {
       padding: 1.45rem;
-    }
-    .intake-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: var(--text-soft);
-      font-size: 0.84rem;
-      margin-bottom: 0.9rem;
     }
     .intake-panel h2,
     .intake-panel h3 {
@@ -1611,10 +1570,7 @@
       display: grid;
       gap: 1.1rem;
     }
-
-    .eyebrow,
-    .section-kicker,
-    .intake-kicker {
+    .eyebrow {
       background: rgba(255, 45, 85, 0.1);
       border-color: rgba(255, 45, 85, 0.22);
       color: #e0e0e0;
@@ -1720,22 +1676,6 @@
       background: linear-gradient(180deg, rgba(24, 17, 20, 0.96), rgba(13, 10, 11, 0.96));
       border-color: rgba(255, 45, 85, 0.18);
       position: relative;
-    }
-
-    .hero-card-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin-bottom: 0.85rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      background: rgba(0, 255, 157, 0.1);
-      border: 1px solid rgba(0, 255, 157, 0.22);
-      color: #e0e0e0;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 800;
     }
 
     .price-row {
@@ -1956,7 +1896,6 @@
           </div>
         </div>
         <aside class="hero-card">
-          <span class="hero-card-kicker">Prices</span>
           <h2>Pick Master Only or Mix + Master.</h2>
           <p>Master Only if the mix is done. Mix + Master if it still needs work. Copyright filing is optional and 20% off when you bundle. <a href="/articles/mixing-vs-mastering">Mixing vs mastering explained</a>.</p>
           <div class="price-stack">
@@ -2038,7 +1977,6 @@
     </section>
 
     <section class="section-wrapper">
-      <p class="section-kicker">Which service</p>
       <h2 class="section-title">Master Only, Mix + Master, or a project quote</h2>
       <p class="section-copy">Pick based on the mix you have now. Pay for a single when you submit. Ask for a quote on EPs and albums.</p>
       <div class="path-grid">
@@ -2079,7 +2017,6 @@
     </section>
 
     <section class="section-wrapper" id="mixing-guides">
-      <p class="section-kicker">More detail</p>
       <h2 class="section-title">Master Only, Mix + Master, or a full release</h2>
       <p class="section-copy">Same prices as above. Use this if you want a bit more detail before you upload.</p>
       <div class="path-grid">
@@ -2222,7 +2159,6 @@
     </section>
 
     <section class="section-wrapper">
-      <p class="section-kicker">Compare packages</p>
       <h2 class="section-title">What’s included</h2>
       <p class="section-copy">Same packages as the cards. This table is the side-by-side.</p>
       <div class="comparison-panel">
@@ -2356,7 +2292,6 @@
   <!-- Free mastering sample form -->
   <section id="free-preview-form" style="background:#161616;border-top:1px solid #262626;border-bottom:1px solid #262626;padding:64px 5%;">
     <div style="max-width:560px;margin:0 auto;text-align:center;">
-      <span style="display:inline-block;border:1px solid #262626;color:var(--text-soft);border-radius:999px;padding:4px 16px;font-size:0.78rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.8rem;">Free · no card</span>
       <div style="margin-bottom:0.8rem;"><span style="font-size:0.9rem;color:#a0a0a0;text-decoration:line-through;margin-right:8px;">$49</span><span style="font-size:1.6rem;font-weight:800;color:#00ff9d;">Free</span></div>
       <h2 style="font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:#fff;margin-bottom:0.65rem;letter-spacing:-0.5px;">Not ready to book? Hear 30 seconds mastered first.</h2>
       <p style="font-size:0.95rem;color:var(--text-soft);margin-bottom:1.75rem;line-height:1.6;">Upload a track. We master 30 seconds and email it back. No card. It’s 30 seconds, not a full master. The full master is $49.</p>
@@ -2403,7 +2338,6 @@
     <div class="intake-shell">
       <aside class="intake-sidebar">
         <div class="intake-panel">
-          <span class="intake-kicker">Request form</span>
           <h2>Send the job</h2>
           <p>Pick a package, upload files, add notes. We’ll email if the scope needs to change.</p>
           <div class="intake-progress">
