@@ -233,7 +233,7 @@ ${items.map((item) => `      <li>${escapeHtml(item)}</li>`).join("\n")}
       <a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 24px;background:#ff2d55;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:16px;">Confirm subscription</a>
     </p>
     <p style="margin:0 0 24px;line-height:1.6;color:#a0a0a0;">The link works for 7 days. If this wasn't you, ignore this email. You won't be added to any list.</p>
-    <p style="margin:0 0 24px;line-height:1.6;">&mdash; Caedmon<br><span style="color:#a0a0a0;">Lead engineer, Maxcren</span></p>
+    <p style="margin:0 0 24px;line-height:1.6;">&mdash; Maxcren</p>
     <p style="margin:0;line-height:1.6;font-size:13px;color:#a0a0a0;word-break:break-all;">If the button doesn't work, open this link:<br><a href="${escapeHtml(link)}" style="color:#00ff9d;">${escapeHtml(link)}</a></p>
   </div>
 </body>
@@ -248,8 +248,7 @@ ${items.map((item) => `      <li>${escapeHtml(item)}</li>`).join("\n")}
     "",
     "The link works for 7 days. If this wasn't you, ignore this email. You won't be added to any list.",
     "",
-    "— Caedmon",
-    "Lead engineer, Maxcren",
+    "— Maxcren",
   ].join("\n");
   return { html, text };
 }
