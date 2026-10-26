@@ -68,7 +68,7 @@ async function sendCodeEmail(to, code, purpose) {
   <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#0f0f0f;color:#e0e0e0;border:1px solid #262626;border-radius:16px;">
     <h1 style="margin:0 0 12px;color:#ffffff;font-size:22px;font-weight:700;">Your Maxcren verification code</h1>
     <p style="margin:0 0 20px;line-height:1.6;">Enter this code on maxcren.com to ${reason}. It expires in 10 minutes.</p>
-    <p style="margin:0 0 20px;padding:16px 20px;background:#1a1a1a;border:1px solid #262626;border-radius:8px;text-align:center;font-size:32px;line-height:1.2;letter-spacing:0.18em;font-weight:700;color:#ffffff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-user-select:all;user-select:all;">${code}</p>
+    <p style="margin:0 0 20px;padding:16px 20px;background:#1a1a1a;border:1px solid #262626;border-radius:8px;text-align:center;font-size:32px;line-height:1.2;font-weight:700;color:#ffffff;">${code}</p>
     <p style="margin:0 0 24px;line-height:1.6;color:#a0a0a0;font-size:14px;">If you didn't ask for this code, someone may know your password. Change it in your account settings.</p>
     <p style="margin:0;line-height:1.6;">— Caedmon<br>Lead engineer, Maxcren</p>
   </div>
@@ -82,9 +82,10 @@ async function sendCodeEmail(to, code, purpose) {
     body: JSON.stringify({
       from: fromEmail,
       to: [to],
-      subject: `${code} is your Maxcren verification code`,
-      text: `${code} is your Maxcren verification code.\n\nEnter it on maxcren.com to ${reason}. It expires in 10 minutes.\n\nIf you didn't ask for this code, someone may know your password. Change it in your account settings.\n\n— Caedmon\nLead engineer, Maxcren\n`,
+      subject: `Your Maxcren verification code is ${code}`,
+      text: `Your verification code is ${code}\n\nEnter it on maxcren.com to ${reason}. It expires in 10 minutes.\n\nIf you didn't ask for this code, someone may know your password. Change it in your account settings.\n\n— Caedmon\nLead engineer, Maxcren\n`,
       html,
+      headers: { "OTP-Token": `"${code}"; origin="https://maxcren.com"` },
     }),
   });
   if (!response.ok) {

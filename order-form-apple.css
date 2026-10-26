@@ -103,3 +103,16 @@
 .registration-form .form-memory-actions button { min-height: 40px; padding: 0.45rem 1rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
 .registration-form .form-memory-fill { background: #fff; color: #111; border: 1px solid #fff; }
 .registration-form .form-memory-fresh { background: transparent; color: #e0e0e0; border: 1px solid #555; }
+
+/* Snapshot and total rows: inner padding, long values wrap */
+.registration-form .intake-summary-row { padding: 0.6rem 0.9rem; align-items: flex-start; }
+.registration-form .intake-summary-row span { flex: 0 0 auto; }
+.registration-form .intake-summary-row strong { min-width: 0; overflow-wrap: anywhere; text-align: right; line-height: 1.35; }
+
+/* Inline field notes */
+.registration-form .field-note { margin: 0.4rem 0 0; font-size: 0.88rem; color: #a0a0a0; }
+.registration-form .field-note-error { color: #ff6b81; }
+
+/* Step 3: only the final footer sticks; submit lives inside it */
+.registration-form .step-actions.step-actions-inline { position: static; margin: 0 0 1rem; padding: 0; border-top: 0; background: none; }
+.registration-form .step-actions .form-submit { margin-bottom: 0.75rem; }

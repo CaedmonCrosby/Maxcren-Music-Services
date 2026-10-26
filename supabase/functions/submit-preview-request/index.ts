@@ -115,7 +115,7 @@ Deno.serve(async (request) => {
     if (priorPreview?.id) {
       return new Response(JSON.stringify({
         ok: false,
-        error: "You've already used your free mastering sample. Book a full master on the mixing & mastering page, or email hello@maxcren.com if you need an exception.",
+        error: "You've already used your free mastering sample. Book a full master on the mixing & mastering page, or email support@maxcren.com if you need an exception.",
       }), {
         status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
