@@ -33,8 +33,6 @@ Registering one song with the U.S. Copyright Office costs $45 online if you're t
 
 Those numbers come with conditions, and the one you pay depends on who wrote and owns what. Below is how to tell which fee is yours, using only what the Copyright Office publishes.
 
-> TODO(Caedmon): H1 changed from "How much does it cost to copyright an album or EP?" to the seo_title wording, per the SEO brief. Slug and section ids are unchanged. OK?
-
 ## How much does it cost to copyright one song?
 
 For one song filed online, the fee is either $45 or $65. The $45 Single Application only fits when one person wrote the work, that same person is the claimant, and it wasn't made for hire. Add a co-writer, a producer who shares ownership, or a label as claimant, and it's the $65 Standard Application. A paper form costs $125 for the same claim. The steps for a single track are in [how to copyright a song](/articles/how-to-copyright-a-song#what-it-costs).
@@ -62,8 +60,6 @@ The $45 Single Application rarely fits an album. A 10-track EP is more than one 
 
 If you'd rather not pick the form yourself, Maxcren's copyright filing starts at $79 with the government fee included. [See the copyright filing packages](/copyright).
 
-> TODO(Chief): Confirm the "$79, government fee included" line and the Basic, Standard and Premium prices and scope below with Caedmon before merge (claims C1–C3). They match the live /copyright page and the current article, but Caedmon hasn't signed off on them for new copy.
-
 ## Which option fits my release: one filing, GRAM, or song by song?
 
 There are 3 common routes for a released album. Each has eligibility rules, so read the circular before you pick.
@@ -84,10 +80,8 @@ There are 3 common routes for a released album. Each has eligibility rules, so r
 | You wrote every song and own every recording | Standard Application as a collective work, or GRAM | Circular 56 ownership conditions, or Circular 58 author and claimant rules |
 | Some tracks are co-written or have a feature | GRAM if one joint author is on every track; otherwise separate filings | Circular 58's common joint author rule |
 | Some tracks use leased beats | Often separate filings | What your beat license says you own |
-| Some tracks use samples or loops | A Standard Application that lists the material you're excluding | [Circular 56](https://www.copyright.gov/circs/circ56.pdf) on material you didn't create |
+| Some tracks use samples or loops | A Standard Application, not the $45 Single Application, with the sampled material listed under "material excluded" | [Circular 11](https://www.copyright.gov/circs/circ11.pdf) on Single Application limits, [Circular 56](https://www.copyright.gov/circs/circ56.pdf) on the "material excluded" field |
 | The album isn't released yet | GRUW, up to 10 unpublished works | GRUW page; GRAM is for published works only |
-
-> TODO(Caedmon): the "samples or loops need a Standard Application listing the excluded material" row comes from Chief's Oct 25 note (claim C8). Please confirm the wording matches how you file these.
 
 Want to hear a track from the record mastered first? I master 30 seconds of one song for free. One per new artist, not for past paying clients. No card, no account. [Get my free 30-second sample](/free-mastering-sample)
 
