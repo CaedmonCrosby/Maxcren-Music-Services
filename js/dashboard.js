@@ -13,7 +13,7 @@ import {
   signOut,
   supabase,
   upsertProfile,
-} from "./supabase-client.js?v=20261007s";
+} from "./supabase-client.js?v=20261026b";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
 import {
   getDescriptionFieldValue,

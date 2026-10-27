@@ -222,7 +222,6 @@ const ARTICLE_CSS = `
     .more-dropdown a{display:block;padding:8px 12px;color:var(--text-soft);text-decoration:none}
     .more-dropdown a:hover{color:white;background:rgba(255,255,255,0.05)}
     .article-hero{padding:calc(var(--nav-height) + 3.5rem) 5% 2.75rem;border-bottom:1px solid #1a1a1a;max-width:860px;margin:0 auto;text-align:left}
-    .article-tag{display:inline-flex;align-items:center;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--accent-green);background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2);border-radius:999px;padding:0.22rem 0.65rem;margin-bottom:1rem}
     .article-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-0.03em;line-height:1.18;color:#fff;margin:0 0 1.1rem}
     .article-byline{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem 0.65rem;font-size:0.88rem;color:var(--text-soft);line-height:1.4}
     .article-byline span{display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap}
@@ -385,7 +384,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
 ${faqJsonLd}  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/footer-fonts.css?v=20261010e">
   <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
-  <link rel="stylesheet" href="/email-signup.css">
+  <link rel="stylesheet" href="/email-signup.css?v=20261026a">
   <link rel="stylesheet" href="/article-tables.css">
   <link rel="stylesheet" href="/article-toc.css?v=20261010h">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -429,9 +428,10 @@ ${faqJsonLd}  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="fo
   <main id="main">
     <header class="article-hero">
       <a href="/articles" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
-      <div><span class="article-tag">${esc(tag)}</span></div>
       <h1>${esc(title)}</h1>
       <div class="article-byline">
+        <span class="article-category">${esc(tag)}</span>
+        <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
         <span class="byline-divider">&middot;</span>
         <span><i class="fa-regular fa-clock"></i> ${esc(readTime)}</span>
@@ -454,6 +454,8 @@ ${proseHtml}
           <h2 id="email-signup-title" class="email-signup-title" data-key="articles.signup_h">Get new articles by email</h2>
           <p class="email-signup-text" data-key="articles.signup_p">One email each time a new article is published. You'll confirm by email first, and you can unsubscribe anytime.</p>
           <form class="email-signup-form" data-email-signup="articles" novalidate>
+            <label for="email-signup-first-name" class="sr-only">First name</label>
+            <input id="email-signup-first-name" type="text" name="first_name" autocomplete="given-name" maxlength="50" required placeholder="First name">
             <label for="email-signup-input" class="sr-only" data-key="articles.signup_label">Email address</label>
             <input id="email-signup-input" type="email" name="email" autocomplete="email" required placeholder="Email address" data-key="articles.signup_placeholder">
             <button type="submit" data-key="footer.subscribe">Subscribe</button>
@@ -472,7 +474,8 @@ ${proseHtml}
         <div style="margin-top:2.5rem;">
           <h4 data-key="footer.stay_updated" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1rem;font-weight:600;letter-spacing:0.5px;">Stay updated</h4>
           <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get new articles and Maxcren service updates by email. Unsubscribe anytime.</p>
-          <form id="footer-newsletter-form" style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
+          <form id="footer-newsletter-form" novalidate style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
+            <input type="text" id="footer-newsletter-first-name" placeholder="First name" aria-label="First name" name="first_name" autocomplete="given-name" maxlength="50" required style="flex:1 1 100%;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
             <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
             <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:999px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
           </form>
@@ -538,7 +541,7 @@ ${proseHtml}
     <textarea name="message"></textarea>
   </form>
   <script src="/js/checkbox-escape.js"></script>
-  <script src="/js/article-format.js?v=20260822b"></script>
+  <script src="/js/article-format.js?v=20261026a"></script>
   <script src="/js/article-toc.js?v=20261010a"></script>
 </body>
 </html>`;
@@ -550,11 +553,10 @@ function buildIndexCard(slug, fm) {
   const dateHuman = formatDate(fm.date);
   return `
         <a href="/articles/${slug}" class="article-card">
-          <span class="article-tag">${esc(fm.tag || 'Mastering')}</span>
           <h2>${esc(fm.title || '')}</h2>
           <p>${esc(fm.description || '')}</p>
           <div class="article-meta">
-            <span><i class="fa-regular fa-calendar"></i> ${dateHuman}</span>
+            <span class="article-category">${esc(fm.tag || 'Mastering')} &middot; ${dateHuman}</span>
             <span><i class="fa-regular fa-clock"></i> ${esc(fm.read_time || '')}</span>
           </div>
           <span class="article-read-more">Read article <i class="fas fa-arrow-right"></i></span>

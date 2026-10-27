@@ -1,4 +1,4 @@
-import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20260905b";
+import { getAdminAnalytics, getProfile, isAdmin, requireAuth, supabase } from "./supabase-client.js?v=20261026b";
 import { escapeHtml } from "./html-escape.js";
 import { formatLocalDateParts, formatLocalDateTime, getViewerTimeZone } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260905e";

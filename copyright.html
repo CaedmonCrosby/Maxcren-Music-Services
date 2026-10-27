@@ -287,11 +287,6 @@
     .copyright-hero::before { content:''; position:absolute; inset:0; background:#161616; z-index:1; }
     .copyright-hero::after { content:''; position:absolute; bottom:0; left:0; width:200%; height:120px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0,30 Q300,60 600,30 T1200,30 L1200,100 L0,100 Z' fill='%23ff2d55' fill-opacity='0.03'/%3E%3Cpath d='M0,50 Q400,80 800,50 T1600,50' stroke='%2300ff9d' stroke-width='1' fill='none' opacity='0.15'/%3E%3C/svg%3E") repeat-x; animation:wave 20s linear infinite; z-index:0; }
     .copyright-hero > * { position:relative; z-index:2; }
-    .hero-kicker {
-      display:inline-flex; align-items:center; gap:0.5rem; padding:0.55rem 0.95rem; border-radius:999px;
-      border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.04); color:var(--text-soft);
-      font-size:0.84rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:1.1rem;
-    }
     .copyright-hero h1 { font-size:clamp(2.2rem,5vw,3.8rem); font-weight:800; line-height:1.15; margin-bottom:1.2rem; color:#fff; }
     .copyright-hero .subheadline { font-size:1.2rem; color:var(--text-soft); max-width:720px; margin:0 auto 2rem; line-height:1.6; }
     .copyright-hero .trust-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:1.5rem; margin:2rem auto 2.5rem; font-size:0.95rem; color:var(--text-soft); max-width:900px; }
@@ -327,12 +322,6 @@
     .proof-card span { display:block; color:var(--text-soft); font-size:0.82rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.45rem; }
     .proof-card strong { display:block; color:white; font-size:1.1rem; margin-bottom:0.4rem; }
     .proof-card p { color:var(--text-soft); font-size:0.9rem; line-height:1.55; }
-
-    .section-kicker {
-      display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; margin:0 auto 1rem;
-      padding:0.5rem 0.9rem; border-radius:999px; border:1px solid rgba(255,255,255,0.08);
-      background:rgba(255,255,255,0.03); color:var(--text-soft); font-size:0.84rem; text-transform:uppercase; letter-spacing:0.05em;
-    }
 
     .support-fit-grid {
       display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1.5rem;
@@ -540,18 +529,6 @@
       box-shadow: 0 20px 60px rgba(0,0,0,0.24);
     }
     .intake-panel { padding: 1.45rem; }
-    .intake-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: var(--text-soft);
-      font-size: 0.84rem;
-      margin-bottom: 0.9rem;
-    }
     .intake-panel h2,
     .intake-panel h3 {
       color: white;
@@ -1059,10 +1036,7 @@
       display: grid;
       gap: 1.05rem;
     }
-
-    .hero-kicker,
-    .section-kicker,
-    .hero-card-kicker {
+    .hero-kicker {
       background: rgba(255, 45, 85, 0.08);
       border-color: rgba(255, 45, 85, 0.22);
       color: #e0e0e0;
@@ -1176,19 +1150,6 @@
       border: 1px solid rgba(255, 45, 85, 0.18);
       background: linear-gradient(180deg, rgba(24, 17, 20, 0.96), rgba(13, 10, 11, 0.96));
       box-shadow: 0 22px 60px rgba(0,0,0,0.28);
-    }
-
-    .hero-card-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin-bottom: 0.85rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 800;
     }
 
     .copyright-hero-panel h2 {
@@ -1461,7 +1422,6 @@
         </div>
       </div>
       <aside class="copyright-hero-panel">
-        <span class="hero-card-kicker">Packages</span>
         <h2>Basic, Standard, or Premium.</h2>
         <p>You upload files and ownership details. We review, prepare the application, and file after you approve.</p>
         <div class="hero-lane-stack" aria-label="Copyright package overview">
@@ -1543,7 +1503,6 @@
   </section>
 
   <section class="section-wrapper">
-    <p class="section-kicker">Packages</p>
     <h2 class="section-title">Which package fits</h2>
     <div class="support-fit-grid">
       <article class="support-fit-card">
@@ -1583,7 +1542,6 @@
   </section>
 
   <section class="section-wrapper" id="copyright-guides">
-    <p class="section-kicker">By type</p>
     <h2 class="section-title">Song, recording, or album</h2>
     <p class="section-copy">A composition is the songwriting. A sound recording is the master. An album can sometimes go on one filing. <a href="/articles/how-to-copyright-a-song">How to copyright a song and its recording</a>. <a href="/articles/how-much-does-it-cost-to-copyright-an-album">How much it costs to copyright an album</a>.</p>
     <div class="support-fit-grid">
@@ -1863,7 +1821,6 @@
     <div class="intake-shell">
       <aside class="intake-sidebar">
         <div class="intake-panel">
-          <span class="intake-kicker">Filing form</span>
           <h2>Start the filing</h2>
           <p>Three short steps. We prepare the eCO application after that.</p>
           <div class="intake-progress">
@@ -2558,7 +2515,14 @@
         <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.9rem); margin-bottom:1.2rem; line-height:1.4;">
           Get new articles and Maxcren service updates by email. Unsubscribe anytime.
         </p>
-        <form id="footer-newsletter-form" style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
+        <form id="footer-newsletter-form" novalidate style="display:flex; gap:8px; max-width:320px; flex-wrap:wrap; justify-content:center; margin:0 auto;">
+          <input
+            type="text"
+            id="footer-newsletter-first-name"
+            placeholder="First name" aria-label="First name" name="first_name" autocomplete="given-name" maxlength="50"
+            required
+            style="flex:1 1 100%; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+          >
           <input
             type="email"
             id="footer-newsletter-email"
@@ -2622,7 +2586,7 @@
 <script data-cfasync="false" src="js/page-interactions.js"></script>
 <script data-cfasync="false" src="js/page-translations/copyright.js"></script>
 <script data-cfasync="false" src="js/public-language.js"></script>
-<script data-cfasync="false" src="js/site-chrome.js?v=20261010h"></script>
+<script data-cfasync="false" src="js/site-chrome.js?v=20261026a"></script>
 <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>

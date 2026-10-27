@@ -3,7 +3,7 @@
  * email-subscribe: signups for "New articles" and "Newsletter" emails.
  *
  * Actions (POST JSON):
- *   { email, lists: ["articles" | "newsletter"], source? }
+ *   { email, lists: ["articles" | "newsletter"], source?, first_name? }
  *       Signed out (or a different / unverified address): stores a pending row
  *       and sends ONE confirmation email to that address. Nothing is turned on
  *       until the link is used. Signed in with that same verified email:
@@ -14,7 +14,11 @@
  *   { action: "preferences", newsletter, articles }   (signed in only)
  *       Account settings → Communications.
  *
- * This function sends no email other than the confirmation email.
+ *   GET ?action=unsubscribe&email=&sig=   (also one-click POST, RFC 8058)
+ *       Unsubscribe link in the welcome email. Turns the Newsletter list off.
+ *
+ * Emails: the confirmation email, and one welcome email the first time the
+ * Newsletter list is turned on (guarded by welcome_sent_at).
  * Sender and layout follow the Maxcren brand standard (§5, §8).
  * Deploy with verify_jwt = false (it reads the optional Bearer token itself).
  */
@@ -78,6 +82,23 @@ function isPlausibleEmail(email) {
 function normalizeLists(value) {
   const raw = Array.isArray(value) ? value : [value];
   return LISTS.filter((list) => raw.map((v) => String(v || "").trim().toLowerCase()).includes(list));
+}
+
+const FIRST_NAME_MAX = 50;
+
+function normalizeFirstName(value) {
+  return String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, FIRST_NAME_MAX);
+}
+
+/** Signed-in fallback: first word of the profile's full_name, if any. */
+async function profileFirstName(userId) {
+  if (!userId) return "";
+  try {
+    const { data } = await admin.from("profiles").select("full_name").eq("id", userId).maybeSingle();
+    return normalizeFirstName(String(data?.full_name || "").trim().split(/\s+/)[0] || "");
+  } catch {
+    return "";
+  }
 }
 
 function escapeHtml(value) {
@@ -240,7 +261,7 @@ ${items.map((item) => `      <li>${escapeHtml(item)}</li>`).join("\n")}
       <a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 24px;background:#ff2d55;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:16px;">Confirm subscription</a>
     </p>
     <p style="margin:0 0 24px;line-height:1.6;color:#a0a0a0;">The link works for 7 days. If this wasn't you, ignore this email. You won't be added to any list.</p>
-    <p style="margin:0 0 24px;line-height:1.6;">&mdash; Caedmon<br><span style="color:#a0a0a0;">Lead engineer, Maxcren</span></p>
+    <p style="margin:0 0 24px;line-height:1.6;">&mdash; Maxcren</p>
     <p style="margin:0;line-height:1.6;font-size:13px;color:#a0a0a0;word-break:break-all;">If the button doesn't work, open this link:<br><a href="${escapeHtml(link)}" style="color:#00ff9d;">${escapeHtml(link)}</a></p>
   </div>
 </body>
@@ -255,8 +276,7 @@ ${items.map((item) => `      <li>${escapeHtml(item)}</li>`).join("\n")}
     "",
     "The link works for 7 days. If this wasn't you, ignore this email. You won't be added to any list.",
     "",
-    "— Caedmon",
-    "Lead engineer, Maxcren",
+    "— Maxcren",
   ].join("\n");
   return { html, text };
 }
@@ -278,12 +298,141 @@ async function sendConfirmation(email, link, lists) {
   }
 }
 
+// ─── Welcome email (issue #11) ───────────────────────────────────────────────
+//
+// Sent once, when the Newsletter list is turned on for an address that has
+// never had it. welcome_sent_at (supabase/add_article_subscriptions.sql) is
+// claimed before sending, so retries and re-subscribes don't send it again.
+
+// Copy approved by Caedmon in issue #11 (Sep 30), verbatim; CTA points to
+// /free-mastering-sample now that it has shipped.
+// Brand standard §5 and CAN-SPAM: the newsletter footer needs a physical
+// mailing address. Until Caedmon provides one, the welcome email is not sent.
+// Placeholder, same as PR #13: replace before shipping.
+const MAILING_ADDRESS = "744 Fountain Brook Ln, Fountain Inn, SC 29644";
+const WELCOME_SUBJECT = "Your free 30-second master is waiting";
+const SAMPLE_URL = `${SITE_URL}/free-mastering-sample`;
+
+async function unsubscribeSig(email) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(serviceRoleKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`unsubscribe:${email}`));
+  return btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function unsubscribeUrl(email) {
+  const params = new URLSearchParams({ action: "unsubscribe", email, sig: await unsubscribeSig(email) });
+  return `${supabaseUrl}/functions/v1/email-subscribe?${params}`;
+}
+
+function welcomeEmail(unsubUrl, firstName) {
+  const font = "Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif";
+  const p = "margin:0 0 16px;line-height:1.6;";
+  const name = normalizeFirstName(firstName);
+  const greeting = name ? `Hey ${name},` : "Hey there,";
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#0f0f0f;font-family:${font};color:#e0e0e0;">
+  <div style="max-width:520px;margin:0 auto;background:#161616;border:1px solid #262626;border-radius:16px;padding:32px;">
+    <img src="${SITE_URL}/images/email-mark.png" width="48" height="48" alt="Maxcren" style="display:block;border:0;margin:0 0 24px;">
+    <p style="${p}">${escapeHtml(greeting)}</p>
+    <p style="${p}">Thanks for joining the Maxcren list. I'm Caedmon, and I master every song that comes through here myself.</p>
+    <p style="margin:0 0 24px;line-height:1.6;">If you've got a track you're finishing, send me 30 seconds of it. I'll master it for free so you can hear the difference before you pay a thing. You don't need a card or an account, and it's back in your inbox within 1&ndash;2 business days. It's one free sample per new artist.</p>
+    <p style="margin:0 0 24px;">
+      <a href="${SAMPLE_URL}" style="display:inline-block;padding:12px 24px;background:#ff2d55;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:16px;">Get my free 30-second sample</a>
+    </p>
+    <p style="margin:0 0 24px;line-height:1.6;">If you like how it sounds, it's $49 to master the full song, or $99 for mix and master. Both are fixed prices.</p>
+    <p style="margin:0 0 24px;line-height:1.6;">&mdash; Caedmon<br>Lead engineer, Maxcren</p>
+    <p style="margin:0;padding-top:16px;border-top:1px solid #262626;line-height:1.6;font-size:13px;color:#a0a0a0;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:#00ff9d;">Unsubscribe</a><br>Maxcren Music Services, <span style="color:#a0a0a0;text-decoration:none;">${escapeHtml(MAILING_ADDRESS).replace(/ /g, " &#8203;")}</span></p>
+  </div>
+</body>
+</html>`;
+  const text = [
+    greeting,
+    "",
+    "Thanks for joining the Maxcren list. I'm Caedmon, and I master every song that comes through here myself.",
+    "",
+    "If you've got a track you're finishing, send me 30 seconds of it. I'll master it for free so you can hear the difference before you pay a thing. You don't need a card or an account, and it's back in your inbox within 1–2 business days. It's one free sample per new artist.",
+    "",
+    `Get my free 30-second sample: ${SAMPLE_URL}`,
+    "",
+    "If you like how it sounds, it's $49 to master the full song, or $99 for mix and master. Both are fixed prices.",
+    "",
+    "— Caedmon",
+    "Lead engineer, Maxcren",
+    "",
+    "---",
+    "You're getting this because you subscribed to the Maxcren newsletter.",
+    `Unsubscribe: ${unsubUrl}`,
+    `Maxcren Music Services, ${MAILING_ADDRESS}`,
+  ].join("\n");
+  return { html, text };
+}
+
+/** Send the welcome email if this row just got the Newsletter list and never had one. */
+async function maybeSendWelcome(row) {
+  if (!row?.subscribed || row.welcome_sent_at) return;
+  if (!MAILING_ADDRESS || MAILING_ADDRESS === "MAILING_ADDRESS_TBD") {
+    console.warn("email-subscribe: welcome email skipped, MAILING_ADDRESS not set");
+    return;
+  }
+  if (!resendApiKey) return;
+  // Claim first so only one request ever sends it.
+  const { data: claimed, error } = await admin
+    .from("newsletter_subscriptions")
+    .update({ welcome_sent_at: new Date().toISOString() })
+    .eq("email", row.email)
+    .eq("subscribed", true)
+    .is("welcome_sent_at", null)
+    .select("email");
+  if (error || !claimed?.length) {
+    if (error) console.error("email-subscribe: welcome claim failed", error.message);
+    return;
+  }
+  try {
+    const unsubUrl = await unsubscribeUrl(row.email);
+    const { html, text } = welcomeEmail(unsubUrl, row.first_name);
+    const res = await resend("POST", "/emails", {
+      from: FROM,
+      reply_to: REPLY_TO,
+      to: [row.email],
+      subject: WELCOME_SUBJECT,
+      html,
+      text,
+      headers: {
+        "List-Unsubscribe": `<${unsubUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status} ${JSON.stringify(res.data)}`);
+  } catch (err) {
+    console.error("email-subscribe: welcome send failed", err?.message || err);
+    // Release the claim so a later confirm can try again.
+    await admin.from("newsletter_subscriptions").update({ welcome_sent_at: null }).eq("email", row.email);
+  }
+}
+
+/** One-click unsubscribe from the welcome email: Newsletter off, Resend synced. */
+async function unsubscribeLink(email, sig) {
+  email = normalizeEmail(email);
+  if (!isPlausibleEmail(email) || !sig || sig !== await unsubscribeSig(email)) return false;
+  const existing = await findRow({ email, userId: null });
+  if (!existing) return true;
+  const row = await saveRow(existing, { subscribed: false });
+  await syncResendContact(row);
+  return true;
+}
+
 // ─── Flows ───────────────────────────────────────────────────────────────────
 
-async function startDoubleOptIn({ email, lists, source, attribution, origin, userId }) {
+async function startDoubleOptIn({ email, lists, source, attribution, origin, userId, firstName = "" }) {
   const existing = await findRow({ email, userId: null });
   const alreadyOn = lists.every((list) => existing?.[LIST_COLUMN[list]] === true);
-  if (alreadyOn) return; // Same response as a new signup; no email needed.
+  if (alreadyOn) {
+    if (firstName && !existing.first_name) await saveRow(existing, { first_name: firstName });
+    return; // Same response as a new signup; no email needed.
+  }
 
   const sentAt = existing?.confirm_sent_at ? Date.parse(existing.confirm_sent_at) : 0;
   const pendingStillValid = existing?.confirm_token_hash && Date.now() - sentAt < LINK_TTL_MS;
@@ -298,6 +447,7 @@ async function startDoubleOptIn({ email, lists, source, attribution, origin, use
 
   const token = randomToken();
   const values = {
+    ...(firstName && !existing?.first_name ? { first_name: firstName } : {}),
     pending_lists: pending,
     confirm_token_hash: await sha256Hex(token),
     confirm_sent_at: new Date().toISOString(),
@@ -314,10 +464,11 @@ async function startDoubleOptIn({ email, lists, source, attribution, origin, use
   await sendConfirmation(email, `${base}/subscribe-confirm?token=${encodeURIComponent(token)}`, pending);
 }
 
-async function subscribeVerified({ user, lists, source, attribution = {} }) {
+async function subscribeVerified({ user, lists, source, attribution = {}, firstName = "" }) {
   const email = normalizeEmail(user.email);
   const existing = await findRow({ email, userId: user.id });
   const values = { confirmed_at: new Date().toISOString() };
+  if (firstName && !existing?.first_name) values.first_name = firstName;
   for (const list of lists) values[LIST_COLUMN[list]] = true;
   if (!existing) {
     values.email = email;
@@ -329,6 +480,7 @@ async function subscribeVerified({ user, lists, source, attribution = {} }) {
   }
   const row = await saveRow(existing, values);
   await syncResendContact(row);
+  if (lists.includes("newsletter") && existing?.subscribed !== true) await maybeSendWelcome(row);
   return row;
 }
 
@@ -351,6 +503,7 @@ async function confirmToken(token) {
   for (const list of lists) values[LIST_COLUMN[list]] = true;
   const saved = await saveRow(row, values);
   await syncResendContact(saved);
+  if (lists.includes("newsletter") && row.subscribed !== true) await maybeSendWelcome(saved);
   return { row: saved, lists };
 }
 
@@ -387,6 +540,7 @@ async function setPreferences({ user, wanted, origin }) {
   if (Object.keys(values).length) {
     row = await saveRow(existing, values);
     await syncResendContact(row);
+    if (values.subscribed === true && existing?.subscribed !== true) await maybeSendWelcome(row);
   }
   if (needConfirm.length) {
     await startDoubleOptIn({ email, lists: needConfirm, source: "account", origin, userId: user.id });
@@ -403,6 +557,19 @@ async function setPreferences({ user, wanted, origin }) {
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin") || "";
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  const url = new URL(request.url);
+  if (url.searchParams.get("action") === "unsubscribe" && (request.method === "GET" || request.method === "POST")) {
+    const limit = await enforceRateLimit(admin, "email-subscribe-unsub-ip", clientIp(request), 30, 3600);
+    if (!limit.allowed) return new Response("Too many requests.", { status: 429 });
+    let ok = false;
+    try {
+      ok = await unsubscribeLink(url.searchParams.get("email"), url.searchParams.get("sig"));
+    } catch (error) {
+      console.error("email-subscribe unsubscribe failed:", error?.message || error);
+    }
+    if (request.method === "POST") return new Response(null, { status: ok ? 200 : 400 });
+    return Response.redirect(`${SITE_URL}/?unsubscribed=${ok ? "1" : "0"}`, 302);
+  }
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405, origin);
 
   let body;
@@ -461,12 +628,14 @@ Deno.serve(async (request) => {
     }
 
     const user = await getAuthUser(request);
+    let firstName = normalizeFirstName(body?.first_name);
+    if (!firstName && user) firstName = await profileFirstName(user.id);
     if (user && user.email_confirmed_at && normalizeEmail(user.email) === email) {
-      await subscribeVerified({ user, lists, source, attribution });
+      await subscribeVerified({ user, lists, source, attribution, firstName });
       return json({ ok: true, status: "subscribed", lists }, 200, origin);
     }
 
-    await startDoubleOptIn({ email, lists, source, attribution, origin, userId: null });
+    await startDoubleOptIn({ email, lists, source, attribution, origin, userId: null, firstName });
     return json({ ok: true, status: "pending" }, 200, origin);
   } catch (error) {
     console.error("email-subscribe failed:", error?.message || error);
