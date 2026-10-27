@@ -1,7 +1,7 @@
 // index.html module logic — dashboard preview auth check + mobile-safe demo audio
 function bootSignedInBits() {
   const preview = document.getElementById("dashboard-preview");
-  import("./supabase-client.js?v=20261026a")
+  import("./supabase-client.js?v=20261026b")
     .then(({ getSession }) => getSession())
     .then((session) => {
       if (preview && session) preview.classList.add("active");

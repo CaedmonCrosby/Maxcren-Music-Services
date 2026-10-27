@@ -12,6 +12,26 @@
       .replace(/"/g, "&quot;");
   }
 
+  function landingAttribution() {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem("mx_attribution") || "null");
+      if (saved) return saved;
+      var params = new URLSearchParams(location.search);
+      var first = {
+        referrer: document.referrer || "",
+        utm_source: params.get("utm_source") || "",
+        utm_medium: params.get("utm_medium") || "",
+        utm_campaign: params.get("utm_campaign") || "",
+      };
+      sessionStorage.setItem("mx_attribution", JSON.stringify(first));
+      return first;
+    } catch (ignore) {
+      return {};
+    }
+  }
+
+  landingAttribution();
+
   function bindForm(form) {
     if (!form || form.dataset.freePreviewBound === "1") return;
     form.dataset.freePreviewBound = "1";
@@ -157,6 +177,7 @@
             track_path: trackPath,
             demo_consent: demoConsent,
             source_page: sourcePage,
+            attribution: landingAttribution(),
           }),
         });
         var data = await res.json().catch(function () {
