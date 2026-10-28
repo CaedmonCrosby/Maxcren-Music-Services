@@ -69,8 +69,9 @@
         showErr("Enter a valid email address.");
         return;
       }
+      var firstNameOnly = nameEl && nameEl.getAttribute("data-name-field") === "first";
       if (!name || name.length < 2) {
-        showErr("Enter your name or artist name (at least 2 characters).");
+        showErr(firstNameOnly ? "Enter your first name." : "Enter your name or artist name (at least 2 characters).");
         if (nameEl) nameEl.focus();
         return;
       }
