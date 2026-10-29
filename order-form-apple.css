@@ -87,7 +87,9 @@
 /* Fit heading + step card inside the viewport below the sticky header */
 .registration-form { --of-header: 76px; scroll-margin-top: var(--of-header); padding-top: 1.25rem; }
 .registration-form .intake-form-panel > h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); margin-bottom: 0.6rem; }
-.registration-form .step-panel.is-active { max-height: calc(100dvh - var(--of-header) - 150px); }
+@media (min-width: 961px) {
+  .registration-form .step-panel.is-active { max-height: calc(100dvh - var(--of-header) - 150px); }
+}
 @media (max-height: 820px) and (min-width: 961px) {
   .registration-form { padding-top: 0.75rem; }
   .registration-form .intake-form-panel > h2 { font-size: 1.3rem; margin-bottom: 0.4rem; }
