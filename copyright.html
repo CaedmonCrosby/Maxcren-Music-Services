@@ -829,6 +829,16 @@
     .intake-note strong {
       color: white;
     }
+    #reuse-confirm { display: grid; gap: 0.85rem; margin: 0 0 1.2rem; }
+    #reuse-confirm p { margin: 0; }
+    #reuse-confirm .reuse-confirm-list { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.25rem; margin: 0; }
+    #reuse-confirm dt { color: var(--text-soft); }
+    #reuse-confirm dd { margin: 0; color: white; font-weight: 600; overflow-wrap: anywhere; }
+    #reuse-confirm .ownership-confirm { margin-bottom: 0; }
+    @media (max-width: 600px) {
+      #reuse-confirm .reuse-confirm-list { grid-template-columns: 1fr; gap: 0.15rem; }
+      #reuse-confirm dd { margin-bottom: 0.45rem; }
+    }
     .registration-form [hidden] { display: none !important; }
     .author-section-label {
       display: block;
@@ -2591,8 +2601,8 @@
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>
 <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
-<script data-cfasync="false" src="js/form-memory.js?v=20261025a"></script>
-<script data-cfasync="false" src="js/copyright-form.js?v=20261025b"></script>
+<script data-cfasync="false" src="js/form-memory.js?v=20261029a"></script>
+<script data-cfasync="false" src="js/copyright-form.js?v=20261029a"></script>
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
 <script data-cfasync="false" src="js/translations.js?v=20261010g"></script>

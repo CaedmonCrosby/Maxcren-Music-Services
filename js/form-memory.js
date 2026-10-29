@@ -27,6 +27,7 @@
     "terms-confirm",
     "agent-authorize",
     "contact-accuracy-confirm",
+    "reuse-details-confirm",
     "undisclosed-claims-confirm",
     "admin-assistance-confirm",
     "certification-confirm",
@@ -69,10 +70,11 @@
     return `${STORAGE_PREFIX}:${formName}:${userId || "anon"}`;
   }
 
-  function isSkippableField(el) {
+  function isSkippableField(el, extraSkip) {
     if (!el || !el.name && !el.id) return true;
     const key = String(el.name || el.id || "");
     if (SKIP_ALWAYS.has(key)) return true;
+    if (extraSkip && extraSkip.has(key)) return true;
     if (el.type === "file" || el.type === "hidden") return true;
     if (el.type === "password") return true;
     if (el.tagName === "TEXTAREA" && /note|message|title|link/i.test(key) && key !== "reference-artists") {
@@ -82,12 +84,12 @@
     return false;
   }
 
-  function readStickyFields(form) {
+  function readStickyFields(form, extraSkip) {
     if (!form) return {};
     const data = {};
     const elements = form.querySelectorAll("input, select, textarea");
     elements.forEach((el) => {
-      if (isSkippableField(el)) return;
+      if (isSkippableField(el, extraSkip)) return;
       const key = el.name || el.id;
       if (!key) return;
       if (el.type === "checkbox" || el.type === "radio") {
@@ -100,15 +102,15 @@
     return data;
   }
 
-  function applyStickyFields(form, data) {
+  function applyStickyFields(form, data, extraSkip) {
     if (!form || !data || typeof data !== "object") return 0;
     let filled = 0;
     Object.entries(data).forEach(([key, value]) => {
-      if (SKIP_ALWAYS.has(key) || value == null || value === "") return;
+      if (SKIP_ALWAYS.has(key) || (extraSkip && extraSkip.has(key)) || value == null || value === "") return;
       const el = form.elements?.namedItem?.(key)
         || form.querySelector(`[name="${CSS.escape(key)}"]`)
         || document.getElementById(key);
-      if (!el || isSkippableField(el)) return;
+      if (!el || isSkippableField(el, extraSkip)) return;
 
       if (el.type === "checkbox") {
         if (!el.checked && value === true) {
@@ -234,6 +236,8 @@
 
     const formName = String(options.formName || form.getAttribute("name") || form.id || "form");
     const category = String(options.category || "").trim();
+    // Per-form fields that must never carry over (e.g. per-song details)
+    const extraSkip = new Set(options.skipFields || []);
     const client = createClient();
     let userId = "";
     let userEmail = "";
@@ -284,10 +288,11 @@
 
     // Priority: local sticky (most recent intent) > last request > profile
     const merged = { ...profileData, ...(fromRequest || {}), ...(local || {}) };
+    extraSkip.forEach((key) => { delete merged[key]; });
     const hasSaved = Object.values(merged).some((v) => v != null && String(v).trim() !== "");
     const t = (k, f) => (global.i18n && global.i18n.t && global.i18n.t(k, f)) || f;
     const fill = () => {
-      const filled = applyStickyFields(form, merged);
+      const filled = applyStickyFields(form, merged, extraSkip);
       if (typeof options.onFilled === "function") {
         options.onFilled({ filled, userId, data: merged });
       }
@@ -319,7 +324,7 @@
 
     // Keep saving as they type
     const persist = () => {
-      const data = readStickyFields(form);
+      const data = readStickyFields(form, extraSkip);
       saveLocal(formName, userId || "browser", data);
     };
     form.addEventListener("change", persist);

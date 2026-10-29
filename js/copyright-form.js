@@ -2134,11 +2134,81 @@
       form,
       formName: 'copyright-registration',
       category: 'copyright',
+      // Per-song choices must be made fresh on every filing
+      skipFields: [
+        'track-count',
+        'registration-path',
+        'publication-status',
+        'nature-of-authorship',
+        'work-made-for-hire',
+        'nation-of-first-publication',
+        'claimant-setup',
+        'derivative-work',
+      ],
       onFilled: () => {
         // Re-run country UI if present after restoring address
         try {
           clientCountryInput?.dispatchEvent(new Event('change', { bubbles: true }));
         } catch (_) { /* ignore */ }
+        showReusedDetailsConfirm(form);
       },
     });
   })();
+
+  // Reused details need a fresh look before filing: show them and require a confirm box.
+  function showReusedDetailsConfirm(form) {
+    const anchor = fullNameInput?.closest('.field-grid');
+    if (!anchor || document.getElementById('reuse-confirm')) return;
+
+    const value = (id) => String(document.getElementById(id)?.value || '').trim();
+    const rows = () => [
+      [copyrightT('copyright.form.reuse_name', 'Full legal name'), value('fullname')],
+      [copyrightT('copyright.form.reuse_artist', 'Artist name'), value('artist-name')],
+      [copyrightT('copyright.form.reuse_address', 'Mailing address'), [
+        value('client-street'),
+        value('client-city'),
+        isUsAddress() ? value('client-state') : value('client-province'),
+        value('client-zip'),
+        value('client-country'),
+      ].filter(Boolean).join(', ')],
+      [copyrightT('copyright.form.reuse_phone', 'Phone'), value('phone')],
+      [copyrightT('copyright.form.reuse_email', 'Email'), value('email')],
+    ].filter(([, text]) => text);
+    if (!rows().length) return;
+
+    const box = document.createElement('div');
+    box.id = 'reuse-confirm';
+    box.className = 'intake-note';
+    box.innerHTML = `
+      <p><strong>${escapeHtml(copyrightT('copyright.form.reuse_title', 'Is all of this still correct?'))}</strong></p>
+      <dl class="reuse-confirm-list"></dl>
+      <p class="step-hint">${escapeHtml(copyrightT('copyright.form.reuse_hint', 'These came from your last filing. Your name is below. Your address, phone and email are in step 3.'))}</p>
+      <div><button type="button" class="step-action-btn" id="reuse-edit">${escapeHtml(copyrightT('copyright.form.reuse_edit', 'Edit'))}</button></div>
+      <div class="ownership-confirm check-card" data-checkbox-target="reuse-details-confirm">
+        <input type="checkbox" id="reuse-details-confirm" name="reuse-details-confirm" required>
+        <label for="reuse-details-confirm">${escapeHtml(copyrightT('copyright.form.reuse_check', 'Yes, these details are still correct.'))}</label>
+      </div>`;
+
+    const list = box.querySelector('.reuse-confirm-list');
+    const renderRows = () => {
+      list.innerHTML = rows().map(([label, text]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(text)}</dd>`).join('');
+    };
+    renderRows();
+    form.addEventListener('input', renderRows);
+    form.addEventListener('change', renderRows);
+
+    const checkbox = box.querySelector('#reuse-details-confirm');
+    box.querySelector('.check-card').addEventListener('click', (event) => {
+      if (event.target.closest('a, button, input, label, select, textarea')) return;
+      checkbox.checked = !checkbox.checked;
+      checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    box.querySelector('#reuse-edit').addEventListener('click', () => {
+      checkbox.checked = false;
+      setCopyrightStep(0);
+      fullNameInput.focus({ preventScroll: true });
+      scrollWithinStepPanel(copyrightStepPanels[0], fullNameInput);
+    });
+
+    anchor.before(box);
+  }
