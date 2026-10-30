@@ -62,7 +62,7 @@ Neither setup is better by default. A strong engineer and a finished mix matter 
 
 An automated tool analyzes the file you upload and applies a processing chain to it. It masters whatever you give it, including a mix that still needs work.
 
-A person can read your notes, compare against your references and stop to say the vocal is buried before you pay for a master. At Maxcren a person listens to every song. Prices for both are in [how much mastering costs](/articles/how-much-does-mastering-cost).
+A person can read your notes, compare against your references and stop to say the vocal is buried before you pay for a master. At Maxcren a person listens to every song. Prices for both are in [how much mastering costs](/articles/how-much-does-mastering-cost). I compare the two in more detail in [human vs AI mastering: when each makes sense](/articles/human-vs-ai-mastering).
 
 ## When is online mastering worth it for an indie artist?
 

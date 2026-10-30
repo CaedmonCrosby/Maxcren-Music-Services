@@ -6,7 +6,15 @@
     <description>Articles on mastering, mixing, and music copyright from Maxcren Music Services.</description>
     <language>en-us</language>
     <atom:link href="https://maxcren.com/articles/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 27 Oct 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 30 Oct 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Human vs AI mastering: when each makes sense</title>
+      <link>https://maxcren.com/articles/human-vs-ai-mastering</link>
+      <guid isPermaLink="true">https://maxcren.com/articles/human-vs-ai-mastering</guid>
+      <pubDate>Fri, 30 Oct 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Caedmon Crosby</dc:creator>
+      <description>AI mastering is fast and cheap. A person catches mix problems and shapes a release. When each one makes sense, from a working mastering engineer.</description>
+    </item>
     <item>
       <title>Is online mastering worth it? An honest answer</title>
       <link>https://maxcren.com/articles/is-online-mastering-worth-it</link>
