@@ -754,6 +754,22 @@
   "settings.modal_li2": "3 tours de révision par commande",
   "settings.modal_li4": "10 % de réduction sur les services",
   "settings.modal_li3": "2 à 4 jours ouvrés",
+  "chat.button_copyright": "Questions sur le copyright",
+  "chat.button_mixing": "Questions sur le mixage",
+  "chat.title_copyright": "Questions sur le copyright",
+  "chat.title_mixing": "Questions sur le mixage et le mastering",
+  "chat.intro_copyright": "Questions sur l’enregistrement du copyright aux États-Unis. Ce chat ne prend ni commande ni paiement.",
+  "chat.intro_mixing": "Questions sur le mixage, le mastering et la préparation des sessions. Ce chat ne prend ni commande ni paiement.",
+  "chat.disclaimer": "Ceci est une information générale, pas un conseil juridique.",
+  "chat.placeholder": "Posez une question",
+  "chat.send": "Envoyer",
+  "chat.close": "Fermer",
+  "chat.thinking": "Réflexion…",
+  "chat.error": "L’assistant n’a pas pu répondre pour le moment. Veuillez réessayer.",
+  "chat.unavailable": "L’assistant n’est pas disponible pour le moment. Utilisez le formulaire sur cette page.",
+  "chat.message_cap_copyright": "C’est assez de questions pour cette visite. Utilisez le formulaire de cette page pour la suite.",
+  "chat.message_cap_mixing": "C’est assez de questions pour cette visite. Utilisez le formulaire de cette page pour un devis.",
+  "chat.rate_limit": "Trop de questions. Veuillez patienter {minutes} minutes {seconds} secondes."
 };
   window.__I18N_DEFERRED = window.__I18N_DEFERRED || {};
   window.__I18N_DEFERRED["fr"] = Object.assign(

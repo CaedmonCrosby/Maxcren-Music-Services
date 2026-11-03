@@ -754,6 +754,22 @@
   "settings.modal_li2": "3 round di revisione per ordine",
   "settings.modal_li4": "10% di sconto sui servizi",
   "settings.modal_li3": "2–4 giorni lavorativi",
+  "chat.button_copyright": "Domande sul copyright",
+  "chat.button_mixing": "Domande sul mixing",
+  "chat.title_copyright": "Domande sul copyright",
+  "chat.title_mixing": "Domande su mixing e mastering",
+  "chat.intro_copyright": "Domande sulla registrazione del copyright negli Stati Uniti. Questa chat non prende ordini né pagamenti.",
+  "chat.intro_mixing": "Domande su mixing, mastering e preparazione delle sessioni. Questa chat non prende ordini né pagamenti.",
+  "chat.disclaimer": "Queste sono informazioni generali, non una consulenza legale.",
+  "chat.placeholder": "Fai una domanda",
+  "chat.send": "Invia",
+  "chat.close": "Chiudi",
+  "chat.thinking": "Sto pensando…",
+  "chat.error": "L'assistente non ha potuto rispondere ora. Riprova.",
+  "chat.unavailable": "L'assistente non è disponibile ora. Usa il modulo in questa pagina.",
+  "chat.message_cap_copyright": "Bastano così le domande per questa visita. Usa il modulo in questa pagina per il resto.",
+  "chat.message_cap_mixing": "Bastano così le domande per questa visita. Usa il modulo in questa pagina per un preventivo.",
+  "chat.rate_limit": "Troppe domande. Attendi {minutes} minuti {seconds} secondi."
 };
   window.__I18N_DEFERRED = window.__I18N_DEFERRED || {};
   window.__I18N_DEFERRED["it"] = Object.assign(

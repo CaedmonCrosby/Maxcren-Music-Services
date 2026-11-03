@@ -754,6 +754,22 @@
   "settings.modal_li2": "3 Revisionsrunden pro Auftrag",
   "settings.modal_li4": "10 % Rabatt auf Leistungen",
   "settings.modal_li3": "2–4 Werktage",
+  "chat.button_copyright": "Frage zum Copyright",
+  "chat.button_mixing": "Frage zum Mixing",
+  "chat.title_copyright": "Copyright-Fragen",
+  "chat.title_mixing": "Fragen zu Mixing und Mastering",
+  "chat.intro_copyright": "Fragen zur US-Copyright-Anmeldung. Dieser Chat nimmt keine Aufträge und keine Zahlungen an.",
+  "chat.intro_mixing": "Fragen zu Mixing, Mastering und Session-Dateien. Dieser Chat nimmt keine Aufträge und keine Zahlungen an.",
+  "chat.disclaimer": "Das sind allgemeine Hinweise, keine Rechtsberatung.",
+  "chat.placeholder": "Frage stellen",
+  "chat.send": "Senden",
+  "chat.close": "Schließen",
+  "chat.thinking": "Denkt nach…",
+  "chat.error": "Der Assistent konnte gerade nicht antworten. Bitte versuchen Sie es erneut.",
+  "chat.unavailable": "Der Assistent ist gerade nicht verfügbar. Nutzen Sie das Formular auf dieser Seite.",
+  "chat.message_cap_copyright": "Das sind genug Fragen für diesen Besuch. Nutzen Sie das Formular auf dieser Seite für den Rest.",
+  "chat.message_cap_mixing": "Das sind genug Fragen für diesen Besuch. Nutzen Sie das Formular auf dieser Seite für ein Angebot.",
+  "chat.rate_limit": "Zu viele Fragen. Bitte warten Sie {minutes} Minuten {seconds} Sekunden."
 };
   window.__I18N_DEFERRED = window.__I18N_DEFERRED || {};
   window.__I18N_DEFERRED["de"] = Object.assign(
