@@ -92,6 +92,7 @@
       .footer-feedback-row {
         margin-top: 12px;
         display: flex;
+        flex-wrap: wrap;
         gap: 12px;
         align-items: center;
         justify-content: space-between;
@@ -105,7 +106,10 @@
       .footer-feedback-submit {
         display: inline-flex;
         align-items: center;
+        flex: 0 0 auto;
         gap: 10px;
+        white-space: nowrap;
+        line-height: 1;
         border: 0;
         border-radius: 999px;
         padding: 8px 14px;
@@ -113,6 +117,7 @@
         color: #0f0f0f;
         font-weight: 700;
         cursor: pointer;
+        margin-left: auto;
       }
 
       .footer-feedback-submit:disabled {
@@ -121,10 +126,18 @@
       }
 
       .footer-feedback-keys {
-        padding: 1px 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        white-space: nowrap;
+        line-height: 1;
+        padding: 0.22em 1.15em;
         border-radius: 999px;
-        font-size: 0.77rem;
-        letter-spacing: 0.02em;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0;
         background: rgba(15, 23, 42, 0.15);
         color: #0f0f0f;
       }
