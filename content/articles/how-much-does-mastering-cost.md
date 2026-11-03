@@ -94,7 +94,7 @@ At Maxcren, EP and album projects get a **custom quote** based on scope. Releasi
 
 ## Human vs automated mastering
 
-A person listens to every song at Maxcren. I'll say if the mix isn't ready. An automated tool will master whatever you upload — including a mix that still needs work. If you want a human pass before you pay the full amount, start with a [free mastering sample](/free-mastering-sample). For how an online session compares with a studio, see [is online mastering worth it](/articles/is-online-mastering-worth-it).
+A person listens to every song at Maxcren. I'll say if the mix isn't ready. An automated tool will master whatever you upload — including a mix that still needs work. If you want a human pass before you pay the full amount, start with a [free mastering sample](/free-mastering-sample). For how an online session compares with a studio, see [is online mastering worth it](/articles/is-online-mastering-worth-it). For when each one makes sense, see [human vs AI mastering](/articles/human-vs-ai-mastering).
 
 ## Adding copyright
 
