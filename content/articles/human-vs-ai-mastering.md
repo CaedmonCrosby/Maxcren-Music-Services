@@ -6,7 +6,7 @@ updated: 2026-10-30
 author: "Caedmon Crosby"
 tag: Mastering
 read_time: 6 min read
-description: "AI mastering is fast and cheap. A person catches mix problems and shapes a release. When each one makes sense, from a working mastering engineer."
+description: "AI mastering is fast and cheap. A person catches mix problems and shapes a release. When each one makes sense, from the lead engineer at Maxcren."
 keywords: "human vs AI mastering, AI mastering vs mastering engineer, is AI mastering good, is AI mastering worth it, online mastering with a person"
 cta_heading: "Hear a person master 30 seconds of your song"
 cta_body: "I master 30 seconds of your song. One per new artist. No card, no account. Master Only is $49/song with 1 revision round."
@@ -26,7 +26,7 @@ skip_build: false
 
 AI mastering is a fair choice for demos, drafts and clean mixes on a tight budget. A person is worth paying when the release matters, when the mix has problems you can't hear yet, or when several tracks have to sit together on an EP. Neither one fixes a bad mix.
 
-I'm Caedmon Crosby, lead engineer at Maxcren Music Services. I master songs for a living, so I have a stake in this answer. I'll try to be fair to AI mastering anyway, because it does some jobs well.
+I'm Caedmon Crosby, lead engineer at Maxcren Music Services, so I have a stake in this answer. I'll try to be fair to AI mastering anyway, because it does some jobs well.
 
 ## What does AI mastering actually do?
 
@@ -50,7 +50,7 @@ The processing tools are the same: EQ, compression and limiting. The difference 
 - **Revisions.** You hear the first pass and tell me what to change. At Maxcren that's 1 revision round on standard orders, or 3 with Pro.
 - **Sequencing.** On an EP, each track has to sit at the right level next to the others, not just sound good alone.
 
-<!-- TODO(Caedmon): add 2–3 real problems you've caught in client mixes before mastering (no client names, no invented details). Example shape: "a vocal tail cut off at the export", "a click at 1:12 from a bad edit". Keep only what actually happened. -->
+One problem I catch in client mixes is clipping. The mix went over 0 dBFS on export, and the tops of the waveform got cut flat. When that happens, I ask for a re-export. If the clipping is minor, I turn the gain down and run iZotope RX 9 De-clip. That helps, but it doesn't fully restore the peaks, so a clean export is always better. I cover how to check for it in [how much headroom to leave for mastering](/articles/how-much-headroom-for-mastering).
 
 Want to hear the difference on your own song? [Get a free mastering sample](/free-mastering-sample): 30 seconds, one per new artist.
 
@@ -84,9 +84,8 @@ If you're still weighing the cost, I've written about [whether online mastering 
 | Lead single you'll promote | Risky | Good fit |
 | EP or album | Hard to sequence | Good fit |
 | Mix with problems | Masters the problems | Flags them before you pay |
-| Vinyl | Usually not built for it | Ask the engineer first |
 
-<!-- TODO(Caedmon): confirm the vinyl row. Do you take vinyl masters? If not, change "A person" cell to "Needs a vinyl specialist" or drop the row. -->
+I don't take vinyl masters.
 
 ## Does loudness normalization change the answer?
 
@@ -98,7 +97,7 @@ That takes away one thing AI mastering is good at, which is making a file loud. 
 
 Yes, and it's a sensible way to work. Run your mix through an AI master as a check. If it suddenly sounds harsh or the low end blows up, that tells you something about the mix. Fix it, then send the finished mix to a person for the version that ships.
 
-<!-- TODO(Caedmon): do you use any AI or assistant tools in your own mastering chain? State it honestly either way, in one sentence, or delete this comment if you'd rather not say. -->
+I don't use AI tools in my own mastering.
 
 ## What does Maxcren do?
 
