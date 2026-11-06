@@ -401,8 +401,8 @@
         title: 'Answer the four questions',
         copy: 'Once you answer, we\'ll tell you whether a combined filing looks likely, whether separate filings are safer, or whether we need to review the ownership details with you first.',
         points: [
-          'Combined filing usually works best when ownership is clean and the same claimant owns both the master and the composition.',
-          'If ownership is split, we may recommend separate filings to avoid rejection or delays.',
+          'A combined filing can fit when the same claimant owns both the master and the composition, and they are in the same phonorecord.',
+          'Different claimants for the composition and the recording usually need separate filings. Joint owners of one work are not automatically separate filings.',
           'You can still choose a package now and we will verify the filing path before submission.'
         ],
         recommendedPlan: 'Standard'
@@ -532,8 +532,8 @@
       if (reviewPriceNote) {
         const noteKey = bundlePriced ? 'copyright.form.review_total_bundle_note' : 'copyright.form.review_total_note';
         const noteFallback = bundlePriced
-          ? 'Government filing fee included. This total includes the 20% bundle discount and is confirmed when you pay.'
-          : 'Government filing fee included. You pay this total when you submit.';
+          ? 'The government fee for the initial eligible filing is included. This total includes the 20% bundle discount and is confirmed when you pay.'
+          : 'The government fee for the initial eligible filing is included. You pay this total when you submit.';
         reviewPriceNote.textContent = copyrightT(noteKey, noteFallback);
       }
     }

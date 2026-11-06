@@ -9,7 +9,7 @@ read_time: 9 min read
 description: "Register an original composition with the U.S. Copyright Office online. eCO steps, Form PA vs SR, deposit and fees. Checked Nov 2026. Not legal advice."
 keywords: "register original composition, how to copyright a song, register a song with the copyright office, Form PA, musical work copyright, copyright composition vs sound recording"
 cta_heading: "Want me to prepare the filing?"
-cta_body: "From $79, government fee included. Maxcren prepares the application as your authorized agent and files only after you approve it. Payment is taken when you start. This is administrative support, not legal advice."
+cta_body: "From $79. The government fee for the initial eligible filing is included. Maxcren prepares the application as your authorized agent and files only after you approve it. Payment is taken when you start. This is administrative support, not legal advice."
 cta_link_label: "Start a copyright filing"
 cta_link_url: "/copyright"
 toc_cta_prompt: "Ready to file?"
@@ -43,13 +43,13 @@ Here is the overview path in eCO for a musical work. This is not a screen-by-scr
 
 1. **Create or sign in to an eCO account.** Registration runs through the [Copyright Office's eCO system](https://www.copyright.gov/eco/).
 2. **Start the right application.** For a composition, choose a work of the performing arts (the Form PA path). That is the type Circular 50 points you to for musical works.
-3. **Enter the author and claimant information.** Name every author who contributed copyrightable authorship you are claiming, and name the claimant who owns the copyright. Co-writers, work-made-for-hire, and split ownership change which online application you can use (Single vs Standard).
+3. **Enter the author and claimant information.** Name every author who contributed copyrightable authorship you are claiming, and name the claimant who owns the copyright. Co-writers and work made for hire change whether the Single Application fits or you need the Standard Application. That is still one filing for that work. A different claimant for the composition than for the recording means separate filings.
 4. **Pay the nonrefundable filing fee.** Online fees for one work are $45 with the Single Application when it fits, or $65 with the Standard Application. See the [fee schedule](https://www.copyright.gov/about/fees.html). Fees are not refunded if the claim is later refused ([Circular 4](https://www.copyright.gov/circs/circ04.pdf)).
 5. **Upload the deposit.** Send a complete copy of the work. Per Circular 50, that can be a complete phonorecord of the composition (for example one uploaded audio file) or printed music / sheet music, depending on what you have. Then submit.
 
 After the Office has the application, the fee, and the deposit in acceptable form, the effective date of registration is that receipt date. The certificate comes later; processing times are posted on the [registration page](https://www.copyright.gov/registration/) and change over time.
 
-Prefer to have someone prepare and file it? [Start a copyright filing](/copyright): from $79, government fee included.
+Prefer to have someone prepare and file it? [Start a copyright filing](/copyright): from $79. The government fee for the initial eligible filing is included.
 
 ## Which filing do you need?
 
@@ -57,14 +57,14 @@ Use the Copyright Office's guide to [choosing the appropriate registration](http
 
 - **Only the songwriting** → Performing Arts (Form PA / work of the performing arts).
 - **Only the master** → Sound Recording (Form SR).
-- **You own both** → one Sound Recording filing can cover the recording and the composition in it, when the same claimant owns both.
-- **Split ownership** → separate filings, so the claim matches who owns what.
+- **Same claimant for both** → one Sound Recording application can cover the recording and the composition when both are in the same phonorecord and the claimant is the same.
+- **Different claimants** → separate filings when one claimant owns the composition and another owns the recording. Joint owners of one work can still be named together on one application.
 
 Maxcren's [eligibility checker on the copyright page](/copyright#eligibility-checker) walks the same choice before you pay.
 
 ## EPs and albums
 
-For more than one title, two common Office options are a [group of unpublished works](https://www.copyright.gov/gruw/) (GRUW: up to 10 unpublished songs on one application when the authors, claimants, and authorship claim match) and group or album routes for a released project. GRAM can cover up to 20 musical works from one album, under [Circular 58](https://www.copyright.gov/circs/circ58.pdf) conditions. Only pick a group route when every title qualifies.
+For more than one title, two common Office options are a [group of unpublished works](https://www.copyright.gov/gruw/) (GRUW) and group or album routes for a released project. GRUW covers up to 10 unpublished works on one application when every work is unpublished, the works are by the same author or the same joint authors, every author is named as a claimant, the claim is the same for each work, and the works are the same type of work ([Circular 34](https://www.copyright.gov/circs/circ34.pdf)). GRAM can cover up to 20 musical works from one album, or up to 20 sound recordings on a separate application, under [Circular 58](https://www.copyright.gov/circs/circ58.pdf). Musical works and sound recordings cannot go on the same GRAM application. Only pick a group route when every title qualifies.
 
 Fee detail, GRAM vs one Standard filing, and when tracks need their own applications are in [how much does it cost to copyright a song or album](/articles/how-much-does-it-cost-to-copyright-an-album). Plan fit on Maxcren's side is on the [copyright page](/copyright#copyright-guides).
 
@@ -88,15 +88,15 @@ Those match the questions on the [copyright registration form](/copyright#regist
 
 You can file yourself in eCO and pay only the government fee. I also offer copyright filing through Maxcren: I prepare the application as your authorized agent, you approve it, and then it is submitted. Maxcren is not a law firm. Payment is taken when you start the filing.
 
-**Maxcren packages** (government fee included):
+**Maxcren packages** (government fee for the initial eligible filing included):
 
 | Package | Price | Fits |
 | --- | --- | --- |
 | Basic | $79 | One song, one filing: composition or recording |
-| Standard | $149 | Composition + recording together when eligible, or one SR filing for an album of up to 10 tracks |
-| Premium | $199 | Split ownership, amendments, extra follow-up |
+| Standard | $149 | Composition and recording together when the same claimant owns both, or album help for up to 10 tracks when the Office option fits |
+| Premium | $199 | Help with ownership questions, and with Office correspondence about the filing we submitted |
 
-The 10-track limit on Standard is my package limit, not a Copyright Office rule. GRAM allows up to 20.
+The 10-track cap is my package limit. Whether one filing can cover those tracks depends on the Office option. GRAM allows up to 20 musical works, or up to 20 sound recordings, and those are separate applications.
 
 **This is administrative support, not legal advice.**
 
