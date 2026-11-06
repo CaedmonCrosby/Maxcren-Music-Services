@@ -51,8 +51,6 @@ After the Office has the application, the fee, and the deposit in acceptable for
 
 Prefer to have someone prepare and file it? [Start a copyright filing](/copyright): from $79, government fee included.
 
-> TODO(Chief): Confirm the "from $79, government fee included" CTA line and Basic / Standard / Premium prices and scope (claims C1–C3) with Caedmon before merge. Numbers match the live /copyright page and this article's cost section, but Caedmon has not signed off on them for new copy.
-
 ## Which filing do you need?
 
 Use the Copyright Office's guide to [choosing the appropriate registration](https://www.copyright.gov/register/sr-choose.html):
@@ -61,8 +59,6 @@ Use the Copyright Office's guide to [choosing the appropriate registration](http
 - **Only the master** → Sound Recording (Form SR).
 - **You own both** → one Sound Recording filing can cover the recording and the composition in it, when the same claimant owns both.
 - **Split ownership** → separate filings, so the claim matches who owns what.
-
-> TODO(Chief): Confirm whether Maxcren copy may say we help you choose composition, sound recording, or both, and that we check whether composition and recording can go on one application (claim C7). Pending Caedmon.
 
 Maxcren's [eligibility checker on the copyright page](/copyright#eligibility-checker) walks the same choice before you pay.
 
@@ -92,9 +88,7 @@ Those match the questions on the [copyright registration form](/copyright#regist
 
 You can file yourself in eCO and pay only the government fee. I also offer copyright filing through Maxcren: I prepare the application as your authorized agent, you approve it, and then it is submitted. Maxcren is not a law firm. Payment is taken when you start the filing.
 
-> TODO(Chief): Confirm Basic $79 / Standard $149 / Premium $199 and package scope (C1–C3) before merge. Numbers match the live /copyright page.
-
-**Maxcren packages** (government fee included; match the live copyright page until Chief signs off):
+**Maxcren packages** (government fee included):
 
 | Package | Price | Fits |
 | --- | --- | --- |
