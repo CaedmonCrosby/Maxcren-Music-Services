@@ -25,6 +25,15 @@ function sendResponse(res, statusCode, headers, body = '') {
   res.end(body);
 }
 
+const COOKIE_CONSENT_TAG = '<script data-cfasync="false" src="/js/cookie-consent.js"></script>';
+
+function injectCookieConsent(html, filePath) {
+  if (String(filePath).includes(`${path.sep}emails${path.sep}`)) return html;
+  if (html.includes('/js/cookie-consent.js')) return html;
+  if (!/<\/body>/i.test(html)) return html;
+  return html.replace(/<\/body>/i, `${COOKIE_CONSENT_TAG}\n</body>`);
+}
+
 function send404(res) {
   const notFoundPath = path.join(ROOT_DIR, '404.html');
 
@@ -37,7 +46,7 @@ function send404(res) {
     sendResponse(res, 404, {
       'Content-Type': 'text/html; charset=utf-8',
       'X-Content-Type-Options': 'nosniff',
-    }, data);
+    }, injectCookieConsent(data.toString('utf8'), notFoundPath));
   });
 }
 
@@ -123,19 +132,35 @@ const server = http.createServer((req, res) => {
     }
 
     const contentType = MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
-    res.writeHead(200, {
-      'Content-Type': contentType,
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-    });
+    const isHtml = contentType.startsWith('text/html');
 
-    if (method === 'HEAD') {
-      res.end();
+    if (!isHtml) {
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      });
+      if (method === 'HEAD') {
+        res.end();
+        return;
+      }
+      fs.createReadStream(filePath).pipe(res);
       return;
     }
 
-    fs.createReadStream(filePath).pipe(res);
+    fs.readFile(filePath, (readError, data) => {
+      if (readError) {
+        send404(res);
+        return;
+      }
+      sendResponse(res, 200, {
+        'Content-Type': contentType,
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      }, method === 'HEAD' ? '' : injectCookieConsent(data.toString('utf8'), filePath));
+    });
   });
 });
 
