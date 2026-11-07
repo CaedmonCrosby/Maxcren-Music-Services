@@ -1,10 +1,15 @@
 /**
  * Opt-in for the X (Twitter) advertising pixel.
- * Choice is stored in localStorage under mx_cookie_consent: "accepted" or "declined".
- * The pixel loader does not run until the visitor accepts.
+ * The choice is stored in localStorage (mx_cookie_consent): "accepted" or "declined".
+ * A session is eligible only when its landing URL has twclid, or utm_source=x
+ * and utm_medium=paid. That flag lives in sessionStorage for this tab only.
+ * The pixel loads only when this session is eligible and the choice is Accept.
+ * A stored Decline always wins.
  */
 (function () {
   var STORAGE_KEY = "mx_cookie_consent";
+  var ELIGIBLE_KEY = "mx_x_ad_eligible";
+  var TWCLID_KEY = "mx_x_twclid";
   var X_PIXEL_ID = "qz6hq";
   var PAGE_NONCE = "";
   try {
@@ -25,9 +30,35 @@
     } catch (ignore) {}
   }
 
+  function rememberLanding() {
+    try {
+      if (sessionStorage.getItem(ELIGIBLE_KEY) !== null) return;
+      var params = new URLSearchParams(location.search);
+      var twclid = (params.get("twclid") || "").trim();
+      var source = (params.get("utm_source") || "").trim().toLowerCase();
+      var medium = (params.get("utm_medium") || "").trim().toLowerCase();
+      var eligible = Boolean(twclid) || (source === "x" && medium === "paid");
+      sessionStorage.setItem(ELIGIBLE_KEY, eligible ? "1" : "0");
+      if (twclid) sessionStorage.setItem(TWCLID_KEY, twclid);
+    } catch (ignore) {}
+  }
+
+  function sessionEligible() {
+    try {
+      return sessionStorage.getItem(ELIGIBLE_KEY) === "1";
+    } catch (ignore) {
+      return false;
+    }
+  }
+
+  function pixelAllowed() {
+    if (readConsent() === "declined") return false;
+    return readConsent() === "accepted" && sessionEligible();
+  }
+
   function loadXPixel() {
     if (window.__mxXPixelStarted) return;
-    if (readConsent() !== "accepted") return;
+    if (!pixelAllowed()) return;
     window.__mxXPixelStarted = true;
     try {
       (function (e, t, n, s, u, a) {
@@ -58,9 +89,19 @@
     setBannerOffset(false);
   }
 
+  function bannerCopy() {
+    var policy = '<a href="/privacy-policy" style="color:#ffffff">Privacy policy</a>';
+    if (sessionEligible()) {
+      return "You came here from an X ad. With your OK, an X advertising pixel measures this visit and whether you complete a free sample request. It stays off unless you accept. You can change this anytime under Cookie preferences in the footer. " + policy;
+    }
+    return "The X advertising pixel stays off unless you arrived from an X ad and accept. You can save or change that choice here. " + policy;
+  }
+
   function showBanner() {
     var banner = document.getElementById("cookie-banner");
     if (!banner) banner = createBanner();
+    var copy = document.getElementById("cookie-banner-copy");
+    if (copy) copy.innerHTML = bannerCopy();
     banner.hidden = false;
     setBannerOffset(true);
   }
@@ -95,7 +136,7 @@
     banner.setAttribute("role", "region");
     banner.setAttribute("aria-label", "Cookie preferences");
     banner.innerHTML = [
-      '<p>We use an X (Twitter) advertising pixel to measure visits from X ads. It stays off until you accept. You can change this later with Cookie preferences in the footer. <a href="/privacy-policy" style="color:#ffffff">Privacy policy</a></p>',
+      '<p id="cookie-banner-copy"></p>',
       '<div id="cookie-actions">',
       '<button type="button" id="cookie-accept">Accept</button>',
       '<button type="button" id="cookie-decline">Decline</button>',
@@ -144,12 +185,15 @@
 
   function boot() {
     ensurePreferencesLink();
-    if (readConsent() === "accepted") {
+    if (readConsent() === "declined") return;
+    if (pixelAllowed()) {
       loadXPixel();
       return;
     }
-    if (!readConsent()) showBanner();
+    if (sessionEligible() && !readConsent()) showBanner();
   }
+
+  rememberLanding();
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
@@ -159,8 +203,9 @@
 
   window.mxCookieConsent = {
     granted: function () {
-      return readConsent() === "accepted";
+      return pixelAllowed();
     },
+    eligible: sessionEligible,
     open: showBanner,
   };
 })();

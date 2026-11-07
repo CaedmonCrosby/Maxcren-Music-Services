@@ -29,17 +29,34 @@ function cleanConversionId(value: unknown): string {
   return id;
 }
 
+function cleanTwclid(value: unknown): string {
+  const id = String(value || "").trim();
+  if (!id || id.length > 255) return "";
+  if (!/^[A-Za-z0-9._~%-]+$/.test(id)) return "";
+  return id;
+}
+
 function eventSourceUrl(value: unknown, fallback: string): string {
   const raw = String(value || "").trim();
-  if (raw && raw.length <= 1000) {
+  const candidate = raw || fallback;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("bad protocol");
+    url.username = "";
+    url.password = "";
+    url.search = "";
+    url.hash = "";
+    return url.origin + url.pathname;
+  } catch {
     try {
-      const url = new URL(raw);
-      if (url.protocol === "https:" || url.protocol === "http:") return url.toString();
+      const url = new URL(fallback);
+      url.search = "";
+      url.hash = "";
+      return url.origin + url.pathname;
     } catch {
-      /* use fallback */
+      return "";
     }
   }
-  return fallback;
 }
 
 // Web conversions: POST https://ads-api.x.com/12/measurement/conversions/{pixel_id}
@@ -238,11 +255,11 @@ Deno.serve(async (request) => {
     if (insertErr) throw insertErr;
 
     const conversionId = String(row.id || cleanConversionId(body.conversion_id) || "");
-    const adsConsent = body.consent === true;
+    const adsConsent = body.consent === true && body.eligible === true;
     try {
       await sendXWebConversion({
         consent: adsConsent,
-        twclid: adsConsent ? clip(attribution.twclid, 255) : "",
+        twclid: adsConsent ? cleanTwclid(attribution.twclid) : "",
         conversionId,
         eventSourceUrl: eventSourceUrl(body.event_source_url, `${siteUrl}${sourcePage.split("#")[0]}`),
       });

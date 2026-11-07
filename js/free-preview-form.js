@@ -8,6 +8,8 @@
   // Fired only after the server accepts that submission, never on page load.
   var X_CONVERSION_EVENT_ID = "tw-qz6hq-qz6hs";
   var CONSENT_KEY = "mx_cookie_consent";
+  var ELIGIBLE_KEY = "mx_x_ad_eligible";
+  var TWCLID_KEY = "mx_x_twclid";
 
   function escapeHtml(s) {
     return String(s || "")
@@ -17,12 +19,37 @@
       .replace(/"/g, "&quot;");
   }
 
-  function adsConsentGranted() {
+  function sessionEligible() {
     try {
-      return localStorage.getItem(CONSENT_KEY) === "accepted";
+      return sessionStorage.getItem(ELIGIBLE_KEY) === "1";
     } catch (ignore) {
       return false;
     }
+  }
+
+  function adsConsentGranted() {
+    try {
+      if (localStorage.getItem(CONSENT_KEY) === "declined") return false;
+      return localStorage.getItem(CONSENT_KEY) === "accepted" && sessionEligible();
+    } catch (ignore) {
+      return false;
+    }
+  }
+
+  function realTwclid(params) {
+    var fromUrl = "";
+    var stored = "";
+    try {
+      fromUrl = (params.get("twclid") || "").trim();
+    } catch (ignore) {}
+    try {
+      stored = (sessionStorage.getItem(TWCLID_KEY) || "").trim();
+    } catch (ignore) {}
+    return fromUrl || stored;
+  }
+
+  function pageUrlForX() {
+    return location.origin + location.pathname;
   }
 
   function landingAttribution() {
@@ -46,8 +73,9 @@
         saved.utm_content = params.get("utm_content") || "";
       }
       if (adsConsentGranted()) {
-        var twclid = params.get("twclid") || "";
-        if (twclid && !saved.twclid) saved.twclid = twclid;
+        var twclid = realTwclid(params);
+        if (twclid) saved.twclid = twclid;
+        else delete saved.twclid;
       } else if (saved.twclid) {
         delete saved.twclid;
       }
@@ -220,9 +248,10 @@
             demo_consent: demoConsent,
             source_page: sourcePage,
             attribution: landingAttribution(),
+            eligible: sessionEligible(),
             consent: adsConsentGranted(),
             conversion_id: clientConversionId,
-            event_source_url: location.href,
+            event_source_url: pageUrlForX(),
           }),
         });
         var data = await res.json().catch(function () {
