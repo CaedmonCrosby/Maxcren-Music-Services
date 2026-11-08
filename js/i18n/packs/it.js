@@ -60,6 +60,7 @@
   "auth.btn_create_account": "Creare un account",
   "auth.btn_login": "Login",
   "auth.btn_mfa_cancel": "Utilizza un altro account",
+  "auth.checking_session": "Controllo se hai già effettuato l'accesso…",
   "auth.btn_mfa_verify": "Verifica e continua",
   "auth.btn_update_password": "Aggiorna password",
   "auth.btn_use_backup": "Utilizza invece un codice di backup",

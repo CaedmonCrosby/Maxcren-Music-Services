@@ -274,6 +274,13 @@ async function main() {
     assert.ok(authPage.includes("needs.priority"));
     assert.ok(settings.includes("initMfaPriority"));
     assert.ok(settingsHtml.includes("mfa-priority-list"));
+    const authHtml = read("auth.html");
+    assert.ok(authHtml.includes('id="auth-session-check"'));
+    assert.ok(authHtml.includes("data-session-check"));
+    const redirectFn = authPage.slice(authPage.indexOf("async function redirectIfLoggedIn"), authPage.indexOf("async function handleLogin"));
+    assert.ok(redirectFn.includes("holdSessionCheck"));
+    assert.ok(redirectFn.indexOf("holdSessionCheck") < redirectFn.indexOf("await getSession"));
+    assert.ok(authPage.includes("userEdited"));
     const signOutFn = clientSrc.slice(clientSrc.indexOf("export async function signOut"));
     assert.ok(signOutFn.includes("revokeMfaDevices"));
   });

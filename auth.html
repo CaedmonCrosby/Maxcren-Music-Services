@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="any">
   <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
   <link rel="modulepreload" href="js/supabase-client.js?v=20261026b">
-  <link rel="modulepreload" href="js/auth-page.js?v=20261025a">
+  <link rel="modulepreload" href="js/auth-page.js?v=20261108a">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
@@ -343,6 +343,25 @@
       }
     }
 
+    .auth-session-check {
+      display: none;
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .panel[data-session-check="pending"] .tabs,
+    .panel[data-session-check="pending"] [data-auth-panel],
+    .panel[data-session-check="pending"] #mfa-panel,
+    .panel[data-session-check="pending"] #reset-password-panel {
+      display: none !important;
+    }
+
+    .panel[data-session-check="pending"] #auth-session-check {
+      display: block !important;
+    }
+
     .portal-footer {
       width: 100%;
       text-align: center;
@@ -371,6 +390,13 @@
       </section>
 
       <section class="panel" aria-label="Authentication panel">
+      <script data-cfasync="false">
+        (function () {
+          if ((location.hash || "").indexOf("type=recovery") !== -1) return;
+          var panel = document.currentScript && document.currentScript.parentElement;
+          if (panel) panel.setAttribute("data-session-check", "pending");
+        })();
+      </script>
       <div class="panel-utility">
         <a class="panel-home-link" href="/" id="auth-back-link">
           <i class="fas fa-arrow-left" aria-hidden="true"></i>
@@ -392,6 +418,8 @@
         <button type="button" class="tab active" data-auth-tab="login" data-key="auth.tab_login">Login</button>
         <button type="button" class="tab" data-auth-tab="signup" data-key="auth.tab_signup">Sign up</button>
       </div>
+
+      <p id="auth-session-check" class="auth-session-check" role="status" data-key="auth.checking_session">Checking if you're already signed in…</p>
 
       <p id="logout-success" class="message success"></p>
 
@@ -513,7 +541,7 @@
   <script data-cfasync="false" src="js/page-translations/auth.js"></script>
 <script data-cfasync="false" src="js/translations.js?v=20261010g"></script>
 <script data-cfasync="false" src="js/referral-capture.js"></script>
-  <script data-cfasync="false" type="module" src="js/auth-page.js?v=20261025a"></script>
+  <script data-cfasync="false" type="module" src="js/auth-page.js?v=20261108a"></script>
 
 
   <script data-cfasync="false">

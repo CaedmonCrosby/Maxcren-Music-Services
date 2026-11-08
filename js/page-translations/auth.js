@@ -12,6 +12,7 @@
   "auth.tab_login": "Login",
   "auth.tab_signup": "Sign up",
   "auth.login_h2": "Sign in to your account",
+  "auth.checking_session": "Checking if you're already signed in…",
   "auth.label_email": "Email",
   "auth.label_password": "Password",
   "auth.forgot_password": "Forgot password?",

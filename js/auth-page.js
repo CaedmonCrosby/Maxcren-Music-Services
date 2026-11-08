@@ -58,6 +58,11 @@ let isRecoveryFlow = false;
 let redirectInProgress = false;
 let autoRedirectSuppressed = false;
 let authSubmissionInProgress = false;
+let sessionCheckSettled = false;
+let abandonAutoContinuation = false;
+let sessionContinuation = null;
+const authPanelRoot = document.querySelector("section.panel");
+const sessionCheck = document.getElementById("auth-session-check");
 const RECENT_REDIRECT_KEY = "auth:recent-redirect";
 const RECENT_REDIRECT_WINDOW_MS = 15000;
 const REDIRECT_RETRY_KEY = "auth:redirect-retried";
@@ -277,15 +282,64 @@ async function redirectToNextPath(sessionOverride = null) {
 function showResetPanel() {
   isRecoveryFlow = true;
   autoRedirectSuppressed = true;
+  clearSessionCheckHold();
   if (tabsContainer) tabsContainer.style.display = "none";
   panels.forEach((p) => { p.style.display = "none"; });
   if (mfaPanel) mfaPanel.style.display = "none";
   if (resetPasswordPanel) resetPasswordPanel.style.display = "block";
 }
 
+function autoContinuationAbandoned() {
+  return abandonAutoContinuation && !authSubmissionInProgress;
+}
+
+function clearSessionCheckHold() {
+  authPanelRoot?.removeAttribute("data-session-check");
+  if (sessionCheck) sessionCheck.style.display = "none";
+}
+
+function holdSessionCheck() {
+  if (isRecoveryFlow || window.location.hash.includes("type=recovery")) return;
+  authPanelRoot?.setAttribute("data-session-check", "pending");
+  if (tabsContainer) tabsContainer.style.display = "none";
+  panels.forEach((panel) => { panel.style.display = "none"; });
+  if (mfaPanel) mfaPanel.style.display = "none";
+  if (resetPasswordPanel) resetPasswordPanel.style.display = "none";
+  if (sessionCheck) sessionCheck.style.display = "";
+}
+
+function revealSignedOutUi() {
+  if (mfaPanelOpen || isRecoveryFlow) return;
+  const params = new URLSearchParams(window.location.search);
+  restorePrimaryAuthView(params.get("mode") === "signup" ? "signup" : "login");
+}
+
+function userEditedAuthForm() {
+  return loginForm?.dataset.userEdited === "1" || signupForm?.dataset.userEdited === "1";
+}
+
+function markAuthDraft(event) {
+  if (!sessionCheckSettled) return;
+  if (event.currentTarget) event.currentTarget.dataset.userEdited = "1";
+}
+
+function beginSessionContinuation(session) {
+  if (sessionContinuation) return sessionContinuation;
+  abandonAutoContinuation = false;
+  holdSessionCheck();
+  sessionContinuation = continueAfterPrimarySignIn(session).catch((error) => {
+    if (!autoContinuationAbandoned() && !mfaPanelOpen && !redirectInProgress) {
+      revealSignedOutUi();
+    }
+    throw error;
+  });
+  return sessionContinuation;
+}
+
 function restorePrimaryAuthView(panelName = "login") {
   isRecoveryFlow = false;
   mfaPanelOpen = false;
+  clearSessionCheckHold();
   if (tabsContainer) tabsContainer.style.display = "";
   if (resetPasswordPanel) resetPasswordPanel.style.display = "none";
   if (mfaPanel) mfaPanel.style.display = "none";
@@ -326,10 +380,12 @@ function applyMfaMode(mode, session = null) {
 }
 
 async function showMfaPanel(session = null, needs = { totp: true, email: false, passkey: false }) {
+  if (autoContinuationAbandoned()) return;
   if (mfaPanelOpen) return;
-  mfaPanelOpen = true;
   autoRedirectSuppressed = true;
   restorePrimaryAuthView("login");
+  mfaPanelOpen = true;
+  clearSessionCheckHold();
   if (tabsContainer) tabsContainer.style.display = "none";
   panels.forEach((panel) => { panel.style.display = "none"; });
   if (mfaPanel) mfaPanel.style.display = "block";
@@ -476,6 +532,7 @@ async function requiresSecondFactor() {
 
 async function continueAfterPrimarySignIn(session = null) {
   const needs = await getSecondFactorNeeds();
+  if (autoContinuationAbandoned()) return;
   if (needs.totp || needs.email || needs.passkey) {
     // Release the redirect lock — we're showing the MFA panel, not navigating.
     redirectInProgress = false;
@@ -554,38 +611,44 @@ function wireTabs() {
 }
 
 async function redirectIfLoggedIn() {
-  const session = await getSession();
-  if (session) {
-    const nextPath = getNextPath();
-    if (hasRecentRedirectTarget(nextPath)) {
-      // A redirect we just attempted bounced back (edge-function rejected
-      // the cookie).  Retry once with a forced refresh.  If the second
-      // attempt also bounces, sign out so the user can re-authenticate
-      // cleanly instead of being stuck in a loop.
-      let alreadyRetried = false;
-      try { alreadyRetried = sessionStorage.getItem(REDIRECT_RETRY_KEY) === "1"; } catch { /* ignore */ }
+  holdSessionCheck();
+  try {
+    const session = await getSession();
+    if (session) {
+      const nextPath = getNextPath();
+      if (hasRecentRedirectTarget(nextPath)) {
+        // A redirect we just attempted bounced back (edge-function rejected
+        // the cookie).  Retry once with a forced refresh.  If the second
+        // attempt also bounces, sign out so the user can re-authenticate
+        // cleanly instead of being stuck in a loop.
+        let alreadyRetried = false;
+        try { alreadyRetried = sessionStorage.getItem(REDIRECT_RETRY_KEY) === "1"; } catch { /* ignore */ }
 
-      if (alreadyRetried) {
-        await resetInvalidSessionState("This saved sign-in does not match the current site anymore. Sign in again on this domain to continue.");
-        return;
+        if (alreadyRetried) {
+          await resetInvalidSessionState("This saved sign-in does not match the current site anymore. Sign in again on this domain to continue.");
+          return;
+        }
+
+        try { sessionStorage.setItem(REDIRECT_RETRY_KEY, "1"); } catch { /* ignore */ }
+        clearRecentRedirectTarget();
+        // Fall through to redirectToNextPath which will refresh + sync + redirect
+      } else {
+        // Normal path — clear any stale retry state
+        try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
       }
 
-      try { sessionStorage.setItem(REDIRECT_RETRY_KEY, "1"); } catch { /* ignore */ }
-      clearRecentRedirectTarget();
-      // Fall through to redirectToNextPath which will refresh + sync + redirect
-    } else {
-      // Normal path — clear any stale retry state
-      try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
+      await beginSessionContinuation(session);
+      return;
     }
 
-    await continueAfterPrimarySignIn(session);
-    return;
+    redirectInProgress = false;
+    autoRedirectSuppressed = false;
+    clearRecentRedirectTarget();
+    try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
+    if (!sessionContinuation) revealSignedOutUi();
+  } finally {
+    sessionCheckSettled = true;
   }
-
-  redirectInProgress = false;
-  autoRedirectSuppressed = false;
-  clearRecentRedirectTarget();
-  try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
 }
 
 async function handleLogin(event) {
@@ -600,6 +663,7 @@ async function handleLogin(event) {
 
   try {
     authSubmissionInProgress = true;
+    abandonAutoContinuation = false;
     setFormBusy(loginSubmitBtn, true);
     clearRecentRedirectTarget();
     try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
@@ -1209,14 +1273,20 @@ function init() {
     showResetPanel();
   } else {
     redirectIfLoggedIn().catch((error) => {
+      if (!mfaPanelOpen && !redirectInProgress) revealSignedOutUi();
       setMessage(loginError, error.message || "Unable to verify your session.");
     });
   }
+
+  loginForm?.addEventListener("input", markAuthDraft);
+  signupForm?.addEventListener("input", markAuthDraft);
 
   onAuthEvent((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
       showResetPanel();
     } else if (event === "SIGNED_OUT") {
+      abandonAutoContinuation = true;
+      sessionContinuation = null;
       authSubmissionInProgress = false;
       redirectInProgress = false;
       autoRedirectSuppressed = false;
@@ -1225,7 +1295,9 @@ function init() {
       try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
     } else if (event === "SIGNED_IN" && session && !isRecoveryFlow && !redirectInProgress && !authSubmissionInProgress) {
       if (mfaPanelOpen || (mfaPanel && mfaPanel.style.display === "block")) return;
-      continueAfterPrimarySignIn(session).catch((error) => {
+      if (sessionCheckSettled && userEditedAuthForm()) return;
+      beginSessionContinuation(session).catch((error) => {
+        if (!mfaPanelOpen && !redirectInProgress) revealSignedOutUi();
         setMessage(loginError, error.message || "Unable to finish sign-in.");
       });
     }
