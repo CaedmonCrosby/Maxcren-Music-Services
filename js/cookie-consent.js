@@ -121,7 +121,7 @@
     var style = document.createElement("style");
     style.textContent = [
       "#cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:10050;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;padding:14px 5%;background:#161616;border-top:1px solid #262626;color:#e0e0e0;font:16px/1.45 Inter,system-ui,sans-serif;box-sizing:border-box}",
-      "#cookie-banner[hidden]{display:none}",
+      "#cookie-banner[hidden]{display:none!important}",
       "#cookie-banner p{margin:0;max-width:68ch;color:#e0e0e0}",
       "#cookie-banner a{color:#ffffff}",
       "#cookie-actions{display:flex;gap:8px;flex-wrap:wrap}",
@@ -159,8 +159,6 @@
     link.href = "#cookie-preferences";
     link.className = "footer-link";
     link.textContent = "Cookie preferences";
-    link.style.color = "#a0a0a0";
-    link.style.textDecoration = "none";
     var privacy = document.querySelector('a[href="/privacy-policy"], a[href="/privacy-policy.html"], a[href="privacy-policy.html"]');
     if (privacy && privacy.parentElement && privacy.parentElement.tagName === "LI" && privacy.parentElement.parentElement) {
       var li = document.createElement("li");
