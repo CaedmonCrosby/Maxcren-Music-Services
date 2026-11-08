@@ -112,7 +112,7 @@ Timing matters. Under [17 U.S.C. §412](https://www.copyright.gov/title17/92chap
 You can file on the [Copyright Office's eCO system](https://www.copyright.gov/eco/) yourself and pay only the government fee. If you'd rather hand it off, Maxcren's copyright filing starts at $79. The government fee for the initial eligible filing is included:
 
 1. **Basic, $79:** one song, one filing.
-2. **Standard, $149:** a combined composition and recording filing when the same claimant owns both, or album help for up to 10 tracks when the Office option fits.
+2. **Standard, $149:** a combined composition and recording filing when the same claimant owns both, or album help for up to 10 tracks when the Office option fits. If an eligible album needs one GRAM for the songs and one for the recordings, both $65 government fees ($130) are included.
 3. **Premium, $199:** help with ownership questions, and with Office correspondence about the filing we submitted.
 
 The 10-track cap is my package limit. Whether one filing can cover the album depends on the Office option. GRAM allows up to 20 musical works, or up to 20 sound recordings, on separate applications. Maxcren isn't a law firm. I prepare the application as your authorized agent and file only after you approve it. Payment is taken when you start the filing. Common questions are on the [FAQ page](/faq).
