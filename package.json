@@ -3,7 +3,7 @@
   "private": true,
   "description": "Maxcren Music Services — Cloudflare Pages static site + Pages Functions",
   "scripts": {
-    "build": "node scripts/audit-public-seo.js && node scripts/check-link-colors.js && node scripts/build-articles.js",
+    "build": "node scripts/write-deploy-version.js && node scripts/audit-public-seo.js && node scripts/check-link-colors.js && node scripts/build-articles.js",
     "audit:seo": "node scripts/audit-public-seo.js",
     "dev": "node server.js",
     "pages:dev": "npx wrangler pages dev . --compatibility-date=2026-05-16",

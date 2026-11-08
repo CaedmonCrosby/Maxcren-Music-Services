@@ -7,6 +7,7 @@
  */
 
 import { applyNonceToHtml, buildCsp, generateNonce, isHtmlContentType } from "./csp.js";
+import { assetVersion, shouldVersionJs, versionHtml, versionJs } from "./js-version.js";
 
 const PROTECTED = ["/admin", "/dashboard", "/account-settings", "/payment"];
 
@@ -124,13 +125,19 @@ function injectCookieConsent(html, requestUrl) {
   return html.replace(/<\/body>/i, `${COOKIE_CONSENT_TAG}\n</body>`);
 }
 
-async function withCsp(response, nonce, requestUrl) {
+function responseWithoutBodyLength(headers) {
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  return headers;
+}
+
+async function withCsp(response, nonce, requestUrl, version) {
   if (!response) return response;
   const headers = new Headers(response.headers);
   headers.delete("Content-Security-Policy");
   headers.set("Content-Security-Policy", buildCsp(nonce));
 
-  if (response.status === 304 || !isHtmlContentType(headers.get("content-type"))) {
+  if (response.status === 304) {
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
@@ -138,8 +145,25 @@ async function withCsp(response, nonce, requestUrl) {
     });
   }
 
-  const html = injectCookieConsent(await response.text(), requestUrl);
-  return new Response(applyNonceToHtml(html, nonce), {
+  const contentType = headers.get("content-type");
+  if (isHtmlContentType(contentType)) {
+    const html = versionHtml(injectCookieConsent(await response.text(), requestUrl), version);
+    return new Response(applyNonceToHtml(html, nonce), {
+      status: response.status,
+      statusText: response.statusText,
+      headers: responseWithoutBodyLength(headers),
+    });
+  }
+
+  if (response.status === 200 && shouldVersionJs(requestUrl, contentType)) {
+    return new Response(versionJs(await response.text(), version), {
+      status: response.status,
+      statusText: response.statusText,
+      headers: responseWithoutBodyLength(headers),
+    });
+  }
+
+  return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
@@ -161,9 +185,10 @@ export async function onRequest(context) {
 
     const articlesPage = await serveBareArticlesIndex(context);
     const nonce = generateNonce();
+    const version = assetVersion(context.env);
 
     if (articlesPage) {
-      return withCsp(articlesPage, nonce, request.url);
+      return withCsp(articlesPage, nonce, request.url, version);
     }
 
     const url = new URL(request.url);
@@ -179,7 +204,7 @@ export async function onRequest(context) {
       }
     }
 
-    return withCsp(await next(), nonce, request.url);
+    return withCsp(await next(), nonce, request.url, version);
   } catch {
     if (context?.next) return context.next();
     return new Response("Service temporarily unavailable", { status: 503 });
