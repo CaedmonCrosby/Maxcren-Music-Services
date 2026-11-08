@@ -1693,7 +1693,7 @@
   function validateFullLegalName(inputEl, options = {}) {
     if (!inputEl) return true;
 
-    const { normalize = false } = options;
+    const { normalize = false, showNote = true } = options;
     const normalizedValue = inputEl.value.trim().replace(/\s+/g, ' ');
 
     if (normalize) {
@@ -1713,7 +1713,15 @@
         ? 'Middle name missing. Type it between your first and last name (for example, ' + nameParts[0] + ' Middle ' + nameParts[1] + ').'
         : 'Please enter your full legal name including middle name.';
       inputEl.setCustomValidity(msg);
-      if (note) { note.textContent = msg; note.hidden = false; }
+      if (note) {
+        if (showNote) {
+          note.textContent = msg;
+          note.hidden = false;
+        } else {
+          note.hidden = true;
+          note.textContent = '';
+        }
+      }
       return false;
     }
     if (note) { note.hidden = true; note.textContent = ''; }
@@ -1741,7 +1749,9 @@
         return;
       }
 
-      if (validateFullLegalName(this)) {
+      // Leave the note hidden while this field is being typed in.
+      // Blur, and trying to continue, still show it. A complete name clears it.
+      if (validateFullLegalName(this, { showNote: false })) {
         this.setCustomValidity('');
       }
     });
