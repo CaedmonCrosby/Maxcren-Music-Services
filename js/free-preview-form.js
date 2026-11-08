@@ -4,6 +4,13 @@
  * Expects named fields: email, name, track, demo_consent (optional checkbox).
  */
 (function () {
+  // Events Manager event id for a successful free mastering sample submission.
+  // Fired only after the server accepts that submission, never on page load.
+  var X_CONVERSION_EVENT_ID = "tw-qz6hq-qz6hs";
+  var CONSENT_KEY = "mx_cookie_consent";
+  var ELIGIBLE_KEY = "mx_x_ad_eligible";
+  var TWCLID_KEY = "mx_x_twclid";
+
   function escapeHtml(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -12,22 +19,79 @@
       .replace(/"/g, "&quot;");
   }
 
+  function sessionEligible() {
+    try {
+      return sessionStorage.getItem(ELIGIBLE_KEY) === "1";
+    } catch (ignore) {
+      return false;
+    }
+  }
+
+  function adsConsentGranted() {
+    try {
+      if (localStorage.getItem(CONSENT_KEY) === "declined") return false;
+      return localStorage.getItem(CONSENT_KEY) === "accepted" && sessionEligible();
+    } catch (ignore) {
+      return false;
+    }
+  }
+
+  function realTwclid(params) {
+    var fromUrl = "";
+    var stored = "";
+    try {
+      fromUrl = (params.get("twclid") || "").trim();
+    } catch (ignore) {}
+    try {
+      stored = (sessionStorage.getItem(TWCLID_KEY) || "").trim();
+    } catch (ignore) {}
+    return fromUrl || stored;
+  }
+
+  function pageUrlForX() {
+    return location.origin + location.pathname;
+  }
+
   function landingAttribution() {
     try {
-      var saved = JSON.parse(sessionStorage.getItem("mx_attribution") || "null");
-      if (saved) return saved;
       var params = new URLSearchParams(location.search);
-      var first = {
-        referrer: document.referrer || "",
-        utm_source: params.get("utm_source") || "",
-        utm_medium: params.get("utm_medium") || "",
-        utm_campaign: params.get("utm_campaign") || "",
-      };
-      sessionStorage.setItem("mx_attribution", JSON.stringify(first));
-      return first;
+      var saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem("mx_attribution") || "null");
+      } catch (ignore) {
+        saved = null;
+      }
+      if (!saved || typeof saved !== "object") {
+        saved = {
+          referrer: document.referrer || "",
+          utm_source: params.get("utm_source") || "",
+          utm_medium: params.get("utm_medium") || "",
+          utm_campaign: params.get("utm_campaign") || "",
+          utm_content: params.get("utm_content") || "",
+        };
+      } else if (!Object.prototype.hasOwnProperty.call(saved, "utm_content")) {
+        saved.utm_content = params.get("utm_content") || "";
+      }
+      if (adsConsentGranted()) {
+        var twclid = realTwclid(params);
+        if (twclid) saved.twclid = twclid;
+        else delete saved.twclid;
+      } else if (saved.twclid) {
+        delete saved.twclid;
+      }
+      sessionStorage.setItem("mx_attribution", JSON.stringify(saved));
+      return saved;
     } catch (ignore) {
       return {};
     }
+  }
+
+  function fireXPreviewConversion(conversionId) {
+    if (!adsConsentGranted() || !X_CONVERSION_EVENT_ID || !conversionId) return;
+    if (typeof window.twq !== "function") return;
+    try {
+      window.twq("event", X_CONVERSION_EVENT_ID, { conversion_id: String(conversionId) });
+    } catch (ignore) {}
   }
 
   landingAttribution();
@@ -164,6 +228,12 @@
         });
         setProgress(96, "Saving your request");
         if (btn) btn.textContent = "Submitting…";
+        var clientConversionId = "";
+        try {
+          if (window.crypto && typeof crypto.randomUUID === "function") {
+            clientConversionId = crypto.randomUUID();
+          }
+        } catch (ignore) {}
         var res = await fetch(sbUrl + "/functions/v1/submit-preview-request", {
           method: "POST",
           headers: {
@@ -178,12 +248,17 @@
             demo_consent: demoConsent,
             source_page: sourcePage,
             attribution: landingAttribution(),
+            eligible: sessionEligible(),
+            consent: adsConsentGranted(),
+            conversion_id: clientConversionId,
+            event_source_url: pageUrlForX(),
           }),
         });
         var data = await res.json().catch(function () {
           return { ok: false, error: "Server error" };
         });
         if (!data.ok) throw new Error(data.error || "Submission failed");
+        fireXPreviewConversion(data.conversion_id || data.id || clientConversionId);
         setProgress(100, "Submitted");
         if (progress) {
           progress.hidden = true;

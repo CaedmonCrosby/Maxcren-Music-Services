@@ -9,6 +9,7 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
 const adminEmail = Deno.env.get("ADMIN_EMAIL") || "";
 const fromEmail = resolveFromEmail(Deno.env.get("FROM_EMAIL"));
 const siteUrl = resolvePublicSiteUrl(Deno.env.get("SITE_URL"));
+const X_PIXEL_ID = "qz6hq";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://maxcren.com",
@@ -20,6 +21,86 @@ const ALLOWED_TRACK_EXT = new Set(["mp3", "wav", "aiff", "aif", "flac", "m4a", "
 const SIGNED_PATH_RE = /^tracks\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]+$/i;
 
 const admin = createClient(supabaseUrl, serviceRoleKey);
+
+function cleanConversionId(value: unknown): string {
+  const id = String(value || "").trim();
+  if (!id || id.length > 80) return "";
+  if (!/^[A-Za-z0-9-]+$/.test(id)) return "";
+  return id;
+}
+
+function cleanTwclid(value: unknown): string {
+  const id = String(value || "").trim();
+  if (!id || id.length > 255) return "";
+  if (!/^[A-Za-z0-9._~%-]+$/.test(id)) return "";
+  return id;
+}
+
+function eventSourceUrl(value: unknown, fallback: string): string {
+  const raw = String(value || "").trim();
+  const candidate = raw || fallback;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("bad protocol");
+    url.username = "";
+    url.password = "";
+    url.search = "";
+    url.hash = "";
+    return url.origin + url.pathname;
+  } catch {
+    try {
+      const url = new URL(fallback);
+      url.search = "";
+      url.hash = "";
+      return url.origin + url.pathname;
+    } catch {
+      return "";
+    }
+  }
+}
+
+// Web conversions: POST https://ads-api.x.com/12/measurement/conversions/{pixel_id}
+// Auth for an Events Manager token is the X-Pixel-Token header
+// (docs.x.com/x-ads-api/measurement/gtm-server-side.md).
+// The web conversions example uses conversion_time as ISO 8601
+// (docs.x.com/x-ads-api/measurement/web-conversions.md).
+async function sendXWebConversion(input: {
+  consent: boolean;
+  twclid: string;
+  conversionId: string;
+  eventSourceUrl: string;
+}) {
+  const token = String(Deno.env.get("X_PIXEL_TOKEN") || "").trim();
+  const eventId = String(Deno.env.get("X_CONVERSION_EVENT_ID") || "").trim();
+  if (!token || !eventId || input.consent !== true) return;
+  const twclid = String(input.twclid || "").trim();
+  const conversionId = String(input.conversionId || "").trim();
+  if (!twclid || !conversionId) {
+    console.warn("X conversion skipped: missing twclid or conversion id");
+    return;
+  }
+  const res = await fetch(`https://ads-api.x.com/12/measurement/conversions/${X_PIXEL_ID}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Pixel-Token": token,
+    },
+    body: JSON.stringify({
+      conversions: [{
+        conversion_time: new Date().toISOString(),
+        event_id: eventId,
+        event_source_url: input.eventSourceUrl,
+        conversion_id: conversionId,
+        identifiers: [{ twclid }],
+      }],
+    }),
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    console.warn("X conversion API failed:", res.status, detail.slice(0, 200));
+  }
+}
 
 function escapeHtml(value: string): string {
   return String(value)
@@ -173,6 +254,19 @@ Deno.serve(async (request) => {
 
     if (insertErr) throw insertErr;
 
+    const conversionId = String(row.id || cleanConversionId(body.conversion_id) || "");
+    const adsConsent = body.consent === true && body.eligible === true;
+    try {
+      await sendXWebConversion({
+        consent: adsConsent,
+        twclid: adsConsent ? cleanTwclid(attribution.twclid) : "",
+        conversionId,
+        eventSourceUrl: eventSourceUrl(body.event_source_url, `${siteUrl}${sourcePage.split("#")[0]}`),
+      });
+    } catch (xErr) {
+      console.warn("X conversion API failed:", xErr && xErr.message ? xErr.message : xErr);
+    }
+
     // Route free previews into Admin → Notifications (channel=feedback is what the admin panel lists)
     try {
       const { error: notifErr } = await admin.from("notification_events").insert({
@@ -248,7 +342,7 @@ Deno.serve(async (request) => {
       });
     }
 
-    return new Response(JSON.stringify({ ok: true, id: row.id }), {
+    return new Response(JSON.stringify({ ok: true, id: row.id, conversion_id: conversionId }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {

@@ -114,7 +114,17 @@ function faqCaseRedirect(request) {
   return Response.redirect(dest.toString(), 301);
 }
 
-async function withCsp(response, nonce) {
+const COOKIE_CONSENT_TAG = '<script data-cfasync="false" src="/js/cookie-consent.js"></script>';
+
+function injectCookieConsent(html, requestUrl) {
+  const path = new URL(requestUrl).pathname;
+  if (path.startsWith("/emails/")) return html;
+  if (html.includes("/js/cookie-consent.js")) return html;
+  if (!/<\/body>/i.test(html)) return html;
+  return html.replace(/<\/body>/i, `${COOKIE_CONSENT_TAG}\n</body>`);
+}
+
+async function withCsp(response, nonce, requestUrl) {
   if (!response) return response;
   const headers = new Headers(response.headers);
   headers.delete("Content-Security-Policy");
@@ -128,7 +138,7 @@ async function withCsp(response, nonce) {
     });
   }
 
-  const html = await response.text();
+  const html = injectCookieConsent(await response.text(), requestUrl);
   return new Response(applyNonceToHtml(html, nonce), {
     status: response.status,
     statusText: response.statusText,
@@ -153,7 +163,7 @@ export async function onRequest(context) {
     const nonce = generateNonce();
 
     if (articlesPage) {
-      return withCsp(articlesPage, nonce);
+      return withCsp(articlesPage, nonce, request.url);
     }
 
     const url = new URL(request.url);
@@ -169,7 +179,7 @@ export async function onRequest(context) {
       }
     }
 
-    return withCsp(await next(), nonce);
+    return withCsp(await next(), nonce, request.url);
   } catch {
     if (context?.next) return context.next();
     return new Response("Service temporarily unavailable", { status: 503 });
