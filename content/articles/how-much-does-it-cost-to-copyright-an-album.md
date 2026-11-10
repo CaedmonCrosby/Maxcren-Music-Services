@@ -75,7 +75,7 @@ A unit of publication is a different, narrower option. [Circular 56A](https://ww
 3. The claimant is the same for every work.
 4. The works were generally first published on that album, on the same date. Circular 58 allows earlier singles in some cases.
 
-**Song-by-song filings.** If ownership changes from track to track, such as a feature, a co-writer on two songs, or a leased beat, a group filing may not fit. Then each track gets its own application, at $45 or $65 each.
+**Song-by-song filings.** If ownership changes from track to track, such as a feature, a co-writer on two songs, or a leased beat, a group filing may not fit. Then each track gets its own application, at $45 or $65 each. Who gets named on each one is covered in [registering a master with a leased beat or co-writers](/articles/register-master-recording-leased-beat-co-writers).
 
 | Situation | Likely option | Check this first |
 | --- | --- | --- |
