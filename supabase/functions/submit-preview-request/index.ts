@@ -59,26 +59,16 @@ function eventSourceUrl(value: unknown, fallback: string): string {
   }
 }
 
-// Web conversions: POST https://ads-api.x.com/12/measurement/conversions/{pixel_id}
-// Auth for an Events Manager token is the X-Pixel-Token header
-// (docs.x.com/x-ads-api/measurement/gtm-server-side.md).
-// The web conversions example uses conversion_time as ISO 8601
-// (docs.x.com/x-ads-api/measurement/web-conversions.md).
 async function sendXWebConversion(input: {
-  consent: boolean;
   twclid: string;
   conversionId: string;
   eventSourceUrl: string;
 }) {
   const token = String(Deno.env.get("X_PIXEL_TOKEN") || "").trim();
-  const eventId = String(Deno.env.get("X_CONVERSION_EVENT_ID") || "").trim();
-  if (!token || !eventId || input.consent !== true) return;
+  const eventId = String(Deno.env.get("X_CONVERSION_EVENT_ID") || "tw-qz6hq-qz6hs").trim();
   const twclid = String(input.twclid || "").trim();
   const conversionId = String(input.conversionId || "").trim();
-  if (!twclid || !conversionId) {
-    console.warn("X conversion skipped: missing twclid or conversion id");
-    return;
-  }
+  if (!token || !eventId || !twclid || !conversionId) return;
   const res = await fetch(`https://ads-api.x.com/12/measurement/conversions/${X_PIXEL_ID}`, {
     method: "POST",
     headers: {
@@ -255,11 +245,9 @@ Deno.serve(async (request) => {
     if (insertErr) throw insertErr;
 
     const conversionId = String(row.id || cleanConversionId(body.conversion_id) || "");
-    const adsConsent = body.consent === true && body.eligible === true;
     try {
       await sendXWebConversion({
-        consent: adsConsent,
-        twclid: adsConsent ? cleanTwclid(attribution.twclid) : "",
+        twclid: cleanTwclid(attribution.twclid),
         conversionId,
         eventSourceUrl: eventSourceUrl(body.event_source_url, `${siteUrl}${sourcePage.split("#")[0]}`),
       });

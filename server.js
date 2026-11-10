@@ -25,13 +25,18 @@ function sendResponse(res, statusCode, headers, body = '') {
   res.end(body);
 }
 
-const COOKIE_CONSENT_TAG = '<script data-cfasync="false" src="/js/cookie-consent.js"></script>';
+const X_PIXEL_TAG = '<script data-cfasync="false" src="/js/x-pixel.js"></script>';
 
-function injectCookieConsent(html, filePath) {
+function injectXPixel(html, filePath) {
   if (String(filePath).includes(`${path.sep}emails${path.sep}`)) return html;
-  if (html.includes('/js/cookie-consent.js')) return html;
-  if (!/<\/body>/i.test(html)) return html;
-  return html.replace(/<\/body>/i, `${COOKIE_CONSENT_TAG}\n</body>`);
+  if (html.includes('/js/x-pixel.js')) return html;
+  if (/<\/head>/i.test(html)) {
+    return html.replace(/<\/head>/i, `${X_PIXEL_TAG}\n</head>`);
+  }
+  if (/<\/body>/i.test(html)) {
+    return html.replace(/<\/body>/i, `${X_PIXEL_TAG}\n</body>`);
+  }
+  return html;
 }
 
 function send404(res) {
@@ -46,7 +51,7 @@ function send404(res) {
     sendResponse(res, 404, {
       'Content-Type': 'text/html; charset=utf-8',
       'X-Content-Type-Options': 'nosniff',
-    }, injectCookieConsent(data.toString('utf8'), notFoundPath));
+    }, injectXPixel(data.toString('utf8'), notFoundPath));
   });
 }
 
@@ -159,7 +164,7 @@ const server = http.createServer((req, res) => {
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
-      }, method === 'HEAD' ? '' : injectCookieConsent(data.toString('utf8'), filePath));
+      }, method === 'HEAD' ? '' : injectXPixel(data.toString('utf8'), filePath));
     });
   });
 });

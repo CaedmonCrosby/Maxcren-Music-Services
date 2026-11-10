@@ -115,14 +115,24 @@ function faqCaseRedirect(request) {
   return Response.redirect(dest.toString(), 301);
 }
 
-const COOKIE_CONSENT_TAG = '<script data-cfasync="false" src="/js/cookie-consent.js"></script>';
+const X_PIXEL_TAG = '<script data-cfasync="false" src="/js/x-pixel.js"></script>';
 
-function injectCookieConsent(html, requestUrl) {
-  const path = new URL(requestUrl).pathname;
+function injectXPixel(html, requestUrl) {
+  let path = "";
+  try {
+    path = new URL(requestUrl).pathname;
+  } catch {
+    path = "";
+  }
   if (path.startsWith("/emails/")) return html;
-  if (html.includes("/js/cookie-consent.js")) return html;
-  if (!/<\/body>/i.test(html)) return html;
-  return html.replace(/<\/body>/i, `${COOKIE_CONSENT_TAG}\n</body>`);
+  if (html.includes("/js/x-pixel.js")) return html;
+  if (/<\/head>/i.test(html)) {
+    return html.replace(/<\/head>/i, `${X_PIXEL_TAG}\n</head>`);
+  }
+  if (/<\/body>/i.test(html)) {
+    return html.replace(/<\/body>/i, `${X_PIXEL_TAG}\n</body>`);
+  }
+  return html;
 }
 
 function responseWithoutBodyLength(headers) {
@@ -147,7 +157,7 @@ async function withCsp(response, nonce, requestUrl, version) {
 
   const contentType = headers.get("content-type");
   if (isHtmlContentType(contentType)) {
-    const html = versionHtml(injectCookieConsent(await response.text(), requestUrl), version);
+    const html = versionHtml(injectXPixel(await response.text(), requestUrl), version);
     return new Response(applyNonceToHtml(html, nonce), {
       status: response.status,
       statusText: response.statusText,

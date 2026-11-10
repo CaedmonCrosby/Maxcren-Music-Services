@@ -45,7 +45,7 @@
   "privacy.cookie_li1": "Cookies or Browser Cookies.",
   "privacy.cookie_li2": "Web Beacons.",
   "privacy.cookie_p1": "Cookies can be \"Persistent\" or \"Session\" Cookies. Persistent Cookies remain on Your personal computer or mobile device when You go offline, while Session Cookies are deleted as soon as You close Your web browser.",
-  "privacy.cookie_p2": "Where required by law, we use non-essential cookies (such as analytics, advertising, and remarketing cookies) only with Your consent. You can withdraw or change Your consent at any time with the Cookie preferences link in the footer, or through Your browser settings. Withdrawing consent does not affect the lawfulness of processing based on consent before its withdrawal.",
+  "privacy.cookie_p2": "You can block non-essential cookies, including advertising cookies, in your browser settings.",
   "privacy.cookie_p3": "We use both Session and Persistent Cookies for the purposes set out below:",
   "privacy.cookietype_necessary": "Necessary / Essential Cookies",
   "privacy.cookietype_notice": "Cookies Policy / Notice Acceptance Cookies",
