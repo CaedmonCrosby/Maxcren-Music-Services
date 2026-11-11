@@ -397,61 +397,91 @@
     const states = {
       pending: {
         statusClass: 'review',
+        statusKey: 'copyright.elig_status_pending',
         statusText: 'Review needed',
+        titleKey: 'copyright.elig_title_pending',
         title: 'Answer the four questions',
+        copyKey: 'copyright.elig_copy_pending',
         copy: 'Once you answer, we\'ll tell you whether a combined filing looks likely, whether separate filings are safer, or whether we need to review the ownership details with you first.',
         points: [
-          'A combined filing can fit when the same claimant owns both the master and the composition, and they are in the same phonorecord.',
-          'Different claimants for the composition and the recording usually need separate filings. Joint owners of one work are not automatically separate filings.',
-          'You can still choose a package now and we will verify the filing path before submission.'
+          ['copyright.elig_point1', 'A combined filing can fit when the same claimant owns both the master and the composition, and they are in the same phonorecord.'],
+          ['copyright.elig_point2', 'Different claimants for the composition and the recording usually need separate filings. Joint owners of one work are not automatically separate filings.'],
+          ['copyright.elig_point3', 'You can still choose a package now and we will verify the filing path before submission.']
         ],
-        recommendedPlan: 'Standard'
+        recommendedPlan: 'Standard',
+        linkKey: 'copyright.elig_choose_standard',
+        linkText: 'Choose Standard'
       },
       likely: {
         statusClass: 'likely',
+        statusKey: 'copyright.elig_status_likely',
         statusText: 'Likely eligible',
+        titleKey: 'copyright.elig_title_likely',
         title: 'Combined filing looks like a strong fit',
+        copyKey: 'copyright.elig_copy_likely',
         copy: 'Based on your answers, your release likely fits the basic conditions for handling the sound recording and composition together. We still confirm the exact filing path before submission.',
         points: [
-          'Standard is usually the best fit for this situation.',
-          'If this is a multi-track release, we can confirm whether album/group filing rules apply.',
-          'Use the package button below and we will review the details before filing.'
+          ['copyright.elig_likely_p1', 'Standard is usually the best fit for this situation.'],
+          ['copyright.elig_likely_p2', 'If this is a multi-track release, we can confirm whether album/group filing rules apply.'],
+          ['copyright.elig_likely_p3', 'Use the package button below and we will review the details before filing.']
         ],
-        recommendedPlan: 'Standard'
+        recommendedPlan: 'Standard',
+        linkKey: 'copyright.elig_choose_standard',
+        linkText: 'Choose Standard'
       },
       separate: {
         statusClass: 'not-eligible',
+        statusKey: 'copyright.elig_status_separate',
         statusText: 'Separate filings likely',
+        titleKey: 'copyright.elig_title_separate',
         title: 'You may need separate registration paths',
+        copyKey: 'copyright.elig_copy_separate',
         copy: 'One or more answers suggests the composition and recording may not cleanly fit under one filing. We can still handle this, but we should review the ownership setup first.',
         points: [
-          'Basic may work if you only want to file one side right now.',
-          'Premium is safer if ownership or documentation needs extra review.',
-          'Tell us who owns the song and the master so we can map the correct filing approach.'
+          ['copyright.elig_separate_p1', 'Basic may work if you only want to file one side right now.'],
+          ['copyright.elig_separate_p2', 'Premium is safer if ownership or documentation needs extra review.'],
+          ['copyright.elig_separate_p3', 'Tell us who owns the song and the master so we can map the correct filing approach.']
         ],
-        recommendedPlan: 'Premium'
+        recommendedPlan: 'Premium',
+        linkKey: 'copyright.elig_choose_premium',
+        linkText: 'Choose Premium'
       },
       unsure: {
         statusClass: 'review',
+        statusKey: 'copyright.elig_status_unsure',
         statusText: 'Manual review',
+        titleKey: 'copyright.elig_title_unsure',
         title: 'Your case needs a quick ownership review',
+        copyKey: 'copyright.elig_copy_unsure',
         copy: 'You selected at least one unsure answer. That usually means we should look at your release structure before confirming whether a combined filing is appropriate.',
         points: [
-          'Standard is a good starting point if you want us to review the filing quickly.',
-          'Premium is better if there are multiple owners, documents, or transfers involved.',
-          'Include any split-sheet or beat lease details in the notes field.'
+          ['copyright.elig_unsure_p1', 'Standard is a good starting point if you want us to review the filing quickly.'],
+          ['copyright.elig_unsure_p2', 'Premium is better if there are multiple owners, documents, or transfers involved.'],
+          ['copyright.elig_unsure_p3', 'Include any split-sheet or beat lease details in the notes field.']
         ],
-        recommendedPlan: 'Standard'
+        recommendedPlan: 'Standard',
+        linkKey: 'copyright.elig_choose_standard',
+        linkText: 'Choose Standard'
       }
     };
 
     const nextState = states[state];
     eligibilityStatus.className = 'eligibility-status ' + nextState.statusClass;
-    eligibilityStatus.textContent = nextState.statusText;
-    eligibilityTitle.textContent = nextState.title;
-    eligibilityCopy.textContent = nextState.copy;
-    eligibilityPoints.innerHTML = nextState.points.map((point) => '<li>' + point + '</li>').join('');
-    eligibilityPrimaryLink.textContent = 'Choose ' + nextState.recommendedPlan;
+    eligibilityStatus.dataset.key = nextState.statusKey;
+    eligibilityStatus.textContent = copyrightT(nextState.statusKey, nextState.statusText);
+    eligibilityTitle.dataset.key = nextState.titleKey;
+    eligibilityTitle.textContent = copyrightT(nextState.titleKey, nextState.title);
+    eligibilityCopy.dataset.key = nextState.copyKey;
+    eligibilityCopy.textContent = copyrightT(nextState.copyKey, nextState.copy);
+    eligibilityPoints.replaceChildren();
+    nextState.points.forEach(([key, fallback]) => {
+      const item = document.createElement('li');
+      item.dataset.key = key;
+      item.textContent = copyrightT(key, fallback);
+      eligibilityPoints.appendChild(item);
+    });
+    eligibilityPrimaryLink.dataset.key = nextState.linkKey;
+    eligibilityPrimaryLink.textContent = copyrightT(nextState.linkKey, nextState.linkText);
     eligibilityPrimaryLink.dataset.recommendedPlan = nextState.recommendedPlan;
   }
 
