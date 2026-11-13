@@ -6,7 +6,15 @@
     <description>Articles on mastering, mixing, and music copyright from Maxcren Music Services.</description>
     <language>en-us</language>
     <atom:link href="https://maxcren.com/articles/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 06 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 13 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>True peak for streaming: should you use -1 dBTP or -2 dBTP?</title>
+      <link>https://maxcren.com/articles/true-peak-for-streaming</link>
+      <guid isPermaLink="true">https://maxcren.com/articles/true-peak-for-streaming</guid>
+      <pubDate>Fri, 13 Nov 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Caedmon Crosby</dc:creator>
+      <description>Spotify for Artists says keep true peak under -1 dBTP, or -2 dBTP if louder than -14 integrated LUFS. What true peak is, why codecs clip, how to check.</description>
+    </item>
     <item>
       <title>Human vs AI mastering: when each makes sense</title>
       <link>https://maxcren.com/articles/human-vs-ai-mastering</link>
