@@ -70,8 +70,6 @@ Tracks with samples or loops work the same way. The material you didn't create i
 
 If a sample isn't cleared, or you can't tell what your lease allows, stop there. Registering doesn't fix a clearance problem.
 
-TODO(Caedmon): How does Maxcren handle a client with a leased beat or an uncleared sample today (decline, file a limited claim, move to Premium, refer out)? I won't describe a process you haven't confirmed. If you'd rather not say, I'll leave this paragraph out.
-
 ## I wrote the song with co-writers: whose names go on it?
 
 [Circular 1](https://www.copyright.gov/circs/circ01.pdf) says that when two or more authors merge their contributions into "a unitary whole," they are joint authors. Each one has an indivisible interest in the whole work. So a co-written song generally lists every co-writer as an author, and each can be a claimant.
@@ -79,8 +77,6 @@ TODO(Caedmon): How does Maxcren handle a client with a leased beat or an unclear
 The master can have a different set of owners. Say you and a co-writer wrote the song, but you recorded and produced it alone. Then the claimants for the song and the master don't match. The Copyright Office allows one Form SR registration for both works only "if the copyright claimant is the same for both" ([choosing the appropriate registration](https://www.copyright.gov/register/sr-choose.html)). If they differ, you file separately.
 
 A split sheet helps here. It's a short private agreement, signed in or right after the session, saying who wrote what and the agreed shares. It doesn't register anything, but it gives you the names and roles the application asks for.
-
-TODO(Caedmon): Do you want to recommend a specific split-sheet practice (when to sign it, what it should list)? I won't add a template unless you supply one.
 
 Not sure your ownership is clean? Run the [four-question eligibility check on the copyright page](/copyright#eligibility-checker). It asks about uncleared samples and beat leases, and every submission is still reviewed by hand before filing.
 
