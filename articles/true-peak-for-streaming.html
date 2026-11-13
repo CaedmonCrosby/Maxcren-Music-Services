@@ -356,8 +356,6 @@
 </tbody></table>
 </div>
 <p>What about the other platforms? I couldn&#39;t find a published dBTP number from Apple Music, YouTube or Amazon Music. Apple&#39;s <a href="https://www.apple.com/apple-music/apple-digital-masters/docs/apple-digital-masters.pdf" target="_blank" rel="noopener">Apple Digital Masters guide</a> asks you to avoid clipping and recommends leaving at least 1 dB of headroom. Since Spotify is the one platform that states a true-peak number, its rule is a sensible baseline for a single master you send everywhere.</p>
-<!-- TODO(Caedmon): Do you change your ceiling for loud genres (trap, EDM) vs dynamic ones? One or two sentences in your words, e.g. "In my experience...". Leave out if you'd rather not say. -->
-
 <h2 id="does-true-peak-matter-for-lossless-streaming" style="scroll-margin-top:calc(88px + 1.5rem)">Does true peak matter for lossless streaming?</h2>
 <p>Yes, by Spotify&#39;s account. Spotify for Artists says its mastering guidelines also apply to tracks delivered for lossless playback. It processes every delivered file for both compressed and lossless streaming, and you send one stereo master per track.</p>
 <p>So you don&#39;t need a separate lossless master with a higher ceiling. One file, below -1 dBTP (or -2 dBTP if loud), covers both.</p>
@@ -370,8 +368,6 @@
 <li><strong>Measure the exported file.</strong> Load the WAV back in and read the maximum true peak across the whole file. The session meter isn&#39;t enough, because dither and bit-depth conversion happen on export.</li>
 <li><strong>Optional: check an encoded copy.</strong> On a Mac, Apple&#39;s <code>afconvert</code> tool encodes to AAC the way Apple does at ingest, and <code>afclip</code> flags any clipped samples in the encoded file. Apple says this matters because levels that show no overs in the PCM file can still clip when encoded.</li>
 </ol>
-<!-- TODO(Caedmon): Do you oversample or use a true-peak limiter mode, and what ceiling do you actually use on most masters? General terms only, no plugin names unless you want them. -->
-
 <p>If you&#39;d rather not chase inter-sample peaks yourself, <a href="/free-mastering-sample">get a free mastering sample</a> and hear 30 seconds of your song mastered.</p>
 <h2 id="does-a-lower-ceiling-make-my-song-quieter-on-spotify" style="scroll-margin-top:calc(88px + 1.5rem)">Does a lower ceiling make my song quieter on Spotify?</h2>
 <p>Usually not. Spotify normalizes playback to -14 LUFS, per Spotify for Artists. A loud master gets turned down to that level, and dropping its ceiling from -1 to -2 dBTP doesn&#39;t change where it lands.</p>

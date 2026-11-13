@@ -69,8 +69,6 @@ Use the integrated loudness of your master to decide. This table is Spotify for 
 
 What about the other platforms? I couldn't find a published dBTP number from Apple Music, YouTube or Amazon Music. Apple's [Apple Digital Masters guide](https://www.apple.com/apple-music/apple-digital-masters/docs/apple-digital-masters.pdf) asks you to avoid clipping and recommends leaving at least 1 dB of headroom. Since Spotify is the one platform that states a true-peak number, its rule is a sensible baseline for a single master you send everywhere.
 
-<!-- TODO(Caedmon): Do you change your ceiling for loud genres (trap, EDM) vs dynamic ones? One or two sentences in your words, e.g. "In my experience...". Leave out if you'd rather not say. -->
-
 ## Does true peak matter for lossless streaming?
 
 Yes, by Spotify's account. Spotify for Artists says its mastering guidelines also apply to tracks delivered for lossless playback. It processes every delivered file for both compressed and lossless streaming, and you send one stereo master per track.
@@ -86,8 +84,6 @@ These steps work in any DAW and with any limiter that has a true-peak or oversam
 3. **Export the master.** Use the format and bit depth you'll deliver. The [export settings for mastering](/articles/how-to-prepare-stems-for-mastering#export-settings) guide covers the mix side of this.
 4. **Measure the exported file.** Load the WAV back in and read the maximum true peak across the whole file. The session meter isn't enough, because dither and bit-depth conversion happen on export.
 5. **Optional: check an encoded copy.** On a Mac, Apple's `afconvert` tool encodes to AAC the way Apple does at ingest, and `afclip` flags any clipped samples in the encoded file. Apple says this matters because levels that show no overs in the PCM file can still clip when encoded.
-
-<!-- TODO(Caedmon): Do you oversample or use a true-peak limiter mode, and what ceiling do you actually use on most masters? General terms only, no plugin names unless you want them. -->
 
 If you'd rather not chase inter-sample peaks yourself, [get a free mastering sample](/free-mastering-sample) and hear 30 seconds of your song mastered.
 
