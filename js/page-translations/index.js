@@ -105,6 +105,7 @@
   "index.demo1_label": "A cappella mastering demo",
   "index.demo2_label": "Trap Mix + Master demo",
   "index.demo3_label": "EDM Mix + Master demo",
+  "index.sample_video_h2": "See how the free sample works",
   "index.cta_h3": "Ready to send a track?",
   "index.cta_p": "Start with Master Only or Mix + Master. Add copyright filing if you want that handled too.",
   "index.cta_btn1": "Submit a track",

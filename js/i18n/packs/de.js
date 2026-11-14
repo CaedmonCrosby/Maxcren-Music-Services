@@ -506,6 +506,7 @@
   "index.demo3_label": "EDM-Demo: Mix + Master",
   "index.demos_h2": "Vorher- und Nachher-Demos",
   "index.demos_intro": "Hören Sie Vorher-Nachher-Demos.",
+  "index.sample_video_h2": "So funktioniert das kostenlose Sample",
   "index.guide1_h3": "Online-Mastering für veröffentlichungsreife Songs",
   "index.guide1_link1": "Mastering-Anleitung öffnen",
   "index.guide1_link2": "Vergleichen Sie die Mastering-Preise",

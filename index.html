@@ -916,6 +916,22 @@
       font-size: 0.85rem;
       margin: 0;
     }
+    .free-sample-video {
+      max-width: 540px;
+      margin: 2rem auto 0;
+      text-align: center;
+    }
+    .free-sample-video video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 16px;
+      background: #0f0f0f;
+    }
+    .free-sample-video .btn {
+      margin-top: 1.25rem;
+    }
 
     .section {
       opacity: 0;
@@ -1293,6 +1309,17 @@
         </div>
       </article>
     </div>
+  </div>
+</section>
+
+<section class="section section-tight" id="free-sample-video">
+  <div class="section-shell free-sample-video">
+    <h2 id="free-sample-video-title" data-key="index.sample_video_h2">See how the free sample works</h2>
+    <video controls playsinline preload="none" poster="/video/free-mastering-sample-poster.webp" aria-labelledby="free-sample-video-title">
+      <source src="/video/free-mastering-sample.mp4" type="video/mp4">
+      Your browser does not support the video element.
+    </video>
+    <a href="/free-mastering-sample#free-preview-form" class="btn btn-submit translate" data-key="btn_about">Get my free 30-second sample</a>
   </div>
 </section>
 

@@ -506,6 +506,7 @@
   "index.demo3_label": "Demo de EDM: Mix + Master",
   "index.demos_h2": "Demos de antes y después",
   "index.demos_intro": "Escuche demos de antes y después.",
+  "index.sample_video_h2": "Así funciona la muestra gratuita",
   "index.guide1_h3": "Masterización en línea para canciones listas para lanzar",
   "index.guide1_link1": "Abrir guía de masterización",
   "index.guide1_link2": "Comparar precios de masterización",
