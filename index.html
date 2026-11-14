@@ -921,12 +921,101 @@
       margin: 2rem auto 0;
       text-align: center;
     }
-    .free-sample-video video {
+    .free-sample-video-trigger {
+      display: inline-flex;
+      min-width: 220px;
+      min-height: 38px;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.3rem 0.65rem 0.3rem 0.4rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      color: #f5f5f5;
+      background: #1b1b1b;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.875rem;
+      text-align: left;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .free-sample-video-trigger:focus-visible {
+      outline: 3px solid var(--accent-green);
+      outline-offset: 4px;
+    }
+    .free-sample-video-trigger:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.24);
+      background: #252525;
+    }
+    .free-sample-video-play-icon {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      place-items: center;
+      border-radius: 50%;
+      color: #ff5b73;
+      background: rgba(255, 45, 85, 0.14);
+    }
+    .free-sample-video-play-icon svg {
+      display: block;
+      width: 12px;
+      height: 12px;
+      flex: 0 0 auto;
+    }
+    .free-sample-video-open-icon {
+      width: 14px;
+      height: 14px;
+      margin-left: auto;
+      color: var(--text-soft);
+    }
+    .free-sample-video-dialog {
+      position: relative;
+      width: min(900px, calc(100vw - 2rem));
+      max-width: none;
+      max-height: calc(100vh - 2rem);
+      padding: 0;
+      overflow: visible;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      color: white;
+      background: #0f0f0f;
+    }
+    .free-sample-video-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.84);
+    }
+    .free-sample-video-dialog video {
       display: block;
       width: 100%;
+      max-height: calc(100vh - 2rem);
       aspect-ratio: 1;
-      object-fit: cover;
+      object-fit: contain;
       border-radius: 16px;
+      background: #0f0f0f;
+    }
+    .free-sample-video-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 1;
+      min-height: 40px;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      color: white;
+      background: rgba(15, 15, 15, 0.88);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .free-sample-video-close:focus-visible {
+      outline: 3px solid var(--accent-green);
+      outline-offset: 3px;
+    }
+    .free-sample-video-error {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      color: #ffb3c0;
       background: #0f0f0f;
     }
     .free-sample-video .btn {
@@ -1315,13 +1404,25 @@
 <section class="section section-tight" id="free-sample-video">
   <div class="section-shell free-sample-video">
     <h2 id="free-sample-video-title" data-key="index.sample_video_h2">See how the free sample works</h2>
-    <video controls playsinline preload="none" poster="/video/free-mastering-sample-poster.webp" aria-labelledby="free-sample-video-title">
-      <source src="/video/free-mastering-sample.mp4" type="video/mp4">
-      Your browser does not support the video element.
-    </video>
+    <button id="free-sample-video-trigger" class="free-sample-video-trigger" type="button" aria-haspopup="dialog" aria-controls="free-sample-video-dialog">
+      <span class="free-sample-video-play-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"></path></svg>
+      </span>
+      <span data-key="index.sample_video_play">Watch video</span>
+      <svg class="free-sample-video-open-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 11 11 5M5 5h6v6"></path></svg>
+    </button>
     <a href="/free-mastering-sample#free-preview-form" class="btn btn-submit translate" data-key="btn_about">Get my free 30-second sample</a>
   </div>
 </section>
+
+<dialog id="free-sample-video-dialog" class="free-sample-video-dialog" aria-labelledby="free-sample-video-title">
+  <button class="free-sample-video-close" type="button" data-key="index.sample_video_close">Close video</button>
+  <video controls playsinline preload="none" poster="/video/free-mastering-sample-poster.webp" aria-labelledby="free-sample-video-title">
+    <source src="/video/free-mastering-sample.mp4" type="video/mp4">
+    Your browser does not support the video element.
+  </video>
+  <p class="free-sample-video-error" role="alert" hidden data-key="index.sample_video_error">Video playback did not start. Use the controls to try again.</p>
+</dialog>
 
 <section class="section section-tight" id="quick-cta">
   <div class="section-shell">
@@ -1619,6 +1720,45 @@
       }, 80);
     });
   });
+
+  (function () {
+    var trigger = document.getElementById("free-sample-video-trigger");
+    var dialog = document.getElementById("free-sample-video-dialog");
+    var closeButton = dialog && dialog.querySelector(".free-sample-video-close");
+    var video = dialog && dialog.querySelector("video");
+    var playbackError = dialog && dialog.querySelector(".free-sample-video-error");
+    if (!trigger || !dialog || !closeButton || !video) return;
+
+    trigger.addEventListener("click", async function () {
+      if (typeof dialog.showModal !== "function") {
+        window.location.assign(video.querySelector("source").src);
+        return;
+      }
+
+      playbackError.hidden = true;
+      dialog.showModal();
+      try {
+        await video.play();
+      } catch (error) {
+        playbackError.hidden = false;
+        console.warn("Free sample video could not start:", error);
+      }
+    });
+
+    closeButton.addEventListener("click", function () {
+      dialog.close();
+    });
+
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener("close", function () {
+      video.pause();
+      if (video.readyState > 0) video.currentTime = 0;
+      playbackError.hidden = true;
+    });
+  })();
 
 </script>
 
