@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Spotify for Artists says keep true peak under -1 dBTP, or -2 dBTP if louder than -14 integrated LUFS. What true peak is, why codecs clip, how to check.">
+  <meta name="keywords" content="true peak for streaming, -1 dbtp vs -2 dbtp, spotify true peak, true peak vs sample peak, inter-sample peaks, true peak limiter settings, why does my master clip after upload">
+  <meta name="application-name" content="Maxcren Music Services">
+  <meta name="apple-mobile-web-app-title" content="Maxcren Music Services">
+  <meta property="og:title" content="True peak for streaming: -1 dBTP or -2 dBTP?">
+  <meta property="og:description" content="Spotify for Artists says keep true peak under -1 dBTP, or -2 dBTP if louder than -14 integrated LUFS. What true peak is, why codecs clip, how to check.">
+  <meta property="og:image" content="https://maxcren.com/og-image-rect.png">
+  <meta property="og:url" content="https://maxcren.com/articles/true-peak-for-streaming">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Maxcren Music Services">
+  <meta property="article:published_time" content="2026-11-13">
+  <meta property="article:author" content="Caedmon Crosby">
+  <meta property="article:section" content="Mastering">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="True peak for streaming: -1 dBTP or -2 dBTP?">
+  <meta name="twitter:description" content="Spotify for Artists says keep true peak under -1 dBTP, or -2 dBTP if louder than -14 integrated LUFS. What true peak is, why codecs clip, how to check.">
+  <meta name="twitter:image" content="https://maxcren.com/og-image-rect.png">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://maxcren.com/articles/true-peak-for-streaming">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <title>True peak for streaming: -1 dBTP or -2 dBTP?</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://maxcren.com/articles/true-peak-for-streaming#article",
+    "headline": "True peak for streaming: should you use -1 dBTP or -2 dBTP?",
+    "description": "Spotify for Artists says keep true peak under -1 dBTP, or -2 dBTP if louder than -14 integrated LUFS. What true peak is, why codecs clip, how to check.",
+    "url": "https://maxcren.com/articles/true-peak-for-streaming",
+    "datePublished": "2026-11-13",
+    "dateModified": "2026-11-13",
+    "inLanguage": "en-US",
+    "author": {
+      "@type": "Person",
+      "name": "Caedmon Crosby",
+      "url": "https://maxcren.com/about"
+    },
+    "publisher": { "@id": "https://maxcren.com/#organization" },
+    "isPartOf": { "@id": "https://maxcren.com/articles#page" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is 0 dBFS okay for a streaming master?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not by Spotify's guidance. Spotify for Artists asks for true peak below -1 dBTP, or below -2 dBTP if the master is louder than -14 integrated LUFS. A file that peaks at 0 dBFS on a sample-peak meter can already be over 0 on true peak, and lossy encoding can push it higher."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does dBTP mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Decibels relative to full scale, true peak. It's a peak level measured with the true-peak method in ITU-R BS.1770, which estimates the peaks between samples, not only the stored sample values."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What true peak does Apple Music want?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Apple doesn't publish a dBTP number that I could find. Its Apple Digital Masters guide asks you to avoid clipping, suggests leaving at least 1 dB of headroom, and provides afconvert and afclip so you can encode to AAC and check the encoded file for clipping."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is -0.1 dBTP safe if I use a true-peak limiter?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It's safe for the file you export, but not for the encode. A true-peak limiter controls peaks in your WAV. Lossy codecs change the waveform afterwards, which is why Spotify asks for -1 dBTP, or -2 dBTP for loud masters."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does true peak affect loudness normalization?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Mostly no. Spotify turns loud tracks down, which true peak doesn't change. It can matter for quiet tracks: Spotify only turns them up as far as their true peak allows, leaving 1 dB of headroom."
+      }
+    }
+    ]
+  }
+  </script>
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/footer-fonts.css?v=20261010e">
+  <link rel="alternate" type="application/rss+xml" title="Maxcren Music Services articles" href="https://maxcren.com/articles/feed.xml">
+  <link rel="stylesheet" href="/email-signup.css?v=20261026a">
+  <link rel="stylesheet" href="/article-tables.css">
+  <link rel="stylesheet" href="/article-toc.css?v=20261010h">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
+  <style>
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    :root{
+      --bg:#0f0f0f;--text:#e0e0e0;--text-soft:#a0a0a0;
+      --accent-red:#ff2d55;--accent-red-dark:#d91e48;
+      --accent-green:#00ff9d;--accent-green-dark:#00cc7a;
+      --nav-height:88px;--transition:all 0.35s cubic-bezier(0.16,1,0.3,1)
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
+    .article-prose .btn-cta{color:white;text-decoration:none}
+    .article-prose .btn-cta:hover{color:white}
+    @keyframes gradient-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    @keyframes gradient-flow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+    nav{position:fixed;top:0;width:100%;background:rgba(15,15,15,0.92);backdrop-filter:blur(16px);z-index:1000;padding:1.2rem 5%;transition:var(--transition);display:flex;justify-content:space-between;align-items:center}
+    nav.scrolled{padding:0.9rem 5%;background:rgba(15,15,15,0.98)}
+    .logo{font-size:1.5rem;font-weight:700;letter-spacing:-0.5px;color:white;text-decoration:none;position:relative}
+    .logo::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:2px;background:white;transition:width 0.4s ease}
+    .logo:hover::after{width:100%}
+    .nav-links-wrapper{position:relative;flex:1;display:flex;justify-content:flex-end}
+    .nav-links{display:flex;align-items:center;gap:1.75rem}
+    .nav-links a{color:var(--text-soft);text-decoration:none;font-weight:500;font-size:1rem;position:relative;transition:var(--transition)}
+    .nav-links a:hover{color:white}
+    .nav-links a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:2px;background:var(--accent-red);transition:width 0.4s ease}
+    .nav-links a:hover::after,.nav-links a.active::after{width:100%}
+    .nav-links a.active{color:white}
+    .nav-right{display:flex;align-items:center;gap:1rem;margin-left:1.2rem}
+    .lang-select{background:#1a1a1a;color:white;padding:0.5rem 1rem;border-radius:8px;border:none;font-size:0.9rem;cursor:pointer}
+    .account-btn{background:none;border:none;color:var(--text-soft);font-size:1.8rem;cursor:pointer;padding:0;transition:color 0.3s ease;position:relative}
+    .account-btn:hover{color:white}
+    .account-dropdown{display:none;position:absolute;top:100%;right:0;background:#161616;border:1px solid #262626;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.6);padding:12px 0;min-width:160px;z-index:1000}
+    .dropdown-item{display:block;padding:10px 20px;color:var(--text-soft);text-decoration:none;font-size:0.95rem;white-space:nowrap}
+    .dropdown-item:hover{color:white;background:rgba(255,255,255,0.05)}
+    .dropdown-divider{border:none;border-top:1px solid #262626;margin:8px 0}
+    .logout{color:#ff6b6b !important}
+    .logout:hover{color:#ff6b6b !important}
+    .more-btn{background:none;border:none;color:var(--accent-green);font-weight:600;font-size:1rem;cursor:pointer;padding:0.5rem 0.9rem;border-radius:8px;display:none;align-items:center;gap:0.35rem}
+    .more-btn:hover{background:rgba(255,255,255,0.05)}
+    .more-btn[aria-expanded="true"]{background:rgba(255,255,255,0.07)}
+    .more-dropdown{position:absolute;top:100%;right:0;background:#161616;border:1px solid #262626;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.5);padding:12px;min-width:180px;z-index:1000;display:none}
+    .more-dropdown.open{display:block}
+    .more-dropdown a{display:block;padding:8px 12px;color:var(--text-soft);text-decoration:none}
+    .more-dropdown a:hover{color:white;background:rgba(255,255,255,0.05)}
+    .article-hero{padding:calc(var(--nav-height) + 3.5rem) 5% 2.75rem;border-bottom:1px solid #1a1a1a;max-width:860px;margin:0 auto;text-align:left}
+    .article-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-0.03em;line-height:1.18;color:#fff;margin:0 0 1.1rem}
+    .article-byline{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem 0.65rem;font-size:0.88rem;color:var(--text-soft);line-height:1.4}
+    .article-byline span{display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap}
+    .byline-divider{color:rgba(160,160,160,0.45);user-select:none}
+    .back-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;color:var(--text-soft);text-decoration:none;margin-bottom:1.5rem;transition:color 0.2s}
+    .back-link:hover{color:var(--accent-green)}
+    .article-outer{max-width:1200px;margin:0 auto;padding:4rem 5% 7rem;display:grid;grid-template-columns:240px minmax(0,900px);gap:clamp(2.5rem,5vw,4rem);justify-content:center;align-items:start}
+    .article-prose{min-width:0}
+    .article-prose h2{font-size:clamp(1.4rem,3vw,1.75rem);font-weight:700;color:#fff;letter-spacing:-0.5px;margin:2.75rem 0 1rem;line-height:1.25}
+    .article-prose h2:first-child{margin-top:0}
+    .article-prose h3{font-size:1.1rem;font-weight:600;color:#e0e0e0;margin:2rem 0 0.75rem;line-height:1.35}
+    .article-prose p{font-size:clamp(1rem,2vw,1.05rem);line-height:1.8;color:#e0e0e0;margin-bottom:1.35rem}
+    .article-prose p:last-child{margin-bottom:0}
+    .article-prose strong{color:#fff;font-weight:600}
+    .article-prose a{color:var(--accent-green);text-decoration:underline;text-underline-offset:3px}
+    .article-prose a:hover{color:var(--accent-green-dark)}
+    .article-prose ul,.article-prose ol{margin:0.5rem 0 1.35rem 1.5rem;display:flex;flex-direction:column;gap:0.5rem}
+    .article-prose li{font-size:clamp(1rem,2vw,1.05rem);line-height:1.75;color:#e0e0e0}
+    .article-prose code{font-family:'Courier New',Courier,monospace;background:#1a1a1a;border:1px solid #262626;border-radius:8px;padding:0.15em 0.45em;font-size:0.9em;color:var(--accent-green)}
+    .article-prose blockquote{border-left:3px solid var(--accent-green);padding:0.75rem 1.25rem;margin:1.5rem 0;background:rgba(0,255,157,0.04);border-radius:0 8px 8px 0}
+    .article-prose blockquote p{color:var(--text-soft);font-style:italic;margin-bottom:0}
+    .article-prose hr{border:none;border-top:1px solid #1a1a1a;margin:2.5rem 0}
+    .platform-table{width:100%;border-collapse:collapse;margin:1.5rem 0}
+    .platform-table th{text-align:left;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#a0a0a0;padding:0.6rem 1rem;border-bottom:1px solid #262626}
+    .platform-table td{padding:0.85rem 1rem;font-size:0.95rem;color:#e0e0e0;border-bottom:1px solid #1a1a1a;vertical-align:middle}
+    .platform-table tr:last-child td{border-bottom:none}
+    .platform-table tr:hover td{background:rgba(255,255,255,0.02)}
+    .platform-tag{display:inline-block;font-size:0.75rem;font-weight:600;background:rgba(0,255,157,0.08);color:var(--accent-green);border:1px solid rgba(0,255,157,0.18);border-radius:999px;padding:0.18rem 0.55rem}
+    .callout{background:rgba(255,45,85,0.06);border:1px solid rgba(255,45,85,0.2);border-radius:16px;padding:1.1rem 1.3rem;margin:1.5rem 0}
+    .callout.green{background:rgba(0,255,157,0.06);border-color:rgba(0,255,157,0.2)}
+    .callout.warn{background:rgba(255, 184, 77,0.06);border-color:rgba(255, 184, 77,0.25)}
+    .callout p{font-size:0.95rem;color:var(--text-soft);margin:0;line-height:1.65}
+    .callout strong{color:#fff}
+    .checklist{width:100%;border-collapse:collapse;margin:1.5rem 0}
+    .checklist th{text-align:left;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#a0a0a0;padding:0.6rem 0.9rem;border-bottom:1px solid #262626;background:rgba(255,255,255,0.03)}
+    .checklist td{padding:0.75rem 0.9rem;font-size:0.93rem;color:#e0e0e0;border-bottom:1px solid #1a1a1a;vertical-align:top}
+    .checklist tr:last-child td{border-bottom:none}
+    .checklist td:first-child{color:white;font-weight:500;white-space:nowrap}
+    .ok{color:#00ff9d}
+    .bad{color:#ff6b6b}
+    .article-cta{margin-top:3.5rem;background:rgba(20,20,20,0.8);border:1px solid #262626;border-left:3px solid var(--accent-green);border-radius:16px;padding:2rem 2rem 2rem 1.75rem}
+    .article-cta h3{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:0.6rem}
+    .article-cta p{font-size:0.95rem;color:var(--text-soft);line-height:1.65;margin-bottom:1.25rem}
+    .btn-cta{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.95rem;font-weight:600;padding:0.75rem 1.5rem;background:var(--accent-red);color:white;border-radius:999px;text-decoration:none;transition:var(--transition)}
+    .btn-cta:hover{background:var(--accent-red-dark);transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,45,85,0.3)}
+    .support-footer-layout{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:60px 90px;align-items:flex-start}
+    .support-footer-brand{flex:1 1 300px;max-width:340px;min-width:0}
+    .support-footer-links{flex:2 1 500px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:45px 80px}
+    .footer-link{color:var(--text-soft);text-decoration:none;display:block;padding:5px 0;transition:color 0.3s;line-height:2.1}
+    .footer-link:hover{color:white}
+    .newsletter-message{padding:8px 12px;border-radius:8px;font-weight:500}
+    .newsletter-message.success{background:rgba(0,255,157,0.1);color:var(--accent-green);border:1px solid var(--accent-green)}
+    .newsletter-message.error{background:rgba(255,45,85,0.1);color:var(--accent-red);border:1px solid var(--accent-red)}
+    @media(max-width:900px){
+      .article-outer{grid-template-columns:1fr;gap:0}
+    }
+    @media(max-width:768px){
+      nav{padding:1rem 5%}
+      .article-hero{padding:calc(var(--nav-height) + 2rem) 5% 2rem;max-width:none}
+      .article-outer{padding:2.5rem 5% 4.5rem}
+      .support-footer-layout{gap:40px}
+      .support-footer-brand{flex-basis:100%;max-width:none}
+      .support-footer-links{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
+    }
+    @media(max-width:480px){
+      .logo{font-size:1.2rem}
+      .support-footer-links{grid-template-columns:minmax(0,1fr);gap:24px}
+      .article-hero h1{font-size:1.75rem}
+    }
+  </style>
+</head>
+<body>
+  <nav id="nav" role="navigation">
+    <a href="/" class="logo translate" data-key="hero_h1">Maxcren Music Services</a>
+    <div class="nav-links-wrapper">
+      <div class="nav-links" id="main-nav-links">
+        <a href="/" class="translate" data-key="nav_home">Home</a>
+        <a href="/mixing-mastering" class="translate" data-key="nav_submit">Mixing &amp; mastering</a>
+        <a href="/copyright" class="translate" data-key="nav_copyright">Copyright filing</a>
+        <a href="/about" class="translate" data-key="nav_why">About us</a>
+      </div>
+      <button class="more-btn" id="more-btn" aria-label="More menu" aria-expanded="false" aria-controls="more-dropdown" type="button">More &#9660;</button>
+      <div class="more-dropdown" id="more-dropdown"></div>
+    </div>
+    <div class="nav-right">
+      <select id="lang-select" class="lang-select" autocomplete="off">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+        <option value="it">Italiano</option>
+      </select>
+      <button id="account-btn" class="account-btn" aria-label="Account" title="Account">
+        <i class="fa-regular fa-circle-user"></i>
+      </button>
+      <div id="account-dropdown" class="account-dropdown">
+        <a href="/dashboard" id="manage-account-link" class="dropdown-item">Dashboard</a>
+        <a href="/admin" id="nav-admin-link" class="dropdown-item" style="display:none;">Admin panel</a>
+        <hr class="dropdown-divider">
+        <a href="#" id="logout-link" class="dropdown-item logout">Sign out</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="article-hero">
+      <a href="/articles" class="back-link"><i class="fas fa-arrow-left"></i> All articles</a>
+      <h1>True peak for streaming: should you use -1 dBTP or -2 dBTP?</h1>
+      <div class="article-byline">
+        <span class="article-category">Mastering</span>
+        <span class="byline-divider">&middot;</span>
+        <span><i class="fa-regular fa-calendar"></i> November 13, 2026</span>
+        <span class="byline-divider">&middot;</span>
+        <span><i class="fa-regular fa-clock"></i> 6 min read</span>
+        <span class="byline-divider">&middot;</span>
+        <span>By Caedmon Crosby, lead engineer</span>
+      </div>
+    </header>
+
+    <div class="article-outer">
+
+    <aside class="toc" aria-label="Table of contents">
+      <p class="toc-label">In this article</p>
+      <ol>
+          <li><a href="#what-is-true-peak-and-how-is-it-different-from-sample-peak">What is true peak, and how is it different from sample peak?</a></li>
+          <li><a href="#why-does-my-master-clip-after-upload">Why does my master clip after upload?</a></li>
+          <li><a href="#should-you-use-1-dbtp-or-2-dbtp">Should you use -1 dBTP or -2 dBTP?</a></li>
+          <li><a href="#does-true-peak-matter-for-lossless-streaming">Does true peak matter for lossless streaming?</a></li>
+          <li><a href="#how-do-you-set-and-check-true-peak">How do you set and check true peak?</a></li>
+          <li><a href="#does-a-lower-ceiling-make-my-song-quieter-on-spotify">Does a lower ceiling make my song quieter on Spotify?</a></li>
+          <li><a href="#where-does-this-fit-in-mastering">Where does this fit in mastering?</a></li>
+          <li><a href="#article-faq">Frequently asked questions</a></li>
+      </ol>
+      <div class="toc-cta">
+        <p>Ready to send your mix?</p>
+        <a href="/mixing-mastering#packages">Book Master Only — $49</a>
+      </div>
+    </aside>
+
+      <article class="article-prose">
+<p>Keep true peak below -1 dBTP, and below -2 dBTP if your master is louder than -14 integrated LUFS. That&#39;s <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists&#39; guidance</a>, because lossy encodes like Ogg/Vorbis and AAC can create peaks above the original. Measure it with a true-peak meter, as defined in ITU-R BS.1770, not a sample-peak meter.</p>
+<p>The loudness side of this, what -14 LUFS means and what each platform publishes, is in <a href="/articles/lufs-streaming-explained">LUFS for streaming: what each platform actually publishes</a>. This page covers the peak side: what true peak is, which ceiling to use, and how to check it.</p>
+<p><strong>Key takeaways</strong></p>
+<ul>
+<li>Spotify for Artists asks for true peak below -1 dBTP, or below -2 dBTP if the master is louder than -14 integrated LUFS.</li>
+<li>Sample peak and true peak are different readings. A file can show 0 dBFS on a sample-peak meter and still be over on true peak.</li>
+<li>Spotify says the same guidance applies to tracks delivered for lossless playback.</li>
+<li>Apple, YouTube and Amazon don&#39;t publish a dBTP number that I could find. Spotify&#39;s figures are the only official ones here.</li>
+</ul>
+<h2 id="what-is-true-peak-and-how-is-it-different-from-sample-peak" style="scroll-margin-top:calc(88px + 1.5rem)">What is true peak, and how is it different from sample peak?</h2>
+<p>A digital file stores the waveform as a series of samples. A sample-peak meter shows the highest of those stored values. When the file plays, the converter rebuilds a smooth waveform between the samples, and that waveform can rise above the highest sample. Those are inter-sample peaks.</p>
+<p>A true-peak meter estimates them. The method is set out in <a href="https://www.itu.int/rec/R-REC-BS.1770" target="_blank" rel="noopener">ITU-R BS.1770</a>, the same standard that defines LUFS. The unit is dBTP, decibels relative to full scale, true peak.</p>
+<div class="article-table-wrap">
+<table class="article-table">
+<thead>
+<tr>
+<th></th>
+<th>Sample peak</th>
+<th>True peak</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What it measures</td>
+<td>The highest stored sample value</td>
+<td>The estimated peak of the rebuilt waveform, including between samples</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>dBFS</td>
+<td>dBTP</td>
+</tr>
+<tr>
+<td>Meter</td>
+<td>Most DAW channel and master meters</td>
+<td>A meter or limiter with a true-peak mode (BS.1770)</td>
+</tr>
+<tr>
+<td>Used for</td>
+<td>Checking a mix doesn&#39;t clip on export</td>
+<td>Setting and checking the ceiling of a final master</td>
+</tr>
+</tbody></table>
+</div>
+<p>In a mix with a few dB of headroom, the difference doesn&#39;t matter much. That&#39;s why <a href="/articles/how-much-headroom-for-mastering">how much headroom to leave in your mix</a> is about sample peak. On a loud final master, where the limiter holds peaks right under the ceiling, it matters.</p>
+<h2 id="why-does-my-master-clip-after-upload" style="scroll-margin-top:calc(88px + 1.5rem)">Why does my master clip after upload?</h2>
+<p>Streaming services don&#39;t play your WAV. Spotify lists Ogg/Vorbis and AAC as its lossy formats. Encoding to either one changes the waveform, and the peaks of the encoded file can come out higher than the peaks of your master.</p>
+<p>Spotify for Artists says louder tracks are more susceptible to this extra distortion. A dense master that sits right against its ceiling has the least room for those new peaks. That&#39;s the reason for the tighter -2 dBTP number on loud masters.</p>
+<h2 id="should-you-use-1-dbtp-or-2-dbtp" style="scroll-margin-top:calc(88px + 1.5rem)">Should you use -1 dBTP or -2 dBTP?</h2>
+<p>Use the integrated loudness of your master to decide. This table is Spotify for Artists&#39; guidance, checked on November 13, 2026.</p>
+<div class="article-table-wrap">
+<table class="article-table">
+<thead>
+<tr>
+<th>Integrated loudness of your master</th>
+<th>Keep true peak below</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>-14 LUFS or quieter</td>
+<td>-1 dBTP</td>
+<td><a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists</a></td>
+</tr>
+<tr>
+<td>Louder than -14 LUFS</td>
+<td>-2 dBTP</td>
+<td><a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Spotify for Artists</a></td>
+</tr>
+</tbody></table>
+</div>
+<p>What about the other platforms? I couldn&#39;t find a published dBTP number from Apple Music, YouTube or Amazon Music. Apple&#39;s <a href="https://www.apple.com/apple-music/apple-digital-masters/docs/apple-digital-masters.pdf" target="_blank" rel="noopener">Apple Digital Masters guide</a> asks you to avoid clipping and recommends leaving at least 1 dB of headroom. Since Spotify is the one platform that states a true-peak number, its rule is a sensible baseline for a single master you send everywhere.</p>
+<h2 id="does-true-peak-matter-for-lossless-streaming" style="scroll-margin-top:calc(88px + 1.5rem)">Does true peak matter for lossless streaming?</h2>
+<p>Yes, by Spotify&#39;s account. Spotify for Artists says its mastering guidelines also apply to tracks delivered for lossless playback. It processes every delivered file for both compressed and lossless streaming, and you send one stereo master per track.</p>
+<p>So you don&#39;t need a separate lossless master with a higher ceiling. One file, below -1 dBTP (or -2 dBTP if loud), covers both.</p>
+<h2 id="how-do-you-set-and-check-true-peak" style="scroll-margin-top:calc(88px + 1.5rem)">How do you set and check true peak?</h2>
+<p>These steps work in any DAW and with any limiter that has a true-peak or oversampling mode.</p>
+<ol>
+<li><strong>Turn on true-peak mode on your final limiter.</strong> Some limiters call it true peak, others oversampling. Without it, the limiter only watches sample peaks.</li>
+<li><strong>Set the ceiling from the table.</strong> -1 dBTP if the master is -14 integrated LUFS or quieter, -2 dBTP if it&#39;s louder. Measure integrated loudness over the whole song, not a loud section.</li>
+<li><strong>Export the master.</strong> Use the format and bit depth you&#39;ll deliver. The <a href="/articles/how-to-prepare-stems-for-mastering#export-settings">export settings for mastering</a> guide covers the mix side of this.</li>
+<li><strong>Measure the exported file.</strong> Load the WAV back in and read the maximum true peak across the whole file. The session meter isn&#39;t enough, because dither and bit-depth conversion happen on export.</li>
+<li><strong>Optional: check an encoded copy.</strong> On a Mac, Apple&#39;s <code>afconvert</code> tool encodes to AAC the way Apple does at ingest, and <code>afclip</code> flags any clipped samples in the encoded file. Apple says this matters because levels that show no overs in the PCM file can still clip when encoded.</li>
+</ol>
+<p>If you&#39;d rather not chase inter-sample peaks yourself, <a href="/free-mastering-sample">get a free mastering sample</a> and hear 30 seconds of your song mastered.</p>
+<h2 id="does-a-lower-ceiling-make-my-song-quieter-on-spotify" style="scroll-margin-top:calc(88px + 1.5rem)">Does a lower ceiling make my song quieter on Spotify?</h2>
+<p>Usually not. Spotify normalizes playback to -14 LUFS, per Spotify for Artists. A loud master gets turned down to that level, and dropping its ceiling from -1 to -2 dBTP doesn&#39;t change where it lands.</p>
+<p>Quiet, dynamic tracks are the exception. Spotify turns them up only as far as their true peak allows, leaving 1 dB of headroom for lossy encodings. Spotify&#39;s own example is a track at -20 LUFS with a true peak of -5 dBFS. It gets raised only to -16 LUFS, not to -14.</p>
+<p>For a quiet master, extra true-peak headroom costs nothing, and peaks close to the ceiling limit how far Spotify can raise it. The <a href="/articles/lufs-streaming-explained">LUFS guide</a> explains integrated loudness and normalization in more detail.</p>
+<h2 id="where-does-this-fit-in-mastering" style="scroll-margin-top:calc(88px + 1.5rem)">Where does this fit in mastering?</h2>
+<p>Setting the ceiling is the last step of mastering. It doesn&#39;t fix a mix. If the master distorts at -1 dBTP, the problem is usually earlier, in how hard the limiter is working or in the mix itself. <a href="/articles/mixing-vs-mastering">Mixing vs mastering</a> covers which problems belong to which stage.</p>
+<p>When I master a song on <a href="/mixing-mastering">Master Only ($49/song)</a>, I work it myself, not through a preset chain, and you get notes against your references and 1 revision round. First delivery usually takes 2–4 business days, which is an estimate, not a guarantee.</p>
+
+        <section class="article-faq" aria-labelledby="article-faq">
+          <h2 id="article-faq" style="scroll-margin-top:calc(88px + 1.5rem)">Frequently asked questions</h2>
+        <div class="faq-item">
+          <h3>Is 0 dBFS okay for a streaming master?</h3>
+          <p>Not by Spotify's guidance. Spotify for Artists asks for true peak below -1 dBTP, or below -2 dBTP if the master is louder than -14 integrated LUFS. A file that peaks at 0 dBFS on a sample-peak meter can already be over 0 on true peak, and lossy encoding can push it higher.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What does dBTP mean?</h3>
+          <p>Decibels relative to full scale, true peak. It's a peak level measured with the true-peak method in ITU-R BS.1770, which estimates the peaks between samples, not only the stored sample values.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What true peak does Apple Music want?</h3>
+          <p>Apple doesn't publish a dBTP number that I could find. Its Apple Digital Masters guide asks you to avoid clipping, suggests leaving at least 1 dB of headroom, and provides afconvert and afclip so you can encode to AAC and check the encoded file for clipping.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is -0.1 dBTP safe if I use a true-peak limiter?</h3>
+          <p>It's safe for the file you export, but not for the encode. A true-peak limiter controls peaks in your WAV. Lossy codecs change the waveform afterwards, which is why Spotify asks for -1 dBTP, or -2 dBTP for loud masters.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does true peak affect loudness normalization?</h3>
+          <p>Mostly no. Spotify turns loud tracks down, which true peak doesn't change. It can matter for quiet tracks: Spotify only turns them up as far as their true peak allows, leaving 1 dB of headroom.</p>
+        </div>
+        </section>
+        <div class="article-cta">
+          <h3>Hear 30 seconds of your song mastered, free</h3>
+          <p>I master 30 seconds of your song. One per new artist. No card, no account. Master Only is $49/song with 1 revision round.</p>
+          <a href="/free-mastering-sample" class="btn-cta">Get my free 30-second sample <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <section class="email-signup" aria-labelledby="email-signup-title">
+          <h2 id="email-signup-title" class="email-signup-title" data-key="articles.signup_h">Get new articles by email</h2>
+          <p class="email-signup-text" data-key="articles.signup_p">One email each time a new article is published. You'll confirm by email first, and you can unsubscribe anytime.</p>
+          <form class="email-signup-form" data-email-signup="articles" novalidate>
+            <label for="email-signup-first-name" class="sr-only">First name</label>
+            <input id="email-signup-first-name" type="text" name="first_name" autocomplete="given-name" maxlength="50" required placeholder="First name">
+            <label for="email-signup-input" class="sr-only" data-key="articles.signup_label">Email address</label>
+            <input id="email-signup-input" type="email" name="email" autocomplete="email" required placeholder="Email address" data-key="articles.signup_placeholder">
+            <button type="submit" data-key="footer.subscribe">Subscribe</button>
+          </form>
+          <p class="email-signup-message" role="status" aria-live="polite" hidden></p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="support-footer" style="padding:60px 5% 40px;background:#0f0f0f;border-top:1px solid #262626;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
+    <div class="support-footer-layout">
+      <div class="support-footer-brand">
+        <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem);font-weight:700;color:#fff;margin-bottom:1.1rem;letter-spacing:-0.3px;">Maxcren Music Services</h3>
+        <p class="translate" data-key="footer_tagline" style="line-height:1.55;max-width:310px;color:var(--text-soft);font-size:clamp(0.9rem,2vw,0.95rem);">Mastering, mixing, and copyright filing. Fixed prices. A person on the session.</p>
+        <div style="margin-top:2.5rem;">
+          <h4 data-key="footer.stay_updated" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1rem;font-weight:600;letter-spacing:0.5px;">Stay updated</h4>
+          <p class="translate" data-key="footer_newsletter_helper" style="color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.9rem);margin-bottom:1.2rem;line-height:1.4;">Get new articles and Maxcren service updates by email. Unsubscribe anytime.</p>
+          <form id="footer-newsletter-form" novalidate style="display:flex;gap:8px;max-width:320px;flex-wrap:wrap;justify-content:center;margin:0 auto;">
+            <input type="text" id="footer-newsletter-first-name" placeholder="First name" aria-label="First name" name="first_name" autocomplete="given-name" maxlength="50" required style="flex:1 1 100%;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
+            <input type="email" id="footer-newsletter-email" placeholder="Enter your email" required style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:8px;background:#161616;color:#e0e0e0;font-size:clamp(0.85rem,2vw,0.9rem);outline:none;">
+            <button type="submit" id="footer-newsletter-submit" data-key="footer.subscribe" style="padding:10px clamp(12px,2vw,16px);background:var(--accent-red);color:white;border:none;border-radius:999px;font-size:clamp(0.8rem,1vw,0.9rem);font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap;">Subscribe</button>
+          </form>
+          <div id="footer-newsletter-message" class="newsletter-message" style="display:none;margin-top:10px;font-size:0.85rem;"></div>
+        </div>
+      </div>
+      <div class="support-footer-links">
+        <div>
+          <h4 class="translate" data-key="footer_help" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Help &amp; support</h4>
+          <ul style="list-style:none;padding:0;margin:0;">
+            <li><a href="mailto:support@maxcren.com?subject=Support%20Inquiry" target="_blank" class="footer-link translate" data-key="footer_support_button">Support</a></li>
+            <li><a href="#" id="footer-feedback" class="footer-link translate" data-key="feedback_btn">Feedback</a></li>
+            <li><a href="/faq" class="footer-link translate" data-key="faq_btn">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_legal" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Legal</h4>
+          <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+            <li><a href="/privacy-policy" class="footer-link translate" data-key="footer_privacy">Privacy policy</a></li>
+            <li><a href="/terms-of-service" class="footer-link" data-key="footer_tos">Terms of service</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_company" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Company</h4>
+          <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+            <li><a href="/about" class="footer-link translate" data-key="footer_about">About Maxcren</a></li>
+            <li><a href="/articles" class="footer-link">Articles</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:clamp(0.95rem,2vw,1.05rem);margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Services</h4>
+          <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
+            <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Mixing &amp; mastering</a></li>
+            <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright filing</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#262626;"></div>
+      <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
+        <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/page-interactions.js"></script>
+  <script src="/js/public-language.js"></script>
+  <script src="/js/public-nav.js?v=20261010b"></script>
+  <script src="/env.js"></script>
+  <script src="/js/supabase-env.js"></script>
+  <script src="/js/vendor/supabase-js.umd.min.js"></script>
+  <script src="/js/feedback-core.js"></script>
+  <script src="/js/translations.js?v=20261010g"></script>
+  <script src="/js/mobile-optimizations.js?v=20261010e"></script>
+  <script type="module" src="/js/nav-auth.js"></script>
+  <script type="module" src="/js/footer-newsletter.js?v=20261026a"></script>
+  <script src="/js/footer-feedback.js?v=20261030a"></script>
+  <form name="footer-feedback" method="POST" hidden aria-hidden="true">
+    <input type="hidden" name="form-name" value="footer-feedback">
+    <input type="text" name="bot-field">
+    <input type="text" name="page">
+    <textarea name="message"></textarea>
+  </form>
+  <script src="/js/checkbox-escape.js"></script>
+  <script src="/js/article-format.js?v=20261026a"></script>
+  <script src="/js/article-toc.js?v=20261010a"></script>
+</body>
+</html>

@@ -32,7 +32,7 @@ Headroom is the gap between the loudest peak in your mix and 0 dBFS, the ceiling
 
 A fixed-point file (16- or 24-bit) has a hard ceiling at 0 dBFS (decibels relative to full scale). Nothing in a 24-bit WAV can go above it. When a mix tries to, the tops of the waveform get cut flat. That's clipping. Headroom is how far below the ceiling your loudest moment sits, so a mix that peaks at -5 dBFS has 5 dB of headroom.
 
-Most DAW meters show sample peak, the highest value among the stored samples. The waveform a converter actually plays back can rise a little above those values, in between samples. True-peak meters estimate that, using the method in [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770). You don't need to chase true peak in a mix with a few dB of headroom. It matters on the final master, which the [true peak section of the LUFS guide](/articles/lufs-streaming-explained#true-peak) covers.
+Most DAW meters show sample peak, the highest value among the stored samples. The waveform a converter actually plays back can rise a little above those values, in between samples. True-peak meters estimate that, using the method in [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770). You don't need to chase true peak in a mix with a few dB of headroom. It matters on the final master. [True peak for streaming: -1 dBTP or -2 dBTP](/articles/true-peak-for-streaming) covers which ceiling to use and how to check it.
 
 ## How much headroom should a mix have?
 
