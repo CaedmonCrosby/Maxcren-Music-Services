@@ -333,7 +333,7 @@ function welcomeEmail(unsubUrl, firstName) {
   const greeting = name ? `Hey ${name},` : "Hey there,";
   const html = `<!DOCTYPE html>
 <html lang="en">
-<body style="margin:0;padding:0;background:#ffffff;font-family:${font};color:#1a1a1a;">
+<body style="margin:0;padding:0;font-family:${font};">
   <div style="max-width:520px;margin:0 auto;padding:32px 24px;">
     <p style="${p}">${escapeHtml(greeting)}</p>
     <p style="${p}">Thanks for joining the Maxcren list. I'm Caedmon, and I master every song that comes through here myself.</p>
@@ -343,7 +343,7 @@ function welcomeEmail(unsubUrl, firstName) {
     </p>
     <p style="margin:0 0 24px;line-height:1.6;">If you like how it sounds, it's $49 to master the full song, or $99 for mix and master. Both are fixed prices.</p>
     <p style="margin:0 0 24px;line-height:1.6;">&mdash; Caedmon<br>Lead engineer, Maxcren</p>
-    <p style="margin:0;padding-top:16px;border-top:1px solid #e5e5e5;line-height:1.6;font-size:13px;color:#666666;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:#666666;">Unsubscribe</a><br>Maxcren Music Services, <span style="color:#666666;text-decoration:none;">${escapeHtml(MAILING_ADDRESS).replace(/ /g, " &#8203;")}</span></p>
+    <p style="margin:0;padding-top:16px;border-top:1px solid rgba(128,128,128,0.3);line-height:1.6;font-size:13px;color:#888888;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:inherit;">Unsubscribe</a><br>Maxcren Music Services, <span style="color:inherit;text-decoration:none;">${escapeHtml(MAILING_ADDRESS).replace(/ /g, " &#8203;")}</span></p>
   </div>
 </body>
 </html>`;
