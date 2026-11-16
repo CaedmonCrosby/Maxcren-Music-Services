@@ -333,9 +333,8 @@ function welcomeEmail(unsubUrl, firstName) {
   const greeting = name ? `Hey ${name},` : "Hey there,";
   const html = `<!DOCTYPE html>
 <html lang="en">
-<body style="margin:0;padding:0;background:#0f0f0f;font-family:${font};color:#e0e0e0;">
-  <div style="max-width:520px;margin:0 auto;background:#0f0f0f;padding:32px 24px;">
-    <img src="${SITE_URL}/images/email-mark.png" width="48" height="48" alt="Maxcren" style="display:block;border:0;margin:0 0 24px;">
+<body style="margin:0;padding:0;background:#ffffff;font-family:${font};color:#1a1a1a;">
+  <div style="max-width:520px;margin:0 auto;padding:32px 24px;">
     <p style="${p}">${escapeHtml(greeting)}</p>
     <p style="${p}">Thanks for joining the Maxcren list. I'm Caedmon, and I master every song that comes through here myself.</p>
     <p style="margin:0 0 24px;line-height:1.6;">If you've got a track you're finishing, send me 30 seconds of it. I'll master it for free so you can hear the difference before you pay a thing. You don't need a card or an account, and it's back in your inbox within 1&ndash;2 business days. It's one free sample per new artist.</p>
@@ -344,7 +343,7 @@ function welcomeEmail(unsubUrl, firstName) {
     </p>
     <p style="margin:0 0 24px;line-height:1.6;">If you like how it sounds, it's $49 to master the full song, or $99 for mix and master. Both are fixed prices.</p>
     <p style="margin:0 0 24px;line-height:1.6;">&mdash; Caedmon<br>Lead engineer, Maxcren</p>
-    <p style="margin:0;padding-top:16px;border-top:1px solid #262626;line-height:1.6;font-size:13px;color:#a0a0a0;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:#00ff9d;">Unsubscribe</a><br>Maxcren Music Services, <span style="color:#a0a0a0;text-decoration:none;">${escapeHtml(MAILING_ADDRESS).replace(/ /g, " &#8203;")}</span></p>
+    <p style="margin:0;padding-top:16px;border-top:1px solid #e5e5e5;line-height:1.6;font-size:13px;color:#666666;">You're getting this because you subscribed to the Maxcren newsletter. <a href="${escapeHtml(unsubUrl)}" style="color:#666666;">Unsubscribe</a><br>Maxcren Music Services, <span style="color:#666666;text-decoration:none;">${escapeHtml(MAILING_ADDRESS).replace(/ /g, " &#8203;")}</span></p>
   </div>
 </body>
 </html>`;
