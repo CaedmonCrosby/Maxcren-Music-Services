@@ -8,6 +8,7 @@ const signupForm = document.getElementById("signup-form");
 const forgotLink = document.getElementById("forgot-link");
 const loginError = document.getElementById("login-error");
 const loginSuccess = document.getElementById("login-success");
+const loginStatus = document.getElementById("login-status");
 const resendVerificationSection = document.getElementById("resend-verification-section");
 const resendVerificationBtn = document.getElementById("resend-verification-btn");
 const resendVerificationMessage = document.getElementById("resend-verification-message");
@@ -135,16 +136,41 @@ function setMessage(element, message, extra = {}) {
   element.style.display = message ? "block" : "none";
 }
 
-function setFormBusy(btn, busy) {
+function authText(key, fallback) {
+  if (window.i18n && typeof window.i18n.t === "function") {
+    return window.i18n.t(key, fallback);
+  }
+  return fallback;
+}
+
+function setLoginStatus(message) {
+  if (!loginStatus) return;
+  loginStatus.textContent = message || "";
+  loginStatus.hidden = !message;
+}
+
+function setFormBusy(btn, busy, message) {
   if (!btn) return;
   if (busy) {
-    btn.dataset.label = btn.textContent;
-    btn.textContent = "Please wait\u2026";
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    if (btn.hasAttribute("data-key") && !btn.dataset.keySuspended) {
+      btn.dataset.keySuspended = btn.getAttribute("data-key");
+      btn.removeAttribute("data-key");
+    }
+    btn.textContent = message || "Please wait\u2026";
     btn.disabled = true;
-  } else {
-    btn.textContent = btn.dataset.label || btn.textContent;
-    btn.disabled = false;
+    btn.setAttribute("aria-busy", "true");
+    return;
   }
+
+  btn.textContent = btn.dataset.label || btn.textContent;
+  delete btn.dataset.label;
+  if (btn.dataset.keySuspended) {
+    btn.setAttribute("data-key", btn.dataset.keySuspended);
+    delete btn.dataset.keySuspended;
+  }
+  btn.disabled = false;
+  btn.removeAttribute("aria-busy");
 }
 
 function getAuthEmailErrorMessage(error) {
@@ -664,7 +690,8 @@ async function handleLogin(event) {
   try {
     authSubmissionInProgress = true;
     abandonAutoContinuation = false;
-    setFormBusy(loginSubmitBtn, true);
+    setFormBusy(loginSubmitBtn, true, authText("auth.login_checking_btn", "Checking sign-in\u2026"));
+    setLoginStatus(authText("auth.login_checking", "Checking your email and password."));
     clearRecentRedirectTarget();
     try { sessionStorage.removeItem(REDIRECT_RETRY_KEY); } catch { /* ignore */ }
 
@@ -685,7 +712,8 @@ async function handleLogin(event) {
     // Navigate directly — cookie is already written by signInWithEmail.
     // Avoid going through redirectToNextPath so there is no extra
     // refreshSession call that can race with the SIGNED_IN event.
-    setMessage(loginSuccess, "Login successful. Redirecting...");
+    setLoginStatus(authText("auth.login_opening", "Sign-in worked. Opening your account\u2026"));
+    setFormBusy(loginSubmitBtn, true, authText("auth.login_opening_btn", "Opening your account\u2026"));
     redirectInProgress = true;
 
     // Fire login-alert with keepalive so it survives the navigation
@@ -715,7 +743,10 @@ async function handleLogin(event) {
     }
   } finally {
     authSubmissionInProgress = false;
-    setFormBusy(loginSubmitBtn, false);
+    if (!redirectInProgress) {
+      setFormBusy(loginSubmitBtn, false);
+      setLoginStatus("");
+    }
   }
 }
 

@@ -629,8 +629,11 @@ export async function ensureSessionWithModal(options = {}) {
       }
 
       submitBtn.disabled = true;
+      submitBtn.setAttribute("aria-busy", "true");
       const original = submitBtn.textContent;
+      let leaving = false;
       submitBtn.textContent = mode === "signup" ? "Creating account…" : "Signing in…";
+      if (mode !== "signup") setSuccess("Checking your email and password.");
 
       try {
         if (mode === "signup") {
@@ -647,6 +650,7 @@ export async function ensureSessionWithModal(options = {}) {
             } catch {
               /* ignore */
             }
+            leaving = true;
             finish(result.session);
             return;
           }
@@ -662,9 +666,12 @@ export async function ensureSessionWithModal(options = {}) {
         const data = await signInWithEmail({ email, password });
         if (data?.session?.user?.id) {
           if (await sessionNeedsSecondFactor()) {
+            setSuccess("");
             await startMfaStep(data.session);
             return;
           }
+          setSuccess("Sign-in worked. Opening your account…");
+          leaving = true;
           finish(data.session);
           return;
         }
@@ -679,8 +686,10 @@ export async function ensureSessionWithModal(options = {}) {
           setError(msg);
         }
       } finally {
+        if (leaving || mfaPending) return;
+        submitBtn.removeAttribute("aria-busy");
         submitBtn.disabled = false;
-        if (!mfaPending) submitBtn.textContent = original;
+        submitBtn.textContent = original;
       }
     };
 

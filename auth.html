@@ -202,6 +202,23 @@
       outline-offset: 2px;
     }
 
+    .btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
+      transform: none;
+    }
+
+    .auth-inline-status {
+      margin: 0.75rem 0 0;
+      color: #fff;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .auth-inline-status[hidden] {
+      display: none;
+    }
+
     .btn.ghost {
       margin-top: 0.75rem;
       color: #fff;
@@ -439,6 +456,7 @@
           </div>
             <a href="#" id="forgot-link" class="forgot-password" style="display:block; text-align:right; margin:8px 0;" data-key="auth.forgot_password">Forgot password?</a>
           <button class="btn" type="submit" data-key="auth.btn_login">Login</button>
+          <p id="login-status" class="auth-inline-status" role="status" aria-live="polite" hidden></p>
           <p id="login-error" class="message error" role="alert"></p>
           <p id="login-success" class="message success"></p>
           <div id="resend-verification-section" style="display:none; margin-top:0.75rem; padding:0.9rem 1rem; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); text-align:center;">
