@@ -65,7 +65,7 @@ Often, yes. Check these before you touch the master.
 
 Spotify says these settings apply across all playback formats, including lossless. If you listen on Quiet and a friend listens on Normal, you're hearing your song at different levels.
 
-**The web player.** Spotify for Artists states: "The web player and 3rd-party devices (like TVs or speakers) don't use loudness normalization." I checked this on November 20, 2026. A loud master will sound louder in the web player or on a TV than it does in the app, and a quieter, more open master will sound quieter there. That isn't how most app listeners hear it, so compare in the Spotify app on Normal.
+**The web player.** Spotify for Artists states: "The web player and 3rd-party devices (like TVs or speakers) don't use loudness normalization." A loud master will sound louder in the web player or on a TV than it does in the app, and a quieter, more open master will sound quieter there. That isn't how most app listeners hear it, so compare in the Spotify app on Normal.
 
 ## Why does my song change in a playlist or on shuffle?
 
