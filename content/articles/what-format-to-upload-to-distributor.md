@@ -113,7 +113,7 @@ When I master a song at [Maxcren Music Services](/mixing-mastering), you get two
 - **Hi-res digital master:** 24-bit WAV at the native project sample rate (44.1 kHz or 48 kHz).
 - **Standard digital master:** 16-bit at 44.1 kHz or 48 kHz.
 
-Check which file matches your distributor's list before you upload. If neither matches, ask me before you convert one yourself.
+Check which file matches your distributor's list before you upload.
 
 If you still need a release-ready master before you upload, [get a free mastering sample](/free-mastering-sample): 30 seconds of your song, mastered.
 
