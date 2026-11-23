@@ -2,7 +2,7 @@
 title: "How much headroom should you leave for mastering?"
 seo_title: "How much headroom to leave for mastering"
 date: 2026-10-07
-updated: 2026-10-07
+updated: 2026-11-22
 author: "Caedmon Crosby"
 tag: Mastering
 read_time: 6 min read
@@ -42,7 +42,7 @@ The exact figure matters very little. The same mix peaking a couple of dB higher
 
 If your session runs in 32-bit float, watch the export. Inside a float session the master meter can go past 0 without anything clipping. The clip happens when you bounce to a 16- or 24-bit file, because neither can store anything above 0 dBFS. Treat 0 as a hard wall on the meter even when your DAW doesn't.
 
-Export a 24-bit WAV if you can. If the only version you have is a 16-bit WAV, I'll take that too.
+Send a 24-bit or 32-bit float WAV. If the only version you have is a 16-bit WAV, I'll take that too.
 
 ## Why does mastering need headroom?
 
@@ -75,7 +75,7 @@ Not yet. LUFS measures average loudness over time. Peak level measures the singl
 | Peak level | Below 0 dBFS, no clipping | Room for EQ, compression and limiting |
 | Master-bus processing | Bypassed | Limiting can't be undone |
 | Format | WAV or AIFF | Uncompressed. MP3 throws audio away |
-| Bit depth | 24-bit preferred, 16-bit accepted | 24-bit keeps more low-level detail. Dither comes later |
+| Bit depth | 24-bit or 32-bit float; 16-bit only if that's all you have | 24-bit and 32-bit float keep more low-level detail. Dither comes later |
 | Sample rate | Your session's rate | Any conversion happens in mastering |
 | Dither | Off | Applied once, on the final master |
 | Normalize | Off | It can push the peak back to 0 dBFS |

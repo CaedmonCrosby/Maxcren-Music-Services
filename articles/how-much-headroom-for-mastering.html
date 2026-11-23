@@ -34,7 +34,7 @@
     "description": "There is no exact peak number to hit before mastering. Your mix needs no clipping and no limiter on the master bus. Why it matters and how to check it.",
     "url": "https://maxcren.com/articles/how-much-headroom-for-mastering",
     "datePublished": "2026-10-07",
-    "dateModified": "2026-10-07",
+    "dateModified": "2026-11-22",
     "inLanguage": "en-US",
     "author": {
       "@type": "Person",
@@ -294,7 +294,7 @@
 <p>Enough that nothing clips. There&#39;s no official standard for mix headroom, and engineers ask for different amounts. If the loudest peak in the whole song stays below 0 dBFS and nothing on the master bus is there to make it louder, the mix has the room mastering needs.</p>
 <p>The exact figure matters very little. The same mix peaking a couple of dB higher or lower is still the same mix, and mastering sets the final level either way. A mix that clipped on export is a different file. The flattened peaks are part of it now.</p>
 <p>If your session runs in 32-bit float, watch the export. Inside a float session the master meter can go past 0 without anything clipping. The clip happens when you bounce to a 16- or 24-bit file, because neither can store anything above 0 dBFS. Treat 0 as a hard wall on the meter even when your DAW doesn&#39;t.</p>
-<p>Export a 24-bit WAV if you can. If the only version you have is a 16-bit WAV, I&#39;ll take that too.</p>
+<p>Send a 24-bit or 32-bit float WAV. If the only version you have is a 16-bit WAV, I&#39;ll take that too.</p>
 <h2 id="why-does-mastering-need-headroom" style="scroll-margin-top:calc(88px + 1.5rem)">Why does mastering need headroom?</h2>
 <p>Mastering is EQ, compression and limiting on one stereo file. A low-end boost raises peaks. Some compression settings do too. The limiter at the end raises the level to release loudness and catches those peaks. If your file arrives peaking at 0 dBFS, it usually gets turned down first. That&#39;s fine if the file is clean. If it already clipped, turning it down only gives you a quieter clipped file.</p>
 <p>A mix bounced through a limiter has a different problem. The transients the limiter flattened are gone, and no plugin puts them back. Everything in the master then sits on top of that.</p>
@@ -338,8 +338,8 @@
 </tr>
 <tr>
 <td>Bit depth</td>
-<td>24-bit preferred, 16-bit accepted</td>
-<td>24-bit keeps more low-level detail. Dither comes later</td>
+<td>24-bit or 32-bit float; 16-bit only if that&#39;s all you have</td>
+<td>24-bit and 32-bit float keep more low-level detail. Dither comes later</td>
 </tr>
 <tr>
 <td>Sample rate</td>

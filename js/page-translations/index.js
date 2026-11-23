@@ -138,7 +138,7 @@
   "index.mixing_li2": "Stems in, finished master out",
   "index.mixing_li3": "Fixed-price single-song plans plus scope review for larger releases",
   "index.prep_box_h4": "What to prepare before booking",
-  "index.prep_li1": "Highest-quality exports you have, ideally 24-bit WAV files",
+  "index.prep_li1": "Highest-quality exports you have, ideally 24-bit or 32-bit float WAV files",
   "index.prep_li2": "Reference songs and notes on tone, punch, and vocal feel",
   "index.prep_li3": "Clear direction on whether the mix is finished or still needs work",
   "index.prep_li4": "Ownership rights for every file and element you submit",
