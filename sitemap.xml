@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://maxcren.com/</loc>
     <lastmod>2026-10-03</lastmod>
@@ -32,9 +33,17 @@
   </url>
   <url>
     <loc>https://maxcren.com/free-mastering-sample</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <video:video>
+      <video:thumbnail_loc>https://maxcren.com/video/free-mastering-sample-poster.webp</video:thumbnail_loc>
+      <video:title>How the free sample works</video:title>
+      <video:description>Upload a track and a person masters 30 seconds of it. No card, no account. Usually in your inbox in 1–2 business days.</video:description>
+      <video:content_loc>https://maxcren.com/video/free-mastering-sample.mp4</video:content_loc>
+      <video:publication_date>2026-11-13T19:58:24-05:00</video:publication_date>
+      <video:duration>29</video:duration>
+    </video:video>
   </url>
   <url>
     <loc>https://maxcren.com/articles</loc>
