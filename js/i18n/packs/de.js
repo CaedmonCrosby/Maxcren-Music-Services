@@ -554,7 +554,7 @@
   "index.pill_mastering": "Beherrschen",
   "index.pill_mixing": "Mischen",
   "index.prep_box_h4": "Was Sie vor der Buchung vorbereiten sollten",
-  "index.prep_li1": "Exporte in höchster Qualität, idealerweise 24-Bit-WAV-Dateien",
+  "index.prep_li1": "Exporte in höchster Qualität, idealerweise WAV-Dateien in 24 Bit oder 32 Bit Float",
   "index.prep_li2": "Referenzlieder und Hinweise zu Ton, Schlagkraft und Stimmgefühl",
   "index.prep_li3": "Klare Anweisung, ob die Mischung fertig ist oder noch bearbeitet werden muss",
   "index.prep_li4": "Eigentumsrechte für jede von Ihnen übermittelte Datei und jedes Element",

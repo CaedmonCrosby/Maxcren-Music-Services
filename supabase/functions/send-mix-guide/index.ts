@@ -89,7 +89,7 @@ Deno.serve(async (request) => {
           <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px;margin-bottom:20px;">
             <h2 style="margin:0 0 14px;font-size:1rem;color:#58d0ff;">1. Export Format</h2>
             <ul style="margin:0;padding-left:20px;color:#dbe4ef;line-height:1.75;">
-              <li>Export a WAV. 16-bit is fine. 24-bit or 32-bit float is better if you still have the session. No MP3.</li>
+              <li>Export a WAV. 16-bit is fine. 24-bit is better if you still have the session. No MP3.</li>
               <li>Keep your native session sample rate (44.1 kHz, 48 kHz, or higher)</li>
               <li>Leave at least <strong>1–3 dB of headroom</strong> — don't clip or master-limit before sending</li>
               <li>Name files clearly: <em>ArtistName_SongTitle_Stem_v1.wav</em></li>
