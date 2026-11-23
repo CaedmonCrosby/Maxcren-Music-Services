@@ -554,7 +554,7 @@
   "index.pill_mastering": "Maîtriser",
   "index.pill_mixing": "Mélange",
   "index.prep_box_h4": "Que préparer avant de réserver",
-  "index.prep_li1": "Exportations de la plus haute qualité dont vous disposez, idéalement des fichiers WAV 24 bits",
+  "index.prep_li1": "Exportations de la plus haute qualité dont vous disposez, idéalement des fichiers WAV 24 bits ou 32 bits flottants",
   "index.prep_li2": "Chansons de référence et notes sur le ton, le punch et la sensation vocale",
   "index.prep_li3": "Des indications claires indiquant si le mixage est terminé ou s'il reste encore du travail à faire",
   "index.prep_li4": "Droits de propriété pour chaque fichier et élément que vous soumettez",

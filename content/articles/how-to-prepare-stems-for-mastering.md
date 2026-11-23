@@ -2,7 +2,7 @@
 title: "How to prepare your mix and stems for mastering"
 seo_title: "How to prepare your mix and stems for mastering | Maxcren"
 date: 2026-06-15
-updated: 2026-10-21
+updated: 2026-11-22
 author: "Caedmon Crosby"
 tag: Mastering
 read_time: 7 min read
@@ -20,7 +20,7 @@ faq:
   - q: "Can I send an MP3 for mastering?"
     a: "For a paid master, send WAV or AIFF. MP3 throws away audio data that mastering can't put back. The free mastering sample takes WAV or MP3 up to 150 MB."
   - q: "What file format do you accept?"
-    a: "WAV or AIFF for a paid master. I prefer 24-bit and accept 16-bit. For Mix + Master, send WAV or AIFF stems that are all the same length."
+    a: "WAV or AIFF for a paid master. I take 24-bit or 32-bit float. 16-bit is fine if that's all you have. For Mix + Master, send WAV or AIFF stems that are all the same length."
   - q: "What happens if my mix is clipping?"
     a: "I'll usually ask you to export it again with the master fader turned down. If the clipping is minor, I can turn the file down and repair it with iZotope RX 9 De-clip."
 skip_build: false
@@ -47,12 +47,12 @@ If the music is for a format with its own delivery spec, like film or a game, te
 Keep the export simple:
 
 1. **Format:** WAV or AIFF. Not MP3, AAC or OGG, because those formats discard audio data that can't be restored.
-2. **Bit depth:** I prefer 24-bit and accept 16-bit. If your session runs in 32-bit float, export at 24-bit. A 16-bit file is fine if it's the only version you have.
+2. **Bit depth:** I take 24-bit or 32-bit float. A 16-bit file is fine if it's the only version you have.
 3. **Sample rate:** match your session. A 44.1 kHz session exports at 44.1 kHz, and a 48 kHz session at 48 kHz. Don't convert during the export.
 4. **Dither:** off. Dither belongs on the final master when the bit depth is reduced for delivery.
 5. **Normalize:** off. Normalizing can push the peak back up to 0 dBFS. Export at the level you set with the master fader.
 
-In short: 24-bit WAV, native sample rate, no normalize, no dither, nothing on the master bus.
+In short: 24-bit or 32-bit float WAV, native sample rate, no normalize, no dither, nothing on the master bus.
 
 <h2 id="what-to-send">What should I send for Master Only vs Mix + Master?</h2>
 
@@ -111,7 +111,7 @@ I don't need a separate limited version of your mix to compare against. Send the
 | Master bus plugins | Bypassed: limiter, clipper, compressor, saturation all off |
 | Peak level | Below 0 dBFS, nothing clipping |
 | File format | WAV or AIFF, not MP3 |
-| Bit depth | 24-bit preferred, 16-bit accepted |
+| Bit depth | 24-bit or 32-bit float; 16-bit only if that's all you have |
 | Sample rate | Same as the session, no conversion |
 | Dither | Off |
 | Normalize | Off |

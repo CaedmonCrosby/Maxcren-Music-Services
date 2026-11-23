@@ -204,7 +204,7 @@ function renderSelectedFiles(fileInput, files, onClear, onRemove) {
   panel.hidden = false;
 }
 
-const SIXTEEN_BIT_NOTE = "These are 16-bit, and we can use them. 24-bit is better if you still have the session.";
+const SIXTEEN_BIT_NOTE = "These are 16-bit, and we can use them. 24-bit or 32-bit float is better if you still have the session.";
 
 function syncQualityNote(form, validation) {
   const note = form.querySelector("#mix-quality-note");
@@ -958,7 +958,7 @@ async function analyzeMixingAudioFile(file) {
   }
 
   if (metadata.container === "AIFC" && metadata.isFloat !== true) {
-    errors.push(`We can't use ${file.name} yet. Export it again as a WAV. 16-bit or 24-bit both work.`);
+    errors.push(`We can't use ${file.name} yet. Export it again as a WAV. 16-bit, 24-bit, or 32-bit float all work.`);
   }
 
   if (errors.length > 0) {
@@ -1032,9 +1032,9 @@ async function validateMixingAudioFiles(files) {
   }
 
   if (rejectedNames.length === 1) {
-    errors.push(`We can't use ${rejectedNames[0]} yet. Export it again as a WAV. 16-bit or 24-bit both work.`);
+    errors.push(`We can't use ${rejectedNames[0]} yet. Export it again as a WAV. 16-bit, 24-bit, or 32-bit float all work.`);
   } else if (rejectedNames.length > 1) {
-    errors.push(`We can't use these yet: ${rejectedNames.join(", ")}. Export them again as a WAV. 16-bit or 24-bit both work.`);
+    errors.push(`We can't use these yet: ${rejectedNames.join(", ")}. Export them again as a WAV. 16-bit, 24-bit, or 32-bit float all work.`);
   }
 
   if (sampleRates.size > 1) {

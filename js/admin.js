@@ -2430,7 +2430,7 @@ function showRejectionModal(requestTitle, category = "") {
     ownership_unclear: "Ownership or chain-of-title is not clear enough to file. Please provide documentation of ownership/authorization.",
     eligibility: "Eligibility for U.S. copyright registration is unclear. Please confirm treaty/eligibility details and resubmit.",
     duplicate: "This appears to duplicate an existing filing or request. Please confirm before we proceed.",
-    tech_req: "Please send a WAV. 16-bit is fine. 24-bit is better if you still have the session.",
+    tech_req: "Please send a WAV. 16-bit is fine. 24-bit or 32-bit float is better if you still have the session.",
     clipping: "Files are clipping or have excessive limiting — please re-export with headroom.",
     incomplete_stems: "Incomplete stems submission — all required tracks must be uploaded.",
     corrupt: "The uploaded files appear corrupted or cannot be opened.",

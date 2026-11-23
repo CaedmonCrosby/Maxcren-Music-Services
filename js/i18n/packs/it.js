@@ -554,7 +554,7 @@
   "index.pill_mastering": "Masterizzazione",
   "index.pill_mixing": "Miscelazione",
   "index.prep_box_h4": "Cosa preparare prima di prenotare",
-  "index.prep_li1": "Esportazioni della massima qualità a tua disposizione, idealmente file WAV a 24 bit",
+  "index.prep_li1": "Esportazioni della massima qualità a tua disposizione, idealmente file WAV a 24 bit o 32 bit float",
   "index.prep_li2": "Canzoni e note di riferimento su tono, punch e sensazione vocale",
   "index.prep_li3": "Indicazioni chiare sul fatto che il mix sia finito o necessiti ancora di lavoro",
   "index.prep_li4": "Diritti di proprietà per ogni file ed elemento inviato",
