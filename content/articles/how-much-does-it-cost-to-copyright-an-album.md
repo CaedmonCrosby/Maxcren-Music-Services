@@ -95,7 +95,7 @@ Sometimes. [Circular 56A](https://www.copyright.gov/circs/circ56a.pdf) says one 
 
 The Copyright Office's [processing times report](https://www.copyright.gov/registration/docs/processing-times-faqs.pdf) gives an average of 4.1 months for all claims. Online claims with an uploaded file and no back-and-forth with an examiner averaged 3.4 months, ranging from 1.2 to 5.5 months. Claims with correspondence averaged 5.3 months. These are cases closed April 1 to September 30, 2026, checked Oct 27, 2026.
 
-Special handling costs $800 on top of the filing fee. Under [Circular 10](https://www.copyright.gov/circs/circ10.pdf), it's only for pending or expected litigation, customs matters, or contract or publishing deadlines. The Office tries to finish those within 5 working days, but doesn't promise to.
+Special handling costs $800 on top of the filing fee. Under [Circular 10](https://www.copyright.gov/circs/circ10.pdf), it's only for pending or expected litigation, customs matters, or contract or publishing deadlines. The Office tries to finish those within 5 working days, but doesn't promise to. For when a request qualifies and what the surcharge is, see [can you expedite a music copyright](/articles/expedited-copyright-registration-music).
 
 The registration's effective date is the day the Office receives the application, the deposit and the fee, all in proper form. The certificate comes later.
 
