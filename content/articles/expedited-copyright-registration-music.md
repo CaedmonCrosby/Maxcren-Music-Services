@@ -108,6 +108,8 @@ If you want help preparing an ordinary U.S. Copyright Office filing, [start a co
 
 Maxcren Music Services is not a law firm. Through [copyright filing](/copyright), I prepare the application in eCO as your authorized agent and file only after you approve it. Packages are Basic $79, Standard $149 and Premium $199, with the government fee for the initial eligible filing included. Questions about what each package covers are on the [FAQ page](/faq).
 
+Maxcren doesn't file special-handling requests. If you need one, you request it yourself through eCO or with a lawyer.
+
 ## Key takeaways
 
 - Special handling is the Copyright Office's expedited examination for a registration you're already filing.
