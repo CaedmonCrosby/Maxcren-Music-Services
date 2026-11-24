@@ -100,7 +100,7 @@ There's no blanket answer, and I can't give you a legal one. These are the facts
 - Ordinary online claims without correspondence averaged 3.4 months in the Office's latest figures.
 - Your song is protected by copyright before it's registered.
 
-If you think you have pending or prospective litigation, or a contract that really does require the certificate on a short deadline, read Circular 10 and talk to an attorney before paying. If none of that applies, the practical move is usually to file a complete, accurate ordinary application as early as you can, ideally well before the release.
+If you think you have pending or prospective litigation, or a contract that really does require the certificate on a short deadline, read Circular 10 and talk to an attorney before paying. If none of that applies, the practical move is usually to file a complete, accurate ordinary application as early as you can, ideally well before the release. How long registration takes is up to the Copyright Office, not Maxcren, so I can't promise it'll be done by your release date.
 
 If you want help preparing an ordinary U.S. Copyright Office filing, [start a copyright filing](/copyright). Filing starts from $79, with the government fee for the initial eligible filing included. Not legal advice.
 
