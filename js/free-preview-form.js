@@ -75,6 +75,25 @@
     if (!form || form.dataset.freePreviewBound === "1") return;
     form.dataset.freePreviewBound = "1";
 
+    var trackSampleEvents = /\/free-mastering-sample$/i.test(String(location.pathname || "").replace(/\.html$/i, ""));
+    var formStartLogged = false;
+    var formSubmitLogged = false;
+    function logSampleEvent(type) {
+      try {
+        if (typeof window.mxLogSiteEvent === "function") window.mxLogSiteEvent(type);
+      } catch (ignore) {}
+    }
+    if (trackSampleEvents) {
+      function onFirstFieldTouch() {
+        if (formStartLogged) return;
+        formStartLogged = true;
+        logSampleEvent("form_start");
+      }
+      form.addEventListener("focusin", onFirstFieldTouch);
+      form.addEventListener("input", onFirstFieldTouch);
+      form.addEventListener("change", onFirstFieldTouch);
+    }
+
     var bookingHref = form.getAttribute("data-booking-href") || "/mixing-mastering#submission-form";
     var sourcePage = form.getAttribute("data-source-page") || (location.pathname + location.hash);
 
@@ -120,6 +139,11 @@
       if (file.size > 150 * 1024 * 1024) {
         showErr("File is too large (max 150 MB).");
         return;
+      }
+
+      if (trackSampleEvents && !formSubmitLogged) {
+        formSubmitLogged = true;
+        logSampleEvent("form_submit");
       }
 
       if (btn) {
