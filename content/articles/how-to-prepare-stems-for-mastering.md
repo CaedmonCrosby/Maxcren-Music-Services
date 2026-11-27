@@ -54,6 +54,8 @@ Keep the export simple:
 
 In short: 24-bit or 32-bit float WAV, native sample rate, no normalize, no dither, nothing on the master bus.
 
+For why each of those settings matters, see [what sample rate and bit depth to export for mastering](/articles/sample-rate-and-bit-depth-for-mastering).
+
 <h2 id="what-to-send">What should I send for Master Only vs Mix + Master?</h2>
 
 What you send depends on the service. Both are on the [mixing and mastering page](/mixing-mastering), which is also where you submit your files.
