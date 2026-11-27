@@ -42,7 +42,7 @@ The exact figure matters very little. The same mix peaking a couple of dB higher
 
 If your session runs in 32-bit float, watch the export. Inside a float session the master meter can go past 0 without anything clipping. The clip happens when you bounce to a 16- or 24-bit file, because neither can store anything above 0 dBFS. Treat 0 as a hard wall on the meter even when your DAW doesn't.
 
-Send a 24-bit or 32-bit float WAV. If the only version you have is a 16-bit WAV, I'll take that too.
+Send a 24-bit or 32-bit float WAV. If the only version you have is a 16-bit WAV, I'll take that too. For the sample rate and dither settings, see [what sample rate and bit depth to export for mastering](/articles/sample-rate-and-bit-depth-for-mastering).
 
 ## Why does mastering need headroom?
 
