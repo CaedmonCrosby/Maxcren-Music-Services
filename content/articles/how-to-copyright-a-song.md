@@ -58,7 +58,7 @@ Use the Copyright Office's guide to [choosing the appropriate registration](http
 - **Only the songwriting** → Performing Arts (Form PA / work of the performing arts).
 - **Only the master** → Sound Recording (Form SR).
 - **Same claimant for both** → one Sound Recording application can cover the recording and the composition when both are in the same phonorecord and the claimant is the same.
-- **Different claimants** → separate filings when one claimant owns the composition and another owns the recording. Joint owners of one work can still be named together on one application.
+- **Different claimants** → separate filings when one claimant owns the composition and another owns the recording. Joint owners of one work can still be named together on one application. For leased beats, co-writers and producers, see [whose names go on a master registration](/articles/register-master-recording-leased-beat-co-writers).
 
 Maxcren's [eligibility checker on the copyright page](/copyright#eligibility-checker) walks the same choice before you pay.
 
