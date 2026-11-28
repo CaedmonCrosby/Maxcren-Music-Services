@@ -1,14 +1,29 @@
 ﻿import { initPublicRequestSubmission } from "./public-request-submit.js?v=20260928a";
 import { getSession, supabase } from "./supabase-client.js";
 
+// "Basic" is shown as "Single"; the key stays because saved requests store it.
 const COPYRIGHT_PLAN_PRICES = {
-  Basic: 7900,
-  Standard: 14900,
-  Premium: 19900,
+  Basic: 8900,
+  Standard: 16900,
+  'Standard Album': 23500,
+  Premium: 21900,
+  'Premium Album': 30500,
 };
+const COPYRIGHT_ALBUM_SCOPES = new Set(['album-group', 'gruw']);
+const BUNDLE_ELIGIBLE_PLANS = new Set(['Standard', 'Standard Album']);
 
 const PAYMENT_DRAFT_HOLD_MS = 48 * 60 * 60 * 1000;
 const BUNDLE_DISCOUNT_RATE = 0.2;
+
+// Standard and Premium use the album price for a same-album (GRAM) or unpublished group (GRUW) filing.
+function getCopyrightPlanCode(formData) {
+  const plan = String(formData.get('selected-plan') || '').trim();
+  const scope = String(formData.get('track-count') || '').trim();
+  if ((plan === 'Standard' || plan === 'Premium') && COPYRIGHT_ALBUM_SCOPES.has(scope)) {
+    return `${plan} Album`;
+  }
+  return plan;
+}
 
 function collapseFieldText(value) {
   return String(value || '').trim().replace(/\s+/g, ' ');
@@ -17,7 +32,7 @@ function collapseFieldText(value) {
 function formatCopyrightSubmissionTotal(plan, bundleRequested) {
   const base = COPYRIGHT_PLAN_PRICES[plan];
   if (!base) return 'Not selected';
-  const cents = plan === 'Standard' && bundleRequested
+  const cents = BUNDLE_ELIGIBLE_PLANS.has(plan) && bundleRequested
     ? Math.round(base * (1 - BUNDLE_DISCOUNT_RATE))
     : base;
   if (cents % 100 === 0) return `$${cents / 100}`;
@@ -123,7 +138,7 @@ initPublicRequestSubmission({
   },
   buildTitle(formData) {
     const songTitle = String(formData.get('song-title') || '').trim();
-    const selectedPlan = String(formData.get('selected-plan') || '').trim();
+    const selectedPlan = getCopyrightPlanCode(formData);
     if (selectedPlan && songTitle) {
       return `${selectedPlan}: ${songTitle}`;
     }
@@ -175,8 +190,9 @@ initPublicRequestSubmission({
     const workForHireYes = workMadeForHire === 'yes-employee' || workMadeForHire === 'yes-commissioned';
     const derivativeYes = derivativeWork.startsWith('yes-');
     const bundleSourceRequestId = Number(formData.get('bundle-source-request-id') || '0');
+    const planCode = getCopyrightPlanCode(formData);
     const bundleRequested = String(formData.get('bundle-preload') || '') === '1'
-      && String(formData.get('selected-plan') || '').trim() === 'Standard'
+      && BUNDLE_ELIGIBLE_PLANS.has(planCode)
       && bundleSourceRequestId > 0;
     const agentAuthorization = formData.get('agent-authorize') ? 'Yes' : 'No';
     const certification = formData.get('certification-confirm') ? 'Yes' : 'No';
@@ -184,7 +200,7 @@ initPublicRequestSubmission({
     const undisclosedClaims = formData.get('undisclosed-claims-confirm') ? 'Yes' : 'No';
     const adminAssistanceOnly = formData.get('admin-assistance-confirm') ? 'Yes' : 'No';
     const signature = String(formData.get('signature') || '').trim();
-    const packageTotal = formatCopyrightSubmissionTotal(String(formData.get('selected-plan') || '').trim(), bundleRequested);
+    const packageTotal = formatCopyrightSubmissionTotal(planCode, bundleRequested);
     return [
       'Source form: Copyright registration page',
       `Mailing address: ${address || 'Not provided'}`,
@@ -212,7 +228,7 @@ initPublicRequestSubmission({
       `Preexisting material: ${derivativeYes ? (preexistingMaterial || 'Not provided') : 'Not applicable'}`,
       `Previously registered: ${previouslyRegistered || 'Not provided'}`,
       `Prior registration number: ${previouslyRegistered === 'yes' ? (priorRegistrationNumber || 'Not provided') : 'Not applicable'}`,
-      `Package: ${String(formData.get('selected-plan') || '').trim() || 'Not selected'}`,
+      `Package: ${planCode || 'Not selected'}`,
       `Total due at submission: ${packageTotal}`,
       `Bundle pricing requested: ${bundleRequested ? 'Yes' : 'No'}`,
       `Bundle source mixing request id: ${bundleSourceRequestId || 'None'}`,
@@ -230,10 +246,10 @@ initPublicRequestSubmission({
     ].join('\n');
   },
   async onSubmit({ session, formData, title, description, notifyByEmail, attachmentPaths, createPortalRequest, deleteAttachments }) {
-    const selectedPlan = String(formData.get('selected-plan') || '').trim();
+    const selectedPlan = getCopyrightPlanCode(formData);
     const bundleSourceRequestId = Number(formData.get('bundle-source-request-id') || '0');
     const bundleRequested = String(formData.get('bundle-preload') || '') === '1'
-      && selectedPlan === 'Standard'
+      && BUNDLE_ELIGIBLE_PLANS.has(selectedPlan)
       && bundleSourceRequestId > 0;
 
     if (!selectedPlan) {

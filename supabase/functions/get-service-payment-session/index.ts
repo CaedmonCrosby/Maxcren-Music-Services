@@ -35,18 +35,23 @@ const MIXING_PLAN_PRICES: Record<string, number> = {
   "Mix and Master": 9900,
 };
 
+// "Basic" is shown as "Single"; the key stays because saved requests store it.
+// Album keys cover published albums (GRAM) and unpublished groups (GRUW) of 2-10 tracks.
 const COPYRIGHT_PLAN_PRICES: Record<string, number> = {
-  Basic: 7900,
-  Standard: 14900,
-  Premium: 19900,
+  Basic: 8900,
+  Standard: 16900,
+  "Standard Album": 23500,
+  Premium: 21900,
+  "Premium Album": 30500,
 };
 
-// Drafts saved before Basic moved to $79 stored 9900; treat that as a list price so they reprice to 7900.
+// Drafts saved before Basic moved to $79 stored 9900; treat that as a list price so they reprice.
+// Drafts saved at the 2026 prices ($79/$149/$199) are left out on purpose so they keep their saved amount.
 const LEGACY_COPYRIGHT_PLAN_PRICES: Record<string, number[]> = {
   Basic: [9900],
 };
 
-const BUNDLE_ELIGIBLE_PLAN = "Standard";
+const BUNDLE_ELIGIBLE_PLANS = new Set(["Standard", "Standard Album"]);
 const BUNDLE_DISCOUNT_RATE = 0.2;
 const MIN_STRIPE_PAYMENT_AMOUNT_CENTS = 50;
 
@@ -423,7 +428,7 @@ async function resolveCopyrightBundle(requestRow: Record<string, unknown>, userI
     };
   }
 
-  if (normalizedPlan !== BUNDLE_ELIGIBLE_PLAN) {
+  if (!BUNDLE_ELIGIBLE_PLANS.has(normalizedPlan)) {
     throw new Error("Bundle pricing only applies to the Standard copyright package.");
   }
 

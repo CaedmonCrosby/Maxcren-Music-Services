@@ -114,6 +114,13 @@ function formatExpiry(value) {
   );
 }
 
+// Copyright plan keys stay as saved; these are the names customers see.
+const COPYRIGHT_PLAN_LABELS = {
+  Basic: "Single",
+  "Standard Album": "Standard album",
+  "Premium Album": "Premium album",
+};
+
 function getAudioCheckoutLabel(checkout) {
   if (checkout?.category !== "mixing") {
     return checkout?.category_label || "Service";
@@ -259,7 +266,9 @@ function applyCheckoutCopy(checkout) {
       ? checkout.category_label || "Copyright Registration"
       : checkoutLabel;
 
-  refs.summaryPlan.textContent = checkout.plan_code || "Custom";
+  refs.summaryPlan.textContent = (checkout.category === "copyright" && COPYRIGHT_PLAN_LABELS[checkout.plan_code])
+    || checkout.plan_code
+    || "Custom";
   refs.summaryExpiry.textContent = formatExpiry(checkout.expires_at);
 
   refs.summaryNote.textContent =

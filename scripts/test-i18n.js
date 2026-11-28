@@ -50,7 +50,7 @@ check("resolveKey returns full EN hero pricing", () => {
   const value = Core.resolveKey(dicts, "en", "index.hero_subline", "");
   assert.ok(value.includes("$49"), value);
   assert.ok(value.includes("$99"), value);
-  assert.ok(value.includes("$79"), value);
+  assert.ok(value.includes("$89"), value);
   assert.ok(!Core.hasCorruptCheckmarkPrefix(value), value);
 });
 

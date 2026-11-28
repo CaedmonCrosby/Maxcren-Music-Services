@@ -48,7 +48,11 @@
     'Review and send',
   ];
   const copyrightAudioExtensions = new Set(['.mp3', '.wav']);
-  const COPYRIGHT_DISPLAY_PRICES = { Basic: 7900, Standard: 14900, Premium: 19900 };
+  // "Basic" is shown as "Single"; the key stays because saved requests store it.
+  const COPYRIGHT_DISPLAY_PRICES = { Basic: 8900, Standard: 16900, 'Standard Album': 23500, Premium: 21900, 'Premium Album': 30500 };
+  const COPYRIGHT_PLAN_LABELS = { Basic: 'Single', 'Standard Album': 'Standard album', 'Premium Album': 'Premium album' };
+  const COPYRIGHT_ALBUM_SCOPES = new Set(['album-group', 'gruw']);
+  const COPYRIGHT_BUNDLE_PLANS = new Set(['Standard', 'Standard Album']);
   const COPYRIGHT_BUNDLE_DISCOUNT_RATE = 0.2;
 
   function copyrightT(key, fallback, vars) {
@@ -65,6 +69,19 @@
   const copyrightCompositionExtensions = new Set(['.jpg', '.jpeg', '.png', '.pdf']);
   const activeAgreementPdfUrls = new Set();
   let currentCopyrightStep = 0;
+
+  // Standard and Premium use the album price for a same-album (GRAM) or unpublished group (GRUW) filing.
+  function getCopyrightPlanCode() {
+    const planName = String(selectedPlanInput?.value || '').trim();
+    if ((planName === 'Standard' || planName === 'Premium') && COPYRIGHT_ALBUM_SCOPES.has(trackCountSelect?.value || '')) {
+      return `${planName} Album`;
+    }
+    return planName;
+  }
+
+  function getCopyrightPlanLabel(planCode) {
+    return COPYRIGHT_PLAN_LABELS[planCode] || planCode;
+  }
 
   function isBundlePreloaded() {
     return String(bundlePreloadInput?.value || '') === '1'
@@ -91,7 +108,7 @@
   function getFileRule(trackType) {
     if (trackType === 'single') return { min: 1, max: 1, label: 'single work', summaryLabel: 'Single work / one title' };
     if (trackType === 'gruw') return { min: 2, max: 10, label: 'group of unpublished works', summaryLabel: 'Group of unpublished works (2-10 titles)' };
-    if (trackType === 'album-group') return { min: 2, max: Number.POSITIVE_INFINITY, label: 'same-album release review', summaryLabel: 'Same-album release review (2+ titles)' };
+    if (trackType === 'album-group') return { min: 2, max: 10, label: 'same-album release review', summaryLabel: 'Same-album release review (2-10 titles)' };
     if (trackType === 'custom-review') return { min: 1, max: Number.POSITIVE_INFINITY, label: 'manual route review', summaryLabel: 'Manual route review' };
     return null;
   }
@@ -438,7 +455,7 @@
         copyKey: 'copyright.elig_copy_separate',
         copy: 'One or more answers suggests the composition and recording may not cleanly fit under one filing. We can still handle this, but we should review the ownership setup first.',
         points: [
-          ['copyright.elig_separate_p1', 'Basic may work if you only want to file one side right now.'],
+          ['copyright.elig_separate_p1', 'Single may work if you only want to file one side right now.'],
           ['copyright.elig_separate_p2', 'Premium is safer if ownership or documentation needs extra review.'],
           ['copyright.elig_separate_p3', 'Tell us who owns the song and the master so we can map the correct filing approach.']
         ],
@@ -506,10 +523,10 @@
   }
 
   function getDisplayedCopyrightTotalCents() {
-    const planName = String(selectedPlanInput?.value || '').trim();
-    const base = COPYRIGHT_DISPLAY_PRICES[planName];
+    const planCode = getCopyrightPlanCode();
+    const base = COPYRIGHT_DISPLAY_PRICES[planCode];
     if (!base) return null;
-    if (planName === 'Standard' && isBundlePreloaded()) {
+    if (COPYRIGHT_BUNDLE_PLANS.has(planCode) && isBundlePreloaded()) {
       return Math.round(base * (1 - COPYRIGHT_BUNDLE_DISCOUNT_RATE));
     }
     return base;
@@ -537,10 +554,10 @@
 
   function updateCopyrightSummary() {
     if (copyrightSummaryPlan) {
-      const planName = String(selectedPlanInput?.value || '').trim();
+      const planCode = getCopyrightPlanCode();
       const totalCents = getDisplayedCopyrightTotalCents();
-      copyrightSummaryPlan.textContent = planName
-        ? `${planName} · ${formatDisplayedCopyrightTotal(totalCents)}`
+      copyrightSummaryPlan.textContent = planCode
+        ? `${getCopyrightPlanLabel(planCode)} · ${formatDisplayedCopyrightTotal(totalCents)}`
         : copyrightT('copyright.form.not_selected', 'Not selected');
     }
 
@@ -548,11 +565,11 @@
     const reviewPackageTotal = document.getElementById('review-package-total');
     const reviewPriceNote = document.getElementById('review-price-note');
     if (reviewPackageName || reviewPackageTotal || reviewPriceNote) {
-      const planName = String(selectedPlanInput?.value || '').trim();
+      const planCode = getCopyrightPlanCode();
       const totalCents = getDisplayedCopyrightTotalCents();
-      const bundlePriced = planName === 'Standard' && isBundlePreloaded();
+      const bundlePriced = COPYRIGHT_BUNDLE_PLANS.has(planCode) && isBundlePreloaded();
       if (reviewPackageName) {
-        reviewPackageName.textContent = planName || copyrightT('copyright.form.not_selected', 'Not selected');
+        reviewPackageName.textContent = getCopyrightPlanLabel(planCode) || copyrightT('copyright.form.not_selected', 'Not selected');
       }
       if (reviewPackageTotal) {
         reviewPackageTotal.textContent = totalCents == null
@@ -1607,9 +1624,10 @@
   }
 
   function selectPlan(planName, trackValue) {
+    const planLabel = getCopyrightPlanLabel(planName);
     selectedPlanInput.value = planName;
-    selectedPlanLabel.textContent = planName + ' package selected';
-    selectedPlanCopy.textContent = 'Your request will include the ' + planName + ' package so you can upload files and complete payment on this page.';
+    selectedPlanLabel.textContent = planLabel + ' package selected';
+    selectedPlanCopy.textContent = 'Your request will include the ' + planLabel + ' package so you can upload files and complete payment on this page.';
     selectedPlanCopy.style.color = '';
 
     if (trackCountSelect && trackValue) {
