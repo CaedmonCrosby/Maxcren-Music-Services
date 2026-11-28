@@ -54,6 +54,8 @@ Keep the export simple:
 
 In short: 24-bit or 32-bit float WAV, native sample rate, no normalize, no dither, nothing on the master bus.
 
+These settings are for the file you send for mastering. For the finished master you upload to your distributor, see [what file format to upload to your distributor](/articles/what-format-to-upload-to-distributor).
+
 <h2 id="what-to-send">What should I send for Master Only vs Mix + Master?</h2>
 
 What you send depends on the service. Both are on the [mixing and mastering page](/mixing-mastering), which is also where you submit your files.
