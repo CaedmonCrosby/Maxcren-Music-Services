@@ -36,7 +36,7 @@ const MIXING_PLAN_PRICES: Record<string, number> = {
 };
 
 // "Basic" is shown as "Single"; the key stays because saved requests store it.
-// Album keys cover published albums (GRAM) and unpublished groups (GRUW) of 2-10 tracks.
+// Album keys cover published albums (GRAM, 2-20 tracks) and unpublished groups (GRUW, 2-10).
 const COPYRIGHT_PLAN_PRICES: Record<string, number> = {
   Basic: 8900,
   Standard: 16900,

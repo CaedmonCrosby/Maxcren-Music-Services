@@ -93,10 +93,10 @@ You can file yourself in eCO and pay only the government fee. I also offer copyr
 | Package | Price | Fits |
 | --- | --- | --- |
 | Single | $89 | One song, one filing: composition or recording |
-| Standard | $169, or $235 for an album or unpublished group of 2 to 10 tracks | Composition and recording together when the same claimant owns both, or album help for up to 10 tracks when the Office option fits. Both GRAM fees ($85 and $130) included when an eligible album needs one for the songs and one for the recordings, or the $130 fee for a group of unpublished works |
+| Standard | $169, or $235 for a published album of 2 to 20 tracks or an unpublished group of 2 to 10 | Composition and recording together when the same claimant owns both, or album help for up to 20 tracks (10 if unpublished) when the Office option fits. Both GRAM fees ($85 and $130) included when an eligible album needs one for the songs and one for the recordings, or the $130 fee for a group of unpublished works |
 | Premium | $219, or $305 for an album or group | Help with ownership questions, and with Office correspondence about the filing we submitted |
 
-The 10-track cap is my package limit. Whether one filing can cover those tracks depends on the Office option. GRAM allows up to 20 musical works, or up to 20 sound recordings, and those are separate applications.
+My album limits match the Office's: GRAM allows up to 20 musical works, or up to 20 sound recordings, on separate applications, and a group of unpublished works allows up to 10. Whether one filing can cover those tracks depends on the Office option.
 
 **This is administrative support, not legal advice.**
 

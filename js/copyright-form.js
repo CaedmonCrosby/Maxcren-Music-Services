@@ -108,7 +108,7 @@
   function getFileRule(trackType) {
     if (trackType === 'single') return { min: 1, max: 1, label: 'single work', summaryLabel: 'Single work / one title' };
     if (trackType === 'gruw') return { min: 2, max: 10, label: 'group of unpublished works', summaryLabel: 'Group of unpublished works (2-10 titles)' };
-    if (trackType === 'album-group') return { min: 2, max: 10, label: 'same-album release review', summaryLabel: 'Same-album release review (2-10 titles)' };
+    if (trackType === 'album-group') return { min: 2, max: 20, label: 'same-album release review', summaryLabel: 'Same-album release review (2-20 titles)' };
     if (trackType === 'custom-review') return { min: 1, max: Number.POSITIVE_INFINITY, label: 'manual route review', summaryLabel: 'Manual route review' };
     return null;
   }
