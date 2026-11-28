@@ -422,7 +422,6 @@ async function main() {
     const profileSql = read("supabase/harden_profile_privileges.sql");
     const referralSql = read("supabase/complete_referral_system_migration.sql");
     const cleanup = read("supabase/functions/cleanup-payment-drafts/index.ts");
-    const followup = read("supabase/functions/send-referral-followup/index.ts");
     const mixGuide = read("supabase/functions/send-mix-guide/index.ts");
     const webhook = read("supabase/functions/resend-webhook/index.ts");
     const deleteUser = read("supabase/functions/delete-user/index.ts");
@@ -441,8 +440,7 @@ async function main() {
     assert.ok(referralSql.includes("IS DISTINCT FROM 'service_role'"));
     assert.ok(cleanup.includes("requireServiceRoleOrAdmin"));
     assert.ok(cleanup.includes("Math.max(DEFAULT_HOLD_HOURS"));
-    assert.ok(followup.includes("requireServiceRoleOrAdmin"));
-    assert.ok(!followup.includes('request.method !== "POST" && request.method !== "GET"'));
+    assert.ok(!fs.existsSync(path.join(root, "supabase/functions/send-referral-followup/index.ts")));
     assert.ok(mixGuide.includes("enforceRateLimit"));
     assert.ok(mixGuide.includes("mix-guide-email"));
     assert.ok(!mixGuide.includes("Email delivery failed: ${errBody}"));
