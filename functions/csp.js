@@ -13,13 +13,13 @@ export function buildCsp(nonce) {
   const nonceSrc = `'nonce-${nonce}'`;
   return [
     "default-src 'self'",
-    `script-src 'self' ${nonceSrc} https://cdnjs.cloudflare.com https://www.gofundme.com https://static.cloudflareinsights.com https://js.stripe.com https://unpkg.com https://static.ads-twitter.com`,
+    `script-src 'self' ${nonceSrc} https://cdnjs.cloudflare.com https://www.gofundme.com https://static.cloudflareinsights.com https://js.stripe.com https://unpkg.com https://static.ads-twitter.com https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
     "img-src 'self' data: https://analytics.twitter.com https://t.co https://ads-twitter.com https://ads-api.twitter.com https:",
     "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
     "media-src 'self' blob: data: https://*.supabase.co",
-    "connect-src 'self' https://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://*.stripe.com https://m.stripe.network https://translate.googleapis.com https://www.gofundme.com https://cloudflareinsights.com https://analytics.twitter.com https://t.co https://static.ads-twitter.com https://ads-twitter.com https://ads-api.twitter.com",
-    "frame-src 'self' https://www.gofundme.com https://js.stripe.com",
+    "connect-src 'self' https://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://*.stripe.com https://m.stripe.network https://translate.googleapis.com https://www.gofundme.com https://cloudflareinsights.com https://analytics.twitter.com https://t.co https://static.ads-twitter.com https://ads-twitter.com https://ads-api.twitter.com https://challenges.cloudflare.com",
+    "frame-src 'self' https://www.gofundme.com https://js.stripe.com https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self' mailto: https://*.supabase.co https://*.stripe.com",

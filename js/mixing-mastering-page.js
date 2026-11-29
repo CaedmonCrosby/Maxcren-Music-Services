@@ -1,4 +1,5 @@
 ﻿import { initPublicRequestSubmission } from "./public-request-submit.js?v=20261009a";
+import { goToOrderConfirmed } from "./order-confirmed.js?v=20261129a";
 import { getSession, supabase } from "./supabase-client.js";
 
 const PAID_MIXING_PLANS = {
@@ -98,9 +99,11 @@ async function finalizeReturnedMixingPayment() {
 
     sessionStorage.setItem(finalizeKey, 'done');
     window.history.replaceState({}, '', getMixingPagePath());
-    window.location.href = bundleSelected
-      ? getCopyrightBundleUrl(requestId)
-      : '/dashboard?success=mixing-submitted';
+    goToOrderConfirmed(
+      bundleSelected
+        ? getCopyrightBundleUrl(requestId)
+        : '/dashboard?success=mixing-submitted',
+    );
   } catch (error) {
     sessionStorage.removeItem(finalizeKey);
     window.alert(error.message || 'Your payment returned successfully, but the submission could not be finalized. Please contact support with your Stripe receipt.');

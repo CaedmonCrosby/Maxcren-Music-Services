@@ -56,6 +56,24 @@ Deploy:
 1. supabase functions deploy send-password-reset-email
 2. supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... RESEND_API_KEY=... FROM_EMAIL='Maxcren Music Services <no-reply@maxcren.com>' SITE_URL=https://maxcren.com
 
+## submit-order-note
+Purpose: Saves the optional song note from /order-confirmed and emails it to caedmon@maxcren.com. Checks the Stripe checkout session is paid, and checks a Cloudflare Turnstile token.
+
+Required secrets:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+- STRIPE_SECRET_KEY
+- RESEND_API_KEY
+- FROM_EMAIL (recommended: Maxcren Music Services <no-reply@maxcren.com>)
+- TURNSTILE_SECRET_KEY (Cloudflare Turnstile secret key)
+
+The public site key is not a secret. Set `window.TURNSTILE_SITE_KEY` before `env.js`, or put it in `env.js`.
+
+Deploy:
+1. Run supabase/add_order_song_notes.sql in the SQL editor.
+2. supabase functions deploy submit-order-note
+3. supabase secrets set TURNSTILE_SECRET_KEY=...
+
 ## submit-feedback
 Purpose: Accepts public or authenticated issue and idea submissions from the site feedback buttons and one-click error reports, then stores them in public.feedback_submissions.
 

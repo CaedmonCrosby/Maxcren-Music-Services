@@ -1,4 +1,5 @@
 ﻿import { initPublicRequestSubmission } from "./public-request-submit.js?v=20260928a";
+import { goToOrderConfirmed } from "./order-confirmed.js?v=20261129a";
 import { getSession, supabase } from "./supabase-client.js";
 
 const COPYRIGHT_PLAN_PRICES = {
@@ -104,7 +105,7 @@ async function finalizeReturnedPayment() {
 
     sessionStorage.setItem(finalizeKey, 'done');
     window.history.replaceState({}, '', getCopyrightPagePath());
-    window.location.href = '/dashboard?success=copyright-submitted';
+    goToOrderConfirmed('/dashboard?success=copyright-submitted');
   } catch (error) {
     sessionStorage.removeItem(finalizeKey);
     window.alert(error.message || 'Your payment returned successfully, but the submission could not be finalized. Please contact support with your Stripe receipt.');
