@@ -50,7 +50,7 @@
     button.send:disabled{opacity:0.6;cursor:default}
     .form-status{min-height:1.4em;margin:4px 0 0}
     .form-status.error{color:#ff8f8f}
-    .mail{color:var(--accent-green);text-underline-offset:3px}
+    .mail,.mail:visited{color:var(--accent-green);text-underline-offset:3px}
     a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-green);outline-offset:3px}
     [hidden]{display:none !important}
     @keyframes lights{from{opacity:0}to{opacity:1}}
@@ -94,7 +94,7 @@
         <h2 id="thanks-heading">Thanks</h2>
         <p>I've got your order, and I'm excited to hear your track.</p>
         <p class="signoff">
-          <span class="signoff-name">Caedmon Crosby</span>
+          <span class="signoff-name">— Caedmon Crosby</span>
           <span class="signoff-role">Mixing &amp; mastering engineer</span>
         </p>
       </section>
@@ -102,12 +102,12 @@
       <section aria-labelledby="next-heading">
         <h2 id="next-heading">What happens next</h2>
         <ol class="next-list">
-          <li>Stripe emailed your receipt.</li>
+          <li>Stripe emailed you your receipt.</li>
           <li>I start from the files you already sent with the order.</li>
           <li>For one song, the first version is usually ready in 2–4 business days. That's an estimate, not a guarantee. A multi-song order can take longer.</li>
           <li>A standard single song includes 1 revision round. Pro includes 3 rounds on that same song. Put the notes for a round in one message.</li>
-          <li>When the master is ready, download it from your dashboard.</li>
-          <li>A copyright order is different. I prepare the filing, and you follow it in your dashboard. The Copyright Office decides how long the review takes. If you still need to finish the copyright form, use the button above.</li>
+          <li>When the master is ready, download it from your <a id="order-confirmed-master-link" class="mail" href="/dashboard?master=waiting#request-feed">dashboard</a>.</li>
+          <li>A copyright order is different. I prepare the filing, and you follow it in your dashboard. The Copyright Office decides how long the review takes.<span id="order-confirmed-copyright-next" hidden> If the form is still open, use <strong>Continue to copyright registration</strong> at the top of this page.</span></li>
         </ol>
       </section>
 
@@ -122,7 +122,7 @@
           <button class="send" type="submit">Send</button>
         </form>
         <p id="song-note-success" role="status" hidden>Got it, can't wait to dig in.</p>
-        <p>Prefer email? <a class="mail" href="mailto:caedmon@maxcren.com">Write me at caedmon@maxcren.com</a></p>
+        <p><a class="mail" href="mailto:caedmon@maxcren.com">caedmon@maxcren.com</a> — reply and tell what the song means to you.</p>
       </section>
     </div>
   </div>
@@ -130,6 +130,6 @@
   <script data-cfasync="false" src="/env.js"></script>
   <script data-cfasync="false" src="/js/supabase-env.js"></script>
   <script data-cfasync="false" src="/js/vendor/supabase-js.umd.min.js"></script>
-  <script data-cfasync="false" type="module" src="/js/order-confirmed.js?v=20261129d"></script>
+  <script data-cfasync="false" type="module" src="/js/order-confirmed.js?v=20261129e"></script>
 </body>
 </html>

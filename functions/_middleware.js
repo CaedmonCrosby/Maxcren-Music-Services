@@ -208,7 +208,7 @@ export async function onRequest(context) {
       const token = getCookie(cookies, "sb-access-token");
 
       if (!token || !hasValidExpiry(token)) {
-        const nextPath = normalizePath(url.pathname);
+        const nextPath = `${normalizePath(url.pathname)}${url.search || ""}`;
         const redirectUrl = `https://maxcren.com/auth?next=${encodeURIComponent(nextPath)}`;
         return Response.redirect(redirectUrl, 302);
       }

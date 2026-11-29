@@ -88,3 +88,29 @@ export function buildFinishedMasterPanel(request, options = {}) {
 
   return panel;
 }
+
+/**
+ * Shown on a mixing request before a master file exists.
+ * The confirmation page links here so the download spot is not a blank card.
+ */
+export function buildMasterWaitingPanel(request) {
+  if (!request || request.category !== "mixing") return null;
+  if (request.status === "cancelled" || request.status === "completed") return null;
+  if (getDeliverablePaths(request).length) return null;
+
+  const panel = document.createElement("div");
+  panel.className = "master-waiting-panel";
+  panel.id = `master-waiting-${request.id}`;
+  panel.style.cssText = "margin-top:0.85rem;padding:1rem 1.05rem;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);";
+
+  const heading = document.createElement("strong");
+  heading.style.cssText = "display:block;font-size:0.95rem;color:#fff;margin:0 0 0.35rem;";
+  heading.textContent = "No download yet";
+
+  const hint = document.createElement("p");
+  hint.style.cssText = "margin:0;font-size:0.84rem;line-height:1.45;color:var(--text-soft,#a0a0a0);";
+  hint.textContent = "The master isn't ready yet. When it is, the download button will be here.";
+
+  panel.append(heading, hint);
+  return panel;
+}

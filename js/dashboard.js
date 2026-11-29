@@ -35,6 +35,7 @@ import {
 import {
   getDeliverablePaths,
   buildFinishedMasterPanel as buildFinishedMasterPanelShared,
+  buildMasterWaitingPanel,
 } from "./dashboard/deliverables.js";
 
 const STATUS_ORDER = ["pending_payment", "pending_approval", "active", "rejected", "correction_in_progress", "resubmitted", "uncorrectable", "completed", "cancelled"];
@@ -835,6 +836,49 @@ function openRequestFeedSections({ openActive = true, openMilestones = false } =
   });
 }
 
+function clearMasterSpotParam() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("master") !== "waiting") return;
+  params.delete("master");
+  const nextUrl = `${window.location.pathname}${params.toString() ? `?${params}` : ""}${window.location.hash || ""}`;
+  window.history.replaceState({}, "", nextUrl);
+}
+
+function focusUpcomingMaster() {
+  openRequestFeedSections({ openActive: true, openMilestones: false });
+  const newest = (state.requests || []).find(
+    (request) => request.category === "mixing" && request.status !== "cancelled",
+  ) || null;
+  const hasFile = newest ? getDeliverablePaths(newest).length > 0 : false;
+  const showDownloadPanel = Boolean(newest && (hasFile || newest.status === "completed"));
+  const targetId = !newest
+    ? ""
+    : showDownloadPanel
+      ? `finished-master-${newest.id}`
+      : `master-waiting-${newest.id}`;
+
+  // After the payment-received banner scroll, land on the download spot.
+  window.setTimeout(() => {
+    const el = (targetId && document.getElementById(targetId))
+      || (newest && document.querySelector(`[data-request-id="${newest.id}"]`))
+      || document.getElementById("request-feed");
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (el && (el.classList.contains("master-waiting-panel") || el.classList.contains("finished-master-panel"))) {
+      el.style.outline = "2px solid rgba(0,255,157,0.75)";
+      el.style.outlineOffset = "3px";
+      window.setTimeout(() => {
+        el.style.outline = "";
+        el.style.outlineOffset = "";
+      }, 3200);
+    }
+  }, 700);
+
+  if (!newest) {
+    showDashboardFlash("There isn't a song to download yet. When the master is ready, the download will be on this page.");
+  }
+  clearMasterSpotParam();
+}
+
 function focusFinishedMasterDownload(requestId = "") {
   openRequestFeedSections({ openActive: true, openMilestones: true });
   const wantedId = String(requestId || "").trim();
@@ -1089,6 +1133,7 @@ function renderRequestList(requests) {
     meta.append(createdMeta, updatedMeta);
 
     const finishedPanel = buildFinishedMasterPanel(request);
+    const waitingPanel = finishedPanel ? null : buildMasterWaitingPanel(request);
     const detailGrid = buildRequestDetailGrid(request);
     const notesText = getDisplayRequestDescription(request);
     let notesEl = null;
@@ -1124,6 +1169,7 @@ function renderRequestList(requests) {
 
     body.append(topRow, meta);
     if (finishedPanel) body.appendChild(finishedPanel);
+    if (waitingPanel) body.appendChild(waitingPanel);
     if (detailGrid) body.appendChild(detailGrid);
     if (benefitPills) body.appendChild(benefitPills);
     if (notesEl) body.appendChild(notesEl);
@@ -1258,6 +1304,12 @@ function renderServiceTrackerSection(requests) {
       // Avoid duplicate ids when also rendered on the request card
       finishedPanel.id = `finished-master-tracker-${request.id}`;
       wrapper.appendChild(finishedPanel);
+    } else {
+      const waitingPanel = buildMasterWaitingPanel(request);
+      if (waitingPanel) {
+        waitingPanel.id = `master-waiting-tracker-${request.id}`;
+        wrapper.appendChild(waitingPanel);
+      }
     }
 
     // Post-delivery: revision request + review/NPS for mixing/mastering
@@ -1990,8 +2042,11 @@ async function loadRequests() {
     || (hashQueryMatch && hashQueryMatch[1].toLowerCase() === "correction")
     || /correction|reject/i.test(rawHash);
   const deepRequestId = String(search.get("request") || search.get("rid") || "").trim();
+  const wantsMasterSpot = search.get("master") === "waiting";
 
-  if (wantsCorrection || (data || []).some((r) => (r.status === "rejected" || r.status === "uncorrectable") && (isCopyrightRequest(r) || r.rejection_reason || r.rejection_date))) {
+  if (wantsMasterSpot) {
+    focusUpcomingMaster();
+  } else if (wantsCorrection || (data || []).some((r) => (r.status === "rejected" || r.status === "uncorrectable") && (isCopyrightRequest(r) || r.rejection_reason || r.rejection_date))) {
     const rejected = (data || []).find(
       (r) => r.status === "rejected" || r.status === "uncorrectable",
     );

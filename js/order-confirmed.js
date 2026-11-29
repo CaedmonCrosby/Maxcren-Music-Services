@@ -51,6 +51,14 @@ function readHandoff() {
 }
 
 function initOrderConfirmedPage() {
+  const handoff = readHandoff();
+  const next = handoff?.next || "";
+  const nextPath = next.split(/[?#]/)[0];
+  const masterLink = document.getElementById("order-confirmed-master-link");
+  if (masterLink) masterLink.href = "/dashboard?master=waiting#request-feed";
+  const copyrightNote = document.getElementById("order-confirmed-copyright-next");
+  if (copyrightNote && nextPath === "/copyright") copyrightNote.hidden = false;
+
   const paid = document.getElementById("order-confirmed-paid");
   const bundle = document.getElementById("order-confirmed-bundle");
   const primary = document.getElementById("order-confirmed-primary");
@@ -58,11 +66,7 @@ function initOrderConfirmedPage() {
   if (!paid || !bundle || !primary || !secondary) return;
 
   // Stay on /order-confirmed. Leaving immediately would drop the Google Ads visit.
-  const handoff = readHandoff();
   if (!handoff) return;
-
-  const next = handoff.next;
-  const nextPath = next.split(/[?#]/)[0];
 
   if (nextPath === "/copyright") {
     paid.hidden = true;

@@ -61,7 +61,7 @@ export default async function handler(
     const normalizedPath = url.pathname
       .replace(/\/+$/, "")
       .replace(/\.html$/i, "") || "/dashboard";
-    const nextPath = normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`;
+    const nextPath = `${normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`}${url.search || ""}`;
     const redirectUrl = `${url.origin}/auth?next=${encodeURIComponent(nextPath)}`;
     return Response.redirect(redirectUrl, 302);
   }
