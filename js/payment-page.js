@@ -1,5 +1,6 @@
 import { formatLocalDateTime } from "./date-formatting.js";
 import { renderFeedbackMessage } from "./error-reporting.js?v=20260829a";
+import { goToOrderConfirmed } from "./order-confirmed.js?v=20261129a";
 import { requireAuth, supabase } from "./supabase-client.js?v=20261026b";
 
 const refs = {
@@ -376,10 +377,10 @@ async function handleReturnFromStripe(checkoutSessionId) {
     const result = await verifyAndFinalizeCheckout(checkoutSessionId);
     const redirectUrl = result.redirect_url || "/dashboard";
     setStatusPill("Payment confirmed", "ready");
-    setElementStatus("Payment confirmed. Redirecting you now...");
-    setBanner("Payment confirmed! Taking you to your dashboard...", "info");
+    setElementStatus("Payment confirmed. Opening your confirmation page...");
+    setBanner("Payment confirmed. Opening your confirmation page...", "info");
     setTimeout(() => {
-      window.location.href = redirectUrl;
+      goToOrderConfirmed(redirectUrl, checkoutSessionId);
     }, 1200);
   } catch (error) {
     state.busy = false;

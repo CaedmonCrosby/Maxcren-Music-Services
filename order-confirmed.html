@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-MFQX62JC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'GTM-MFQX62JC');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Confirmation page after you pay for a Maxcren service. Your request is in your dashboard.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://maxcren.com/order-confirmed">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="any">
+  <title>Payment received | Maxcren Music Services</title>
+  <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/images/hero-studio-800.webp" type="image/webp" media="(max-width: 768px)">
+  <link rel="preload" as="image" href="/images/hero-studio-1200.webp" type="image/webp" media="(min-width: 769px)">
+  <link rel="stylesheet" href="/footer-fonts.css?v=20261010e">
+  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
+  <style>
+    :root{--bg:#0f0f0f;--surface:#161616;--border:#262626;--text:#e0e0e0;--text-soft:#a0a0a0;--accent-red:#ff2d55;--accent-red-dark:#d91e48;--accent-green:#00ff9d}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100%}
+    .hero{position:relative;min-height:100svh;background:#000;color:#fff;overflow:hidden}
+    .room{position:absolute;inset:0;z-index:0;opacity:0;animation:lights 1.15s 0.2s ease-out forwards}
+    .room img{width:100%;height:100%;object-fit:cover;object-position:center}
+    .scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.18) 34%, rgba(0,0,0,0.28) 58%, rgba(0,0,0,0.92) 100%)}
+    .sheet{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:28px 7vw 52px}
+    .wordmark{color:#fff;font-size:0.95rem;font-weight:700;letter-spacing:-0.2px;text-decoration:none}
+    .hero h1{font-size:clamp(2.7rem,7vw,5rem);font-weight:800;letter-spacing:-1.6px;line-height:0.98;max-width:12ch;margin:0 0 14px;opacity:0;animation:cut 0.05s 1.35s forwards}
+    .lede{max-width:34rem;margin:0 0 22px;font-size:1.15rem;color:rgba(255,255,255,0.86);opacity:0;animation:cut 0.05s 1.55s forwards}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;opacity:0;animation:cut 0.05s 1.55s forwards}
+    a.button{display:inline-block;padding:0.8rem 1.35rem;background:var(--accent-red);color:#fff;border:1px solid transparent;border-radius:999px;font:inherit;font-size:1rem;font-weight:600;text-decoration:none}
+    a.button:hover{background:var(--accent-red-dark)}
+    a.button.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,0.45)}
+    a.button.secondary:hover{background:rgba(0,0,0,0.35)}
+    .below{position:relative;z-index:2;background:var(--bg)}
+    .below-inner{width:min(40rem, calc(100% - 14vw));margin:0 7vw;padding:72px 0 96px;display:grid;gap:64px}
+    .below h2{font-size:1.45rem;font-weight:700;letter-spacing:-0.3px;color:#fff;margin:0 0 12px}
+    .below p{margin:0 0 12px}
+    .signoff{margin-top:22px}
+    .signoff-name{display:block;color:#fff;font-weight:600}
+    .signoff-role{display:block;margin-top:2px;color:var(--text-soft);font-size:0.95rem}
+    .next-list{margin:0;padding-left:1.25rem;display:grid;gap:12px}
+    .next-list li{padding-left:4px}
+    .next-mobile{display:none}
+    .song-hint{color:var(--text-soft)}
+    .song-form{display:grid;gap:8px;margin-top:8px}
+    .song-form label{font-weight:600;color:#fff}
+    textarea{width:100%;min-height:150px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:1rem;line-height:1.5;resize:vertical}
+    .turnstile{min-height:0}
+    button.send{justify-self:start;margin-top:8px;padding:0.8rem 1.35rem;background:var(--accent-red);color:#fff;border:0;border-radius:999px;font:inherit;font-size:1rem;font-weight:600;cursor:pointer}
+    button.send:hover{background:var(--accent-red-dark)}
+    button.send:disabled{opacity:0.6;cursor:default}
+    .form-status{min-height:1.4em;margin:4px 0 0}
+    .form-status.error{color:#ff8f8f}
+    .mail,.mail:visited{color:var(--accent-green);text-underline-offset:3px}
+    a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-green);outline-offset:3px}
+    [hidden]{display:none !important}
+    @keyframes lights{from{opacity:0}to{opacity:1}}
+    @keyframes cut{to{opacity:1}}
+    @media (max-width:640px){
+      .sheet{padding:22px 20px 32px}
+      .hero h1{max-width:none}
+      .below-inner{width:min(40rem, calc(100% - 40px));margin:0 20px;padding:48px 0 72px;gap:48px}
+    }
+    @media (max-width:768px){
+      .next-mobile{display:list-item}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .room,.hero h1,.lede,.actions{animation:none;opacity:1}
+    }
+  </style>
+</head>
+<body>
+  <section class="hero" aria-labelledby="payment-received-heading">
+    <div class="room" aria-hidden="true">
+      <picture>
+        <source media="(min-width: 769px)" srcset="/images/hero-studio-1200.webp">
+        <img src="/images/hero-studio-800.webp" alt="">
+      </picture>
+    </div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="sheet">
+      <a href="/" class="wordmark">Maxcren Music Services</a>
+      <div>
+        <h1 id="payment-received-heading">Payment received</h1>
+        <p id="order-confirmed-paid" class="lede">The request is in your dashboard.</p>
+        <p id="order-confirmed-bundle" class="lede" hidden>Next, the copyright form. You can finish it later from the dashboard.</p>
+        <p class="actions">
+          <a id="order-confirmed-primary" class="button" href="/dashboard">Go to dashboard</a>
+          <a id="order-confirmed-secondary" class="button secondary" href="/dashboard?success=mixing-submitted" hidden>Go to dashboard</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="below">
+    <div class="below-inner">
+      <section aria-labelledby="thanks-heading">
+        <h2 id="thanks-heading">Thanks</h2>
+        <p>I've got your order, and I'm excited to hear your track.</p>
+        <p class="signoff">
+          <span class="signoff-name">— Caedmon Crosby</span>
+          <span class="signoff-role">Mixing &amp; mastering engineer</span>
+        </p>
+      </section>
+
+      <section aria-labelledby="next-heading">
+        <h2 id="next-heading">What happens next</h2>
+        <ol class="next-list">
+          <li>Stripe emailed you your receipt.</li>
+          <li>I start from the files you already sent with the order.</li>
+          <li>For one song, the first version is usually ready in 2–4 business days. That's an estimate, not a guarantee. A multi-song order can take longer.</li>
+          <li class="next-mobile">When the master is ready, download it from your <a id="order-confirmed-master-link" class="mail" href="/dashboard?master=waiting#request-feed">dashboard</a>.</li>
+          <li>A copyright order is different. I prepare the filing, and you follow it in your dashboard. The Copyright Office decides how long the review takes.<span id="order-confirmed-copyright-next" hidden> If the form is still open, use <strong>Continue to copyright registration</strong> at the top of this page.</span></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="song-heading">
+        <h2 id="song-heading">What does this song mean to you?</h2>
+        <p class="song-hint" id="song-note-hint">Optional. A few lines helps me hear what you're going for. Up to 2,000 characters.</p>
+        <form id="song-note-form" class="song-form" novalidate>
+          <label for="song-note">Your note</label>
+          <textarea id="song-note" name="message" maxlength="2000" rows="6" aria-describedby="song-note-hint song-note-status"></textarea>
+          <div id="turnstile-widget" class="turnstile"></div>
+          <p id="song-note-status" class="form-status" role="alert"></p>
+          <button class="send" type="submit">Send</button>
+        </form>
+        <p id="song-note-success" role="status" hidden>Got it, can't wait to dig in.</p>
+        <p><a class="mail" href="mailto:caedmon@maxcren.com">caedmon@maxcren.com</a> — reply and tell what the song means to you.</p>
+      </section>
+    </div>
+  </div>
+
+  <script data-cfasync="false" src="/env.js"></script>
+  <script data-cfasync="false" src="/js/supabase-env.js"></script>
+  <script data-cfasync="false" src="/js/vendor/supabase-js.umd.min.js"></script>
+  <script data-cfasync="false" type="module" src="/js/order-confirmed.js?v=20261129e"></script>
+</body>
+</html>

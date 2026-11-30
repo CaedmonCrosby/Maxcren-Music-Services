@@ -28,6 +28,7 @@
 /admin.html https://maxcren.com/admin 301
 /auth.html https://maxcren.com/auth 301
 /payment.html https://maxcren.com/payment 301
+/order-confirmed.html https://maxcren.com/order-confirmed 301
 
 # Articles index: bare /articles is served as 200 by functions/_middleware.js
 # (same index.html body; avoids a GSC Redirect error from /articles → /articles/).

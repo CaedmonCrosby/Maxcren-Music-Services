@@ -57,6 +57,10 @@
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
 
+/order-confirmed*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
 /auth*
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
