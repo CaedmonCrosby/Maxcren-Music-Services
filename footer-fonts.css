@@ -70,7 +70,7 @@ footer .footer-gradient-bar {
   /* Use background-image (not the background shorthand) so
      @keyframes gradient-flow can animate background-position.
      A background: ... !important lock freezes the bar. */
-  background:#262626 !important; animation:none !important;
+  background:#3a3e43 !important; animation:none !important;
 }
 
 .support-footer-links,

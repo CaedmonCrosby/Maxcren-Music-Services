@@ -213,7 +213,7 @@
   <style>
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     :root {
-      --bg: #0f0f0f;
+      --bg: #1a1c1f;
       --text: #e0e0e0;
       --text-soft: #a0a0a0;
       --accent-red: #ff2d55;
@@ -234,7 +234,7 @@
 
     .left-tab {
       position:fixed; left:0; top:50%; transform:translateY(-50%);
-      width:38px; height:203px; background:#161616; border-radius:0 16px 16px 0;
+      width:38px; height:203px; background:#222529; border-radius:0 16px 16px 0;
       display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px;
       z-index:9999; box-shadow:3px 0 10px rgba(0,0,0,0.3); padding:5px 0;
     }
@@ -244,11 +244,11 @@
     .left-tab img { width:25px; height:25px; transition:.12s; display:block; }
 
     nav {
-      position:fixed; top:0; width:100%; background:rgba(15,15,15,0.92); backdrop-filter:blur(16px);
+      position:fixed; top:0; width:100%; background:rgba(26, 28, 31,0.92); backdrop-filter:blur(16px);
       z-index:1000;
       padding:1.2rem 5%; transition:var(--transition); display:flex; justify-content:space-between; align-items:center; gap:1.5rem;
     }
-    nav.scrolled { padding:0.9rem 5%; background:rgba(15,15,15,0.98); }
+    nav.scrolled { padding:0.9rem 5%; background:rgba(26, 28, 31,0.98); }
 
     .logo { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; color:white; text-decoration:none; position:relative; white-space:nowrap; flex-shrink:0; }
 
@@ -280,13 +280,13 @@
     .nav-links a:hover::after { width:100%; }
 
     .nav-right { display:flex; align-items:center; gap:1rem; margin-left:1.2rem; }
-    .lang-select { background:#1a1a1a; color:white; padding:0.5rem 1rem; border-radius:8px; border:none; font-size:0.9rem; cursor:pointer; }
+    .lang-select { background:#292c30; color:white; padding:0.5rem 1rem; border-radius:8px; border:none; font-size:0.9rem; cursor:pointer; }
     .account-btn { background:none; border:none; color:var(--text-soft); font-size:1.8rem; cursor:pointer; padding:0; transition:color 0.3s ease; position:relative; display:inline-flex; align-items:center; }
     .account-btn svg { display:block; }
-    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
+    .account-dropdown { display:none; position:absolute; top:100%; right:0; background:#222529; border:1px solid #3a3e43; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6); padding:12px 0; min-width:160px; z-index:1000; }
     .dropdown-item { display:block; padding:10px 20px; color:var(--text-soft); text-decoration:none; font-size:0.95rem; white-space:nowrap; }
     .dropdown-item:hover { color:white; background:rgba(255,255,255,0.05); }
-    .dropdown-divider { border:none; border-top:1px solid #262626; margin:8px 0; }
+    .dropdown-divider { border:none; border-top:1px solid #3a3e43; margin:8px 0; }
     .logout { color:#ff6b6b !important; }
     .logout:hover { color:#ff6b6b !important; }
 
@@ -296,7 +296,7 @@
     }
     .more-btn:hover { background:rgba(255,255,255,0.05); }
     .more-btn[aria-expanded="true"] { background:rgba(255,255,255,0.07); }
-    .more-dropdown { position:absolute; top:100%; right:0; background:#161616; border:1px solid #262626; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:180px; z-index:1000; display:none; }
+    .more-dropdown { position:absolute; top:100%; right:0; background:#222529; border:1px solid #3a3e43; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.5); padding:12px; min-width:180px; z-index:1000; display:none; }
     .more-dropdown.open { display:block; }
     .more-dropdown a { display:block; padding:8px 12px; color:var(--text-soft); text-decoration:none; }
     .more-dropdown a:hover { color:white; background:rgba(255,255,255,0.05); }
@@ -436,7 +436,7 @@
       color:#fff;
     }
     .form-section {
-      background:rgba(20,20,20,0.6); backdrop-filter:blur(16px); border:1px solid transparent;
+      background:rgba(34, 36, 39,0.6); backdrop-filter:blur(16px); border:1px solid transparent;
       border-radius:16px; padding:3.5rem; max-width:1100px; margin:0 auto;
       box-shadow:0 30px 80px rgba(0,0,0,0.6);
     }
@@ -447,15 +447,15 @@
     .form-column-title { font-size:1.5rem; font-weight:700; color:#fff; margin-bottom:0.5rem; text-align:left; }
     .form-column-desc { font-size:0.95rem; color:var(--text-soft); line-height:1.6; margin-bottom:1rem; }
     .cta-link-group { display:flex; gap:1rem; flex-wrap:wrap; }
-    .form-column-box { background:rgba(20,20,20,0.4); border:1px solid #262626; border-radius:16px; padding:2rem; }
+    .form-column-box { background:rgba(34, 36, 39,0.4); border:1px solid #3a3e43; border-radius:16px; padding:2rem; }
     .form-column-highlight { border-left:4px solid var(--accent-green); }
     .form-group { margin-bottom:1.5rem; }
     .form-group label { display:block; margin-bottom:0.5rem; color:var(--text); font-weight:500; font-size:clamp(0.9rem,2vw,0.95rem); }
-    .form-group input, .form-group select, .form-group textarea { width:100%; padding:clamp(0.8rem,2vw,1rem); border-radius:8px; background:#1a1a1a; border:1px solid #262626; color:var(--text); font-size:clamp(0.9rem,2vw,1rem); transition:border-color 0.3s; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; padding:clamp(0.8rem,2vw,1rem); border-radius:8px; background:#292c30; border:1px solid #3a3e43; color:var(--text); font-size:clamp(0.9rem,2vw,1rem); transition:border-color 0.3s; }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent-green); }
     .form-group textarea { min-height:clamp(100px,20vw,120px); resize:vertical; font-family:inherit; }
     .ownership-confirm, .terms-confirm {
-      display:flex; align-items:flex-start; gap:0.8rem; background:#1a1a1a; border:1px solid #262626;
+      display:flex; align-items:flex-start; gap:0.8rem; background:#292c30; border:1px solid #3a3e43;
       border-radius:16px; padding:0.9rem 1rem; margin-bottom:1.2rem;
     }
     .ownership-confirm input, .terms-confirm input { margin-top:0.28rem; accent-color:var(--accent-green); }
@@ -469,8 +469,8 @@
       gap: 1.1rem;
     }
     .how-step {
-      background: rgba(20, 20, 20, 0.75);
-      border: 1px solid #262626;
+      background: rgba(34, 36, 39, 0.75);
+      border: 1px solid #3a3e43;
       border-radius: 16px;
       padding: 1.5rem;
       position: relative;
@@ -493,7 +493,7 @@
       height: 34px;
       border-radius: 999px;
       font-weight: 700;
-      color: #0f0f0f;
+      color: #1a1c1f;
       background: var(--accent-green);
       margin-bottom: 0.9rem;
     }
@@ -512,8 +512,8 @@
     }
     .service-card {
       position: relative;
-      background: linear-gradient(155deg, rgba(19, 19, 19, 0.96) 0%, rgba(15, 15, 15, 0.98) 100%);
-      border: 1px solid #262626;
+      background: linear-gradient(155deg, rgba(35, 37, 40, 0.96) 0%, rgba(26, 28, 31, 0.98) 100%);
+      border: 1px solid #3a3e43;
       border-radius: 16px;
       padding: 1.9rem;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
@@ -530,7 +530,7 @@
     }
     .service-card:hover {
       transform: translateY(-4px);
-      border-color: #262626;
+      border-color: #3a3e43;
     }
     .service-pill {
       display: inline-block;
@@ -565,13 +565,13 @@
       background: var(--accent-green);
     }
     .service-card-featured {
-      background: linear-gradient(160deg, rgba(14, 17, 17, 0.98), rgba(18, 18, 18, 0.98));
+      background: linear-gradient(160deg, rgba(35, 39, 38, 0.98), rgba(29, 31, 33, 0.98));
       border-color: rgba(0, 255, 157, 0.24);
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
     }
     .service-card-featured .service-pill {
       background: var(--accent-green);
-      color: #0f0f0f;
+      color: #1a1c1f;
     }
     .service-card-lead {
       color: #e0e0e0;
@@ -626,8 +626,8 @@
     .split-cta {
       padding: 2rem;
       border-radius: 16px;
-      border: 1px solid #262626;
-      background: #0f0f0f;
+      border: 1px solid #3a3e43;
+      background: #1a1c1f;
       display: grid;
       grid-template-columns: 1.2fr 1fr;
       gap: 1.5rem;
@@ -644,9 +644,9 @@
 
     .dashboard-preview {
       display: none;
-      border: 1px solid #262626;
+      border: 1px solid #3a3e43;
       border-radius: 16px;
-      background: linear-gradient(160deg, rgba(11, 18, 17, 0.95), rgba(17, 17, 17, 0.95));
+      background: linear-gradient(160deg, rgba(34, 39, 37, 0.95), rgba(29, 31, 33, 0.95));
       padding: 1.5rem;
     }
     .dashboard-preview.active { display: block; }
@@ -671,7 +671,7 @@
     }
     .policy-modal.active { display:flex; }
     .policy-modal-content {
-      background:#161616; padding:2rem; border-radius:16px; max-width:700px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); max-height:80vh; overflow-y:auto;
+      background:#222529; padding:2rem; border-radius:16px; max-width:700px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8); max-height:80vh; overflow-y:auto;
     }
 
     .modal-open { overflow: hidden; }
@@ -688,17 +688,17 @@
     }
     .feedback-modal.active { display:flex; }
     .feedback-modal-content {
-      background:#161616; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8);
+      background:#222529; padding:2rem; border-radius:16px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.8);
     }
     .feedback-modal-content h3 { font-size:1.8rem; margin-bottom:1rem; color:white; text-align:center; }
-    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:8px; background:#1a1a1a; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
+    .feedback-modal-content textarea { width:100%; padding:1rem; border-radius:8px; background:#292c30; color:var(--text); border:none; min-height:150px; margin-bottom:1rem; }
     .feedback-modal-content button { width:100%; padding:1rem; background:var(--accent-red); color:white; border:none; border-radius:999px; font-weight:600; cursor:pointer; }
 
     .feedback-btn {
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: rgba(15, 15, 15, 0.85);
+      background: rgba(26, 28, 31, 0.85);
       backdrop-filter: blur(12px);
       color: white;
       padding: 10px 18px;
@@ -941,7 +941,7 @@
       border: 1px solid #353535;
       border-radius: 999px;
       color: #e3e3e3;
-      background: #1a1a1a;
+      background: #292c30;
       cursor: pointer;
       font-family: inherit;
       font-size: 13px;
@@ -982,7 +982,7 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 16px;
       color: white;
-      background: #0f0f0f;
+      background: #1a1c1f;
     }
     .free-sample-video-dialog::backdrop {
       background: rgba(0, 0, 0, 0.84);
@@ -994,7 +994,7 @@
       aspect-ratio: 1;
       object-fit: contain;
       border-radius: 16px;
-      background: #0f0f0f;
+      background: #1a1c1f;
     }
     .free-sample-video-close {
       position: absolute;
@@ -1006,7 +1006,7 @@
       border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 999px;
       color: white;
-      background: rgba(15, 15, 15, 0.88);
+      background: rgba(26, 28, 31, 0.88);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
@@ -1019,7 +1019,7 @@
       margin: 0;
       padding: 0.75rem 1rem;
       color: #ffb3c0;
-      background: #0f0f0f;
+      background: #1a1c1f;
     }
 
     .section {
@@ -1552,7 +1552,7 @@
 </section>
 
 <!-- -- Free mastering sample offer ------------------------------------------------ -->
-<section id="free-preview-offer" class="section" style="background:#161616;border-top:1px solid #262626;border-bottom:1px solid #262626;">
+<section id="free-preview-offer" class="section" style="background:#222529;border-top:1px solid #3a3e43;border-bottom:1px solid #3a3e43;">
   <div style="max-width:760px;margin:0 auto;text-align:center;">
     <div style="margin-bottom:1.1rem;">
       <span style="font-size:1rem;color:var(--text-soft);text-decoration:line-through;margin-right:10px;">$49</span>
@@ -1578,7 +1578,7 @@
 
 </main>
 
-<footer class="support-footer" style="padding:60px 5% 40px; background:#0f0f0f; border-top:1px solid #262626; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
+<footer class="support-footer" style="padding:60px 5% 40px; background:#1a1c1f; border-top:1px solid #3a3e43; color:var(--text-soft); font-size:clamp(0.85rem,2vw,0.95rem); position:relative; overflow-x:hidden;">
   <div class="support-footer-layout">
 
     <div class="support-footer-brand">
@@ -1599,14 +1599,14 @@
             id="footer-newsletter-first-name"
             placeholder="First name" aria-label="First name" name="first_name" autocomplete="given-name" maxlength="50"
             required
-            style="flex:1 1 100%; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+            style="flex:1 1 100%; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#222529; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
           >
           <input
             type="email"
             id="footer-newsletter-email"
             placeholder="Enter your email"
             required
-            style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+            style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#222529; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
           >
           <button
             type="submit"
@@ -1664,7 +1664,7 @@
       width: 100%;
       max-width: 100%;
       margin: 0 auto 1.25rem;
-      background:#262626;
+      background:#3a3e43;
     " aria-hidden="true"></div>
 
     <div style="display:flex; justify-content:center; align-items:center; font-size:0.9rem; position:relative; z-index:1; text-align:center;">

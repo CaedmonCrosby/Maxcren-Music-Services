@@ -210,7 +210,7 @@
   <link rel="stylesheet" href="/link-colors.css?v=20261010h">
   <style>
     :root {
-      --bg: #0f0f0f;
+      --bg: #1a1c1f;
       --text: #e0e0e0;
       --text-soft: #a0a0a0;
       --accent-red: #ff2d55;
@@ -242,7 +242,7 @@
       transform: translateY(-50%);
       width: 38px;
       height: 203px;
-      background: #161616;
+      background: #222529;
       border-radius: 0 16px 16px 0;
       display: flex;
       flex-direction: column;
@@ -286,7 +286,7 @@
       position: fixed;
       top: 0;
       width: 100%;
-      background: rgba(15, 15, 15, 0.92);
+      background: rgba(26, 28, 31, 0.92);
       backdrop-filter: blur(16px);
       z-index: 1000;
       padding: 1.2rem 5%;
@@ -299,7 +299,7 @@
 
     nav.scrolled {
       padding: 0.9rem 5%;
-      background: rgba(15, 15, 15, 0.98);
+      background: rgba(26, 28, 31, 0.98);
     }
 
     .logo {
@@ -357,7 +357,7 @@
 
     .nav-right { display: flex; align-items: center; gap: 1rem; margin-left: 1.2rem; }
     .lang-select {
-      background: #1a1a1a;
+      background: #292c30;
       color: white;
       padding: 0.5rem 1rem;
       border-radius: 8px;
@@ -384,8 +384,8 @@
       position: absolute;
       top: 100%;
       right: 0;
-      background: #151515;
-      border: 1px solid #262626;
+      background: #202327;
+      border: 1px solid #3a3e43;
       border-radius: 8px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
       padding: 12px 0;
@@ -407,7 +407,7 @@
       background: rgba(255, 255, 255, 0.05);
     }
 
-    .dropdown-divider { border: none; border-top: 1px solid #262626; margin: 8px 0; }
+    .dropdown-divider { border: none; border-top: 1px solid #3a3e43; margin: 8px 0; }
     .logout { color: #ff6b6b !important; }
     .logout:hover { color: #ff6b6b !important; }
 
@@ -425,8 +425,8 @@
       position: absolute;
       top: 100%;
       right: 0;
-      background: #151515;
-      border: 1px solid #262626;
+      background: #202327;
+      border: 1px solid #3a3e43;
       border-radius: 8px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       padding: 12px;
@@ -453,7 +453,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, rgba(15, 15, 15, 0.9), rgba(0, 0, 0, 0.8)), linear-gradient(45deg, #0f0f0f, #1a1a1a, #0f0f0f);
+      background: linear-gradient(135deg, rgba(26, 28, 31, 0.9), rgba(0, 0, 0, 0.8)), linear-gradient(45deg, #1a1c1f, #292c30, #1a1c1f);
       background-size: cover;
       color: white;
       text-align: center;
@@ -664,7 +664,7 @@
       gap: 1rem;
       align-items: center;
       justify-content: space-between;
-      background: rgba(15, 15, 15, 0.5);
+      background: rgba(26, 28, 31, 0.5);
       border-radius: 16px;
       margin-top: -2rem;
       position: relative;
@@ -726,7 +726,7 @@
     }
 
     .filter-select option {
-      background: #1a1a1a;
+      background: #292c30;
       color: var(--text);
     }
 
@@ -752,7 +752,7 @@
     .feedback-modal.active { display: flex; }
 
     .feedback-modal-content {
-      background: #151515;
+      background: #202327;
       padding: 2rem;
       border-radius: 16px;
       max-width: 500px;
@@ -771,7 +771,7 @@
       width: 100%;
       padding: 1rem;
       border-radius: 8px;
-      background: #1a1a1a;
+      background: #292c30;
       color: var(--text);
       border: none;
       min-height: 150px;
@@ -1059,7 +1059,7 @@
     </div>
   </div>
 
-  <footer class="support-footer" style="padding:60px 5% 40px;background:#0a0a0a;border-top:1px solid #262626;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
+  <footer class="support-footer" style="padding:60px 5% 40px;background:#1a1c1f;border-top:1px solid #3a3e43;color:var(--text-soft);font-size:clamp(0.85rem,2vw,0.95rem);position:relative;overflow-x:hidden;">
     <div class="support-footer-layout">
       <div class="support-footer-brand">
         <h3 class="translate" data-key="hero_h1" style="font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:#fff; margin-bottom:1.1rem; letter-spacing:-0.3px;">Maxcren Music Services</h3>
@@ -1078,14 +1078,14 @@
               id="footer-newsletter-first-name"
               placeholder="First name" aria-label="First name" name="first_name" autocomplete="given-name" maxlength="50"
               required
-              style="flex:1 1 100%; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+              style="flex:1 1 100%; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#222529; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
             >
             <input
               type="email"
               id="footer-newsletter-email"
               placeholder="Enter your email"
               required
-              style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#161616; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
+              style="flex:1; min-width:120px; padding:10px 14px; border:none; border-radius:8px; background:#222529; color:#e0e0e0; font-size:clamp(0.85rem,2vw,0.9rem); outline:none;"
             >
             <button
               type="submit"
@@ -1132,7 +1132,7 @@
       </div>
     </div>
     <div style="margin:3rem 0 0;padding-top:2rem;position:relative;">
-      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#262626;"></div>
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#3a3e43;"></div>
       <div style="display:flex;justify-content:center;align-items:center;font-size:0.9rem;position:relative;z-index:1;text-align:center;">
         <p class="translate" data-key="footer_copyright" style="margin:0;">© 2026 Maxcren Music Services. All rights reserved.</p>
       </div>
