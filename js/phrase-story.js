@@ -67,26 +67,27 @@
       }
       .phrase-story-brand {
         margin: 0;
-        font-size: clamp(2.4rem, 6.2vw, 4.6rem);
+        font-size: clamp(2.5rem, 6.5vw, 4.8rem);
         font-weight: 800;
         letter-spacing: -0.05em;
         line-height: 1;
         color: #fff;
       }
       .phrase-story-stage {
-        width: min(48rem, 100%);
+        width: min(52rem, 100%);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: clamp(0.55rem, 1.4vh, 0.95rem);
+        gap: clamp(0.7rem, 1.8vh, 1.15rem);
+        margin: 0.35rem 0 0.15rem;
       }
       .phrase-line {
         margin: 0;
         width: 100%;
-        font-size: clamp(1.55rem, 3.6vw, 2.65rem);
-        font-weight: 650;
-        letter-spacing: -0.035em;
-        line-height: 1.18;
+        font-size: clamp(1.7rem, 4.1vw, 2.95rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1.14;
         color: #fff;
         text-wrap: balance;
         opacity: 0.22;
@@ -96,7 +97,7 @@
         transition: none;
       }
       .phrase-line.is-active {
-        font-weight: 750;
+        font-weight: 800;
       }
       .phrase-line em {
         font-style: normal;
@@ -150,13 +151,19 @@
       }
       @media (max-width: 767px) {
         .phrase-line {
-          font-size: clamp(1.35rem, 6.4vw, 1.85rem);
+          font-size: clamp(1.45rem, 6.8vw, 1.95rem);
         }
         .phrase-story-brand {
           font-size: clamp(2.2rem, 11vw, 3rem);
         }
         .phrase-story-spacer {
           height: calc(var(--phrase-beats, 3) * 48svh);
+        }
+        .phrase-story--studio,
+        .phrase-story--docs {
+          background:
+            linear-gradient(180deg, rgba(10,11,13,0.48) 0%, rgba(18,20,23,0.72) 55%, rgba(26,28,31,0.9) 100%),
+            url("/images/hero-studio-800.webp") center/cover no-repeat;
         }
       }
       @media (prefers-reduced-motion: reduce) {
