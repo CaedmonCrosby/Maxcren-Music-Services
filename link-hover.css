@@ -17,8 +17,7 @@
 .terms-confirm label a,
 .agent-authorize label a,
 .step-hint a,
-.support-help-link,
-.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link) {
+.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link):not(.support-help-link) {
   color: var(--link-green);
   text-decoration: underline;
   text-decoration-color: rgba(0, 255, 157, 0.32);
@@ -50,10 +49,8 @@
 .agent-authorize label a:focus-visible,
 .step-hint a:hover,
 .step-hint a:focus-visible,
-.support-help-link:hover,
-.support-help-link:focus-visible,
-.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link):hover,
-.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link):focus-visible {
+.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link):not(.support-help-link):hover,
+.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link):not(.support-help-link):focus-visible {
   color: var(--link-green-bright);
   text-decoration-color: currentColor;
   text-underline-offset: 0.32em;
@@ -137,6 +134,7 @@
 .cta-primary,
 .cta-secondary,
 .eligibility-link,
+.support-help-link,
 .bundle-banner a,
 .bundle-cta,
 .package-card .plan-select,
@@ -155,6 +153,8 @@
 .cta-primary:focus-visible,
 .eligibility-link.primary:hover,
 .eligibility-link.primary:focus-visible,
+.support-help-link.primary:hover,
+.support-help-link.primary:focus-visible,
 .bundle-cta:hover,
 .bundle-cta:focus-visible,
 .package-card .plan-select:hover,
@@ -170,6 +170,8 @@
 .cta-secondary:focus-visible,
 .eligibility-link.secondary:hover,
 .eligibility-link.secondary:focus-visible,
+.support-help-link.secondary:hover,
+.support-help-link.secondary:focus-visible,
 .bundle-banner a:hover,
 .bundle-banner a:focus-visible {
   transform: translateY(-1px);
@@ -188,8 +190,8 @@
   .terms-confirm label a,
   .agent-authorize label a,
   .step-hint a,
-  .support-help-link,
   .section-copy a,
+  .support-help-link,
   .footer-link,
   .footer-column a,
   .nav-links a,
