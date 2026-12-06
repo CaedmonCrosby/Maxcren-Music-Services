@@ -417,7 +417,7 @@
     }
     .cta-secondary:hover { background: rgba(255,255,255,0.07); transform: translateY(-2px); }
 
-    .section-wrapper { max-width: 1100px; margin: 0 auto; padding: 88px 5%; }
+    .section-wrapper { max-width: 1200px; margin: 0 auto; padding: 88px 5%; }
     .section-title {
       font-size: clamp(2rem, 4vw, 3rem);
       text-align: center;
@@ -624,20 +624,22 @@
       margin: 0;
       counter-reset: step;
       border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
     .process-list li {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.45rem;
-      padding: 1.5rem 1.25rem 1.65rem 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 0.7rem;
+      row-gap: 0.55rem;
+      align-items: start;
+      padding: 1.75rem 1.5rem;
       border: none;
       border-right: 1px solid var(--border);
       opacity: 0;
       transform: translateY(12px);
       animation: stepIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      min-height: 11rem;
     }
+    .process-list li:first-child { padding-left: 0; }
     .process-list li:last-child {
       border-right: none;
       border-bottom: none;
@@ -653,34 +655,43 @@
     .process-list li::before {
       counter-increment: step;
       content: counter(step);
+      grid-column: 1;
+      grid-row: 1;
       color: var(--accent-green);
       font-weight: 800;
-      font-size: clamp(1.6rem, 3vw, 2rem);
-      line-height: 1;
-      letter-spacing: -0.04em;
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      padding-top: 0.08em;
     }
     .process-list h3 {
+      grid-column: 2;
+      grid-row: 1;
       color: #fff;
-      font-size: clamp(1.1rem, 2vw, 1.3rem);
-      margin: 0.35rem 0 0;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      margin: 0;
       letter-spacing: -0.02em;
       font-weight: 750;
+      line-height: 1.25;
+      padding-top: 0.35em;
     }
     .process-list p {
+      grid-column: 1 / -1;
+      grid-row: 2;
       color: var(--text-soft);
-      font-size: 0.98rem;
-      line-height: 1.5;
+      font-size: 1rem;
+      line-height: 1.55;
       margin: 0;
-      max-width: 28ch;
+      max-width: none;
     }
     @media (max-width: 900px) {
       .process-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .process-list li {
-        min-height: 0;
-        padding: 1.35rem 1rem 1.35rem 0;
+        padding: 1.45rem 1.15rem;
       }
+      .process-list li:first-child { padding-left: 0; }
       .process-list li:nth-child(2n) {
         border-right: none;
         padding-right: 0;
@@ -692,18 +703,36 @@
       }
       .process-list li {
         border-right: none;
-        padding: 1.25rem 0;
+        padding: 1.35rem 0;
         border-bottom: 1px solid var(--border);
       }
-      .process-list li:last-child { border-bottom: none; }
+      .process-list li:first-child { padding-left: 0; }
+      .process-list li:last-child {
+        border-bottom: none;
+        padding-right: 0;
+      }
     }
 
     .process-note {
       text-align: center;
       color: var(--text-soft);
-      font-size: 0.9rem;
-      margin: 1.5rem auto 0;
-      max-width: 36rem;
+      font-size: 0.95rem;
+      margin: 1.75rem auto 0;
+      max-width: 40rem;
+      line-height: 1.5;
+    }
+    .process-section .founder-inline {
+      max-width: 40rem;
+      margin: 1rem auto 0;
+      text-align: center;
+    }
+    .process-section .founder-inline p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .process-section .desire-band {
+      margin-top: 2rem;
     }
 
 
@@ -1921,28 +1950,20 @@
         <p class="section-copy">Upload. We listen. You get a pass. You approve.</p>
         <ol class="process-list">
           <li>
-            <div>
-              <h3>Send the mix</h3>
+            <h3>Send the mix</h3>
               <p>Upload a WAV, add references, and note what you want louder or quieter.</p>
-            </div>
           </li>
           <li>
-            <div>
-              <h3>We review the files</h3>
+            <h3>We review the files</h3>
               <p>We’ll say if you need Master Only or Mix + Master before the work is booked.</p>
-            </div>
           </li>
           <li>
-            <div>
-              <h3>First pass, then revision</h3>
+            <h3>First pass, then revision</h3>
               <p>You get a first delivery. Use the included revision round for notes that were in the brief.</p>
-            </div>
           </li>
           <li>
-            <div>
-              <h3>Approve and download</h3>
+            <h3>Approve and download</h3>
               <p>The finished master stays in your dashboard.</p>
-            </div>
           </li>
         </ol>
         <p class="process-note"><span data-key="mm.turnaround">2–4 business days</span> is the usual first delivery for a single song. Estimate, not a guarantee.</p>

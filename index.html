@@ -1310,46 +1310,54 @@
       gap: 0;
       counter-reset: home-step;
       border-top: 1px solid #3a3e43;
+      border-bottom: 1px solid #3a3e43;
     }
     .home-steps li {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.55rem;
-      padding: 1.5rem 1.35rem 1.65rem 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 0.7rem;
+      row-gap: 0.55rem;
+      align-items: start;
+      padding: 1.75rem 1.5rem;
       border: none;
       border-right: 1px solid #3a3e43;
-      min-height: 11rem;
     }
+    .home-steps li:first-child { padding-left: 0; }
     .home-steps li:last-child {
       border-right: none;
       padding-right: 0;
     }
-    .home-steps li:first-child {
-      padding-left: 0;
-    }
     .home-steps li::before {
       counter-increment: home-step;
       content: counter(home-step);
+      grid-column: 1;
+      grid-row: 1;
       color: #00ff9d;
       font-weight: 800;
-      font-size: clamp(1.6rem, 3vw, 2rem);
-      line-height: 1;
-      letter-spacing: -0.04em;
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      padding-top: 0.08em;
     }
     .home-steps h3 {
-      margin: 0.35rem 0 0;
+      grid-column: 2;
+      grid-row: 1;
+      margin: 0;
       color: #fff;
-      font-size: clamp(1.15rem, 2vw, 1.35rem);
+      font-size: clamp(1.15rem, 2vw, 1.4rem);
       letter-spacing: -0.02em;
       font-weight: 750;
+      line-height: 1.25;
+      padding-top: 0.35em;
     }
     .home-steps p {
+      grid-column: 1 / -1;
+      grid-row: 2;
       margin: 0;
       color: var(--text-soft);
-      line-height: 1.5;
-      font-size: 0.98rem;
-      max-width: 28ch;
+      line-height: 1.55;
+      font-size: 1rem;
+      max-width: none;
     }
     .home-demo-list {
       margin: 1.5rem 0 0;
@@ -1404,9 +1412,9 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .home-steps li {
-        padding: 1.35rem 1rem 1.35rem 0;
-        min-height: 0;
+        padding: 1.45rem 1.15rem;
       }
+      .home-steps li:first-child { padding-left: 0; }
       .home-steps li:nth-child(2n) {
         border-right: none;
         padding-right: 0;
@@ -1427,10 +1435,14 @@
       }
       .home-steps li {
         border-right: none;
-        padding: 1.25rem 0;
+        padding: 1.35rem 0;
         border-bottom: 1px solid #3a3e43;
       }
-      .home-steps li:last-child { border-bottom: none; }
+      .home-steps li:first-child { padding-left: 0; }
+      .home-steps li:last-child {
+        border-bottom: none;
+        padding-right: 0;
+      }
     }
 
   </style>
