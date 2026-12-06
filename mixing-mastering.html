@@ -510,6 +510,70 @@
       color: var(--text-soft);
       font-size: 0.98rem;
     }
+
+    .desire-band {
+      margin-top: 2.5rem;
+      padding: 1.75rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      text-align: center;
+    }
+    .desire-band--tight { margin-top: 2rem; }
+    .desire-band-title {
+      margin: 0 0 0.4rem;
+      color: #fff;
+      font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+    }
+    .desire-band-copy {
+      margin: 0 0 1rem;
+      color: var(--text-soft);
+      font-size: 1rem;
+    }
+    .desire-band-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    .founder-inline {
+      max-width: 40rem;
+      margin: 1.75rem auto 0;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+    .founder-inline strong { color: #fff; }
+    .package-card {
+      position: relative;
+    }
+    .package-card.featured::before {
+      content: "Most booked";
+      position: absolute;
+      top: -0.65rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #0a0b0d;
+      background: var(--accent-green);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .demo-row {
+      transition: border-color 0.25s ease, background 0.25s ease;
+      padding-inline: 0.35rem;
+      border-radius: 10px;
+    }
+    .demo-row:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
     .quote-line a { /* hover in link-hover.css */ }
 
     .bundle-banner {
@@ -1727,6 +1791,7 @@
           <div class="phrase-story-actions is-live" style="opacity:1;">
             <a href="#packages" class="cta-primary">See packages</a>
             <a href="#listen" class="cta-secondary">Hear before / after</a>
+            <a href="#free-preview-form" class="cta-secondary" data-free-sample-offer>Free 30-second sample</a>
           </div>
         </div>
         <p class="phrase-story-hint">Scroll</p>
@@ -1769,6 +1834,14 @@
         <span aria-hidden="true">·</span>
         <a href="mailto:support@maxcren.com?subject=EP%20or%20album%20quote">EP / album quote</a>
       </p>
+      <div class="desire-band">
+        <p class="desire-band-title">Send the song. Get a release-ready file.</p>
+        <p class="desire-band-copy">Fixed price. A person on the session. Revision included.</p>
+        <div class="desire-band-actions">
+          <a href="#submission-form" class="cta-primary">Start a request</a>
+          <a href="#listen" class="cta-secondary">Hear before / after</a>
+        </div>
+      </div>
     </section>
 
     <section class="section-wrapper" id="listen">
@@ -1794,7 +1867,7 @@
           </audio>
         </div>
       </div>
-      <p class="quote-line"><a href="#free-preview-form">Get a free 30-second sample of your track</a></p>
+      <p class="quote-line" data-free-sample-offer><a href="#free-preview-form">Get a free 30-second sample of your track</a></p>
     </section>
 
     <section class="process-section">
@@ -1828,15 +1901,16 @@
           </li>
         </ol>
         <p class="process-note"><span data-key="mm.turnaround">2–4 business days</span> is the usual first delivery for a single song. Estimate, not a guarantee.</p>
-      </div>
-    </section>
-
-    <section class="section-wrapper">
-      <h2 class="section-title">Who does the work</h2>
-      <div class="founder-block">
-        <h3>Caedmon Crosby</h3>
-        <p>Maxcren is run by Caedmon Crosby, a pianist and composer. He listens to the song, makes the changes, and sends the pass back.</p>
-        <p>The goal is a finished record, not just a louder file.</p>
+        <div class="founder-inline">
+          <p><strong>Caedmon Crosby</strong> listens to every song, makes the changes, and sends the pass back. The goal is a finished record, not just a louder file.</p>
+        </div>
+        <div class="desire-band desire-band--tight">
+          <p class="desire-band-title">Ready when you are.</p>
+          <div class="desire-band-actions">
+            <a href="#submission-form" class="cta-primary">Book a song</a>
+            <a href="#free-preview-form" class="cta-secondary" data-free-sample-offer>Or try 30 seconds free</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1863,7 +1937,7 @@
     </section>
 
   <!-- Free mastering sample form -->
-  <section id="free-preview-form" class="sample-form-section">
+  <section id="free-preview-form" class="sample-form-section" data-free-sample-offer>
     <div class="sample-form-inner">
       <h2 class="section-title">Free 30-second sample</h2>
       <p class="section-copy">Upload a track. We master 30 seconds and email it back. No card. The full master is $49.</p>
@@ -1903,6 +1977,8 @@
     </div>
   </section>
 
+  <script data-cfasync="false" src="js/single-audio.js?v=20261205f"></script>
+  <script data-cfasync="false" src="js/free-sample-eligibility.js?v=20261205f"></script>
   <script data-cfasync="false" src="js/free-preview-form.js?v=20261125a"></script>
 
 
@@ -2251,7 +2327,7 @@
           <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Services</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Mixing &amp; mastering</a></li>
-            <li><a href="/free-mastering-sample" class="footer-link">Free mastering sample</a></li>
+            <li><a href="/free-mastering-sample" class="footer-link" data-free-sample-offer>Free mastering sample</a></li>
             <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright filing</a></li>
           </ul>
         </div>

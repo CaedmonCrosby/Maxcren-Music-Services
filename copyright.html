@@ -519,6 +519,50 @@
       gap: 0.75rem 1.35rem;
       margin-top: 0.5rem;
     }
+
+    .desire-band {
+      margin-top: 2.5rem;
+      padding: 1.75rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      text-align: center;
+    }
+    .desire-band-title {
+      margin: 0 0 0.4rem;
+      color: #fff;
+      font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+    }
+    .desire-band-copy {
+      margin: 0 0 1rem;
+      color: var(--text-soft);
+      font-size: 1rem;
+    }
+    .desire-band-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    .pricing-card.featured::before {
+      content: "Most booked";
+      position: absolute;
+      top: -0.65rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #0a0b0d;
+      background: var(--accent-green);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .pricing-card.featured { position: relative; }
+
     .guides-row a { font-size: 0.95rem; }
 
     .bundle-note {
@@ -1491,6 +1535,14 @@
       </div>
     </div>
     <p class="pricing-note" data-key="copyright.pricing_note">The government fee for the initial eligible filing is included ($45–$85). No hidden charges on that filing.</p>
+    <div class="desire-band">
+      <p class="desire-band-title">File it once. Track it in your dashboard.</p>
+      <p class="desire-band-copy">You approve before anything goes to the U.S. Copyright Office.</p>
+      <div class="desire-band-actions">
+        <a href="#registration-form" class="cta-primary">Start a copyright filing</a>
+        <a href="#eligibility-checker" class="cta-secondary">Check combined filing</a>
+      </div>
+    </div>
   </section>
 
   <section class="section-wrapper">
@@ -1523,6 +1575,17 @@
       </li>
     </ol>
   </section>
+
+  <div class="section-wrapper" style="padding-top:0;">
+    <div class="desire-band desire-band--tight">
+      <p class="desire-band-title">Start with Standard if you own both rights.</p>
+      <p class="desire-band-copy">Basic for one right. Premium when several people own the work.</p>
+      <div class="desire-band-actions">
+        <a href="#pricing" class="cta-primary">Compare packages</a>
+        <a href="#registration-form" class="cta-secondary">Start filing</a>
+      </div>
+    </div>
+  </div>
 
   <section class="section-wrapper" id="copyright-guides">
     <h2 class="section-title" data-key="copyright.guides_h2">Song, recording, or album</h2>
