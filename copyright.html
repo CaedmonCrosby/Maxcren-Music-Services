@@ -466,6 +466,11 @@
       border-bottom: none;
     }
 
+    .section-wrapper:has(> .process-list) {
+      max-width: 1200px;
+      padding-left: max(1.25rem, 3vw);
+      padding-right: max(1.25rem, 3vw);
+    }
     .section-wrapper > .section-title:has(+ .section-copy + .process-list),
     .section-wrapper > .section-copy:has(+ .process-list) {
       text-align: center;
@@ -477,19 +482,20 @@
       list-style: none;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0;
+      grid-template-rows: auto auto;
+      column-gap: 0;
+      row-gap: 0.65rem;
       max-width: none;
       width: 100%;
       margin: 0;
-      counter-reset: step;
+      padding: 0;
       border-top: 1px solid #3a3e43;
       border-bottom: 1px solid #3a3e43;
     }
     .process-list li {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      column-gap: 0.7rem;
-      row-gap: 0.55rem;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
       align-items: start;
       padding: 1.75rem 1.5rem;
       border: none;
@@ -511,32 +517,30 @@
     @keyframes stepIn {
       to { opacity: 1; transform: translateY(0); }
     }
-    .process-list li::before {
-      counter-increment: step;
-      content: counter(step);
-      grid-column: 1;
-      grid-row: 1;
+    .process-list .step-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .process-list .step-num {
+      flex: 0 0 auto;
       color: var(--accent-green);
       font-weight: 800;
       font-size: clamp(2rem, 3.4vw, 2.75rem);
       line-height: 0.95;
       letter-spacing: -0.05em;
-      padding-top: 0.08em;
     }
     .process-list h3 {
-      grid-column: 2;
-      grid-row: 1;
       color: #fff;
       font-size: clamp(1.1rem, 2vw, 1.35rem);
       margin: 0;
       letter-spacing: -0.02em;
       font-weight: 750;
       line-height: 1.25;
-      padding-top: 0.35em;
+      min-width: 0;
     }
     .process-list p {
-      grid-column: 1 / -1;
-      grid-row: 2;
       color: var(--text-soft);
       font-size: 1rem;
       line-height: 1.55;
@@ -546,6 +550,7 @@
     @media (max-width: 900px) {
       .process-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto auto auto;
       }
       .process-list li {
         padding: 1.45rem 1.15rem;
@@ -559,8 +564,13 @@
     @media (max-width: 560px) {
       .process-list {
         grid-template-columns: 1fr;
+        grid-template-rows: none;
       }
       .process-list li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        grid-row: auto;
         border-right: none;
         padding: 1.35rem 0;
         border-bottom: 1px solid #3a3e43;
@@ -573,7 +583,7 @@
     }
 
 
-    .guides-row {
+        .guides-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
@@ -1611,20 +1621,32 @@
     <p class="section-copy">You upload. We prepare. You approve. We file.</p>
     <ol class="process-list">
       <li>
-        <h3>Upload tracks and details</h3>
-          <p>Titles, writers, dates, and the files the Office needs.</p>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Upload tracks and details</h3>
+        </div>
+        <p>Titles, writers, dates, and the files the Office needs.</p>
       </li>
       <li>
-        <h3>We prepare the eCO application</h3>
-          <p>We review ownership and choose the filing path that fits.</p>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>We prepare the eCO application</h3>
+        </div>
+        <p>We review ownership and choose the filing path that fits.</p>
       </li>
       <li>
-        <h3>You approve, then we file</h3>
-          <p>Nothing goes to the U.S. Copyright Office until you say so.</p>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>You approve, then we file</h3>
+        </div>
+        <p>Nothing goes to the U.S. Copyright Office until you say so.</p>
       </li>
       <li>
-        <h3>Certificate tracking</h3>
-          <p>Status stays in your dashboard. Clean online claims often take about 3.4 months at the Office — an estimate, not a promise.</p>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">4</span>
+          <h3>Certificate tracking</h3>
+        </div>
+        <p>Status stays in your dashboard. Clean online claims often take about 3.4 months at the Office — an estimate, not a promise.</p>
       </li>
     </ol>
   </section>

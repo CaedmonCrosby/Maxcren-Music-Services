@@ -1307,16 +1307,16 @@
       max-width: none;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0;
-      counter-reset: home-step;
+      grid-template-rows: auto auto;
+      column-gap: 0;
+      row-gap: 0.65rem;
       border-top: 1px solid #3a3e43;
       border-bottom: 1px solid #3a3e43;
     }
     .home-steps li {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      column-gap: 0.7rem;
-      row-gap: 0.55rem;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
       align-items: start;
       padding: 1.75rem 1.5rem;
       border: none;
@@ -1327,39 +1327,37 @@
       border-right: none;
       padding-right: 0;
     }
-    .home-steps li::before {
-      counter-increment: home-step;
-      content: counter(home-step);
-      grid-column: 1;
-      grid-row: 1;
+    .home-steps .step-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .home-steps .step-num {
+      flex: 0 0 auto;
       color: #00ff9d;
       font-weight: 800;
       font-size: clamp(2rem, 3.4vw, 2.75rem);
       line-height: 0.95;
       letter-spacing: -0.05em;
-      padding-top: 0.08em;
     }
     .home-steps h3 {
-      grid-column: 2;
-      grid-row: 1;
       margin: 0;
       color: #fff;
       font-size: clamp(1.15rem, 2vw, 1.4rem);
       letter-spacing: -0.02em;
       font-weight: 750;
       line-height: 1.25;
-      padding-top: 0.35em;
+      min-width: 0;
     }
     .home-steps p {
-      grid-column: 1 / -1;
-      grid-row: 2;
       margin: 0;
       color: var(--text-soft);
       line-height: 1.55;
       font-size: 1rem;
       max-width: none;
     }
-    .home-demo-list {
+        .home-demo-list {
       margin: 1.5rem 0 0;
       max-width: none;
       display: grid;
@@ -1410,6 +1408,7 @@
       .home-offer-grid { grid-template-columns: 1fr; }
       .home-steps {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto auto auto;
       }
       .home-steps li {
         padding: 1.45rem 1.15rem;
@@ -1432,8 +1431,13 @@
     @media (max-width: 560px) {
       .home-steps {
         grid-template-columns: 1fr;
+        grid-template-rows: none;
       }
       .home-steps li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        grid-row: auto;
         border-right: none;
         padding: 1.35rem 0;
         border-bottom: 1px solid #3a3e43;
@@ -1582,19 +1586,31 @@
     <p class="section-intro" data-key="index.how_intro">Upload, get the pass, revise, download — one place.</p>
     <ol class="home-steps">
       <li>
-        <h3 data-key="index.step1_h3">Send the track</h3>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3 data-key="index.step1_h3">Send the track</h3>
+        </div>
         <p data-key="index.step1_p">WAV upload, references, and notes on what you want louder or quieter.</p>
       </li>
       <li>
-        <h3 data-key="index.step2_h3">Pick the service</h3>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3 data-key="index.step2_h3">Pick the service</h3>
+        </div>
         <p data-key="index.step2_p">Master Only, Mix + Master, or copyright filing — fixed prices for singles.</p>
       </li>
       <li>
-        <h3 data-key="index.step3_h3">Review and revise</h3>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3 data-key="index.step3_h3">Review and revise</h3>
+        </div>
         <p data-key="index.step3_p">First pass lands in your dashboard. Use the included revision round.</p>
       </li>
       <li>
-        <h3 data-key="index.step4_h3">Download</h3>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">4</span>
+          <h3 data-key="index.step4_h3">Download</h3>
+        </div>
         <p data-key="index.step4_p">Release-ready files stay with the request. Bundle copyright on the same release if you want.</p>
       </li>
     </ol>
