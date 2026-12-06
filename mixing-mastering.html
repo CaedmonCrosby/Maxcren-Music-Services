@@ -1394,7 +1394,6 @@
       .intake-progress-bar span::before { min-width: 40px; font-size: 0.64rem; }
     }
     @media (max-width: 480px) {
-      .hero { padding-top: 170px; }
       .intake-progress-bar span::before { display: none; }
     }
 
@@ -1427,11 +1426,9 @@
     }
 
     .logo,
-    .hero h1,
+    .hero-brand-title,
+    .hero-headline,
     .section-title,
-    .hero-card h2,
-    .price-row strong,
-    .process-step h3,
     .package-card h3,
     .cta-shell h2,
     .step-panel-head h3 {
@@ -1449,45 +1446,11 @@
       border: 1px solid rgba(255,255,255,0.08);
     }
 
-    .hero {
-      padding: 158px 5% 118px;
-      background: linear-gradient(180deg, #1a1c1f 0%, #1a1c1f 100%);
-    }
-
-    .hero-inner {
-      gap: 1.5rem;
-      grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
-    }
-
-    .hero-copy {
-      display: grid;
-      gap: 1.1rem;
-    }
-    .eyebrow {
-      background: rgba(255, 45, 85, 0.1);
-      border-color: rgba(255, 45, 85, 0.22);
-      color: #e0e0e0;
-    }
-
-    .hero h1 {
-      max-width: 10ch;
-      letter-spacing: -0.05em;
-    }
-
-    .hero h1 span {
-      color:#fff;
-    }
-
-    .hero p,
     .section-copy,
-    .path-card p,
-    .service-card p,
-    .deliverable-card p,
-    .faq-card p,
-    .process-step p,
-    .hero-card p,
     .bundle-banner span,
-    .founder-copy p,
+    .founder-block p,
+    .faq-item p,
+    .process-list p,
     .intake-panel p,
     .intake-note,
     .step-panel-head p,
@@ -1496,7 +1459,6 @@
     }
 
     .cta-primary,
-    .package-link,
     .package-card .plan-select,
     .form-submit,
     .bundle-banner a {
@@ -1511,158 +1473,23 @@
       border-color: rgba(255,255,255,0.14);
     }
 
-    .hero-points span,
-    .proof-card,
-    .path-card,
-    .service-card,
-    .deliverable-card,
-    .faq-card,
     .package-card,
-    .process-step,
-    .founder-copy,
-    .founder-stats,
     .form-container,
     .intake-panel,
     .intake-form-panel {
       background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.018));
       border-color: var(--border);
       box-shadow: 0 22px 60px rgba(0,0,0,0.26);
-      backdrop-filter: blur(16px);
     }
 
-    .hero-points span {
-      background: rgba(22, 22, 22, 0.82);
-    }
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9rem;
-    }
-
-    .hero-metric-card {
-      padding: 1rem 1.05rem;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(22, 22, 22, 0.84);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
-    }
-
-    .hero-metric-card span {
-      display: block;
-      color: var(--text-soft);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .hero-metric-card strong {
-      display: block;
-      margin-top: 0.4rem;
-      color: white;
-      font-size: 1rem;
-      line-height: 1.35;
-    }
-
-    .hero-card {
-      padding: 2rem;
-      background: linear-gradient(180deg, rgba(35, 29, 32, 0.96), rgba(30, 26, 28, 0.96));
-      border-color: rgba(255, 45, 85, 0.18);
-      position: relative;
-    }
-
-    .price-row {
-      background: rgba(255,255,255,0.04);
-      border-color: rgba(255,255,255,0.08);
-      transition: var(--transition);
-    }
-
-    .price-row:hover {
-      transform: translateY(-2px);
-      border-color: rgba(0, 255, 157, 0.28);
-    }
-
-    .price-value,
     .package-price,
     .intake-plan-price,
     .step-panel-head span {
       color: var(--accent-green);
     }
 
-    .hero-card-footer {
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      display: grid;
-      gap: 0.2rem;
-    }
-
-    .hero-card-footer strong {
-      color: white;
-    }
-
-    .hero-card-footer span {
-      color: var(--text-soft);
-      font-size: 0.92rem;
-    }
-
-    .section-wrapper {
-      padding: 96px 5%;
-    }
-
-    .service-card i,
-    .deliverable-card i {
-      background: #222529;
-      color: var(--accent-green);
-    }
-
-    .service-card:hover,
-    .deliverable-card:hover,
-    .package-card:hover,
-    .path-card:hover {
-      border-color: rgba(0, 255, 157, 0.24);
-      transform: translateY(-4px);
-    }
-
-    .path-tag {
-      background: rgba(0, 255, 157, 0.1);
-      border-color: rgba(0, 255, 157, 0.22);
-      color: #e0e0e0;
-    }
-
-    .comparison-panel {
-      background: rgba(18, 18, 18, 0.9);
-      border-color: var(--border);
-    }
-
-    .comparison-table thead th {
-      background: rgba(18, 18, 18, 0.96);
-      border-bottom-color: var(--border);
-    }
-
-    .comparison-table tbody th,
-    .comparison-table td {
-      border-bottom-color: rgba(255,255,255,0.06);
-    }
-
-    .comparison-table td.highlight,
-    .comparison-table th.highlight {
-      background: rgba(0, 255, 157, 0.05);
-    }
-
-    .process-section {
-      background: transparent;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      border-bottom: 0;
-    }
-
-    .process-step strong,
-    .package-card.featured::before {
-      background: var(--accent-green);
-      color: #1a1c1f;
-    }
-
     .package-card.featured {
       border-color: rgba(0, 255, 157, 0.34);
-      box-shadow: 0 24px 55px rgba(0, 255, 157, 0.14);
     }
 
     .bundle-banner,
@@ -1672,7 +1499,6 @@
       border-color: rgba(255,255,255,0.08);
     }
 
-    .stat-box,
     .intake-step-list li,
     .intake-summary-row,
     .intake-aside-list li,
@@ -1699,21 +1525,6 @@
     .form-group textarea:focus {
       border-color: rgba(0, 255, 157, 0.5);
       box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.14);
-    }
-
-    @media (max-width: 980px) {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .hero h1 {
-        max-width: none;
-      }
-
-      .hero {
-        padding-bottom: 96px;
-      }
     }
 
     @media (max-width: 768px) {
@@ -2301,7 +2112,7 @@
 <script data-cfasync="false" src="js/page-translations/mixing-mastering.js?v=20261010g"></script>
   <script data-cfasync="false" src="js/public-language.js"></script>
   <script data-cfasync="false" src="js/site-chrome.js?v=20261026a"></script>
-  <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
+  <script data-cfasync="false" src="js/public-nav.js?v=20261205a"></script>
 <script data-cfasync="false" src="js/file-validator.js?v=20261009a"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>
@@ -2312,7 +2123,7 @@
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
 <script data-cfasync="false" src="js/translations.js?v=20261010g"></script>
-<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
+<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261205a"></script>
 <script data-cfasync="false" type="module" src="js/mixing-mastering-page.js?v=20261009a"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js?v=20260912a"></script>

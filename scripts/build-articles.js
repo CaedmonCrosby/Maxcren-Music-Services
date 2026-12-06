@@ -539,7 +539,7 @@ ${proseHtml}
   <script src="/js/site-events.js?v=20261125a"></script>
   <script src="/js/feedback-core.js"></script>
   <script src="/js/translations.js?v=20261010g"></script>
-  <script src="/js/mobile-optimizations.js?v=20261010e"></script>
+  <script src="/js/mobile-optimizations.js?v=20261205a"></script>
   <script type="module" src="/js/nav-auth.js"></script>
   <script type="module" src="/js/footer-newsletter.js?v=20261026a"></script>
   <script src="/js/footer-feedback.js?v=20261030a"></script>

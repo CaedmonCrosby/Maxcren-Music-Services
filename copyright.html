@@ -1084,7 +1084,6 @@
       .intake-progress-bar span::before { min-width: 40px; font-size: 0.64rem; }
     }
     @media (max-width:480px) {
-      .copyright-hero { padding-top:170px; }
       .intake-progress-bar span::before { display:none; }
     }
 
@@ -1116,11 +1115,9 @@
     }
 
     .logo,
-    .copyright-hero h1,
+    .hero-brand-title,
+    .hero-headline,
     .section-title,
-    .proof-card strong,
-    .benefit-card h3,
-    .support-fit-card h3,
     .eligibility-card h3,
     .eligibility-result h3,
     .pricing-card h3,
@@ -1148,54 +1145,6 @@
       box-shadow: 0 18px 42px rgba(0,0,0,0.24);
     }
 
-    .copyright-hero {
-      padding: 150px 5% 108px;
-      background: linear-gradient(180deg, #1a1c1f 0%, #1a1c1f 100%);
-      text-align: left;
-    }
-
-    .copyright-hero::before {
-      background: none;
-    }
-
-    .copyright-hero::after {
-      display: none;
-    }
-      position: relative;
-      z-index: 2;
-      max-width: 1200px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1.06fr) minmax(320px, 0.94fr);
-      gap: 1.5rem;
-      align-items: start;
-    }
-
-    .copyright-hero-copy {
-      display: grid;
-      gap: 1.05rem;
-    }
-    .hero-kicker {
-      background: rgba(255, 45, 85, 0.08);
-      border-color: rgba(255, 45, 85, 0.22);
-      color: #e0e0e0;
-    }
-
-    .copyright-hero h1 {
-      max-width: 10ch;
-      margin-bottom: 0;
-      letter-spacing: -0.05em;
-      line-height: 1;
-      animation: none;
-      color:#fff;
-    }
-
-    .copyright-hero .subheadline,
-    .copyright-hero .note,
-    .benefit-card p,
-    .support-fit-card p,
-    .support-fit-list li,
-    .mini-note,
     .eligibility-card p,
     .eligibility-result p,
     .pricing-card .plan-description,
@@ -1207,27 +1156,10 @@
     .step-panel-head p,
     .field-hint,
     .intake-note,
-    .intake-panel p {
+    .intake-panel p,
+    .section-copy,
+    .process-list p {
       color: var(--text-soft);
-    }
-
-    .copyright-hero .trust-bar {
-      justify-content: flex-start;
-      gap: 0.8rem;
-      margin: 0;
-      max-width: none;
-    }
-
-    .copyright-hero .trust-bar span {
-      padding: 0.8rem 0.95rem;
-      border-radius: 16px;
-      background: rgba(22, 22, 22, 0.82);
-      border: 1px solid var(--border);
-    }
-
-    .copyright-hero .cta-buttons {
-      justify-content: flex-start;
-      margin-bottom: 0;
     }
 
     .cta-primary,
@@ -1252,10 +1184,6 @@
       border-color: rgba(255,255,255,0.14);
     }
 
-    .hero-metric,
-    .proof-card,
-    .benefit-card,
-    .support-fit-card,
     .eligibility-card,
     .eligibility-result,
     .pricing-card,
@@ -1267,12 +1195,8 @@
       background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.018));
       border-color: var(--border);
       box-shadow: 0 22px 60px rgba(0,0,0,0.26);
-      backdrop-filter: blur(16px);
     }
 
-    .hero-metric strong,
-    .proof-card strong,
-    .pricing-card .price,
     .intake-plan-price,
     .step-panel-head span {
       color: var(--accent-green);
@@ -1281,91 +1205,12 @@
     .pricing-card .price {
       color: var(--accent-red);
     }
-      padding: 2rem;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 45, 85, 0.18);
-      background: linear-gradient(180deg, rgba(35, 29, 32, 0.96), rgba(30, 26, 28, 0.96));
-      box-shadow: 0 22px 60px rgba(0,0,0,0.28);
-    }
-      margin-bottom: 0.65rem;
-      color: white;
-      font-size: 1.75rem;
-      line-height: 1.1;
-    }
-      color: var(--text-soft);
-      margin-bottom: 1rem;
-    }
-
-    .hero-lane-stack {
-      display: grid;
-      gap: 0.85rem;
-    }
-
-    .hero-lane {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.8rem;
-      padding: 1rem 1.05rem;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: rgba(255,255,255,0.04);
-    }
-
-    .hero-lane strong {
-      display: block;
-      color: white;
-      margin-bottom: 0.25rem;
-    }
-
-    .hero-lane span {
-      display: block;
-      color: var(--text-soft);
-      font-size: 0.88rem;
-      line-height: 1.45;
-    }
-
-    .hero-lane-price {
-      color: var(--accent-green);
-      font-size: 1.25rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .hero-panel-note {
-      margin: 1rem 0 0;
-      padding-top: 1rem;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      color: var(--text-soft);
-      font-size: 0.92rem;
-      line-height: 1.6;
-    }
-
-    .section-wrapper,
-    .why-section,
-    .faq-section,
-    .registration-form {
-      position: relative;
-    }
 
     .section-title {
       letter-spacing: -0.04em;
     }
 
-    .support-fit-tag,
-      background: rgba(0, 255, 157, 0.1);
-      border-color: rgba(0, 255, 157, 0.22);
-      color: #e0e0e0;
-    }
-
-    .benefit-card i,
-      color: var(--accent-green);
-    }
-
-    .benefit-card,
-    .support-fit-card,
-    .pricing-card,
     .eligibility-question,
-    .mini-note,
     .bundle-note,
     .ownership-confirm,
     .terms-confirm,
@@ -1384,22 +1229,8 @@
       border-color: var(--border);
     }
 
-    .benefit-card:hover,
-    .support-fit-card:hover,
-    .pricing-card:hover,
-    .faq-item:hover {
-      border-color: rgba(0, 255, 157, 0.24);
-      transform: translateY(-4px);
-    }
-
     .pricing-card.featured {
       border-color: rgba(0, 255, 157, 0.34);
-      box-shadow: 0 24px 55px rgba(0, 255, 157, 0.14);
-    }
-
-    .pricing-card.featured::before {
-      background: var(--accent-green);
-      color: #1a1c1f;
     }
 
     .comparison-table thead th {
@@ -1415,11 +1246,6 @@
     .comparison-table td.highlight,
     .comparison-table th.highlight {
       background: rgba(0, 255, 157, 0.05);
-    }
-      background: #3a3e43;
-    }
-      background: #222529;
-      border-color: rgba(0, 255, 157, 0.38);
     }
 
     .selected-plan-banner {
@@ -1444,32 +1270,9 @@
       outline: none;
     }
 
-    @media (max-width:980px) {
-        grid-template-columns: 1fr;
-      }
-
-      .copyright-hero h1 {
-        max-width: none;
-      }
-
-      .field-grid.two-up .form-group label {
-        min-height: 0;
-      }
-    }
-
-    @media (max-width:768px) {
-      .copyright-hero .trust-bar,
-      .copyright-hero .cta-buttons {
-        justify-content: stretch;
-      }
-
-      .copyright-hero .cta-buttons a {
-        flex: 1 1 220px;
-      }
-    }
-
     @media (max-width: 768px) {
-      .section-wrapper, .why-section, .faq-section, .registration-form { padding-top:64px; padding-bottom:64px; }
+      .section-wrapper, .faq-section, .registration-form { padding-top:64px; padding-bottom:64px; }
+      .field-grid.two-up .form-group label { min-height: 0; }
     }
   </style>
 <link rel="stylesheet" href="order-form-apple.css?v=20261029a">
@@ -2538,7 +2341,7 @@
 <script data-cfasync="false" src="js/page-translations/copyright.js"></script>
 <script data-cfasync="false" src="js/public-language.js"></script>
 <script data-cfasync="false" src="js/site-chrome.js?v=20261026a"></script>
-<script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
+<script data-cfasync="false" src="js/public-nav.js?v=20261205a"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>
 <script data-cfasync="false" src="js/vendor/supabase-js.umd.min.js"></script>
@@ -2548,7 +2351,7 @@
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
 <script data-cfasync="false" src="js/translations.js?v=20261010g"></script>
-<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
+<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261205a"></script>
 <script data-cfasync="false" type="module" src="js/date-formatting.js"></script>
 <script data-cfasync="false" type="module" src="js/copyright-page.js?v=20261025a"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>

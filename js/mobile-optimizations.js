@@ -232,7 +232,9 @@
       #lang-select,
       .lang-select {
         min-height: 44px;
-        max-width: 140px;
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 7.5rem;
         padding: 0.45rem 0.7rem !important;
         font-size: 0.86rem !important;
       }
@@ -297,7 +299,7 @@
       @media (max-width: 640px) {
         .lang-select,
         #lang-select {
-          max-width: 118px;
+          max-width: 6.75rem;
           font-size: 0.8rem !important;
         }
         .hero-card,
@@ -404,15 +406,25 @@
       }
 
       .nav-right {
-        width: 100%;
-        margin-left: 0 !important;
-        justify-content: space-between;
+        width: auto;
+        margin-left: auto !important;
+        justify-content: flex-end;
+        gap: 0.55rem !important;
+        flex: 0 0 auto;
       }
 
       #lang-select,
       .lang-select {
-        flex: 1 1 150px;
-        max-width: none;
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 7.5rem;
+        min-width: 0;
+      }
+
+      .more-btn {
+        flex: 0 0 auto !important;
+        padding-inline: 0.95rem !important;
+        margin-left: 0;
       }
 
       .hero-buttons > *,
