@@ -272,7 +272,7 @@
       cursor:pointer; border:1px solid rgba(255,255,255,0.08); box-shadow:0 8px 24px rgba(0,0,0,0.5);
       z-index:9998; transition:var(--transition); display:flex; align-items:center; gap:8px; letter-spacing:0.02em;
     }
-    .feedback-btn::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent-green); flex-shrink:0; animation:glow-pulse 4.2s linear infinite; }
+    .feedback-btn::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent-green); flex-shrink:0;  }
     .feedback-btn:hover { background:rgba(25,25,25,0.95); border-color:rgba(255,255,255,0.15); transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,0.6); }
     .feedback-btn:hover::before { animation-play-state:paused; }
 
@@ -285,109 +285,241 @@
     .footer-social a::after, .footer-social a:hover::after { display:none !important; width:0 !important; }
     .footer-social a:hover { background:rgba(255,255,255,0.05); }
 
-    @keyframes gradient-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
-    @keyframes glow-pulse { 0% { box-shadow:0 0 4px rgba(0,255,157,0.1); } 50% { box-shadow:0 0 8px rgba(0,255,157,0.7),0 0 18px rgba(0,255,157,0.9),0 0 32px rgba(0,255,157,0.5); } 100% { box-shadow:0 0 4px rgba(0,255,157,0.1); } }
-    @keyframes gradient-flow { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
-    @keyframes wave { 0% { transform:translateX(0); } 100% { transform:translateX(-50%); } }
 
-    /* Copyright Page Styles */
-    .copyright-hero { position:relative; overflow:hidden; min-height:100vh; padding:140px 5% 100px; text-align:center; background:#1a1c1f; }
-    .copyright-hero::before { content:''; position:absolute; inset:0; background:#222529; z-index:1; }
-    .copyright-hero::after { content:''; position:absolute; bottom:0; left:0; width:200%; height:120px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0,30 Q300,60 600,30 T1200,30 L1200,100 L0,100 Z' fill='%23ff2d55' fill-opacity='0.03'/%3E%3Cpath d='M0,50 Q400,80 800,50 T1600,50' stroke='%2300ff9d' stroke-width='1' fill='none' opacity='0.15'/%3E%3C/svg%3E") repeat-x; animation:wave 20s linear infinite; z-index:0; }
-    .copyright-hero > * { position:relative; z-index:2; }
-    .copyright-hero h1 { font-size:clamp(2.2rem,5vw,3.8rem); font-weight:800; line-height:1.15; margin-bottom:1.2rem; color:#fff; }
-    .copyright-hero .subheadline { font-size:1.2rem; color:var(--text-soft); max-width:720px; margin:0 auto 2rem; line-height:1.6; }
-    .copyright-hero .trust-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:1.5rem; margin:2rem auto 2.5rem; font-size:0.95rem; color:var(--text-soft); max-width:900px; }
-    .copyright-hero .trust-bar span { display:flex; align-items:center; gap:0.5rem; }
-    .copyright-hero .trust-bar i { color:var(--accent-green); }
-    .copyright-hero .cta-buttons { display:flex; gap:1.2rem; justify-content:center; flex-wrap:wrap; margin-bottom:1.5rem; }
-    .cta-primary { padding:0.75rem 1.5rem; border-radius:999px; background:var(--accent-red); color:white; text-decoration:none; font-weight:600; font-size:1rem; transition:var(--transition); }
-    .cta-primary:hover { transform:translateY(-2px); }
-    .cta-secondary { padding:0.75rem 1.5rem; border-radius:999px; background:rgba(255,255,255,0.05); color:white; text-decoration:none; font-weight:600; font-size:1rem; border:1px solid rgba(255,255,255,0.12); transition:var(--transition); }
-    .cta-secondary:hover { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.2); }
-    .copyright-hero .note { font-size:0.9rem; color:var(--text-soft); }
+    /* Copyright page — marketing */
+    .copyright-hero {
+      --nav-height: 88px;
+      position: relative;
+      overflow: hidden;
+      min-height: 100svh;
+      margin: 0;
+      padding: calc(var(--nav-height) + clamp(1.25rem, 4vh, 2.5rem)) 5% clamp(2.5rem, 6vh, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(10,11,13,0.74) 0%, rgba(26,28,31,0.9) 100%),
+        url("/images/hero-studio-800.webp") center/cover no-repeat;
+    }
+    @media (min-width: 769px) {
+      .copyright-hero {
+        background-image:
+          linear-gradient(180deg, rgba(10,11,13,0.74) 0%, rgba(26,28,31,0.9) 100%),
+          url("/images/hero-studio-1200.webp");
+        height: 100svh;
+        max-height: 100svh;
+        box-sizing: border-box;
+        padding: var(--nav-height) 5% 1.5rem;
+      }
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      width: min(920px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.05rem;
+      animation: heroRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes heroRise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-brand-title {
+      font-size: clamp(3rem, 7vw, 5.6rem);
+      line-height: 1.0;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      color: #fff;
+      margin: 0;
+    }
+    .hero-headline {
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      line-height: 1.25;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin: 0;
+      max-width: 28ch;
+    }
+    .hero-support {
+      color: var(--text-soft);
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+      line-height: 1.45;
+      max-width: 36rem;
+      margin: 0;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 0.85rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 0.35rem;
+    }
+    .cta-primary {
+      padding: 0.75rem 1.5rem;
+      border-radius: 999px;
+      background: var(--accent-red);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cta-primary:hover { background: var(--accent-red-dark); transform: translateY(-2px); }
+    .cta-secondary {
+      padding: 0.75rem 1.5rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid rgba(255,255,255,0.16);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cta-secondary:hover { background: rgba(255,255,255,0.07); transform: translateY(-2px); }
 
-    .hero-metrics {
-      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1rem; max-width:980px; margin:2rem auto 0;
+    .section-wrapper { padding: 88px 5%; max-width: 1100px; margin: 0 auto; }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 0.75rem;
+      color: #fff;
+      letter-spacing: -0.035em;
     }
-    .hero-metric {
-      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:1rem 1.1rem;
-      text-align:left; box-shadow:0 18px 40px rgba(0,0,0,0.22);
+    .section-copy {
+      text-align: center;
+      color: var(--text-soft);
+      max-width: 36rem;
+      margin: 0 auto 2.4rem;
+      font-size: 1.05rem;
+      line-height: 1.55;
     }
-    .hero-metric strong { display:block; color:white; font-size:1.15rem; margin-bottom:0.25rem; }
-    .hero-metric span { color:var(--text-soft); font-size:0.9rem; }
-
-    .proof-strip {
-      max-width:1200px; margin:-34px auto 0; padding:0 5%; position:relative; z-index:3;
-    }
-    .proof-grid {
-      display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1rem;
-    }
-    .proof-card {
-      background:rgba(26, 28, 31,0.92); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:1.15rem;
-      box-shadow:0 22px 50px rgba(0,0,0,0.3);
-    }
-    .proof-card span { display:block; color:var(--text-soft); font-size:0.82rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.45rem; }
-    .proof-card strong { display:block; color:white; font-size:1.1rem; margin-bottom:0.4rem; }
-    .proof-card p { color:var(--text-soft); font-size:0.9rem; line-height:1.55; }
-
-    .support-fit-grid {
-      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1.5rem;
-    }
-    .support-fit-card {
-      background:#222529; border:1px solid #3a3e43; border-radius:16px; padding:1.7rem; box-shadow:0 18px 42px rgba(0,0,0,0.24);
-    }
-    .support-fit-tag {
-      display:inline-flex; align-items:center; padding:0.38rem 0.72rem; border-radius:999px; margin-bottom:1rem;
-      background:rgba(0,255,157,0.08); border:1px solid rgba(0,255,157,0.2); color:var(--accent-green);
-      font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
-    }
-    .support-fit-card h3 { color:white; font-size:1.3rem; margin-bottom:0.7rem; }
-    .support-fit-card p { color:var(--text-soft); margin-bottom:1rem; }
-    .support-fit-list { list-style:none; display:grid; gap:0.7rem; margin-bottom:1.2rem; }
-    .support-fit-list li { color:var(--text-soft); padding-left:1rem; position:relative; }
-    .support-fit-list li::before {
-      content:''; position:absolute; left:0; top:0.62rem; width:6px; height:6px; border-radius:50%; background:var(--accent-green);
-    }
-    .support-fit-link { color:white; font-weight:700; text-decoration:none; }
-    .support-fit-link:hover { color:var(--accent-green); }
 
     .comparison-panel {
-      margin-top:2rem; border-radius:16px; border:1px solid #3a3e43; overflow:hidden; background:#1a1c1f; box-shadow:0 24px 55px rgba(0,0,0,0.24);
+      margin-top: 2rem;
+      border-radius: 12px;
+      border: 1px solid #3a3e43;
+      overflow: hidden;
+      background: #1a1c1f;
     }
-    .comparison-scroll { overflow-x:auto; }
+    .comparison-scroll { overflow-x: auto; }
     .comparison-table {
-      width:100%; min-width:760px; border-collapse:collapse;
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
     }
     .comparison-table thead th {
-      padding:1rem 1.2rem; background:#1a1c1f; color:white; font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; border-bottom:1px solid #3a3e43;
+      padding: 1rem 1.2rem;
+      background: #1a1c1f;
+      color: #fff;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #3a3e43;
     }
-    .comparison-table thead th:first-child { text-align:left; width:24%; }
+    .comparison-table thead th:first-child { text-align: left; width: 24%; }
     .comparison-table tbody th {
-      padding:1rem 1.2rem; text-align:left; color:white; font-weight:700; border-bottom:1px solid #3a3e43; background:rgba(255,255,255,0.02);
+      padding: 1rem 1.2rem;
+      text-align: left;
+      color: #fff;
+      font-weight: 700;
+      border-bottom: 1px solid #3a3e43;
+      background: rgba(255,255,255,0.02);
     }
     .comparison-table td {
-      padding:1rem 1.2rem; color:var(--text-soft); border-bottom:1px solid #3a3e43; vertical-align:top;
+      padding: 1rem 1.2rem;
+      color: var(--text-soft);
+      border-bottom: 1px solid #3a3e43;
+      vertical-align: top;
     }
     .comparison-table td.highlight,
     .comparison-table th.highlight {
-      background:rgba(0,255,157,0.06);
+      background: rgba(0,255,157,0.06);
     }
     .comparison-table tr:last-child td,
     .comparison-table tr:last-child th {
-      border-bottom:none;
+      border-bottom: none;
     }
 
-    .section-wrapper { padding:96px 5%; max-width:1200px; margin:0 auto; }
-    .section-title { font-size:clamp(2rem,4vw,2.8rem); font-weight:700; text-align:center; margin-bottom:3rem; color:white; }
-    
-    .benefits-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; margin-bottom:2rem; }
-    .benefit-card { background:#222529; padding:2.5rem 2rem; border-radius:16px; border:1px solid #3a3e43; transition:var(--transition); }
-    .benefit-card:hover { border-color:var(--accent-green); transform:translateY(-5px); box-shadow:0 12px 32px rgba(0,255,157,0.15); }
-    .benefit-card i { font-size:3rem; color:var(--accent-green); margin-bottom:1.2rem; }
-    .benefit-card h3 { font-size:1.4rem; margin-bottom:0.8rem; color:white; }
-    .benefit-card p { color:var(--text-soft); line-height:1.6; }
-    .mini-note { background:#292c30; border-left:3px solid var(--accent-red); padding:1.2rem 1.5rem; border-radius:8px; font-size:0.95rem; color:var(--text-soft); margin-top:2rem; }
+    .process-list {
+      list-style: none;
+      display: grid;
+      gap: 0;
+      max-width: 720px;
+      margin: 0 auto;
+      counter-reset: step;
+    }
+    .process-list li {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      gap: 1rem;
+      padding: 1.35rem 0;
+      border-top: 1px solid #3a3e43;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: stepIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .process-list li:nth-child(1) { animation-delay: 0.05s; }
+    .process-list li:nth-child(2) { animation-delay: 0.15s; }
+    .process-list li:nth-child(3) { animation-delay: 0.25s; }
+    .process-list li:nth-child(4) { animation-delay: 0.35s; }
+    @keyframes stepIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .process-list li:last-child { border-bottom: 1px solid #3a3e43; }
+    .process-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 1.15rem;
+      line-height: 1.4;
+    }
+    .process-list h3 {
+      color: #fff;
+      font-size: 1.15rem;
+      margin-bottom: 0.35rem;
+    }
+    .process-list p {
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .guides-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem 1.35rem;
+      margin-top: 0.5rem;
+    }
+    .guides-row a {
+      color: var(--accent-green);
+      font-size: 0.95rem;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .guides-row a:hover { border-bottom-color: var(--accent-green); }
+
+    .bundle-note {
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      margin-top: 1.25rem;
+    }
+    .bundle-note a { color: var(--accent-green); }
 
     .eligibility-panel { display:grid; grid-template-columns:1.2fr 0.9fr; gap:2rem; align-items:start; }
     .eligibility-card, .eligibility-result {
@@ -425,18 +557,16 @@
     .eligibility-link.secondary { background:transparent; color:white; border:1px solid rgba(255,255,255,0.14); }
     .eligibility-link:hover { transform:translateY(-2px); }
 
-    .timeline { display:flex; gap:2rem; margin:3rem 0; flex-wrap:wrap; position:relative; }
-    .timeline::before { content:''; position:absolute; top:50px; left:5%; right:5%; height:2px; background:#3a3e43; z-index:0; }
-    .timeline-step { flex:1; min-width:200px; text-align:center; position:relative; z-index:1; }
-    .timeline-step .icon { width:80px; height:80px; margin:0 auto 1.2rem; background:#222529; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid var(--accent-green); font-size:2rem; color:var(--accent-green); }
-    .timeline-step h4 { font-size:1.1rem; margin-bottom:0.7rem; color:white; font-weight:600; }
-    .timeline-step p { font-size:0.9rem; color:var(--text-soft); line-height:1.5; }
-    .timeline-badge { display:inline-block; background:rgba(0,255,157,0.1); border:1px solid var(--accent-green); color:var(--accent-green); padding:0.6rem 1.5rem; border-radius:999px; font-size:0.9rem; font-weight:600; margin-top:2rem; }
+
+
+
+
+
 
     .pricing-table { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; margin:3rem 0; }
     .pricing-card { background:#222529; border:2px solid #3a3e43; border-radius:16px; padding:2.5rem 2rem; text-align:center; transition:var(--transition); }
-    .pricing-card.featured { border-color:var(--accent-green); box-shadow:0 8px 32px rgba(0,255,157,0.2); position:relative; }
-    .pricing-card:hover { transform:translateY(-5px); }
+    .pricing-card.featured { border-color:rgba(0,255,157,0.35); position:relative; }
+    .pricing-card:hover { border-color:rgba(255,255,255,0.18); }
     .pricing-card h3 { font-size:1.6rem; margin-bottom:0.5rem; color:white; font-weight:700; }
     .pricing-card .price { font-size:3rem; font-weight:800; color:var(--accent-red); margin:1rem 0; }
     .pricing-card .price span { font-size:1.2rem; color:var(--text-soft); font-weight:400; }
@@ -931,7 +1061,6 @@
     }
 
     @media (max-width:980px) {
-      .proof-grid, .support-fit-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width:768px) {
@@ -943,14 +1072,9 @@
       .left-tab a { width:38px; height:38px; }
       .left-tab i { font-size:18px; }
       .feedback-btn { bottom:15px; right:15px; padding:10px 16px; font-size:0.9rem; }
-      .copyright-hero { padding:150px 5% 80px; }
-      .hero-metrics { grid-template-columns:1fr; }
       .proof-strip { margin-top:-18px; }
-      .proof-grid, .support-fit-grid { grid-template-columns:1fr; }
-      .copyright-hero .trust-bar { flex-direction:column; gap:0.8rem; }
       .eligibility-panel { grid-template-columns:1fr; }
-      .timeline::before { display:none; }
-      .timeline { flex-direction:column; gap:2rem; }
+
       .form-container { padding:2rem 1.5rem; }
       .intake-shell { grid-template-columns:1fr; }
       .intake-sidebar { position:static; }
@@ -994,7 +1118,6 @@
     .logo,
     .copyright-hero h1,
     .section-title,
-    .copyright-hero-panel h2,
     .proof-card strong,
     .benefit-card h3,
     .support-fit-card h3,
@@ -1038,8 +1161,6 @@
     .copyright-hero::after {
       display: none;
     }
-
-    .copyright-hero-inner {
       position: relative;
       z-index: 2;
       max-width: 1200px;
@@ -1152,7 +1273,6 @@
     .hero-metric strong,
     .proof-card strong,
     .pricing-card .price,
-    .timeline-step h4,
     .intake-plan-price,
     .step-panel-head span {
       color: var(--accent-green);
@@ -1161,23 +1281,17 @@
     .pricing-card .price {
       color: var(--accent-red);
     }
-
-    .copyright-hero-panel {
       padding: 2rem;
       border-radius: 16px;
       border: 1px solid rgba(255, 45, 85, 0.18);
       background: linear-gradient(180deg, rgba(35, 29, 32, 0.96), rgba(30, 26, 28, 0.96));
       box-shadow: 0 22px 60px rgba(0,0,0,0.28);
     }
-
-    .copyright-hero-panel h2 {
       margin-bottom: 0.65rem;
       color: white;
       font-size: 1.75rem;
       line-height: 1.1;
     }
-
-    .copyright-hero-panel p {
       color: var(--text-soft);
       margin-bottom: 1rem;
     }
@@ -1238,14 +1352,12 @@
     }
 
     .support-fit-tag,
-    .timeline-badge {
       background: rgba(0, 255, 157, 0.1);
       border-color: rgba(0, 255, 157, 0.22);
       color: #e0e0e0;
     }
 
     .benefit-card i,
-    .timeline-step .icon {
       color: var(--accent-green);
     }
 
@@ -1304,12 +1416,8 @@
     .comparison-table th.highlight {
       background: rgba(0, 255, 157, 0.05);
     }
-
-    .timeline::before {
       background: #3a3e43;
     }
-
-    .timeline-step .icon {
       background: #222529;
       border-color: rgba(0, 255, 157, 0.38);
     }
@@ -1337,7 +1445,6 @@
     }
 
     @media (max-width:980px) {
-      .copyright-hero-inner {
         grid-template-columns: 1fr;
       }
 
@@ -1404,198 +1511,27 @@
 </nav>
 
 <main>
-  <!-- Hero Section -->
-  <section class="copyright-hero">
-    <div class="copyright-hero-inner">
-      <div class="copyright-hero-copy">
-        <h1 data-key="copyright.hero_h1">U.S. copyright filing for songs and recordings.</h1>
-        <p class="subheadline" data-key="copyright.hero_p1">Maxcren prepares and submits U.S. Copyright Office filings for singles, albums, and combined sound recording plus composition releases when eligible.</p>
-        <p class="subheadline" data-key="copyright.hero_p2">File it and forget it. We prepare the filing and track the case in your dashboard. Office correspondence after filing is part of Premium.</p>
-        <p class="subheadline" data-key="copyright.hero_p3" data-i18n-html>Filing starts at $79 (Basic). The government fee for the initial eligible filing is included. The Copyright Office reports an average of about 3.4 months for online claims that need no correspondence (cases closed April to September 2026, per <a href="https://www.copyright.gov/registration/docs/processing-times-faqs.pdf" target="_blank" rel="noopener">copyright.gov</a>). Treat that as an estimate, not a promise.</p>
-        <div class="trust-bar">
-          <span><i class="fas fa-check-circle"></i> <span data-key="copyright.hero_trust1">Reviewed before we file</span></span>
-          <span><i class="fas fa-check-circle"></i> <span data-key="copyright.hero_trust2">Electronic filing</span></span>
-          <span><i class="fas fa-check-circle"></i> <span data-key="copyright.hero_trust3">Initial government fee included</span></span>
-          <span><i class="fas fa-check-circle"></i> <span data-key="copyright.hero_trust4">Status in your dashboard</span></span>
-        </div>
-        <div class="cta-buttons">
-          <a href="#registration-form" class="cta-primary" data-key="index.copyright_btn1">Start a copyright filing</a>
-          <a href="#pricing" class="cta-secondary" data-key="copyright.hero_compare">Compare packages</a>
-        </div>
-        <p class="note" data-key="copyright.hero_note">From $79. The government fee for the initial eligible filing ($45–$85) is included.</p>
-        <p id="audio-bundle-note" data-key="copyright.hero_bundle" data-i18n-html style="margin-top:0.85rem;font-size:0.92rem;color:var(--text-soft);">Already booking mixing or mastering? Bundle filing and <strong style="color:var(--text);">save 20%</strong> on Standard.</p>
-        <div class="hero-metrics">
-          <div class="hero-metric">
-            <strong data-key="copyright.hero_m1_h">You approve first</strong>
-            <span data-key="copyright.hero_m1_p">We file only after you approve the application.</span>
-          </div>
-          <div class="hero-metric">
-            <strong data-key="copyright.hero_m2_h">1 to 10 tracks</strong>
-            <span data-key="copyright.hero_m2_p">Maxcren Standard covers up to 10 tracks on one release. That is our package limit. GRAM can allow 20 musical works, or 20 sound recordings, on separate applications.</span>
-          </div>
-          <div class="hero-metric">
-            <strong data-key="nav.manage.dashboard">Dashboard</strong>
-            <span data-key="copyright.hero_m3_p">The filing request stays in your account after you submit.</span>
-          </div>
-        </div>
+  <section class="copyright-hero" aria-label="Copyright filing">
+    <div class="hero-content">
+      <h1 class="hero-brand-title">Maxcren</h1>
+      <p class="hero-headline" data-key="copyright.hero_h1">U.S. copyright filing for songs and recordings.</p>
+      <p class="hero-support">Basic $79 · Standard $149 · Premium $199. Government fee for the initial eligible filing is included. We prepare the application; you approve before we file.</p>
+      <div class="cta-buttons">
+        <a href="#pricing" class="cta-primary" data-key="copyright.hero_compare">Compare packages</a>
+        <a href="#registration-form" class="cta-secondary" data-key="index.copyright_btn1">Start a copyright filing</a>
       </div>
-      <aside class="copyright-hero-panel">
-        <h2 data-key="copyright.hero_panel_h2">Basic, Standard, or Premium.</h2>
-        <p data-key="copyright.hero_panel_p">You upload files and ownership details. We review, prepare the application, and file after you approve.</p>
-        <div class="hero-lane-stack" aria-label="Copyright package overview" data-key="copyright.hero_lanes_label">
-          <div class="hero-lane">
-            <div>
-              <strong data-key="copyright.plan_basic">Basic</strong>
-              <span data-key="copyright.hero_lane_basic">One song, one filing (composition or recording).</span>
-            </div>
-            <div class="hero-lane-price">$79</div>
-          </div>
-          <div class="hero-lane">
-            <div>
-              <strong data-key="copyright.plan_standard">Standard</strong>
-              <span data-key="copyright.hero_lane_standard">Composition and recording together when the same claimant owns both, or album help up to 10 tracks when the Office option fits.</span>
-            </div>
-            <div class="hero-lane-price">$149</div>
-          </div>
-          <div class="hero-lane">
-            <div>
-              <strong data-key="copyright.plan_premium">Premium</strong>
-              <span data-key="copyright.hero_lane_premium">Ownership questions, and correspondence about the filing we submitted.</span>
-            </div>
-            <div class="hero-lane-price">$199</div>
-          </div>
-        </div>
-        <p class="hero-panel-note" data-key="copyright.hero_panel_note">The government fee for the initial eligible filing is included in the package price.</p>
-      </aside>
-    </div>
-  </section>
-
-  <section class="proof-strip" aria-label="Copyright service proof points" data-key="copyright.proof_label">
-    <div class="proof-grid">
-      <article class="proof-card">
-        <span data-key="copyright.proof1_k">Rights coverage</span>
-        <strong data-key="copyright.proof1_h">Composition, master, or both</strong>
-        <p data-key="copyright.proof1_p">We help you choose composition, sound recording, or both.</p>
-      </article>
-      <article class="proof-card">
-        <span data-key="copyright.proof2_k">Package clarity</span>
-        <strong data-key="copyright.proof2_h">Fees already included</strong>
-        <p data-key="copyright.proof2_p">Package prices include the government fee for the initial eligible filing ($45–$85). On Standard, both $65 GRAM fees are included when an eligible album needs one application for the songs and one for the recordings.</p>
-      </article>
-      <article class="proof-card">
-        <span data-key="copyright.proof3_k">Combined review</span>
-        <strong data-key="copyright.proof3_h">One filing when eligible</strong>
-        <p data-key="copyright.proof3_p">We check whether composition and recording can go on one application.</p>
-      </article>
-      <article class="proof-card">
-        <span data-key="copyright.proof4_k">Support model</span>
-        <strong data-key="copyright.proof4_h">Filing help, not legal advice</strong>
-        <p data-key="copyright.proof4_p">We are not a law firm. We prepare and submit the application as your authorized agent.</p>
-      </article>
-    </div>
-  </section>
-
-  <!-- Benefits Section -->
-  <section class="section-wrapper">
-    <h2 class="section-title" data-key="copyright.included_h2">What’s included</h2>
-    <div class="benefits-grid">
-      <div class="benefit-card">
-        <i class="fas fa-shield-alt"></i>
-        <h3 data-key="copyright.included1_h">Review before filing</h3>
-        <p data-key="copyright.included1_p">We check the details before submission so the application is less likely to be rejected or delayed.</p>
-      </div>
-      <div class="benefit-card">
-        <i class="fas fa-unlock-alt"></i>
-        <h3 data-key="copyright.included2_h">Registration benefits</h3>
-        <p data-key="copyright.included2_p" data-i18n-html>Public record, and eligibility to sue for statutory damages if you register in time (up to $150,000 per work for willful infringement, <a href="https://www.copyright.gov/title17/92chap5.html#504" target="_blank" rel="noopener">17 U.S.C. §504(c)(2)</a>).</p>
-      </div>
-      <div class="benefit-card">
-        <i class="fas fa-compact-disc"></i>
-        <h3 data-key="copyright.included3_h">Albums and groups</h3>
-        <p data-key="copyright.included3_p">When the Office rules fit, register up to 10 unpublished works as a group, or use the album filing that fits.</p>
-      </div>
-    </div>
-    <div class="mini-note">
-      <i class="fas fa-info-circle"></i> <span data-key="copyright.included_note">We also handle sound recordings + compositions together when eligible.</span>
-    </div>
-  </section>
-
-  <section class="section-wrapper">
-    <h2 class="section-title" data-key="copyright.fit_h2">Which package fits</h2>
-    <div class="support-fit-grid">
-      <article class="support-fit-card">
-        <span class="support-fit-tag" data-key="copyright.plan_basic">Basic</span>
-        <h3 data-key="copyright.fit1_h">One song, one filing</h3>
-        <p data-key="copyright.fit1_p">Use Basic when you know you are filing either the composition or the sound recording, not both.</p>
-        <ul class="support-fit-list">
-          <li data-key="copyright.fit1_li1">Single-song filing</li>
-          <li data-key="copyright.fit1_li2">Best when ownership is simple</li>
-          <li data-key="copyright.fit1_li3">Lowest price</li>
-        </ul>
-        <a href="#pricing" class="support-fit-link" data-key="copyright.fit1_link">See Basic package</a>
-      </article>
-      <article class="support-fit-card">
-        <span class="support-fit-tag" data-key="copyright.plan_standard">Standard</span>
-        <h3 data-key="copyright.fit2_h">Composition and recording, or an album</h3>
-        <p data-key="copyright.fit2_p">Use Standard when you want both rights reviewed together, or album help for up to 10 tracks on a single release.</p>
-        <ul class="support-fit-list">
-          <li data-key="copyright.fit2_li1">Combined filing when the same claimant owns both</li>
-          <li data-key="copyright.fit2_li2">Album and EP support up to 10 tracks</li>
-          <li data-key="copyright.fit2_li3">10 tracks is our package limit. The Office option decides whether one filing fits.</li>
-        </ul>
-        <a href="#pricing" class="support-fit-link" data-key="copyright.fit2_link">See Standard package</a>
-      </article>
-      <article class="support-fit-card">
-        <span class="support-fit-tag" data-key="copyright.plan_premium">Premium</span>
-        <h3 data-key="copyright.fit3_h">Several owners, or extra follow-up</h3>
-        <p data-key="copyright.fit3_p">Use Premium when several people own the work, or you want help with Office correspondence after we file.</p>
-        <ul class="support-fit-list">
-          <li data-key="copyright.fit3_li1">Help with questions about the application we filed</li>
-          <li data-key="copyright.fit3_li2">Useful when several people are on the claim</li>
-          <li data-key="copyright.fit3_li3">Post-filing correspondence help</li>
-        </ul>
-        <a href="#registration-form" class="support-fit-link" data-key="index.copyright_btn1">Start a copyright filing</a>
-      </article>
+      <p class="bundle-note" id="audio-bundle-note" data-key="copyright.hero_bundle" data-i18n-html>Already booking mixing or mastering? Bundle filing and <strong style="color:var(--text);">save 20%</strong> on Standard.</p>
     </div>
   </section>
 
   <section class="section-wrapper" id="copyright-guides">
     <h2 class="section-title" data-key="copyright.guides_h2">Song, recording, or album</h2>
-    <p class="section-copy" data-key="copyright.guides_p" data-i18n-html>A composition is the songwriting. A sound recording is the master. An album can sometimes go on one filing, and sometimes needs more than one. <a href="/articles/how-to-copyright-a-song">How to copyright a song and its recording</a>. <a href="/articles/how-much-does-it-cost-to-copyright-an-album">How much it costs to copyright an album</a>.</p>
-    <div class="support-fit-grid">
-      <article class="support-fit-card" id="song-copyright-registration">
-        <span class="support-fit-tag" data-key="copyright.guide1_tag">Song copyright registration</span>
-        <h3 data-key="copyright.guide1_h">Register the songwriting</h3>
-        <p data-key="copyright.guide1_p">For the composition (melody and lyrics) when ownership is straightforward.</p>
-        <ul class="support-fit-list">
-          <li data-key="copyright.guide1_li1">One-song composition filing</li>
-          <li data-key="copyright.guide1_li2">For writers protecting the underlying song</li>
-          <li data-key="copyright.guide1_li3">Usually Basic if you are only filing the composition</li>
-        </ul>
-        <a href="#registration-form" class="support-fit-link" data-key="index.copyright_btn1">Start a copyright filing</a>
-      </article>
-      <article class="support-fit-card" id="sound-recording-registration">
-        <span class="support-fit-tag" data-key="copyright.guide2_tag">Sound recording copyright</span>
-        <h3 data-key="copyright.guide2_h">Register the master recording</h3>
-        <p data-key="copyright.guide2_p">Use this when the recording is the priority, or when composition and master have different owners.</p>
-        <ul class="support-fit-list">
-          <li data-key="copyright.guide2_li1">Sound recording (SR) filing</li>
-          <li data-key="copyright.guide2_li2">Useful when writers and performers are different people</li>
-          <li data-key="copyright.guide2_li3">Check the eligibility form if you also own the composition</li>
-        </ul>
-        <a href="#eligibility-checker" class="support-fit-link" data-key="copyright.guide2_link">Check combined filing eligibility</a>
-      </article>
-      <article class="support-fit-card" id="album-copyright-registration">
-        <span class="support-fit-tag" data-key="copyright.guide3_tag">Album and EP filing</span>
-        <h3 data-key="copyright.guide3_h">Register an EP or album</h3>
-        <p data-key="copyright.guide3_p">For multi-song releases. Which application fits depends on the Office rules.</p>
-        <ul class="support-fit-list">
-          <li data-key="copyright.guide3_li1">Up to 10 tracks on a single release (our package limit)</li>
-          <li data-key="copyright.guide3_li2">Group options when they apply</li>
-          <li data-key="copyright.guide3_li3">Can be booked with mixing or mastering</li>
-        </ul>
-        <a href="/mixing-mastering?bundle=1#submission-form" class="support-fit-link" data-key="copyright.guide3_link">Bundle with mixing or mastering</a>
-      </article>
+    <p class="section-copy" data-key="copyright.guides_p" data-i18n-html>A composition is the songwriting. A sound recording is the master. An album can sometimes go on one filing, and sometimes needs more than one.</p>
+    <div class="guides-row">
+      <a href="/articles/how-to-copyright-a-song" id="song-copyright-registration">How to copyright a song</a>
+      <a href="/articles/how-much-does-it-cost-to-copyright-an-album" id="album-copyright-registration">Album copyright cost</a>
+      <a href="#eligibility-checker" id="sound-recording-registration">Check combined filing</a>
+      <a href="/mixing-mastering?bundle=1#submission-form">Bundle with mixing or mastering</a>
     </div>
   </section>
 
@@ -1661,36 +1597,41 @@
     </div>
   </section>
 
-  <!-- How it works -->
   <section class="section-wrapper">
     <h2 class="section-title" data-key="index.how_h2">How it works</h2>
-    <div class="timeline">
-      <div class="timeline-step">
-        <div class="icon"><i class="fas fa-upload"></i></div>
-        <h4 data-key="copyright.step1_h">Step 1</h4>
-        <p data-key="copyright.step1_p">You upload your track(s) + basic info (title, writers, dates).</p>
-      </div>
-      <div class="timeline-step">
-        <div class="icon"><i class="fas fa-file-alt"></i></div>
-        <h4 data-key="copyright.step2_h">Step 2</h4>
-        <p data-key="copyright.step2_p">We prepare the exact eCO application and review everything.</p>
-      </div>
-      <div class="timeline-step">
-        <div class="icon"><i class="fas fa-paper-plane"></i></div>
-        <h4 data-key="copyright.step3_h">Step 3</h4>
-        <p data-key="copyright.step3_p">You approve & we file with the U.S. Copyright Office as your authorized agent.</p>
-      </div>
-      <div class="timeline-step">
-        <div class="icon"><i class="fas fa-certificate"></i></div>
-        <h4 data-key="copyright.step4_h">Step 4</h4>
-        <p data-key="copyright.step4_p">You receive your official certificate (the Copyright Office averages about 3.4 months for clean online claims, an estimate; we track it for you).</p>
-      </div>
-    </div>
+    <p class="section-copy">You upload. We prepare. You approve. We file.</p>
+    <ol class="process-list">
+      <li>
+        <div>
+          <h3>Upload tracks and details</h3>
+          <p>Titles, writers, dates, and the files the Office needs.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>We prepare the eCO application</h3>
+          <p>We review ownership and choose the filing path that fits.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>You approve, then we file</h3>
+          <p>Nothing goes to the U.S. Copyright Office until you say so.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Certificate tracking</h3>
+          <p>Status stays in your dashboard. Clean online claims often take about 3.4 months at the Office — an estimate, not a promise.</p>
+        </div>
+      </li>
+    </ol>
   </section>
 
   <!-- Pricing Section -->
   <section class="section-wrapper" id="pricing">
-    <h2 class="section-title" data-key="copyright.pricing_h2">Pricing & packages</h2>
+    <h2 class="section-title">Packages</h2>
+    <p class="section-copy">Pick the package that matches the filing. The government fee for the initial eligible filing is included.</p>
     <div class="pricing-table">
       <div class="pricing-card" data-plan-card="basic">
         <h3 data-key="copyright.plan_basic">Basic</h3>
@@ -1781,14 +1722,6 @@
           </tbody>
         </table>
       </div>
-    </div>
-  </section>
-
-  <!-- Why Musicians Choose Maxcren -->
-  <section class="why-section">
-    <div class="why-content">
-      <h2 class="section-title" data-key="copyright.why_h2">Why book this</h2>
-      <p data-key="copyright.why_p">We prepare the eCO application and file it with the U.S. Copyright Office. You still own the work. We are not a law firm.</p>
     </div>
   </section>
 
