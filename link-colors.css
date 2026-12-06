@@ -1,8 +1,36 @@
 /* Fallback so no link shows the browser's default blue or visited purple.
    Pages style their own links (brand green, red buttons); this only catches
    unstyled ones. npm run build and npm run check:contrast fail on default-blue links. */
-:root{--link:#ffffff;--button-red:#d91e48}
-a{color:var(--link)}
-a[href]:hover,a[href]:focus-visible{text-decoration-color:#ff2d55}
-.footer-link{color:var(--text-soft,#a0a0a0);text-decoration:none}
-.footer-link:hover,.footer-link:focus-visible{color:var(--link)}
+:root {
+  --link: #ffffff;
+  --button-red: #d91e48;
+  --link-green: #00ff9d;
+}
+
+a {
+  color: var(--link);
+}
+
+a[href]:hover,
+a[href]:focus-visible {
+  text-decoration-color: #ff2d55;
+}
+
+.footer-link {
+  color: var(--text-soft, #a0a0a0);
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition:
+    color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    text-decoration-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    text-underline-offset 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer-link:hover,
+.footer-link:focus-visible {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.42);
+  text-underline-offset: 0.28em;
+}

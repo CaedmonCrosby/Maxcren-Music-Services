@@ -1,0 +1,222 @@
+/* Restrained link hover for marketing pages. Brand green text links;
+   red CTAs stay red. No glow, no default blue/purple. */
+:root {
+  --link-green: #00ff9d;
+  --link-green-bright: #6dffc4;
+  --link-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Green body / FAQ / guide / legal text links */
+.quote-line a,
+.faq-item a,
+.guides-row a,
+.quiet-addons a,
+.bundle-note a,
+.benefit-card a,
+.ownership-confirm label a,
+.terms-confirm label a,
+.agent-authorize label a,
+.step-hint a,
+.support-help-link,
+.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link) {
+  color: var(--link-green);
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 255, 157, 0.32);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    color 0.22s var(--link-ease),
+    text-decoration-color 0.28s var(--link-ease),
+    text-underline-offset 0.28s var(--link-ease);
+}
+
+.quote-line a:hover,
+.quote-line a:focus-visible,
+.faq-item a:hover,
+.faq-item a:focus-visible,
+.guides-row a:hover,
+.guides-row a:focus-visible,
+.quiet-addons a:hover,
+.quiet-addons a:focus-visible,
+.bundle-note a:hover,
+.bundle-note a:focus-visible,
+.benefit-card a:hover,
+.benefit-card a:focus-visible,
+.ownership-confirm label a:hover,
+.ownership-confirm label a:focus-visible,
+.terms-confirm label a:hover,
+.terms-confirm label a:focus-visible,
+.agent-authorize label a:hover,
+.agent-authorize label a:focus-visible,
+.step-hint a:hover,
+.step-hint a:focus-visible,
+.support-help-link:hover,
+.support-help-link:focus-visible,
+.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link):hover,
+.section-copy a:not(.cta-primary):not(.cta-secondary):not(.eligibility-link):focus-visible {
+  color: var(--link-green-bright);
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.32em;
+}
+
+.guides-row a {
+  border-bottom: none;
+}
+
+/* Footer links: soft settle, no glow */
+.footer-link,
+.footer-column a {
+  color: var(--text-soft, #a0a0a0);
+  text-decoration: none;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  transition:
+    color 0.22s var(--link-ease),
+    text-decoration-color 0.28s var(--link-ease),
+    text-underline-offset 0.28s var(--link-ease);
+}
+
+.footer-link:hover,
+.footer-link:focus-visible,
+.footer-column a:hover,
+.footer-column a:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.42);
+  text-underline-offset: 0.28em;
+  text-shadow: none;
+}
+
+.footer-social a:hover,
+.footer-social a:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+}
+
+/* Nav: color settle + underline growth */
+.nav-links a {
+  color: var(--text-soft, #a0a0a0);
+  transition: color 0.22s var(--link-ease);
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  color: #fff;
+}
+
+.nav-links a::after {
+  transition: width 0.32s var(--link-ease);
+}
+
+.logo {
+  transition: opacity 0.22s var(--link-ease);
+}
+
+.logo:hover,
+.logo:focus-visible {
+  opacity: 0.88;
+}
+
+.more-dropdown a,
+.dropdown-item {
+  transition:
+    color 0.2s var(--link-ease),
+    background-color 0.2s var(--link-ease);
+}
+
+.more-dropdown a:hover,
+.more-dropdown a:focus-visible,
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Pill CTAs / action links: slight lift, color settle — no glow */
+.cta-primary,
+.cta-secondary,
+.eligibility-link,
+.bundle-banner a,
+.bundle-cta,
+.package-card .plan-select,
+.pricing-card .plan-select,
+.form-submit,
+.sticky-buy a {
+  transition:
+    background-color 0.22s var(--link-ease),
+    border-color 0.22s var(--link-ease),
+    color 0.22s var(--link-ease),
+    transform 0.28s var(--link-ease),
+    opacity 0.22s var(--link-ease);
+}
+
+.cta-primary:hover,
+.cta-primary:focus-visible,
+.eligibility-link.primary:hover,
+.eligibility-link.primary:focus-visible,
+.bundle-cta:hover,
+.bundle-cta:focus-visible,
+.package-card .plan-select:hover,
+.package-card .plan-select:focus-visible,
+.pricing-card .plan-select:hover,
+.pricing-card .plan-select:focus-visible,
+.form-submit:hover,
+.form-submit:focus-visible {
+  transform: translateY(-1px);
+}
+
+.cta-secondary:hover,
+.cta-secondary:focus-visible,
+.eligibility-link.secondary:hover,
+.eligibility-link.secondary:focus-visible,
+.bundle-banner a:hover,
+.bundle-banner a:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(0, 255, 157, 0.55);
+  color: var(--link-green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-line a,
+  .faq-item a,
+  .guides-row a,
+  .quiet-addons a,
+  .bundle-note a,
+  .benefit-card a,
+  .ownership-confirm label a,
+  .terms-confirm label a,
+  .agent-authorize label a,
+  .step-hint a,
+  .support-help-link,
+  .section-copy a,
+  .footer-link,
+  .footer-column a,
+  .nav-links a,
+  .nav-links a::after,
+  .logo,
+  .more-dropdown a,
+  .dropdown-item,
+  .cta-primary,
+  .cta-secondary,
+  .eligibility-link,
+  .bundle-banner a,
+  .bundle-cta,
+  .package-card .plan-select,
+  .pricing-card .plan-select,
+  .form-submit,
+  .sticky-buy a {
+    transition: none;
+  }
+
+  .cta-primary:hover,
+  .cta-secondary:hover,
+  .eligibility-link:hover,
+  .bundle-banner a:hover,
+  .bundle-cta:hover,
+  .package-card .plan-select:hover,
+  .pricing-card .plan-select:hover,
+  .form-submit:hover {
+    transform: none;
+  }
+}

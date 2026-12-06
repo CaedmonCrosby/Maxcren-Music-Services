@@ -173,7 +173,8 @@
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
+  <link rel="stylesheet" href="/link-colors.css?v=20261205d">
+  <link rel="stylesheet" href="/link-hover.css?v=20261205d">
   <style>
     html { scroll-behavior: smooth; }
     :root {
@@ -277,11 +278,11 @@
     .feedback-btn:hover::before { animation-play-state:paused; }
 
     .footer-column a { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s; }
-    .footer-column a:hover { color:white; text-shadow:0 0 8px rgba(255,255,255,0.6); }
+    .footer-column a:hover { color:white; text-shadow:none; }
     footer a { text-decoration:none; }
     .footer-link { color:var(--text-soft); text-decoration:none; display:block; padding:6px 0; transition:color 0.3s ease; }
     button.footer-link { background:none; border:0; cursor:pointer; font:inherit; text-align:left; width:100%; }
-    .footer-link:hover { color:white; }
+    .footer-link:hover { /* hover in link-hover.css */ }
     .footer-social a::after, .footer-social a:hover::after { display:none !important; width:0 !important; }
     .footer-social a:hover { background:rgba(255,255,255,0.05); }
 
@@ -518,13 +519,7 @@
       gap: 0.75rem 1.35rem;
       margin-top: 0.5rem;
     }
-    .guides-row a {
-      color: var(--accent-green);
-      font-size: 0.95rem;
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-    }
-    .guides-row a:hover { border-bottom-color: var(--accent-green); }
+    .guides-row a { font-size: 0.95rem; }
 
     .bundle-note {
       text-align: center;
@@ -532,7 +527,7 @@
       font-size: 0.98rem;
       margin-top: 1.25rem;
     }
-    .bundle-note a { color: var(--accent-green); }
+    .bundle-note a { /* hover in link-hover.css */ }
 
     .eligibility-panel { display:grid; grid-template-columns:1.2fr 0.9fr; gap:2rem; align-items:start; }
     .eligibility-card, .eligibility-result {
@@ -595,7 +590,7 @@
     .pricing-card.selected { border-color:var(--accent-red); box-shadow:0 12px 32px rgba(255,45,85,0.18); }
     .pricing-note { text-align:center; color:var(--text-soft); font-size:0.95rem; margin-top:1.5rem; line-height:1.6; }
     .bundle-note { background:#292c30; border:1px solid var(--accent-green); padding:1rem 1.5rem; border-radius:8px; text-align:center; margin-top:2rem; }
-    .bundle-note a { color:var(--accent-green); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+    .bundle-note a { font-weight:600; /* hover in link-hover.css */ }
     .bundle-actions { display:flex; gap:0.8rem; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:0.8rem; }
     .bundle-cta {
       border:none; border-radius:999px; padding:0.75rem 1.5rem; font-weight:600; cursor:pointer;
@@ -607,7 +602,7 @@
     .why-section { background:#1a1c1f; padding:96px 5%; border-top:1px solid #3a3e43; border-bottom:1px solid #3a3e43; }
     .why-content { max-width:900px; margin:0 auto 3rem; text-align:center; }
     .why-content p { font-size:1.1rem; color:var(--text-soft); line-height:1.7; margin-bottom:1rem; }
-    .benefit-card a { color:var(--accent-green); text-decoration:underline; }
+    .benefit-card a { /* hover in link-hover.css */ }
 
     .faq-section { padding:96px 5%; max-width:900px; margin:0 auto; }
     .faq-item { background:#222529; border:1px solid #3a3e43; border-radius:16px; margin-bottom:1rem; overflow:hidden; transition:var(--transition); }
@@ -654,7 +649,7 @@
     .check-card { cursor:pointer; }
     .ownership-confirm input, .terms-confirm input, .agent-authorize input { margin-top:0.28rem; accent-color:var(--accent-green); }
     .ownership-confirm label, .terms-confirm label, .agent-authorize label { margin:0; font-weight:600; color:white; font-size:0.9rem; line-height:1.4; }
-    .ownership-confirm label a, .terms-confirm label a, .agent-authorize label a { color:var(--accent-green); text-decoration:underline; }
+    .ownership-confirm label a, .terms-confirm label a, .agent-authorize label a { /* hover in link-hover.css */ }
     .form-submit { width:100%; padding:0.75rem 1.5rem; background:var(--accent-red); color: #fff; border:none; border-radius:999px; font-weight:600; font-size:1rem; cursor:pointer; transition:var(--transition); }
     .form-submit:hover { transform:translateY(-2px); }
 
@@ -1315,7 +1310,7 @@
 
     .faq-section .quote-line { margin-top: 1.5rem; }
     .quote-line { text-align: center; color: var(--text-soft); }
-    .quote-line a { color: var(--accent-green); }
+    .quote-line a { /* hover in link-hover.css */ }
 
     .sticky-buy {
       display: none;
