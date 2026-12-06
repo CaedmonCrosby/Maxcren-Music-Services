@@ -595,28 +595,6 @@
       max-width: 36rem;
     }
 
-    .sample-band {
-      padding: 72px 5%;
-      text-align: center;
-      background:
-        linear-gradient(180deg, rgba(26,28,31,0.92), rgba(26,28,31,0.97)),
-        url("/images/hero-studio-800.webp") center/cover no-repeat;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-    .sample-band h2 {
-      color: #fff;
-      font-size: clamp(1.6rem, 3.5vw, 2.35rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 0.7rem;
-    }
-    .sample-band p {
-      color: var(--text-soft);
-      max-width: 32rem;
-      margin: 0 auto 1.4rem;
-      line-height: 1.5;
-    }
 
     .founder-block {
       max-width: 640px;
@@ -674,6 +652,182 @@
       border-bottom: 1px solid transparent;
     }
     .guides-row a:hover { border-bottom-color: var(--accent-green); }
+
+    .quiet-addons {
+      margin-top: 1.5rem;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      line-height: 1.7;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.65rem;
+      justify-content: center;
+      align-items: center;
+    }
+    .quiet-addons a { color: var(--accent-green); text-decoration: none; }
+    .quiet-addons a:hover { text-decoration: underline; }
+
+    .demo-list {
+      max-width: 640px;
+      margin: 0 auto;
+      display: grid;
+      gap: 0;
+    }
+    .demo-row {
+      padding: 1.15rem 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 0.65rem;
+    }
+    .demo-row:last-child { border-bottom: 1px solid var(--border); }
+    .demo-row h3 {
+      margin: 0;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .demo-audio {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--accent-green);
+    }
+
+    .package-card {
+      transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .package-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,0.22);
+    }
+    .package-card.featured:hover {
+      border-color: rgba(0,255,157,0.45);
+    }
+
+    .sample-form-section {
+      padding: 88px 5%;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+    .sample-form-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .sample-form {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      text-align: left;
+      margin-top: 0.5rem;
+    }
+    .sample-form label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .sample-form input[type="email"],
+    .sample-form input[type="text"],
+    .sample-form input[type="file"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      box-sizing: border-box;
+      margin-bottom: 0.9rem;
+    }
+    .sample-form button[type="submit"] {
+      width: 100%;
+      padding: 0.75rem 1.5rem;
+      background: var(--accent-red);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .sticky-buy {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .sticky-buy {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        gap: 0.55rem;
+        padding: 0.75rem 4% calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        background: rgba(26, 28, 31, 0.96);
+        border-top: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+      }
+      .sticky-buy a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        padding: 0.75rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+      .sticky-buy .cta-primary { background: var(--accent-red); color: #fff; }
+      .sticky-buy .cta-secondary {
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: transparent;
+      }
+      body { padding-bottom: 5.5rem; }
+    }
+
+    /* Intake form: quieter, closer to marketing */
+    .registration-form {
+      padding: 72px 5% 96px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    .intake-panel,
+    .intake-form-panel {
+      box-shadow: none;
+      backdrop-filter: none;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .intake-form-panel h2,
+    .intake-panel h2 {
+      font-size: clamp(1.45rem, 3vw, 1.85rem);
+      letter-spacing: -0.03em;
+      text-align: left;
+    }
+    .intake-progress-bar span::before,
+    .intake-progress-bar span::after {
+      display: none;
+    }
+    .intake-progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .intake-progress-bar span {
+      animation: none;
+      box-shadow: none;
+      border-radius: 999px;
+    }
+
 
     @media (max-width: 800px) {
       .packages-grid { grid-template-columns: 1fr; }
@@ -1574,7 +1728,7 @@
         <p class="hero-support">Master Only $49. Mix + Master $99. A person works every song — not a preset chain.</p>
         <div class="hero-actions">
           <a href="#packages" class="cta-primary">See packages</a>
-          <a href="#free-preview-form" class="cta-secondary">Hear a free 30-second sample</a>
+          <a href="#listen" class="cta-secondary">Hear before / after</a>
         </div>
       </div>
     </section>
@@ -1606,28 +1760,40 @@
           <button type="button" class="plan-select" data-plan="Mix and Master" data-track="1">Book Mix + Master — $99</button>
         </article>
       </div>
-      <p class="quote-line">EP or album? <a href="mailto:support@maxcren.com?subject=EP%20or%20album%20quote">Email for a quote</a>. Unsure which package? <a href="/articles/mixing-vs-mastering">Mixing vs mastering</a>.</p>
-      <aside class="bundle-banner" id="pro-subscription" aria-label="Pro ($29/month)">
-        <div>
-          <strong data-key="mm.pro_title">Pro ($29/month)</strong>
-          <span data-key="mm.pro_body">$29/month. A standard single-song order includes 1 revision round. Pro includes 3 revision rounds instead of 1, plus 10% off services.</span>
-        </div>
+      <p class="quiet-addons" id="pro-subscription">
+        <span data-key="mm.pro_body">Pro ($29/month): 3 revision rounds instead of 1, plus 10% off.</span>
         <a href="/account-settings" data-key="mm.pro_link">Account settings</a>
-      </aside>
-      <div class="bundle-banner">
-        <div>
-          <strong>Add copyright filing</strong>
-          <span>Bundle Standard copyright on the same release and save 20%.</span>
+        <span aria-hidden="true">·</span>
+        <a href="/mixing-mastering?bundle=1#submission-form">Bundle copyright, save 20%</a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:support@maxcren.com?subject=EP%20or%20album%20quote">EP / album quote</a>
+      </p>
+    </section>
+
+    <section class="section-wrapper" id="listen">
+      <h2 class="section-title">Hear the difference</h2>
+      <p class="section-copy">Real before-and-after passes. Then try 30 seconds of your own song free.</p>
+      <div class="demo-list">
+        <div class="demo-row">
+          <h3>A cappella mastering</h3>
+          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+            <source src="/audio/before-after-sarah.mp3" type="audio/mpeg">
+          </audio>
         </div>
-        <a href="/mixing-mastering?bundle=1#submission-form">Start with copyright bundle</a>
+        <div class="demo-row">
+          <h3>Trap Mix + Master</h3>
+          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+            <source src="/audio/before-after-trap.mp3" type="audio/mpeg">
+          </audio>
+        </div>
+        <div class="demo-row">
+          <h3>EDM Mix + Master</h3>
+          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+            <source src="/audio/before-after-jenna.mp3" type="audio/mpeg">
+          </audio>
+        </div>
       </div>
-      <div class="guides-row" id="mixing-guides">
-        <a href="/articles/how-much-does-mastering-cost">Mastering cost</a>
-        <a href="/articles/how-to-prepare-stems-for-mastering">Prepare stems</a>
-        <a href="/articles/how-much-headroom-for-mastering">Headroom</a>
-        <a href="/articles/lufs-streaming-explained">LUFS for streaming</a>
-        <a href="/articles/is-online-mastering-worth-it">Is online mastering worth it?</a>
-      </div>
+      <p class="quote-line"><a href="#free-preview-form">Get a free 30-second sample of your track</a></p>
     </section>
 
     <section class="process-section">
@@ -1664,12 +1830,6 @@
       </div>
     </section>
 
-    <section class="sample-band">
-      <h2>Not ready to book? Hear 30 seconds first.</h2>
-      <p>We master 30 seconds of your song and email it back. No card. The full master is $49.</p>
-      <a href="#free-preview-form" class="cta-primary">Get my free sample</a>
-    </section>
-
     <section class="section-wrapper">
       <h2 class="section-title">Who does the work</h2>
       <div class="founder-block">
@@ -1679,24 +1839,20 @@
       </div>
     </section>
 
-    <section class="section-wrapper">
+    <section class="section-wrapper" id="mixing-guides">
       <h2 class="section-title">Questions</h2>
       <div class="faq-list">
         <article class="faq-item">
-          <h3>How much does mixing and mastering cost?</h3>
-          <p>Master Only is $49/song. Mix + Master is $99/song. Pro is $29/month and adds 3 revision rounds per order and 10% off services.</p>
+          <h3>How much does it cost?</h3>
+          <p>Master Only is $49/song. Mix + Master is $99/song. Pro is $29/month and adds 3 revision rounds per order and 10% off.</p>
         </article>
         <article class="faq-item">
           <h3>How long does delivery take?</h3>
           <p>A single song’s first delivery usually takes 2–4 business days. That’s an estimate, not a guarantee.</p>
         </article>
         <article class="faq-item">
-          <h3>How many revision rounds do I get?</h3>
-          <p>Standard single-song orders include 1 revision round. Pro includes 3. If we missed a written brief note, we recut that at no extra charge. Taste changes outside the brief use the included round.</p>
-        </article>
-        <article class="faq-item">
-          <h3>How do I know if I need Master Only or Mix + Master?</h3>
-          <p>If the balance is finished and you mainly need loudness and polish, choose Master Only. If vocals, low end, or width still fight the record, choose Mix + Master. <a href="/articles/mixing-vs-mastering">Read the full guide</a>.</p>
+          <h3>Master Only or Mix + Master?</h3>
+          <p>If the balance is finished, choose Master Only. If vocals, low end, or width still fight the record, choose Mix + Master. <a href="/articles/mixing-vs-mastering">Full guide</a>. Prep help: <a href="/articles/how-to-prepare-stems-for-mastering">stems</a>, <a href="/articles/how-much-headroom-for-mastering">headroom</a>, <a href="/articles/lufs-streaming-explained">LUFS</a>.</p>
         </article>
         <article class="faq-item">
           <h3>Can I bundle copyright filing?</h3>
@@ -1706,12 +1862,12 @@
     </section>
 
   <!-- Free mastering sample form -->
-  <section id="free-preview-form" style="background:#222529;border-top:1px solid #3a3e43;border-bottom:1px solid #3a3e43;padding:64px 5%;">
-    <div style="max-width:560px;margin:0 auto;text-align:center;">
-      <h2 style="font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:#fff;margin-bottom:0.65rem;letter-spacing:-0.5px;">Free 30-second mastering sample</h2>
-      <p style="font-size:0.95rem;color:var(--text-soft);margin-bottom:1.75rem;line-height:1.6;">Upload a track. We master 30 seconds and email it back. No card. It’s 30 seconds, not a full master. The full master is $49.</p>
+  <section id="free-preview-form" class="sample-form-section">
+    <div class="sample-form-inner">
+      <h2 class="section-title">Free 30-second sample</h2>
+      <p class="section-copy">Upload a track. We master 30 seconds and email it back. No card. The full master is $49.</p>
 
-      <form id="mm-preview-form" data-free-preview-form data-booking-href="#submission-form" data-source-page="/mixing-mastering#free-preview-form" style="background:#292c30;border:1px solid #3a3e43;border-radius:16px;padding:1.75rem;text-align:left;">
+      <form id="mm-preview-form" class="sample-form" data-free-preview-form data-booking-href="#submission-form" data-source-page="/mixing-mastering#free-preview-form">
         <div style="margin-bottom:0.9rem;">
           <label style="display:block;font-size:0.82rem;color:var(--text-soft);font-weight:600;margin-bottom:5px;" for="mm-email">Your email *</label>
           <input type="email" id="mm-email" name="email" required autocomplete="email" placeholder="you@example.com" style="width:100%;padding:10px 14px;border:1px solid #3a3e43;border-radius:8px;background:#292c30;color:var(--text);font-size:0.92rem;outline:none;box-sizing:border-box;">
@@ -1754,7 +1910,7 @@
       <aside class="intake-sidebar">
         <div class="intake-panel">
           <h2>Send the job</h2>
-          <p>Pick a package, upload files, add notes. We’ll email if the scope needs to change.</p>
+          <p>Three steps. We’ll email if the scope needs to change.</p>
           <div class="intake-progress">
             <div class="intake-progress-bar"><span id="mixing-progress-bar" data-step="1/3"></span></div>
             <p id="mixing-step-copy">Step 1 of 3 · Scope your release</p>
@@ -1796,7 +1952,7 @@
       </aside>
 
       <div class="form-container intake-form-panel">
-        <h2>Submit your files for mixing &amp; mastering</h2>
+        <h2>Start your request</h2>
         <form name="mixing-mastering-submission" method="POST" enctype="multipart/form-data" novalidate>
           <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
 
@@ -2145,5 +2301,9 @@
   }, true);
 })();
 </script>
+<div class="sticky-buy" aria-label="Quick actions">
+  <a href="#packages" class="cta-primary">See packages</a>
+  <a href="#submission-form" class="cta-secondary">Start a request</a>
+</div>
 </body>
 </html>

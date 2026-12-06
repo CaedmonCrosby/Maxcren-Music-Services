@@ -299,14 +299,27 @@
       justify-content: center;
       text-align: center;
       background:
-        linear-gradient(180deg, rgba(10,11,13,0.74) 0%, rgba(26,28,31,0.9) 100%),
-        url("/images/hero-studio-800.webp") center/cover no-repeat;
+        linear-gradient(165deg, rgba(18,20,24,0.92) 0%, rgba(26,28,31,0.96) 55%, rgba(22,24,28,0.98) 100%),
+        url("/images/hero-studio-800.webp") 60% 40%/cover no-repeat;
     }
+    .copyright-hero--docs::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 100% 2.75rem;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 78%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .copyright-hero .hero-content { position: relative; z-index: 1; }
     @media (min-width: 769px) {
       .copyright-hero {
         background-image:
-          linear-gradient(180deg, rgba(10,11,13,0.74) 0%, rgba(26,28,31,0.9) 100%),
+          linear-gradient(165deg, rgba(18,20,24,0.92) 0%, rgba(26,28,31,0.96) 55%, rgba(22,24,28,0.98) 100%),
           url("/images/hero-studio-1200.webp");
+        background-position: 60% 40%, 60% 40%;
         height: 100svh;
         max-height: 100svh;
         box-sizing: border-box;
@@ -1270,6 +1283,109 @@
       outline: none;
     }
 
+
+    .plan-pick {
+      margin-top: 0.85rem;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .plan-details {
+      margin-top: 0.75rem;
+      text-align: left;
+      color: var(--text-soft);
+      font-size: 0.86rem;
+    }
+    .plan-details summary {
+      cursor: pointer;
+      color: var(--accent-green);
+      font-weight: 600;
+      list-style: none;
+    }
+    .plan-details summary::-webkit-details-marker { display: none; }
+    .plan-details p { margin-top: 0.55rem; line-height: 1.5; }
+    .pricing-card .plan-description { min-height: 0; }
+    .pricing-card {
+      transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pricing-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    .faq-section .quote-line { margin-top: 1.5rem; }
+    .quote-line { text-align: center; color: var(--text-soft); }
+    .quote-line a { color: var(--accent-green); }
+
+    .sticky-buy {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .sticky-buy {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        gap: 0.55rem;
+        padding: 0.75rem 4% calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        background: rgba(26, 28, 31, 0.96);
+        border-top: 1px solid #3a3e43;
+        backdrop-filter: blur(12px);
+      }
+      .sticky-buy a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        padding: 0.75rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+      .sticky-buy .cta-primary { background: var(--accent-red); color: #fff; }
+      .sticky-buy .cta-secondary {
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: transparent;
+      }
+      body { padding-bottom: 5.5rem; }
+    }
+
+    .registration-form {
+      padding: 72px 5% 96px;
+      background: #1a1c1f;
+      border-top: 1px solid #3a3e43;
+    }
+    .intake-panel,
+    .intake-form-panel {
+      box-shadow: none;
+      backdrop-filter: none;
+      background: #222529;
+      border: 1px solid #3a3e43;
+      border-radius: 12px;
+    }
+    .intake-form-panel h2,
+    .intake-panel h2 {
+      font-size: clamp(1.45rem, 3vw, 1.85rem);
+      letter-spacing: -0.03em;
+      text-align: left;
+    }
+    .intake-progress-bar span::before,
+    .intake-progress-bar span::after {
+      display: none;
+    }
+    .intake-progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .intake-progress-bar span {
+      animation: none;
+      box-shadow: none;
+    }
+
     @media (max-width: 768px) {
       .section-wrapper, .faq-section, .registration-form { padding-top:64px; padding-bottom:64px; }
       .field-grid.two-up .form-group label { min-height: 0; }
@@ -1314,7 +1430,7 @@
 </nav>
 
 <main>
-  <section class="copyright-hero" aria-label="Copyright filing">
+  <section class="copyright-hero copyright-hero--docs" aria-label="Copyright filing">
     <div class="hero-content">
       <h1 class="hero-brand-title">Maxcren</h1>
       <p class="hero-headline" data-key="copyright.hero_h1">U.S. copyright filing for songs and recordings.</p>
@@ -1327,9 +1443,88 @@
     </div>
   </section>
 
+  <section class="section-wrapper" id="pricing">
+    <h2 class="section-title">Packages</h2>
+    <p class="section-copy">Pick the package that matches the filing. The government fee for the initial eligible filing is included.</p>
+    <div class="pricing-table">
+      <div class="pricing-card" data-plan-card="basic">
+        <h3 data-key="copyright.plan_basic">Basic</h3>
+        <div class="price">$79<span></span></div>
+        <p class="plan-description">One song. Composition <em>or</em> recording — not both.</p>
+        <ul>
+          <li>One filing</li>
+          <li>Review + submission</li>
+          <li>Certificate tracking</li>
+        </ul>
+        <button type="button" class="plan-select" data-plan="Basic" data-track="single" data-key="copyright.price_basic_btn">Choose Basic</button>
+        <p class="plan-pick">Pick this if ownership is simple and you only need one filing.</p>
+      </div>
+      <div class="pricing-card featured" data-plan-card="standard">
+        <h3 data-key="copyright.plan_standard">Standard</h3>
+        <div class="price">$149<span></span></div>
+        <p class="plan-description">Composition and recording together when you own both, or help filing an EP/album up to 10 tracks.</p>
+        <ul>
+          <li>Combined filing when eligible</li>
+          <li>Album help up to 10 tracks</li>
+          <li>Certificate tracking</li>
+        </ul>
+        <button type="button" class="plan-select" data-plan="Standard" data-track="album" data-key="copyright.price_std_btn">Choose Standard</button>
+        <p class="plan-pick">Pick this for most releases that need both rights or more than one song.</p>
+        <details class="plan-details">
+          <summary>Details</summary>
+          <p data-key="copyright.price_std_note">Up to 10 tracks is our package limit. Whether one filing covers the release depends on the Office option. On Standard, both $65 GRAM fees are included when an eligible album needs one application for the songs and one for the recordings. GRAM can allow up to 20 works on separate applications.</p>
+        </details>
+      </div>
+      <div class="pricing-card" data-plan-card="premium">
+        <h3 data-key="copyright.plan_premium">Premium</h3>
+        <div class="price">$199<span></span></div>
+        <p class="plan-description">Several contributors, or help with Office questions after we file.</p>
+        <ul>
+          <li>Everything in Standard</li>
+          <li>1 year of help on the filing we submitted</li>
+          <li>Post-filing correspondence (60 days)</li>
+        </ul>
+        <button type="button" class="plan-select" data-plan="Premium" data-track="album" data-key="copyright.price_prem_btn">Choose Premium</button>
+        <p class="plan-pick">Pick this when several people own the work, or you want follow-up help.</p>
+      </div>
+    </div>
+    <p class="pricing-note" data-key="copyright.pricing_note">The government fee for the initial eligible filing is included ($45–$85). No hidden charges on that filing.</p>
+  </section>
+
+  <section class="section-wrapper">
+    <h2 class="section-title" data-key="index.how_h2">How it works</h2>
+    <p class="section-copy">You upload. We prepare. You approve. We file.</p>
+    <ol class="process-list">
+      <li>
+        <div>
+          <h3>Upload tracks and details</h3>
+          <p>Titles, writers, dates, and the files the Office needs.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>We prepare the eCO application</h3>
+          <p>We review ownership and choose the filing path that fits.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>You approve, then we file</h3>
+          <p>Nothing goes to the U.S. Copyright Office until you say so.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Certificate tracking</h3>
+          <p>Status stays in your dashboard. Clean online claims often take about 3.4 months at the Office — an estimate, not a promise.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
   <section class="section-wrapper" id="copyright-guides">
     <h2 class="section-title" data-key="copyright.guides_h2">Song, recording, or album</h2>
-    <p class="section-copy" data-key="copyright.guides_p" data-i18n-html>A composition is the songwriting. A sound recording is the master. An album can sometimes go on one filing, and sometimes needs more than one.</p>
+    <p class="section-copy" data-key="copyright.guides_p">A composition is the songwriting. A sound recording is the master. An album can sometimes go on one filing, and sometimes needs more than one.</p>
     <div class="guides-row">
       <a href="/articles/how-to-copyright-a-song" id="song-copyright-registration">How to copyright a song</a>
       <a href="/articles/how-much-does-it-cost-to-copyright-an-album" id="album-copyright-registration">Album copyright cost</a>
@@ -1400,174 +1595,30 @@
     </div>
   </section>
 
-  <section class="section-wrapper">
-    <h2 class="section-title" data-key="index.how_h2">How it works</h2>
-    <p class="section-copy">You upload. We prepare. You approve. We file.</p>
-    <ol class="process-list">
-      <li>
-        <div>
-          <h3>Upload tracks and details</h3>
-          <p>Titles, writers, dates, and the files the Office needs.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>We prepare the eCO application</h3>
-          <p>We review ownership and choose the filing path that fits.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>You approve, then we file</h3>
-          <p>Nothing goes to the U.S. Copyright Office until you say so.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>Certificate tracking</h3>
-          <p>Status stays in your dashboard. Clean online claims often take about 3.4 months at the Office — an estimate, not a promise.</p>
-        </div>
-      </li>
-    </ol>
-  </section>
 
-  <!-- Pricing Section -->
-  <section class="section-wrapper" id="pricing">
-    <h2 class="section-title">Packages</h2>
-    <p class="section-copy">Pick the package that matches the filing. The government fee for the initial eligible filing is included.</p>
-    <div class="pricing-table">
-      <div class="pricing-card" data-plan-card="basic">
-        <h3 data-key="copyright.plan_basic">Basic</h3>
-        <div class="price">$79<span></span></div>
-        <p class="plan-description" data-key="copyright.price_basic_p">One song, one filing: composition or recording.</p>
-        <ul>
-          <li data-key="copyright.price_basic_li1">One single song (composition or recording)</li>
-          <li data-key="copyright.price_basic_li2">Includes review + filing</li>
-          <li data-key="copyright.price_cert">Certificate tracking</li>
-        </ul>
-        <button type="button" class="plan-select" data-plan="Basic" data-track="single" data-key="copyright.price_basic_btn">Choose Basic</button>
-        <p class="plan-note" data-key="copyright.price_basic_note">Use this if you only need one filing.</p>
-      </div>
-      <div class="pricing-card featured" data-plan-card="standard">
-        <h3 data-key="copyright.plan_standard">Standard</h3>
-        <div class="price">$149<span></span></div>
-        <p class="plan-description" data-key="copyright.price_std_p">Composition and recording together when the same claimant owns both, or album help for up to 10 tracks when the Office option fits.</p>
-        <ul>
-          <li data-key="copyright.price_std_li1">Composition and recording together when eligible, or album help for up to 10 tracks (our limit). GRAM can allow 20 works, and songs and recordings are separate GRAM applications.</li>
-          <li data-key="copyright.price_priority">Priority review</li>
-          <li data-key="copyright.price_cert">Certificate tracking</li>
-        </ul>
-        <button type="button" class="plan-select" data-plan="Standard" data-track="album" data-key="copyright.price_std_btn">Choose Standard</button>
-        <p class="plan-note" data-key="copyright.price_std_note">Up to 10 tracks is our package limit. Whether one filing covers the release depends on the Office option. On Standard, both $65 GRAM fees are included when an eligible album needs one application for the songs and one for the recordings.</p>
-      </div>
-      <div class="pricing-card" data-plan-card="premium">
-        <h3 data-key="copyright.plan_premium">Premium</h3>
-        <div class="price">$199<span></span></div>
-        <p class="plan-description" data-key="copyright.price_prem_p">For several contributors, or for help with questions after we file.</p>
-        <ul>
-          <li data-key="copyright.price_prem_li1">Everything in Standard</li>
-          <li data-key="copyright.price_prem_li2">1 year of help with questions about the application we filed (not a new Copyright Office filing)</li>
-          <li data-key="copyright.price_prem_li3">Post-filing correspondence support (60 days)</li>
-        </ul>
-        <button type="button" class="plan-select" data-plan="Premium" data-track="album" data-key="copyright.price_prem_btn">Choose Premium</button>
-        <p class="plan-note" data-key="copyright.price_prem_note">Use this when several people own the work, or you want the extra follow-up.</p>
-      </div>
-    </div>
-    <p class="pricing-note" data-key="copyright.pricing_note">The government fee for the initial eligible filing is included ($45–$85). No hidden charges on that filing. On Standard, both $65 GRAM fees are included when an eligible album needs one application for the songs and one for the recordings.</p>
-    <div class="comparison-panel">
-      <div class="comparison-scroll">
-        <table class="comparison-table">
-          <thead>
-            <tr>
-              <th data-key="copyright.cmp_feature">Feature</th>
-              <th data-key="copyright.plan_basic">Basic</th>
-              <th class="highlight" data-key="copyright.plan_standard">Standard</th>
-              <th data-key="copyright.plan_premium">Premium</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th data-key="copyright.cmp_best">Best for</th>
-              <td data-key="copyright.cmp_best_basic">One clear filing path for one song</td>
-              <td class="highlight" data-key="copyright.cmp_best_std">Combined composition and recording review, or album filing for up to 10 tracks when the Office option fits</td>
-              <td data-key="copyright.cmp_best_prem">Releases with multiple contributors or post-filing admin needs</td>
-            </tr>
-            <tr>
-              <th data-key="copyright.cmp_scope">Filing scope</th>
-              <td data-key="copyright.cmp_scope_basic">Composition or recording (one filing)</td>
-              <td class="highlight" data-key="copyright.cmp_scope_std">Composition and recording when the same claimant owns both, or album filing for up to 10 tracks when the Office option fits</td>
-              <td data-key="copyright.cmp_scope_prem">Everything in Standard, plus post-filing correspondence about the filing we submitted</td>
-            </tr>
-            <tr>
-              <th data-key="copyright.cmp_review">Review depth</th>
-              <td data-key="copyright.cmp_review_basic">Standard filing review</td>
-              <td class="highlight" data-key="copyright.price_priority">Priority review</td>
-              <td data-key="copyright.cmp_review_prem">Priority review plus extended admin support</td>
-            </tr>
-            <tr>
-              <th data-key="copyright.cmp_dash">Dashboard follow-up</th>
-              <td data-key="copyright.cmp_included">Included</td>
-              <td class="highlight" data-key="copyright.cmp_included">Included</td>
-              <td data-key="copyright.cmp_included">Included</td>
-            </tr>
-            <tr>
-              <th data-key="copyright.cmp_questions">Questions about the filed application</th>
-              <td data-key="copyright.cmp_not">Not included</td>
-              <td class="highlight" data-key="copyright.cmp_not">Not included</td>
-              <td data-key="copyright.cmp_questions_prem">1 year, about that filing only. Not a new Copyright Office filing.</td>
-            </tr>
-            <tr>
-              <th data-key="copyright.cmp_price">Price</th>
-              <td>$79</td>
-              <td class="highlight">$149</td>
-              <td>$199</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ Section -->
   <section class="faq-section">
-    <h2 class="section-title" data-key="copyright.faq_h2">Frequently asked questions</h2>
+    <h2 class="section-title" data-key="copyright.faq_h2">Questions</h2>
     <div class="faq-item">
       <div class="faq-question" data-key="copyright.faq1_q">How much does copyright filing cost?</div>
-      <div class="faq-answer" data-key="copyright.faq1_a">Basic is $79, Standard is $149 and Premium is $199. The government fee for the initial eligible filing is included in each package ($45–$85). On Standard, an eligible album that needs one GRAM application for the songs and one for the recordings includes both $65 government fees ($130), at no extra charge.</div>
+      <div class="faq-answer" data-key="copyright.faq1_a">Basic is $79, Standard is $149, Premium is $199. The government fee for the initial eligible filing is included ($45–$85). On Standard, both $65 GRAM fees are included when an eligible album needs separate song and recording applications.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-question" data-key="copyright.faq2_q">Is copyright automatic or do you really need to register?</div>
-      <div class="faq-answer" data-key="copyright.faq2_a">Copyright protection is automatic the moment your song is fixed in a tangible form (recorded or written). Registration with the U.S. Copyright Office is optional but provides major benefits: a public record, eligibility to sue in federal court, and potential for statutory damages/attorney fees.</div>
+      <div class="faq-question" data-key="copyright.faq3_q">Song vs recording — what’s the difference?</div>
+      <div class="faq-answer" data-key="copyright.faq3_a">The composition is the songwriting (PA). The sound recording is the master (SR). One application can cover both when the same claimant owns both and they are in the same phonorecord. Different claimants need separate applications.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-question" data-key="copyright.faq3_q">What's the difference between registering the song vs. the recording?</div>
-      <div class="faq-answer" data-key="copyright.faq3_a">Register the musical composition (melody, lyrics) as a "Work of the Performing Arts" (PA). Register the sound recording (specific performance/master) as "Sound Recording" (SR). One SR application can cover both when the same claimant owns both and they are in the same phonorecord. Different claimants need separate applications. Joint owners of one work can still be on one application.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-question" data-key="copyright.faq4_q">How long does it actually take?</div>
-      <div class="faq-answer" data-key="copyright.faq4_a" data-i18n-html>We file after you approve the application. The Copyright Office's own processing averages about 3.4 months for clean online claims, per its <a href="https://www.copyright.gov/registration/docs/processing-times-faqs.pdf" target="_blank" rel="noopener">processing-times FAQ</a>. That's an estimate, not a guarantee.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-question" data-key="copyright.faq5_q">Can you file for me even if I'm not in the U.S.?</div>
-      <div class="faq-answer">
-        <p data-key="copyright.faq5_p1">Yes. The U.S. Copyright Office places no citizenship or residency requirement on applicants. Nationals of countries that are party to the Berne Convention or the Universal Copyright Convention are fully eligible to register with the U.S. Copyright Office — and registration is just as valuable for international artists as it is for U.S.-based ones.</p>
-        <p style="margin-top:0.6rem;" data-key="copyright.faq5_p2" data-i18n-html><strong>Why register in the U.S. even if you live abroad?</strong> Works from Berne Convention countries outside the U.S. don't need registration before filing an infringement suit in U.S. federal court (U.S. works do). But timely registration is what makes <em>statutory damages</em> and attorney's fees available against infringers — a significant enforcement tool when dealing with U.S. streaming platforms, labels, distributors, or licensing partners. Berne automatic protection alone does not give you these remedies.</p>
-        <p style="margin-top:0.6rem;" data-key="copyright.faq5_p3" data-i18n-html><strong>The intake form accepts international addresses and phone numbers.</strong> When you complete the form, select your country — the address and phone fields will adapt accordingly.</p>
-        <p style="margin-top:0.6rem;" data-key="copyright.faq5_p4" data-i18n-html><strong>One caveat:</strong> a small number of countries are not party to any copyright treaty with the United States (North Korea is the most prominent example). If your country is not a Berne or UCC member, eligibility depends on whether the work was first published in the U.S. or another treaty country. If you are unsure, note it in the Special Notes field and we will confirm eligibility before submitting.</p>
-      </div>
+      <div class="faq-question" data-key="copyright.faq4_q">How long does it take?</div>
+      <div class="faq-answer" data-key="copyright.faq4_a" data-i18n-html>We file after you approve. The Copyright Office averages about 3.4 months for clean online claims, per its <a href="https://www.copyright.gov/registration/docs/processing-times-faqs.pdf" target="_blank" rel="noopener">processing-times FAQ</a>. Estimate, not a guarantee.</div>
     </div>
     <div class="faq-item">
       <div class="faq-question" data-key="copyright.faq6_q">Do you need a lawyer?</div>
-      <div class="faq-answer" data-key="copyright.faq6_a">No, for standard registration. We provide administrative filing help only—we are not a law firm and do not give legal advice.</div>
+      <div class="faq-answer" data-key="copyright.faq6_a">No, for standard registration. We provide administrative filing help only — we are not a law firm and do not give legal advice.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-question" data-key="copyright.faq7_q">What if you have an album with 12 songs?</div>
-      <div class="faq-answer" data-key="copyright.faq7_a">Maxcren's Standard package covers up to 10 tracks on one release. That is our package limit. The Copyright Office's GRAM option can allow up to 20 musical works, or up to 20 sound recordings, on separate applications. An album with more than 10 tracks needs another Maxcren filing. We'll tell you which filing fits before we submit.</div>
+      <div class="faq-question" data-key="copyright.faq5_q">Can you file if I’m outside the U.S.?</div>
+      <div class="faq-answer">Yes. The U.S. Copyright Office has no citizenship requirement for most applicants. The intake form accepts international addresses. More detail is on the <a href="/faq">FAQ</a>.</div>
     </div>
-    <div class="faq-item">
-      <div class="faq-question">What information do we need from you?</div>
-      <div class="faq-answer" data-key="copyright.form.faq_files">Song/Album title(s), creation/publication dates, author/owner names, digital files (MP3 or WAV, plus PDF lyrics or sheet music if needed), and confirmation of facts.</div>
-    </div>
+    <p class="quote-line"><a href="/faq">More copyright questions on the FAQ</a></p>
   </section>
 
   <!-- Registration Form -->
@@ -1576,7 +1627,7 @@
       <aside class="intake-sidebar">
         <div class="intake-panel">
           <h2>Start the filing</h2>
-          <p>Three short steps. We prepare the eCO application after that.</p>
+          <p>Three steps. We prepare the eCO application after that.</p>
           <div class="intake-progress">
             <div class="intake-progress-bar"><span id="copyright-progress-bar" data-step="1/3"></span></div>
             <p id="copyright-step-copy">Step 1 of 3 · Define the filing scope</p>
@@ -1616,7 +1667,7 @@
       </aside>
 
       <div class="form-container intake-form-panel">
-        <h2>Upload files, then pay</h2>
+        <h2>Start your filing</h2>
 
         <div class="selected-plan-banner" id="selected-plan-banner">
           <div>
@@ -2359,5 +2410,9 @@
 <script data-cfasync="false" type="module" src="js/footer-newsletter.js?v=20261026a"></script>
 <script data-cfasync="false" src="js/footer-feedback.js?v=20261030a"></script>
 <script data-cfasync="false" src="js/checkbox-escape.js"></script>
+<div class="sticky-buy" aria-label="Quick actions">
+  <a href="#pricing" class="cta-primary">See packages</a>
+  <a href="#registration-form" class="cta-secondary">Start filing</a>
+</div>
 </body>
 </html>
