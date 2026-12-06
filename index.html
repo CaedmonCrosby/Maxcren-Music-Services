@@ -1260,23 +1260,6 @@
       text-decoration-color: currentColor;
       text-underline-offset: 0.3em;
     }
-    .home-demo-list {
-      display: grid;
-      gap: 0;
-      max-width: 720px;
-      margin: 1.5rem auto 0;
-    }
-    .home-demo {
-      padding: 1.15rem 0;
-      border-top: 1px solid #3a3e43;
-    }
-    .home-demo:last-child { border-bottom: 1px solid #3a3e43; }
-    .home-demo h3 {
-      margin: 0 0 0.65rem;
-      color: #fff;
-      font-size: 1.05rem;
-    }
-    .home-demo audio { width: 100%; }
     .home-demo-actions {
       margin-top: 1.75rem;
       display: flex;
@@ -1307,40 +1290,87 @@
       color: var(--text-soft);
       line-height: 1.55;
     }
+    #how-it-works > .section-shell > h2,
+    #how-it-works > .section-shell > .section-intro,
+    #testimonials > .section-shell > h2,
+    #testimonials > .section-shell > .section-intro {
+      text-align: center;
+      max-width: 36rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
     .home-steps {
       list-style: none;
-      margin: 2rem auto 0;
+      margin: 2.25rem 0 0;
       padding: 0;
-      max-width: 720px;
+      width: 100%;
+      max-width: none;
       display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0;
       counter-reset: home-step;
-    }
-    .home-steps li {
-      display: grid;
-      grid-template-columns: 3rem 1fr;
-      gap: 1rem;
-      padding: 1.25rem 0;
       border-top: 1px solid #3a3e43;
     }
-    .home-steps li:last-child { border-bottom: 1px solid #3a3e43; }
+    .home-steps li {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 1.5rem 1.35rem 1.65rem 0;
+      border: none;
+      border-right: 1px solid #3a3e43;
+      min-height: 11rem;
+    }
+    .home-steps li:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+    .home-steps li:first-child {
+      padding-left: 0;
+    }
     .home-steps li::before {
       counter-increment: home-step;
       content: counter(home-step);
       color: #00ff9d;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
     }
     .home-steps h3 {
-      margin: 0 0 0.35rem;
+      margin: 0.35rem 0 0;
       color: #fff;
-      font-size: 1.1rem;
+      font-size: clamp(1.15rem, 2vw, 1.35rem);
+      letter-spacing: -0.02em;
+      font-weight: 750;
     }
     .home-steps p {
       margin: 0;
       color: var(--text-soft);
       line-height: 1.5;
+      font-size: 0.98rem;
+      max-width: 28ch;
     }
+    .home-demo-list {
+      margin: 1.5rem 0 0;
+      max-width: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 1.5rem;
+      border-top: 1px solid #3a3e43;
+    }
+    .home-demo {
+      padding: 1.25rem 0 1.4rem;
+      border-top: none;
+      border-bottom: none;
+    }
+    .home-demo:last-child { border-bottom: none; }
+    .home-demo h3 {
+      margin: 0 0 0.65rem;
+      color: #fff;
+      font-size: 1.05rem;
+    }
+    .home-demo audio { width: 100%; }
     .home-copyright {
       display: flex;
       flex-wrap: wrap;
@@ -1370,6 +1400,37 @@
     }
     @media (max-width: 900px) {
       .home-offer-grid { grid-template-columns: 1fr; }
+      .home-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .home-steps li {
+        padding: 1.35rem 1rem 1.35rem 0;
+        min-height: 0;
+      }
+      .home-steps li:nth-child(2n) {
+        border-right: none;
+        padding-right: 0;
+      }
+      .home-demo-list {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .home-demo {
+        padding: 1.15rem 0;
+        border-top: 1px solid #3a3e43;
+      }
+      .home-demo:first-child { border-top: none; }
+    }
+    @media (max-width: 560px) {
+      .home-steps {
+        grid-template-columns: 1fr;
+      }
+      .home-steps li {
+        border-right: none;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid #3a3e43;
+      }
+      .home-steps li:last-child { border-bottom: none; }
     }
 
   </style>
