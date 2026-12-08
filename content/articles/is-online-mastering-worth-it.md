@@ -72,7 +72,7 @@ It's a good fit when most of these are true:
 - **You can name 1–3 references** and say what you like about each one.
 - **The release is streaming-first**, such as a single or an EP.
 - **You want a fixed price per song.** [Master Only is $49/song and Mix + Master is $99/song](/mixing-mastering#packages) at Maxcren.
-- **Your deadline has room** for 2–4 business days plus a revision round.
+- **Your deadline has room** for 2–4 business days plus a revision round. Here is [how far ahead to upload a release](/articles/how-far-ahead-should-you-upload-a-release) once the master is done.
 
 If you're not sure the mix is done, run through how to [prepare your mix before you send it](/articles/how-to-prepare-stems-for-mastering).
 
