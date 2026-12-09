@@ -77,8 +77,7 @@
     if (extraSkip && extraSkip.has(key)) return true;
     if (el.type === "file" || el.type === "hidden") return true;
     if (el.type === "password") return true;
-    if (el.tagName === "TEXTAREA" && /note|message|title|link/i.test(key) && key !== "reference-artists") {
-      // keep reference-artists; skip freeform project notes
+    if (el.tagName === "TEXTAREA" && /note|message|title|link/i.test(key)) {
       if (key === "message" || key === "reference-notes") return true;
     }
     return false;
@@ -179,7 +178,6 @@
     const out = {};
     if (d["contact email"]) out.email = d["contact email"];
     if (d["artist name"]) out["artist-name"] = d["artist name"];
-    if (d["reference artists"]) out["reference-artists"] = d["reference artists"];
     if (d["selected plan"]) out["selected-plan"] = d["selected plan"];
     // song count is semi-sticky; only apply if clearly numeric
     const count = d["song count"] || "";

@@ -149,7 +149,6 @@ initPublicRequestSubmission({
     const trackCountLabel = trackCount === '6plus'
       ? '6+ songs'
       : (/^\d+$/.test(trackCount) ? `${trackCount} song${trackCount === '1' ? '' : 's'}` : trackCount);
-    const referenceArtists = String(formData.get('reference-artists') || '').trim();
     // Legacy field (removed from form) — still accept if present in saved drafts
     const legacyReferenceNotes = String(formData.get('reference-notes') || '').trim();
     const combinedNotes = [notes, legacyReferenceNotes].filter(Boolean).join('\n\n');
@@ -164,7 +163,6 @@ initPublicRequestSubmission({
       `Song count: ${trackCountLabel || 'Not provided'}`,
       `Delivery formats: ${formats.length ? formats.join(', ') : 'Not provided'}`,
       `Stems return: ${stemsReturn ? 'Yes' : 'No'}`,
-      `Reference artists: ${referenceArtists || 'None'}`,
       `Bundle selected: ${bundle}`,
       combinedNotes ? `Notes: ${combinedNotes}` : 'Notes: None',
     ].join('\n');
