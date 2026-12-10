@@ -11,6 +11,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const SITE_ORIGIN = "https://maxcren.com";
+const NON_INDEXABLE_FILES = new Set(["jobs.html", "job-details.html"]);
 const PUBLIC_FILES = [
   "index.html",
   "about.html",
@@ -89,7 +90,14 @@ function auditPage(file) {
   if (descriptionCount !== 1 || description.length < 50) errors.push("expected one meta description of at least 50 characters");
   if (canonicalCount !== 1 || !canonical.startsWith(`${SITE_ORIGIN}/`)) errors.push("expected one absolute maxcren.com canonical URL");
   if (h1Count !== 1 && !dynamicH1) errors.push(`expected exactly one <h1>, found ${h1Count}`);
-  if (robots && /noindex/i.test(robots)) errors.push("public page contains noindex");
+  if (NON_INDEXABLE_FILES.has(file) && !/noindex/i.test(robots)) {
+    errors.push("careers page must remain noindex");
+  } else if (!NON_INDEXABLE_FILES.has(file) && robots && /noindex/i.test(robots)) {
+    errors.push("public page contains noindex");
+  }
+  if (NON_INDEXABLE_FILES.has(file) && /"@type"\s*:\s*"JobPosting"/i.test(html)) {
+    errors.push("careers page must not publish JobPosting structured data");
+  }
 
   const warnings = [];
   if (title.length > 60) warnings.push(`<title> is ${title.length} characters (over 60)`);

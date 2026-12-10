@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Job Details | Maxcren Music Services">
   <meta name="twitter:description" content="Role overview, requirements, and application instructions for Maxcren careers.">
   <meta name="twitter:image" content="https://maxcren.com/og-image-rect.png">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://maxcren.com/job-details">
   <title>Job Details | Maxcren Music Services</title>
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
@@ -461,82 +461,12 @@
       }
     }
 
-    function setStructuredData(schema) {
-      const existing = document.getElementById("job-structured-data");
-      if (existing) {
-        existing.remove();
-      }
-
-      if (!schema) {
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.id = "job-structured-data";
-      script.type = "application/ld+json";
-      script.textContent = JSON.stringify(schema);
-      document.head.appendChild(script);
-    }
-
     function getCanonicalRoleUrl(nextRoleKey) {
       return `${SITE_URL}/job-details?role=${encodeURIComponent(nextRoleKey)}`;
     }
 
     function buildRoleDescription(nextRole) {
       return `${nextRole.title} at Maxcren Music Services. ${nextRole.overview}`;
-    }
-
-    function buildJobStructuredData(nextRoleKey, nextRole) {
-      const canonicalUrl = getCanonicalRoleUrl(nextRoleKey);
-      return {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "JobPosting",
-            "title": nextRole.title,
-            "description": `${nextRole.overview}\n\nResponsibilities: ${nextRole.responsibilities.join(" ")}\n\nRequirements: ${nextRole.requirements.join(" ")}\n\nPreferred qualifications: ${nextRole.preferred.join(" ")}`,
-            "employmentType": nextRole.type,
-            "hiringOrganization": {
-              "@type": "Organization",
-              "name": "Maxcren Music Services",
-              "sameAs": `${SITE_URL}/`,
-              "logo": `${SITE_URL}/og-image-rect.png`
-            },
-            "jobLocationType": "TELECOMMUTE",
-            "applicantLocationRequirements": {
-              "@type": "Country",
-              "name": "Worldwide"
-            },
-            "industry": "Music services",
-            "occupationalCategory": nextRole.department,
-            "url": canonicalUrl,
-            "directApply": false
-          },
-          {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": `${SITE_URL}/`
-              },
-              {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "Jobs",
-                "item": `${SITE_URL}/jobs`
-              },
-              {
-                "@type": "ListItem",
-                "position": 3,
-                "name": nextRole.title,
-                "item": canonicalUrl
-              }
-            ]
-          }
-        ]
-      };
     }
 
     function applyFallbackSeo() {
@@ -549,7 +479,6 @@
       setMetaContent('meta[name="twitter:description"]', "Role overview, requirements, and application instructions for Maxcren careers.");
       setMetaContent('meta[name="robots"]', "noindex, follow");
       setCanonicalHref(`${SITE_URL}/job-details`);
-      setStructuredData(null);
     }
 
     function applyRoleSeo(nextRoleKey, nextRole) {
@@ -562,9 +491,8 @@
       setMetaContent('meta[property="og:url"]', canonicalUrl);
       setMetaContent('meta[name="twitter:title"]', `${nextRole.title} | Maxcren Careers`);
       setMetaContent('meta[name="twitter:description"]', description);
-      setMetaContent('meta[name="robots"]', "index, follow");
+      setMetaContent('meta[name="robots"]', "noindex, follow");
       setCanonicalHref(canonicalUrl);
-      setStructuredData(buildJobStructuredData(nextRoleKey, nextRole));
     }
 
     function listHtml(items) {
