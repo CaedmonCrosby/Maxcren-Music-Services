@@ -119,6 +119,6 @@ I don't need a separate limited version of your mix to compare against. Send the
 | References | 1–3 released tracks, name and artist |
 | Notes | Tempo, key, release plans, deadline, what to keep |
 
-File format questions are also answered on the [FAQ page](/faq).
+File format questions are also answered on the [FAQ page](/faq). To judge whether the mix itself is finished, see [is my mix ready for mastering?](/articles/is-my-mix-ready-for-mastering)
 
 The hardest part of all this is remembering to turn the limiter off before you bounce. Do that, and the master starts from a clean signal.

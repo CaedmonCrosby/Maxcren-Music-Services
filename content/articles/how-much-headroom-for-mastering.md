@@ -54,7 +54,7 @@ A mix bounced through a limiter has a different problem. The transients the limi
 
 Yes, for the file you send. Bypass the limiter, the clipper, and anything else on the master bus that's there to make the mix louder or denser. Plenty of producers mix into a limiter so they can hear something close to a finished level. That's a reasonable way to work. Switch it off before the bounce.
 
-If the mix falls apart without the limiter, with the vocal jumping out or the low end swelling, the limiter was doing mix work. Fix that in the mix first. [Mixing vs mastering](/articles/mixing-vs-mastering) covers how to tell which stage a problem belongs to.
+If the mix falls apart without the limiter, with the vocal jumping out or the low end swelling, the limiter was doing mix work. Fix that in the mix first. [Mixing vs mastering](/articles/mixing-vs-mastering) covers how to tell which stage a problem belongs to, and the [10-point mix readiness check](/articles/is-my-mix-ready-for-mastering) covers the rest of what to listen for.
 
 ## Does the mix's LUFS matter?
 
