@@ -26,11 +26,13 @@ const corsHeaders = {
 };
 
 const PLAN_PRICES: Record<string, number> = {
-  Basic: 7900,
-  Standard: 14900,
-  Premium: 19900,
+  Basic: 8900,
+  Standard: 16900,
+  "Standard Album": 23500,
+  Premium: 21900,
+  "Premium Album": 30500,
 };
-const BUNDLE_ELIGIBLE_PLAN = "Standard";
+const BUNDLE_ELIGIBLE_PLANS = new Set(["Standard", "Standard Album"]);
 const BUNDLE_DISCOUNT_RATE = 0.2;
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
@@ -214,7 +216,7 @@ Deno.serve(async (request: Request) => {
     const bundleRequested = Boolean(payload?.bundle);
     const bundleSourceRequestId = Number(payload?.bundle_source_request_id || 0);
 
-    if (bundleRequested && normalizedPlan !== BUNDLE_ELIGIBLE_PLAN) {
+    if (bundleRequested && !BUNDLE_ELIGIBLE_PLANS.has(normalizedPlan)) {
       return new Response(JSON.stringify({
         error: "Bundle pricing only applies to the Standard copyright package.",
       }), {

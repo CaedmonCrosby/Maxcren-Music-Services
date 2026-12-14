@@ -171,7 +171,7 @@
   }
 
   const HOMEPAGE_EN_RULES = [
-    { key: "index.hero_subline", mustInclude: ["$49", "$99", "$79"] },
+    { key: "index.hero_subline", mustInclude: ["$49", "$99", "$89"] },
     { key: "index.svc1_price", mustInclude: ["$49"] },
     { key: "index.svc2_price1val", mustInclude: ["$49"] },
     { key: "index.svc2_price2val", mustInclude: ["$99"] },

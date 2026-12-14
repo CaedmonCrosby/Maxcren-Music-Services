@@ -38,7 +38,7 @@
   "about.svc2_cta": "See all packages",
   "about.svc3_label": "Filing service",
   "about.svc3_h3": "Copyright filing",
-  "about.svc3_p": "We prepare and file your U.S. Copyright Office registration. We help you sort out ownership, composition vs. sound recording, and group vs. single filings. From $79, government fee included.",
+  "about.svc3_p": "We prepare and file your U.S. Copyright Office registration. We help you sort out ownership, composition vs. sound recording, and group vs. single filings. From $89, government fee included.",
   "about.svc3_cta": "Start a copyright filing",
   "about.how_h2": "How we work",
   "about.how_p1": "Every project starts with context: genre, goals, references, and release plans. We work from your notes, not a rigid template. We keep communication direct and explain why each change is made.",

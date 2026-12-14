@@ -2,14 +2,14 @@
 title: "How to register an original composition"
 seo_title: "How to register an original composition (song copyright)"
 date: 2026-10-05
-updated: 2026-11-06
+updated: 2026-11-28
 author: "Caedmon Crosby"
 tag: Copyright
 read_time: 9 min read
 description: "Register an original composition with the U.S. Copyright Office online. eCO steps, Form PA vs SR, deposit and fees. Checked Nov 2026. Not legal advice."
 keywords: "register original composition, how to copyright a song, register a song with the copyright office, Form PA, musical work copyright, copyright composition vs sound recording"
 cta_heading: "Want me to prepare the filing?"
-cta_body: "From $79. The government fee for the initial eligible filing is included. Maxcren prepares the application as your authorized agent and files only after you approve it. Payment is taken when you start. This is administrative support, not legal advice."
+cta_body: "From $89. The government fee for the initial eligible filing is included. Maxcren prepares the application as your authorized agent and files only after you approve it. Payment is taken when you start. This is administrative support, not legal advice."
 cta_link_label: "Start a copyright filing"
 cta_link_url: "/copyright"
 toc_cta_prompt: "Ready to file?"
@@ -44,12 +44,12 @@ Here is the overview path in eCO for a musical work. This is not a screen-by-scr
 1. **Create or sign in to an eCO account.** Registration runs through the [Copyright Office's eCO system](https://www.copyright.gov/eco/).
 2. **Start the right application.** For a composition, choose a work of the performing arts (the Form PA path). That is the type Circular 50 points you to for musical works.
 3. **Enter the author and claimant information.** Name every author who contributed copyrightable authorship you are claiming, and name the claimant who owns the copyright. Co-writers and work made for hire change whether the Single Application fits or you need the Standard Application. That is still one filing for that work. A different claimant for the composition than for the recording means separate filings.
-4. **Pay the nonrefundable filing fee.** Online fees for one work are $45 with the Single Application when it fits, or $65 with the Standard Application. See the [fee schedule](https://www.copyright.gov/about/fees.html). Fees are not refunded if the claim is later refused ([Circular 4](https://www.copyright.gov/circs/circ04.pdf)).
+4. **Pay the nonrefundable filing fee.** Online fees for one work are $45 with the Single Application when it fits, or $65 with the Standard Application. From January 5, 2027, they are $55 and $85. See the [fee schedule](https://www.copyright.gov/about/fees.html). Fees are not refunded if the claim is later refused ([Circular 4](https://www.copyright.gov/circs/circ04.pdf)).
 5. **Upload the deposit.** Send a complete copy of the work. Per Circular 50, that can be a complete phonorecord of the composition (for example one uploaded audio file) or printed music / sheet music, depending on what you have. Then submit.
 
 After the Office has the application, the fee, and the deposit in acceptable form, the effective date of registration is that receipt date. The certificate comes later; processing times are posted on the [registration page](https://www.copyright.gov/registration/) and change over time.
 
-Prefer to have someone prepare and file it? [Start a copyright filing](/copyright): from $79. The government fee for the initial eligible filing is included.
+Prefer to have someone prepare and file it? [Start a copyright filing](/copyright): from $89. The government fee for the initial eligible filing is included.
 
 ## Which filing do you need?
 
@@ -70,7 +70,7 @@ Fee detail, GRAM vs one Standard filing, and when tracks need their own applicat
 
 ## What it costs
 
-Online, one song is usually **$45** (Single Application) or **$65** (Standard Application); a group of unpublished works is **$85**. Full fee tables, album options, and when you pay more than once are in [how much does it cost to copyright a song or album](/articles/how-much-does-it-cost-to-copyright-an-album). Fees checked on [copyright.gov/about/fees.html](https://www.copyright.gov/about/fees.html) on Nov 6, 2026.
+Online, one song is usually **$45** (Single Application) or **$65** (Standard Application); a group of unpublished works is **$85**. From January 5, 2027, the [new fee schedule](https://www.govinfo.gov/content/pkg/FR-2026-11-18/pdf/2026-23415.pdf) makes those **$55**, **$85** and **$130**. Full fee tables, album options, and when you pay more than once are in [how much does it cost to copyright a song or album](/articles/how-much-does-it-cost-to-copyright-an-album). Fees checked on [copyright.gov/about/fees.html](https://www.copyright.gov/about/fees.html) on Nov 6, 2026.
 
 ## What you'll need
 
@@ -92,11 +92,11 @@ You can file yourself in eCO and pay only the government fee. I also offer copyr
 
 | Package | Price | Fits |
 | --- | --- | --- |
-| Basic | $79 | One song, one filing: composition or recording |
-| Standard | $149 | Composition and recording together when the same claimant owns both, or album help for up to 10 tracks when the Office option fits. Both $65 GRAM fees included when an eligible album needs one for the songs and one for the recordings |
-| Premium | $199 | Help with ownership questions, and with Office correspondence about the filing we submitted |
+| Single | $89 | One song, one filing: composition or recording |
+| Standard | $169, or $235 for a published album of 2 to 20 tracks or an unpublished group of 2 to 10 | Composition and recording together when the same claimant owns both, or album help for up to 20 tracks (10 if unpublished) when the Office option fits. Both GRAM fees ($85 and $130) included when an eligible album needs one for the songs and one for the recordings, or the $130 fee for a group of unpublished works |
+| Premium | $219, or $305 for an album or group | Help with ownership questions, and with Office correspondence about the filing we submitted |
 
-The 10-track cap is my package limit. Whether one filing can cover those tracks depends on the Office option. GRAM allows up to 20 musical works, or up to 20 sound recordings, and those are separate applications.
+My album limits match the Office's: GRAM allows up to 20 musical works, or up to 20 sound recordings, on separate applications, and a group of unpublished works allows up to 10. Whether one filing can cover those tracks depends on the Office option.
 
 **This is administrative support, not legal advice.**
 
