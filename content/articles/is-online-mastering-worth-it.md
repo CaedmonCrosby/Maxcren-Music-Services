@@ -80,7 +80,7 @@ If you're not sure the mix is done, run through how to [prepare your mix before 
 
 Online mastering is the wrong spend in a few cases:
 
-- **The mix still has balance problems.** Mastering works on the whole stereo file. It can't raise the vocal without raising everything with it. Mix + Master, or more mix work on your end, is the better use of the money. The difference is laid out in [mixing vs mastering](/articles/mixing-vs-mastering).
+- **The mix still has balance problems.** Mastering works on the whole stereo file. It can't raise the vocal without raising everything with it. Mix + Master, or more mix work on your end, is the better use of the money. The difference is laid out in [mixing vs mastering](/articles/mixing-vs-mastering). To check first, use the [10-point mix readiness check](/articles/is-my-mix-ready-for-mastering).
 - **You want to be in the room** for the decisions. An upload-and-notes session doesn't give you that.
 - **You won't send notes or references.** Without them the engineer is guessing what you want. That's true in a studio too, but online there's no conversation to fill the gap.
 - **You need a Dolby Atmos master or a live remote session.** Maxcren doesn't offer either right now.
