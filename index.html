@@ -210,7 +210,8 @@
   
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
-  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
+  <link rel="stylesheet" href="/link-colors.css?v=20261205d">
+  <link rel="stylesheet" href="/link-hover.css?v=20261205e">
   <style>
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     :root {
@@ -1157,6 +1158,298 @@
         font-size: 0.89rem;
       }
     }
+
+    /* Home redesign — PR preview */
+    .home-hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(88px + 2rem) 5% 3rem;
+      background:
+        linear-gradient(180deg, rgba(10,11,13,0.55) 0%, rgba(18,20,23,0.82) 55%, rgba(26,28,31,0.96) 100%),
+        url("/images/hero-studio-800.webp") center/cover no-repeat;
+    }
+    @media (min-width: 769px) {
+      .home-hero {
+        background-image:
+          linear-gradient(180deg, rgba(10,11,13,0.55) 0%, rgba(18,20,23,0.82) 55%, rgba(26,28,31,0.96) 100%),
+          url("/images/hero-studio-1200.webp");
+      }
+    }
+    .home-brand {
+      font-size: clamp(3rem, 8vw, 5.6rem) !important;
+      letter-spacing: -0.05em;
+      margin: 0 0 0.85rem !important;
+    }
+    .home-hero .hero-headline {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: #fff;
+      max-width: 22ch;
+      margin-left: auto;
+      margin-right: auto;
+      text-wrap: balance;
+    }
+    .home-hero .hero-subline {
+      margin: 0 0 1.25rem;
+      color: var(--text-soft);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+    }
+    .home-hero .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+    }
+    .home-hero .hero-proof {
+      margin: 1.35rem 0 0;
+      color: rgba(255,255,255,0.62);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .home-offer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+    .home-offer {
+      padding: 1.6rem 1.4rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: #222529;
+    }
+    .home-offer--featured {
+      border-color: rgba(0,255,157,0.4);
+    }
+    .home-offer h3 {
+      margin: 0 0 0.55rem;
+      color: #fff;
+      font-size: 1.25rem;
+    }
+    .home-offer-price {
+      margin: 0 0 0.75rem;
+      color: #ff2d55;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .home-offer-price span {
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .home-offer p {
+      margin: 0 0 1.1rem;
+      color: var(--text-soft);
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+    .home-offer-link {
+      color: #00ff9d;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: rgba(0,255,157,0.35);
+      text-underline-offset: 0.2em;
+    }
+    .home-offer-link:hover {
+      color: #6dffc4;
+      text-decoration-color: currentColor;
+      text-underline-offset: 0.3em;
+    }
+    .home-demo-actions {
+      margin-top: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+      align-items: center;
+    }
+    .home-sample-band {
+      background: #222529;
+      border-top: 1px solid #3a3e43;
+      border-bottom: 1px solid #3a3e43;
+    }
+    .home-sample-inner {
+      max-width: 40rem;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .home-sample-inner h2 {
+      margin: 0 0 0.75rem;
+      color: #fff;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    .home-sample-inner p {
+      margin: 0 0 1.25rem;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    #how-it-works > .section-shell > h2,
+    #how-it-works > .section-shell > .section-intro,
+    #testimonials > .section-shell > h2,
+    #testimonials > .section-shell > .section-intro {
+      text-align: center;
+      max-width: 36rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .home-steps {
+      list-style: none;
+      margin: 2.25rem 0 0;
+      padding: 0;
+      width: 100%;
+      max-width: none;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      column-gap: 0;
+      row-gap: 0.65rem;
+      border-top: 1px solid #3a3e43;
+      border-bottom: 1px solid #3a3e43;
+    }
+    .home-steps li {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      align-items: start;
+      padding: 1.75rem 1.5rem;
+      border: none;
+      border-right: 1px solid #3a3e43;
+    }
+    .home-steps li:first-child { padding-left: 0; }
+    .home-steps li:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+    .home-steps .step-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .home-steps .step-num {
+      flex: 0 0 auto;
+      color: #00ff9d;
+      font-weight: 800;
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+    .home-steps h3 {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(1.15rem, 2vw, 1.4rem);
+      letter-spacing: -0.02em;
+      font-weight: 750;
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .home-steps p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.55;
+      font-size: 1rem;
+      max-width: none;
+    }
+        .home-demo-list {
+      margin: 1.5rem 0 0;
+      max-width: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 1.5rem;
+      border-top: 1px solid #3a3e43;
+    }
+    .home-demo {
+      padding: 1.25rem 0 1.4rem;
+      border-top: none;
+      border-bottom: none;
+    }
+    .home-demo:last-child { border-bottom: none; }
+    .home-demo h3 {
+      margin: 0 0 0.65rem;
+      color: #fff;
+      font-size: 1.05rem;
+    }
+    .home-demo audio { width: 100%; }
+    .home-copyright {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.75rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: #222529;
+    }
+    .home-copyright h2 {
+      margin: 0 0 0.45rem;
+      color: #fff;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+    }
+    .home-copyright p {
+      margin: 0;
+      color: var(--text-soft);
+      max-width: 36rem;
+      line-height: 1.5;
+    }
+    .home-copyright-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    @media (max-width: 900px) {
+      .home-offer-grid { grid-template-columns: 1fr; }
+      .home-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto auto auto;
+      }
+      .home-steps li {
+        padding: 1.45rem 1.15rem;
+      }
+      .home-steps li:first-child { padding-left: 0; }
+      .home-steps li:nth-child(2n) {
+        border-right: none;
+        padding-right: 0;
+      }
+      .home-demo-list {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .home-demo {
+        padding: 1.15rem 0;
+        border-top: 1px solid #3a3e43;
+      }
+      .home-demo:first-child { border-top: none; }
+    }
+    @media (max-width: 560px) {
+      .home-steps {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+      }
+      .home-steps li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        grid-row: auto;
+        border-right: none;
+        padding: 1.35rem 0;
+        border-bottom: 1px solid #3a3e43;
+      }
+      .home-steps li:first-child { padding-left: 0; }
+      .home-steps li:last-child {
+        border-bottom: none;
+        padding-right: 0;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1198,167 +1491,41 @@
 
 <main id="main">
 
-<section id="home" class="hero">
+<section id="home" class="hero home-hero" aria-label="Maxcren Music Services">
   <div class="hero-content">
-    <h1 class="translate" data-key="hero_h1">Maxcren Music Services</h1>
+    <h1 class="home-brand">Maxcren</h1>
+    <p class="hero-headline">Your release, finished and filed.</p>
     <p class="hero-subline" data-key="index.hero_subline">Master Only $49 · Mix + Master $99 · Copyright from $79</p>
     <div class="hero-buttons">
-      <a href="/free-mastering-sample" class="btn btn-submit translate" data-key="btn_about">Get my free 30-second sample</a>
-      <a href="/mixing-mastering" class="btn btn-learn translate" data-key="btn_pricing">See pricing</a>
+      <a href="/mixing-mastering" class="btn btn-submit translate" data-key="btn_pricing">See mixing &amp; mastering</a>
+      <a href="/free-mastering-sample#free-preview-form" class="btn btn-learn" data-free-sample-offer data-key="btn_about">Free 30-second sample</a>
     </div>
-    <div class="hero-highlights">
-      <span class="hero-highlight" data-key="index.hl1">A person listens to every song</span>
-      <span class="hero-highlight" data-key="index.hl2">We’ll say if the mix isn’t ready</span>
-      <span class="hero-highlight" data-key="index.hl3">1 revision round standard · 3 with Pro ($29/month)</span>
-      <span class="hero-highlight" data-key="index.hl4">Requests and files live in one dashboard</span>
-      <span class="hero-highlight" data-key="index.hl5">Copyright bundle · save 20%</span>
-    </div>
-    <div id="proof-bar" style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.65rem 1.25rem;justify-content:center;font-size:0.86rem;color:var(--text-soft);">
-      <span><strong data-key="index.proof_turnaround" style="color:var(--text);">2–4 business days</strong> for a single song</span>
-      <span aria-hidden="true">·</span>
-      <span><strong style="color:var(--text);">$49 or $99</strong> per song, fixed</span>
-    </div>
-  </div>
-</section>
-
-<section class="section section-tight" id="how-it-works">
-  <div class="section-shell">
-  <div style="text-align:center;">
-  </div>
-  <h2 data-key="index.how_h2">How it works</h2>
-  <p class="section-intro" data-key="index.how_intro">Upload, get notes, revise, and download from one place.</p>
-  <div class="how-grid">
-    <article class="how-step">
-      <span class="step-index">1</span>
-      <h3 data-key="index.step1_h3">Submit your track</h3>
-      <p data-key="index.step1_p">Send stems or a stereo mix, plus references and notes.</p>
-    </article>
-    <article class="how-step">
-      <span class="step-index">2</span>
-      <h3 data-key="index.step2_h3">Pick a service</h3>
-      <p data-key="index.step2_p">Choose Master Only, Mix + Master, or copyright filing.</p>
-    </article>
-    <article class="how-step">
-      <span class="step-index">3</span>
-      <h3 data-key="index.step3_h3">Review and revise</h3>
-      <p data-key="index.step3_p">Revisions stay on the same request so you can see what changed.</p>
-    </article>
-    <article class="how-step">
-      <span class="step-index">4</span>
-      <h3 data-key="index.step4_h3">Download</h3>
-      <p data-key="index.step4_p">Get the files from your dashboard. Add copyright filing on the same release if you want it.</p>
-    </article>
-  </div>
+    <p class="hero-proof">A person on every song · 2–4 business days for a single · Revision included</p>
   </div>
 </section>
 
 <section class="section section-tight" id="services-overview">
   <div class="section-shell">
-  <div style="text-align:center;">
-  </div>
-  <h2 data-key="index.services_h2">Services and prices</h2>
-  <p class="section-intro" data-key="index.services_intro">Start with Master Only or Mix + Master. Add copyright filing later if you need it.</p>
-  <div class="services-grid">
-    <article class="service-card">
-      <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop" alt="Mastering Studio" class="service-image" width="400" height="150" loading="lazy" decoding="async" fetchpriority="low">
-      <span class="service-pill" data-key="index.pill_mastering">Mastering</span>
-      <h3 data-key="index.svc1_h3">Master Only</h3>
-      <div class="price" data-key="index.svc1_price">$49/song · fixed price</div>
-      <p data-key="index.svc1_p">Stereo mastering for mixes that are already done. Tone, loudness, and width without squashing the song.</p>
-      <ul>
-        <li data-key="index.svc1_li1">1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround.</li>
-        <li data-key="index.svc1_li2">Release-ready exports for streaming</li>
-        <li data-key="index.svc1_li3">Strong fit for singles and final EP passes</li>
-      </ul>
-      <div class="service-actions">
-        <a href="mixing-mastering#submission-form" class="service-link" data-key="index.svc1_link1">Book Master Only — $49</a>
-        <a href="mixing-mastering#mastering-for-singles" class="service-link" data-key="index.svc1_link2">See mastering for singles</a>
-        <a href="/articles/how-much-does-mastering-cost" class="service-link">How much does mastering cost?</a>
-        <a href="/articles/is-online-mastering-worth-it" class="service-link">Is online mastering worth it?</a>
-      </div>
-    </article>
-    <article class="service-card service-card-featured">
-      <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=200&fit=crop" alt="Mixing Console" class="service-image" width="400" height="150" loading="lazy" decoding="async" fetchpriority="low">
-      <span class="service-pill" data-key="index.pill_mixing">Mixing</span>
-      <h3 data-key="index.svc2_h3">Mix + Master</h3>
-      <p class="service-card-lead" data-key="index.svc2_lead">Master Only if the mix is finished. Mix + Master if vocals, low end, or balance still need work.</p>
-      <div class="service-price-stack" aria-label="Mixing and mastering price options">
-        <div class="service-price-line">
-          <span data-key="index.svc2_price1">Master Only</span>
-          <strong data-key="index.svc2_price1val">$49/song</strong>
-        </div>
-        <div class="service-price-line">
-          <span data-key="index.svc2_price2">Mix + Master</span>
-          <strong data-key="index.svc2_price2val">$99/song</strong>
-        </div>
-      </div>
-      <ul>
-        <li data-key="index.svc2_li1">Fixed price: Master Only $49, Mix + Master $99</li>
-        <li data-key="index.svc2_li2">Vocal balance, low-end control, and release-focused finishing</li>
-        <li data-key="index.svc2_li3">You can add copyright filing on the same release</li>
-      </ul>
-      <div class="service-actions">
-        <a href="/mixing-mastering" class="service-link" data-key="index.svc2_link1">Open mixing page</a>
-        <a href="mixing-mastering#packages" class="service-link" data-key="index.svc2_link2">Compare plans</a>
-        <a href="mixing-mastering#mix-and-master-online" class="service-link" data-key="index.svc2_link3">See mix vs master guide</a>
-      </div>
-    </article>
-    <article class="service-card">
-      <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=200&fit=crop" alt="Legal documents and copyright registration papers" class="service-image" width="400" height="150" loading="lazy" decoding="async" fetchpriority="low">
-      <span class="service-pill" data-key="index.pill_copyright">Copyright</span>
-      <h3 data-key="index.svc3_h3">Copyright filing</h3>
-      <div class="price" data-key="index.svc3_price">From $79, government fee included</div>
-      <p data-key="index.svc3_p">We prepare and submit U.S. Copyright Office filings. You can book this with your audio work.</p>
-      <ul>
-        <li data-key="index.svc3_li1">Single and group filing options</li>
-        <li data-key="index.svc3_li2">Review before submission</li>
-        <li data-key="index.svc3_li3">Bundle with audio &amp; save ~$30 on Standard filing (20%)</li>
-      </ul>
-      <div class="service-actions">
-        <a href="copyright#registration-form" class="service-link" data-key="index.svc3_link1">Start a copyright filing</a>
-        <a href="copyright#song-copyright-registration" class="service-link" data-key="index.svc3_link2">See filing options</a>
-        <a href="/articles/how-to-copyright-a-song" class="service-link">How to copyright a song</a>
-      </div>
-    </article>
-  </div>
-  <p class="pricing-note-inline" data-key="index.pricing_note">Pay for a single song when you submit. Bigger projects get a quote first.</p>
-  </div>
-</section>
-
-<section class="section section-tight" id="service-guides">
-  <div class="section-shell">
-    <div style="text-align:center;">
-    </div>
-    <h2 data-key="index.guides_h2">Which one do you need?</h2>
-    <p class="section-intro" data-key="index.guides_intro">Master Only if the mix is done. Mix + Master if it still needs work. Copyright filing if you want the song registered.</p>
-    <div class="services-grid">
-      <article class="service-card">
-        <span class="service-pill" data-key="index.guide1_pill">Singles</span>
-        <h3 data-key="index.guide1_h3">Mastering for a finished mix</h3>
-        <p data-key="index.guide1_p">Use this when the mix is approved and you need loudness, tone, and a file ready for streaming.</p>
-        <div class="service-actions">
-          <a href="mixing-mastering#mastering-for-singles" class="service-link" data-key="index.guide1_link1">Open mastering guide</a>
-          <a href="mixing-mastering#packages" class="service-link" data-key="index.guide1_link2">Compare mastering pricing</a>
-          <a href="/articles/mixing-vs-mastering" class="service-link">Mixing vs mastering</a>
-        </div>
+    <h2 data-key="index.services_h2">What you can book</h2>
+    <p class="section-intro">Fixed prices. Clear deliverables. One dashboard for the files.</p>
+    <div class="home-offer-grid">
+      <article class="home-offer">
+        <h3>Master Only</h3>
+        <p class="home-offer-price">$49 <span>per song</span></p>
+        <p>The mix is done. You need tone, loudness, and a streaming file.</p>
+        <a href="/mixing-mastering#packages" class="home-offer-link">Book Master Only</a>
       </article>
-      <article class="service-card service-card-featured">
-        <span class="service-pill" data-key="index.guide2_pill">Mix + Master</span>
-        <h3 data-key="index.guide2_h3">Mix + Master</h3>
-        <p data-key="index.guide2_p">Use this when vocals, low end, or the overall balance still need work. Better for stems.</p>
-        <div class="service-actions">
-          <a href="mixing-mastering#mix-and-master-online" class="service-link" data-key="index.guide2_link1">See Mix + Master</a>
-          <a href="mixing-mastering#submission-form" class="service-link" data-key="index.guide2_link2">Start a request</a>
-        </div>
+      <article class="home-offer home-offer--featured">
+        <h3>Mix + Master</h3>
+        <p class="home-offer-price">$99 <span>per song</span></p>
+        <p>Vocals, low end, or width still need work. Mix first, then master.</p>
+        <a href="/mixing-mastering#packages" class="home-offer-link">Book Mix + Master</a>
       </article>
-      <article class="service-card">
-        <span class="service-pill" data-key="index.guide3_pill">Rights</span>
-        <h3 data-key="index.guide3_h3">Copyright filing</h3>
-        <p data-key="index.guide3_p">Help filing a song, a sound recording, or an album with the U.S. Copyright Office.</p>
-        <div class="service-actions">
-          <a href="copyright#song-copyright-registration" class="service-link" data-key="index.guide3_link1">See song filing help</a>
-          <a href="copyright#album-copyright-registration" class="service-link" data-key="index.guide3_link2">See album filing help</a>
-        </div>
+      <article class="home-offer">
+        <h3>Copyright filing</h3>
+        <p class="home-offer-price">From $79</p>
+        <p>We prepare the U.S. Copyright Office filing. You approve before we submit.</p>
+        <a href="/copyright#pricing" class="home-offer-link">Compare filing packages</a>
       </article>
     </div>
   </div>
@@ -1366,44 +1533,34 @@
 
 <section class="section section-tight" id="testimonials">
   <div class="section-shell">
-    <div style="text-align:center;">
+    <h2 data-key="index.demos_h2">Hear the difference</h2>
+    <p class="section-intro" data-key="index.demos_intro">Real before-and-after passes. Then try 30 seconds of your own song.</p>
+    <div class="home-demo-list">
+      <article class="home-demo">
+        <h3 data-key="index.demo1_label">A cappella mastering</h3>
+        <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+          <source src="/audio/before-after-sarah.mp3" type="audio/mpeg">
+        </audio>
+      </article>
+      <article class="home-demo">
+        <h3 data-key="index.demo2_label">Trap Mix + Master</h3>
+        <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+          <source src="/audio/before-after-trap.mp3" type="audio/mpeg">
+        </audio>
+      </article>
+      <article class="home-demo">
+        <h3 data-key="index.demo3_label">EDM Mix + Master</h3>
+        <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+          <source src="/audio/before-after-jenna.mp3" type="audio/mpeg">
+        </audio>
+      </article>
     </div>
-    <h2 data-key="index.demos_h2">Before and after demos</h2>
-    <div class="demo-video-row">
+    <div class="home-demo-actions" data-free-sample-offer>
       <button id="free-sample-video-trigger" class="free-sample-video-trigger" type="button" aria-haspopup="dialog" aria-controls="free-sample-video-dialog">
         <span class="free-sample-video-kicker" data-key="index.sample_video_kicker">Watch</span>
         <span id="free-sample-video-title" data-key="index.sample_video_play">How the free sample works</span>
       </button>
-    </div>
-    <p class="section-intro" data-key="index.demos_intro">Listen to before-and-after demos.</p>
-    <div class="testimonials-grid">
-      <article class="testimonial-card">
-        <div class="audio-proof">
-          <h4 data-key="index.demo1_label">A cappella mastering demo</h4>
-          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
-            <source src="audio/before-after-sarah.mp3" type="audio/mpeg">
-            Your browser does not support the audio element.
-          </audio>
-        </div>
-      </article>
-      <article class="testimonial-card">
-        <div class="audio-proof">
-          <h4 data-key="index.demo2_label">Trap Mix + Master demo</h4>
-          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
-            <source src="audio/before-after-trap.mp3" type="audio/mpeg">
-            Your browser does not support the audio element.
-          </audio>
-        </div>
-      </article>
-      <article class="testimonial-card">
-        <div class="audio-proof">
-          <h4 data-key="index.demo3_label">EDM Mix + Master demo</h4>
-          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
-            <source src="audio/before-after-jenna.mp3" type="audio/mpeg">
-            Your browser does not support the audio element.
-          </audio>
-        </div>
-      </article>
+      <a href="/mixing-mastering#free-preview-form" class="btn btn-submit">Get my free 30-second sample</a>
     </div>
   </div>
 </section>
@@ -1412,168 +1569,92 @@
   <button class="free-sample-video-close" type="button" data-key="index.sample_video_close">Close video</button>
   <video controls playsinline preload="none" poster="/video/free-mastering-sample-poster.webp" aria-labelledby="free-sample-video-title">
     <source src="/video/free-mastering-sample.mp4" type="video/mp4">
-    Your browser does not support the video element.
   </video>
   <p class="free-sample-video-error" role="alert" hidden data-key="index.sample_video_error">Video playback did not start. Use the controls to try again.</p>
 </dialog>
 
-<section class="section section-tight" id="quick-cta">
+<section id="free-preview-offer" class="section home-sample-band" data-free-sample-offer>
+  <div class="section-shell home-sample-inner">
+    <h2>Hear 30 seconds of your song mastered first.</h2>
+    <p>Upload a track. We master 30 seconds and email it back in 1–2 business days. No card. One per new artist.</p>
+    <a href="/free-mastering-sample#free-preview-form" class="btn btn-submit">Get my free 30-second sample</a>
+  </div>
+</section>
+
+<section class="section section-tight" id="how-it-works">
   <div class="section-shell">
-  <div class="split-cta">
+    <h2 data-key="index.how_h2">How it works</h2>
+    <p class="section-intro" data-key="index.how_intro">Upload, get the pass, revise, download — one place.</p>
+    <ol class="home-steps">
+      <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3 data-key="index.step1_h3">Send the track</h3>
+        </div>
+        <p data-key="index.step1_p">WAV upload, references, and notes on what you want louder or quieter.</p>
+      </li>
+      <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3 data-key="index.step2_h3">Pick the service</h3>
+        </div>
+        <p data-key="index.step2_p">Master Only, Mix + Master, or copyright filing — fixed prices for singles.</p>
+      </li>
+      <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3 data-key="index.step3_h3">Review and revise</h3>
+        </div>
+        <p data-key="index.step3_p">First pass lands in your dashboard. Use the included revision round.</p>
+      </li>
+      <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">4</span>
+          <h3 data-key="index.step4_h3">Download</h3>
+        </div>
+        <p data-key="index.step4_p">Release-ready files stay with the request. Bundle copyright on the same release if you want.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-tight" id="copyright-band">
+  <div class="section-shell home-copyright">
     <div>
-      <h3 data-key="index.cta_h3">Ready to send a track?</h3>
-      <p data-key="index.cta_p">Start with Master Only or Mix + Master. Add copyright filing if you want that handled too.</p>
+      <h2>U.S. copyright filing</h2>
+      <p>Basic $79 · Standard $149 · Premium $199. Government fee for the initial eligible filing is included. You approve before we file.</p>
     </div>
-    <div class="split-cta-actions">
-      <a href="mixing-mastering#submission-form" class="btn btn-submit" data-key="index.cta_btn1">Submit a track</a>
-      <a href="copyright#registration-form" class="btn btn-learn" data-key="index.cta_btn2">Start a copyright filing</a>
+    <div class="home-copyright-actions">
+      <a href="/copyright#pricing" class="btn btn-submit">Compare packages</a>
+      <a href="/copyright#registration-form" class="btn btn-learn" data-key="index.copyright_btn1">Start a copyright filing</a>
     </div>
   </div>
+</section>
+
+<section class="section section-tight" id="quick-cta">
+  <div class="section-shell">
+    <div class="split-cta">
+      <div>
+        <h3 data-key="index.cta_h3">Ready to send a track?</h3>
+        <p data-key="index.cta_p">Start with Master Only or Mix + Master. Add copyright filing if you want that handled too.</p>
+      </div>
+      <div class="split-cta-actions">
+        <a href="/mixing-mastering#submission-form" class="btn btn-submit" data-key="index.cta_btn1">Submit a track</a>
+        <a href="/copyright#registration-form" class="btn btn-learn" data-key="index.cta_btn2">Start a copyright filing</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section section-tight" id="client-dashboard-preview">
   <div class="section-shell">
-  <div id="dashboard-preview" class="dashboard-preview" aria-live="polite">
-    <h3 data-key="index.dash_preview_h3">Client dashboard preview</h3>
-    <p style="color:var(--text-soft);" data-key="index.dash_preview_p">You are signed in. Open the dashboard for requests, files, and payment status.</p>
-    <div class="dashboard-preview-grid">
-      <div class="dashboard-preview-item">
-        <strong data-key="index.dash_item1_title">Track requests</strong>
-        <span data-key="index.dash_item1_desc">See pending, active, and completed work at a glance.</span>
-      </div>
-      <div class="dashboard-preview-item">
-        <strong data-key="index.dash_item2_title">Deliverables</strong>
-        <span data-key="index.dash_item2_desc">Download masters and attached files here instead of digging through email.</span>
-      </div>
-      <div class="dashboard-preview-item">
-        <strong data-key="index.dash_item3_title">Release records</strong>
-        <span data-key="index.dash_item3_desc">Keep payment status, bundle details, and order history organized per project.</span>
+    <div id="dashboard-preview" class="dashboard-preview" aria-live="polite">
+      <h3 data-key="index.dash_preview_h3">Client dashboard preview</h3>
+      <p style="color:var(--text-soft);" data-key="index.dash_preview_p">You are signed in. Open the dashboard for requests, files, and payment status.</p>
+      <div style="margin-top:1rem;">
+        <a href="/dashboard" class="btn btn-submit" data-key="index.dash_preview_btn">Open dashboard</a>
       </div>
     </div>
-    <div style="margin-top:1rem;">
-      <a href="/dashboard" class="btn btn-submit" data-key="index.dash_preview_btn">Open dashboard</a>
-    </div>
-  </div>
-  </div>
-</section>
-
-<section class="section" id="submit">
-  <div class="section-shell">
-    <div style="text-align:center;">
-    </div>
-    <h2 data-key="index.submit_h2">Master Only or Mix + Master?</h2>
-    <p class="section-intro" data-key="index.submit_intro">If you are not sure, the mixing page has fields for notes and references.</p>
-    <div class="form-section">
-      <div class="form-container">
-        <div class="form-column">
-          <div>
-            <h3 class="form-column-title" data-key="index.audio_overview_h3">Audio work</h3>
-            <p class="form-column-desc" data-key="index.audio_overview_p">Master Only is the last step on a finished mix. Mix + Master is for songs that still need balance work first.</p>
-          </div>
-
-          <div class="form-column-box" style="margin-top:1.4rem;">
-            <h4 data-key="index.mastering_box_h4" style="color:#fff; margin:0 0 0.7rem;">Master Only</h4>
-            <p data-key="index.mastering_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">For a finished mix that needs tone, loudness, and a file ready for streaming.</p>
-            <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li data-key="index.mastering_li1" style="margin-bottom:0.6rem;">Stereo mastering for finished mixes</li>
-              <li data-key="index.mastering_li2" style="margin-bottom:0.6rem;">1 revision round standard · 3 with Pro ($29/month)</li>
-              <li data-key="index.mastering_li3">Release-ready WAV delivery with practical notes</li>
-            </ul>
-          </div>
-
-          <div class="form-column-box" style="margin-top:1rem;">
-            <h4 data-key="index.mixing_box_h4" style="color:#fff; margin:0 0 0.7rem;">Mix + Master</h4>
-            <p data-key="index.mixing_box_p" style="color:var(--text-soft); margin:0 0 1rem; line-height:1.6;">For songs that still need vocal placement, low end, and balance, then a master.</p>
-            <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li data-key="index.mixing_li1" style="margin-bottom:0.6rem;">Mix notes against your references, then a master</li>
-              <li data-key="index.mixing_li2" style="margin-bottom:0.6rem;">Stems in, finished master out</li>
-              <li data-key="index.mixing_li3">Fixed-price single-song plans plus scope review for larger releases</li>
-            </ul>
-          </div>
-
-          <div class="form-column-box" style="margin-top:1rem;">
-            <h4 data-key="index.prep_box_h4" style="color:#fff; margin:0 0 0.7rem;">What to prepare before booking</h4>
-            <ul style="list-style:none; padding:0; margin:0; color:var(--text-soft); font-size:0.95rem; line-height:1.6;">
-              <li data-key="index.prep_li1" style="margin-bottom:0.6rem;">Highest-quality exports you have, ideally 24-bit or 32-bit float WAV files</li>
-              <li data-key="index.prep_li2" style="margin-bottom:0.6rem;">Reference songs and notes on tone, punch, and vocal feel</li>
-              <li data-key="index.prep_li3" style="margin-bottom:0.6rem;">Clear direction on whether the mix is finished or still needs work</li>
-              <li data-key="index.prep_li4">Ownership rights for every file and element you submit</li>
-            </ul>
-          </div>
-
-          <div class="cta-link-group" style="margin-top:1.5rem;">
-            <a href="mixing-mastering#packages" class="btn btn-learn" style="flex:1; text-align:center; font-size:0.9rem;" data-key="index.audio_link1">Compare audio plans</a>
-            <a href="mixing-mastering#submission-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:0.9rem;" data-key="index.audio_link2">Start a request</a>
-          </div>
-        </div>
-
-        <div class="form-column">
-          <div class="form-column-box form-column-highlight">
-            <h3 class="form-column-title" data-key="index.copyright_col_h3">Copyright filing</h3>
-            <p class="form-column-desc" data-key="index.copyright_col_p">We file with the U.S. Copyright Office. You send the files and ownership details; we prepare the application.</p>
-
-            <div style="margin:1.5rem 0; padding:1.5rem; background:rgba(0,255,157,0.08); border-radius:16px; border-left:3px solid var(--accent-green);">
-              <p data-key="index.copyright_col_price" style="color:var(--text); margin:0 0 0.8rem; font-weight:600;">From $79</p>
-              <p data-key="index.copyright_col_price_note" style="color:var(--text-soft); margin:0; font-size:0.9rem;">(includes government filing fee $45–$85)</p>
-            </div>
-
-            <p style="color:var(--text-soft); font-size:0.95rem; line-height:1.6; margin:1.5rem 0;">
-              <strong style="color:#fff;">How to start.</strong> Open the copyright page, pick a package, and fill in the filing form there.
-            </p>
-
-            <ul style="list-style:none; padding:0; margin:1.5rem 0; color:var(--text-soft); font-size:0.95rem;">
-              <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
-                Sound Recording and Composition registration support
-              </li>
-              <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
-                Group filing guidance for EPs and albums
-              </li>
-              <li style="margin-bottom:0.8rem; padding-left:1.5rem; position:relative;">
-                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
-                Eligibility review before the final filing step
-              </li>
-              <li style="padding-left:1.5rem; position:relative;">
-                <svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="position:absolute; left:0; top:0.3em; color:var(--accent-green);" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>
-                20% bundle savings when paired with audio work
-              </li>
-            </ul>
-
-            <div class="cta-link-group">
-            <a href="copyright#registration-form" class="btn btn-submit" style="flex:1; text-align:center; font-size:1rem;" data-key="index.copyright_btn1">Start a copyright filing</a>
-              <a href="copyright#pricing" class="btn btn-learn" style="flex:1; text-align:center; font-size:1rem;" data-key="index.copyright_btn2">Learn more</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- -- Free mastering sample offer ------------------------------------------------ -->
-<section id="free-preview-offer" class="section" style="background:#222529;border-top:1px solid #3a3e43;border-bottom:1px solid #3a3e43;">
-  <div style="max-width:760px;margin:0 auto;text-align:center;">
-    <div style="margin-bottom:1.1rem;">
-      <span style="font-size:1rem;color:var(--text-soft);text-decoration:line-through;margin-right:10px;">$49</span>
-      <span style="font-size:2rem;font-weight:800;color:#fff;letter-spacing:-1px;">Free</span>
-    </div>
-
-    <h2 style="font-size:clamp(1.8rem,4vw,3rem);font-weight:800;color:#fff;margin-bottom:1rem;letter-spacing:-0.75px;line-height:1.1;">Hear 30 seconds of your song mastered first.</h2>
-    <p style="font-size:clamp(0.95rem,2.2vw,1.1rem);color:var(--text-soft);max-width:540px;margin:0 auto 0.9rem;line-height:1.65;">Upload a track. We master 30 seconds and email it back within 1–2 business days. Free.</p>
-
-    <ul style="list-style:none;padding:0;margin:0 auto 2rem;max-width:400px;text-align:left;display:inline-block;">
-      <li style="color:var(--text);font-size:0.92rem;margin-bottom:0.45rem;">• Your song, not a stock demo</li>
-      <li style="color:var(--text);font-size:0.92rem;margin-bottom:0.45rem;">• Done by a person, not a preset</li>
-      <li style="color:var(--text);font-size:0.92rem;margin-bottom:0.45rem;">• One per new artist, not for past paying clients</li>
-      <li style="color:var(--text);font-size:0.92rem;">• 30 seconds only — not a free full master</li>
-    </ul>
-
-    <div>
-      <a href="/free-mastering-sample#free-preview-form" class="btn btn-submit">Get my free 30-second sample</a>
-    </div>
-    <p style="margin-top:0.9rem;font-size:0.78rem;color:var(--text-soft);">No card, no account.</p>
   </div>
 </section>
 
@@ -1652,7 +1733,7 @@
         <h4 class="translate" data-key="footer_services" style="color:#fff; font-size:clamp(0.95rem,2vw,1.05rem); margin-bottom:1.1rem; font-weight:600; letter-spacing:0.5px;">Services</h4>
         <ul style="list-style:none; padding:0; margin:0; line-height:2.15;">
           <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Mixing & mastering</a></li>
-          <li><a href="/free-mastering-sample" class="footer-link">Free mastering sample</a></li>
+          <li><a href="/free-mastering-sample" class="footer-link" data-free-sample-offer>Free mastering sample</a></li>
           <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright filing</a></li>
         </ul>
       </div>
@@ -1677,7 +1758,7 @@
 <script data-cfasync="false" defer src="js/page-interactions.js"></script>
 <script data-cfasync="false" defer src="js/public-language.js"></script>
 <script data-cfasync="false" defer src="js/site-chrome.js?v=20261026a"></script>
-<script data-cfasync="false" defer src="js/public-nav.js?v=20261010b"></script>
+<script data-cfasync="false" defer src="js/public-nav.js?v=20261205a"></script>
 <script data-cfasync="false" defer src="js/page-translations/index.js?v=20261026a"></script>
 <script data-cfasync="false" defer src="js/i18n-core.js"></script>
 <script data-cfasync="false" defer src="env.js"></script>
@@ -1686,11 +1767,13 @@
 <script data-cfasync="false" defer src="js/site-events.js?v=20261125a"></script>
 <script data-cfasync="false" defer src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" defer src="js/translations.js?v=20261010g"></script>
-<script data-cfasync="false" defer src="js/mobile-optimizations.js?v=20261010e"></script>
+<script data-cfasync="false" defer src="js/mobile-optimizations.js?v=20261205a"></script>
 <script data-cfasync="false" defer src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" defer src="js/footer-feedback.js?v=20261030a"></script>
 <script data-cfasync="false" defer src="js/checkbox-escape.js"></script>
 <script data-cfasync="false" type="module" src="js/footer-newsletter.js?v=20261026a"></script>
+<script data-cfasync="false" src="js/single-audio.js?v=20261205f"></script>
+<script data-cfasync="false" src="js/free-sample-eligibility.js?v=20261205f"></script>
 <script data-cfasync="false" type="module" src="js/index-page.js?v=20261009a"></script>
 
 <form name="footer-feedback" method="POST" hidden aria-hidden="true">

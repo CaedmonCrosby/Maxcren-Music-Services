@@ -288,7 +288,7 @@
           display: inline-flex !important;
           align-items: center;
           min-height: 40px;
-          padding: 0.35rem 0.7rem;
+          padding: 0.4rem 0.95rem;
           border-radius: 8px;
           border: 1px solid rgba(255,255,255,0.12);
           background: rgba(255,255,255,0.04);
@@ -296,8 +296,21 @@
           font: inherit;
           font-size: 0.92rem;
           font-weight: 600;
+          flex: 0 0 auto !important;
         }
-        nav .nav-right { margin-left: auto !important; }
+        nav .nav-right {
+          margin-left: auto !important;
+          flex: 0 0 auto !important;
+          width: auto !important;
+          gap: 0.55rem !important;
+        }
+        nav #lang-select,
+        nav .lang-select {
+          flex: 0 0 auto !important;
+          width: auto !important;
+          max-width: 7.5rem !important;
+          min-width: 0 !important;
+        }
       }
     `;
     document.head.appendChild(style);

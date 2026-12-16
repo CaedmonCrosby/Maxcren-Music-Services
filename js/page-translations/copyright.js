@@ -234,7 +234,7 @@
   "copyright.guide3_p": "For multi-song releases. Which application fits depends on the Office rules.",
   "copyright.guide3_tag": "Album and EP filing",
   "copyright.guides_h2": "Song, recording, or album",
-  "copyright.guides_p": "A composition is the songwriting. A sound recording is the master. An album can sometimes go on one filing, and sometimes needs more than one. <a href=\"/articles/how-to-copyright-a-song\">How to copyright a song and its recording</a>. <a href=\"/articles/how-much-does-it-cost-to-copyright-an-album\">How much it costs to copyright an album</a>.",
+  "copyright.guides_p": "A composition is the songwriting. A sound recording is the master. An album can sometimes go on one filing, and sometimes needs more than one.",
   "copyright.hero_bundle": "Already booking mixing or mastering? Bundle filing and <strong style=\"color:var(--text);\">save 20%</strong> on Standard.",
   "copyright.hero_compare": "Compare packages",
   "copyright.hero_h1": "U.S. copyright filing for songs and recordings.",

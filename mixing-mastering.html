@@ -181,7 +181,8 @@
   <link rel="preload" href="/fonts/inter-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="footer-fonts.css?v=20261010e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/link-colors.css?v=20261010h">
+  <link rel="stylesheet" href="/link-colors.css?v=20261205d">
+  <link rel="stylesheet" href="/link-hover.css?v=20261205e">
   <style>
     html { scroll-behavior: smooth; }
     :root {
@@ -325,48 +326,76 @@
     .logout { color: #ff6b6b !important; }
 
     .hero {
+      --nav-height: 88px;
       position: relative;
       overflow: hidden;
-      padding: 150px 5% 110px;
-      background: linear-gradient(180deg, #1a1c1f 0%, #1a1c1f 100%);
+      min-height: 100svh;
+      margin: 0;
+      padding: calc(var(--nav-height) + clamp(1.25rem, 4vh, 2.5rem)) 5% clamp(2.5rem, 6vh, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(10,11,13,0.72) 0%, rgba(26,28,31,0.88) 100%),
+        url("/images/hero-studio-800.webp") center/cover no-repeat;
     }
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent 85%);
-      pointer-events: none;
+    @media (min-width: 769px) {
+      .hero {
+        background-image:
+          linear-gradient(180deg, rgba(10,11,13,0.72) 0%, rgba(26,28,31,0.88) 100%),
+          url("/images/hero-studio-1200.webp");
+        height: 100svh;
+        max-height: 100svh;
+        box-sizing: border-box;
+        padding: var(--nav-height) 5% 1.5rem;
+      }
     }
-    .hero-inner {
+    .hero-content {
       position: relative;
       z-index: 1;
-      max-width: 1200px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 2rem;
+      width: min(920px, 100%);
+      display: flex;
+      flex-direction: column;
       align-items: center;
+      gap: 1.05rem;
+      animation: heroRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    .hero h1 {
-      font-size: clamp(2.8rem, 6vw, 5.3rem);
-      line-height: 1.02;
+    @keyframes heroRise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-brand-title {
+      font-size: clamp(3rem, 7vw, 5.6rem);
+      line-height: 1.0;
       font-weight: 800;
-      letter-spacing: -0.04em;
-      margin-bottom: 1.2rem;
-      color: white;
+      letter-spacing: -0.05em;
+      color: #fff;
+      margin: 0;
     }
-    .hero h1 span {
-      color:#fff;
+    .hero-headline {
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin: 0;
+      max-width: 28ch;
     }
-    .hero p {
+    .hero-support {
       color: var(--text-soft);
-      font-size: 1.08rem;
-      max-width: 720px;
-      margin-bottom: 1.8rem;
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+      line-height: 1.45;
+      max-width: 36rem;
+      margin: 0;
     }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.6rem; }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+      margin-top: 0.35rem;
+    }
     .cta-primary, .cta-secondary {
       display: inline-flex;
       align-items: center;
@@ -379,414 +408,574 @@
     }
     .cta-primary {
       background: var(--accent-red);
-      color: white;
+      color: #fff;
     }
+    .cta-primary:hover { background: var(--accent-red-dark); transform: translateY(-2px); }
     .cta-secondary {
-      color: white;
-      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
       background: rgba(255,255,255,0.03);
     }
-    .cta-primary:hover, .cta-secondary:hover { transform: translateY(-2px); }
+    .cta-secondary:hover { background: rgba(255,255,255,0.07); transform: translateY(-2px); }
 
-    .hero-points {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(140px, 1fr));
-      gap: 0.9rem;
-      max-width: 760px;
-    }
-    .hero-points span {
-      padding: 0.95rem 1rem;
-      border-radius: 16px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.05);
-      color: var(--text-soft);
-      font-size: 0.92rem;
-    }
-    .hero-points i { color: var(--accent-green); margin-right: 0.45rem; }
-
-    .hero-card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 1.8rem;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.32);
-    }
-    .hero-card h2 { font-size: 1.4rem; margin-bottom: 0.7rem; }
-    .hero-card p { margin-bottom: 1.2rem; font-size: 0.98rem; }
-    .price-stack { display: grid; gap: 0.9rem; }
-    .price-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: center;
-      background: rgba(0,0,0,0.24);
-      border: 1px solid rgba(255,255,255,0.05);
-      border-radius: 16px;
-      padding: 1rem 1.1rem;
-    }
-    .price-row strong { color: white; display: block; }
-    .price-row span { color: var(--text-soft); font-size: 0.92rem; }
-    .price-value { color: var(--accent-green); font-weight: 800; font-size: 1.4rem; }
-
-    .section-wrapper { max-width: 1200px; margin: 0 auto; padding: 96px 5%; }
+    .section-wrapper { max-width: 1200px; margin: 0 auto; padding: 88px 5%; }
     .section-title {
       font-size: clamp(2rem, 4vw, 3rem);
       text-align: center;
       font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 1rem;
-      color: white;
+      letter-spacing: -0.035em;
+      margin-bottom: 0.75rem;
+      color: #fff;
     }
     .section-copy {
       text-align: center;
       color: var(--text-soft);
-      max-width: 760px;
-      margin: 0 auto 2.5rem;
+      max-width: 36rem;
+      margin: 0 auto 2.4rem;
+      font-size: 1.05rem;
+      line-height: 1.55;
     }
-
-    .proof-strip {
-      max-width: 1200px;
-      margin: -42px auto 0;
-      padding: 0 5%;
-      position: relative;
-      z-index: 2;
-    }
-
-    .proof-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .proof-card {
-      background: rgba(26, 28, 31, 0.92);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 1.2rem;
-      box-shadow: 0 24px 55px rgba(0,0,0,0.3);
-    }
-
-    .proof-card span {
-      display: block;
-      color: var(--text-soft);
-      font-size: 0.84rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.45rem;
-    }
-
-    .proof-card strong {
-      display: block;
-      color: white;
-      font-size: 1.15rem;
-      margin-bottom: 0.4rem;
-    }
-
-    .proof-card p {
-      color: var(--text-soft);
-      font-size: 0.92rem;
-    }
-
-    .path-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.5rem;
-    }
-
-    .path-card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 1.65rem;
-      box-shadow: 0 18px 42px rgba(0,0,0,0.22);
-    }
-
-    .path-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.38rem 0.7rem;
-      border-radius: 999px;
-      background: rgba(0,255,157,0.09);
-      border: 1px solid rgba(0,255,157,0.2);
-      color: var(--accent-green);
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .path-card h3 {
-      color: white;
-      font-size: 1.3rem;
-      margin-bottom: 0.7rem;
-    }
-
-    .path-card p {
-      color: var(--text-soft);
-      margin-bottom: 1rem;
-    }
-
-    .path-list {
-      list-style: none;
-      display: grid;
-      gap: 0.7rem;
-      margin-bottom: 1.2rem;
-    }
-
-    .path-list li {
-      color: var(--text-soft);
-      padding-left: 1rem;
-      position: relative;
-    }
-
-    .path-list li::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0.62rem;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-green);
-    }
-
-    .path-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      color: white;
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .path-link:hover {
-      color: var(--accent-green);
-    }
-
-    .comparison-panel {
-      margin-top: 2rem;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      background: #1a1c1f;
-      box-shadow: 0 24px 55px rgba(0,0,0,0.24);
-    }
-
-    .comparison-scroll {
-      overflow-x: auto;
-    }
-
-    .comparison-table {
-      width: 100%;
-      min-width: 760px;
-      border-collapse: collapse;
-    }
-
-    .comparison-table thead th {
-      padding: 1rem 1.2rem;
-      background: #1a1c1f;
-      color: white;
-      font-size: 0.84rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      border-bottom: 1px solid #3a3e43;
-    }
-
-    .comparison-table thead th:first-child {
-      text-align: left;
-      width: 24%;
-    }
-
-    .comparison-table tbody th {
-      padding: 1rem 1.2rem;
-      text-align: left;
-      color: white;
-      font-weight: 700;
-      border-bottom: 1px solid #3a3e43;
-      background: rgba(255,255,255,0.02);
-    }
-
-    .comparison-table td {
-      padding: 1rem 1.2rem;
-      color: var(--text-soft);
-      border-bottom: 1px solid #3a3e43;
-      vertical-align: top;
-    }
-
-    .comparison-table td.highlight,
-    .comparison-table th.highlight {
-      background: rgba(0,255,157,0.06);
-    }
-
-    .comparison-table tr:last-child td,
-    .comparison-table tr:last-child th {
-      border-bottom: none;
-    }
-
-    .services-grid, .deliverables-grid, .faq-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-    }
-    .service-card, .deliverable-card, .faq-card, .package-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.7rem;
-      transition: var(--transition);
-    }
-    .service-card:hover, .deliverable-card:hover, .package-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(0,255,157,0.35);
-      box-shadow: 0 18px 42px rgba(0,0,0,0.28);
-    }
-    .service-card i, .deliverable-card i {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      margin-bottom: 1rem;
-      background: rgba(0,255,157,0.08);
-      color: var(--accent-green);
-    }
-    .service-card h3, .deliverable-card h3, .package-card h3, .faq-card h3 {
-      color: white;
-      margin-bottom: 0.7rem;
-      font-size: 1.25rem;
-    }
-    .service-card p, .deliverable-card p, .package-card p, .faq-card p { color: var(--text-soft); }
-
-    .process-section {
-      background: #1a1c1f;
-      border-top: 1px solid #292c30;
-      border-bottom: 1px solid #292c30;
-    }
-    .process-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1.2rem;
-    }
-    .process-step {
-      background: #222529;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.5rem;
-      position: relative;
-    }
-    .process-step strong {
-      display: inline-flex;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
-      background: var(--accent-green);
-      color: #1a1c1f;
-      font-weight: 800;
-    }
-    .process-step h3 { margin-bottom: 0.6rem; color: white; }
-    .process-step p { color: var(--text-soft); }
 
     .packages-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
-      margin-top: 2rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-top: 0.5rem;
     }
-    .package-card.featured {
-      border-color: rgba(0,255,157,0.38);
-      box-shadow: 0 22px 50px rgba(0,255,157,0.1);
-      position: relative;
+    .package-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.85rem 1.7rem;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+      text-align: left;
     }
+    .package-card:hover { border-color: rgba(255,255,255,0.18); }
+    .package-card.featured { border-color: rgba(0,255,157,0.35); }
+    .package-card h3 {
+      color: #fff;
+      font-size: 1.35rem;
+      margin-bottom: 0.35rem;
+    }
+    .package-card > p { color: var(--text-soft); margin-bottom: 0.25rem; line-height: 1.5; }
     .package-price {
-      font-size: 2.8rem;
+      font-size: 2.6rem;
       color: var(--accent-red);
       font-weight: 800;
-      margin: 0.8rem 0 0.5rem;
+      margin: 0.85rem 0 1rem;
+      letter-spacing: -0.03em;
     }
     .package-price span { font-size: 1rem; color: var(--text-soft); font-weight: 500; }
     .package-list {
       list-style: none;
       display: grid;
-      gap: 0.75rem;
-      margin: 1.3rem 0 1.4rem;
+      gap: 0.65rem;
+      margin: 0 0 1.35rem;
     }
-    .package-list li { color: var(--text-soft); display: flex; align-items: flex-start; gap: 0; }
-    /* bullet style set with .package-list li::before near help-tip styles */
-    .package-link {
-      display: inline-flex;
-      width: 100%;
-      justify-content: center;
-      align-items: center;
-      border-radius: 999px;
-      padding: 0.75rem 1.5rem;
-      text-decoration: none;
-      font-weight: 600;
-      color: white;
-      background: var(--accent-red);
+    .package-list li {
+      color: var(--text-soft);
+      padding-left: 1rem;
+      position: relative;
+      line-height: 1.45;
+    }
+    .package-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.55rem;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-green);
     }
     .package-card .plan-select {
       width: 100%;
-      margin-top: 0.5rem;
+      margin-top: 0.25rem;
       padding: 0.75rem 1.5rem;
       border: none;
       border-radius: 999px;
       background: var(--accent-red);
-      color: white;
+      color: #fff;
       font-weight: 600;
+      font-size: 1rem;
       cursor: pointer;
       transition: var(--transition);
+      font-family: inherit;
     }
-    .package-card .plan-select:hover { transform: translateY(-2px); }
-    .package-card.selected { border-color: var(--accent-red); box-shadow: 0 12px 32px rgba(255, 45, 85, 0.18); }
+    .package-card .plan-select:hover { background: var(--accent-red-dark); transform: translateY(-2px); }
+    .package-card.selected { border-color: var(--accent-red); }
+
+    .quote-line {
+      text-align: center;
+      margin-top: 1.75rem;
+      color: var(--text-soft);
+      font-size: 0.98rem;
+    }
+
+    .desire-band {
+      margin-top: 2.5rem;
+      padding: 1.75rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      text-align: center;
+    }
+    .desire-band--tight { margin-top: 2rem; }
+    .desire-band-title {
+      margin: 0 0 0.4rem;
+      color: #fff;
+      font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+    }
+    .desire-band-copy {
+      margin: 0 0 1rem;
+      color: var(--text-soft);
+      font-size: 1rem;
+    }
+    .desire-band-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    .founder-inline {
+      max-width: 40rem;
+      margin: 1.75rem auto 0;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+    .founder-inline strong { color: #fff; }
+    .package-card {
+      position: relative;
+    }
+    .package-card.featured::before {
+      content: "Most booked";
+      position: absolute;
+      top: -0.65rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #0a0b0d;
+      background: var(--accent-green);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .demo-row {
+      transition: border-color 0.25s ease, background 0.25s ease;
+      padding-inline: 0.35rem;
+      border-radius: 10px;
+    }
+    .demo-row:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .quote-line a { /* hover in link-hover.css */ }
 
     .bundle-banner {
-      margin-top: 2rem;
-      padding: 1.2rem 1.35rem;
-      border-radius: 16px;
-      background: #222529;
-      border: 1px solid rgba(255,255,255,0.07);
+      margin-top: 1.75rem;
+      padding: 1.15rem 1.35rem;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
       flex-wrap: wrap;
     }
-    .bundle-banner strong { color: white; display: block; margin-bottom: 0.2rem; }
-    .bundle-banner span { color: var(--text-soft); }
+    .bundle-banner strong { color: #fff; display: block; margin-bottom: 0.2rem; }
+    .bundle-banner span { color: var(--text-soft); font-size: 0.95rem; line-height: 1.45; }
     .bundle-banner a {
       text-decoration: none;
-      padding: 0.9rem 1.2rem;
+      padding: 0.7rem 1.15rem;
       border-radius: 999px;
+      font-weight: 700;
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      white-space: nowrap;
+    }
+    .bundle-banner a:hover { border-color: var(--accent-green); color: var(--accent-green); }
+
+    .process-section .section-title,
+    .process-section .section-copy {
+      text-align: center;
+      max-width: 36rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .process-section {
+      background: #1a1c1f;
+      border-top: 1px solid #292c30;
+      border-bottom: 1px solid #292c30;
+    }
+    .process-section > .section-wrapper {
+      max-width: 1200px;
+      padding-left: max(1.25rem, 3vw);
+      padding-right: max(1.25rem, 3vw);
+    }
+    .process-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      column-gap: 0;
+      row-gap: 0.65rem;
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .process-list li {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      align-items: start;
+      padding: 1.75rem 1.5rem;
+      border: none;
+      border-right: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(12px);
+      animation: stepIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .process-list li:first-child { padding-left: 0; }
+    .process-list li:last-child {
+      border-right: none;
+      border-bottom: none;
+      padding-right: 0;
+    }
+    .process-list li:nth-child(1) { animation-delay: 0.05s; }
+    .process-list li:nth-child(2) { animation-delay: 0.15s; }
+    .process-list li:nth-child(3) { animation-delay: 0.25s; }
+    .process-list li:nth-child(4) { animation-delay: 0.35s; }
+    @keyframes stepIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .process-list .step-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .process-list .step-num {
+      flex: 0 0 auto;
+      color: var(--accent-green);
       font-weight: 800;
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+    .process-list h3 {
+      color: #fff;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      margin: 0;
+      letter-spacing: -0.02em;
+      font-weight: 750;
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .process-list p {
+      color: var(--text-soft);
+      font-size: 1rem;
+      line-height: 1.55;
+      margin: 0;
+      max-width: none;
+    }
+    @media (max-width: 900px) {
+      .process-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto auto auto;
+      }
+      .process-list li {
+        padding: 1.45rem 1.15rem;
+      }
+      .process-list li:first-child { padding-left: 0; }
+      .process-list li:nth-child(2n) {
+        border-right: none;
+        padding-right: 0;
+      }
+    }
+    @media (max-width: 560px) {
+      .process-list {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+      }
+      .process-list li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        grid-row: auto;
+        border-right: none;
+        padding: 1.35rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .process-list li:first-child { padding-left: 0; }
+      .process-list li:last-child {
+        border-bottom: none;
+        padding-right: 0;
+      }
     }
 
-    .founder-panel {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.6rem;
-      align-items: stretch;
+        .process-note {
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      margin: 1.75rem auto 0;
+      max-width: 40rem;
+      line-height: 1.5;
     }
-    .founder-copy, .founder-stats {
+    .process-section .founder-inline {
+      max-width: 40rem;
+      margin: 1rem auto 0;
+      text-align: center;
+    }
+    .process-section .founder-inline p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .process-section .desire-band {
+      margin-top: 2rem;
+    }
+
+
+    .founder-block {
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .founder-block h3 {
+      color: #fff;
+      font-size: 1.45rem;
+      margin-bottom: 0.75rem;
+    }
+    .founder-block p {
+      color: var(--text-soft);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin: 0 0 0.9rem;
+    }
+
+    .faq-list {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 0;
+    }
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 0;
+    }
+    .faq-item:last-child { border-bottom: 1px solid var(--border); }
+    .faq-item h3 {
+      color: #fff;
+      font-size: 1.05rem;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+    .faq-item p {
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+    .faq-item a { /* hover in link-hover.css */ }
+
+    .guides-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem 1.35rem;
+      margin-top: 1.5rem;
+    }
+    .guides-row a { font-size: 0.95rem; }
+
+    .quiet-addons {
+      margin-top: 1.5rem;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      line-height: 1.7;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.65rem;
+      justify-content: center;
+      align-items: center;
+    }
+    .quiet-addons a { /* hover in link-hover.css */ }
+
+    .demo-list {
+      max-width: 640px;
+      margin: 0 auto;
+      display: grid;
+      gap: 0;
+    }
+    .demo-row {
+      padding: 1.15rem 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 0.65rem;
+    }
+    .demo-row:last-child { border-bottom: 1px solid var(--border); }
+    .demo-row h3 {
+      margin: 0;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .demo-audio {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--accent-green);
+    }
+
+    .package-card {
+      transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .package-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,0.22);
+    }
+    .package-card.featured:hover {
+      border-color: rgba(0,255,157,0.45);
+    }
+
+    .sample-form-section {
+      padding: 88px 5%;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+    .sample-form-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .sample-form {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      text-align: left;
+      margin-top: 0.5rem;
+    }
+    .sample-form label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .sample-form input[type="email"],
+    .sample-form input[type="text"],
+    .sample-form input[type="file"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      box-sizing: border-box;
+      margin-bottom: 0.9rem;
+    }
+    .sample-form button[type="submit"] {
+      width: 100%;
+      padding: 0.75rem 1.5rem;
+      background: var(--accent-red);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .sticky-buy {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .sticky-buy {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        gap: 0.55rem;
+        padding: 0.75rem 4% calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        background: rgba(26, 28, 31, 0.96);
+        border-top: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+      }
+      .sticky-buy a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        padding: 0.75rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+      .sticky-buy .cta-primary { background: var(--accent-red); color: #fff; }
+      .sticky-buy .cta-secondary {
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: transparent;
+      }
+      body { padding-bottom: 5.5rem; }
+    }
+
+    /* Intake form: quieter, closer to marketing */
+    .registration-form {
+      padding: 72px 5% 96px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    .intake-panel,
+    .intake-form-panel {
+      box-shadow: none;
+      backdrop-filter: none;
       background: var(--bg-soft);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.9rem;
+      border-radius: 12px;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .stat-box {
-      background: var(--bg-panel);
-      border-radius: 16px;
-      padding: 1rem;
-      border: 1px solid #3a3e43;
+    .intake-form-panel h2,
+    .intake-panel h2 {
+      font-size: clamp(1.45rem, 3vw, 1.85rem);
+      letter-spacing: -0.03em;
+      text-align: left;
     }
-    .stat-box strong { display: block; color: white; font-size: 1.5rem; }
-    .stat-box span { color: var(--text-soft); font-size: 0.92rem; }
+    .intake-progress-bar span::before,
+    .intake-progress-bar span::after {
+      display: none;
+    }
+    .intake-progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .intake-progress-bar span {
+      animation: none;
+      box-shadow: none;
+      border-radius: 999px;
+    }
+
+
+    @media (max-width: 800px) {
+      .packages-grid { grid-template-columns: 1fr; }
+    }
 
     .registration-form { padding:96px 5%; background:#1a1c1f; border-top:1px solid #3a3e43; }
     .form-container { max-width:800px; margin:0 auto; background:#222529; padding:3rem; border-radius:16px; border:1px solid #3a3e43; }
@@ -1469,7 +1658,7 @@
 
     .footer-link { color: var(--text-soft); text-decoration: none; display: block; padding: 6px 0; transition: color 0.3s ease; }
     button.footer-link { background: none; border: 0; cursor: pointer; font: inherit; text-align: left; width: 100%; }
-    .footer-link:hover { color: white; }
+    .footer-link:hover { /* hover in link-hover.css */ }
     .footer-social a::after, .footer-social a:hover::after { display: none !important; width: 0 !important; }
     .footer-social a:hover { background: rgba(255,255,255,0.05); }
 
@@ -1484,9 +1673,6 @@
     }
 
     @media (max-width: 980px) {
-      .hero-inner, .founder-panel { grid-template-columns: 1fr; }
-      .proof-grid, .path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .intake-shell { grid-template-columns: 1fr; }
       .intake-sidebar { position: static; }
     }
@@ -1496,11 +1682,6 @@
       .nav-links { gap: 1.2rem; flex-wrap:nowrap; }
       .nav-links-wrapper { width: 100%; order: 3; }
       .nav-right { order: 4; }
-      .hero { padding: 150px 5% 90px; }
-      .proof-strip { margin-top: -24px; }
-      .hero-points { grid-template-columns: 1fr; }
-      .proof-grid, .path-grid { grid-template-columns: 1fr; }
-      .process-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
       .form-container { padding:2rem 1.5rem; }
       .cta-shell { padding: 1.5rem; }
@@ -1510,7 +1691,6 @@
       .intake-progress-bar span::before { min-width: 40px; font-size: 0.64rem; }
     }
     @media (max-width: 480px) {
-      .hero { padding-top: 170px; }
       .intake-progress-bar span::before { display: none; }
     }
 
@@ -1543,11 +1723,9 @@
     }
 
     .logo,
-    .hero h1,
+    .hero-brand-title,
+    .hero-headline,
     .section-title,
-    .hero-card h2,
-    .price-row strong,
-    .process-step h3,
     .package-card h3,
     .cta-shell h2,
     .step-panel-head h3 {
@@ -1565,45 +1743,11 @@
       border: 1px solid rgba(255,255,255,0.08);
     }
 
-    .hero {
-      padding: 158px 5% 118px;
-      background: linear-gradient(180deg, #1a1c1f 0%, #1a1c1f 100%);
-    }
-
-    .hero-inner {
-      gap: 1.5rem;
-      grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
-    }
-
-    .hero-copy {
-      display: grid;
-      gap: 1.1rem;
-    }
-    .eyebrow {
-      background: rgba(255, 45, 85, 0.1);
-      border-color: rgba(255, 45, 85, 0.22);
-      color: #e0e0e0;
-    }
-
-    .hero h1 {
-      max-width: 10ch;
-      letter-spacing: -0.05em;
-    }
-
-    .hero h1 span {
-      color:#fff;
-    }
-
-    .hero p,
     .section-copy,
-    .path-card p,
-    .service-card p,
-    .deliverable-card p,
-    .faq-card p,
-    .process-step p,
-    .hero-card p,
     .bundle-banner span,
-    .founder-copy p,
+    .founder-block p,
+    .faq-item p,
+    .process-list p,
     .intake-panel p,
     .intake-note,
     .step-panel-head p,
@@ -1612,7 +1756,6 @@
     }
 
     .cta-primary,
-    .package-link,
     .package-card .plan-select,
     .form-submit,
     .bundle-banner a {
@@ -1627,160 +1770,23 @@
       border-color: rgba(255,255,255,0.14);
     }
 
-    .hero-points span,
-    .proof-card,
-    .path-card,
-    .service-card,
-    .deliverable-card,
-    .faq-card,
     .package-card,
-    .process-step,
-    .founder-copy,
-    .founder-stats,
     .form-container,
     .intake-panel,
     .intake-form-panel {
       background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.018));
       border-color: var(--border);
       box-shadow: 0 22px 60px rgba(0,0,0,0.26);
-      backdrop-filter: blur(16px);
     }
 
-    .hero-points span {
-      background: rgba(22, 22, 22, 0.82);
-    }
-
-    .hero-metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9rem;
-    }
-
-    .hero-metric-card {
-      padding: 1rem 1.05rem;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(22, 22, 22, 0.84);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
-    }
-
-    .hero-metric-card span {
-      display: block;
-      color: var(--text-soft);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .hero-metric-card strong {
-      display: block;
-      margin-top: 0.4rem;
-      color: white;
-      font-size: 1rem;
-      line-height: 1.35;
-    }
-
-    .hero-card {
-      padding: 2rem;
-      background: linear-gradient(180deg, rgba(35, 29, 32, 0.96), rgba(30, 26, 28, 0.96));
-      border-color: rgba(255, 45, 85, 0.18);
-      position: relative;
-    }
-
-    .price-row {
-      background: rgba(255,255,255,0.04);
-      border-color: rgba(255,255,255,0.08);
-      transition: var(--transition);
-    }
-
-    .price-row:hover {
-      transform: translateY(-2px);
-      border-color: rgba(0, 255, 157, 0.28);
-    }
-
-    .price-value,
     .package-price,
     .intake-plan-price,
     .step-panel-head span {
       color: var(--accent-green);
     }
 
-    .hero-card-footer {
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      display: grid;
-      gap: 0.2rem;
-    }
-
-    .hero-card-footer strong {
-      color: white;
-    }
-
-    .hero-card-footer span {
-      color: var(--text-soft);
-      font-size: 0.92rem;
-    }
-
-    .section-wrapper {
-      padding: 96px 5%;
-    }
-
-    .service-card i,
-    .deliverable-card i {
-      background: #222529;
-      color: var(--accent-green);
-    }
-
-    .service-card:hover,
-    .deliverable-card:hover,
-    .package-card:hover,
-    .path-card:hover {
-      border-color: rgba(0, 255, 157, 0.24);
-      transform: translateY(-4px);
-    }
-
-    .path-tag {
-      background: rgba(0, 255, 157, 0.1);
-      border-color: rgba(0, 255, 157, 0.22);
-      color: #e0e0e0;
-    }
-
-    .comparison-panel {
-      background: rgba(18, 18, 18, 0.9);
-      border-color: var(--border);
-    }
-
-    .comparison-table thead th {
-      background: rgba(18, 18, 18, 0.96);
-      border-bottom-color: var(--border);
-    }
-
-    .comparison-table tbody th,
-    .comparison-table td {
-      border-bottom-color: rgba(255,255,255,0.06);
-    }
-
-    .comparison-table td.highlight,
-    .comparison-table th.highlight {
-      background: rgba(0, 255, 157, 0.05);
-    }
-
-    .process-section {
-      background: transparent;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      border-bottom: 0;
-    }
-
-    .process-step strong,
-    .package-card.featured::before {
-      background: var(--accent-green);
-      color: #1a1c1f;
-    }
-
     .package-card.featured {
       border-color: rgba(0, 255, 157, 0.34);
-      box-shadow: 0 24px 55px rgba(0, 255, 157, 0.14);
     }
 
     .bundle-banner,
@@ -1790,7 +1796,6 @@
       border-color: rgba(255,255,255,0.08);
     }
 
-    .stat-box,
     .intake-step-list li,
     .intake-summary-row,
     .intake-aside-list li,
@@ -1817,22 +1822,6 @@
     .form-group textarea:focus {
       border-color: rgba(0, 255, 157, 0.5);
       box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.14);
-    }
-
-    @media (max-width: 980px) {
-      .hero-metrics-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .hero h1 {
-        max-width: none;
-      }
-
-      .hero {
-        padding-bottom: 96px;
-      }
     }
 
     @media (max-width: 768px) {
@@ -1874,438 +1863,175 @@
     </div>
   </nav>
 
-  <main>
-    <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <h1>Mixing and mastering for independent releases.</h1>
-          <p>Master Only $49 · Mix + Master $99. Singles, EPs, and albums. Notes against your references. Add copyright filing if you want it on the same release.</p>
-          <div class="hero-actions">
-            <a href="#submission-form" class="cta-primary">Start a request</a>
-            <a href="/mixing-mastering?bundle=1#submission-form" class="cta-secondary">Bundle copyright and save 20%</a>
+    <main>
+    <section class="phrase-story phrase-story--studio" data-phrase-story aria-label="Mixing and mastering">
+      <div class="phrase-story-sticky">
+        <div class="phrase-story-frame">
+          <h1 class="phrase-story-brand">Maxcren</h1>
+          <div class="phrase-story-stage">
+            <p class="phrase-line is-active" data-phrase-index="0" style="opacity:1;transform:scale(1.03);">Your mix, finished for <em>release</em>.</p>
+            <p class="phrase-line" data-phrase-index="1" style="opacity:0.22;">A <em>person</em> works every song.</p>
+            <p class="phrase-line" data-phrase-index="2" style="opacity:0.22;">Hear it first. Then <em>book</em>.</p>
           </div>
-          <div class="hero-points">
-            <span><i class="fas fa-check-circle"></i> A person on the session, not a preset chain</span>
-            <span><i class="fas fa-check-circle"></i> Notes against your references, plus revision rounds</span>
-            <span><i class="fas fa-check-circle"></i> Fixed-price singles: $49 or $99</span>
-          </div>
-          <div class="hero-metrics-grid" aria-label="Mixing and mastering highlights">
-            <article class="hero-metric-card">
-              <span>Notes</span>
-              <strong>Send references. We’ll tell you if the mix is ready for mastering or still needs mix work.</strong>
-            </article>
-            <article class="hero-metric-card">
-              <span>Payment</span>
-              <strong>Singles are a fixed price. Larger projects get a quote.</strong>
-            </article>
-            <article class="hero-metric-card">
-              <span>Copyright</span>
-              <strong>You can add U.S. copyright filing after the audio request is saved.</strong>
-            </article>
+          <div class="phrase-story-actions is-live" style="opacity:1;">
+            <a href="#packages" class="cta-primary">See packages</a>
+            <a href="#listen" class="cta-secondary">Hear before / after</a>
+            <a href="#free-preview-form" class="cta-secondary" data-free-sample-offer>Free 30-second sample</a>
           </div>
         </div>
-        <aside class="hero-card">
-          <h2>Pick Master Only or Mix + Master.</h2>
-          <p>Master Only if the mix is done. Mix + Master if it still needs work. Copyright filing is optional and 20% off when you bundle. <a href="/articles/mixing-vs-mastering">Mixing vs mastering explained</a>.</p>
-          <div class="price-stack">
-            <div class="price-row">
-              <div>
-                <strong>Master Only</strong>
-                <span>For release-ready mixes</span>
-              </div>
-              <div class="price-value">$49</div>
-            </div>
-            <div class="price-row">
-              <div>
-                <strong>Mix + Master</strong>
-                <span>For full finishing support</span>
-              </div>
-              <div class="price-value">$99</div>
-            </div>
-            <div class="price-row">
-              <div>
-                <strong>EP and album projects</strong>
-                <span>Custom quote based on scope</span>
-              </div>
-              <div class="price-value">Custom</div>
-            </div>
-          </div>
-          <div class="hero-card-footer">
-            <strong>Bundle option</strong>
-            <span>Mixing, mastering, and copyright filing can be booked on the same release.</span>
-          </div>
-        </aside>
+        <p class="phrase-story-hint">Scroll</p>
       </div>
-    </section>
-
-    <section class="proof-strip" aria-label="Mixing service proof points">
-      <div class="proof-grid">
-        <article class="proof-card">
-          <span>Typical turnaround</span>
-          <strong data-key="mm.turnaround">2–4 business days</strong>
-          <p>Estimate for the first delivery of a single song. Not a guarantee.</p>
-        </article>
-        <article class="proof-card">
-          <span>Human review</span>
-          <strong>We listen before we book the work</strong>
-          <p>We check the files and references and tell you if you need Master Only or Mix + Master.</p>
-        </article>
-        <article class="proof-card">
-          <span>Revision policy</span>
-          <strong>1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround.</strong>
-          <p>You get the included revision round. Taste changes outside the brief use the included round.</p>
-        </article>
-        <article class="proof-card">
-          <span>Release support</span>
-          <strong>20% bundle savings</strong>
-          <p>Add copyright filing on the same release if you want it.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section-wrapper">
-      <h2 class="section-title">What we do</h2>
-      <p class="section-copy">We mix and master so the song holds up on phones, cars, and speakers. Not a one-size loudness preset.</p>
-      <div class="services-grid">
-        <article class="service-card">
-          <i class="fas fa-sliders"></i>
-          <h3>Master Only</h3>
-          <p>For mixes that are already done. Tone, punch, width, and loudness without flattening the song.</p>
-        </article>
-        <article class="service-card">
-          <i class="fas fa-wave-square"></i>
-          <h3>Mix + Master</h3>
-          <p>Balance work first, then a master. Use this when vocals, low end, or the arrangement still need work.</p>
-        </article>
-        <article class="service-card">
-          <i class="fas fa-compact-disc"></i>
-          <h3>EP and album cohesion</h3>
-          <p>Level matching and sequencing notes for EPs and albums, not just one-off singles.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section-wrapper">
-      <h2 class="section-title">Master Only, Mix + Master, or a project quote</h2>
-      <p class="section-copy">Pick based on the mix you have now. Pay for a single when you submit. Ask for a quote on EPs and albums.</p>
-      <div class="path-grid">
-        <article class="path-card">
-          <span class="path-tag">Master only</span>
-          <h3>The mix is finished</h3>
-          <p>Use this when the balance is done and you mainly need tone, loudness, and a streaming file.</p>
-          <ul class="path-list">
-            <li>Best for singles that already mix well</li>
-            <li>Usually the fastest turnaround</li>
-            <li>Tone, width, loudness, consistency</li>
-          </ul>
-          <a href="#packages" class="path-link">Compare mastering options <i class="fas fa-arrow-right"></i></a>
-        </article>
-        <article class="path-card">
-          <span class="path-tag">Mix + master</span>
-          <h3>The mix still needs work</h3>
-          <p>Choose this when vocals, low end, punch, or width still don’t sit right.</p>
-          <ul class="path-list">
-            <li>If your references still sound bigger than your draft</li>
-            <li>Mix work first, then a master</li>
-            <li>Better for tracks that are close but not done</li>
-          </ul>
-          <a href="#submission-form" class="path-link">Book Mix + Master — $99 <i class="fas fa-arrow-right"></i></a>
-        </article>
-        <article class="path-card">
-          <span class="path-tag">Project bundle</span>
-          <h3>EP or album</h3>
-          <p>For multi-song projects where tracks need to sit together, not just sound loud on their own.</p>
-          <ul class="path-list">
-            <li>Level matching and sequencing notes</li>
-            <li>Quoted by scope</li>
-            <li>Copyright filing can be added</li>
-          </ul>
-          <a href="#submission-form" class="path-link">Request a quote <i class="fas fa-arrow-right"></i></a>
-        </article>
-      </div>
-    </section>
-
-    <section class="section-wrapper" id="mixing-guides">
-      <h2 class="section-title">Master Only, Mix + Master, or a full release</h2>
-      <p class="section-copy">Same prices as above. Use this if you want a bit more detail before you upload.</p>
-      <div class="path-grid">
-        <article class="path-card" id="mastering-for-singles">
-          <span class="path-tag">Online mastering services</span>
-          <h3>Finished mix, needs a master</h3>
-          <p>Choose this when the stereo mix already balances and you mainly need tone, loudness, and a file for streaming.</p>
-          <ul class="path-list">
-            <li>One-song mastering on a stereo mix</li>
-            <li>No stem mix</li>
-            <li>Usually the fastest option</li>
-          </ul>
-          <a href="#packages" class="path-link">Compare packages <i class="fas fa-arrow-right"></i></a>
-        </article>
-        <article class="path-card" id="mix-and-master-online">
-          <span class="path-tag">Mix + Master online</span>
-          <h3>Vocals, low end, or width still off</h3>
-          <p>Use this when the draft is close but still needs mix work before a master will hold up.</p>
-          <ul class="path-list">
-            <li>Stems or a mix that still needs balance</li>
-            <li>Better when references still sound bigger than your version</li>
-            <li>Includes the master after the mix pass</li>
-          </ul>
-          <a href="#submission-form" class="path-link">Book Mix + Master — $99 <i class="fas fa-arrow-right"></i></a>
-        </article>
-        <article class="path-card" id="stem-mixing-for-artists">
-          <span class="path-tag">Release rollout</span>
-          <h3>Audio plus copyright filing</h3>
-          <p>Use this when you also want the song registered with the U.S. Copyright Office.</p>
-          <ul class="path-list">
-            <li>EPs, albums, or singles</li>
-            <li>Audio files and filing details stay on the same account</li>
-            <li>20% off Standard copyright when you bundle</li>
-          </ul>
-          <a href="/copyright#song-copyright-registration" class="path-link">See copyright options <i class="fas fa-arrow-right"></i></a>
-        </article>
-      </div>
-    </section>
-
-    <section class="section-wrapper">
-      <h2 class="section-title">What you receive</h2>
-      <p class="section-copy">You get the WAV master, the included revision round, and notes if the mix still has problems.</p>
-      <div class="deliverables-grid">
-        <article class="deliverable-card">
-          <i class="fas fa-file-audio"></i>
-          <h3>Release masters</h3>
-          <p>Final WAV masters for streaming and distribution.</p>
-        </article>
-        <article class="deliverable-card">
-          <i class="fas fa-headphones"></i>
-          <h3>Revision rounds</h3>
-          <p>1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). If we missed a written brief note, we recut that at no extra charge. Taste changes outside the brief use the included round — not a “don’t like it, don’t pay” model.</p>
-        </article>
-        <article class="deliverable-card">
-          <i class="fas fa-list-check"></i>
-          <h3>Technical notes</h3>
-          <p>Feedback on headroom, export settings, and problem areas if your mix needs changes before mastering.</p>
-        </article>
-        <article class="deliverable-card">
-          <i class="fas fa-folder-open"></i>
-          <h3>Bundle coordination</h3>
-          <p>If you also book copyright filing, the audio request and filing stay on the same account.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="process-section">
-      <div class="section-wrapper">
-        <h2 class="section-title">How the process works</h2>
-        <p class="section-copy">Upload, we listen, you get a pass back, then you approve.</p>
-        <p style="text-align:center; font-size:0.88rem; color:var(--text-soft); font-weight:600; margin-top:-0.5rem; margin-bottom:1.5rem; letter-spacing:0.02em;"><i class="fa-solid fa-clock" aria-hidden="true" style="color:var(--accent-green); margin-right:0.4rem;"></i>A single song’s first delivery usually takes 2–4 business days. That’s an estimate, not a guarantee.</p>
-        <div class="process-grid">
-          <article class="process-step">
-            <strong>1</strong>
-            <h3>Submit your mix</h3>
-            <p>Upload the file and add notes about references, what you want louder or quieter, and any deadline.</p>
-          </article>
-          <article class="process-step">
-            <strong>2</strong>
-            <h3>Review</h3>
-            <p>We review the files, references, and notes so it is clear whether the song only needs mastering or a fuller mix pass.</p>
-          </article>
-          <article class="process-step">
-            <strong>3</strong>
-            <h3>Revision rounds</h3>
-            <p>You get a first pass. Use the included revision round for notes that were in the brief.</p>
-          </article>
-          <article class="process-step">
-            <strong>4</strong>
-            <h3>Approve and release</h3>
-            <p>After you approve, the finished master is in your dashboard.</p>
-          </article>
-        </div>
-      </div>
+      <div class="phrase-story-spacer" aria-hidden="true"></div>
     </section>
 
     <section class="section-wrapper" id="packages">
-      <h2 class="section-title">Packages</h2>
-      <p class="section-copy">Fixed prices for singles. Quotes for larger projects. <a href="/articles/how-much-does-mastering-cost">How much does mastering cost?</a></p>
-      <p class="section-copy">Before you send files: <a href="/articles/how-to-prepare-stems-for-mastering">how to prepare stems</a>, <a href="/articles/how-much-headroom-for-mastering">how much headroom to leave</a>, <a href="/articles/lufs-streaming-explained">LUFS for streaming</a> and <a href="/articles/is-online-mastering-worth-it">whether online mastering is worth it</a>.</p>
+      <h2 class="section-title">Pick Master Only or Mix + Master</h2>
+      <p class="section-copy">Fixed price for a single. Email us for an EP or album quote.</p>
       <div class="packages-grid">
         <article class="package-card" data-plan-card="master-only">
           <h3>Master Only</h3>
+          <p>The mix is done. You need tone, loudness, and a streaming file.</p>
           <div class="package-price">$49 <span>per song</span></div>
-          <p>For mixes that are already done and mainly need tone, loudness, and a streaming file.</p>
           <ul class="package-list">
             <li>Stereo mastering</li>
-            <li>1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround.</li>
-            <li>Release-ready WAV delivery</li>
+            <li>Release-ready WAV</li>
+            <li>1 revision round (3 with Pro, $29/month)</li>
           </ul>
           <button type="button" class="plan-select" data-plan="Master Only" data-track="1">Book Master Only — $49</button>
         </article>
-        <article class="package-card featured" data-plan-card="mix-and-master" style="position:relative;">
+        <article class="package-card featured" data-plan-card="mix-and-master">
           <h3>Mix + Master</h3>
+          <p>Vocals, low end, or width still need work. Mix first, then master.</p>
           <div class="package-price">$99 <span>per song</span></div>
-          <p>For songs that still need vocal balance, low end, or width before the master.</p>
           <ul class="package-list">
-            <li>Mix refinement before mastering</li>
-            <li>Final mastering included</li>
-            <li>1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround. Delivery support included.</li>
+            <li>Mix refinement, then mastering</li>
+            <li>Release-ready WAV</li>
+            <li>1 revision round (3 with Pro, $29/month)</li>
           </ul>
           <button type="button" class="plan-select" data-plan="Mix and Master" data-track="1">Book Mix + Master — $99</button>
         </article>
       </div>
-      <p class="section-copy">Releasing an EP or album? <a href="mailto:support@maxcren.com?subject=EP%20or%20album%20quote">Email us</a> for a quote.</p>
-      <aside class="bundle-banner" id="pro-subscription" aria-label="Pro ($29/month)">
-        <div>
-          <strong data-key="mm.pro_title">Pro ($29/month)</strong>
-          <span data-key="mm.pro_body">$29/month. A standard single-song order includes 1 revision round. Pro includes 3 revision rounds instead of 1, plus 10% off services.</span>
-        </div>
+      <p class="quiet-addons" id="pro-subscription">
+        <span data-key="mm.pro_body">Pro ($29/month): 3 revision rounds instead of 1, plus 10% off.</span>
         <a href="/account-settings" data-key="mm.pro_link">Account settings</a>
-      </aside>
-      <div class="bundle-banner">
-        <div>
-          <strong>Release bundle available</strong>
-          <span>Pair Master Only or Mix + Master with copyright filing. Standard filing is 20% off once the audio request is saved.</span>
-        </div>
-        <a href="/mixing-mastering?bundle=1#submission-form">Start bundled release brief</a>
-      </div>
-    </section>
-
-    <section class="section-wrapper">
-      <h2 class="section-title">What’s included</h2>
-      <p class="section-copy">Same packages as the cards. This table is the side-by-side.</p>
-      <div class="comparison-panel">
-        <div class="comparison-scroll">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th>Feature</th>
-                <th>Master Only</th>
-                <th class="highlight">Mix + Master</th>
-                <th>Project bundle</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>Best for</th>
-                <td>Release-ready stereo mixes</td>
-                <td class="highlight">Songs that still need balance work before mastering</td>
-                <td>EPs, albums, and coordinated multi-song releases</td>
-              </tr>
-              <tr>
-                <th>Mix refinement</th>
-                <td>Not included</td>
-                <td class="highlight">Included</td>
-                <td>Scoped to the project quote</td>
-              </tr>
-              <tr>
-                <th>Final mastering</th>
-                <td>Included</td>
-                <td class="highlight">Included</td>
-                <td>Included across the release plan</td>
-              </tr>
-              <tr>
-                <th>Revision rounds</th>
-                <td>1 round standard · 3 with Pro ($29/month)</td>
-                <td class="highlight">1 round standard · 3 with Pro ($29/month)</td>
-                <td>Set by scope and release needs</td>
-              </tr>
-              <tr>
-                <th>Delivery assets</th>
-                <td>Release-ready WAV plus technical notes</td>
-                <td class="highlight">Refined mix plus final release master</td>
-                <td>Project notes, sequencing guidance, and final release files</td>
-              </tr>
-              <tr>
-                <th>Pricing model</th>
-                <td>$49 per song</td>
-                <td class="highlight">$99 per song</td>
-                <td>Custom quote</td>
-              </tr>
-              <tr>
-                <th>Bundle-ready</th>
-                <td>Yes</td>
-                <td class="highlight">Yes</td>
-                <td>Yes</td>
-              </tr>
-            </tbody>
-          </table>
+        <span aria-hidden="true">·</span>
+        <a href="/mixing-mastering?bundle=1#submission-form">Bundle copyright, save 20%</a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:support@maxcren.com?subject=EP%20or%20album%20quote">EP / album quote</a>
+      </p>
+      <div class="desire-band">
+        <p class="desire-band-title">Send the song. Get a release-ready file.</p>
+        <p class="desire-band-copy">Fixed price. A person on the session. Revision included.</p>
+        <div class="desire-band-actions">
+          <a href="#submission-form" class="cta-primary">Start a request</a>
+          <a href="#listen" class="cta-secondary">Hear before / after</a>
         </div>
       </div>
     </section>
 
-    <section class="section-wrapper">
-      <h2 class="section-title">Who does the work</h2>
-      <div class="founder-panel">
-        <div class="founder-copy">
-          <h3>You work with Caedmon Crosby</h3>
-          <p>Maxcren is run by Caedmon Crosby, a pianist and composer. He listens to the song, makes the changes, and sends the pass back.</p>
-          <p>The goal is a finished record, not just a louder file.</p>
+    <section class="section-wrapper" id="listen">
+      <h2 class="section-title">Hear the difference</h2>
+      <p class="section-copy">Real before-and-after passes. Then try 30 seconds of your own song free.</p>
+      <div class="demo-list">
+        <div class="demo-row">
+          <h3>A cappella mastering</h3>
+          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+            <source src="/audio/before-after-sarah.mp3" type="audio/mpeg">
+          </audio>
         </div>
-        <div class="founder-stats">
-          <h3>How jobs are priced</h3>
-          <div class="stats-grid">
-            <div class="stat-box">
-              <strong>Fixed-price singles</strong>
-              <span>Master Only and Mix + Master are listed prices. EPs and albums are quoted.</span>
-            </div>
-            <div class="stat-box">
-              <strong>1 revision round on standard single-song orders; Pro includes 3 rounds ($29/month). Bundle notes each round for fastest turnaround.</strong>
-              <span>Revision notes go on the same request, so you can see what changed.</span>
-            </div>
-            <div class="stat-box">
-              <strong data-key="mm.turnaround">2–4 business days</strong>
-              <span>Estimate for the first delivery of a single song.</span>
-            </div>
-            <div class="stat-box">
-              <strong>Bundle-ready</strong>
-              <span>You can add copyright filing on the same release.</span>
-            </div>
+        <div class="demo-row">
+          <h3>Trap Mix + Master</h3>
+          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+            <source src="/audio/before-after-trap.mp3" type="audio/mpeg">
+          </audio>
+        </div>
+        <div class="demo-row">
+          <h3>EDM Mix + Master</h3>
+          <audio class="demo-audio" controls playsinline preload="metadata" controlslist="nodownload">
+            <source src="/audio/before-after-jenna.mp3" type="audio/mpeg">
+          </audio>
+        </div>
+      </div>
+      <p class="quote-line" data-free-sample-offer><a href="#free-preview-form">Get a free 30-second sample of your track</a></p>
+    </section>
+
+    <section class="process-section">
+      <div class="section-wrapper">
+        <h2 class="section-title">How it works</h2>
+        <p class="section-copy">Upload. We listen. You get a pass. You approve.</p>
+        <ol class="process-list">
+          <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Send the mix</h3>
+        </div>
+        <p>Upload a WAV, add references, and note what you want louder or quieter.</p>
+      </li>
+          <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>We review the files</h3>
+        </div>
+        <p>We’ll say if you need Master Only or Mix + Master before the work is booked.</p>
+      </li>
+          <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>First pass, then revision</h3>
+        </div>
+        <p>You get a first delivery. Use the included revision round for notes that were in the brief.</p>
+      </li>
+          <li>
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">4</span>
+          <h3>Approve and download</h3>
+        </div>
+        <p>The finished master stays in your dashboard.</p>
+      </li>
+        </ol>
+        <p class="process-note"><span data-key="mm.turnaround">2–4 business days</span> is the usual first delivery for a single song. Estimate, not a guarantee.</p>
+        <div class="founder-inline">
+          <p><strong>Caedmon Crosby</strong> listens to every song, makes the changes, and sends the pass back. The goal is a finished record, not just a louder file.</p>
+        </div>
+        <div class="desire-band desire-band--tight">
+          <p class="desire-band-title">Ready when you are.</p>
+          <div class="desire-band-actions">
+            <a href="#submission-form" class="cta-primary">Book a song</a>
+            <a href="#free-preview-form" class="cta-secondary" data-free-sample-offer>Or try 30 seconds free</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section-wrapper">
-      <h2 class="section-title">Frequently asked questions</h2>
-      <div class="faq-grid">
-        <article class="faq-card">
-          <h3>How much does mixing and mastering cost?</h3>
-          <p>Master Only is $49/song. Mix + Master is $99/song. Pro is $29/month and adds 3 revision rounds per order and 10% off services.</p>
+    <section class="section-wrapper" id="mixing-guides">
+      <h2 class="section-title">Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>How much does it cost?</h3>
+          <p>Master Only is $49/song. Mix + Master is $99/song. Pro is $29/month and adds 3 revision rounds per order and 10% off.</p>
         </article>
-        <article class="faq-card">
+        <article class="faq-item">
           <h3>How long does delivery take?</h3>
-          <p>A single song's first delivery usually takes 2–4 business days. That's an estimate, not a guarantee.</p>
+          <p>A single song’s first delivery usually takes 2–4 business days. That’s an estimate, not a guarantee.</p>
         </article>
-        <article class="faq-card">
-          <h3>How many revision rounds do I get?</h3>
-          <p>Standard single-song orders include 1 revision round. Pro includes 3 rounds. If we missed a written brief note, we recut that at no extra charge.</p>
+        <article class="faq-item">
+          <h3>Master Only or Mix + Master?</h3>
+          <p>If the balance is finished, choose Master Only. If vocals, low end, or width still fight the record, choose Mix + Master. <a href="/articles/mixing-vs-mastering">Full guide</a>. Prep help: <a href="/articles/how-to-prepare-stems-for-mastering">stems</a>, <a href="/articles/how-much-headroom-for-mastering">headroom</a>, <a href="/articles/lufs-streaming-explained">LUFS</a>.</p>
         </article>
-        <article class="faq-card">
-          <h3>Can I hear a sample first?</h3>
-          <p>Yes. The <a href="/free-mastering-sample">free mastering sample</a> is 30 seconds of your song, mastered. One per new artist.</p>
-        </article>
-        <article class="faq-card">
-          <h3>How do I know if I need Master Only or Mix + Master?</h3>
-          <p>If the balance already feels finished and you mainly need translation, loudness, and polish, choose Master Only. If vocals, low end, width, or energy still fight the record, choose Mix + Master. If you are unsure, contact support before checkout. <a href="/articles/mixing-vs-mastering">Read the full mixing vs mastering guide</a>.</p>
-        </article>
-        <article class="faq-card">
-          <h3>What if I am not sure my files are ready?</h3>
-          <p>Send the highest-quality WAV or AIFF exports you have, leave headroom when possible, and use the support link in the intake if you want a prep answer before you pay.</p>
-        </article>
-        <article class="faq-card">
-          <h3>Can you bundle this with copyright filing?</h3>
-          <p>Yes. Select the bundle option in the intake flow and we will route you into discounted Standard copyright checkout after the mixing request is saved.</p>
+        <article class="faq-item">
+          <h3>Can I bundle copyright filing?</h3>
+          <p>Yes. Select the bundle option in the form. Standard copyright is 20% off after the audio request is saved.</p>
         </article>
       </div>
     </section>
-  <!-- Submission Form -->
-  </section>
 
   <!-- Free mastering sample form -->
-  <section id="free-preview-form" style="background:#222529;border-top:1px solid #3a3e43;border-bottom:1px solid #3a3e43;padding:64px 5%;">
-    <div style="max-width:560px;margin:0 auto;text-align:center;">
-      <div style="margin-bottom:0.8rem;"><span style="font-size:0.9rem;color:#a0a0a0;text-decoration:line-through;margin-right:8px;">$49</span><span style="font-size:1.6rem;font-weight:800;color:#00ff9d;">Free</span></div>
-      <h2 style="font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:#fff;margin-bottom:0.65rem;letter-spacing:-0.5px;">Not ready to book? Hear 30 seconds mastered first.</h2>
-      <p style="font-size:0.95rem;color:var(--text-soft);margin-bottom:1.75rem;line-height:1.6;">Upload a track. We master 30 seconds and email it back. No card. It’s 30 seconds, not a full master. The full master is $49.</p>
+  <section id="free-preview-form" class="sample-form-section" data-free-sample-offer>
+    <div class="sample-form-inner">
+      <h2 class="section-title">Free 30-second sample</h2>
+      <p class="section-copy">Upload a track. We master 30 seconds and email it back. No card. The full master is $49.</p>
 
-      <form id="mm-preview-form" data-free-preview-form data-booking-href="#submission-form" data-source-page="/mixing-mastering#free-preview-form" style="background:#292c30;border:1px solid #3a3e43;border-radius:16px;padding:1.75rem;text-align:left;">
+      <form id="mm-preview-form" class="sample-form" data-free-preview-form data-booking-href="#submission-form" data-source-page="/mixing-mastering#free-preview-form">
         <div style="margin-bottom:0.9rem;">
           <label style="display:block;font-size:0.82rem;color:var(--text-soft);font-weight:600;margin-bottom:5px;" for="mm-email">Your email *</label>
           <input type="email" id="mm-email" name="email" required autocomplete="email" placeholder="you@example.com" style="width:100%;padding:10px 14px;border:1px solid #3a3e43;border-radius:8px;background:#292c30;color:var(--text);font-size:0.92rem;outline:none;box-sizing:border-box;">
@@ -2340,6 +2066,8 @@
     </div>
   </section>
 
+  <script data-cfasync="false" src="js/single-audio.js?v=20261205f"></script>
+  <script data-cfasync="false" src="js/free-sample-eligibility.js?v=20261205f"></script>
   <script data-cfasync="false" src="js/free-preview-form.js?v=20261125a"></script>
 
 
@@ -2348,7 +2076,7 @@
       <aside class="intake-sidebar">
         <div class="intake-panel">
           <h2>Send the job</h2>
-          <p>Pick a package, upload files, add notes. We’ll email if the scope needs to change.</p>
+          <p>Three steps. We’ll email if the scope needs to change.</p>
           <div class="intake-progress">
             <div class="intake-progress-bar"><span id="mixing-progress-bar" data-step="1/3"></span></div>
             <p id="mixing-step-copy">Step 1 of 3 · Scope your release</p>
@@ -2390,7 +2118,7 @@
       </aside>
 
       <div class="form-container intake-form-panel">
-        <h2>Submit your files for mixing &amp; mastering</h2>
+        <h2>Start your request</h2>
         <form name="mixing-mastering-submission" method="POST" enctype="multipart/form-data" novalidate>
           <input type="hidden" id="selected-plan-input" name="selected-plan" value="">
 
@@ -2576,7 +2304,7 @@
                 <input type="checkbox" id="bundle-checkbox" name="bundle" value="1">
                 <div>
                   Include the copyright filing bundle
-                  <small>Unlock discounted Standard copyright checkout after this mixing request is saved.</small>
+                  <small>After this mixing request is saved, Standard copyright is 20% off.</small>
                 </div>
               </label>
 
@@ -2683,7 +2411,7 @@
           <h4 class="translate" data-key="footer_services" style="color:#fff;font-size:1.05rem;margin-bottom:1.1rem;font-weight:600;letter-spacing:0.5px;">Services</h4>
           <ul style="list-style:none;padding:0;margin:0;line-height:2.15;">
             <li><a href="/mixing-mastering" class="footer-link translate" data-key="footer_mixing">Mixing &amp; mastering</a></li>
-            <li><a href="/free-mastering-sample" class="footer-link">Free mastering sample</a></li>
+            <li><a href="/free-mastering-sample" class="footer-link" data-free-sample-offer>Free mastering sample</a></li>
             <li><a href="/copyright" class="footer-link translate" data-key="footer_copyright_service">Copyright filing</a></li>
           </ul>
         </div>
@@ -2701,7 +2429,7 @@
 <script data-cfasync="false" src="js/page-translations/mixing-mastering.js?v=20261010g"></script>
   <script data-cfasync="false" src="js/public-language.js"></script>
   <script data-cfasync="false" src="js/site-chrome.js?v=20261026a"></script>
-  <script data-cfasync="false" src="js/public-nav.js?v=20261010b"></script>
+  <script data-cfasync="false" src="js/public-nav.js?v=20261205a"></script>
 <script data-cfasync="false" src="js/file-validator.js?v=20261009a"></script>
 <script data-cfasync="false" src="env.js"></script>
 <script data-cfasync="false" src="js/supabase-env.js"></script>
@@ -2712,7 +2440,8 @@
 <script data-cfasync="false" src="js/feedback-core.js?v=20260829a"></script>
 <script data-cfasync="false" src="js/i18n-core.js"></script>
 <script data-cfasync="false" src="js/translations.js?v=20261010g"></script>
-<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261010e"></script>
+<script data-cfasync="false" src="js/mobile-optimizations.js?v=20261205a"></script>
+<script data-cfasync="false" src="js/phrase-story.js?v=20261205c"></script>
 <script data-cfasync="false" type="module" src="js/mixing-mastering-page.js?v=20261009a"></script>
 <script data-cfasync="false" src="/js/account-menu.js?v=20260828c"></script>
 <script data-cfasync="false" type="module" src="/js/nav-auth.js?v=20260912a"></script>
@@ -2734,5 +2463,9 @@
   }, true);
 })();
 </script>
+<div class="sticky-buy" aria-label="Quick actions">
+  <a href="#packages" class="cta-primary">See packages</a>
+  <a href="#submission-form" class="cta-secondary">Start a request</a>
+</div>
 </body>
 </html>
