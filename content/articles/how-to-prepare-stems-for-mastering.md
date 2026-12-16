@@ -79,7 +79,7 @@ A few lines of context help me more than most artists expect:
 
 - Tempo and key, if you know them
 - Where the song will be released. Streaming services adjust playback loudness, which the [LUFS and streaming guide](/articles/lufs-streaming-explained) explains
-- Any deadline
+- Any deadline (see [how far ahead to upload a release](/articles/how-far-ahead-should-you-upload-a-release))
 - Anything you want kept as it is, like a vocal sound or the low end
 
 "I want it wide but controlled" tells me more than "make it sound good."
