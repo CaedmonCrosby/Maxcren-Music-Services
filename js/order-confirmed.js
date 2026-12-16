@@ -6,6 +6,7 @@ import { supabase } from "./supabase-client.js";
 
 const NEXT_KEY = "maxcren_order_confirmed_next";
 const MAX_AGE_MS = 30 * 60 * 1000;
+const GOOGLE_ADS_CONVERSION_KEY_PREFIX = "maxcren_google_ads_conversion:";
 
 function safeNext(value) {
   const next = String(value || "").trim();
@@ -51,6 +52,8 @@ function readHandoff() {
 }
 
 function initOrderConfirmedPage() {
+  fireGoogleAdsConversion();
+
   const handoff = readHandoff();
   const next = handoff?.next || "";
   const nextPath = next.split(/[?#]/)[0];
@@ -86,6 +89,26 @@ function checkoutSessionIdFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const sessionId = String(params.get("session_id") || params.get("checkout_session_id") || "").trim();
   return /^cs_[A-Za-z0-9_]{8,200}$/.test(sessionId) ? sessionId : "";
+}
+
+function fireGoogleAdsConversion() {
+  if (typeof window.gtag !== "function") return;
+
+  const sessionId = checkoutSessionIdFromUrl();
+  if (!sessionId) return;
+
+  const storageKey = `${GOOGLE_ADS_CONVERSION_KEY_PREFIX}${sessionId}`;
+  try {
+    if (window.localStorage.getItem(storageKey) === "1") return;
+    window.localStorage.setItem(storageKey, "1");
+  } catch {
+    return;
+  }
+
+  window.gtag("event", "conversion", {
+    send_to: "AW-18603176511/CamtCI2ZzsIdEL_k16ZF",
+    transaction_id: sessionId,
+  });
 }
 
 function setNoteStatus(message, isError) {

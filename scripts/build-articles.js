@@ -344,6 +344,7 @@ function buildArticleHtml(slug, fm, bodyHtml) {
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'GTM-MFQX62JC');
+    gtag('config', 'AW-18603176511');
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
